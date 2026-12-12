@@ -20,10 +20,13 @@ Keine Gadgets, keine Herausforderungen, kein Solo-Modus.
 2. In Godot den Ordner als Projekt importieren (`project.godot`) und F5 drücken.
 
 Steuerung:
-- Rechts: Hand-Karten spielen, danach die Aktions-Buttons nutzen.
-- Bewegung: Button oder direkt auf einen hervorgehobenen Ort klicken.
-- Fährt man mit der Maus über einen Ort, stehen links alle Details (Bedrohung, Zugende-Effekt, Anwesende).
-- Unten liegt die Storyline, links das Protokoll.
+- **Kartenhand** (unten, als Fächer): Maus über eine Karte hebt sie an, ein Klick spielt sie aus bzw. wirft sie bei Schaden ab.
+- **Aktionen** (rechts): Symbole einsetzen. Bewegen geht auch per Klick auf einen hervorgehobenen Ort.
+- **Brett drehen:** linke Maustaste gedrückt halten und ziehen (waagerecht drehen, senkrecht neigen).
+- **Zoom:** Mausrad. Beim Ranzoomen wandert der Fokus zum Helden, der gerade am Zug ist.
+- **Ortsdetails:** Tooltip, wenn die Maus über einem Ort steht.
+- **Protokoll:** kleiner Button oben rechts.
+- **Storyline:** oben.
 
 ## Umgesetzte Regeln
 
@@ -91,7 +94,9 @@ scripts/view/            <- Darstellung
   board_view.gd          3D-Brett, Kamera, Licht, Pucks
   location_view.gd       ein Ort (Plattform, Markerplätze, Bedrohung)
   puck.gd                Figur (Puck oder später 3D-Modell)
-  hud.gd                 2D-Oberfläche
+  hud.gd                 2D-Oberfläche (Storyline, Aktionen, Protokoll, Tooltip)
+  hand_view.gd           Kartenhand als Fächer
+  card_view.gd           einzelne Karte (später mit Kartenbild über HeroCard.art)
 scenes/main.tscn, puck.tscn
 tests/sim_test.gd        Headless: 200 Bot-Partien + Konsistenzprüfungen
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot

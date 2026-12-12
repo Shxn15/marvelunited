@@ -6,6 +6,8 @@ var _frames := 0
 var _out := "user://screenshot.png"
 var _turns := 0
 var _main: Node
+var _camera_test := false
+var _log_test := false
 
 
 func _initialize() -> void:
@@ -14,6 +16,9 @@ func _initialize() -> void:
 		_out = args[0]
 	if args.size() > 1:
 		_turns = int(args[1])
+	if args.size() > 2:
+		_camera_test = args[2] == "camera"
+		_log_test = args[2] == "log"
 	_main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(_main)
 
@@ -35,7 +40,14 @@ func _process(_delta: float) -> bool:
 					pick = a
 					break
 			game.perform(pick)
-	if _frames == 40:
+	if _frames == 6 and _camera_test:
+		var board = _main.board
+		board._yaw = 0.7
+		board._pitch = 50.0
+		board._target_distance = 9.0
+	if _frames == 6 and _log_test:
+		_main.hud._log_button.button_pressed = true
+	if _frames == 70:
 		var img := root.get_texture().get_image()
 		img.save_png(_out)
 		print("Screenshot gespeichert: ", _out)

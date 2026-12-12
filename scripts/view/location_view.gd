@@ -5,6 +5,7 @@ extends Node3D
 
 signal clicked(index: int)
 signal hovered(index: int)
+signal unhovered(index: int)
 
 const SIZE := Vector3(3.6, 0.14, 2.8)
 const CIV_COLOR := Color("#e8f1ff")
@@ -86,6 +87,7 @@ func build(loc: LocationState) -> void:
 	area.add_child(shape)
 	area.input_event.connect(_on_input_event)
 	area.mouse_entered.connect(func(): hovered.emit(index))
+	area.mouse_exited.connect(func(): unhovered.emit(index))
 	add_child(area)
 
 
@@ -128,5 +130,7 @@ func set_highlight(on: bool) -> void:
 
 
 func _on_input_event(_camera, event: InputEvent, _pos, _normal, _shape) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+	# Klick erst beim Loslassen: so kann die Kamera mit gedrueckter Maustaste gedreht werden,
+	# ohne versehentlich einen Ort anzuklicken (BoardView filtert Ziehbewegungen heraus).
+	if event is InputEventMouseButton and not event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		clicked.emit(index)

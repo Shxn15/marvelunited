@@ -19,6 +19,12 @@ func _ready() -> void:
 	game.changed.connect(_refresh)
 	board.location_clicked.connect(_on_location_clicked)
 	board.location_hovered.connect(hud.show_location)
+	board.location_unhovered.connect(hud.hide_location)
+	var m := hud.screen_margins()
+	board.screen_margin_left = m["left"]
+	board.screen_margin_right = m["right"]
+	board.screen_margin_top = m["top"]
+	board.screen_margin_bottom = m["bottom"]
 	hud.restart_requested.connect(func(): get_tree().reload_current_scene())
 	_refresh()
 
@@ -29,7 +35,6 @@ func _refresh() -> void:
 
 
 func _on_location_clicked(index: int) -> void:
-	hud.show_location(index)
 	# Offene Ortswahl?
 	if game.pending.get("kind", "") == "location":
 		var opts: Array = game.pending["options"]

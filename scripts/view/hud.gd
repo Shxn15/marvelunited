@@ -1,26 +1,34 @@
 class_name Hud
 extends CanvasLayer
-## 2D-Oberflaeche: Schurken-Tableau, Missionen, Hand, Aktionen, Storyline, Protokoll.
+## 2D-Oberflaeche:
+##   oben           Storyline
+##   rechts         Schurken-Tableau, Missionen, Zug-Info, Aktionen (+ Protokoll-Button oben rechts)
+##   unten          Kartenhand als Faecher
+##   Maus ueber Ort Tooltip mit Details
 ## Wird komplett im Code aufgebaut, damit neue Bereiche leicht ergaenzt werden koennen.
 
 signal restart_requested
 
-const LEFT_W := 340
 const RIGHT_W := 440
-const BOTTOM_H := 150
+const TOP_H := 110
+const HAND_H := 320
+const LOG_W := 460
 
 var game: GameController
+var hand_view: HandView
 var _root: Control
+var _log_panel: PanelContainer
 var _log: RichTextLabel
-var _info: RichTextLabel
+var _log_button: Button
+var _villain_title: Label
 var _villain_info: RichTextLabel
 var _missions_info: RichTextLabel
 var _turn_info: RichTextLabel
 var _prompt: Label
 var _actions_box: VBoxContainer
-var _hand_title: Label
-var _hand_box: VBoxContainer
 var _storyline_box: HBoxContainer
+var _tooltip: PanelContainer
+var _tooltip_text: RichTextLabel
 var _overlay: PanelContainer
 var _overlay_label: Label
 var _hover_index := -1
@@ -31,6 +39,11 @@ func setup(p_game: GameController) -> void:
 	_build()
 
 
+## Von der HUD verdeckte Raender (fuer die Kamera-Zentrierung des Bretts).
+func screen_margins() -> Dictionary:
+	return {"left": 0.0, "right": float(RIGHT_W), "top": float(TOP_H), "bottom": 175.0}
+
+
 # ------------------------------------------------------------------ Aufbau
 
 func _build() -> void:
@@ -39,41 +52,75 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
-	# Linke Spalte: Protokoll + Ortsinfo
-	var left := _panel(Control.PRESET_LEFT_WIDE, LEFT_W)
-	left.offset_bottom = -BOTTOM_H
-	var lv := VBoxContainer.new()
-	left.add_child(lv)
-	lv.add_child(_title("Protokoll"))
-	_log = RichTextLabel.new()
-	_log.bbcode_enabled = true
-	_log.scroll_following = true
-	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_log.add_theme_font_size_override("normal_font_size", 13)
-	_log.add_theme_font_size_override("bold_font_size", 13)
-	lv.add_child(_log)
-	lv.add_child(HSeparator.new())
-	lv.add_child(_title("Ort (Maus darueber)"))
-	_info = RichTextLabel.new()
-	_info.bbcode_enabled = true
-	_info.fit_content = true
-	_info.custom_minimum_size = Vector2(0, 190)
-	_info.add_theme_font_size_override("normal_font_size", 13)
-	_info.add_theme_font_size_override("bold_font_size", 14)
-	lv.add_child(_info)
-	var legend := RichTextLabel.new()
-	legend.bbcode_enabled = true
-	legend.fit_content = true
-	legend.add_theme_font_size_override("normal_font_size", 12)
-	legend.text = "[color=#e8f1ff]O Zivilist[/color]   [color=#b48ad0]O Handlanger[/color]   [color=#5aa9ff]Blau = Held[/color]   [color=#ff6b6b]Rot = Schurke[/color]"
-	lv.add_child(legend)
+	_build_storyline()
+	_build_hand()
+	_build_right_panel()
+	_build_log()
+	_build_tooltip()
+	_build_overlay()
 
-	# Rechte Spalte: Schurke, Missionen, Zug, Aktionen, Hand
-	var right := _panel(Control.PRESET_RIGHT_WIDE, RIGHT_W)
-	right.offset_bottom = -BOTTOM_H
+
+func _build_storyline() -> void:
+	var top := PanelContainer.new()
+	top.add_theme_stylebox_override("panel", _bg())
+	top.anchor_left = 0
+	top.anchor_right = 1
+	top.offset_right = -RIGHT_W
+	top.offset_bottom = TOP_H
+	_root.add_child(top)
+	var bv := VBoxContainer.new()
+	top.add_child(bv)
+	bv.add_child(_title("Storyline (neueste rechts)"))
+	var ss := ScrollContainer.new()
+	ss.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ss.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bv.add_child(ss)
+	_storyline_box = HBoxContainer.new()
+	_storyline_box.add_theme_constant_override("separation", 6)
+	ss.add_child(_storyline_box)
+	ss.get_h_scroll_bar().changed.connect(func(): ss.scroll_horizontal = int(ss.get_h_scroll_bar().max_value))
+
+
+func _build_hand() -> void:
+	hand_view = HandView.new()
+	hand_view.anchor_left = 0
+	hand_view.anchor_right = 1
+	hand_view.anchor_top = 1
+	hand_view.anchor_bottom = 1
+	hand_view.offset_right = -RIGHT_W
+	hand_view.offset_top = -HAND_H
+	_root.add_child(hand_view)
+
+
+func _build_right_panel() -> void:
+	var right := PanelContainer.new()
+	right.add_theme_stylebox_override("panel", _bg())
+	right.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	right.offset_left = -RIGHT_W
+	_root.add_child(right)
+	var outer := VBoxContainer.new()
+	right.add_child(outer)
+
+	# Kopfzeile: Schurkenname + kleiner Protokoll-Button oben rechts
+	var header := HBoxContainer.new()
+	outer.add_child(header)
+	_villain_title = Label.new()
+	_villain_title.add_theme_font_size_override("font_size", 20)
+	_villain_title.add_theme_color_override("font_color", Color("#ff6b6b"))
+	_villain_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(_villain_title)
+	_log_button = Button.new()
+	_log_button.text = "Protokoll"
+	_log_button.toggle_mode = true
+	_log_button.tooltip_text = "Protokoll ein-/ausblenden"
+	_log_button.add_theme_font_size_override("font_size", 13)
+	_log_button.toggled.connect(func(on): _log_panel.visible = on)
+	header.add_child(_log_button)
+
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(scroll)
 	var rv := VBoxContainer.new()
 	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rv.add_theme_constant_override("separation", 6)
@@ -90,31 +137,54 @@ func _build() -> void:
 	rv.add_child(_prompt)
 	_actions_box = VBoxContainer.new()
 	rv.add_child(_actions_box)
-	rv.add_child(HSeparator.new())
-	_hand_title = _title("Hand")
-	rv.add_child(_hand_title)
-	_hand_box = VBoxContainer.new()
-	rv.add_child(_hand_box)
 
-	# Unten: Storyline
-	var bottom := PanelContainer.new()
-	bottom.add_theme_stylebox_override("panel", _bg())
-	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -BOTTOM_H
-	_root.add_child(bottom)
-	var bv := VBoxContainer.new()
-	bottom.add_child(bv)
-	bv.add_child(_title("Storyline (neueste rechts)"))
-	var ss := ScrollContainer.new()
-	ss.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ss.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	bv.add_child(ss)
-	_storyline_box = HBoxContainer.new()
-	_storyline_box.add_theme_constant_override("separation", 6)
-	ss.add_child(_storyline_box)
-	ss.get_h_scroll_bar().changed.connect(func(): ss.scroll_horizontal = int(ss.get_h_scroll_bar().max_value))
 
-	# Spielende-Overlay
+func _build_log() -> void:
+	_log_panel = PanelContainer.new()
+	var sb := _bg()
+	sb.border_color = Color("#9fb4d8")
+	_log_panel.add_theme_stylebox_override("panel", sb)
+	_log_panel.anchor_left = 1
+	_log_panel.anchor_right = 1
+	_log_panel.anchor_top = 0
+	_log_panel.anchor_bottom = 0.6
+	_log_panel.offset_left = -RIGHT_W - LOG_W - 6
+	_log_panel.offset_right = -RIGHT_W - 6
+	_log_panel.offset_top = 6
+	_log_panel.visible = false
+	_root.add_child(_log_panel)
+	var v := VBoxContainer.new()
+	_log_panel.add_child(v)
+	v.add_child(_title("Protokoll"))
+	_log = RichTextLabel.new()
+	_log.bbcode_enabled = true
+	_log.scroll_following = true
+	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_log.add_theme_font_size_override("normal_font_size", 13)
+	_log.add_theme_font_size_override("bold_font_size", 13)
+	v.add_child(_log)
+
+
+func _build_tooltip() -> void:
+	_tooltip = PanelContainer.new()
+	var sb := _bg()
+	sb.border_color = Color("#ffd54f")
+	_tooltip.add_theme_stylebox_override("panel", sb)
+	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.visible = false
+	_tooltip.custom_minimum_size = Vector2(330, 0)
+	_root.add_child(_tooltip)
+	_tooltip_text = RichTextLabel.new()
+	_tooltip_text.bbcode_enabled = true
+	_tooltip_text.fit_content = true
+	_tooltip_text.custom_minimum_size = Vector2(314, 0)
+	_tooltip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip_text.add_theme_font_size_override("normal_font_size", 13)
+	_tooltip_text.add_theme_font_size_override("bold_font_size", 14)
+	_tooltip.add_child(_tooltip_text)
+
+
+func _build_overlay() -> void:
 	_overlay = PanelContainer.new()
 	var osb := _bg()
 	osb.border_color = Color("#ffd54f")
@@ -139,18 +209,6 @@ func _build() -> void:
 	ov.add_child(again)
 
 
-func _panel(preset: int, width: int) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _bg())
-	p.set_anchors_preset(preset)
-	if preset == Control.PRESET_LEFT_WIDE:
-		p.offset_right = width
-	else:
-		p.offset_left = -width
-	_root.add_child(p)
-	return p
-
-
 func _bg() -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.07, 0.09, 0.13, 0.94)
@@ -163,7 +221,7 @@ func _bg() -> StyleBoxFlat:
 func _title(text: String) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", 16)
+	l.add_theme_font_size_override("font_size", 15)
 	l.add_theme_color_override("font_color", Color("#9fb4d8"))
 	return l
 
@@ -189,7 +247,8 @@ func refresh() -> void:
 	_refresh_turn()
 	_refresh_actions_and_hand()
 	_refresh_storyline()
-	show_location(_hover_index)
+	if _hover_index >= 0:
+		show_location(_hover_index)
 	_overlay.visible = game.game_over
 	if game.game_over:
 		_overlay_label.text = ("SIEG!\n" if game.won else "NIEDERLAGE\n") + game.game_over_reason
@@ -197,7 +256,8 @@ func refresh() -> void:
 
 func _refresh_villain() -> void:
 	var v := game.villain
-	var s := "[b][color=#ff6b6b]%s[/color][/b]\n" % v.name
+	_villain_title.text = v.name
+	var s := ""
 	if game.can_damage_villain():
 		s += "Lebenspunkte: [b]%d/%d[/b]  [color=#81c784](verwundbar)[/color]\n" % [v.health, v.max_health]
 	elif game.villain_damageable:
@@ -226,14 +286,8 @@ func _refresh_turn() -> void:
 		_turn_info.text = ""
 		return
 	var s := "[b]Am Zug: [color=#%s]%s[/color][/b]  (Ort: %s)\n" % [h.color.to_html(false), h.name, game.locations[h.location].name]
-	match game.phase:
-		GameController.Phase.HERO_PLAY:
-			s += "Schritt: Karte spielen\n"
-		GameController.Phase.HERO_ACTIONS:
-			var pool: Dictionary = game.turn.get("pool", {})
-			s += "Verfuegbare Symbole: %s\n" % Sym.dict_text(pool)
-		_:
-			s += "\n"
+	if game.phase == GameController.Phase.HERO_ACTIONS:
+		s += "Verfuegbare Symbole: %s\n" % Sym.dict_text(game.turn.get("pool", {}))
 	if h.total_tokens() > 0:
 		s += "Aktionsmarker: %s\n" % Sym.dict_text(h.tokens)
 	for other in game.heroes:
@@ -247,8 +301,6 @@ func _refresh_turn() -> void:
 func _refresh_actions_and_hand() -> void:
 	for c in _actions_box.get_children():
 		c.queue_free()
-	for c in _hand_box.get_children():
-		c.queue_free()
 	_prompt.text = ""
 	var h := game.active_hero()
 
@@ -257,26 +309,26 @@ func _refresh_actions_and_hand() -> void:
 		_prompt.text = game.pending["prompt"]
 		var chooser = game.pending.get("chooser", null)
 		if game.pending["kind"] == "discard" and chooser != null:
-			_hand_title.text = "Hand von %s - Karte zum Abwerfen waehlen" % chooser.name
-			for o_i in game.pending["options"].size():
-				var card: HeroCard = chooser.hand[game.pending["options"][o_i]["card_index"]]
-				_hand_box.add_child(_card_button(card, "Abwerfen", game.resolve_choice.bind(o_i)))
+			_prompt.text += "\n(Karte unten in der Hand anklicken)"
+			hand_view.show_hand(chooser.hand, chooser.color,
+				"%s muss eine Karte abwerfen" % chooser.name, "Klicken zum Abwerfen", _discard_index)
 			return
 		for o_i in game.pending["options"].size():
 			var b := Button.new()
 			b.text = game.pending["options"][o_i]["label"]
 			b.pressed.connect(game.resolve_choice.bind(o_i))
 			_actions_box.add_child(b)
-		_show_hand(h, false)
+		_show_hand_readonly(h)
+		return
+
+	if game.game_over or h == null:
+		hand_view.show_hand([], Color.WHITE, "", "", Callable())
 		return
 
 	var actions := game.get_actions()
 	if game.phase == GameController.Phase.HERO_PLAY:
-		_prompt.text = "Spiele eine Karte aus deiner Hand."
-		_hand_title.text = "Hand von %s" % h.name
-		for a in actions:
-			if a["kind"] == "play":
-				_hand_box.add_child(_card_button(h.hand[a["index"]], "Spielen", game.perform.bind(a)))
+		_prompt.text = "Spiele eine Karte aus deiner Hand (unten anklicken)."
+		hand_view.show_hand(h.hand, h.color, "Hand von %s - Karte ausspielen" % h.name, "Klicken zum Ausspielen", _play_index)
 		return
 	if game.phase == GameController.Phase.HERO_ACTIONS:
 		_prompt.text = "Symbole einsetzen (Bewegung auch per Klick auf einen Ort)."
@@ -288,30 +340,28 @@ func _refresh_actions_and_hand() -> void:
 		if a["kind"] == "end_turn":
 			b.add_theme_color_override("font_color", Color("#9fb4d8"))
 		_actions_box.add_child(b)
-	_show_hand(h, false)
+	_show_hand_readonly(h)
 
 
-func _show_hand(h: HeroState, playable: bool) -> void:
+func _show_hand_readonly(h: HeroState) -> void:
 	if h == null:
 		return
-	_hand_title.text = "Hand von %s" % h.name
-	for c in h.hand:
-		var btn := _card_button(c, "Spielen", Callable())
-		btn.disabled = not playable
-		_hand_box.add_child(btn)
+	hand_view.show_hand(h.hand, h.color, "Hand von %s" % h.name, "", Callable())
 
 
-func _card_button(card: HeroCard, verb: String, cb: Callable) -> Button:
-	var b := Button.new()
-	var text := "%s: %s\nSymbole: %s" % [verb, card.name, Sym.list_text(card.symbols)]
-	if card.has_special():
-		text += "\nSpezial: " + _wrap(card.special_text, 44)
-	b.text = text
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 54)
-	if cb.is_valid():
-		b.pressed.connect(cb)
-	return b
+func _play_index(i: int) -> void:
+	for a in game.get_actions():
+		if a["kind"] == "play" and int(a["index"]) == i:
+			game.perform(a)
+			return
+
+
+func _discard_index(i: int) -> void:
+	var opts: Array = game.pending.get("options", [])
+	for o_i in opts.size():
+		if int(opts[o_i].get("card_index", -1)) == i:
+			game.resolve_choice(o_i)
+			return
 
 
 func _refresh_storyline() -> void:
@@ -323,10 +373,10 @@ func _refresh_storyline() -> void:
 		sb.set_corner_radius_all(6)
 		sb.content_margin_left = 6
 		sb.content_margin_right = 6
-		sb.content_margin_top = 4
-		sb.content_margin_bottom = 4
+		sb.content_margin_top = 2
+		sb.content_margin_bottom = 2
 		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 12)
+		l.add_theme_font_size_override("font_size", 11)
 		if e["type"] == "villain":
 			sb.bg_color = Color("#5a1f24")
 			l.text = e["card"].describe()
@@ -334,15 +384,17 @@ func _refresh_storyline() -> void:
 			sb.bg_color = e["hero"].color.darkened(0.55)
 			l.text = "%s\n%s\n%s" % [e["hero"].name, e["card"].name, Sym.list_text(e["card"].symbols)]
 		panel.add_theme_stylebox_override("panel", sb)
-		panel.custom_minimum_size = Vector2(150, 92)
+		panel.custom_minimum_size = Vector2(135, 70)
 		panel.add_child(l)
 		_storyline_box.add_child(panel)
 
 
+# ------------------------------------------------------------------ Orts-Tooltip
+
 func show_location(i: int) -> void:
 	_hover_index = i
 	if i < 0 or game == null or i >= game.locations.size():
-		_info.text = "-"
+		hide_location(i)
 		return
 	var loc: LocationState = game.locations[i]
 	var s := "[b]%s[/b]  (%d/%d Plaetze)\n" % [loc.name, loc.tokens.size(), loc.slots]
@@ -357,12 +409,29 @@ func show_location(i: int) -> void:
 		s += "Anwesend: %s\n" % ", ".join(here)
 	if loc.has_active_threat():
 		var t := loc.threat
-		s += "\n[color=#ffab40][b]%s: %s[/b][/color]\n" % ["Scherge" if t.henchman else "Bedrohung", t.name]
-		s += "Fortschritt: %s\nAusloeser: %s\n%s\n" % [t.progress_text(), t.trigger_text(), t.text]
-		s += "[color=#888888]Verdeckt: Zugende - %s[/color]" % loc.end_of_turn_text
+		s += "[color=#ffab40][b]%s: %s[/b][/color] (%s)\n" % ["Scherge" if t.henchman else "Bedrohung", t.name, t.progress_text()]
+		s += "%s: %s\n" % [t.trigger_text(), t.text]
+		s += "[color=#888888]Verdeckter Zugende-Effekt: %s[/color]" % loc.end_of_turn_text
 	else:
-		s += "\n[color=#81c784]Zugende-Effekt: %s[/color]" % loc.end_of_turn_text
-	_info.text = s
+		s += "[color=#81c784]Zugende-Effekt: %s[/color]" % loc.end_of_turn_text
+	_tooltip_text.text = s
+	_tooltip.visible = true
+	_tooltip.reset_size()
+
+
+func hide_location(i: int) -> void:
+	if i == _hover_index or i < 0:
+		_hover_index = -1
+		_tooltip.visible = false
+
+
+func _process(_delta: float) -> void:
+	if _tooltip != null and _tooltip.visible:
+		var vp := _root.get_viewport_rect().size
+		var pos := _root.get_viewport().get_mouse_position() + Vector2(18, 18)
+		pos.x = minf(pos.x, vp.x - _tooltip.size.x - 4)
+		pos.y = minf(pos.y, vp.y - _tooltip.size.y - 4)
+		_tooltip.position = pos
 
 
 static func _wrap(text: String, width: int) -> String:
