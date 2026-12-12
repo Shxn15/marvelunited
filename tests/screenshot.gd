@@ -1,0 +1,43 @@
+extends SceneTree
+## Startet die Hauptszene, spielt optional ein paar Bot-Zuege und speichert einen Screenshot.
+## Aufruf: godot --script res://tests/screenshot.gd -- <ausgabe.png> [zuege]
+
+var _frames := 0
+var _out := "user://screenshot.png"
+var _turns := 0
+var _main: Node
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		_out = args[0]
+	if args.size() > 1:
+		_turns = int(args[1])
+	_main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(_main)
+
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	if _frames == 5 and _turns > 0:
+		var game: GameController = _main.game
+		var steps := 0
+		while steps < _turns * 6 and not game.game_over:
+			steps += 1
+			if not game.pending.is_empty():
+				game.resolve_choice(0)
+				continue
+			var acts := game.get_actions()
+			var pick: Dictionary = acts[0]
+			for a in acts:
+				if a["kind"] in ["attack_thug", "rescue", "threat", "attack_villain"]:
+					pick = a
+					break
+			game.perform(pick)
+	if _frames == 40:
+		var img := root.get_texture().get_image()
+		img.save_png(_out)
+		print("Screenshot gespeichert: ", _out)
+		return true
+	return false

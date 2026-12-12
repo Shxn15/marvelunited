@@ -1,0 +1,22 @@
+{
+	"heroes": ["volt", "shade"],
+	"villain": "nullcore",
+	"location_count": 6,
+	"location_pool": [],
+	"starting_hand": 3,
+	"ko_draw": 4,
+	"villain_interval": 3,
+	"missions": [
+		{ "id": "rescue", "name": "Zivilisten retten", "counter": "civilian", "slots": 9 },
+		{ "id": "thugs", "name": "Handlanger besiegen", "counter": "thug", "slots": 9 },
+		{ "id": "threats", "name": "Bedrohungen beseitigen", "counter": "threat", "slots": 4 }
+	],
+	"mission_rewards": [
+		{ "text": "Erste Mission erfuellt: Der Schurke spielt jetzt nach je 2 Heldenkarten.",
+		  "effects": [ { "op": "set_villain_interval", "value": 2 } ] },
+		{ "text": "Zweite Mission erfuellt: Der Schurke kann jetzt Schaden erleiden.",
+		  "effects": [ { "op": "set_villain_damageable" } ] },
+		{ "text": "Dritte Mission erfuellt: Jeder Held zieht sofort 1 Karte.",
+		  "effects": [ { "op": "draw", "amount": 1, "target": "all" } ] }
+	]
+}

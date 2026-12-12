@@ -1,0 +1,53 @@
+class_name HeroState
+extends RefCounted
+## Laufzeitzustand eines Helden.
+
+var index := 0
+var id := ""
+var name := ""
+var color := Color("#3a7bff")
+var model := ""    # optionaler Pfad zu einer 3D-Szene (ersetzt den Puck)
+var texture := ""  # optionale Textur fuer den Puck
+var description := ""
+var deck: Deck
+var hand: Array = []  # HeroCard
+var location := 0
+var ko := false
+var invulnerable := false
+var tokens := {Sym.MOVE: 0, Sym.ATTACK: 0, Sym.HEROIC: 0, Sym.WILD: 0}
+
+
+static func from_dict(d: Dictionary, p_index: int) -> HeroState:
+	var h := HeroState.new()
+	h.index = p_index
+	h.id = str(d.get("id", ""))
+	h.name = str(d.get("name", h.id))
+	h.color = Color(str(d.get("color", "#3a7bff")))
+	h.model = str(d.get("model", ""))
+	h.texture = str(d.get("texture", ""))
+	h.description = str(d.get("description", ""))
+	var cards: Array = []
+	for entry in d.get("deck", []):
+		for i in int(entry.get("count", 1)):
+			cards.append(HeroCard.from_dict(entry, h.id))
+	h.deck = Deck.new(cards)
+	return h
+
+
+func draw_cards(n: int) -> int:
+	## Zieht bis zu n Karten. Ist das Deck leer, wird einfach nicht gezogen.
+	var drawn := 0
+	for i in n:
+		var c = deck.draw()
+		if c == null:
+			break
+		hand.append(c)
+		drawn += 1
+	return drawn
+
+
+func total_tokens() -> int:
+	var n := 0
+	for k in tokens.keys():
+		n += int(tokens[k])
+	return n

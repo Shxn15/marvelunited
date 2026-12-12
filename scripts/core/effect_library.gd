@@ -1,0 +1,222 @@
+class_name EffectLibrary
+extends RefCounted
+## Registry fuer alle Effekt-Operationen ("op") aus den JSON-Daten.
+##
+## Ein Effekt ist ein Dictionary, z.B. {"op": "damage_heroes", "where": "villain", "amount": 2}.
+## Neue Effekte: Funktion mit Signatur func(game, params: Dictionary, ctx: Dictionary)
+## schreiben und mit register("name", funktion) eintragen (auch von aussen moeglich).
+##
+## ctx enthaelt den Kontext der Ausloesung:
+##   "hero"     -> HeroState (aktiver Held bei Heldeneffekten, sonst fehlt der Eintrag)
+##   "location" -> int (Bezugsort: Heldenort, Schurkenort, Ort der Bedrohung ...)
+##   "threat"   -> ThreatCard (falls von einer Bedrohung ausgeloest)
+##
+## Ortsangaben ("where"):
+##   "here"            -> ctx.location
+##   "villain"         -> Ort des Schurken
+##   "adjacent"        -> beide Nachbarorte von ctx.location
+##   "here_and_adjacent"
+##   "all"             -> alle Orte
+##   "choose_adjacent" -> Spieler waehlt einen Nachbarort
+##   "choose_any"      -> Spieler waehlt einen beliebigen Ort
+
+var _ops: Dictionary = {}
+
+
+func _init() -> void:
+	register("damage_heroes", _damage_heroes)
+	register("advance_plot", _advance_plot)
+	register("spawn", _spawn)
+	register("defeat_thugs", _defeat_thugs)
+	register("rescue_civilians", _rescue_civilians)
+	register("gain_tokens", _gain_tokens)
+	register("draw", _draw)
+	register("move_hero", _move_hero)
+	register("invulnerable", _invulnerable)
+	register("set_villain_interval", _set_villain_interval)
+	register("set_villain_damageable", _set_villain_damageable)
+	register("log", _log_effect)
+
+
+func register(op: String, fn: Callable) -> void:
+	_ops[op] = fn
+
+
+func has_op(op: String) -> bool:
+	return _ops.has(op)
+
+
+func execute(game, effect: Dictionary, ctx: Dictionary) -> void:
+	var op := str(effect.get("op", ""))
+	if not _ops.has(op):
+		push_warning("EffectLibrary: unbekannte Operation '%s'" % op)
+		return
+	_ops[op].call(game, effect, ctx)
+
+
+# ------------------------------------------------------------------ Helfer
+
+func resolve_locations(game, where: String, ctx: Dictionary) -> Array:
+	var here := int(ctx.get("location", game.villain.location))
+	match where:
+		"here":
+			return [here]
+		"villain":
+			return [game.villain.location]
+		"adjacent":
+			return game.neighbors(here)
+		"here_and_adjacent":
+			return [here] + game.neighbors(here)
+		"villain_and_adjacent":
+			return [game.villain.location] + game.neighbors(game.villain.location)
+		"all":
+			return range(game.locations.size())
+	return [here]
+
+
+## Fuehrt fn(loc_index) entweder direkt aus oder laesst den Spieler einen Ort waehlen.
+## filter(loc_index) -> bool beschraenkt die Auswahl (z.B. nur Orte mit Handlangern).
+func _with_location(game, where: String, ctx: Dictionary, prompt: String, filter: Callable, fn: Callable) -> void:
+	var here := int(ctx.get("location", game.villain.location))
+	var candidates: Array = []
+	match where:
+		"choose_adjacent":
+			candidates = game.neighbors(here)
+		"choose_any":
+			candidates = range(game.locations.size())
+		_:
+			for l in resolve_locations(game, where, ctx):
+				fn.call(l)
+			return
+	var options: Array = []
+	for l in candidates:
+		if filter.call(l):
+			options.append({"label": game.locations[l].name, "value": l, "location": l})
+	if options.is_empty():
+		game.log_msg("  (kein gueltiges Ziel)")
+		return
+	game.ask(prompt, options, fn, ctx.get("hero", null), "location")
+
+
+func _target_heroes(game, where: String, ctx: Dictionary) -> Array:
+	var locs := resolve_locations(game, where, ctx)
+	var result: Array = []
+	for h in game.heroes:
+		if not h.ko and locs.has(h.location):
+			result.append(h)
+	return result
+
+
+# ------------------------------------------------------------------ Operationen
+
+func _damage_heroes(game, p: Dictionary, ctx: Dictionary) -> void:
+	var targets := _target_heroes(game, str(p.get("where", "villain")), ctx)
+	if targets.is_empty():
+		var fallback: Array = p.get("if_none", [])
+		if not fallback.is_empty():
+			game.log_msg("  Kein Held betroffen.")
+			game.queue_effects(fallback, ctx)
+		return
+	for h in targets:
+		game.damage_hero(h, int(p.get("amount", 1)))
+
+
+func _advance_plot(game, p: Dictionary, _ctx: Dictionary) -> void:
+	game.advance_plot(int(p.get("amount", 1)))
+
+
+func _spawn(game, p: Dictionary, ctx: Dictionary) -> void:
+	var token := str(p.get("token", Sym.THUG))
+	for l in resolve_locations(game, str(p.get("where", "here")), ctx):
+		for i in int(p.get("amount", 1)):
+			game.place_token(l, token)
+
+
+func _defeat_thugs(game, p: Dictionary, ctx: Dictionary) -> void:
+	var amount := int(p.get("amount", 1))
+	var has_thug := func(l): return game.locations[l].count(Sym.THUG) > 0
+	var act := func(l):
+		for i in amount:
+			game.defeat_thug(l)
+	_with_location(game, str(p.get("where", "here")), ctx, "Waehle einen Ort: Handlanger besiegen", has_thug, act)
+
+
+func _rescue_civilians(game, p: Dictionary, ctx: Dictionary) -> void:
+	var amount := int(p.get("amount", 1))
+	var has_civ := func(l): return game.locations[l].count(Sym.CIVILIAN) > 0
+	var act := func(l):
+		for i in amount:
+			game.rescue_civilian(l)
+	_with_location(game, str(p.get("where", "here")), ctx, "Waehle einen Ort: Zivilisten retten", has_civ, act)
+
+
+func _gain_tokens(game, p: Dictionary, ctx: Dictionary) -> void:
+	var toks: Dictionary = p.get("tokens", {})
+	var give := func(h):
+		for k in toks.keys():
+			h.tokens[k] = int(h.tokens.get(k, 0)) + int(toks[k])
+		game.log_msg("  %s erhaelt Aktionsmarker: %s" % [h.name, Sym.dict_text(toks)])
+	match str(p.get("target", "self")):
+		"choose_hero":
+			var options: Array = []
+			for h in game.heroes:
+				if not h.ko:
+					options.append({"label": h.name, "value": h})
+			game.ask("Welcher Held erhaelt die Marker?", options, give, ctx.get("hero", null), "hero")
+		_:
+			if ctx.has("hero"):
+				give.call(ctx["hero"])
+
+
+func _draw(game, p: Dictionary, ctx: Dictionary) -> void:
+	var amount := int(p.get("amount", 1))
+	var do_draw := func(h):
+		var n: int = h.draw_cards(amount)
+		game.log_msg("  %s zieht %d Karte(n)." % [h.name, n])
+	match str(p.get("target", "self")):
+		"all":
+			for h in game.heroes:
+				if not h.ko:
+					do_draw.call(h)
+		"choose_other":
+			var options: Array = []
+			for h in game.heroes:
+				if not h.ko and h != ctx.get("hero", null):
+					options.append({"label": h.name, "value": h})
+			if options.is_empty():
+				return
+			game.ask("Welcher Held zieht?", options, do_draw, ctx.get("hero", null), "hero")
+		_:
+			if ctx.has("hero"):
+				do_draw.call(ctx["hero"])
+
+
+func _move_hero(game, p: Dictionary, ctx: Dictionary) -> void:
+	var h = ctx.get("hero", null)
+	if h == null:
+		return
+	var where := str(p.get("where", "choose_any"))
+	var not_here := func(l): return l != h.location
+	var act := func(l): game.move_hero(h, l)
+	_with_location(game, where, {"location": h.location, "hero": h}, "Wohin soll %s sich bewegen?" % h.name, not_here, act)
+
+
+func _invulnerable(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var h = ctx.get("hero", null)
+	if h != null:
+		h.invulnerable = true
+		game.log_msg("  %s kann bis zum naechsten Zug keinen Schaden erleiden." % h.name)
+
+
+func _set_villain_interval(game, p: Dictionary, _ctx: Dictionary) -> void:
+	game.villain_interval = int(p.get("value", 2))
+	game.log_msg("  Der Schurke steht unter Druck: Masterplan-Karte nach je %d Heldenkarten." % game.villain_interval)
+
+
+func _set_villain_damageable(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	game.villain_damageable = true
+	game.log_msg("  %s kann jetzt Schaden erleiden!" % game.villain.name)
+
+
+func _log_effect(game, p: Dictionary, _ctx: Dictionary) -> void:
+	game.log_msg("  " + str(p.get("text", "")))

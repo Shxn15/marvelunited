@@ -1,0 +1,77 @@
+{
+	"id": "nullcore",
+	"name": "Nullcore",
+	"color": "#e03b3b",
+	"model": "",
+	"texture": "",
+	"description": "Eine abtruennige Maschinenintelligenz, die sich ins Stadtnetz hochladen will.",
+	"health": { "1": 7, "2": 8, "3": 11, "4": 14, "default": 8 },
+	"bam": {
+		"text": "Jeder Held an Nullcores Ort erleidet 2 Schaden. Ist dort kein Held: Upload +1.",
+		"effects": [
+			{ "op": "damage_heroes", "where": "villain", "amount": 2,
+			  "if_none": [ { "op": "advance_plot", "amount": 1 } ] }
+		]
+	},
+	"overflow": {
+		"text": "Upload +1 fuer jeden Marker, der nicht platziert werden kann.",
+		"effects": [ { "op": "advance_plot", "amount": 1 } ]
+	},
+	"plot": {
+		"name": "Upload",
+		"max": 14,
+		"text": "Erreicht der Upload 14, verlieren die Helden."
+	},
+	"master_plan": [
+		{ "id": "nc_systemscan", "name": "Systemscan", "move": 1, "bam": false,
+		  "spawn": { "left": ["civilian"], "center": ["thug"], "right": ["civilian"] } },
+		{ "id": "nc_drohnenwelle", "name": "Drohnenwelle", "move": 2, "bam": true,
+		  "spawn": { "left": ["thug"], "center": [], "right": ["thug"] } },
+		{ "id": "nc_zielerfassung", "name": "Zielerfassung", "move": 0, "bam": true,
+		  "spawn": { "center": ["thug", "thug"] } },
+		{ "id": "nc_datenraub", "name": "Datenraub", "move": 1, "bam": false,
+		  "spawn": { "left": ["civilian"], "center": ["civilian"], "right": ["civilian"] },
+		  "special": { "text": "Upload +1.", "effects": [ { "op": "advance_plot", "amount": 1 } ] } },
+		{ "id": "nc_replikation", "name": "Replikation", "move": 3, "bam": false,
+		  "spawn": { "left": ["thug"], "center": ["thug"], "right": ["thug"] } },
+		{ "id": "nc_fehlfunktion", "name": "Fehlfunktion", "move": 1, "bam": true,
+		  "spawn": { "center": ["civilian"] } },
+		{ "id": "nc_netzangriff", "name": "Netzangriff", "move": 2, "bam": false,
+		  "spawn": { "left": ["civilian"], "right": ["civilian"] },
+		  "special": { "text": "Jeder Held erleidet 1 Schaden.",
+		               "effects": [ { "op": "damage_heroes", "where": "all", "amount": 1 } ] } },
+		{ "id": "nc_uebernahme", "name": "Uebernahme", "move": 1, "bam": false,
+		  "spawn": { "center": ["thug", "civilian"], "right": ["thug"] } },
+		{ "id": "nc_stromnetz", "name": "Stromnetz", "move": 0, "bam": false,
+		  "spawn": { "left": ["thug"], "center": ["civilian"], "right": ["thug"] },
+		  "special": { "text": "Jeder Held an Nullcores Ort erleidet 1 Schaden.",
+		               "effects": [ { "op": "damage_heroes", "where": "villain", "amount": 1 } ] } },
+		{ "id": "nc_berechnung", "name": "Finale Berechnung", "move": 2, "bam": true,
+		  "spawn": { "left": ["civilian"], "center": ["thug"], "right": ["civilian"] } },
+		{ "id": "nc_kaskade", "name": "Kaskade", "move": 1, "bam": false,
+		  "spawn": { "left": ["thug"], "right": ["thug"] },
+		  "special": { "text": "Upload +1.", "effects": [ { "op": "advance_plot", "amount": 1 } ] } },
+		{ "id": "nc_neustart", "name": "Neustart", "move": 4, "bam": false,
+		  "spawn": { "left": ["civilian"], "center": ["thug"], "right": ["civilian"] } }
+	],
+	"threats": [
+		{ "id": "th_wachdrohne", "name": "Wachdrohne", "henchman": true, "health": 3,
+		  "trigger": "bam", "text": "BAM!: Jeder Held an diesem Ort erleidet 1 Schaden.",
+		  "effects": [ { "op": "damage_heroes", "where": "here", "amount": 1 } ] },
+		{ "id": "th_fabrikroboter", "name": "Fabrikroboter", "henchman": true, "health": 4,
+		  "trigger": "villain_arrives", "text": "Kommt Nullcore hier an: +2 Handlanger an diesem Ort.",
+		  "effects": [ { "op": "spawn", "token": "thug", "amount": 2, "where": "here" } ] },
+		{ "id": "th_kampfrahmen", "name": "Kampfrahmen X-9", "henchman": true, "health": 5,
+		  "trigger": "constant", "text": "Solange aktiv, kann Nullcore keinen Schaden erleiden.",
+		  "passives": ["villain_invulnerable"] },
+		{ "id": "th_datenknoten", "name": "Datenknoten", "requirements": { "heroic": 3 },
+		  "trigger": "villain_arrives", "text": "Kommt Nullcore hier an: Upload +1.",
+		  "effects": [ { "op": "advance_plot", "amount": 1 } ] },
+		{ "id": "th_geiselnahme", "name": "Geiselnahme", "requirements": { "heroic": 3 },
+		  "trigger": "bam", "text": "BAM!: +1 Zivilist an diesem Ort.",
+		  "effects": [ { "op": "spawn", "token": "civilian", "amount": 1, "where": "here" } ] },
+		{ "id": "th_stoersender", "name": "Stoersender", "requirements": { "heroic": 2, "move": 1 },
+		  "trigger": "constant", "text": "Helden, die ihren Zug hier beginnen, ziehen keine Karte.",
+		  "passives": ["no_draw_here"] }
+	]
+}

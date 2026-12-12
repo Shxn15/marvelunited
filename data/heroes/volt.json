@@ -1,0 +1,38 @@
+{
+	"id": "volt",
+	"name": "Volt",
+	"color": "#2f7bff",
+	"model": "",
+	"texture": "",
+	"description": "Energiegeladene Heldin, stark im Angriff.",
+	"deck": [
+		{ "id": "volt_funkenschlag", "name": "Funkenschlag", "count": 2, "symbols": ["attack"] },
+		{ "id": "volt_ueberflug", "name": "Ueberflug", "count": 2, "symbols": ["move"] },
+		{ "id": "volt_stromstoss", "name": "Stromstoss", "symbols": ["attack", "move"] },
+		{ "id": "volt_lichtbarriere", "name": "Lichtbarriere", "symbols": ["heroic", "attack"] },
+		{ "id": "volt_sprint", "name": "Sprint", "symbols": ["move", "heroic"] },
+		{ "id": "volt_improvisieren", "name": "Improvisieren", "symbols": ["wild"] },
+		{ "id": "volt_volle_ladung", "name": "Volle Ladung", "symbols": ["wild", "wild"] },
+		{
+			"id": "volt_kettenblitz", "name": "Kettenblitz", "symbols": ["attack"],
+			"special": {
+				"text": "Besiege 1 Handlanger an einem angrenzenden Ort.",
+				"effects": [ { "op": "defeat_thugs", "amount": 1, "where": "choose_adjacent" } ]
+			}
+		},
+		{
+			"id": "volt_energieschild", "name": "Energieschild", "symbols": ["heroic"],
+			"special": {
+				"text": "Volt kann bis zu ihrem naechsten Zug keinen Schaden erleiden.",
+				"effects": [ { "op": "invulnerable" } ]
+			}
+		},
+		{
+			"id": "volt_ueberladung", "name": "Ueberladung", "symbols": [],
+			"special": {
+				"text": "Ein Held deiner Wahl erhaelt 1 Angriffs- und 1 Bewegungsmarker.",
+				"effects": [ { "op": "gain_tokens", "target": "choose_hero", "tokens": { "attack": 1, "move": 1 } } ]
+			}
+		}
+	]
+}

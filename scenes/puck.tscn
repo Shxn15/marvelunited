@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/view/puck.gd" id="1_puck"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_puck"]
+top_radius = 0.36
+bottom_radius = 0.38
+height = 0.22
+radial_segments = 32
+
+[node name="Puck" type="Node3D"]
+script = ExtResource("1_puck")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("CylinderMesh_puck")
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+pixel_size = 0.006
+billboard = 1
+no_depth_test = true
+text = "Name"
+font_size = 40
+outline_size = 14

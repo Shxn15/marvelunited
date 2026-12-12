@@ -1,0 +1,36 @@
+class_name HeroCard
+extends RefCounted
+## Eine Heldenkarte. Symbole (unten auf der Karte) duerfen vom naechsten Helden
+## mitgenutzt werden, der Spezialeffekt nur vom Besitzer.
+
+var id := ""
+var name := ""
+var owner_id := ""
+var symbols: Array = []
+var special_text := ""
+var special_effects: Array = []
+var art := ""  # optionaler Pfad zu einer Kartentextur (spaeter)
+
+
+static func from_dict(d: Dictionary, p_owner_id: String) -> HeroCard:
+	var c := HeroCard.new()
+	c.id = str(d.get("id", ""))
+	c.name = str(d.get("name", c.id))
+	c.owner_id = p_owner_id
+	c.symbols = d.get("symbols", []).duplicate()
+	var special: Dictionary = d.get("special", {})
+	c.special_text = str(special.get("text", ""))
+	c.special_effects = special.get("effects", []).duplicate(true)
+	c.art = str(d.get("art", ""))
+	return c
+
+
+func has_special() -> bool:
+	return not special_effects.is_empty()
+
+
+func describe() -> String:
+	var s := "%s\n%s" % [name, Sym.list_text(symbols)]
+	if has_special():
+		s += "\nSpezial: " + special_text
+	return s
