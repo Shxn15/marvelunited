@@ -130,6 +130,12 @@ Bedrohungen haben drei Auslöser (`trigger`): `bam`, `villain_arrives` oder `con
 - Ein gesetztes `model` ersetzt den Puck bzw. wird auf den Ort gesetzt, `texture` landet auf Puck bzw. Plattform.
 - Karten haben ein Feld `art` für spätere Kartenbilder.
 
+**Eigene Figurenmodelle (.glb):**
+- Datei nach `assets/models/` legen und beim Helden bzw. Schurken eintragen: `"model": "res://assets/models/<datei>.glb"`.
+- Das Modell wird automatisch auf Spielfigurengröße skaliert (`Puck.MODEL_HEIGHT`) und mittig auf einen flachen Sockel in der Figurenfarbe gestellt (blau Held, rot Schurke).
+- Es schaut immer zur Kamera und wird bei K.O. hingelegt und abgedunkelt.
+- Ohne Modell erscheint der runde Puck.
+
 **Online-Modus (später):**
 - Alle Spielerentscheidungen laufen über `GameController.perform(action)` und `resolve_choice(index)`. `action` ist ein einfaches Dictionary.
 - Der Zufall läuft über ein seed-bares RNG (`setup(db, seed)`).

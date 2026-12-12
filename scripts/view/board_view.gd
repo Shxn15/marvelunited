@@ -246,3 +246,5 @@ func _place_pucks(anim: bool) -> void:
 		var offset := rot * Vector3(-1.35 + slot * 0.9, 0, 0.05)
 		hero_pucks[h.index].move_to(location_position(h.location) + offset, anim)
 	villain_puck.move_to(location_position(game.villain.location) + rot * Vector3(1.35, 0, 0.05), anim)
+	for p in hero_pucks + [villain_puck]:
+		p.face_yaw(_yaw)
