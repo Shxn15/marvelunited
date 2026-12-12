@@ -1,4 +1,11 @@
 .godot/
 *.import
+!assets/fonts/*.ttf.import
 export/
 build/
+
+# Extracted from the embedded texture on import.
+/assets/models/iron_man_0.png
+
+*.gd.uid
+*.gdshader.uid

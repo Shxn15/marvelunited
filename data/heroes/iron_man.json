@@ -1,0 +1,38 @@
+{
+	"id": "iron_man",
+	"name": "Iron Man",
+	"color": "#52caff",
+	"model": "res://assets/models/iron_man.glb",
+	"texture": "",
+	"description": "Gepanzerter Held mit starken Angriffs- und Bewegungsaktionen.",
+	"deck": [
+		{ "id": "iron_man_funkenschlag", "name": "Funkenschlag", "count": 2, "symbols": ["attack"] },
+		{ "id": "iron_man_ueberflug", "name": "Überflug", "count": 2, "symbols": ["move"] },
+		{ "id": "iron_man_stromstoss", "name": "Stromstoß", "symbols": ["attack", "move"] },
+		{ "id": "iron_man_lichtbarriere", "name": "Lichtbarriere", "symbols": ["heroic", "attack"] },
+		{ "id": "iron_man_sprint", "name": "Sprint", "symbols": ["move", "heroic"] },
+		{ "id": "iron_man_improvisieren", "name": "Improvisieren", "symbols": ["wild"] },
+		{ "id": "iron_man_volle_ladung", "name": "Volle Ladung", "symbols": ["wild", "wild"] },
+		{
+			"id": "iron_man_kettenblitz", "name": "Kettenblitz", "symbols": ["attack"],
+			"special": {
+				"text": "Besiege 1 Handlanger an einem angrenzenden Ort.",
+				"effects": [ { "op": "defeat_thugs", "amount": 1, "where": "choose_adjacent" } ]
+			}
+		},
+		{
+			"id": "iron_man_energieschild", "name": "Energieschild", "symbols": ["heroic"],
+			"special": {
+				"text": "Iron Man kann bis zu seinem nächsten Zug keinen Schaden erleiden.",
+				"effects": [ { "op": "invulnerable" } ]
+			}
+		},
+		{
+			"id": "iron_man_ueberladung", "name": "Überladung", "symbols": [],
+			"special": {
+				"text": "Ein Held deiner Wahl erhält 1 Angriffs- und 1 Bewegungsmarker.",
+				"effects": [ { "op": "gain_tokens", "target": "choose_hero", "tokens": { "attack": 1, "move": 1 } } ]
+			}
+		}
+	]
+}

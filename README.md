@@ -1,32 +1,48 @@
-# Storyline Heroes – Prototyp (Godot 4)
+# Marvel United – Storyline Heroes
 
-Kooperatives Helden-gegen-Schurken-Kartenspiel als digitaler Prototyp.
-Die Helden spielen abwechselnd (Hot-Seat) gegen einen Schurken, der von seinem
-gemischten Masterplan-Deck gesteuert wird.
+Iron Man und Black Widow treten im lokalen Hot-Seat gegen Ultron an. Jede Partie beginnt mit sechs zufällig gezogenen Orten aus acht verschiedenen Karten. Die Figuren, Figurenporträts und Ortsillustrationen sind im Projekt enthalten.
 
-Aktuell enthalten (alles Platzhalter, eigene Inhalte):
+![Spielbrett mit den drei Miniaturen](docs/spielbrett.png)
 
-| Typ | Inhalt |
-| --- | --- |
-| Helden | **Volt** und **Shade**, je 12 Karten (blaue Pucks) |
-| Schurke | **Nullcore** mit Tableau (BAM!, Überlauf, Upload-Leiste), 12 Masterplan-Karten, 6 Bedrohungen (roter Puck) |
-| Orte | 8 Orte mit Zugende-Effekten, davon werden 6 zufällig ausgelegt |
+[Detailansicht von Iron Man und Black Widow](docs/miniaturen.png)
 
-Keine Gadgets, keine Herausforderungen, kein Solo-Modus.
+Die beiden Heldendecks mit je zwölf Karten, Ultrons zwölf Masterplan-Karten, die sechs Bedrohungen und der Upload stammen aus der Spielvariante dieses Projekts. Die acht Ortskarten bestimmen die Plätze, die Startbelegung und die optionalen Aktionen am Zugende.
 
 ## Starten
 
 1. Godot **4.3** (oder neuer) installieren.
 2. In Godot den Ordner als Projekt importieren (`project.godot`) und F5 drücken.
 
-Steuerung:
+### Steuerung
+
 - **Kartenhand** (unten, als Fächer): Maus über eine Karte hebt sie an, ein Klick spielt sie aus bzw. wirft sie bei Schaden ab.
 - **Aktionen** (rechts): Symbole einsetzen. Bewegen geht auch per Klick auf einen hervorgehobenen Ort.
 - **Brett drehen:** linke Maustaste gedrückt halten und ziehen (waagerecht drehen, senkrecht neigen).
 - **Zoom:** Mausrad. Beim Ranzoomen wandert der Fokus zum Helden, der gerade am Zug ist.
-- **Ortsdetails:** Tooltip, wenn die Maus über einem Ort steht.
+- **Ortsdetails** erscheinen beim Überfahren der Karte mit der Maus.
+- **Nahansicht** per Rechtsklick auf einen Ort oder Klick auf das Porträt rechts. Ein weiterer Rechtsklick oder **R** zeigt wieder das ganze Brett.
+- **Alt + Ziehen** dreht die Miniaturen um ihre eigene Achse.
 - **Protokoll:** kleiner Button oben rechts.
 - **Storyline:** oben.
+
+## Ortskarten
+
+Blau steht für Zivilisten, Rot mit Maske für Handlanger. Die Tabelle zeigt den Aufbau **vor** Ultrons erstem Zug. Der Masterplan kann die Belegung schon vor der ersten Heldenkarte verändern.
+
+| Ort | Plätze | Blau | Rot | Optionale Aktion am Zugende |
+| --- | ---: | ---: | ---: | --- |
+| S.H.I.E.L.D. Headquarters | 4 | 1 | 1 | Eine Handkarte unter das eigene Deck legen und einen Krisenmarker von einem beliebigen Ziel entfernen. |
+| Stark Labs | 4 | 1 | 2 | Eine Handkarte gegen eine eigene Karte in der Storyline tauschen. Die Position bleibt erhalten. Der Tausch löst keinen Soforteffekt aus. |
+| Central Park | 5 | 2 | 2 | Bis zu zwei beliebig kombinierte Marker von hier an andere Orte mit freien Plätzen verschieben. Die Ziele dürfen unterschiedlich sein. |
+| Avengers Mansion | 3 | 1 | 0 | Die Hand auf drei Karten auffüllen. |
+| Times Square | 5 | 2 | 1 | Hier einen Zivilisten retten. Er zählt für die Mission. |
+| Avengers Tower | 3 | 1 | 0 | Eine Karte aus dem eigenen Deck wählen, den Rest mischen und die gewählte Karte obenauf legen. |
+| S.H.I.E.L.D. Helicarrier | 4 | 1 | 2 | Die eigene Figur an einen beliebigen anderen Ort bewegen. |
+| New York Police Headquarters | 4 | 2 | 1 | Einen Handlanger an einem beliebigen Ort entfernen. Die Mission bleibt unverändert. |
+
+Eine Bedrohung blockiert die Ortsaktion, bis sie beseitigt ist. Das grüne Häkchen zeigt die Freigabe. Bei einem gültigen Ziel erscheint die Aktion rechts. **Zug beenden** überspringt sie. Im Central Park beendet **Fertig** das Verschieben vorzeitig.
+
+Krisenmarker und Upload sind getrennte Spielwerte. Ultrons aktueller Masterplan erzeugt keine Krisenmarker. Daher erscheint die Aktion des S.H.I.E.L.D.-Hauptquartiers erst in Szenarien, die Krisen erzeugen. Beispielsweise platziert `{"op":"add_crisis","target":"location","where":"here","amount":1}` einen Marker am Ort des Effekts.
 
 ## Umgesetzte Regeln
 
@@ -66,7 +82,7 @@ Steuerung:
 
 **Schaden und K.O.**
 - Pro Schaden legt der Held 1 Handkarte (eigene Wahl) unter sein Deck.
-- Wer die letzte Handkarte abwirft, ist K.O.: Der Puck kippt um, der Held wird von allen Effekten ignoriert, und das BAM! des Tableaus wird ausgelöst.
+- Wer die letzte Handkarte abwirft, ist K.O.: Die Figur kippt um, der Held wird von allen Effekten ignoriert, und das BAM! des Tableaus wird ausgelöst.
 - Wer seine letzte Karte selbst spielt, führt den Zug noch zu Ende und ist danach K.O.
 
 **Sieg / Niederlage**
@@ -87,25 +103,31 @@ data/                    <- ALLE Spielinhalte als JSON (ohne Code erweiterbar)
 scripts/core/            <- Regel-Engine, komplett ohne Grafik
   game_controller.gd     Spielablauf, Aktionen, Schritt-Warteschlange
   effect_library.gd      Registry aller Effekt-Operationen ("op")
+  location_effects.gd    Ortsaktionen und Folgeentscheidungen
   content_db.gd          Lädt die JSON-Daten
   *_state.gd, *_card.gd  Datenmodelle
   deck.gd, sym.gd        Kartenstapel, Symbole/Marker
 scripts/view/            <- Darstellung
-  board_view.gd          3D-Brett, Kamera, Licht, Pucks
+  board_view.gd          3D-Brett, Kamera, Licht, Miniaturen
+  board_mesh.gd          Kartengeometrie, Druckflächen und Schatten
   location_view.gd       ein Ort (Plattform, Markerplätze, Bedrohung)
-  puck.gd                Figur (Puck oder später 3D-Modell)
+  puck.gd                Figur, Sockel und Bewegungsanimation
   hud.gd                 2D-Oberfläche (Storyline, Aktionen, Protokoll, Tooltip)
   hand_view.gd           Kartenhand als Fächer
-  card_view.gd           einzelne Karte (später mit Kartenbild über HeroCard.art)
+  card_view.gd           Handkarte mit Porträt oder eigenem Bild
 scenes/main.tscn, puck.tscn
-tests/sim_test.gd        Headless: 200 Bot-Partien + Konsistenzprüfungen
+tests/board_test.gd      Import, Spielfiguren, Kamera und Kartenauswahl
+tests/locations_test.gd  Ortsregeln und alle 28 möglichen Kombinationen
+tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
-assets/models, assets/textures   <- hier eure Modelle/Texturen ablegen
+assets/models/           Drei für den Spielbetrieb optimierte GLB-Dateien
+assets/textures/         Ortskarten, Marker, Symbole und Figurenporträts
+assets/fonts/            Barlow Condensed und Manrope mit OFL-Lizenzen
 ```
 
 ## Erweitern
 
-**Neuer Held:** eine Datei `data/heroes/<id>.json` anlegen (Volt als Vorlage) und die ID in `scenario.json` unter `heroes` eintragen. 2–4 Helden funktionieren, die Lebenspunkte des Schurken skalieren über `health`.
+**Neuer Held:** eine Datei `data/heroes/<id>.json` anlegen (`iron_man.json` als Vorlage) und die ID in `scenario.json` unter `heroes` eintragen. 2–4 Helden funktionieren, die Lebenspunkte des Schurken skalieren über `health`.
 
 **Neuer Schurke:** eine Datei `data/villains/<id>.json` anlegen und in `scenario.json` unter `villain` eintragen. Die Upload-Leiste ist optional (`plot.max` weglassen = keine Leiste).
 
@@ -115,6 +137,7 @@ assets/models, assets/textures   <- hier eure Modelle/Texturen ablegen
 - `damage_heroes`, `advance_plot`, `spawn`
 - `defeat_thugs`, `rescue_civilians`, `gain_tokens`
 - `draw`, `move_hero`, `invulnerable`
+- `discard_for_crisis`, `add_crisis`, `swap_storyline`, `relocate_tokens`, `draw_to`, `search_deck`, `discard_thug`
 - `set_villain_interval`, `set_villain_damageable`, `log`
 
 Ortsangaben (`where`):
@@ -126,14 +149,15 @@ Eine neue Operation ist eine Funktion `func(game, params, ctx)` in `effect_libra
 Bedrohungen haben drei Auslöser (`trigger`): `bam`, `villain_arrives` oder `constant`. Dazu kommen Dauereffekte über `passives`, aktuell `villain_invulnerable` und `no_draw_here`. Neue Passives prüft man im Controller mit `loc.has_passive("...")`.
 
 **Modelle und Texturen:**
-- Bei Held, Schurke und Ort gibt es die Felder `model` (z. B. `res://assets/models/volt.glb`) und `texture`.
+- Bei Held, Schurke und Ort gibt es die Felder `model` (z. B. `res://assets/models/iron_man.glb`) und `texture`.
 - Ein gesetztes `model` ersetzt den Puck bzw. wird auf den Ort gesetzt, `texture` landet auf Puck bzw. Plattform.
-- Karten haben ein Feld `art` für spätere Kartenbilder.
+- Die Ortskarten verwenden den mittleren Bildausschnitt der WebP-Dateien. Die tatsächliche Belegung und die aktuellen Bedrohungen werden in 3D darübergelegt.
+- Heldenkarten übernehmen das Porträt aus `TableStyle.PORTRAITS`. Das optionale Feld `art` übersteuert es.
 
 **Eigene Figurenmodelle (.glb):**
 - Datei nach `assets/models/` legen und beim Helden bzw. Schurken eintragen: `"model": "res://assets/models/<datei>.glb"`.
-- Das Modell wird automatisch auf Spielfigurengröße skaliert (`Puck.MODEL_HEIGHT`) und mittig auf einen flachen Sockel in der Figurenfarbe gestellt (blau Held, rot Schurke).
-- Es schaut immer zur Kamera und wird bei K.O. hingelegt und abgedunkelt.
+- Das Modell wird automatisch auf Spielfigurengröße skaliert (`Puck.MODEL_HEIGHT`) und mittig auf einen flachen Sockel in der Figurenfarbe gestellt (Gold für den aktiven Helden).
+- Es schaut anfangs zur Kamera und wird bei K.O. hingelegt und abgedunkelt.
 - Ohne Modell erscheint der runde Puck.
 
 **Online-Modus (später):**
@@ -156,5 +180,13 @@ godot --headless --export-release "Windows Desktop" build/windows/StorylineHeroe
 
 ```bash
 godot --headless --import
+godot --headless --script res://tests/locations_test.gd
+godot --headless --script res://tests/board_test.gd
 godot --headless --script res://tests/sim_test.gd
+```
+
+Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes` oder `villain`.
+
+```bash
+godot --script res://tests/screenshot.gd -- spielbrett.png 0 board 26
 ```

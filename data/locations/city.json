@@ -1,26 +1,74 @@
 [
-	{ "id": "hafenkai", "name": "Hafenkai", "slots": 4, "start": ["thug"],
-	  "end_of_turn": { "text": "Bewege dich zu einem beliebigen Ort.",
-	                   "effects": [ { "op": "move_hero", "where": "choose_any" } ] } },
-	{ "id": "forschungslabor", "name": "Forschungslabor", "slots": 4, "start": ["civilian"],
-	  "end_of_turn": { "text": "Ziehe 1 Karte.",
-	                   "effects": [ { "op": "draw", "amount": 1, "target": "self" } ] } },
-	{ "id": "rathausplatz", "name": "Rathausplatz", "slots": 5, "start": ["civilian", "civilian"],
-	  "end_of_turn": { "text": "Rette 1 Zivilisten an diesem Ort.",
-	                   "effects": [ { "op": "rescue_civilians", "amount": 1, "where": "here" } ] } },
-	{ "id": "umspannwerk", "name": "Umspannwerk", "slots": 4, "start": ["thug"],
-	  "end_of_turn": { "text": "Besiege 1 Handlanger an diesem Ort.",
-	                   "effects": [ { "op": "defeat_thugs", "amount": 1, "where": "here" } ] } },
-	{ "id": "krankenhaus", "name": "Krankenhaus", "slots": 4, "start": ["civilian"],
-	  "end_of_turn": { "text": "Erhalte 1 Heldentat-Marker.",
-	                   "effects": [ { "op": "gain_tokens", "target": "self", "tokens": { "heroic": 1 } } ] } },
-	{ "id": "ubahn_knoten", "name": "U-Bahn-Knoten", "slots": 5, "start": ["thug", "civilian"],
-	  "end_of_turn": { "text": "Erhalte 1 Bewegungsmarker.",
-	                   "effects": [ { "op": "gain_tokens", "target": "self", "tokens": { "move": 1 } } ] } },
-	{ "id": "marktviertel", "name": "Marktviertel", "slots": 4, "start": ["civilian", "thug"],
-	  "end_of_turn": { "text": "Besiege 1 Handlanger an einem angrenzenden Ort.",
-	                   "effects": [ { "op": "defeat_thugs", "amount": 1, "where": "choose_adjacent" } ] } },
-	{ "id": "wolkenturm", "name": "Wolkenturm", "slots": 3, "start": ["civilian"],
-	  "end_of_turn": { "text": "Erhalte 1 Angriffsmarker.",
-	                   "effects": [ { "op": "gain_tokens", "target": "self", "tokens": { "attack": 1 } } ] } }
+	{
+		"id": "shield_hq", "name": "S.H.I.E.L.D. Headquarters",
+		"texture": "res://assets/textures/locations/shield_hq.webp",
+		"slots": 4, "start": ["civilian", "thug"],
+		"end_of_turn": {
+			"text": "Lege 1 Handkarte unter dein Deck, um 1 Krisenmarker von einem beliebigen Ziel zu entfernen.",
+			"effects": [{ "op": "discard_for_crisis" }]
+		}
+	},
+	{
+		"id": "stark_labs", "name": "Stark Labs",
+		"texture": "res://assets/textures/locations/stark_labs.webp",
+		"slots": 4, "start": ["civilian", "thug", "thug"],
+		"end_of_turn": {
+			"text": "Tausche 1 Handkarte gegen 1 deiner Karten in der Storyline.",
+			"effects": [{ "op": "swap_storyline" }]
+		}
+	},
+	{
+		"id": "central_park", "name": "Central Park",
+		"texture": "res://assets/textures/locations/central_park.webp",
+		"slots": 5, "start": ["civilian", "civilian", "thug", "thug"],
+		"end_of_turn": {
+			"text": "Verschiebe bis zu 2 Zivilisten oder Handlanger in beliebiger Kombination von hier an andere Orte.",
+			"effects": [{ "op": "relocate_tokens", "amount": 2 }]
+		}
+	},
+	{
+		"id": "avengers_mansion", "name": "Avengers Mansion",
+		"texture": "res://assets/textures/locations/avengers_mansion.webp",
+		"slots": 3, "start": ["civilian"],
+		"end_of_turn": {
+			"text": "Ziehe Karten, bis du 3 Handkarten hast.",
+			"effects": [{ "op": "draw_to", "amount": 3 }]
+		}
+	},
+	{
+		"id": "times_square", "name": "Times Square",
+		"texture": "res://assets/textures/locations/times_square.webp",
+		"slots": 5, "start": ["civilian", "civilian", "thug"],
+		"end_of_turn": {
+			"text": "Rette 1 Zivilisten an diesem Ort.",
+			"effects": [{ "op": "rescue_civilians", "amount": 1, "where": "here" }]
+		}
+	},
+	{
+		"id": "avengers_tower", "name": "Avengers Tower",
+		"texture": "res://assets/textures/locations/avengers_tower.webp",
+		"slots": 3, "start": ["civilian"],
+		"end_of_turn": {
+			"text": "Wähle 1 Karte aus deinem Deck. Mische den Rest und lege die gewählte Karte obenauf.",
+			"effects": [{ "op": "search_deck" }]
+		}
+	},
+	{
+		"id": "helicarrier", "name": "S.H.I.E.L.D. Helicarrier",
+		"texture": "res://assets/textures/locations/helicarrier.webp",
+		"slots": 4, "start": ["civilian", "thug", "thug"],
+		"end_of_turn": {
+			"text": "Bewege dich zu einem beliebigen anderen Ort.",
+			"effects": [{ "op": "move_hero", "where": "choose_any" }]
+		}
+	},
+	{
+		"id": "nypd", "name": "New York Police Headquarters",
+		"texture": "res://assets/textures/locations/nypd.webp",
+		"slots": 4, "start": ["civilian", "civilian", "thug"],
+		"end_of_turn": {
+			"text": "Entferne 1 Handlanger von einem beliebigen Ort. Er zählt nicht für die Mission.",
+			"effects": [{ "op": "discard_thug", "where": "choose_any" }]
+		}
+	}
 ]

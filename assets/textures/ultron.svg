@@ -1,0 +1,17 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="384" height="384" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="t" x1="0" x2="0.5" y2="1"><stop stop-color="#f6fbff"/><stop offset="1" stop-color="#8797b0"/></linearGradient>
+ <g id="half">
+ <path fill="#172337" stroke="#101720" stroke-width="4" d="M65 6Q23 3 19 43L3 33L14 76L22 79L22 90L51 118L65 118Z"/>
+ <path fill="url(#t)" d="M63 7Q28 4 22 41L20 58L54 70L57 59L57 69H65V31H56L48 9L52 9L58 28H65V7Z"/>
+ <path fill="#b5cbe1" d="M4 35L15 69L19 72L17 53Z"/>
+ <path fill="#ff372c" d="M34 19L37 16L42 42L50 45L51 54L47 53L46 48L38 45Z"/>
+ <path fill="#ff4435" d="M25 64L49 72L46 76L28 73Z"/>
+ <path fill="#ffc354" d="M32 66Q32 74 40 69Z"/>
+ <path fill="#b5c5d5" d="M23 70L29 76L47 80L55 72L65 72V95H53L49 102L46 92L23 82Z"/>
+ <path fill="#ff5139" d="M28 87L42 94L37 96L30 92ZM53 102L55 98H65V102Z"/>
+ <path fill="#8496ac" d="M28 94L50 106L65 105V115H52Z"/>
+ </g>
+</defs>
+<use xlink:href="#half"/><use xlink:href="#half" transform="translate(128 0) scale(-1 1)"/>
+</svg>

@@ -1,0 +1,173 @@
+class_name LocationEffects
+extends RefCounted
+## Optionale Ortsaktionen. Der Controller wartet auf jede Entscheidung,
+## auch auf den zweiten Marker im Central Park.
+
+
+static func register_into(library: EffectLibrary) -> void:
+	library.register("draw_to", _draw_to)
+	library.register("search_deck", _search_deck)
+	library.register("swap_storyline", _swap_storyline)
+	library.register("discard_for_crisis", _discard_for_crisis)
+	library.register("relocate_tokens", _relocate_tokens)
+	library.register("discard_thug", _discard_thug)
+	library.register("add_crisis", _add_crisis)
+
+
+static func available(game, loc: LocationState, hero: HeroState) -> bool:
+	if not loc.end_of_turn_available():
+		return false
+	if loc.end_of_turn_effects.size() != 1:
+		return true
+	var effect: Dictionary = loc.end_of_turn_effects.front()
+	match effect.get("op", ""):
+		"draw_to":
+			return hero.hand.size() < int(effect.amount) and not hero.deck.is_empty()
+		"search_deck":
+			return not hero.deck.is_empty()
+		"swap_storyline":
+			return not hero.hand.is_empty() and not _own_cards(game, hero).is_empty()
+		"discard_for_crisis":
+			return not hero.hand.is_empty() and not game.crisis_tokens.is_empty()
+		"relocate_tokens":
+			return not loc.tokens.is_empty() and not _destinations(game, loc).is_empty()
+		"discard_thug":
+			return game.locations.any(func(l): return l.count(Sym.THUG) > 0)
+		"rescue_civilians":
+			if effect.get("where", "here") == "here":
+				return loc.count(Sym.CIVILIAN) > 0
+	return true
+
+
+static func _draw_to(game, params: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var drawn := hero.draw_cards(maxi(0, int(params.amount) - hero.hand.size()))
+	game.log_msg("  %s zieht %d Karte(n)." % [hero.name, drawn])
+
+
+static func _card_option(card: HeroCard, index: int) -> Dictionary:
+	return {"value": index, "label": "%s · %s" % [card.name, Sym.list_text(card.symbols)],
+		"details": card.describe()}
+
+
+static func _choose_hand(game, hero: HeroState, prompt: String, on_pick: Callable) -> void:
+	var options := []
+	for i in hero.hand.size():
+		var option := _card_option(hero.hand[i], i)
+		option.card_index = i
+		options.append(option)
+	game.ask(prompt, options, on_pick, hero, "hand")
+
+
+static func _search_deck(game, _params: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	for i in hero.deck.size():
+		options.append(_card_option(hero.deck.cards[i], i))
+	var select := func(i: int):
+		var chosen: HeroCard = hero.deck.cards.pop_at(i)
+		hero.deck.shuffle(game.rng)
+		hero.deck.cards.push_front(chosen)
+		game.log_msg("  %s legt „%s“ auf das gemischte Deck." % [hero.name, chosen.name])
+	game.ask("Welche Karte soll ganz oben liegen?", options, select, hero, "deck")
+
+
+static func _own_cards(game, hero: HeroState) -> Array:
+	var result := []
+	for i in game.storyline.size():
+		var entry: Dictionary = game.storyline[i]
+		if entry.get("hero") == hero and entry.type == "hero":
+			var option := _card_option(entry.card, i)
+			option.label = "#%02d  %s" % [i + 1, option.label]
+			result.append(option)
+	return result
+
+
+static func _swap_storyline(game, _params: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var targets := _own_cards(game, hero)
+	if targets.is_empty():
+		return
+	var pick_hand := func(hand_index: int):
+		var swap := func(story_index: int):
+			var entry: Dictionary = game.storyline[story_index]
+			var old_card: HeroCard = entry.card
+			entry.card = hero.hand[hand_index]
+			hero.hand[hand_index] = old_card
+			game.log_msg("  %s tauscht „%s“ gegen „%s“." % [hero.name, entry.card.name, old_card.name])
+		game.ask("Welche eigene Karte nimmst du aus der Storyline?", targets, swap, hero, "storyline")
+	_choose_hand(game, hero, "Wähle die Handkarte für den Tausch.", pick_hand)
+
+
+static func _add_crisis(game, params: Dictionary, ctx: Dictionary) -> void:
+	var count := int(params.get("amount", 1))
+	var key := str(params.get("target", "location"))
+	if key == "location":
+		for i in game.effects.resolve_locations(game, params.get("where", "here"), ctx):
+			game.add_crisis(game.locations[i], count)
+	elif key == "villain":
+		game.add_crisis(game.villain, count)
+	elif ctx.has(key):
+		game.add_crisis(ctx[key], count)
+
+
+static func _discard_for_crisis(game, _params: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var targets := []
+	for target in game.crisis_tokens:
+		var label := "%s  ×%d" % [target.name, game.crisis_tokens[target]]
+		targets.append({"label": label, "value": target})
+	if targets.is_empty():
+		return
+	var pay := func(i: int):
+		var remove := func(target):
+			var card: HeroCard = hero.hand.pop_at(i)
+			hero.deck.put_bottom(card)
+			game.remove_crisis(target)
+			game.log_msg("  %s legt „%s“ unter das Deck und entfernt 1 Krise bei %s." % [hero.name, card.name, target.name])
+		game.ask("Wo entfernst du 1 Krisenmarker?", targets, remove, hero, "crisis")
+	_choose_hand(game, hero, "Welche Handkarte legst du unter dein Deck?", pay)
+
+
+static func _discard_thug(game, _params: Dictionary, ctx: Dictionary) -> void:
+	var targets := []
+	for loc in game.locations:
+		if loc.count(Sym.THUG) > 0:
+			targets.append({"label": loc.name, "value": loc.index, "location": loc.index})
+	var discard := func(i: int):
+		# Das Entfernen eines Markers zählt nicht als Sieg für die Mission.
+		game.locations[i].remove_token(Sym.THUG)
+		game.log_msg("  1 Handlanger in %s wurde entfernt." % game.locations[i].name)
+	game.ask("Wo entfernst du 1 Handlanger?", targets, discard, ctx.hero, "location")
+
+
+static func _destinations(game, source: LocationState) -> Array:
+	var result := []
+	for loc in game.locations:
+		if loc != source and loc.free_slots() > 0:
+			result.append({"label": loc.name, "value": loc.index, "location": loc.index})
+	return result
+
+
+static func _relocate_tokens(game, params: Dictionary, ctx: Dictionary) -> void:
+	var remaining := int(params.amount)
+	var origin: LocationState = game.locations[ctx.location]
+	var destinations := _destinations(game, origin)
+	if remaining <= 0 or destinations.is_empty() or origin.tokens.is_empty():
+		return
+	var options := []
+	for token in [Sym.CIVILIAN, Sym.THUG]:
+		if origin.count(token) > 0:
+			options.append({"label": "%s verschieben" % Sym.label(token), "value": token})
+	options.append({"label": "Fertig", "value": ""})
+	var choose_token := func(token: String):
+		if token.is_empty():
+			return
+		var transfer := func(i: int):
+			var dest: LocationState = game.locations[i]
+			if dest.free_slots() > 0 and origin.remove_token(token):
+				dest.add_token(token)
+				game.log_msg("  %s von %s nach %s verschoben." % [Sym.label(token), origin.name, dest.name])
+				_relocate_tokens(game, {"amount": remaining - 1}, ctx)
+		game.ask("Wohin mit dem Marker?", destinations, transfer, ctx.hero, "location")
+	game.ask("Marker verschieben · noch %d möglich" % remaining, options, choose_token, ctx.hero, "token")

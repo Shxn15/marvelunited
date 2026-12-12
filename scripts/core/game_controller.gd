@@ -26,6 +26,8 @@ var villain: VillainState
 var storyline: Array = []   # {"type": "hero"/"villain", "card": ..., "hero": HeroState}
 var missions: Array = []    # {"id","name","counter","slots","progress","complete"}
 var missions_completed := 0
+# Krisen gehören zum jeweiligen Spielobjekt und belegen keine Personenplätze.
+var crisis_tokens: Dictionary = {}
 var villain_interval := 3
 var villain_damageable := false
 var hero_cards_since_villain := 0
@@ -124,6 +126,13 @@ func _shuffle(arr: Array) -> void:
 
 
 # ================================================================== Schritt-Warteschlange
+
+## Beim Schließen der Szene können noch Rückrufe auf diese Partie verweisen.
+func abandon() -> void:
+	pending.clear()
+	_queue.clear()
+	_staging.clear()
+
 
 func _add_steps(steps: Array) -> void:
 	if _in_step:
@@ -287,7 +296,7 @@ func _villain_move(card: MasterPlanCard) -> void:
 		log_msg("  %s bleibt in %s." % [villain.name, loc.name])
 	# Bedrohung mit "Schurke kommt an" am Zielort ausloesen (auch bei Bewegung 0)
 	if loc.has_active_threat() and loc.threat.trigger == "villain_arrives":
-		log_msg("  Bedrohung \"%s\" wird ausgeloest." % loc.threat.name)
+		log_msg("  Bedrohung \"%s\" wird ausgelöst." % loc.threat.name)
 		queue_effects(loc.threat.effects, {"location": loc.index, "threat": loc.threat})
 
 
@@ -334,6 +343,18 @@ func place_token(loc_index: int, token: String) -> void:
 	else:
 		log_msg("  [color=#ffab40]Ueberlauf in %s![/color] %s" % [loc.name, villain.overflow_text])
 		queue_effects(villain.overflow_effects, {"location": loc_index})
+
+
+func add_crisis(target, amount := 1) -> void:
+	if target != null and amount > 0:
+		crisis_tokens[target] = int(crisis_tokens.get(target, 0)) + amount
+
+
+func remove_crisis(target) -> void:
+	if int(crisis_tokens.get(target, 0)) > 1:
+		crisis_tokens[target] -= 1
+	else:
+		crisis_tokens.erase(target)
 
 
 func advance_plot(amount: int) -> void:
@@ -451,7 +472,7 @@ func get_actions() -> Array:
 
 	if _pool_has(Sym.MOVE):
 		for n in neighbors(h.location):
-			actions.append({"kind": "move", "to": n, "label": "Bewegen -> %s" % locations[n].name})
+			actions.append({"kind": "move", "to": n, "label": "Nach %s" % locations[n].name})
 	if _pool_has(Sym.ATTACK):
 		if loc.count(Sym.THUG) > 0:
 			actions.append({"kind": "attack_thug", "label": "Angriff: Handlanger besiegen"})
@@ -467,9 +488,9 @@ func get_actions() -> Array:
 					lbl = "Angriff: Scherge \"%s\" 1 Schaden" % loc.threat.name
 				actions.append({"kind": "threat", "symbol": s, "label": lbl})
 	if not turn.get("special_used", true):
-		actions.append({"kind": "special", "label": "Spezialeffekt: " + turn["card"].special_text})
-	if loc.end_of_turn_available():
-		actions.append({"kind": "end_turn", "use_location": true, "label": "Ortseffekt + Zug beenden: " + loc.end_of_turn_text})
+		actions.append({"kind": "special", "label": "Spezial · " + turn["card"].special_text})
+	if LocationEffects.available(self, loc, h):
+		actions.append({"kind": "end_turn", "use_location": true, "label": "Zugende · " + loc.end_of_turn_text})
 	actions.append({"kind": "end_turn", "use_location": false, "label": "Zug beenden"})
 	return actions
 
@@ -522,7 +543,7 @@ func _do_action(a: Dictionary) -> void:
 				return
 			phase = Phase.VILLAIN  # Eingaben sperren, bis der naechste Zug beginnt
 			var loc: LocationState = locations[h.location]
-			if bool(a.get("use_location", false)) and loc.end_of_turn_available():
+			if bool(a.get("use_location", false)) and LocationEffects.available(self, loc, h):
 				log_msg("  Ortseffekt %s: %s" % [loc.name, loc.end_of_turn_text])
 				queue_effects(loc.end_of_turn_effects, {"hero": h, "location": h.location})
 			_add_steps([_finish_hero_turn.bind(true)])
@@ -548,6 +569,7 @@ func rescue_civilian(loc_index: int) -> void:
 
 
 func _threat_cleared(loc: LocationState) -> void:
+	crisis_tokens.erase(loc.threat)
 	log_msg("  [color=#81c784]Bedrohung \"%s\" beseitigt! Ortseffekt von %s ist frei.[/color]" % [loc.threat.name, loc.name])
 	_mission_progress("threat")
 
@@ -595,7 +617,7 @@ func _discard_for_damage(h: HeroState) -> void:
 	var options: Array = []
 	for i in h.hand.size():
 		options.append({"label": h.hand[i].name, "value": i, "card_index": i})
-	ask("%s erleidet Schaden: Waehle eine Karte zum Abwerfen." % h.name, options, _discard_card.bind(h), h, "discard")
+	ask("%s erleidet Schaden. Wähle eine Handkarte zum Abwerfen." % h.name, options, _discard_card.bind(h), h, "discard")
 
 
 func _discard_card(index: int, h: HeroState) -> void:

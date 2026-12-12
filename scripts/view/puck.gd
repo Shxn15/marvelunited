@@ -3,9 +3,9 @@ extends Node3D
 ## Spielfigur. Ohne Modell: runder Stein (Puck) in der Figurenfarbe.
 ## Mit Modell (model_path, z.B. eine .glb): Das Modell wird automatisch auf
 ## MODEL_HEIGHT skaliert, mittig auf einen flachen Sockel in der Figurenfarbe gestellt
-## und der Name schwebt darueber.
+## und der Sockel zeigt den aktiven Helden an.
 
-const MODEL_HEIGHT := 1.25      # Zielhoehe eines Modells in Welt-Einheiten
+const MODEL_HEIGHT := 1.93      # Zielhoehe eines Modells in Welt-Einheiten
 const BASE_HEIGHT_SCALE := 0.35  # Sockel = flachgedrueckter Puck
 
 @onready var body: MeshInstance3D = $Body
@@ -37,14 +37,14 @@ func configure(p_name: String, p_color: Color, model_path := "", texture_path :=
 	if model_path != "" and ResourceLoader.exists(model_path):
 		var scene = load(model_path)
 		if scene is PackedScene:
-			_attach_model(scene.instantiate())
+			_attach_model(scene.instantiate(), model_path.get_file() in ["iron_man.glb","black_widow.glb","ultron.glb"])
 
 
 func has_model() -> bool:
 	return _model_root != null
 
 
-func _attach_model(model: Node3D) -> void:
+func _attach_model(model: Node3D, centered_base: bool) -> void:
 	_model_root = Node3D.new()
 	_model_root.name = "ModelRoot"
 	add_child(_model_root)
@@ -55,18 +55,37 @@ func _attach_model(model: Node3D) -> void:
 	if aabb.size.y > 0.0:
 		var s := MODEL_HEIGHT / aabb.size.y
 		model.scale = Vector3.ONE * s
-		var center := aabb.get_center()
+		# Die Figuren stehen auf einem kreisrunden, im GLB zentrierten Fuß.
+		# Seitlich ausgestreckte Arme dürfen den Fuß nicht verschieben.
 		var base_top := body.mesh.get_aabb().size.y * BASE_HEIGHT_SCALE
+		var center := Vector3.ZERO if centered_base else aabb.get_center()
 		model.position = Vector3(-center.x * s, -aabb.position.y * s + base_top, -center.z * s)
 	# Puck wird zum flachen Sockel in Figurenfarbe
-	body.scale = Vector3(1.0, BASE_HEIGHT_SCALE, 1.0)
+	body.scale = Vector3(1.86, BASE_HEIGHT_SCALE, 1.86)
 	body.position.y = body.mesh.get_aabb().size.y * BASE_HEIGHT_SCALE * 0.5
-	name_label.position.y = MODEL_HEIGHT + 0.35
+	BoardMesh.contact(self, Vector2(1.46,1.46), Vector3(0,0.001,0), 0.73, 0.25, 0.86)
+	BoardMesh.disc(self, 0.72, 0.026, 0.014, Color("#091322"))
+	name_label.visible = false
+	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+
+## Manche Godot-Importer behalten COLOR_0 im Mesh, aktivieren es aber
+## nicht am Material. Die Miniaturen verwenden es für Hauttöne und Schatten.
+static func apply_paint(mi: MeshInstance3D) -> void:
+	if not mi.mesh is ArrayMesh:
+		return
+	for i in mi.mesh.get_surface_count():
+		var material := mi.get_active_material(i) as StandardMaterial3D
+		if material and mi.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR:
+			var paint := material.duplicate() as StandardMaterial3D
+			paint.vertex_color_use_as_albedo = true
+			mi.set_surface_override_material(i, paint)
 
 
 func _collect_meshes(node: Node) -> void:
 	if node is MeshInstance3D:
 		_model_meshes.append(node)
+		apply_paint(node)
 	for c in node.get_children():
 		_collect_meshes(c)
 
@@ -113,6 +132,8 @@ func set_ko(ko: bool) -> void:
 
 
 func set_active(active: bool) -> void:
+	if has_model():
+		_material.albedo_color = Color("#ffda4c") if active else color
 	name_label.outline_modulate = Color("#ffd54f") if active else Color.BLACK
 	name_label.font_size = 50 if active else 40
 

@@ -29,8 +29,8 @@ const COLORS := {
 	ATTACK: Color("#e53935"),
 	HEROIC: Color("#fbc02d"),
 	WILD: Color("#ab47bc"),
-	CIVILIAN: Color("#e8f1ff"),
-	THUG: Color("#4a2b5e"),
+	CIVILIAN: Color("#53c5ff"),
+	THUG: Color("#ff4840"),
 }
 
 

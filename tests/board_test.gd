@@ -1,0 +1,88 @@
+extends SceneTree
+## Startet die echte Hauptszene einschließlich Importen, HUD und Spielfiguren.
+## godot --headless --script res://tests/board_test.gd
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	var main := load("res://scenes/main.tscn").instantiate() as Node
+	main.setup_seed = 26
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	var board: BoardView = main.board
+	var hud: Hud = main.hud
+	var game: GameController = main.game
+	assert(board.location_views.size() == 6)
+	var actors := game.heroes + [game.villain]
+	var figures := board.hero_pucks + [board.villain_puck]
+	for i in actors.size():
+		var p: Puck = figures[i]
+		assert(p.has_model() and p.display_name == actors[i].name)
+		assert(not p._model_meshes.is_empty())
+		assert(p._model_root.get_child(0).scene_file_path == actors[i].model)
+	for l in game.locations:
+		var v: LocationView = board.location_views[l.index]
+		assert(v._tokens.size() == l.slots)
+		for j in l.slots:
+			assert(v._tokens[j].visible == (j < l.tokens.size()))
+			if j < l.tokens.size():
+				var print_mat = v._tokens[j].get_surface_override_material(0)
+				assert(print_mat.albedo_texture == LocationView.TOKENS[l.tokens[j]])
+	var hero := game.active_hero()
+	board.inspect_location(hero.location)
+	board._process(0.5)
+	assert(board.zoom_amount() > 0.7)
+	assert(board.location_views.filter(func(v): return v.visible).size() == 1)
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	board._unhandled_input(down)
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(220,0)
+	motion.relative = motion.position
+	motion.alt_pressed = true
+	board._unhandled_input(motion)
+	board._process(0.5)
+	assert(absf(board.hero_pucks[0].rotation.y) > 1.0)
+	motion.alt_pressed = false
+	board._unhandled_input(motion)
+	assert(absf(board._yaw) > 1.0)
+	down.pressed = false
+	board._input(down)
+	board.reset_camera()
+	board._process(0.5)
+	assert(board.zoom_amount() == 0.0)
+	assert(board.location_views.all(func(v): return v.visible))
+
+	# Stark Labs über die Kartenhand ansteuern. Der Tausch darf den
+	# Storyline-Eintrag weder duplizieren noch seine Symbole sofort spielen.
+	var loc := LocationState.from_dict(game.db.locations.stark_labs,hero.location)
+	loc.slots = game.locations[hero.location].slots
+	game.locations[hero.location] = loc
+	var first: HeroCard = hero.hand.front()
+	hud.hand_view._cards[0].card_pressed.emit(hud.hand_view._cards[0])
+	assert(game.phase == GameController.Phase.HERO_ACTIONS)
+	var chosen: HeroCard = hero.hand.front()
+	var use := game.get_actions().filter(func(a): return a.get("use_location",false))
+	assert(use.size() == 1)
+	game.perform(use.front())
+	assert(game.pending.kind == "hand" and hud.hand_view._cards[0].interactive)
+	hud.hand_view._cards[0].card_pressed.emit(hud.hand_view._cards[0])
+	assert(game.storyline.back().card == chosen and hero.hand.front() == first)
+	assert(game.active_hero() != hero)
+	hud.show_location(loc.index)
+	assert(hud._tooltip.visible)
+	hud.hide_location(loc.index)
+	assert(not hud._tooltip.visible)
+	# Die Szene auch mit ausstehender Auswahl ohne Zyklen verlassen.
+	game.damage_hero(game.active_hero(),1)
+	game.process()
+	assert(game.pending.kind == "discard")
+	main.queue_free()
+	await process_frame
+	assert(game.pending.is_empty())
+	print("BOARD_TEST_OK")
+	quit()

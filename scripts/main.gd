@@ -6,6 +6,7 @@ extends Node
 @onready var hud: Hud = $HUD
 
 var game: GameController
+var setup_seed := 0  # 0 = zufällig, feste Werte für reproduzierbare Screenshots
 
 
 func _ready() -> void:
@@ -13,7 +14,7 @@ func _ready() -> void:
 	var db := ContentDB.new()
 	db.load_all()
 	game = GameController.new()
-	game.setup(db)  # mischt alle Decks, spielt den ersten Schurkenzug
+	game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
 	board.setup(game)
 	hud.setup(game)
 	game.changed.connect(_refresh)
@@ -25,6 +26,8 @@ func _ready() -> void:
 	board.screen_margin_right = m["right"]
 	board.screen_margin_top = m["top"]
 	board.screen_margin_bottom = m["bottom"]
+	hud.camera_reset.connect(board.reset_camera)
+	hud.inspect_requested.connect(board.inspect_location)
 	hud.restart_requested.connect(func(): get_tree().reload_current_scene())
 	_refresh()
 
@@ -48,3 +51,8 @@ func _on_location_clicked(index: int) -> void:
 		if a["kind"] == "move" and int(a["to"]) == index:
 			game.perform(a)
 			return
+
+
+func _exit_tree() -> void:
+	if game:
+		game.abandon()

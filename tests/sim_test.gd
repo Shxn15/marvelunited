@@ -10,7 +10,7 @@ func _init() -> void:
 	var db := ContentDB.new()
 	db.load_all()
 	assert(db.heroes.size() >= 2, "Helden fehlen")
-	assert(db.villains.has("nullcore"), "Schurke fehlt")
+	assert(db.villains.has(db.scenario.villain), "Schurke fehlt")
 	for hid in db.heroes:
 		var count := 0
 		for e in db.heroes[hid]["deck"]:

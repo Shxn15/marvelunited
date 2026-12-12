@@ -1,6 +1,6 @@
 {
-	"heroes": ["volt", "shade"],
-	"villain": "nullcore",
+	"heroes": ["iron_man", "black_widow"],
+	"villain": "ultron",
 	"location_count": 6,
 	"location_pool": [],
 	"starting_hand": 3,
@@ -12,11 +12,11 @@
 		{ "id": "threats", "name": "Bedrohungen beseitigen", "counter": "threat", "slots": 4 }
 	],
 	"mission_rewards": [
-		{ "text": "Erste Mission erfuellt: Der Schurke spielt jetzt nach je 2 Heldenkarten.",
+		{ "text": "Erste Mission erfüllt: Der Schurke spielt jetzt nach je 2 Heldenkarten.",
 		  "effects": [ { "op": "set_villain_interval", "value": 2 } ] },
-		{ "text": "Zweite Mission erfuellt: Der Schurke kann jetzt Schaden erleiden.",
+		{ "text": "Zweite Mission erfüllt: Der Schurke kann jetzt Schaden erleiden.",
 		  "effects": [ { "op": "set_villain_damageable" } ] },
-		{ "text": "Dritte Mission erfuellt: Jeder Held zieht sofort 1 Karte.",
+		{ "text": "Dritte Mission erfüllt: Jeder Held zieht sofort 1 Karte.",
 		  "effects": [ { "op": "draw", "amount": 1, "target": "all" } ] }
 	]
 }

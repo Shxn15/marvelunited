@@ -1,12 +1,10 @@
 class_name CardView
 extends Control
-## Darstellung einer Heldenkarte (Platzhalter-Layout, spaeter durch Kartenbild ersetzbar:
-## HeroCard.art -> wird als Hintergrundbild verwendet, falls vorhanden).
-
+## Handkarte mit zugehörigem Figurenporträt und eigenen Aktionsfarben.
 signal card_pressed(card_view: CardView)
 signal hover_changed(card_view: CardView, hovering: bool)
 
-const CARD_SIZE := Vector2(170, 240)
+const CARD_SIZE := Vector2(185, 242)
 
 var card: HeroCard
 var hero_color := Color("#2f7bff")
@@ -30,85 +28,57 @@ func setup(p_card: HeroCard, p_color: Color, hint_text: String, p_interactive: b
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if interactive else Control.CURSOR_ARROW
 
-	var bg := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = hero_color.darkened(0.55)
-	sb.border_color = hero_color.lightened(0.25)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(12)
-	sb.shadow_color = Color(0, 0, 0, 0.5)
-	sb.shadow_size = 6
-	bg.add_theme_stylebox_override("panel", sb)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-
-	if card.art != "" and ResourceLoader.exists(card.art):
-		var art := TextureRect.new()
-		art.texture = load(card.art)
-		art.set_anchors_preset(Control.PRESET_FULL_RECT)
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		add_child(art)
-
-	var box := VBoxContainer.new()
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	box.offset_left = 10
-	box.offset_right = -10
-	box.offset_top = 8
-	box.offset_bottom = -10
-	box.add_theme_constant_override("separation", 6)
-	add_child(box)
-
-	var title := Label.new()
-	title.text = card.name
+	var title := TableStyle.title(card.name.to_upper(), 22, TableStyle.INK)
+	title.position = Vector2(6,7)
+	title.size = Vector2(CARD_SIZE.x - 12, 31)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_outline_color", Color.BLACK)
-	title.add_theme_constant_override("outline_size", 4)
-	box.add_child(title)
+	if title.get_minimum_size().x > CARD_SIZE.x-16:
+		title.add_theme_font_size_override("font_size", 18)
+	add_child(title)
 
-	# Symbolleiste oben (sichtbar, auch wenn die Karte im Faecher halb verdeckt ist).
-	# Diese Symbole darf auch der naechste Held nutzen.
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 4)
-	box.add_child(row)
-	if card.symbols.is_empty():
-		var none := Label.new()
-		none.text = "keine Symbole"
-		none.add_theme_font_size_override("font_size", 12)
-		none.modulate = Color(1, 1, 1, 0.6)
-		row.add_child(none)
+	var row := VBoxContainer.new()
+	row.position = Vector2(10,48)
+	row.size = Vector2(79,67)
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	row.add_theme_constant_override("separation", 3)
+	add_child(row)
 	for s in card.symbols:
 		row.add_child(_symbol_chip(s))
-
 	if card.has_special():
-		var sp := PanelContainer.new()
-		var ssb := StyleBoxFlat.new()
-		ssb.bg_color = Color(0, 0, 0, 0.35)
-		ssb.set_corner_radius_all(6)
-		ssb.set_content_margin_all(6)
-		sp.add_theme_stylebox_override("panel", ssb)
+		row.add_child(_symbol_chip("special"))
+
+	var source: Texture2D = TableStyle.PORTRAITS.get(card.owner_id)
+	if card.art != "" and ResourceLoader.exists(card.art):
+		source = load(card.art)
+	if source:
+		var art := TableStyle.icon(source,86)
+		art.position = Vector2(92,43)
+		add_child(art)
+
+	var footer := PanelContainer.new()
+	footer.position = Vector2(6,129)
+	footer.size = Vector2(CARD_SIZE.x-12, 81)
+	var plate := TableStyle.panel(Color("#081522f0"),4,4)
+	footer.add_theme_stylebox_override("panel", plate)
+	add_child(footer)
+	if card.has_special():
 		var st := Label.new()
 		st.text = card.special_text
 		st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		st.add_theme_font_size_override("font_size", 13)
-		st.custom_minimum_size = Vector2(CARD_SIZE.x - 32, 0)
-		sp.add_child(st)
-		box.add_child(sp)
-
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(spacer)
-
-	_hint = Label.new()
-	_hint.text = hint_text
+		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		st.add_theme_font_size_override("font_size", 12)
+		footer.add_child(st)
+	else:
+		var repeat := TableStyle.title("SYMBOLE TEILEN",16,hero_color)
+		repeat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		repeat.tooltip_text = "Die nächste Heldenkarte übernimmt die Symbole."
+		footer.add_child(repeat)
+	_hint = TableStyle.title(hint_text.to_upper(), 15, TableStyle.GOLD)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.add_theme_font_size_override("font_size", 12)
-	_hint.add_theme_color_override("font_color", Color("#ffd54f"))
+	_hint.position = Vector2(3,213)
+	_hint.size = Vector2(CARD_SIZE.x-6,19)
 	_hint.visible = false
-	box.add_child(_hint)
+	add_child(_hint)
 
 	_ignore_mouse_recursive(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -118,21 +88,34 @@ func setup(p_card: HeroCard, p_color: Color, hint_text: String, p_interactive: b
 		modulate = Color(0.85, 0.85, 0.85)
 
 
+func _draw() -> void:
+	var shadow := TableStyle.panel(TableStyle.INK,0,10)
+	shadow.shadow_size = 8
+	shadow.shadow_color = Color(0,0,0,0.52)
+	shadow.set_border_width_all(3)
+	shadow.border_color = TableStyle.GOLD if hovering and interactive else hero_color
+	draw_style_box(shadow,Rect2(Vector2.ZERO,CARD_SIZE))
+	var paper := TableStyle.panel(TableStyle.PAPER,0,5)
+	draw_style_box(paper,Rect2(6,6,CARD_SIZE.x-12,33))
+	var backdrop := Rect2(6,42,CARD_SIZE.x-12,167)
+	draw_rect(backdrop, hero_color.darkened(0.65))
+	draw_colored_polygon(PackedVector2Array([Vector2(6,168),Vector2(179,53),Vector2(179,110),Vector2(6,208)]),hero_color.darkened(0.44))
+	for x in range(10,177,9):
+		for y in range(53,208,9):
+			draw_circle(Vector2(x,y),1.25,Color(1,1,1,0.14))
+
+
 func _symbol_chip(s: String) -> Control:
 	var chip := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Sym.color(s)
-	sb.set_corner_radius_all(8)
+	var tint := Color("#eaf5fc") if s == "special" else Sym.color(s)
+	var sb := TableStyle.panel(tint,1,4)
 	sb.content_margin_left = 6
 	sb.content_margin_right = 6
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
 	chip.add_theme_stylebox_override("panel", sb)
-	var l := Label.new()
-	l.text = Sym.label(s)
-	l.add_theme_font_size_override("font_size", 12)
-	l.add_theme_color_override("font_color", Color.BLACK if s == Sym.HEROIC else Color.WHITE)
-	chip.add_child(l)
+	var text := "SPEZIAL" if s == "special" else Sym.label(s).to_upper()
+	var label := TableStyle.title(text, 15, TableStyle.INK if s in [Sym.HEROIC,"special"] else Color.WHITE)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chip.add_child(label)
 	return chip
 
 
@@ -155,14 +138,16 @@ func apply_base(animate: bool) -> void:
 
 func _on_enter() -> void:
 	hovering = true
+	queue_redraw()
 	z_index = 50
 	_hint.visible = interactive
-	_animate_to(base_position + Vector2(0, -115).rotated(base_rotation * 0.3), 0.0, 1.18, true)
+	_animate_to(base_position + Vector2(0, -128).rotated(base_rotation * 0.3), 0.0, 1.18, true)
 	hover_changed.emit(self, true)
 
 
 func _on_exit() -> void:
 	hovering = false
+	queue_redraw()
 	z_index = 0
 	_hint.visible = false
 	_animate_to(base_position, base_rotation, 1.0, true)

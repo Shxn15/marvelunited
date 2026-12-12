@@ -1,0 +1,77 @@
+class_name TableStyle
+extends RefCounted
+## Gemeinsame Typografie und Spielfarben für Karten, Storyline und Tableau.
+
+# Als Originaldateien laden. Das vermeidet einen sporadischen Konflikt
+# im parallelen Font-Import bei einer frischen Godot-Installation.
+static var display_font := _font("BarlowCondensed-Bold")
+static var body_font := _font("Manrope-Regular")
+const PORTRAITS := {
+	"iron_man": preload("res://assets/textures/portraits/iron_man.png"),
+	"black_widow": preload("res://assets/textures/portraits/black_widow.png"),
+	"ultron": preload("res://assets/textures/portraits/ultron.png")
+}
+const PAPER := Color("#edf6ff")
+const MUTED := Color("#a2bfd5")
+const GOLD := Color("#ffcf52")
+const INK := Color("#091420")
+const RULE := Color("#28415a")
+
+
+static func _font(file_name: String) -> FontFile:
+	var font := FontFile.new()
+	font.data = FileAccess.get_file_as_bytes("res://assets/fonts/%s.ttf" % file_name)
+	return font
+
+
+static func panel(color: Color, padding := 0, radius := 0) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_content_margin_all(padding)
+	style.set_corner_radius_all(radius)
+	return style
+
+
+static func title(text: String, size: int, color := PAPER) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font", display_font)
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	return label
+
+
+static func icon(texture: Texture2D, width: int) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.custom_minimum_size = Vector2(width,width)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+
+static func theme() -> Theme:
+	var t := Theme.new()
+	t.default_font = body_font
+	t.default_font_size = 14
+	t.set_font("bold_font", "RichTextLabel", display_font)
+	t.set_color("default_color", "RichTextLabel", PAPER)
+	t.set_color("font_color", "Button", PAPER)
+	t.set_color("font_hover_color", "Button", Color.WHITE)
+	t.set_font("font","Button",display_font)
+	t.set_font_size("font_size","Button",18)
+	for state in ["normal","hover","pressed","focus","disabled"]:
+		var st := panel(Color("#1b354c"), 8, 5)
+		st.content_margin_left = 12
+		st.content_margin_right = 12
+		st.border_color = Color("#33516d")
+		st.set_border_width_all(1)
+		if state == "hover" or state == "pressed":
+			st.bg_color = Color("#245177")
+			st.border_color = Color("#75d4ff")
+		if state == "focus":
+			st.bg_color = Color.TRANSPARENT
+			st.border_color = GOLD
+		t.set_stylebox(state, "Button", st)
+	return t

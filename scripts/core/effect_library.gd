@@ -36,6 +36,7 @@ func _init() -> void:
 	register("set_villain_interval", _set_villain_interval)
 	register("set_villain_damageable", _set_villain_damageable)
 	register("log", _log_effect)
+	LocationEffects.register_into(self)
 
 
 func register(op: String, fn: Callable) -> void:
@@ -138,7 +139,7 @@ func _defeat_thugs(game, p: Dictionary, ctx: Dictionary) -> void:
 	var act := func(l):
 		for i in amount:
 			game.defeat_thug(l)
-	_with_location(game, str(p.get("where", "here")), ctx, "Waehle einen Ort: Handlanger besiegen", has_thug, act)
+	_with_location(game, str(p.get("where", "here")), ctx, "Wo besiegst du einen Handlanger?", has_thug, act)
 
 
 func _rescue_civilians(game, p: Dictionary, ctx: Dictionary) -> void:
@@ -147,7 +148,7 @@ func _rescue_civilians(game, p: Dictionary, ctx: Dictionary) -> void:
 	var act := func(l):
 		for i in amount:
 			game.rescue_civilian(l)
-	_with_location(game, str(p.get("where", "here")), ctx, "Waehle einen Ort: Zivilisten retten", has_civ, act)
+	_with_location(game, str(p.get("where", "here")), ctx, "Wo rettest du einen Zivilisten?", has_civ, act)
 
 
 func _gain_tokens(game, p: Dictionary, ctx: Dictionary) -> void:

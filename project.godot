@@ -5,8 +5,8 @@ config_version=5
 
 [application]
 
-config/name="Storyline Heroes (Prototyp)"
-config/description="Kooperatives Helden-gegen-Schurken Kartenspiel - Prototyp"
+config/name="Marvel United – Storyline Heroes"
+config/description="Iron Man und Black Widow gegen Ultron"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
 config/icon="res://icon.svg"
