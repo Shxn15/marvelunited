@@ -130,7 +130,16 @@ Bedrohungen haben drei Auslöser (`trigger`): `bam`, `villain_arrives` oder `con
 - Der Zufall läuft über ein seed-bares RNG (`setup(db, seed)`).
 - Ein Server kann also Aktionen und Seed verteilen, und alle Clients rechnen deterministisch dasselbe Spiel.
 
-**Export:** Im Export-Preset unter „Filters to export non-resource files“ `data/*.json` eintragen, damit die Spieldaten mitexportiert werden.
+## Windows-EXE bauen
+
+`export_presets.cfg` enthält bereits ein fertiges Preset „Windows Desktop“: Die Spieldaten (`data/*.json`) werden mitexportiert, und das Spiel steckt komplett in einer einzigen EXE.
+
+- **Im Editor:** Projekt → Exportieren → „Windows Desktop“ → Projekt exportieren. Beim ersten Mal fragt Godot nach den Export-Templates, diese über „Manage Export Templates“ herunterladen.
+- **Per Kommandozeile:**
+
+```bash
+godot --headless --export-release "Windows Desktop" build/windows/StorylineHeroes.exe
+```
 
 ## Tests
 
