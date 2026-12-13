@@ -3,6 +3,14 @@ extends CanvasLayer
 ## Storyline, Kartenhand und Tableau. Alle Entscheidungen laufen über das Spiel.
 
 signal restart_requested
+signal menu_requested
+signal save_requested
+signal camera_preferences_changed(rotation: float, pan: float, dynamic: bool)
+var rotation_multiplier := 1.0
+var pan_multiplier := 1.0
+var dynamic_camera := false
+var _overview_portrait: TextureRect
+var _team_status: Label
 signal inspect_requested(index: int)
 signal camera_mode_changed(calm: bool)
 
@@ -72,6 +80,9 @@ func setup() -> void:
 	var config := ConfigFile.new()
 	if config.load(CAMERA_SETTINGS_PATH) == OK:
 		calm_camera = bool(config.get_value("camera", "calm", false))
+		rotation_multiplier = clampf(float(config.get_value("camera", "rotation", 1.0)), 0.25, 3.0)
+		pan_multiplier = clampf(float(config.get_value("camera", "pan", 1.0)), 0.25, 3.0)
+		dynamic_camera = bool(config.get_value("camera", "dynamic", false))
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -136,7 +147,8 @@ func _build_storyline() -> void:
 	info.add_theme_constant_override("separation",10)
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(info)
-	info.add_child(_portrait(game.villain,51))
+	_overview_portrait = _portrait(game.villain,51)
+	info.add_child(_overview_portrait)
 	var stats := VBoxContainer.new()
 	stats.add_theme_constant_override("separation",-2)
 	stats.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -154,7 +166,7 @@ func _build_storyline() -> void:
 		info.add_child(count)
 		_counts.append(count)
 	_summary = Button.new()
-	_summary.text = "ÜBERSICHT"
+	_summary.text = "PROTOKOLL"
 	TableStyle.button_skin(_summary,"ice",17)
 	_summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_summary.toggle_mode = true
@@ -175,11 +187,41 @@ func _build_storyline() -> void:
 	_camera_menu.add_item("Musiklautstärke …", 10)
 	_camera_menu.add_item("Musikordner öffnen", 11)
 	_camera_menu.add_item("Nächster Song", 12)
+	_camera_menu.add_separator()
+	_camera_menu.add_item("Kameraempfindlichkeit …", 20)
+	_camera_menu.add_check_item("Dynamische Kamera (experimentell)", 21)
+	_camera_menu.set_item_checked(_camera_menu.get_item_index(21), dynamic_camera)
+	_camera_menu.add_item("Soundeffekte …", 22)
+	_camera_menu.add_separator()
+	_camera_menu.add_item("Spiel speichern", 30)
+	_camera_menu.add_item("Partie neu starten", 31)
+	_camera_menu.add_item("Aufgeben / Hauptmenü", 32)
 	_camera_menu.id_pressed.connect(_select_camera_mode)
 	bg.content_margin_right = 20
 
 
 func _select_camera_mode(id: int) -> void:
+	match id:
+		20:
+			_camera_sliders()
+			return
+		21:
+			dynamic_camera = not dynamic_camera
+			_camera_menu.set_item_checked(_camera_menu.get_item_index(21), dynamic_camera)
+			_save_camera_preferences()
+			return
+		22:
+			_sound_slider()
+			return
+		30:
+			save_requested.emit()
+			return
+		31:
+			_confirm_leave("Partie mit demselben Team neu starten?", restart_requested.emit)
+			return
+		32:
+			_confirm_leave("Partie aufgeben und zur Charakterauswahl zurückkehren?", menu_requested.emit)
+			return
 	if id == 10:
 		_show_music_settings()
 		return
@@ -282,9 +324,72 @@ func _open_music_folder() -> void:
 
 
 func _toggle_summary(on: bool) -> void:
-	_right.visible = on
-	if not on:
-		_log_button.button_pressed = false
+	_log_panel.visible = on
+
+
+func _confirm_leave(message: String, action: Callable) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.dialog_text = message
+	add_child(dialog)
+	dialog.confirmed.connect(action)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+
+func _save_camera_preferences() -> void:
+	var config := ConfigFile.new()
+	config.load(CAMERA_SETTINGS_PATH)
+	config.set_value("camera", "rotation", rotation_multiplier)
+	config.set_value("camera", "pan", pan_multiplier)
+	config.set_value("camera", "dynamic", dynamic_camera)
+	config.save(CAMERA_SETTINGS_PATH)
+	camera_preferences_changed.emit(rotation_multiplier, pan_multiplier, dynamic_camera)
+
+
+func _add_preference(parent: Control, label: String, value: float, low: float, high: float, callback: Callable) -> void:
+	var title := Label.new()
+	title.text = "%s: %.2f" % [label, value]
+	parent.add_child(title)
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = 0.05
+	slider.value = value
+	slider.custom_minimum_size.x = 340
+	parent.add_child(slider)
+	slider.value_changed.connect(func(v: float):
+		title.text = "%s: %.2f" % [label, v]
+		callback.call(v))
+
+
+func _camera_sliders() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = "Kameraempfindlichkeit"
+	add_child(dialog)
+	var box := VBoxContainer.new()
+	dialog.add_child(box)
+	_add_preference(box, "Maus", rotation_multiplier, 0.25, 3.0, func(v: float):
+		rotation_multiplier = v
+		_save_camera_preferences())
+	_add_preference(box, "WASD", pan_multiplier, 0.25, 3.0, func(v: float):
+		pan_multiplier = v
+		_save_camera_preferences())
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+
+func _sound_slider() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = "Soundeffekte"
+	add_child(dialog)
+	var box := VBoxContainer.new()
+	dialog.add_child(box)
+	_add_preference(box, "Lautstärke (0–1)", ReleaseSession.sound_volume, 0.0, 1.0, ReleaseSession.set_sound_volume)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
 
 
 func _build_controls() -> void:
@@ -457,8 +562,8 @@ func _build_log() -> void:
 	_log_panel.anchor_right = 1
 	_log_panel.anchor_top = 0
 	_log_panel.anchor_bottom = 0.6
-	_log_panel.offset_left = -RIGHT_W - LOG_W - 6
-	_log_panel.offset_right = -RIGHT_W - 6
+	_log_panel.offset_left = -LOG_W - 12
+	_log_panel.offset_right = -12
 	_log_panel.offset_top = TOP_H + 6
 	_log_panel.visible = false
 	_root.add_child(_log_panel)
@@ -518,6 +623,11 @@ func _build_overlay() -> void:
 	TableStyle.button_skin(again,"ruby",22)
 	again.pressed.connect(func(): restart_requested.emit())
 	ov.add_child(again)
+	var menu := Button.new()
+	menu.text = "HAUPTMENÜ"
+	TableStyle.button_skin(menu,"ice",20)
+	menu.pressed.connect(func(): menu_requested.emit())
+	ov.add_child(menu)
 
 
 func _bg() -> StyleBoxTexture:
@@ -590,6 +700,14 @@ func _refresh_villain() -> void:
 	if v.protected_by_location_crises:
 		s += "\n[color=#82d6ff][b]KRISEN[/b][/color]   " + v.description
 	_villain_info.text = s
+	var overview := "%s\nMasterplan: %d Karten\nNächster Schurkenzug: %d / %d\nBAM!: %s\nÜberlauf: %s" % [v.name, v.deck.size(), game.hero_cards_since_villain, game.villain_interval, v.bam_text, v.overflow_text]
+	for hero in game.heroes:
+		overview += "\n%s · %s · Hand %d · Deck %d%s%s" % [hero.name, game.locations[hero.location].name, hero.hand.size(), hero.deck.size(), " · K.O." if hero.ko else "", " · geschützt" if hero.invulnerable else ""]
+		if hero.total_tokens() > 0:
+			overview += " · " + Sym.dict_text(hero.tokens)
+	for target in game.crisis_tokens:
+		overview += "\nKrise bei %s: %d" % [target.name, game.crisis_tokens[target]]
+	_overview_portrait.tooltip_text = overview
 
 
 func _refresh_missions() -> void:
@@ -661,7 +779,6 @@ func _refresh_turn() -> void:
 func _refresh_actions_and_hand() -> void:
 	_clear(_actions_box)
 	_clear(_end_actions)
-	_summary.button_pressed = false
 	dock.refresh()
 	_decision.visible = not game.pending.is_empty() and not game.waiting
 	_prompt.text = ""

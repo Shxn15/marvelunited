@@ -5,6 +5,7 @@ var portrait: Texture2D
 var actor_name := ""
 var order := 0
 var chosen := false
+var random_tile := false
 var _lift: Tween
 
 
@@ -62,7 +63,13 @@ func _draw() -> void:
 	draw_colored_polygon(_shape(rect),frame)
 	draw_colored_polygon(_shape(rect.grow(-6)),TableStyle.INK)
 	var picture := rect.grow(-8)
-	if portrait:
+	if random_tile:
+		draw_colored_polygon(_shape(picture), Color.BLACK)
+		var qfont := TableStyle.name_font
+		var qsize := 126
+		var baseline := picture.get_center().y + qfont.get_ascent(qsize) * 0.5
+		draw_string(qfont, Vector2(0, baseline), "?", HORIZONTAL_ALIGNMENT_CENTER, size.x, qsize, Color.WHITE)
+	elif portrait:
 		var points := _shape(picture)
 		var uvs := PackedVector2Array()
 		var ratio := (picture.size.x / picture.size.y) / (portrait.get_size().x / portrait.get_size().y)

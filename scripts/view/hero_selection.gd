@@ -13,6 +13,7 @@ var _tiles: Dictionary = {}
 var _foes: Dictionary = {}
 var _status: Label
 var _play: Button
+var _random: Portrait
 var _foe_name: Label
 var _foe_health: Label
 var _foe_info: Label
@@ -67,7 +68,12 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_hero_ids.sort()
 	_hero_scroll = ScrollContainer.new()
 	_hero_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_place(canvas,_hero_scroll,Rect2(62,166,1476,337))
+	_place(canvas,_hero_scroll,Rect2(62,166,1257,337))
+	_random = Portrait.new()
+	_random.setup("", "ZUFALL", HERO_TILE, false)
+	_random.random_tile = true
+	_place(canvas,_random,Rect2(1330,181,190,293))
+	_random.pressed.connect(_choose_random)
 	_hero_content = Control.new()
 	_hero_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hero_content.custom_minimum_size = Vector2(maxf(0.0, _hero_ids.size() * HERO_STEP - 19.0) + HERO_PADDING * 2.0, 315.0)
@@ -102,6 +108,12 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_text(canvas,"Rechtsklick auf ein Porträt öffnet die Karten.",17,Rect2(79,828,655,49),Color.WHITE,TableStyle.body_font)
 	_play = _button(canvas,"SPIELEN    »",Rect2(1176,805,344,77),"ruby",31)
 	_play.pressed.connect(_launch)
+	var resume := _button(canvas,"FORTSETZEN",Rect2(945,812,211,62),"ice",23)
+	resume.disabled = not ReleaseSession.has_save()
+	resume.pressed.connect(func():
+		if not _gallery:
+			ReleaseSession.resume_requested = true
+			_start.call([]))
 	_villain = str(db.scenario.villain)
 	_refresh_visible_heroes()
 	_refresh()
@@ -256,6 +268,14 @@ func _toggle(id: String) -> void:
 	_refresh()
 
 
+func _choose_random() -> void:
+	if _selected.size() >= _count:
+		return
+	var available := _hero_ids.filter(func(id): return not _selected.has(id))
+	if not available.is_empty():
+		_toggle(str(available.pick_random()))
+
+
 func _choose_villain(id: String) -> void:
 	_villain = id
 	_refresh()
@@ -276,6 +296,7 @@ func _refresh() -> void:
 	_foe_info.text = v.description
 	_foe_bam.text = v.bam.text
 	_foe_health.text = "%d LP  /  %d HELDEN" % [v.health[str(_count)],_count]
+	_random.disabled = _selected.size() >= _count or _selected.size() >= _hero_ids.size()
 	_play.disabled = _selected.size() != _count
 	_play.tooltip_text = "Wähle %d Helden." % _count if _play.disabled else "Partie gegen " + v.name
 

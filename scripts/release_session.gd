@@ -1,0 +1,107 @@
+extends Node
+## Temporary session routing and versioned deterministic saves.
+const SAVE_PATH := "user://partie_v1.save"
+const AUDIO_CONFIG := "user://sound_settings.cfg"
+var restart_ids: Array = []
+var restart_villain := ""
+var resume_requested := false
+var sound_volume := 0.35
+var _sounds: Dictionary = {}
+var _players: Array[AudioStreamPlayer] = []
+var _voice := 0
+
+func _ready() -> void:
+	var config := ConfigFile.new()
+	if config.load(AUDIO_CONFIG) == OK:
+		sound_volume = clampf(float(config.get_value("audio", "effects", 0.35)), 0.0, 1.0)
+	if DisplayServer.get_name() == "headless":
+		return
+	for i in 4:
+		var player := AudioStreamPlayer.new()
+		add_child(player)
+		_players.append(player)
+	for key in ["card", "hit", "rescue", "bam", "mission", "click"]:
+		_sounds[key] = _make_sound(key)
+
+func set_sound_volume(value: float) -> void:
+	sound_volume = clampf(value, 0.0, 1.0)
+	var config := ConfigFile.new()
+	config.set_value("audio", "effects", sound_volume)
+	config.save(AUDIO_CONFIG)
+	sound("click")
+
+func sound(key: String) -> void:
+	if _players.is_empty() or sound_volume <= 0.0 or not _sounds.has(key):
+		return
+	var player := _players[_voice]
+	_voice = (_voice + 1) % _players.size()
+	player.stream = _sounds[key]
+	player.volume_db = linear_to_db(sound_volume) - 8.0
+	player.play()
+
+func on_log(line: String) -> void:
+	if "Mission erfuellt" in line:
+		sound("mission")
+	elif "BAM!" in line:
+		sound("bam")
+	elif "Schaden" in line or "besiegt." in line:
+		sound("hit")
+	elif "gerettet." in line:
+		sound("rescue")
+	elif " spielt " in line:
+		sound("card")
+
+func _make_sound(key: String) -> AudioStreamWAV:
+	var rate := 22050
+	var duration := 0.16
+	var base := 420.0
+	match key:
+		"hit":
+			base = 150.0
+		"bam":
+			base = 88.0
+			duration = 0.27
+		"rescue":
+			base = 660.0
+		"mission":
+			base = 523.0
+			duration = 0.42
+		"card":
+			base = 310.0
+		"click":
+			base = 520.0
+			duration = 0.07
+	var samples := PackedByteArray()
+	var n := int(rate * duration)
+	samples.resize(n * 2)
+	for i in n:
+		var t := float(i) / rate
+		var f := base * (1.0 + floorf(t / 0.12) * 0.25) if key == "mission" else base * (1.0 - 0.55 * t / duration)
+		var env := minf(t / 0.008, 1.0) * pow(1.0 - t / duration, 2.0)
+		var v := sin(TAU * f * t) + 0.25 * sin(TAU * f * 2.0 * t)
+		samples.encode_s16(i * 2, int(clampf(v * env * 10000.0, -32767, 32767)))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.data = samples
+	return stream
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE_PATH)
+
+func save_game(game: GameController) -> bool:
+	if game.is_busy():
+		return false
+	var file := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_var({"version": 1, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true)}, false)
+	file.close()
+	return DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH) == OK
+
+func load_save() -> Dictionary:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var data = file.get_var(false)
+	return data if data is Dictionary and data.get("version", 0) == 1 else {}

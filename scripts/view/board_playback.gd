@@ -186,6 +186,7 @@ func _advance_plot(e: Dictionary) -> void:
 
 
 func _pulse(index: int, duration: float) -> void:
+	board.focus_event(index)
 	var tile: LocationView = board.location_views[index]
 	tile.set_highlight(true)
 	tile._outline.material_override.set_shader_parameter("tint",ACCENT)

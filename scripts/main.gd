@@ -17,6 +17,12 @@ func _ready() -> void:
 	var db := ContentDB.new()
 	db.load_all()
 	print("CONTENT_DB_MS ", Time.get_ticks_msec() - start_ms)
+	if not ReleaseSession.restart_ids.is_empty():
+		var ids := ReleaseSession.restart_ids.duplicate()
+		db.scenario.villain = ReleaseSession.restart_villain
+		ReleaseSession.restart_ids.clear()
+		_start_game(ids, db)
+		return
 	if animate_turns and setup_seed == 0:
 		var music = get_node_or_null("/root/MusicManager")
 		if music != null:
@@ -33,18 +39,37 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	if _selection != null:
 		_selection.queue_free()
 		_selection = null
-	db.scenario["heroes"] = ids.duplicate()
+	var restore := ReleaseSession.resume_requested
+	ReleaseSession.resume_requested = false
+	var saved: Dictionary = ReleaseSession.load_save() if restore else {}
+	if restore and saved.is_empty():
+		get_tree().reload_current_scene.call_deferred()
+		return
+	if restore:
+		db.scenario = saved.scenario.duplicate(true)
+	else:
+		db.scenario["heroes"] = ids.duplicate()
 	game = GameController.new()
 	playback = BoardPlayback.new()
 	add_child(playback)
 	playback.game = game
 	playback.board = board
 	playback.hud = hud
-	game.paced = animate_turns
+	game.paced = animate_turns and not restore
 	game.presentation.connect(playback.enqueue)
+	if restore:
+		game.setup(db, int(saved.seed))
+		for entry in saved.journal:
+			if entry.has("action"):
+				game.perform(entry.action)
+			elif entry.has("choice"):
+				game.resolve_choice(int(entry.choice))
+		game.paced = animate_turns
 	game.turn_started.connect(playback.on_turn)
+	game.log_added.connect(ReleaseSession.on_log)
 	hud.listen(game)
-	game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
+	if not restore:
+		game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
 	board.setup(game)
 	hud.setup()
 	var music = get_node_or_null("/root/MusicManager")
@@ -61,11 +86,15 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	board.screen_margin_bottom = m["bottom"]
 	hud.camera_mode_changed.connect(board.set_camera_mode)
 	board.set_camera_mode(hud.calm_camera)
+	hud.camera_preferences_changed.connect(board.set_camera_preferences)
+	board.set_camera_preferences(hud.rotation_multiplier, hud.pan_multiplier, hud.dynamic_camera)
 	hud.dock.move_requested.connect(board.select_move)
 	board.move_mode_changed.connect(hud.dock.set_moving)
 	board.threat_clicked.connect(hud.dock.show_choices)
 	hud.inspect_requested.connect(board.inspect_location)
-	hud.restart_requested.connect(func(): get_tree().reload_current_scene())
+	hud.restart_requested.connect(_restart_same)
+	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
+	hud.save_requested.connect(_save_game)
 	_refresh()
 	print("BOARD_SETUP_MS ", Time.get_ticks_msec() - start_ms)
 
@@ -96,3 +125,19 @@ func _on_location_clicked(index: int) -> void:
 func _exit_tree() -> void:
 	if game:
 		game.abandon()
+
+
+func _restart_same() -> void:
+	ReleaseSession.restart_ids = game.scenario.heroes.duplicate()
+	ReleaseSession.restart_villain = game.villain.id
+	get_tree().reload_current_scene()
+
+
+func _save_game() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = "Spiel speichern"
+	dialog.dialog_text = "Spielstand gespeichert." if ReleaseSession.save_game(game) else "Speichern ist erst möglich, wenn alle laufenden Effekte und Entscheidungen abgeschlossen sind."
+	hud.add_child(dialog)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()

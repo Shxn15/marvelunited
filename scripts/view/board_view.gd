@@ -40,6 +40,12 @@ var hero_pucks: Array = []
 var villain_puck: Puck
 var camera: Camera3D
 var calm_camera := false
+var rotation_multiplier := 1.0
+var pan_multiplier := 1.0
+var dynamic_camera := false
+var _right_pressed := false
+var _right_dragged := false
+var _right_origin := Vector2.ZERO
 
 var _initialized := false
 var _yaw := 0.0
@@ -172,6 +178,19 @@ func set_camera_mode(calm: bool) -> void:
 	_hover = -1
 	location_unhovered.emit(-1)
 	_process(0.0)
+
+
+func set_camera_preferences(rotation: float, pan: float, dynamic: bool) -> void:
+	rotation_multiplier = rotation
+	pan_multiplier = pan
+	dynamic_camera = dynamic
+
+
+func focus_event(index: int) -> void:
+	if not dynamic_camera or not calm_camera or _pressing or _right_pressed or _grab != null:
+		return
+	if index >= 0 and index < location_views.size():
+		_set_calm_focus(location_position(index))
 
 
 func reset_camera() -> void:
@@ -319,6 +338,8 @@ func _hover_at(pos: Vector2) -> void:
 
 
 func _cancel() -> void:
+	_right_pressed = false
+	_right_dragged = false
 	_pressing = false
 	_dragged = false
 	_grab = null
@@ -334,10 +355,16 @@ func _input(event: InputEvent) -> void:
 	# In diesem Fall darf die Figur nie auf dem verdeckten Feld landen.
 	if _pressing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 		_release_over_gui.call_deferred()
+	if _right_pressed and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
+		_release_right_over_gui.call_deferred()
 	if event is InputEventMouseMotion and get_viewport().gui_get_hovered_control() != null and _hover >= 0:
 		_hover = -1
 		location_unhovered.emit(-1)
 		_highlight()
+
+
+func _release_right_over_gui() -> void:
+	_right_pressed = false
 
 
 func _release_over_gui() -> void:
@@ -346,7 +373,7 @@ func _release_over_gui() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _initialized and _pressing:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _initialized and (_pressing or _right_pressed):
 		_cancel()
 
 
@@ -377,16 +404,20 @@ func _unhandled_input(event: InputEvent) -> void:
 					_release(pos)
 			MOUSE_BUTTON_RIGHT:
 				if event.pressed:
-					if moving or _pressing:
+					if moving or _grab != null:
 						_cancel()
-					elif _inspect != -1:
-						reset_camera()
-					else:
-						var p := world_point(pos)
-						if absf(p.x) <= 4.32 and p.z >= -2.6 and p.z <= 4.82:
-							inspect_location(DASHBOARD)
-						else:
-							inspect_location(_location_at(pos))
+						return
+					_right_pressed = true
+					_right_dragged = false
+					_right_origin = pos
+				elif _right_pressed:
+					_right_pressed = false
+					# A short right click can inspect in classic mode, but never resets.
+					if not _right_dragged and not _pressing and not calm_camera:
+						var point := world_point(pos)
+						var idx := DASHBOARD if absf(point.x) <= 4.32 and point.z >= -2.6 and point.z <= 4.82 else _location_at(pos)
+						if idx != -1 and idx != _inspect:
+							inspect_location(idx)
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				if event.pressed and _grab == null:
 					var factor := 0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/0.88
@@ -394,6 +425,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					location_unhovered.emit(-1)
 	elif event is InputEventMouseMotion:
 		_hover_at(event.position)
+		if _right_pressed and not _pressing:
+			if not _right_dragged and event.position.distance_to(_right_origin) > DRAG_THRESHOLD:
+				_right_dragged = true
+				location_unhovered.emit(-1)
+			if _right_dragged:
+				_yaw -= event.relative.x * ROTATE_SPEED * rotation_multiplier
+				_pitch = clampf(_pitch + event.relative.y * PITCH_SPEED * rotation_multiplier, PITCH_MIN, PITCH_MAX)
+			return
 		if not _pressing:
 			return
 		if not _dragged and event.position.distance_to(_press_pos) > DRAG_THRESHOLD:
@@ -410,8 +449,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				for p in hero_pucks + [villain_puck]:
 					p.face_yaw(_figure_yaw)
 			else:
-				_yaw -= event.relative.x * ROTATE_SPEED
-				_pitch = clampf(_pitch + event.relative.y * PITCH_SPEED, PITCH_MIN, PITCH_MAX)
+				_yaw -= event.relative.x * ROTATE_SPEED * rotation_multiplier
+				_pitch = clampf(_pitch + event.relative.y * PITCH_SPEED * rotation_multiplier, PITCH_MIN, PITCH_MAX)
 
 
 func _hold_pawn() -> void:
@@ -494,7 +533,7 @@ func _pan_calm(direction: Vector2, delta: float) -> void:
 	var local := direction.limit_length(1.0)
 	var right := Vector3(cos(_yaw), 0, -sin(_yaw))
 	var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
-	var speed := CALM_PAN_SPEED * clampf(_distance / DIST_DEFAULT, 0.22, 1.2)
+	var speed := CALM_PAN_SPEED * pan_multiplier * clampf(_distance / DIST_DEFAULT, 0.22, 1.2)
 	_set_calm_focus(_calm_target + (right * local.x + forward * local.y) * speed * delta)
 
 

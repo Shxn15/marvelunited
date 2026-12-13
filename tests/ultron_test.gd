@@ -66,6 +66,7 @@ func _init() -> void:
 			assert(g.locations[4].tokens == [Sym.THUG,Sym.CIVILIAN])
 		assert(g.pending.is_empty())
 	_test_threats()
+	_test_cleared_clone()
 	_test_damage()
 	_test_overflow()
 	print("ULTRON_TEST_OK · 12 Masterpläne, 6 Bedrohungen, Krisen, Schaden und Überlauf")
@@ -142,3 +143,18 @@ func _test_overflow() -> void:
 	while g.locations[1].free_slots() > 0:
 		g.place_token(0,Sym.THUG)
 	assert(g.game_over and not g.won and "belegt" in g.game_over_reason)
+
+
+func _test_cleared_clone() -> void:
+	_game()
+	var loc: LocationState = g.locations[1]
+	loc.threat = ThreatCard.from_dict(db.villains.ultron.threats[2])
+	for i in 4:
+		loc.threat.contribute(Sym.ATTACK)
+	assert(not loc.has_active_threat())
+	g._trigger_threat(loc)
+	g.process()
+	assert(loc.tokens.is_empty() and g.pending.is_empty())
+	g.queue_effects(loc.threat.effects, {"location": 1, "threat": loc.threat})
+	g.process()
+	assert(loc.tokens.is_empty() and g.pending.is_empty())

@@ -54,6 +54,9 @@ func has_op(op: String) -> bool:
 
 
 func execute(game, effect: Dictionary, ctx: Dictionary) -> void:
+	var source: ThreatCard = ctx.get("threat")
+	if source != null and not source.is_active():
+		return
 	var op := str(effect.get("op", ""))
 	if not _ops.has(op):
 		push_warning("EffectLibrary: unbekannte Operation '%s'" % op)

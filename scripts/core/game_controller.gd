@@ -40,6 +40,8 @@ var turn: Dictionary = {}
 ## Offene Entscheidung: {"kind","prompt","options":[{"label","value",...}],"callback","chooser"}
 var pending: Dictionary = {}
 var log_lines: Array = []
+var initial_seed := 0
+var journal: Array = []
 var game_over := false
 var won := false
 var game_over_reason := ""
@@ -63,6 +65,7 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 		rng.seed = seed_value
 	else:
 		rng.randomize()
+	initial_seed = rng.seed
 	scenario = db.scenario
 	villain_interval = int(scenario.get("villain_interval", 3))
 
@@ -202,6 +205,7 @@ func ask(prompt: String, options: Array, callback: Callable, chooser = null, kin
 func resolve_choice(index: int) -> void:
 	if waiting or pending.is_empty() or index < 0 or index >= pending["options"].size():
 		return
+	journal.append({"choice": index})
 	var value = pending["options"][index]["value"]
 	var cb: Callable = pending["callback"]
 	pending = {}
@@ -342,6 +346,8 @@ func trigger_bam(include_threats: bool) -> void:
 
 
 func _trigger_threat(loc: LocationState) -> void:
+	if not loc.has_active_threat():
+		return
 	var t := loc.threat
 	cue({"kind":"effect","title":t.name,"location":loc.index,"message":t.text,"art":t.art})
 	var context := {"location": loc.index, "threat": t}
@@ -616,6 +622,7 @@ func get_actions() -> Array:
 func perform(action: Dictionary) -> void:
 	if is_busy():
 		return
+	journal.append({"action": action.duplicate(true)})
 	_exec_step(_do_action.bind(action))
 	process()
 
