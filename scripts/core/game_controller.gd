@@ -31,6 +31,7 @@ var missions_completed := 0
 # Krisen gehören zum jeweiligen Spielobjekt und belegen keine Personenplätze.
 var crisis_tokens: Dictionary = {}
 var villain_interval := 3
+var villain_delay := 0
 var villain_damageable := false
 var hero_cards_since_villain := 0
 var current_hero := 0
@@ -235,6 +236,10 @@ func is_adjacent(a: int, b: int) -> bool:
 	return neighbors(a).has(b)
 
 
+func effective_villain_interval() -> int:
+	return villain_interval + villain_delay
+
+
 func can_damage_villain() -> bool:
 	if not villain_damageable:
 		return false
@@ -299,6 +304,7 @@ func _win(reason: String) -> void:
 func _villain_turn() -> void:
 	phase = Phase.VILLAIN
 	hero_cards_since_villain = 0
+	villain_delay = 0
 	var card: MasterPlanCard = villain.deck.draw()
 	if card == null:
 		_lose("%s muss eine Masterplan-Karte ziehen, aber das Deck ist leer." % villain.name)
@@ -572,7 +578,7 @@ func _finish_hero_turn(played: bool) -> void:
 	if played:
 		hero_cards_since_villain += 1
 	current_hero = (current_hero + 1) % heroes.size()
-	if not training_mode() and hero_cards_since_villain >= villain_interval:
+	if not training_mode() and hero_cards_since_villain >= effective_villain_interval():
 		_add_steps([_villain_turn])
 	_add_steps([_start_hero_turn])
 

@@ -1,0 +1,135 @@
+{
+  "id": "korg",
+  "name": "Korg",
+  "color": "#a5a9a4",
+  "model": "",
+  "texture": "",
+  "description": "Korg",
+  "deck": [
+    {
+      "id": "korg_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/korg/cards/01.webp"
+    },
+    {
+      "id": "korg_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/korg/cards/02.webp"
+    },
+    {
+      "id": "korg_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/korg/cards/03.webp"
+    },
+    {
+      "id": "korg_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/korg/cards/04.webp"
+    },
+    {
+      "id": "korg_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/korg/cards/05.webp"
+    },
+    {
+      "id": "korg_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/korg/cards/06.webp"
+    },
+    {
+      "id": "korg_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/korg/cards/07.webp"
+    },
+    {
+      "id": "korg_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/korg/cards/08.webp"
+    },
+    {
+      "id": "korg_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/korg/cards/09.webp"
+    },
+    {
+      "id": "korg_10",
+      "name": "Kronan Fighter",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/korg/cards/10.webp",
+      "special": {
+        "text": "Führe je einen Angriff an beiden Nachbarorten ODER zwei Angriffe an deinem Ort aus.",
+        "effects": [
+          {
+            "op": "kronan_fighter"
+          }
+        ]
+      }
+    },
+    {
+      "id": "korg_11",
+      "name": "Kronan Fighter",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/korg/cards/11.webp",
+      "special": {
+        "text": "Führe je einen Angriff an beiden Nachbarorten ODER zwei Angriffe an deinem Ort aus.",
+        "effects": [
+          {
+            "op": "kronan_fighter"
+          }
+        ]
+      }
+    },
+    {
+      "id": "korg_12",
+      "name": "Kronan Fighter",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/korg/cards/12.webp",
+      "special": {
+        "text": "Führe je einen Angriff an beiden Nachbarorten ODER zwei Angriffe an deinem Ort aus.",
+        "effects": [
+          {
+            "op": "kronan_fighter"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "id": "ghost_spider",
+  "name": "Ghost-Spider",
+  "color": "#e74491",
+  "model": "",
+  "texture": "",
+  "description": "Ghost-Spider",
+  "deck": [
+    {
+      "id": "ghost_spider_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/01.webp"
+    },
+    {
+      "id": "ghost_spider_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/02.webp"
+    },
+    {
+      "id": "ghost_spider_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/03.webp"
+    },
+    {
+      "id": "ghost_spider_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/04.webp"
+    },
+    {
+      "id": "ghost_spider_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/05.webp"
+    },
+    {
+      "id": "ghost_spider_06",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/06.webp"
+    },
+    {
+      "id": "ghost_spider_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/07.webp"
+    },
+    {
+      "id": "ghost_spider_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/08.webp"
+    },
+    {
+      "id": "ghost_spider_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/09.webp"
+    },
+    {
+      "id": "ghost_spider_10",
+      "name": "Webdancer",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/10.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ghost_spider_11",
+      "name": "Webweaver",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/11.webp",
+      "special": {
+        "text": "Tausche zwei ausliegende Bedrohungskarten.",
+        "effects": [
+          {
+            "op": "swap_threats"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ghost_spider_12",
+      "name": "Acrobatic Fighting",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/ghost_spider/cards/12.webp",
+      "special": {
+        "text": "Besiege alle Handlanger an deinem Ort.",
+        "effects": [
+          {
+            "op": "defeat_all_thugs"
+          }
+        ]
+      }
+    }
+  ]
+}

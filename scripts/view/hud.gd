@@ -710,13 +710,13 @@ func _refresh_villain() -> void:
 		s += "\nMasterplan   %d Karten" % v.deck.size()
 		if v.full_board_loss:
 			s += "\nAlle Orte voll = Niederlage"
-	s += "\nNächster Schurkenzug   %d / %d Heldenkarten" % [game.hero_cards_since_villain, game.villain_interval]
+	s += "\nNächster Schurkenzug   %d / %d Heldenkarten" % [game.hero_cards_since_villain, game.effective_villain_interval()]
 	s += "\n\n[color=#ffd269][b]BAM![/b][/color]   %s\n[color=#ff9584][b]ÜBERLAUF[/b][/color]   %s" % [v.bam_text,v.overflow_text]
 	_villain_info.tooltip_text = "%s\n%s" % [v.bam_text,v.overflow_text]
 	if v.protected_by_location_crises:
 		s += "\n[color=#82d6ff][b]KRISEN[/b][/color]   " + v.description
 	_villain_info.text = s
-	var overview := "%s\nMasterplan: %d Karten\nNächster Schurkenzug: %d / %d\nBAM!: %s\nÜberlauf: %s" % [v.name, v.deck.size(), game.hero_cards_since_villain, game.villain_interval, v.bam_text, v.overflow_text]
+	var overview := "%s\nMasterplan: %d Karten\nNächster Schurkenzug: %d / %d\nBAM!: %s\nÜberlauf: %s" % [v.name, v.deck.size(), game.hero_cards_since_villain, game.effective_villain_interval(), v.bam_text, v.overflow_text]
 	for hero in game.heroes:
 		overview += "\n%s · %s · Hand %d · Deck %d%s%s" % [hero.name, game.locations[hero.location].name, hero.hand.size(), hero.deck.size(), " · K.O." if hero.ko else "", " · geschützt" if hero.invulnerable else ""]
 		if hero.total_tokens() > 0:

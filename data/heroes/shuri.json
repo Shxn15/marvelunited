@@ -1,0 +1,134 @@
+{
+  "id": "shuri",
+  "name": "Shuri",
+  "color": "#4ab1b9",
+  "model": "",
+  "texture": "",
+  "description": "Shuri",
+  "deck": [
+    {
+      "id": "shuri_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/shuri/cards/01.webp"
+    },
+    {
+      "id": "shuri_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shuri/cards/02.webp"
+    },
+    {
+      "id": "shuri_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shuri/cards/03.webp"
+    },
+    {
+      "id": "shuri_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shuri/cards/04.webp"
+    },
+    {
+      "id": "shuri_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shuri/cards/05.webp"
+    },
+    {
+      "id": "shuri_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/shuri/cards/06.webp"
+    },
+    {
+      "id": "shuri_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/shuri/cards/07.webp"
+    },
+    {
+      "id": "shuri_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/shuri/cards/08.webp"
+    },
+    {
+      "id": "shuri_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/shuri/cards/09.webp"
+    },
+    {
+      "id": "shuri_10",
+      "name": "Young Genius",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/shuri/cards/10.webp",
+      "special": {
+        "text": "Gib einem beliebigen Helden einen Joker-Marker. Er darf Karten ziehen, bis er drei auf der Hand hat.",
+        "effects": [
+          {
+            "op": "young_genius"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shuri_11",
+      "name": "Young Genius",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/shuri/cards/11.webp",
+      "special": {
+        "text": "Gib einem beliebigen Helden einen Joker-Marker. Er darf Karten ziehen, bis er drei auf der Hand hat.",
+        "effects": [
+          {
+            "op": "young_genius"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shuri_12",
+      "name": "Young Genius",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/shuri/cards/12.webp",
+      "special": {
+        "text": "Gib einem beliebigen Helden einen Joker-Marker. Er darf Karten ziehen, bis er drei auf der Hand hat.",
+        "effects": [
+          {
+            "op": "young_genius"
+          }
+        ]
+      }
+    }
+  ]
+}

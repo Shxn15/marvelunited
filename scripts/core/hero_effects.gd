@@ -17,6 +17,11 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("gamora_token_bonus", _gamora_token_bonus)
 	library.register("give_other_token", _give_other_token)
 	library.register("local_attack", _local_attack)
+	library.register("swap_threats", _swap_threats)
+	library.register("defeat_all_thugs", _defeat_all_thugs)
+	library.register("kronan_fighter", _kronan_fighter)
+	library.register("young_genius", _young_genius)
+	library.register("delay_villain", _delay_villain)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -24,6 +29,15 @@ static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 			"give_other_wild", "give_other_token", "move_other_adjacent":
 				if not game.heroes.any(func(h): return h != hero and not h.ko):
 					return "Kein anderer aktiver Held verfügbar."
+			"swap_threats":
+				if game.locations.filter(func(l): return l.has_active_threat()).size() < 2:
+					return "Es sind weniger als zwei Bedrohungen im Spiel."
+			"delay_villain":
+				if hero.location != game.villain.location:
+					return "Du musst am Ort des Schurken sein."
+			"defeat_all_thugs":
+				if game.locations[hero.location].count(Sym.THUG) == 0:
+					return "An diesem Ort gibt es keine Handlanger."
 			"local_attack":
 				if _targets(game, hero.location, int(effect.get("amount", 1))).is_empty():
 					return "An diesem Ort gibt es kein angreifbares Ziel."
@@ -300,3 +314,76 @@ static func _give_other_token(game, _p: Dictionary, ctx: Dictionary) -> void:
 static func _local_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	_attack(game, hero, hero.location, int(p.get("amount", 1)), bool(p.get("single", false)))
+
+static func _swap_threats(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	for loc in game.locations:
+		if loc.has_active_threat():
+			options.append({"label": loc.name + " · " + loc.threat.name, "value": loc.index})
+	var first := func(a: int):
+		var rest := options.filter(func(o): return o.value != a)
+		var second := func(b: int):
+			var saved: ThreatCard = game.locations[a].threat
+			game.locations[a].threat = game.locations[b].threat
+			game.locations[b].threat = saved
+			game.log_msg("  Bedrohungen in %s und %s getauscht." % [game.locations[a].name, game.locations[b].name])
+		game.ask("Webweaver · Zweite Bedrohung", rest, second, hero, "location")
+	game.ask("Webweaver · Erste Bedrohung", options, first, hero, "location")
+
+
+static func _defeat_all_thugs(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var steps := []
+	for i in game.locations[hero.location].count(Sym.THUG):
+		steps.append(game.defeat_thug.bind(hero.location))
+	game._add_steps(steps)
+
+
+static func _kronan_fighter(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	if not _targets(game, hero.location, 2).is_empty():
+		options.append({"label":"Zwei Angriffe hier","value":false})
+	for i in game.neighbors(hero.location):
+		if not _targets(game, i, 1).is_empty():
+			options.append({"label":"Je ein Angriff an beiden Nachbarorten","value":true})
+			break
+	var choose := func(adjacent: bool):
+		if adjacent:
+			var steps := []
+			for i in game.neighbors(hero.location):
+				steps.append(_attack.bind(game, hero, i, 1))
+			game._add_steps(steps)
+		else:
+			_attack(game, hero, hero.location, 2)
+	game.ask("Kronan Fighter", options, choose, hero, "option")
+
+
+static func _young_genius(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	for other in game.heroes:
+		if not other.ko:
+			options.append({"label":other.name,"value":other})
+	var give := func(other: HeroState):
+		other.tokens[Sym.WILD] += 1
+		game.log_msg("  %s erhält einen Joker-Marker." % other.name)
+		var limit := mini(maxi(0, 3 - other.hand.size()), other.deck.size())
+		if limit == 0:
+			return
+		var draw_options := []
+		for n in range(limit + 1):
+			draw_options.append({"label":"%d Karte(n) ziehen" % n,"value":n})
+		var draw := func(n: int):
+			var drawn := other.draw_cards(n)
+			game.log_msg("  %s zieht %d Karte(n)." % [other.name, drawn])
+		game.ask("Young Genius · Karten ziehen?", draw_options, draw, other, "option")
+	game.ask("Young Genius · Empfänger wählen", options, give, hero, "hero")
+
+
+static func _delay_villain(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	if hero.location == game.villain.location:
+		game.villain_delay += 1
+		game.log_msg("  Der nächste Schurkenzug wird um eine Heldenkarte verzögert.")

@@ -126,7 +126,7 @@ func test_special(id: String, n: int) -> void:
 	print("SPECIAL_OK ", id, " ", n)
 
 func test_batch() -> void:
-	for id in ["beta_ray_bill", "black_panther", "groot", "rocket", "gamora", "star_lord", "thor", "valkyrie"]:
+	for id in ["beta_ray_bill", "black_panther", "groot", "rocket", "gamora", "star_lord", "thor", "valkyrie", "ghost_spider", "korg", "shuri", "miles_morales"]:
 		var h := HeroState.from_dict(db.heroes[id], 0)
 		assert(h.deck.size() == 12, id)
 		assert(TableStyle.portrait(id) != null, id)
@@ -218,4 +218,45 @@ func test_batch() -> void:
 	g.perform({"kind":"special"})
 	choose_value(g, 3)
 	assert(g.active_hero().location == 3)
+	g.abandon()
+
+	g = fixture("ghost_spider", 11)
+	var ta := ThreatCard.from_dict(db.villains["ultron"].threats[0])
+	var tb := ThreatCard.from_dict(db.villains["ultron"].threats[1])
+	g.locations[0].threat = ta
+	g.locations[1].threat = tb
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 0)
+	assert(g.locations[0].threat == tb and g.locations[1].threat == ta)
+	g.abandon()
+	g = fixture("ghost_spider", 12)
+	g.locations[0].tokens = [Sym.THUG, Sym.THUG, Sym.CIVILIAN]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.locations[0].tokens == [Sym.CIVILIAN])
+	g.abandon()
+	g = fixture("korg", 10)
+	g.locations[0].tokens = [Sym.THUG, Sym.THUG]
+	g.locations[1].tokens = [Sym.THUG]
+	g.villain.location = 4
+	g.locations[5].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, true)
+	assert(g.locations[1].tokens.is_empty() and g.locations[5].tokens.is_empty())
+	assert(g.locations[0].tokens.size() == 2)
+	g.abandon()
+	g = fixture("shuri", 10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, g.active_hero())
+	choose_value(g, 1)
+	assert(g.active_hero().tokens[Sym.WILD] == 1 and g.active_hero().hand.size() == 3)
+	g.abandon()
+	g = fixture("miles_morales", 12)
+	g.villain.location = 0
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.effective_villain_interval() == g.villain_interval + 1)
 	g.abandon()

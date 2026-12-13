@@ -1,0 +1,137 @@
+{
+  "id": "miles_morales",
+  "name": "Miles Morales",
+  "color": "#d33a43",
+  "model": "",
+  "texture": "",
+  "description": "Miles Morales",
+  "deck": [
+    {
+      "id": "miles_morales_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/01.webp"
+    },
+    {
+      "id": "miles_morales_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/02.webp"
+    },
+    {
+      "id": "miles_morales_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/03.webp"
+    },
+    {
+      "id": "miles_morales_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/04.webp"
+    },
+    {
+      "id": "miles_morales_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/05.webp"
+    },
+    {
+      "id": "miles_morales_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/06.webp"
+    },
+    {
+      "id": "miles_morales_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/07.webp"
+    },
+    {
+      "id": "miles_morales_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/08.webp"
+    },
+    {
+      "id": "miles_morales_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/09.webp"
+    },
+    {
+      "id": "miles_morales_10",
+      "name": "Invisibility",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/10.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "miles_morales_11",
+      "name": "Venom Strike",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/11.webp",
+      "special": {
+        "text": "Füge einem einzelnen Gegner an deinem Ort zwei Schaden zu.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 2,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "miles_morales_12",
+      "name": "Web",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/miles_morales/cards/12.webp",
+      "special": {
+        "text": "Wenn du am Ort des Schurken bist, verzögere seinen nächsten Zug um eine Heldenkarte.",
+        "effects": [
+          {
+            "op": "delay_villain"
+          }
+        ]
+      }
+    }
+  ]
+}
