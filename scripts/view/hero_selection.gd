@@ -40,6 +40,16 @@ var _portrait_path := ""
 var _portrait_id := ""
 var _menu_started_ms := 0
 var _menu_reported := false
+var _portraits_reported := false
+var _foe_ids: Array = []
+var _foe_scroll: ScrollContainer
+var _foe_content: Control
+var _foe_first := -1
+var _foe_last := -1
+var _gallery_pending: Array[Dictionary] = []
+var _launching := false
+const FOE_STEP := 184.0
+const FOE_TILE := Vector2(162,248)
 
 
 func setup(db: ContentDB, start: Callable) -> void:
@@ -85,18 +95,19 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_hero_scroll.add_child(_hero_content)
 	_rule(canvas,506)
 	_text(canvas,"SCHURKE",28,Rect2(77,514,370,42))
-	var opponents := db.villains.keys()
-	opponents.sort()
-	opponents.erase("ultron")
-	opponents.push_front("ultron")
-	for i in opponents.size():
-		var id: String = opponents[i]
-		var tile := Portrait.new()
-		tile.setup(id,db.villains[id].name,Vector2(162,248),false)
-		tile.pressed.connect(_choose_villain.bind(id))
-		tile.inspect.connect(_open_gallery.bind(id))
-		_place(canvas,tile,Rect2(77+184*i,567,162,248))
-		_foes[id] = tile
+	_foe_ids = db.villains.keys()
+	_foe_ids.sort()
+	if _foe_ids.has("ultron"):
+		_foe_ids.erase("ultron")
+		_foe_ids.push_front("ultron")
+	_foe_scroll = ScrollContainer.new()
+	_foe_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_foe_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_place(canvas,_foe_scroll,Rect2(77,567,550,258))
+	_foe_content = Control.new()
+	_foe_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_foe_content.custom_minimum_size = Vector2(maxf(0.0, _foe_ids.size()*FOE_STEP-22.0),248.0)
+	_foe_scroll.add_child(_foe_content)
 
 	var info := Panel.new()
 	info.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
@@ -118,7 +129,8 @@ func setup(db: ContentDB, start: Callable) -> void:
 	var resume := _button(canvas,"FORTSETZEN",Rect2(945,812,211,62),"ice",23)
 	resume.disabled = _session == null or not _session.has_save()
 	resume.pressed.connect(func():
-		if not _gallery and _session != null:
+		if not _gallery and not _launching and _session != null:
+			_launching = true
 			_session.resume_requested = true
 			_start.call([]))
 	_villain = str(db.scenario.villain)
@@ -131,6 +143,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 		dialog.confirmed.connect(dialog.queue_free)
 		dialog.popup_centered.call_deferred()
 	_refresh_visible_heroes()
+	_refresh_visible_foes()
 	_refresh()
 
 
@@ -171,6 +184,41 @@ func _refresh_visible_heroes() -> void:
 		tile.position = Vector2(HERO_PADDING + floori(float(index) / HERO_ROWS) * HERO_STEP, HERO_PADDING + (index % HERO_ROWS) * HERO_ROW_STEP)
 		_tiles[id] = tile
 
+## Same bounded window for villains. The chosen villain stays selected even
+## after its tile leaves the viewport.
+func _refresh_visible_foes() -> void:
+	if _foe_scroll == null or _foe_ids.is_empty():
+		return
+	var left := float(_foe_scroll.scroll_horizontal)
+	var width := _foe_scroll.size.x
+	var first := clampi(floori(left/FOE_STEP)-1,0,_foe_ids.size()-1)
+	var last := clampi(ceili((left+width)/FOE_STEP),first,_foe_ids.size()-1)
+	if first == _foe_first and last == _foe_last:
+		return
+	_foe_first = first
+	_foe_last = last
+	var wanted := {}
+	for i in range(first,last+1):
+		wanted[_foe_ids[i]] = i
+	for id in _foes.keys():
+		if not wanted.has(id):
+			var old_tile: Portrait = _foes[id]
+			_foe_content.remove_child(old_tile)
+			old_tile.queue_free()
+			_foes.erase(id)
+			_portrait_attempted.erase(id)
+	for id in wanted:
+		if _foes.has(id):
+			continue
+		var tile := Portrait.new()
+		tile.setup(id,_db.villains[id].name,FOE_TILE,false)
+		tile.chosen = id == _villain
+		tile.pressed.connect(_choose_villain.bind(id))
+		tile.inspect.connect(_open_gallery.bind(id))
+		_foe_content.add_child(tile)
+		tile.position = Vector2(float(wanted[id])*FOE_STEP,0)
+		_foes[id] = tile
+
 
 func _portrait_tile(id: String) -> Portrait:
 	return _tiles.get(id, _foes.get(id)) as Portrait
@@ -192,7 +240,7 @@ func _pump_portraits() -> void:
 				tile.queue_redraw()
 		_portrait_path = ""
 		_portrait_id = ""
-	if _gallery:
+	if _gallery or _launching:
 		return
 	var ids: Array = _tiles.keys() + _foes.keys()
 	for id in ids:
@@ -210,17 +258,34 @@ func _pump_portraits() -> void:
 			_portrait_path = path
 			_portrait_id = id
 		return
+	if not _portraits_reported:
+		_portraits_reported = true
+		PerformanceTrace.record("menu_visible_portraits", Time.get_ticks_msec()-_menu_started_ms,
+			{"hero_tiles": _tiles.size(), "villain_tiles": _foes.size()})
 
 
 func _process(_delta: float) -> void:
 	if _hero_scroll == null:
 		return
-	if not _gallery:
+	if not _gallery and not _launching:
 		_refresh_visible_heroes()
+		_refresh_visible_foes()
 	if not _menu_reported:
 		_menu_reported = true
 		print("MENU_LAYOUT_MS ", Time.get_ticks_msec() - _menu_started_ms, " roster=", _hero_ids.size(), " live_tiles=", _tiles.size())
+		PerformanceTrace.record("menu_layout", Time.get_ticks_msec()-_menu_started_ms,
+			{"hero_roster": _hero_ids.size(), "villain_roster": _foe_ids.size(),
+			"hero_tiles": _tiles.size(), "villain_tiles": _foes.size()})
 	_pump_portraits()
+	_pump_gallery()
+
+
+func _exit_tree() -> void:
+	# A threaded request must be collected even if its menu is destroyed.
+	# The persistent session drains it without blocking the next screen.
+	if not _portrait_path.is_empty() and is_instance_valid(_session) and _session.is_inside_tree():
+		_session.retire_texture_request(_portrait_path)
+	_portrait_path = ""
 
 
 func _canvas(parent: Control) -> Control:
@@ -270,6 +335,8 @@ func _rule(canvas: Control, y: int) -> void:
 
 
 func _set_count(n: int) -> void:
+	if _launching:
+		return
 	_count = n
 	while _selected.size() > _count:
 		_selected.pop_back()
@@ -277,6 +344,8 @@ func _set_count(n: int) -> void:
 
 
 func _toggle(id: String) -> void:
+	if _launching:
+		return
 	if _session != null:
 		_session.sound("click")
 	if _selected.has(id):
@@ -295,6 +364,8 @@ func _choose_random() -> void:
 
 
 func _choose_villain(id: String) -> void:
+	if _launching:
+		return
 	if _session != null:
 		_session.sound("click")
 	_villain = id
@@ -323,23 +394,27 @@ func _refresh() -> void:
 
 
 func _launch_training() -> void:
-	if _selected.size() == _count and not _gallery:
+	if _selected.size() == _count and not _gallery and not _launching:
 		_db.scenario["training"] = true
 		_launch()
 
 
 func _launch() -> void:
-	if _selected.size() == _count and not _gallery:
+	if _selected.size() == _count and not _gallery and not _launching:
+		_launching = true
 		_play.disabled = true
+		_training.disabled = true
 		_db.scenario.villain = _villain
-		# Allow the next frame to present the loading state before board setup.
+		var chosen := _selected.duplicate()
+		# Give the loading label an actual frame to render before board setup.
 		_play.text = "LÄDT …"
 		await get_tree().process_frame
-		_start.call(_selected.duplicate())
+		await get_tree().process_frame
+		_start.call(chosen)
 
 
 func _open_gallery(id: String) -> void:
-	if _gallery:
+	if _gallery or _launching:
 		return
 	_return_focus = get_viewport().gui_get_focus_owner()
 	get_child(0).hide()
@@ -371,34 +446,55 @@ func _open_gallery(id: String) -> void:
 
 
 func _show_page(actor: Dictionary, tab: int, hero: bool) -> void:
+	_gallery_pending.clear()
 	for child in _page.get_children():
+		_page.remove_child(child)
 		child.queue_free()
 	if tab == 2:
-		_insert_card(load(actor.dashboard),Rect2(46,8,1360,640),actor.description)
+		_insert_card(_load_gallery_texture.bind(str(actor.dashboard)),Rect2(46,8,1360,640),actor.description)
 	elif tab == 1:
 		for i in actor.threats.size():
 			var t: Dictionary = actor.threats[i]
-			_insert_card(load(t.art),Rect2((i%3)*490,floori(i/3.0)*360,470,335),t.name + "\n" + t.text)
+			_insert_card(_load_gallery_texture.bind(str(t.art)),Rect2((i%3)*490,floori(i/3.0)*360,470,335),t.name + "\n" + t.text)
 	else:
 		var cards: Array = HeroState.from_dict(actor,0).deck.cards if hero else VillainState.from_dict(actor,_count).deck.cards
 		for i in cards.size():
 			var card = cards[i]
-			_insert_card(ActionArt.front(card),Rect2((i%6)*244,floori(i/6.0)*360,228,330),card.describe())
+			_insert_card(ActionArt.front.bind(card),Rect2((i%6)*244,floori(i/6.0)*360,228,330),card.describe())
 
 
-func _insert_card(texture: Texture2D, rect: Rect2, hint: String) -> void:
-	var view := TableStyle.icon(texture,0)
+func _load_gallery_texture(path: String) -> Texture2D:
+	return load(path) as Texture2D if not path.is_empty() and ResourceLoader.exists(path) else null
+
+
+func _pump_gallery() -> void:
+	if not _gallery or _gallery_pending.is_empty():
+		return
+	# At most one full card per frame; switching tabs cancels unneeded work.
+	var job: Dictionary = _gallery_pending.pop_front()
+	var view: TextureRect = job.view
+	var loader: Callable = job.loader
+	if is_instance_valid(view):
+		view.texture = loader.call()
+
+
+func _insert_card(loader: Callable, rect: Rect2, hint: String) -> void:
+	var view := TableStyle.icon(null,0)
 	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	view.mouse_filter = Control.MOUSE_FILTER_STOP
 	view.tooltip_text = hint
 	_place(_page,view,rect)
+	_gallery_pending.append({"view": view, "loader": loader})
 
 
 func _close_gallery() -> void:
+	_gallery_pending.clear()
+	_gallery.hide()
 	_gallery.queue_free()
 	_gallery = null
+	_page = null
 	get_child(0).show()
-	if _return_focus:
+	if is_instance_valid(_return_focus):
 		_return_focus.grab_focus()
 
 

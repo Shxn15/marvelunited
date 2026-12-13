@@ -104,6 +104,13 @@ static func selection_portrait_path(id: String) -> String:
 			return path
 	return ""
 
+## HUD labels are only 51-65 logical pixels; use a compact thumbnail when available.
+static func hud_portrait(id: String) -> Texture2D:
+	var path := "res://assets/previews/%s.webp" % id
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return portrait(id)
+
 
 static func portrait(id: String) -> Texture2D:
 	if PORTRAITS.has(id) and ResourceLoader.exists(PORTRAITS[id]):

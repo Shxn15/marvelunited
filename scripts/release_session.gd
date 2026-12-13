@@ -13,6 +13,20 @@ var sound_volume := 0.35
 var _sounds: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _voice := 0
+var _retired_texture_requests: Array[String] = []
+
+func retire_texture_request(path: String) -> void:
+	_retired_texture_requests.append(path)
+
+func _process(_delta: float) -> void:
+	for path in _retired_texture_requests.duplicate():
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			ResourceLoader.load_threaded_get(path)
+		_retired_texture_requests.erase(path)
+
 
 func _ready() -> void:
 	var config := ConfigFile.new()

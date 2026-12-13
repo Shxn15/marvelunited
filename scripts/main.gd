@@ -23,6 +23,8 @@ func _ready() -> void:
 	var db := ContentDB.new()
 	db.load_all()
 	print("CONTENT_DB_MS ", Time.get_ticks_msec() - start_ms)
+	PerformanceTrace.record("content_db", Time.get_ticks_msec() - start_ms,
+		{"heroes": db.heroes.size(), "villains": db.villains.size(), "locations": db.locations.size()})
 	if not _session.training_replay.is_empty():
 		_start_game([], db)
 		return
@@ -117,6 +119,18 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.training_undo_requested.connect(_undo_training)
 	_refresh()
 	print("BOARD_SETUP_MS ", Time.get_ticks_msec() - start_ms)
+	PerformanceTrace.record("board_setup", Time.get_ticks_msec() - start_ms,
+		{"heroes": ids.size() if not restore else game.heroes.size(), "villain": game.villain.id,
+		"locations": game.locations.size()})
+	_report_board_frame.call_deferred(start_ms)
+
+
+func _report_board_frame(start_ms: int) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_inside_tree() and game != null:
+		PerformanceTrace.record("board_first_frames", Time.get_ticks_msec() - start_ms,
+			{"heroes": game.heroes.size(), "locations": game.locations.size()})
 
 
 func _refresh() -> void:

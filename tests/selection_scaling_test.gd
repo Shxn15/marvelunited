@@ -6,16 +6,42 @@ func _initialize() -> void:
 func run() -> void:
 	var db := ContentDB.new()
 	db.load_all()
-	for i in 200:
+	for i in 300:
 		var id := "synthetic_%03d" % i
 		db.heroes[id] = {"id":id,"name":"Testheld %d" % i}
+	for i in 100:
+		var id := "synthetic_villain_%03d" % i
+		var actor: Dictionary = db.villains["ultron"].duplicate(true)
+		actor.id = id
+		actor.name = "Testschurke %d" % i
+		db.villains[id] = actor
+	for i in 150:
+		var id := "synthetic_location_%03d" % i
+		db.locations[id] = {"id": id, "name": id}
 	var selection := preload("res://scripts/view/hero_selection.gd").new()
 	root.add_child(selection)
 	selection.setup(db, func(_ids): pass)
 	selection.set_process(false)
 	await process_frame
 	await process_frame
-	assert(selection._hero_ids.size() >= 207)
+	assert(selection._hero_ids.size() >= 300)
+	assert(selection._foe_ids.size() >= 100)
+	assert(selection._foes.size() <= 6)
+	var first_foe: String = selection._foe_ids[0]
+	selection._choose_villain(first_foe)
+	selection._foe_scroll.scroll_horizontal = int(selection._foe_scroll.get_h_scroll_bar().max_value)
+	await process_frame
+	selection._refresh_visible_foes()
+	var last_foe: String = selection._foe_ids.back()
+	assert(selection._foes.has(last_foe))
+	assert(not selection._foes.has(first_foe))
+	assert(selection._foes.size() <= 6 and selection._villain == first_foe)
+	selection._choose_villain(last_foe)
+	selection._foe_scroll.scroll_horizontal = 0
+	await process_frame
+	selection._refresh_visible_foes()
+	assert(selection._villain == last_foe and selection._foes.has(first_foe))
+	selection._choose_villain(first_foe)
 	assert(selection._tiles.size() <= 30)
 	var first: String = selection._hero_ids[0]
 	selection._toggle(first)
@@ -40,6 +66,13 @@ func run() -> void:
 	selection._choose_random()
 	assert(selection._selected == chosen)
 	assert(selection._tiles.size() <= 30)
+	selection._open_gallery("ant_man")
+	assert(selection._gallery_pending.size() == 12)
+	selection._pump_gallery()
+	assert(selection._gallery_pending.size() == 11)
+	assert(selection._page.get_child(0).texture != null)
+	selection._close_gallery()
+	assert(selection._gallery_pending.is_empty())
 	selection.free()
 	# Repeated HUD refreshes must not rebuild unchanged cards or leave stale callbacks.
 	var hand := HandView.new()

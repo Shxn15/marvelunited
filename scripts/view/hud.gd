@@ -535,7 +535,7 @@ func _build_right_panel() -> void:
 
 
 func _portrait(actor, width: int) -> TextureRect:
-	var portrait := TableStyle.icon(TableStyle.portrait(actor.id),width)
+	var portrait := TableStyle.icon(TableStyle.hud_portrait(actor.id),width)
 	portrait.mouse_filter = Control.MOUSE_FILTER_STOP
 	portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	portrait.tooltip_text = "Standort von %s ansehen" % actor.name

@@ -4,9 +4,9 @@ extends Control
 ## abgehandelt wird und die Engine im selben Frame den Helden aufruft.
 
 const ART := {
-	"iron_man": preload("res://assets/heroes/iron_man/turn.webp"),
-	"black_widow": preload("res://assets/heroes/black_widow/turn.webp"),
-	"ultron": preload("res://assets/textures/turns/ultron.webp")
+	"iron_man": "res://assets/heroes/iron_man/turn.webp",
+	"black_widow": "res://assets/heroes/black_widow/turn.webp",
+	"ultron": "res://assets/textures/turns/ultron.webp"
 }
 const ACCENTS := {
 	"taskmaster": Color("#75c7fc"), "red_skull": Color("#ff3421"),
@@ -18,6 +18,7 @@ var _queue := []
 var _actor := ""
 var _name_text := ""
 var _elapsed := 0.0
+var _art_texture: Texture2D
 
 
 func _ready() -> void:
@@ -36,10 +37,13 @@ func announce(id: String, actor_name: String) -> void:
 
 func _next() -> void:
 	if _queue.is_empty():
+		_art_texture = null
 		hide()
 		return
 	var actor: Array = _queue.pop_front()
 	_actor = actor[0]
+	var path: String = ART.get(_actor,"res://assets/heroes/%s/turn.webp" % _actor)
+	_art_texture = load(path) as Texture2D if ResourceLoader.exists(path) else TableStyle.portrait(_actor)
 	_name_text = str(actor[1]).to_upper() + " AM ZUG"
 	_elapsed = 0.0
 	show()
@@ -48,6 +52,7 @@ func _next() -> void:
 
 func finish() -> void:
 	_queue.clear()
+	_art_texture = null
 	hide()
 
 
@@ -119,7 +124,7 @@ func _draw() -> void:
 	draw_circle(hub,r+15,INK,true,-1,true)
 	draw_circle(hub,r+9,Color.WHITE,true,-1,true)
 	draw_circle(hub,r+5,INK,true,-1,true)
-	var tex: Texture2D = ART.get(_actor,TableStyle.portrait(_actor))
+	var tex := _art_texture
 	if tex:
 		var points := PackedVector2Array()
 		var uv := PackedVector2Array()

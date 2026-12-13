@@ -69,6 +69,13 @@ jobs:
             exit 1
           fi
 
+      - name: Verify match resource scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/resource_scope_test.gd 2>&1 | tee "$RUNNER_TEMP/resource-scope.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/resource-scope.log" || ! grep -q 'RESOURCE_SCOPE_OK' "$RUNNER_TEMP/resource-scope.log"; then exit 1; fi
+
       - name: Verify hero assets and special abilities
         shell: bash
         run: |
