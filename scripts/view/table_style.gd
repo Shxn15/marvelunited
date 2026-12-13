@@ -7,8 +7,8 @@ extends RefCounted
 static var display_font := _font("BarlowCondensed-Bold")
 static var body_font := _font("Manrope-Regular")
 const PORTRAITS := {
-	"iron_man": preload("res://assets/textures/portraits/iron_man.png"),
-	"black_widow": preload("res://assets/textures/portraits/black_widow.png"),
+	"iron_man": preload("res://assets/heroes/iron_man/portrait.png"),
+	"black_widow": preload("res://assets/heroes/black_widow/portrait.png"),
 	"ultron": preload("res://assets/textures/portraits/ultron.png")
 }
 const PAPER := Color("#edf6ff")
@@ -41,10 +41,26 @@ static func hero_art(relative: String) -> Texture2D:
 	return tex
 
 
+## Canonical per-hero layout, with compatibility for the previously supplied local art pack.
+static func hero_texture(id: String, relative: String) -> Texture2D:
+	var packaged := "res://assets/heroes/" + id + "/" + relative
+	if ResourceLoader.exists(packaged):
+		return load(packaged) as Texture2D
+	var legacy := ""
+	if relative == "portrait.webp":
+		legacy = "portraits/" + id + ".webp"
+	elif relative.begins_with("cards/"):
+		var number := relative.get_file().get_basename().to_int()
+		legacy = "cards/%s_%d.webp" % [id, number]
+	if not legacy.is_empty():
+		return hero_art(legacy)
+	return null
+
+
 static func portrait(id: String) -> Texture2D:
 	if PORTRAITS.has(id):
 		return PORTRAITS[id]
-	return hero_art("portraits/" + id + ".webp")
+	return hero_texture(id, "portrait.webp")
 
 
 static func _font(file_name: String) -> FontFile:

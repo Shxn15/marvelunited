@@ -12,7 +12,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/hulk_1.webp"
+      "art": "res://assets/heroes/hulk/cards/01.webp"
     },
     {
       "id": "hulk_02",
@@ -21,7 +21,7 @@
         "move",
         "attack"
       ],
-      "art": "res://assets/textures/cards/hulk_2.webp"
+      "art": "res://assets/heroes/hulk/cards/02.webp"
     },
     {
       "id": "hulk_03",
@@ -29,7 +29,7 @@
       "symbols": [
         "heroic"
       ],
-      "art": "res://assets/textures/cards/hulk_3.webp"
+      "art": "res://assets/heroes/hulk/cards/03.webp"
     },
     {
       "id": "hulk_04",
@@ -37,7 +37,7 @@
       "symbols": [
         "heroic"
       ],
-      "art": "res://assets/textures/cards/hulk_4.webp"
+      "art": "res://assets/heroes/hulk/cards/04.webp"
     },
     {
       "id": "hulk_05",
@@ -46,7 +46,7 @@
         "attack",
         "attack"
       ],
-      "art": "res://assets/textures/cards/hulk_5.webp"
+      "art": "res://assets/heroes/hulk/cards/05.webp"
     },
     {
       "id": "hulk_06",
@@ -55,7 +55,7 @@
         "attack",
         "attack"
       ],
-      "art": "res://assets/textures/cards/hulk_6.webp"
+      "art": "res://assets/heroes/hulk/cards/06.webp"
     },
     {
       "id": "hulk_07",
@@ -64,7 +64,7 @@
         "attack",
         "attack"
       ],
-      "art": "res://assets/textures/cards/hulk_7.webp"
+      "art": "res://assets/heroes/hulk/cards/07.webp"
     },
     {
       "id": "hulk_08",
@@ -72,7 +72,7 @@
       "symbols": [
         "wild"
       ],
-      "art": "res://assets/textures/cards/hulk_8.webp"
+      "art": "res://assets/heroes/hulk/cards/08.webp"
     },
     {
       "id": "hulk_09",
@@ -81,7 +81,7 @@
         "wild",
         "wild"
       ],
-      "art": "res://assets/textures/cards/hulk_9.webp"
+      "art": "res://assets/heroes/hulk/cards/09.webp"
     },
     {
       "id": "hulk_10",
@@ -89,7 +89,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/hulk_10.webp",
+      "art": "res://assets/heroes/hulk/cards/10.webp",
       "special": {
         "text": "Füge allem anderen an diesem Ort 1 Schaden zu. Entferne alle Zivilisten dort.",
         "effects": [
@@ -105,7 +105,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/hulk_11.webp",
+      "art": "res://assets/heroes/hulk/cards/11.webp",
       "special": {
         "text": "Füge allem anderen an diesem Ort 1 Schaden zu. Entferne alle Zivilisten dort.",
         "effects": [
@@ -121,7 +121,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/hulk_12.webp",
+      "art": "res://assets/heroes/hulk/cards/12.webp",
       "special": {
         "text": "Füge allem anderen an diesem Ort 1 Schaden zu. Entferne alle Zivilisten dort.",
         "effects": [

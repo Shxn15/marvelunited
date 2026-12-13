@@ -1,4 +1,6 @@
 extends Node
+
+signal track_changed(track_name: String)
 ## Local map playlists. Future maps call MusicManager.set_map("New York"), etc.
 const DEFAULT_MAP := "Standard"
 const EXTENSIONS := ["mp3", "ogg", "wav"]
@@ -40,6 +42,19 @@ func set_music_volume(percent: float) -> void:
 	config.set_value("music", "volume", music_volume)
 	if config.save(MUSIC_SETTINGS_PATH) != OK:
 		push_warning("Could not save music volume.")
+
+
+func current_track_name() -> String:
+	if _player == null or _player.stream == null:
+		return ""
+	return _last_track.get_basename()
+
+
+func skip_track() -> void:
+	if _player == null:
+		return
+	_player.stop()
+	_play_next()
 
 
 func open_music_folder() -> Error:
@@ -112,6 +127,8 @@ func _play_next() -> void:
 		_idle_snapshot.append(track + ":" + str(FileAccess.get_modified_time(map_folder().path_join(track))))
 	if tracks.is_empty():
 		_player.stream = null
+		_last_track = ""
+		track_changed.emit("")
 		return
 	var start := (tracks.find(_last_track) + 1) % tracks.size()
 	for offset in tracks.size():
@@ -123,8 +140,11 @@ func _play_next() -> void:
 		_last_track = track
 		_player.stream = stream
 		_player.play()
+		track_changed.emit(current_track_name())
 		return
 	_player.stream = null
+	_last_track = ""
+	track_changed.emit("")
 
 
 func _load_track(path: String) -> AudioStream:

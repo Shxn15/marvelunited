@@ -4,8 +4,8 @@ extends Control
 ## abgehandelt wird und die Engine im selben Frame den Helden aufruft.
 
 const ART := {
-	"iron_man": preload("res://assets/textures/turns/iron_man.webp"),
-	"black_widow": preload("res://assets/textures/turns/black_widow.webp"),
+	"iron_man": preload("res://assets/heroes/iron_man/turn.webp"),
+	"black_widow": preload("res://assets/heroes/black_widow/turn.webp"),
 	"ultron": preload("res://assets/textures/turns/ultron.webp")
 }
 const ACCENTS := {

@@ -12,7 +12,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/ant_man_1.webp"
+      "art": "res://assets/heroes/ant_man/cards/01.webp"
     },
     {
       "id": "ant_man_02",
@@ -21,7 +21,7 @@
         "move",
         "heroic"
       ],
-      "art": "res://assets/textures/cards/ant_man_2.webp"
+      "art": "res://assets/heroes/ant_man/cards/02.webp"
     },
     {
       "id": "ant_man_03",
@@ -29,7 +29,7 @@
       "symbols": [
         "heroic"
       ],
-      "art": "res://assets/textures/cards/ant_man_3.webp"
+      "art": "res://assets/heroes/ant_man/cards/03.webp"
     },
     {
       "id": "ant_man_04",
@@ -38,7 +38,7 @@
         "heroic",
         "heroic"
       ],
-      "art": "res://assets/textures/cards/ant_man_4.webp"
+      "art": "res://assets/heroes/ant_man/cards/04.webp"
     },
     {
       "id": "ant_man_05",
@@ -47,7 +47,7 @@
         "heroic",
         "heroic"
       ],
-      "art": "res://assets/textures/cards/ant_man_5.webp"
+      "art": "res://assets/heroes/ant_man/cards/05.webp"
     },
     {
       "id": "ant_man_06",
@@ -56,7 +56,7 @@
         "heroic",
         "attack"
       ],
-      "art": "res://assets/textures/cards/ant_man_6.webp"
+      "art": "res://assets/heroes/ant_man/cards/06.webp"
     },
     {
       "id": "ant_man_07",
@@ -64,7 +64,7 @@
       "symbols": [
         "attack"
       ],
-      "art": "res://assets/textures/cards/ant_man_7.webp"
+      "art": "res://assets/heroes/ant_man/cards/07.webp"
     },
     {
       "id": "ant_man_08",
@@ -72,7 +72,7 @@
       "symbols": [
         "wild"
       ],
-      "art": "res://assets/textures/cards/ant_man_8.webp"
+      "art": "res://assets/heroes/ant_man/cards/08.webp"
     },
     {
       "id": "ant_man_09",
@@ -81,7 +81,7 @@
         "wild",
         "wild"
       ],
-      "art": "res://assets/textures/cards/ant_man_9.webp"
+      "art": "res://assets/heroes/ant_man/cards/09.webp"
     },
     {
       "id": "ant_man_10",
@@ -89,7 +89,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/ant_man_10.webp",
+      "art": "res://assets/heroes/ant_man/cards/10.webp",
       "special": {
         "text": "Bewege dich, dann drei Angriffe gegen ein einziges Ziel.",
         "effects": [
@@ -105,7 +105,7 @@
       "symbols": [
         "wild"
       ],
-      "art": "res://assets/textures/cards/ant_man_11.webp",
+      "art": "res://assets/heroes/ant_man/cards/11.webp",
       "special": {
         "text": "Bis zu deinem nächsten Zug kannst du keinen Schaden erleiden.",
         "effects": [
@@ -119,7 +119,7 @@
       "id": "ant_man_12",
       "name": "Quantum Leap",
       "symbols": [],
-      "art": "res://assets/textures/cards/ant_man_12.webp",
+      "art": "res://assets/heroes/ant_man/cards/12.webp",
       "special": {
         "text": "Tausche diese Karte gegen eine eigene offene Karte in der Storyline. Sie gilt als diese Runde gespielt.",
         "effects": [

@@ -12,7 +12,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/wasp_1.webp"
+      "art": "res://assets/heroes/wasp/cards/01.webp"
     },
     {
       "id": "wasp_02",
@@ -21,7 +21,7 @@
         "move",
         "attack"
       ],
-      "art": "res://assets/textures/cards/wasp_2.webp"
+      "art": "res://assets/heroes/wasp/cards/02.webp"
     },
     {
       "id": "wasp_03",
@@ -30,7 +30,7 @@
         "move",
         "attack"
       ],
-      "art": "res://assets/textures/cards/wasp_3.webp"
+      "art": "res://assets/heroes/wasp/cards/03.webp"
     },
     {
       "id": "wasp_04",
@@ -39,7 +39,7 @@
         "move",
         "attack"
       ],
-      "art": "res://assets/textures/cards/wasp_4.webp"
+      "art": "res://assets/heroes/wasp/cards/04.webp"
     },
     {
       "id": "wasp_05",
@@ -47,7 +47,7 @@
       "symbols": [
         "heroic"
       ],
-      "art": "res://assets/textures/cards/wasp_5.webp"
+      "art": "res://assets/heroes/wasp/cards/05.webp"
     },
     {
       "id": "wasp_06",
@@ -56,7 +56,7 @@
         "heroic",
         "heroic"
       ],
-      "art": "res://assets/textures/cards/wasp_6.webp"
+      "art": "res://assets/heroes/wasp/cards/06.webp"
     },
     {
       "id": "wasp_07",
@@ -64,7 +64,7 @@
       "symbols": [
         "attack"
       ],
-      "art": "res://assets/textures/cards/wasp_7.webp"
+      "art": "res://assets/heroes/wasp/cards/07.webp"
     },
     {
       "id": "wasp_08",
@@ -72,7 +72,7 @@
       "symbols": [
         "wild"
       ],
-      "art": "res://assets/textures/cards/wasp_8.webp"
+      "art": "res://assets/heroes/wasp/cards/08.webp"
     },
     {
       "id": "wasp_09",
@@ -81,7 +81,7 @@
         "wild",
         "wild"
       ],
-      "art": "res://assets/textures/cards/wasp_9.webp"
+      "art": "res://assets/heroes/wasp/cards/09.webp"
     },
     {
       "id": "wasp_10",
@@ -89,7 +89,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/wasp_10.webp",
+      "art": "res://assets/heroes/wasp/cards/10.webp",
       "special": {
         "text": "Du darfst dich und beliebig viele Helden von deinem Ort an einen anderen Ort bewegen.",
         "effects": [
@@ -105,7 +105,7 @@
       "symbols": [
         "attack"
       ],
-      "art": "res://assets/textures/cards/wasp_11.webp",
+      "art": "res://assets/heroes/wasp/cards/11.webp",
       "special": {
         "text": "Du kannst dich an einen beliebigen Ort bewegen und dort angreifen.",
         "effects": [
@@ -121,7 +121,7 @@
       "symbols": [
         "wild"
       ],
-      "art": "res://assets/textures/cards/wasp_12.webp",
+      "art": "res://assets/heroes/wasp/cards/12.webp",
       "special": {
         "text": "Bis zu deinem nächsten Zug kannst du keinen Schaden erleiden.",
         "effects": [

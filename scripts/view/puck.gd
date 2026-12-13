@@ -37,7 +37,7 @@ func configure(p_name: String, p_color: Color, model_path := "", texture_path :=
 	if model_path != "" and ResourceLoader.exists(model_path):
 		var scene = load(model_path)
 		if scene is PackedScene:
-			_attach_model(scene.instantiate(), model_path.get_file() in ["iron_man.glb","black_widow.glb","ultron.glb"])
+			_attach_model(scene.instantiate(), model_path.get_file() in ["iron_man.glb","black_widow.glb","ultron.glb"] or model_path in ["res://assets/heroes/iron_man/model.glb", "res://assets/heroes/black_widow/model.glb"])
 	if _model_root == null:
 		var portrait := TableStyle.portrait(p_name.to_lower().replace(" ", "_").replace("-", "_"))
 		if portrait != null:

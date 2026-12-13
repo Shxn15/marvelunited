@@ -12,7 +12,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/captain_america_1.webp"
+      "art": "res://assets/heroes/captain_america/cards/01.webp"
     },
     {
       "id": "captain_america_02",
@@ -21,7 +21,7 @@
         "move",
         "attack"
       ],
-      "art": "res://assets/textures/cards/captain_america_2.webp"
+      "art": "res://assets/heroes/captain_america/cards/02.webp"
     },
     {
       "id": "captain_america_03",
@@ -30,7 +30,7 @@
         "move",
         "attack"
       ],
-      "art": "res://assets/textures/cards/captain_america_3.webp"
+      "art": "res://assets/heroes/captain_america/cards/03.webp"
     },
     {
       "id": "captain_america_04",
@@ -39,7 +39,7 @@
         "heroic",
         "heroic"
       ],
-      "art": "res://assets/textures/cards/captain_america_4.webp"
+      "art": "res://assets/heroes/captain_america/cards/04.webp"
     },
     {
       "id": "captain_america_05",
@@ -48,7 +48,7 @@
         "heroic",
         "heroic"
       ],
-      "art": "res://assets/textures/cards/captain_america_5.webp"
+      "art": "res://assets/heroes/captain_america/cards/05.webp"
     },
     {
       "id": "captain_america_06",
@@ -57,7 +57,7 @@
         "heroic",
         "heroic"
       ],
-      "art": "res://assets/textures/cards/captain_america_6.webp"
+      "art": "res://assets/heroes/captain_america/cards/06.webp"
     },
     {
       "id": "captain_america_07",
@@ -66,7 +66,7 @@
         "attack",
         "attack"
       ],
-      "art": "res://assets/textures/cards/captain_america_7.webp"
+      "art": "res://assets/heroes/captain_america/cards/07.webp"
     },
     {
       "id": "captain_america_08",
@@ -74,7 +74,7 @@
       "symbols": [
         "wild"
       ],
-      "art": "res://assets/textures/cards/captain_america_8.webp"
+      "art": "res://assets/heroes/captain_america/cards/08.webp"
     },
     {
       "id": "captain_america_09",
@@ -83,7 +83,7 @@
         "wild",
         "wild"
       ],
-      "art": "res://assets/textures/cards/captain_america_9.webp"
+      "art": "res://assets/heroes/captain_america/cards/09.webp"
     },
     {
       "id": "captain_america_10",
@@ -91,7 +91,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/captain_america_10.webp",
+      "art": "res://assets/heroes/captain_america/cards/10.webp",
       "special": {
         "text": "Gib einem anderen Helden einen Joker-Marker.",
         "effects": [
@@ -107,7 +107,7 @@
       "symbols": [
         "heroic"
       ],
-      "art": "res://assets/textures/cards/captain_america_11.webp",
+      "art": "res://assets/heroes/captain_america/cards/11.webp",
       "special": {
         "text": "Gib einem anderen Helden einen Joker-Marker.",
         "effects": [
@@ -123,7 +123,7 @@
       "symbols": [
         "attack"
       ],
-      "art": "res://assets/textures/cards/captain_america_12.webp",
+      "art": "res://assets/heroes/captain_america/cards/12.webp",
       "special": {
         "text": "Gib einem anderen Helden einen Joker-Marker.",
         "effects": [

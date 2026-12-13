@@ -1,19 +1,97 @@
 {
-	"id": "black_widow",
-	"name": "Black Widow",
-	"color": "#a89aff",
-	"model": "res://assets/models/black_widow.glb",
-	"texture": "",
-	"description": "Lautlose Agentin, schnell und gut im Retten.",
-	"deck": [
-		{"id": "black_widow_01", "name": "Bewegung", "symbols": ["move"], "art": "res://assets/textures/cards/black_widow_1.webp"},
-		{"id": "black_widow_02", "name": "Bewegung + Heldentat", "symbols": ["move", "heroic"], "art": "res://assets/textures/cards/black_widow_2.webp", "count": 2},
-		{"id": "black_widow_04", "name": "Bewegung + Angriff", "symbols": ["move", "attack"], "art": "res://assets/textures/cards/black_widow_4.webp"},
-		{"id": "black_widow_05", "name": "Heldentat + Heldentat", "symbols": ["heroic", "heroic"], "art": "res://assets/textures/cards/black_widow_5.webp"},
-		{"id": "black_widow_06", "name": "Angriff", "symbols": ["attack"], "art": "res://assets/textures/cards/black_widow_6.webp"},
-		{"id": "black_widow_07", "name": "Angriff + Angriff", "symbols": ["attack", "attack"], "art": "res://assets/textures/cards/black_widow_7.webp"},
-		{"id": "black_widow_08", "name": "Joker", "symbols": ["wild"], "art": "res://assets/textures/cards/black_widow_8.webp"},
-		{"id": "black_widow_09", "name": "Joker + Joker", "symbols": ["wild", "wild"], "art": "res://assets/textures/cards/black_widow_9.webp"},
-		{"id": "black_widow_10", "name": "Verhör", "symbols": ["attack"], "art": "res://assets/textures/cards/black_widow_10.webp", "count": 3, "special": {"text": "Sieh dir die oberste Masterplan-Karte an. Du darfst sie unter das Deck legen.", "effects": [{"op": "interrogate"}]}}
-	]
+  "id": "black_widow",
+  "name": "Black Widow",
+  "color": "#a89aff",
+  "model": "res://assets/heroes/black_widow/model.glb",
+  "texture": "",
+  "description": "Lautlose Agentin, schnell und gut im Retten.",
+  "deck": [
+    {
+      "id": "black_widow_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/black_widow/cards/01.webp"
+    },
+    {
+      "id": "black_widow_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_widow/cards/02.webp",
+      "count": 2
+    },
+    {
+      "id": "black_widow_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_widow/cards/04.webp"
+    },
+    {
+      "id": "black_widow_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_widow/cards/05.webp"
+    },
+    {
+      "id": "black_widow_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_widow/cards/06.webp"
+    },
+    {
+      "id": "black_widow_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_widow/cards/07.webp"
+    },
+    {
+      "id": "black_widow_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/black_widow/cards/08.webp"
+    },
+    {
+      "id": "black_widow_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/black_widow/cards/09.webp"
+    },
+    {
+      "id": "black_widow_10",
+      "name": "Verhör",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_widow/cards/10.webp",
+      "count": 3,
+      "special": {
+        "text": "Sieh dir die oberste Masterplan-Karte an. Du darfst sie unter das Deck legen.",
+        "effects": [
+          {
+            "op": "interrogate"
+          }
+        ]
+      }
+    }
+  ]
 }

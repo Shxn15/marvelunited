@@ -21,7 +21,7 @@ Ultron startet bei zwei, drei oder vier Helden mit **4, 8 oder 11 Lebenspunkten*
 
 ## Neue Helden und Auswahl
 
-Beim normalen Spielstart 2–4 Helden aus dem Raster wählen. Die Auswahlreihenfolge ist die Zugfolge. Captain America, Captain Marvel, Hulk, Ant-Man und Wasp ergänzen die bestehenden Helden. Optionale Kartenbilder und Portraits befinden sich in `%AppData%/Marvel United/Hero Art/cards` bzw. `portraits`; alternativ können die WebP-Dateien in `assets/textures/cards` bzw. `portraits` eingebaut werden. Ohne Grafikpaket bleiben die Helden mit Symbolkarten und Pucks spielbar. Die ruhige Kamera bewegt sich mit WASD nun 2,4-mal schneller.
+Beim normalen Spielstart 2–4 Helden aus dem Raster wählen. Die Auswahlreihenfolge ist die Zugfolge. Captain America, Captain Marvel, Hulk, Ant-Man und Wasp ergänzen die bestehenden Helden. Optionale Kartenbilder und Portraits befinden sich in `%AppData%/Marvel United/Hero Art/cards` bzw. `portraits`; alternativ können die WebP-Dateien pro Held in `assets/heroes/<id>/cards/01.webp` bis `12.webp` und `assets/heroes/<id>/portrait.webp` eingebaut werden. Vorhandene lokale Grafikpakete bleiben kompatibel. Ohne Grafikpaket bleiben die Helden mit Symbolkarten und Pucks spielbar. Die ruhige Kamera bewegt sich mit WASD nun 75 % schneller als in der vorherigen Version.
 
 ## Starten
 
@@ -40,7 +40,7 @@ Beim normalen Spielstart 2–4 Helden aus dem Raster wählen. Die Auswahlreihenf
 
 - Unter **Einstellungen** oben rechts lässt sich zwischen **Klassisch (orthografisch)** und **Ruhig (25 Grad Perspektive)** wechseln. Die zweite Kamera nutzt ein enges Sichtfeld mit größerem Abstand und einen festen Bildmaßstab beim Neigen. Die Perspektive und die Verkürzung flacher Karten bleiben sichtbar. Beide Modi behalten Drehung, Zoom und Nahansicht. Die Auswahl wird lokal gespeichert; standardmäßig bleibt die klassische Ansicht aktiv.
 - Im ruhigen Kameramodus verschieben **WASD** den Kamerafokus relativ zur Blickrichtung. Ein normaler Linksklick auf einen Ort oder das Dashboard fixiert den Zoom-Fokus, ohne andere Orte auszublenden; Spielaktionen behalten Vorrang. R setzt die Kamera zurück. Der Fokus bleibt beim Zugwechsel erhalten.
-- Unter **Einstellungen** lassen sich außerdem die Musiklautstärke (0–100 %, lokal gespeichert) einstellen und der Musikordner der aktuellen Map öffnen. Eigene MP3-, OGG- und WAV-Dateien in `%AppData%/Marvel United/Custom Music/Maps/Standard` werden nacheinander in einer Schleife gespielt.
+- Unter **Einstellungen** lassen sich außerdem die Musiklautstärke (0–100 %, lokal gespeichert) einstellen und der Musikordner der aktuellen Map öffnen. **Nächster Song** überspringt den laufenden Titel; im Musikdialog wird auch der aktuelle Dateiname angezeigt. Eigene MP3-, OGG- und WAV-Dateien in `%AppData%/Marvel United/Custom Music/Maps/Standard` werden nacheinander in einer Schleife gespielt.
 - Ziehe auf der Spielfläche, um die Kamera zu drehen und zu neigen. Das Mausrad zoomt. Plättchen und Figuren bleiben auf dem Tisch stehen.
 - Halte die Maus kurz über einen Ort, um seine Regeln einzublenden. Ein Rechtsklick auf ein Ortsplättchen oder seine Bedrohung öffnet die Nahansicht. Ein Rechtsklick auf die Brettmitte vergrößert das Dashboard. Ein weiterer Rechtsklick oder **R** stellt die Gesamtansicht wieder her. Mit **Alt + Ziehen** drehst du die Figuren.
 - **Übersicht** oben rechts öffnet die Missionsdetails, Helden und das Protokoll. Ein Klick auf ein Porträt in der Übersicht zeigt den Standort.
@@ -152,7 +152,8 @@ tests/ultron_test.gd     12 Karten, 6 Bedrohungen, Schaden und Überlauf
 tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
-assets/models/           Drei für den Spielbetrieb optimierte GLB-Dateien
+assets/heroes/<id>/      Karten, Porträt, Zugbild und optionales Modell je Held
+assets/models/           Weitere Modelle (z. B. Ultron)
 assets/textures/         Ortskarten, Marker, Symbole und Figurenporträts
 assets/fonts/            Barlow Condensed und Manrope mit OFL-Lizenzen
 ```
@@ -182,13 +183,13 @@ Eine neue Operation ist eine Funktion `func(game, params, ctx)` in `effect_libra
 Bedrohungen haben drei Auslöser (`trigger`): `bam`, `villain_arrives` oder `constant`. Dazu kommen Dauereffekte über `passives`, aktuell `villain_invulnerable`, `ignore_symbol` und `no_draw_here`. Neue Passives prüft man im Controller mit `loc.has_passive("...")`.
 
 **Modelle und Texturen:**
-- Bei Held, Schurke und Ort gibt es die Felder `model` (z. B. `res://assets/models/iron_man.glb`) und `texture`.
+- Bei Held, Schurke und Ort gibt es die Felder `model` (z. B. `res://assets/heroes/iron_man/model.glb`) und `texture`.
 - Ein gesetztes `model` ersetzt den Puck bzw. wird auf den Ort gesetzt, `texture` landet auf Puck bzw. Plattform.
 - Die Ortskarten verwenden den mittleren Bildausschnitt der WebP-Dateien. Die tatsächliche Belegung und die aktuellen Bedrohungen werden in 3D darübergelegt.
 - Heldenkarten übernehmen das Porträt aus `TableStyle.PORTRAITS`. Das optionale Feld `art` übersteuert es.
 
 **Eigene Figurenmodelle (.glb):**
-- Datei nach `assets/models/` legen und beim Helden bzw. Schurken eintragen: `"model": "res://assets/models/<datei>.glb"`.
+- Heldenmodell nach `assets/heroes/<id>/model.glb` legen und im Heldendatensatz eintragen; Schurkenmodelle können weiterhin in `assets/models/` liegen.
 - Das Modell wird automatisch auf Spielfigurengröße skaliert (`Puck.MODEL_HEIGHT`) und mittig auf einen flachen Sockel in der Figurenfarbe gestellt (Gold für den aktiven Helden).
 - Es schaut anfangs zur Kamera und wird bei K.O. hingelegt und abgedunkelt.
 - Ohne Modell erscheint der runde Puck.

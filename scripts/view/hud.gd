@@ -12,6 +12,7 @@ var _camera_menu: PopupMenu
 var _music_dialog: AcceptDialog
 var _music_slider: HSlider
 var _music_percent: Label
+var _music_track: Label
 
 const RIGHT_W := 382
 const TOP_H := 92
@@ -169,6 +170,7 @@ func _build_storyline() -> void:
 	_camera_menu.add_separator()
 	_camera_menu.add_item("Musiklautstärke …", 10)
 	_camera_menu.add_item("Musikordner öffnen", 11)
+	_camera_menu.add_item("Nächster Song", 12)
 	_camera_menu.id_pressed.connect(_select_camera_mode)
 	bg.content_margin_right = 20
 
@@ -179,6 +181,9 @@ func _select_camera_mode(id: int) -> void:
 		return
 	if id == 11:
 		_open_music_folder()
+		return
+	if id == 12:
+		_skip_music()
 		return
 	if id != 0 and id != 1:
 		return
@@ -221,13 +226,34 @@ func _show_music_settings() -> void:
 		_music_slider.step = 1
 		_music_slider.value_changed.connect(_change_music_volume)
 		content.add_child(_music_slider)
+		_music_track = Label.new()
+		_music_track.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_music_track.custom_minimum_size.x = 360
+		content.add_child(_music_track)
+		var skip := Button.new()
+		skip.text = "Nächster Song  ›"
+		skip.pressed.connect(_skip_music)
+		content.add_child(skip)
+		music.track_changed.connect(_refresh_music_track)
 		var folder := Button.new()
 		folder.text = "Musikordner der aktuellen Map öffnen"
 		folder.pressed.connect(_open_music_folder)
 		content.add_child(folder)
 	_music_slider.set_value_no_signal(music.music_volume)
 	_music_percent.text = "%d%%" % roundi(music.music_volume)
+	_refresh_music_track(music.current_track_name())
 	_music_dialog.popup_centered()
+
+
+func _refresh_music_track(track_name: String) -> void:
+	if is_instance_valid(_music_track):
+		_music_track.text = "Läuft gerade: " + track_name if not track_name.is_empty() else "Keine Musikdatei gefunden"
+
+
+func _skip_music() -> void:
+	var music = get_node_or_null("/root/MusicManager")
+	if music != null:
+		music.skip_track()
 
 
 func _change_music_volume(value: float) -> void:

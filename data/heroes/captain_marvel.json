@@ -12,7 +12,7 @@
       "symbols": [
         "move"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_1.webp"
+      "art": "res://assets/heroes/captain_marvel/cards/01.webp"
     },
     {
       "id": "captain_marvel_02",
@@ -21,7 +21,7 @@
         "move",
         "move"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_2.webp"
+      "art": "res://assets/heroes/captain_marvel/cards/02.webp"
     },
     {
       "id": "captain_marvel_03",
@@ -30,7 +30,7 @@
         "move",
         "heroic"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_3.webp"
+      "art": "res://assets/heroes/captain_marvel/cards/03.webp"
     },
     {
       "id": "captain_marvel_04",
@@ -39,7 +39,7 @@
         "heroic",
         "heroic"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_4.webp"
+      "art": "res://assets/heroes/captain_marvel/cards/04.webp"
     },
     {
       "id": "captain_marvel_05",
@@ -48,7 +48,7 @@
         "attack",
         "attack"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_5.webp"
+      "art": "res://assets/heroes/captain_marvel/cards/05.webp"
     },
     {
       "id": "captain_marvel_06",
@@ -57,7 +57,7 @@
         "attack",
         "attack"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_6.webp"
+      "art": "res://assets/heroes/captain_marvel/cards/06.webp"
     },
     {
       "id": "captain_marvel_07",
@@ -65,7 +65,7 @@
       "symbols": [
         "wild"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_7.webp"
+      "art": "res://assets/heroes/captain_marvel/cards/07.webp"
     },
     {
       "id": "captain_marvel_08",
@@ -73,7 +73,7 @@
       "symbols": [
         "wild"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_8.webp"
+      "art": "res://assets/heroes/captain_marvel/cards/08.webp"
     },
     {
       "id": "captain_marvel_09",
@@ -82,7 +82,7 @@
         "wild",
         "wild"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_9.webp"
+      "art": "res://assets/heroes/captain_marvel/cards/09.webp"
     },
     {
       "id": "captain_marvel_10",
@@ -90,7 +90,7 @@
       "symbols": [
         "attack"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_10.webp",
+      "art": "res://assets/heroes/captain_marvel/cards/10.webp",
       "special": {
         "text": "Zwei Angriffe an einem benachbarten Ort.",
         "effects": [
@@ -108,7 +108,7 @@
       "symbols": [
         "attack"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_11.webp",
+      "art": "res://assets/heroes/captain_marvel/cards/11.webp",
       "special": {
         "text": "Zwei Angriffe an einem benachbarten Ort.",
         "effects": [
@@ -126,7 +126,7 @@
       "symbols": [
         "attack"
       ],
-      "art": "res://assets/textures/cards/captain_marvel_12.webp",
+      "art": "res://assets/heroes/captain_marvel/cards/12.webp",
       "special": {
         "text": "Zwei Angriffe an einem benachbarten Ort.",
         "effects": [

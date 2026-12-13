@@ -18,6 +18,11 @@ const COLORS := {
 
 
 static func front(card) -> Texture2D:
+	if card.art.begins_with("res://assets/heroes/"):
+		var path: String = card.art.trim_prefix("res://assets/heroes/")
+		var parts := path.split("/", true, 1)
+		if parts.size() == 2:
+			return TableStyle.hero_texture(parts[0], parts[1])
 	if card.art.begins_with("res://assets/textures/"):
 		return TableStyle.hero_art(card.art.trim_prefix("res://assets/textures/"))
 	if not card.art.is_empty() and ResourceLoader.exists(card.art):

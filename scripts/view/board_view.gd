@@ -24,7 +24,7 @@ const DRAG_THRESHOLD := 6.0  # Pixel, ab denen ein Klick als Ziehen zaehlt
 const ROTATE_SPEED := 0.008
 const PITCH_SPEED := 0.25
 const CALM_FOV := 25.0
-const CALM_PAN_SPEED := 24.0
+const CALM_PAN_SPEED := 42.0
 const CALM_PAN_LIMIT := 22.0
 
 ## Bildschirmbereich, den die HUD verdeckt (in Pixeln) - das Brett wird im freien
