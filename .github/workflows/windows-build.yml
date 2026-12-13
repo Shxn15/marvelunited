@@ -51,6 +51,16 @@ jobs:
             exit 1
           fi
 
+      - name: Verify hero assets and special abilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/new_heroes_test.gd 2>&1 | tee "$RUNNER_TEMP/hero-tests.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/hero-tests.log" || ! grep -q 'NEW_HEROES_TEST_OK' "$RUNNER_TEMP/hero-tests.log"; then
+            echo "::error::Hero asset or ability test failed"
+            exit 1
+          fi
+
       - name: Export Windows EXE
         shell: bash
         run: |

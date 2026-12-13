@@ -526,6 +526,16 @@ func _finish_hero_turn(played: bool) -> void:
 
 # ================================================================== Spieleraktionen
 
+## A special action must have a legal target and must not silently disappear.
+func special_unavailable_reason() -> String:
+	if phase != Phase.HERO_ACTIONS or turn.is_empty() or turn.get("special_used", true):
+		return "Keine ungenutzte Spezialfähigkeit."
+	var card: HeroCard = turn.card
+	if card.id == "ant_man_12" and not turn.spent.is_empty():
+		return "Quantum Leap muss vor dem Verbrauch von Aktionssymbolen gespielt werden."
+	return HeroEffects.unavailable_reason(self, card, active_hero())
+
+
 ## Liste aller gerade erlaubten Aktionen (fuer UI-Buttons, KI oder Netzwerk).
 func get_actions() -> Array:
 	var actions: Array = []
@@ -559,7 +569,7 @@ func get_actions() -> Array:
 				if loc.threat.henchman:
 					lbl = "Angriff: Scherge \"%s\" 1 Schaden" % loc.threat.name
 				actions.append({"kind": "threat", "symbol": s, "label": lbl})
-	if not turn.get("special_used", true) and (turn.card.id != "ant_man_12" or turn.spent.is_empty()):
+	if special_unavailable_reason().is_empty():
 		actions.append({"kind": "special", "label": "Spezial · " + turn["card"].special_text})
 	if LocationEffects.available(self, loc, h):
 		actions.append({"kind": "end_turn", "use_location": true, "label": "Zugende · " + loc.end_of_turn_text})
@@ -615,7 +625,7 @@ func _do_action(a: Dictionary) -> void:
 				if done:
 					_threat_cleared(loc)
 		"special":
-			if not turn.get("special_used", true) and (turn.card.id != "ant_man_12" or turn.spent.is_empty()):
+			if special_unavailable_reason().is_empty():
 				turn["special_used"] = true
 				log_msg("  Spezialeffekt: %s" % turn["card"].special_text)
 				queue_effects(turn["card"].special_effects, {"hero": h, "location": h.location})

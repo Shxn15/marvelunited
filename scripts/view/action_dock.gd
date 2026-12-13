@@ -59,9 +59,11 @@ func refresh() -> void:
 		if total > 0:
 			_add_button(sym, Sym.label(sym), used, total, not _matches(actions,sym).is_empty())
 	var card: HeroCard = game.turn.card
-	if card.has_special() and not game.turn.special_used:
-		_add_button("special", card.name, 0, 1, true)
-		_buttons.special.tooltip_text = card.special_text
+	if card.has_special():
+		var reason := game.special_unavailable_reason()
+		var used := 1 if game.turn.special_used else 0
+		_add_button("special", card.name, used, 1, reason.is_empty())
+		_buttons.special.tooltip_text = card.special_text + ("\n" + reason if not reason.is_empty() else "")
 
 
 func _add_button(sym: String, title: String, used: int, total: int, legal: bool) -> void:
@@ -92,10 +94,12 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 	label.position = Vector2(73,6)
 	if label.get_minimum_size().x > 118:
 		label.add_theme_font_size_override("font_size",15)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(label)
 	var value := "%d / %d" % [used,total]
-	var count := TableStyle.title(value if sym != "special" else "SPEZIAL",18)
+	var count := TableStyle.title(value if sym != "special" else ("BENUTZT" if used > 0 else "SPEZIAL"),18)
 	count.position = Vector2(73,28)
+	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(count)
 	if sym != "special":
 		for i in mini(5,total):

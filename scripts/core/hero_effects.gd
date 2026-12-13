@@ -10,6 +10,29 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("energy_projection", _energy)
 	library.register("quantum_leap", _quantum)
 
+static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
+	for effect in card.special_effects:
+		match str(effect.get("op", "")):
+			"give_other_wild":
+				if not game.heroes.any(func(h): return h != hero and not h.ko):
+					return "Kein anderer aktiver Held verfügbar."
+			"remote_attack":
+				var has_target := false
+				for i in game.neighbors(hero.location):
+					if not _targets(game, i).is_empty():
+						has_target = true
+				if not has_target:
+					return "An keinem Nachbarort gibt es ein angreifbares Ziel."
+			"quantum_leap":
+				var has_card := false
+				for i in range(game.storyline.size() - 1):
+					if game.storyline[i].get("hero") == hero:
+						has_card = true
+				if not has_card:
+					return "Noch keine eigene frühere Karte in der Storyline."
+	return ""
+
+
 static func _give_other_wild(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var options := []
 	for h in game.heroes:
@@ -50,6 +73,9 @@ static func _attack(game, hero: HeroState, loc_index: int, amount: int, single: 
 	if amount <= 0 or game.game_over:
 		return
 	var targets := _targets(game, loc_index)
+	if targets.is_empty():
+		game.log_msg("Spezialangriff: kein weiteres angreifbares Ziel.")
+		return
 	var hit := func(kind: String):
 		_hit(game, loc_index, kind, amount if single else 1)
 		if not single and amount > 1:
