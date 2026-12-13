@@ -126,7 +126,7 @@ func test_special(id: String, n: int) -> void:
 	print("SPECIAL_OK ", id, " ", n)
 
 func test_batch() -> void:
-	for id in ["beta_ray_bill", "black_panther", "groot", "rocket"]:
+	for id in ["beta_ray_bill", "black_panther", "groot", "rocket", "gamora", "star_lord", "thor", "valkyrie"]:
 		var h := HeroState.from_dict(db.heroes[id], 0)
 		assert(h.deck.size() == 12, id)
 		assert(TableStyle.portrait(id) != null, id)
@@ -188,4 +188,34 @@ func test_batch() -> void:
 	choose_value(g, Sym.MOVE)
 	choose_value(g, "")
 	assert(g.active_hero().tokens[Sym.MOVE] == 1 and g.active_hero().tokens[Sym.WILD] == 1)
+	g.abandon()
+
+	g = fixture("gamora", 10)
+	g.active_hero().tokens[Sym.ATTACK] = 1
+	g.locations[0].tokens = [Sym.THUG, Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"attack_thug"})
+	g.perform({"kind":"special"})
+	assert(g.remaining(Sym.ATTACK) == 1)
+	g.perform({"kind":"attack_thug"})
+	assert(g.locations[0].tokens.is_empty())
+	g.abandon()
+	g = fixture("star_lord", 9)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, Sym.ATTACK)
+	assert(g.heroes[1].tokens[Sym.ATTACK] == 1)
+	g.abandon()
+	g = fixture("thor", 10)
+	g.villain.location = 0
+	var health_before := g.villain.health
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.villain.health == health_before - 3)
+	g.abandon()
+	g = fixture("valkyrie", 8)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 3)
+	assert(g.active_hero().location == 3)
 	g.abandon()

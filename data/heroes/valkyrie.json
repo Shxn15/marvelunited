@@ -1,0 +1,138 @@
+{
+  "id": "valkyrie",
+  "name": "Valkyrie",
+  "color": "#4ac1c4",
+  "model": "",
+  "texture": "",
+  "description": "Valkyrie",
+  "deck": [
+    {
+      "id": "valkyrie_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/01.webp"
+    },
+    {
+      "id": "valkyrie_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/02.webp"
+    },
+    {
+      "id": "valkyrie_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/03.webp"
+    },
+    {
+      "id": "valkyrie_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/04.webp"
+    },
+    {
+      "id": "valkyrie_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/05.webp"
+    },
+    {
+      "id": "valkyrie_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/06.webp"
+    },
+    {
+      "id": "valkyrie_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/07.webp"
+    },
+    {
+      "id": "valkyrie_08",
+      "name": "Warsong",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/08.webp",
+      "special": {
+        "text": "Du darfst dich an einen beliebigen Ort bewegen.",
+        "effects": [
+          {
+            "op": "move_hero",
+            "where": "choose_any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "valkyrie_09",
+      "name": "Warsong",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/09.webp",
+      "special": {
+        "text": "Du darfst dich an einen beliebigen Ort bewegen.",
+        "effects": [
+          {
+            "op": "move_hero",
+            "where": "choose_any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "valkyrie_10",
+      "name": "Warsong",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/10.webp",
+      "special": {
+        "text": "Du darfst dich an einen beliebigen Ort bewegen.",
+        "effects": [
+          {
+            "op": "move_hero",
+            "where": "choose_any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "valkyrie_11",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/11.webp"
+    },
+    {
+      "id": "valkyrie_12",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/valkyrie/cards/12.webp"
+    }
+  ]
+}

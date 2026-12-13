@@ -552,6 +552,11 @@ func _pay(sym: String, prefer_wild := false) -> String:
 			if is_same(source, turn.pool):
 				turn.pool_spent[key] = int(turn.pool_spent.get(key, 0)) + 1
 				return " (Joker)" if key == Sym.WILD else ""
+			var token_spent: Dictionary = turn.get("token_spent", {})
+			token_spent[key] = int(token_spent.get(key, 0)) + 1
+			turn["token_spent"] = token_spent
+			if turn.get("gamora_bonus", false) and key in [Sym.ATTACK, Sym.WILD]:
+				turn.pool[Sym.ATTACK] += 1
 			if turn.get("double_tokens", false):
 				turn.pool[key] = int(turn.pool.get(key, 0)) + 1
 			return " (Joker-Marker)" if key == Sym.WILD else " (Marker)"

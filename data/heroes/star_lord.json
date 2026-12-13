@@ -1,0 +1,136 @@
+{
+  "id": "star_lord",
+  "name": "Star-Lord",
+  "color": "#b74539",
+  "model": "",
+  "texture": "",
+  "description": "Star-Lord",
+  "deck": [
+    {
+      "id": "star_lord_01",
+      "name": "Bewegung + Bewegung",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/01.webp"
+    },
+    {
+      "id": "star_lord_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/02.webp"
+    },
+    {
+      "id": "star_lord_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/03.webp"
+    },
+    {
+      "id": "star_lord_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/04.webp"
+    },
+    {
+      "id": "star_lord_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/05.webp"
+    },
+    {
+      "id": "star_lord_06",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/06.webp"
+    },
+    {
+      "id": "star_lord_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/07.webp"
+    },
+    {
+      "id": "star_lord_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/08.webp"
+    },
+    {
+      "id": "star_lord_09",
+      "name": "Problem Solver",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/09.webp",
+      "special": {
+        "text": "Gib einem anderen Helden einen Angriffs-, Heldentat- oder Bewegungsmarker aus dem Vorrat.",
+        "effects": [
+          {
+            "op": "give_other_token"
+          }
+        ]
+      }
+    },
+    {
+      "id": "star_lord_10",
+      "name": "Problem Solver",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/10.webp",
+      "special": {
+        "text": "Gib einem anderen Helden einen Angriffs-, Heldentat- oder Bewegungsmarker aus dem Vorrat.",
+        "effects": [
+          {
+            "op": "give_other_token"
+          }
+        ]
+      }
+    },
+    {
+      "id": "star_lord_11",
+      "name": "Problem Solver",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/11.webp",
+      "special": {
+        "text": "Gib einem anderen Helden einen Angriffs-, Heldentat- oder Bewegungsmarker aus dem Vorrat.",
+        "effects": [
+          {
+            "op": "give_other_token"
+          }
+        ]
+      }
+    },
+    {
+      "id": "star_lord_12",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/star_lord/cards/12.webp"
+    }
+  ]
+}

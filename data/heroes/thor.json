@@ -1,0 +1,143 @@
+{
+  "id": "thor",
+  "name": "Thor",
+  "color": "#e8bc4e",
+  "model": "",
+  "texture": "",
+  "description": "Thor",
+  "deck": [
+    {
+      "id": "thor_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/thor/cards/01.png"
+    },
+    {
+      "id": "thor_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/thor/cards/02.png"
+    },
+    {
+      "id": "thor_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/thor/cards/03.png"
+    },
+    {
+      "id": "thor_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/thor/cards/04.png"
+    },
+    {
+      "id": "thor_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/thor/cards/05.png"
+    },
+    {
+      "id": "thor_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/thor/cards/06.png"
+    },
+    {
+      "id": "thor_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/thor/cards/07.png"
+    },
+    {
+      "id": "thor_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/thor/cards/08.png"
+    },
+    {
+      "id": "thor_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/thor/cards/09.png"
+    },
+    {
+      "id": "thor_10",
+      "name": "Mjolnir",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/thor/cards/10.png",
+      "special": {
+        "text": "Füge einem einzelnen Gegner an deinem Ort drei Schaden zu.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 3,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "thor_11",
+      "name": "Mjolnir",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/thor/cards/11.png",
+      "special": {
+        "text": "Füge einem einzelnen Gegner an deinem Ort drei Schaden zu.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 3,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "thor_12",
+      "name": "Mjolnir",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/thor/cards/12.png",
+      "special": {
+        "text": "Füge einem einzelnen Gegner an deinem Ort drei Schaden zu.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 3,
+            "single": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "id": "gamora",
+  "name": "Gamora",
+  "color": "#83ac43",
+  "model": "",
+  "texture": "",
+  "description": "Gamora",
+  "deck": [
+    {
+      "id": "gamora_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/gamora/cards/01.webp"
+    },
+    {
+      "id": "gamora_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/gamora/cards/02.webp"
+    },
+    {
+      "id": "gamora_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/gamora/cards/03.webp"
+    },
+    {
+      "id": "gamora_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/gamora/cards/04.webp"
+    },
+    {
+      "id": "gamora_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/gamora/cards/05.webp"
+    },
+    {
+      "id": "gamora_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/gamora/cards/06.webp"
+    },
+    {
+      "id": "gamora_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/gamora/cards/07.webp"
+    },
+    {
+      "id": "gamora_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/gamora/cards/08.webp"
+    },
+    {
+      "id": "gamora_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/gamora/cards/09.webp"
+    },
+    {
+      "id": "gamora_10",
+      "name": "Deadliest in the Galaxy",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/gamora/cards/10.webp",
+      "special": {
+        "text": "Für jeden Joker- oder Angriffsmarker, den du in diesem Zug verbrauchst, erhältst du eine zusätzliche Angriffsaktion.",
+        "effects": [
+          {
+            "op": "gamora_token_bonus"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gamora_11",
+      "name": "Deadliest in the Galaxy",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/gamora/cards/11.webp",
+      "special": {
+        "text": "Für jeden Joker- oder Angriffsmarker, den du in diesem Zug verbrauchst, erhältst du eine zusätzliche Angriffsaktion.",
+        "effects": [
+          {
+            "op": "gamora_token_bonus"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gamora_12",
+      "name": "Deadliest in the Galaxy",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/gamora/cards/12.webp",
+      "special": {
+        "text": "Für jeden Joker- oder Angriffsmarker, den du in diesem Zug verbrauchst, erhältst du eine zusätzliche Angriffsaktion.",
+        "effects": [
+          {
+            "op": "gamora_token_bonus"
+          }
+        ]
+      }
+    }
+  ]
+}

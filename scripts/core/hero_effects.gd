@@ -14,13 +14,19 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("joint_attack", _joint_attack)
 	library.register("rocket_tinker", _rocket_tinker)
 	library.register("rocket_senses", _rocket_senses)
+	library.register("gamora_token_bonus", _gamora_token_bonus)
+	library.register("give_other_token", _give_other_token)
+	library.register("local_attack", _local_attack)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
 		match str(effect.get("op", "")):
-			"give_other_wild":
+			"give_other_wild", "give_other_token", "move_other_adjacent":
 				if not game.heroes.any(func(h): return h != hero and not h.ko):
 					return "Kein anderer aktiver Held verfügbar."
+			"local_attack":
+				if _targets(game, hero.location, int(effect.get("amount", 1))).is_empty():
+					return "An diesem Ort gibt es kein angreifbares Ziel."
 			"remote_attack":
 				var has_target := false
 				for i in game.neighbors(hero.location):
@@ -268,3 +274,29 @@ static func _convert_rocket_tokens(game, hero: HeroState) -> void:
 		game.log_msg("  Rocket wandelt einen Aktionsmarker in einen Joker um.")
 		_convert_rocket_tokens(game, hero)
 	game.ask("Raccoon Senses · Marker wählen", options, convert, hero, "option")
+
+static func _gamora_token_bonus(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	if game.turn.get("gamora_bonus", false):
+		return
+	game.turn["gamora_bonus"] = true
+	var spent: Dictionary = game.turn.get("token_spent", {})
+	game.turn.pool[Sym.ATTACK] += int(spent.get(Sym.ATTACK, 0)) + int(spent.get(Sym.WILD, 0))
+	game.log_msg("  Gamora erhält für verbrauchte Angriffs- und Joker-Marker zusätzliche Angriffsaktionen.")
+
+
+static func _give_other_token(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	for sym in Sym.ACTIONS:
+		options.append({"label":Sym.label(sym),"value":sym})
+	var choose_symbol := func(sym: String):
+		var give := func(other: HeroState):
+			other.tokens[sym] += 1
+			game.log_msg("  %s erhält einen %s-Marker." % [other.name, Sym.label(sym)])
+		game.ask("Problem Solver · Wer erhält den Marker?", _other_options(game, hero), give, hero, "hero")
+	game.ask("Problem Solver · Markertyp wählen", options, choose_symbol, hero, "option")
+
+
+static func _local_attack(game, p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	_attack(game, hero, hero.location, int(p.get("amount", 1)), bool(p.get("single", false)))
