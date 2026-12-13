@@ -60,12 +60,12 @@ static func hero_texture(id: String, relative: String) -> Texture2D:
 	# Godot's imported textures work in both the editor and exported EXE.
 	for stem in stems:
 		for ext in ["webp", "png", "jpg", "jpeg", "PNG", "JPG", "WEBP"]:
-			var packaged := root + stem + "." + ext
+			var packaged: String = root + stem + "." + str(ext)
 			if ResourceLoader.exists(packaged):
 				return load(packaged) as Texture2D
 	for stem in legacy_stems:
 		for ext in ["webp", "png", "jpg", "jpeg", "PNG", "JPG", "WEBP"]:
-			var texture := hero_art(stem + "." + ext)
+			var texture: Texture2D = hero_art(stem + "." + str(ext))
 			if texture != null:
 				return texture
 	return null
