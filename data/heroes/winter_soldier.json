@@ -1,0 +1,143 @@
+{
+  "id": "winter_soldier",
+  "name": "Winter Soldier",
+  "color": "#70858d",
+  "model": "",
+  "texture": "",
+  "description": "Winter Soldier",
+  "deck": [
+    {
+      "id": "winter_soldier_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/01.webp"
+    },
+    {
+      "id": "winter_soldier_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/02.webp"
+    },
+    {
+      "id": "winter_soldier_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/03.webp"
+    },
+    {
+      "id": "winter_soldier_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/04.webp"
+    },
+    {
+      "id": "winter_soldier_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/05.webp"
+    },
+    {
+      "id": "winter_soldier_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/06.webp"
+    },
+    {
+      "id": "winter_soldier_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/07.webp"
+    },
+    {
+      "id": "winter_soldier_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/08.webp"
+    },
+    {
+      "id": "winter_soldier_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/09.webp"
+    },
+    {
+      "id": "winter_soldier_10",
+      "name": "Expert Assassin",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/10.webp",
+      "special": {
+        "text": "Erhalte zwei Angriffsmarker.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "tokens": {
+              "attack": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter_soldier_11",
+      "name": "Expert Assassin",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/11.webp",
+      "special": {
+        "text": "Erhalte zwei Angriffsmarker.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "tokens": {
+              "attack": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter_soldier_12",
+      "name": "Expert Assassin",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/winter_soldier/cards/12.webp",
+      "special": {
+        "text": "Erhalte zwei Angriffsmarker.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "tokens": {
+              "attack": 2
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

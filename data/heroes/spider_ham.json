@@ -1,0 +1,135 @@
+{
+  "id": "spider_ham",
+  "name": "Spider-Ham",
+  "color": "#e24e4e",
+  "model": "",
+  "texture": "",
+  "description": "Spider-Ham",
+  "deck": [
+    {
+      "id": "spider_ham_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/01.webp"
+    },
+    {
+      "id": "spider_ham_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/02.webp"
+    },
+    {
+      "id": "spider_ham_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/03.webp"
+    },
+    {
+      "id": "spider_ham_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/04.webp"
+    },
+    {
+      "id": "spider_ham_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/05.webp"
+    },
+    {
+      "id": "spider_ham_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/06.webp"
+    },
+    {
+      "id": "spider_ham_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/07.webp"
+    },
+    {
+      "id": "spider_ham_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/08.webp"
+    },
+    {
+      "id": "spider_ham_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/09.webp"
+    },
+    {
+      "id": "spider_ham_10",
+      "name": "Toony Web",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/10.webp",
+      "special": {
+        "text": "Wenn du deinen Zug am Ort des Schurken beendest, verhindere seine nächste Bewegung.",
+        "effects": [
+          {
+            "op": "toony_web"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_ham_11",
+      "name": "Toony Essence",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/11.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges kannst du nicht gezwungen werden, deine letzte Handkarte abzuwerfen.",
+        "effects": [
+          {
+            "op": "toony_essence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_ham_12",
+      "name": "Toony Weapon",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_ham/cards/12.webp",
+      "special": {
+        "text": "Führe einen Angriff an einem beliebigen Ort aus.",
+        "effects": [
+          {
+            "op": "anywhere_attack",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Marvel United – Storyline Heroes
 
-Wählt zwei bis vier der sieben Helden und spielt am selben Rechner gegen **Ultron**, **Red Skull** oder **Taskmaster**. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 22 Helden und spielt am selben Rechner gegen **Ultron**, **Red Skull** oder **Taskmaster**. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
@@ -271,3 +271,7 @@ Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Portr�
 - Im Trainingsraum wählt man ein Team, spielt eine beliebige Karte der ausgewählten Helden und bearbeitet Personenmarker, Positionen, Bedrohungen, Joker, Schurken-LP sowie Spezialfähigkeiten über Einstellungen → Trainingswerkzeuge. Automatische Schurkenzüge sind deaktiviert; BAM! ist manuell auslösbar. Neustart setzt den Raum zurück; Undo rekonstruiert den vorherigen Spielschritt. Offene Entscheidungen werden über die normale Spieloberfläche getroffen.
 - Gedrückte rechte oder linke Maustaste drehen die Kamera. R setzt zurück. In der klassischen Kamera bleibt der kurze Rechtsklick zum Inspizieren verfügbar, jedoch ohne Reset.
 - Die Soundeffekte sind synthetische Platzhalter ohne externe Audiodateien.
+
+## Erweiterter Heldenkader
+
+15 neue Helden mit je zwölf Karten: Beta Ray Bill, Black Panther, Gamora, Ghost-Spider, Groot, Korg, Miles Morales, Rocket, Shuri, Spider-Ham, Spider-Man, Star-Lord, Thor, Valkyrie und Winter Soldier. Alle Kartengrafiken liegen in `assets/heroes/<id>/cards/`, Porträts im jeweiligen Heldenordner. Die kompakte, zweireihige Heldenauswahl lädt weiterhin nur sichtbare Kacheln und einen kleinen Puffer. Neue Spezialeffekte nutzen die reguläre Regel-Engine und Entscheidungswarteschlange; im Trainingsraum lassen sich die Karten direkt auswählen.

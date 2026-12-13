@@ -22,6 +22,11 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("kronan_fighter", _kronan_fighter)
 	library.register("young_genius", _young_genius)
 	library.register("delay_villain", _delay_villain)
+	library.register("great_power", _great_power)
+	library.register("great_responsibility", _great_responsibility)
+	library.register("toony_web", _toony_web)
+	library.register("toony_essence", _toony_essence)
+	library.register("anywhere_attack", _anywhere_attack)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -38,6 +43,15 @@ static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 			"defeat_all_thugs":
 				if game.locations[hero.location].count(Sym.THUG) == 0:
 					return "An diesem Ort gibt es keine Handlanger."
+			"great_power":
+				if _targets(game, hero.location, 3).is_empty():
+					return "An diesem Ort gibt es kein angreifbares Ziel."
+			"great_responsibility":
+				if game.locations[hero.location].count(Sym.CIVILIAN) == 0:
+					return "An diesem Ort gibt es keine Zivilisten."
+			"anywhere_attack":
+				if not game.locations.any(func(l): return not _targets(game, l.index, int(effect.get("amount", 1))).is_empty()):
+					return "Kein angreifbares Ziel."
 			"local_attack":
 				if _targets(game, hero.location, int(effect.get("amount", 1))).is_empty():
 					return "An diesem Ort gibt es kein angreifbares Ziel."
@@ -95,7 +109,7 @@ static func _hit(game, loc_index: int, kind: String, amount: int) -> void:
 			if game.can_damage_villain():
 				game.damage_villain(amount)
 
-static func _attack(game, hero: HeroState, loc_index: int, amount: int, single: bool = false) -> void:
+static func _attack(game, hero: HeroState, loc_index: int, amount: int, single: bool = false, reward: String = "") -> void:
 	if amount <= 0 or game.game_over:
 		return
 	var targets := _targets(game, loc_index, amount)
@@ -106,9 +120,13 @@ static func _attack(game, hero: HeroState, loc_index: int, amount: int, single: 
 		var spent := amount if single else 1
 		if kind == "thug" and not single:
 			spent = game._person_cost(game.locations[loc_index], Sym.THUG)
+		var before: int = game.locations[loc_index].count(Sym.THUG)
 		_hit(game, loc_index, kind, spent)
+		if kind == "thug" and not reward.is_empty() and game.locations[loc_index].count(Sym.THUG) < before:
+			hero.tokens[reward] = int(hero.tokens.get(reward, 0)) + 1
+			game.log_msg("  %s erhält einen %s-Marker." % [hero.name, Sym.label(reward)])
 		if amount > spent:
-			game._add_steps([_attack.bind(game, hero, loc_index, amount - spent)])
+			game._add_steps([_attack.bind(game, hero, loc_index, amount - spent, false, reward)])
 	game.ask("Spezialangriff · %s" % game.locations[loc_index].name, targets, hit, hero, "option")
 
 static func _remote_attack(game, p: Dictionary, ctx: Dictionary) -> void:
@@ -387,3 +405,51 @@ static func _delay_villain(game, _p: Dictionary, ctx: Dictionary) -> void:
 	if hero.location == game.villain.location:
 		game.villain_delay += 1
 		game.log_msg("  Der nächste Schurkenzug wird um eine Heldenkarte verzögert.")
+
+static func _great_power(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	_attack(game, hero, hero.location, 3, false, Sym.HEROIC)
+
+
+static func _great_responsibility(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	var limit := mini(3, game.locations[hero.location].count(Sym.CIVILIAN))
+	for n in range(1, limit + 1):
+		options.append({"label":"%d Zivilist(en) retten" % n,"value":n})
+	var rescue := func(n: int):
+		var steps := []
+		for i in n:
+			steps.append(_rescue_reward.bind(game, hero, hero.location))
+		game._add_steps(steps)
+	game.ask("Great Responsibility", options, rescue, hero, "option")
+
+
+static func _rescue_reward(game, hero: HeroState, location: int) -> void:
+	if game.locations[location].count(Sym.CIVILIAN) > 0:
+		game.rescue_civilian(location)
+		hero.tokens[Sym.ATTACK] += 1
+		game.log_msg("  %s erhält einen Angriffsmarker." % hero.name)
+
+
+static func _toony_web(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	game.turn["toony_web"] = true
+	game.log_msg("  Toony Web ist für das Zugende vorbereitet.")
+
+
+static func _toony_essence(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	hero.protect_last_card = true
+	game.log_msg("  %s kann seine letzte Handkarte nicht durch Zwang verlieren." % hero.name)
+
+
+static func _anywhere_attack(game, p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var amount := int(p.get("amount", 1))
+	var options := []
+	for loc in game.locations:
+		if not _targets(game, loc.index, amount).is_empty():
+			options.append({"label":loc.name,"value":loc.index})
+	var hit := func(i: int):
+		_attack(game, hero, i, amount)
+	game.ask("Toony Weapon · Zielort wählen", options, hit, hero, "location")

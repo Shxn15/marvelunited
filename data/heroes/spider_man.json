@@ -1,0 +1,139 @@
+{
+  "id": "spider_man",
+  "name": "Spider-Man",
+  "color": "#d63940",
+  "model": "",
+  "texture": "",
+  "description": "Spider-Man",
+  "deck": [
+    {
+      "id": "spider_man_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/01.webp"
+    },
+    {
+      "id": "spider_man_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/02.webp"
+    },
+    {
+      "id": "spider_man_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/03.webp"
+    },
+    {
+      "id": "spider_man_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/04.webp"
+    },
+    {
+      "id": "spider_man_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/05.webp"
+    },
+    {
+      "id": "spider_man_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/06.webp"
+    },
+    {
+      "id": "spider_man_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/07.webp"
+    },
+    {
+      "id": "spider_man_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/08.webp"
+    },
+    {
+      "id": "spider_man_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/09.webp"
+    },
+    {
+      "id": "spider_man_10",
+      "name": "Great Power",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/10.webp",
+      "special": {
+        "text": "Führe drei Angriffe aus. Erhalte für jeden dadurch besiegten Handlanger einen Heldentat-Marker.",
+        "effects": [
+          {
+            "op": "great_power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_11",
+      "name": "Great Responsibility",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/11.webp",
+      "special": {
+        "text": "Rette bis zu drei Zivilisten an deinem Ort. Erhalte für jeden dadurch geretteten Zivilisten einen Angriffsmarker.",
+        "effects": [
+          {
+            "op": "great_responsibility"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_12",
+      "name": "Webslinging",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_man/cards/12.webp",
+      "special": {
+        "text": "Erhalte zwei Bewegungsmarker.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "tokens": {
+              "move": 2
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -32,6 +32,7 @@ var missions_completed := 0
 var crisis_tokens: Dictionary = {}
 var villain_interval := 3
 var villain_delay := 0
+var skip_villain_move := false
 var villain_damageable := false
 var hero_cards_since_villain := 0
 var current_hero := 0
@@ -325,11 +326,16 @@ func _villain_turn() -> void:
 func _villain_move(card: MasterPlanCard) -> void:
 	var n := locations.size()
 	var origin := villain.location
-	villain.location = ((villain.location + card.move * card.direction) % n + n) % n
+	var movement := card.move
+	if skip_villain_move:
+		skip_villain_move = false
+		movement = 0
+		log_msg("  Toony Web verhindert die Schurkenbewegung.")
+	villain.location = ((villain.location + movement * card.direction) % n + n) % n
 	var loc: LocationState = locations[villain.location]
-	if card.move > 0:
-		cue({"kind":"move","from":origin,"steps":card.move,"direction":card.direction})
-		log_msg("  %s bewegt sich %d Ort(e) nach %s." % [villain.name, card.move, loc.name])
+	if movement > 0:
+		cue({"kind":"move","from":origin,"steps":movement,"direction":card.direction})
+		log_msg("  %s bewegt sich %d Ort(e) nach %s." % [villain.name, movement, loc.name])
 	else:
 		log_msg("  %s bleibt in %s." % [villain.name, loc.name])
 	# Bedrohung mit "Schurke kommt an" am Zielort ausloesen (auch bei Bewegung 0)
@@ -453,6 +459,7 @@ func _start_hero_turn() -> void:
 		return
 	turn_started.emit(h.id, h.name)
 	h.invulnerable = false
+	h.protect_last_card = false
 	log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
 	# 1. Karte ziehen
 	if h.ko:
@@ -571,6 +578,9 @@ func _pay(sym: String, prefer_wild := false) -> String:
 
 func _finish_hero_turn(played: bool) -> void:
 	var h := active_hero()
+	if played and turn.get("toony_web", false) and h.location == villain.location:
+		skip_villain_move = true
+		log_msg("  Toony Web verhindert die nächste Schurkenbewegung.")
 	# Wer seine letzte Karte gespielt hat, fuehrt den Zug komplett aus und ist dann K.O.
 	if played and h.hand.is_empty() and not h.ko:
 		_knock_out(h)
@@ -782,6 +792,11 @@ func damage_hero(h: HeroState, amount: int) -> void:
 	if h.invulnerable:
 		log_msg("  %s ist unverwundbar." % h.name)
 		return
+	if h.protect_last_card:
+		amount = mini(amount, maxi(0, h.hand.size() - 1))
+		if amount <= 0:
+			log_msg("  Toony Essence schützt die letzte Handkarte.")
+			return
 	cue({"kind":"damage","actor":h,"amount":amount})
 	log_msg("  %s erleidet %d Schaden." % [h.name, amount])
 	var steps: Array = []
@@ -791,7 +806,7 @@ func damage_hero(h: HeroState, amount: int) -> void:
 
 
 func _discard_for_damage(h: HeroState) -> void:
-	if h.ko or h.hand.is_empty():
+	if h.ko or h.hand.is_empty() or (h.protect_last_card and h.hand.size() == 1):
 		return
 	var options: Array = []
 	for i in h.hand.size():

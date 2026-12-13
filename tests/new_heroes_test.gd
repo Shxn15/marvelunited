@@ -126,7 +126,7 @@ func test_special(id: String, n: int) -> void:
 	print("SPECIAL_OK ", id, " ", n)
 
 func test_batch() -> void:
-	for id in ["beta_ray_bill", "black_panther", "groot", "rocket", "gamora", "star_lord", "thor", "valkyrie", "ghost_spider", "korg", "shuri", "miles_morales"]:
+	for id in ["beta_ray_bill", "black_panther", "groot", "rocket", "gamora", "star_lord", "thor", "valkyrie", "ghost_spider", "korg", "shuri", "miles_morales", "spider_man", "spider_ham", "winter_soldier"]:
 		var h := HeroState.from_dict(db.heroes[id], 0)
 		assert(h.deck.size() == 12, id)
 		assert(TableStyle.portrait(id) != null, id)
@@ -259,4 +259,50 @@ func test_batch() -> void:
 	g.perform({"kind":"play","index":0})
 	g.perform({"kind":"special"})
 	assert(g.effective_villain_interval() == g.villain_interval + 1)
+	g.abandon()
+
+	g = fixture("spider_man", 10)
+	g.locations[0].tokens = [Sym.THUG, Sym.THUG, Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.locations[0].tokens.is_empty() and g.active_hero().tokens[Sym.HEROIC] == 3)
+	g.abandon()
+	g = fixture("spider_man", 11)
+	g.locations[0].tokens = [Sym.CIVILIAN, Sym.CIVILIAN, Sym.CIVILIAN]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 2)
+	assert(g.locations[0].tokens.size() == 1 and g.active_hero().tokens[Sym.ATTACK] == 2)
+	g.abandon()
+	g = fixture("spider_ham", 11)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	g.damage_hero(g.active_hero(), 5)
+	g.process()
+	g.resolve_choice(0)
+	assert(g.active_hero().hand.size() == 1 and not g.active_hero().ko)
+	g.abandon()
+	g = fixture("spider_ham", 10)
+	g.villain.location = 0
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	g.perform({"kind":"end_turn","use_location":false})
+	assert(g.skip_villain_move)
+	var master := MasterPlanCard.new()
+	master.move = 2
+	g._villain_move(master)
+	assert(g.villain.location == 0 and not g.skip_villain_move)
+	g.abandon()
+	g = fixture("spider_ham", 12)
+	g.villain.location = 4
+	g.locations[3].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 3)
+	assert(g.locations[3].tokens.is_empty())
+	g.abandon()
+	g = fixture("winter_soldier", 10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.active_hero().tokens[Sym.ATTACK] == 2)
 	g.abandon()
