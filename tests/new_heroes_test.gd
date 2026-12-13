@@ -81,7 +81,13 @@ func test_special(id: String, n: int) -> void:
 		"captain_america":
 			assert(ally.tokens[Sym.WILD] == 1)
 		"captain_marvel":
+			# Both adjacent locations are legal: thugs at 1, attackable Ultron at 5.
+			assert(g.pending.get("kind") == "location")
+			assert(g.pending.options.size() == 2)
+			var health_before := g.villain.health
+			choose_value(g, 1)
 			assert(g.locations[1].tokens.is_empty())
+			assert(g.villain.health == health_before)
 		"hulk":
 			assert(g.locations[0].tokens.is_empty())
 			assert(g.pending.kind == "discard")
