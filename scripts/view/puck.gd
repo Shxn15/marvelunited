@@ -38,6 +38,22 @@ func configure(p_name: String, p_color: Color, model_path := "", texture_path :=
 		var scene = load(model_path)
 		if scene is PackedScene:
 			_attach_model(scene.instantiate(), model_path.get_file() in ["iron_man.glb","black_widow.glb","ultron.glb"])
+	if _model_root == null:
+		var portrait := TableStyle.portrait(p_name.to_lower().replace(" ", "_").replace("-", "_"))
+		if portrait != null:
+			var stand := Node3D.new()
+			var panel := MeshInstance3D.new()
+			var quad := QuadMesh.new()
+			quad.size = Vector2(1.48, 1.48 * float(portrait.get_height()) / maxf(1.0, portrait.get_width()))
+			panel.mesh = quad
+			panel.position.y = quad.size.y * 0.5
+			var mat := StandardMaterial3D.new()
+			mat.albedo_texture = portrait
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			panel.material_override = mat
+			stand.add_child(panel)
+			_attach_model(stand, false)
 
 
 func has_model() -> bool:

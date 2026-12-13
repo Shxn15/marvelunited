@@ -1,0 +1,142 @@
+{
+  "id": "captain_marvel",
+  "name": "Captain Marvel",
+  "color": "#ebad36",
+  "model": "",
+  "texture": "",
+  "description": "Captain Marvel",
+  "deck": [
+    {
+      "id": "captain_marvel_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_1.webp"
+    },
+    {
+      "id": "captain_marvel_02",
+      "name": "Bewegung + Bewegung",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_2.webp"
+    },
+    {
+      "id": "captain_marvel_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_3.webp"
+    },
+    {
+      "id": "captain_marvel_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_4.webp"
+    },
+    {
+      "id": "captain_marvel_05",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_5.webp"
+    },
+    {
+      "id": "captain_marvel_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_6.webp"
+    },
+    {
+      "id": "captain_marvel_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_7.webp"
+    },
+    {
+      "id": "captain_marvel_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_8.webp"
+    },
+    {
+      "id": "captain_marvel_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_9.webp"
+    },
+    {
+      "id": "captain_marvel_10",
+      "name": "Photon Blast",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_10.webp",
+      "special": {
+        "text": "Zwei Angriffe an einem benachbarten Ort.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "where": "choose_adjacent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_marvel_11",
+      "name": "Photon Blast",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_11.webp",
+      "special": {
+        "text": "Zwei Angriffe an einem benachbarten Ort.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "where": "choose_adjacent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_marvel_12",
+      "name": "Photon Blast",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/captain_marvel_12.webp",
+      "special": {
+        "text": "Zwei Angriffe an einem benachbarten Ort.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "where": "choose_adjacent"
+          }
+        ]
+      }
+    }
+  ]
+}

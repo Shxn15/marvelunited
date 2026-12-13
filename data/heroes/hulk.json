@@ -1,0 +1,135 @@
+{
+  "id": "hulk",
+  "name": "Hulk",
+  "color": "#50a34f",
+  "model": "",
+  "texture": "",
+  "description": "Hulk",
+  "deck": [
+    {
+      "id": "hulk_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/hulk_1.webp"
+    },
+    {
+      "id": "hulk_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/hulk_2.webp"
+    },
+    {
+      "id": "hulk_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/hulk_3.webp"
+    },
+    {
+      "id": "hulk_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/hulk_4.webp"
+    },
+    {
+      "id": "hulk_05",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/hulk_5.webp"
+    },
+    {
+      "id": "hulk_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/hulk_6.webp"
+    },
+    {
+      "id": "hulk_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/hulk_7.webp"
+    },
+    {
+      "id": "hulk_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/hulk_8.webp"
+    },
+    {
+      "id": "hulk_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/hulk_9.webp"
+    },
+    {
+      "id": "hulk_10",
+      "name": "Hulk Smash!",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/hulk_10.webp",
+      "special": {
+        "text": "Füge allem anderen an diesem Ort 1 Schaden zu. Entferne alle Zivilisten dort.",
+        "effects": [
+          {
+            "op": "hulk_smash"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hulk_11",
+      "name": "Hulk Smash!",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/hulk_11.webp",
+      "special": {
+        "text": "Füge allem anderen an diesem Ort 1 Schaden zu. Entferne alle Zivilisten dort.",
+        "effects": [
+          {
+            "op": "hulk_smash"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hulk_12",
+      "name": "Hulk Smash!",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/hulk_12.webp",
+      "special": {
+        "text": "Füge allem anderen an diesem Ort 1 Schaden zu. Entferne alle Zivilisten dort.",
+        "effects": [
+          {
+            "op": "hulk_smash"
+          }
+        ]
+      }
+    }
+  ]
+}

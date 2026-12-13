@@ -1,0 +1,133 @@
+{
+  "id": "ant_man",
+  "name": "Ant-Man",
+  "color": "#b43b46",
+  "model": "",
+  "texture": "",
+  "description": "Ant-Man",
+  "deck": [
+    {
+      "id": "ant_man_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/ant_man_1.webp"
+    },
+    {
+      "id": "ant_man_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/ant_man_2.webp"
+    },
+    {
+      "id": "ant_man_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/ant_man_3.webp"
+    },
+    {
+      "id": "ant_man_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/ant_man_4.webp"
+    },
+    {
+      "id": "ant_man_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/ant_man_5.webp"
+    },
+    {
+      "id": "ant_man_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/ant_man_6.webp"
+    },
+    {
+      "id": "ant_man_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/ant_man_7.webp"
+    },
+    {
+      "id": "ant_man_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/ant_man_8.webp"
+    },
+    {
+      "id": "ant_man_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/ant_man_9.webp"
+    },
+    {
+      "id": "ant_man_10",
+      "name": "Grow",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/ant_man_10.webp",
+      "special": {
+        "text": "Bewege dich, dann drei Angriffe gegen ein einziges Ziel.",
+        "effects": [
+          {
+            "op": "grow_attack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ant_man_11",
+      "name": "Shrink",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/ant_man_11.webp",
+      "special": {
+        "text": "Bis zu deinem nächsten Zug kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ant_man_12",
+      "name": "Quantum Leap",
+      "symbols": [],
+      "art": "res://assets/textures/cards/ant_man_12.webp",
+      "special": {
+        "text": "Tausche diese Karte gegen eine eigene offene Karte in der Storyline. Sie gilt als diese Runde gespielt.",
+        "effects": [
+          {
+            "op": "quantum_leap"
+          }
+        ]
+      }
+    }
+  ]
+}

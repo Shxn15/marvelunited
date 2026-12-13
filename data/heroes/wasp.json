@@ -1,0 +1,135 @@
+{
+  "id": "wasp",
+  "name": "Wasp",
+  "color": "#dba62a",
+  "model": "",
+  "texture": "",
+  "description": "Wasp",
+  "deck": [
+    {
+      "id": "wasp_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/wasp_1.webp"
+    },
+    {
+      "id": "wasp_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/wasp_2.webp"
+    },
+    {
+      "id": "wasp_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/wasp_3.webp"
+    },
+    {
+      "id": "wasp_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/wasp_4.webp"
+    },
+    {
+      "id": "wasp_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/wasp_5.webp"
+    },
+    {
+      "id": "wasp_06",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/wasp_6.webp"
+    },
+    {
+      "id": "wasp_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/wasp_7.webp"
+    },
+    {
+      "id": "wasp_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/wasp_8.webp"
+    },
+    {
+      "id": "wasp_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/wasp_9.webp"
+    },
+    {
+      "id": "wasp_10",
+      "name": "Wings",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/wasp_10.webp",
+      "special": {
+        "text": "Du darfst dich und beliebig viele Helden von deinem Ort an einen anderen Ort bewegen.",
+        "effects": [
+          {
+            "op": "wings"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wasp_11",
+      "name": "Energy Projection",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/wasp_11.webp",
+      "special": {
+        "text": "Du kannst dich an einen beliebigen Ort bewegen und dort angreifen.",
+        "effects": [
+          {
+            "op": "energy_projection"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wasp_12",
+      "name": "Shrink",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/wasp_12.webp",
+      "special": {
+        "text": "Bis zu deinem nächsten Zug kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    }
+  ]
+}

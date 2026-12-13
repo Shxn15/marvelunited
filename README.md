@@ -19,6 +19,10 @@ Ultron startet bei zwei, drei oder vier Helden mit **4, 8 oder 11 Lebenspunkten*
 - **Duplication** legt bei Ultrons Ankunft einen Handlanger an diesen Ort. **Ultron Virus** lässt die Helden, die dort starten, nach dem Ausspielen der Karte ein Symbol ihrer Wahl ignorieren. Drei Heldentaten beseitigen die jeweilige Bedrohung.
 - **Ultron Clone** hat vier Lebenspunkte. Bei einem BAM! legt er einen Handlanger an seinen Ort. Die Helden dort können das verhindern, indem jeder von ihnen einen Schaden nimmt.
 
+## Neue Helden und Auswahl
+
+Beim normalen Spielstart 2–4 Helden aus dem Raster wählen. Die Auswahlreihenfolge ist die Zugfolge. Captain America, Captain Marvel, Hulk, Ant-Man und Wasp ergänzen die bestehenden Helden. Optionale Kartenbilder und Portraits befinden sich in `%AppData%/Marvel United/Hero Art/cards` bzw. `portraits`; alternativ können die WebP-Dateien in `assets/textures/cards` bzw. `portraits` eingebaut werden. Ohne Grafikpaket bleiben die Helden mit Symbolkarten und Pucks spielbar. Die ruhige Kamera bewegt sich mit WASD nun 2,4-mal schneller.
+
 ## Starten
 
 1. Godot **4.3** (oder neuer) installieren.

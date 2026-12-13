@@ -9,11 +9,25 @@ var game: GameController
 var animate_turns := true
 var playback := BoardPlayback.new()
 var setup_seed := 0  # 0 = zufällig, feste Werte für reproduzierbare Screenshots
+var _selection: CanvasLayer
 
 
 func _ready() -> void:
 	var db := ContentDB.new()
 	db.load_all()
+	if animate_turns and setup_seed == 0:
+		_selection = preload("res://scripts/view/hero_selection.gd").new()
+		add_child(_selection)
+		_selection.setup(db, _start_game.bind(db))
+	else:
+		_start_game(db.scenario.get("heroes", []), db)
+
+
+func _start_game(ids: Array, db: ContentDB) -> void:
+	if _selection != null:
+		_selection.queue_free()
+		_selection = null
+	db.scenario["heroes"] = ids.duplicate()
 	game = GameController.new()
 	add_child(playback)
 	playback.game = game

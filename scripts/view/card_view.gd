@@ -63,10 +63,14 @@ func _draw() -> void:
 		draw_texture_rect_region(_front,art,region)
 		draw_texture_rect(_strip,foot,false)
 	else:
-		var portrait: Texture2D = TableStyle.PORTRAITS.get(card.owner_id)
+		var portrait: Texture2D = TableStyle.portrait(card.owner_id)
 		if portrait:
 			var side := minf(w,h-62)
 			draw_texture_rect(portrait,Rect2((size.x-side)*0.5,4,side,side),false)
+		if not portrait:
+			draw_string(TableStyle.display_font,Vector2(7,28),card.name,HORIZONTAL_ALIGNMENT_CENTER,w,16,TableStyle.PAPER)
+		if card.has_special() and _expanded > 0.9:
+			draw_string(TableStyle.display_font,Vector2(7,h-76),"Spezial: siehe Tooltip",HORIZONTAL_ALIGNMENT_CENTER,w,14,TableStyle.PAPER)
 		draw_rect(foot,TableStyle.PAPER)
 		for j in card.symbols.size():
 			var x := size.x/2 + (j-(card.symbols.size()-1)*0.5)*56

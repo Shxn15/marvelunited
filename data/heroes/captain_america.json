@@ -1,0 +1,137 @@
+{
+  "id": "captain_america",
+  "name": "Captain America",
+  "color": "#4279cf",
+  "model": "",
+  "texture": "",
+  "description": "Captain America",
+  "deck": [
+    {
+      "id": "captain_america_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/captain_america_1.webp"
+    },
+    {
+      "id": "captain_america_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/captain_america_2.webp"
+    },
+    {
+      "id": "captain_america_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/captain_america_3.webp"
+    },
+    {
+      "id": "captain_america_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/captain_america_4.webp"
+    },
+    {
+      "id": "captain_america_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/captain_america_5.webp"
+    },
+    {
+      "id": "captain_america_06",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/captain_america_6.webp"
+    },
+    {
+      "id": "captain_america_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/captain_america_7.webp"
+    },
+    {
+      "id": "captain_america_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/captain_america_8.webp"
+    },
+    {
+      "id": "captain_america_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/textures/cards/captain_america_9.webp"
+    },
+    {
+      "id": "captain_america_10",
+      "name": "Leadership",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/textures/cards/captain_america_10.webp",
+      "special": {
+        "text": "Gib einem anderen Helden einen Joker-Marker.",
+        "effects": [
+          {
+            "op": "give_other_wild"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_america_11",
+      "name": "Leadership",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/textures/cards/captain_america_11.webp",
+      "special": {
+        "text": "Gib einem anderen Helden einen Joker-Marker.",
+        "effects": [
+          {
+            "op": "give_other_wild"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_america_12",
+      "name": "Leadership",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/textures/cards/captain_america_12.webp",
+      "special": {
+        "text": "Gib einem anderen Helden einen Joker-Marker.",
+        "effects": [
+          {
+            "op": "give_other_wild"
+          }
+        ]
+      }
+    }
+  ]
+}

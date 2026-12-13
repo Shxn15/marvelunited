@@ -37,7 +37,7 @@ func refresh() -> void:
 		return
 	var current := HBoxContainer.new()
 	current.add_theme_constant_override("separation",9)
-	current.add_child(TableStyle.icon(TableStyle.PORTRAITS.get(hero.id),53))
+	current.add_child(TableStyle.icon(TableStyle.portrait(hero.id),53))
 	var title := VBoxContainer.new()
 	title.add_theme_constant_override("separation",-4)
 	title.alignment = BoxContainer.ALIGNMENT_CENTER

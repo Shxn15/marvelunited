@@ -118,7 +118,7 @@ func _draw() -> void:
 	draw_circle(hub,r+15,INK,true,-1,true)
 	draw_circle(hub,r+9,Color.WHITE,true,-1,true)
 	draw_circle(hub,r+5,INK,true,-1,true)
-	var tex: Texture2D = ART.get(_actor,TableStyle.PORTRAITS.get(_actor))
+	var tex: Texture2D = ART.get(_actor,TableStyle.portrait(_actor))
 	if tex:
 		var points := PackedVector2Array()
 		var uv := PackedVector2Array()

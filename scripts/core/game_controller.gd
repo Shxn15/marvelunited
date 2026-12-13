@@ -453,14 +453,16 @@ func _play_card(index: int) -> void:
 		for s in prev["card"].symbols:
 			pool[s] = int(pool.get(s, 0)) + 1
 		shared = " + Symbole von \"%s\" (%s)" % [prev["card"].name, Sym.list_text(prev["card"].symbols)]
-	turn = {"hero": h, "card": card, "pool": pool, "spent": {}, "special_used": not card.has_special()}
+	turn = {"hero": h, "card": card, "pool": pool, "spent": {}, "pool_spent": {}, "special_used": not card.has_special()}
 	phase = Phase.HERO_ACTIONS
 	if locations[h.location].has_passive("ignore_symbol"):
 		var options := []
 		for sym in Sym.ALL:
 			if pool[sym] > 0:
 				options.append({"value":sym,"label":Sym.label(sym)})
-		ask("Ultron Virus · Welches Symbol ignorierst du?",options,func(sym): pool[sym] -= 1,h)
+		ask("Ultron Virus · Welches Symbol ignorierst du?",options,func(sym):
+			pool[sym] -= 1
+			turn.pool_spent[sym] = int(turn.pool_spent.get(sym, 0)) + 1,h)
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
 
 
@@ -502,6 +504,7 @@ func _pay(sym: String, prefer_wild := false) -> String:
 			source[key] -= 1
 			turn.spent[key] = int(turn.spent.get(key, 0)) + 1
 			if is_same(source, turn.pool):
+				turn.pool_spent[key] = int(turn.pool_spent.get(key, 0)) + 1
 				return " (Joker)" if key == Sym.WILD else ""
 			return " (Joker-Marker)" if key == Sym.WILD else " (Marker)"
 	return ""
@@ -556,7 +559,7 @@ func get_actions() -> Array:
 				if loc.threat.henchman:
 					lbl = "Angriff: Scherge \"%s\" 1 Schaden" % loc.threat.name
 				actions.append({"kind": "threat", "symbol": s, "label": lbl})
-	if not turn.get("special_used", true):
+	if not turn.get("special_used", true) and (turn.card.id != "ant_man_12" or turn.spent.is_empty()):
 		actions.append({"kind": "special", "label": "Spezial · " + turn["card"].special_text})
 	if LocationEffects.available(self, loc, h):
 		actions.append({"kind": "end_turn", "use_location": true, "label": "Zugende · " + loc.end_of_turn_text})
@@ -612,7 +615,7 @@ func _do_action(a: Dictionary) -> void:
 				if done:
 					_threat_cleared(loc)
 		"special":
-			if not turn.get("special_used", true):
+			if not turn.get("special_used", true) and (turn.card.id != "ant_man_12" or turn.spent.is_empty()):
 				turn["special_used"] = true
 				log_msg("  Spezialeffekt: %s" % turn["card"].special_text)
 				queue_effects(turn["card"].special_effects, {"hero": h, "location": h.location})

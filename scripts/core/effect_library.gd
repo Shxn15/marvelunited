@@ -41,6 +41,7 @@ func _init() -> void:
 	register("set_villain_damageable", _set_villain_damageable)
 	register("log", _log_effect)
 	LocationEffects.register_into(self)
+	HeroEffects.register_into(self)
 
 
 func register(op: String, fn: Callable) -> void:

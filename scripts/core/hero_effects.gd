@@ -1,0 +1,161 @@
+class_name HeroEffects
+extends RefCounted
+
+static func register_into(library: EffectLibrary) -> void:
+	library.register("give_other_wild", _give_other_wild)
+	library.register("remote_attack", _remote_attack)
+	library.register("hulk_smash", _hulk_smash)
+	library.register("grow_attack", _grow)
+	library.register("wings", _wings)
+	library.register("energy_projection", _energy)
+	library.register("quantum_leap", _quantum)
+
+static func _give_other_wild(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var options := []
+	for h in game.heroes:
+		if h != ctx.hero and not h.ko:
+			options.append({"label":h.name,"value":h})
+	var give := func(h):
+		h.tokens[Sym.WILD] += 1
+		game.log_msg("%s erhält einen Joker-Marker." % h.name)
+	game.ask("Leadership · Wer erhält einen Joker?", options, give, ctx.hero, "hero")
+
+static func _targets(game, loc_index: int) -> Array:
+	var loc: LocationState = game.locations[loc_index]
+	var options := []
+	if loc.count(Sym.THUG) > 0:
+		options.append({"label":"Handlanger","value":"thug"})
+	if loc.has_active_threat() and loc.threat.henchman:
+		options.append({"label":loc.threat.name,"value":"henchman"})
+	if game.villain.location == loc_index and game.can_damage_villain():
+		options.append({"label":game.villain.name,"value":"villain"})
+	return options
+
+static func _hit(game, loc_index: int, kind: String, amount: int) -> void:
+	var loc: LocationState = game.locations[loc_index]
+	match kind:
+		"thug":
+			game.defeat_thug(loc_index)
+		"henchman":
+			if loc.has_active_threat() and loc.threat.henchman:
+				for i in amount:
+					if loc.threat.contribute(Sym.ATTACK):
+						game._threat_cleared(loc)
+						break
+		"villain":
+			if game.can_damage_villain():
+				game.damage_villain(amount)
+
+static func _attack(game, hero: HeroState, loc_index: int, amount: int, single: bool = false) -> void:
+	if amount <= 0 or game.game_over:
+		return
+	var targets := _targets(game, loc_index)
+	var hit := func(kind: String):
+		_hit(game, loc_index, kind, amount if single else 1)
+		if not single and amount > 1:
+			game._add_steps([_attack.bind(game, hero, loc_index, amount - 1)])
+	game.ask("Spezialangriff · %s" % game.locations[loc_index].name, targets, hit, hero, "option")
+
+static func _remote_attack(game, p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	for i in game.neighbors(hero.location):
+		if not _targets(game,i).is_empty():
+			options.append({"label":game.locations[i].name,"value":i})
+	var hit := func(i: int):
+		_attack(game, hero, i, int(p.amount))
+	game.ask("Photon Blast · Nachbarort wählen", options, hit, hero, "location")
+
+static func _hulk_smash(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var i := hero.location
+	var loc: LocationState = game.locations[i]
+	for n in loc.count(Sym.CIVILIAN):
+		loc.remove_token(Sym.CIVILIAN)
+	var steps := []
+	for n in loc.count(Sym.THUG):
+		steps.append(game.defeat_thug.bind(i))
+	if loc.has_active_threat() and loc.threat.henchman:
+		steps.append(_hit.bind(game,i,"henchman",1))
+	for other in game.heroes:
+		if other != hero and not other.ko and other.location == i:
+			steps.append(game.damage_hero.bind(other,1))
+	if game.villain.location == i and game.can_damage_villain():
+		steps.append(_hit.bind(game,i,"villain",1))
+	game._add_steps(steps)
+
+static func _grow(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var h: HeroState = ctx.hero
+	var options := []
+	for i in game.neighbors(h.location):
+		options.append({"label":game.locations[i].name,"value":i})
+	var move := func(i: int):
+		game.move_hero(h,i)
+		_attack(game,h,i,3,true)
+	game.ask("Grow · Bewege dich und greife an",options,move,h,"location")
+
+static func _destinations(game, hero: HeroState) -> Array:
+	var options := []
+	for loc in game.locations:
+		if loc.index != hero.location:
+			options.append({"label":loc.name,"value":loc.index})
+	return options
+
+static func _energy(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var h: HeroState = ctx.hero
+	var options := _destinations(game,h)
+	options.append({"label":"Hier bleiben","value":h.location})
+	var move := func(i: int):
+		game.move_hero(h,i)
+		_attack(game,h,i,1)
+	game.ask("Energy Projection · Ziel wählen",options,move,h,"location")
+
+static func _wings(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var h: HeroState = ctx.hero
+	var origin := h.location
+	var options := _destinations(game,h)
+	options.append({"label":"Nicht bewegen","value":origin})
+	var move := func(i: int):
+		if i == origin:
+			return
+		var others: Array = game.heroes.filter(func(other): return other != h and not other.ko and other.location == origin)
+		game.move_hero(h,i)
+		_wings_passengers(game,h,others,i)
+	game.ask("Wings · Ziel wählen",options,move,h,"location")
+
+static func _wings_passengers(game, hero: HeroState, others: Array, destination: int) -> void:
+	if others.is_empty():
+		return
+	var passenger: HeroState = others.pop_front()
+	var take := func(yes: bool):
+		if yes:
+			game.move_hero(passenger,destination)
+		_wings_passengers(game,hero,others,destination)
+	game.ask("Wings · %s mitnehmen?" % passenger.name,[{"label":"Mitnehmen","value":true},{"label":"Hier lassen","value":false}],take,hero,"option")
+
+static func _quantum(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var h: HeroState = ctx.hero
+	var last: int = game.storyline.size()-1
+	var options := []
+	for i in last:
+		var entry: Dictionary = game.storyline[i]
+		if entry.get("hero") == h:
+			options.append({"label":"#%d · %s" % [i+1,entry.card.name],"value":i})
+	var swap := func(i: int):
+		var old: HeroCard = game.storyline[last].card
+		var replacement: HeroCard = game.storyline[i].card
+		game.storyline[i].card = old
+		game.storyline[last].card = replacement
+		game.turn.card = replacement
+		var pool := {Sym.MOVE:0,Sym.ATTACK:0,Sym.HEROIC:0,Sym.WILD:0}
+		for sym in replacement.symbols:
+			pool[sym] += 1
+		var prev: Dictionary = game.previous_hero_entry(last)
+		if not prev.is_empty():
+			for sym in prev.card.symbols:
+				pool[sym] += 1
+		for sym in game.turn.pool_spent:
+			pool[sym] = maxi(0,pool[sym]-int(game.turn.pool_spent[sym]))
+		game.turn.pool = pool
+		game.turn.special_used = not replacement.has_special()
+	game.ask("Quantum Leap · Eigene Storyline-Karte wählen",options,swap,h,"storyline")

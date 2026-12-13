@@ -18,6 +18,35 @@ const INK := Color("#091420")
 const RULE := Color("#28415a")
 
 
+static var _custom_textures: Dictionary = {}
+
+static func hero_art(relative: String) -> Texture2D:
+	var packaged := "res://assets/textures/" + relative
+	if ResourceLoader.exists(packaged):
+		return load(packaged) as Texture2D
+	if _custom_textures.has(relative):
+		return _custom_textures[relative]
+	var base := OS.get_data_dir()
+	if OS.get_name() == "Windows" and not OS.get_environment("APPDATA").is_empty():
+		base = OS.get_environment("APPDATA")
+	var path := base.path_join("Marvel United").path_join("Hero Art").path_join(relative)
+	if not FileAccess.file_exists(path):
+		return null
+	var img := Image.load_from_file(path)
+	if img == null or img.is_empty():
+		return null
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	_custom_textures[relative] = tex
+	return tex
+
+
+static func portrait(id: String) -> Texture2D:
+	if PORTRAITS.has(id):
+		return PORTRAITS[id]
+	return hero_art("portraits/" + id + ".webp")
+
+
 static func _font(file_name: String) -> FontFile:
 	var font := FontFile.new()
 	font.data = FileAccess.get_file_as_bytes("res://assets/fonts/%s.ttf" % file_name)
