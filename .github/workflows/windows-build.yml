@@ -1,0 +1,71 @@
+name: Windows Build
+
+on:
+  push:
+    branches:
+      - codex/miniaturen-orte-spielbrett
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Marvel United - Windows x64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      GODOT_VERSION: '4.3-stable'
+      GODOT_TEMPLATE_VERSION: '4.3.stable'
+      XDG_DATA_HOME: ${{ runner.temp }}/godot-data
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Godot and matching Windows export template
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          ln -s "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          template_dir="$XDG_DATA_HOME/godot/export_templates/$GODOT_TEMPLATE_VERSION"
+          mkdir -p "$template_dir"
+          unzip -j "$RUNNER_TEMP/templates.tpz" 'templates/windows_release_x86_64.exe' -d "$template_dir"
+
+      - name: Import Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --version
+          godot --headless --path "$GITHUB_WORKSPACE" --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:' "$RUNNER_TEMP/import.log"; then
+            echo "::error::Godot script error during import"
+            exit 1
+          fi
+
+      - name: Export Windows EXE
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/build/windows"
+          godot --headless --path "$GITHUB_WORKSPACE" --export-release "Windows Desktop" "$GITHUB_WORKSPACE/build/windows/StorylineHeroes.exe" 2>&1 | tee "$RUNNER_TEMP/export.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/export.log"; then
+            echo "::error::Godot export error"
+            exit 1
+          fi
+          test -s "$GITHUB_WORKSPACE/build/windows/StorylineHeroes.exe"
+
+      - name: Upload Windows download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Marvel-United-Windows-x64
+          path: build/windows/
+          if-no-files-found: error
+          retention-days: 30
