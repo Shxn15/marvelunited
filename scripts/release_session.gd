@@ -4,6 +4,9 @@ const SAVE_PATH := "user://partie_v1.save"
 const AUDIO_CONFIG := "user://sound_settings.cfg"
 var restart_ids: Array = []
 var restart_villain := ""
+var restart_training := false
+var training_replay: Dictionary = {}
+var resume_error := ""
 var resume_requested := false
 var sound_volume := 0.35
 var _sounds: Dictionary = {}
@@ -90,12 +93,12 @@ func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
 
 func save_game(game: GameController) -> bool:
-	if game.is_busy():
+	if game.is_busy() or game.training_mode():
 		return false
 	var file := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_var({"version": 1, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true)}, false)
+	file.store_var({"version": 1, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true), "log": game.log_lines.duplicate()}, false)
 	file.close()
 	return DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH) == OK
 
@@ -104,4 +107,4 @@ func load_save() -> Dictionary:
 	if file == null:
 		return {}
 	var data = file.get_var(false)
-	return data if data is Dictionary and data.get("version", 0) == 1 else {}
+	return data if data is Dictionary and data.get("version", 0) == 1 and data.get("scenario") is Dictionary and data.get("journal") is Array and data.has("seed") else {}

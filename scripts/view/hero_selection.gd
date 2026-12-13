@@ -14,6 +14,7 @@ var _foes: Dictionary = {}
 var _status: Label
 var _play: Button
 var _random: Portrait
+var _training: Button
 var _foe_name: Label
 var _foe_health: Label
 var _foe_info: Label
@@ -108,6 +109,8 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_text(canvas,"Rechtsklick auf ein Porträt öffnet die Karten.",17,Rect2(79,828,655,49),Color.WHITE,TableStyle.body_font)
 	_play = _button(canvas,"SPIELEN    »",Rect2(1176,805,344,77),"ruby",31)
 	_play.pressed.connect(_launch)
+	_training = _button(canvas,"TRAININGSRAUM",Rect2(720,812,215,62),"ice",23)
+	_training.pressed.connect(_launch_training)
 	var resume := _button(canvas,"FORTSETZEN",Rect2(945,812,211,62),"ice",23)
 	resume.disabled = not ReleaseSession.has_save()
 	resume.pressed.connect(func():
@@ -115,6 +118,14 @@ func setup(db: ContentDB, start: Callable) -> void:
 			ReleaseSession.resume_requested = true
 			_start.call([]))
 	_villain = str(db.scenario.villain)
+	if not ReleaseSession.resume_error.is_empty():
+		var dialog := AcceptDialog.new()
+		dialog.title = "Spielstand"
+		dialog.dialog_text = ReleaseSession.resume_error
+		ReleaseSession.resume_error = ""
+		add_child(dialog)
+		dialog.confirmed.connect(dialog.queue_free)
+		dialog.popup_centered.call_deferred()
 	_refresh_visible_heroes()
 	_refresh()
 
@@ -298,7 +309,14 @@ func _refresh() -> void:
 	_foe_health.text = "%d LP  /  %d HELDEN" % [v.health[str(_count)],_count]
 	_random.disabled = _selected.size() >= _count or _selected.size() >= _hero_ids.size()
 	_play.disabled = _selected.size() != _count
+	_training.disabled = _play.disabled
 	_play.tooltip_text = "Wähle %d Helden." % _count if _play.disabled else "Partie gegen " + v.name
+
+
+func _launch_training() -> void:
+	if _selected.size() == _count and not _gallery:
+		_db.scenario["training"] = true
+		_launch()
 
 
 func _launch() -> void:

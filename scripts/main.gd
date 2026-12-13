@@ -17,9 +17,13 @@ func _ready() -> void:
 	var db := ContentDB.new()
 	db.load_all()
 	print("CONTENT_DB_MS ", Time.get_ticks_msec() - start_ms)
+	if not ReleaseSession.training_replay.is_empty():
+		_start_game([], db)
+		return
 	if not ReleaseSession.restart_ids.is_empty():
 		var ids := ReleaseSession.restart_ids.duplicate()
 		db.scenario.villain = ReleaseSession.restart_villain
+		db.scenario["training"] = ReleaseSession.restart_training
 		ReleaseSession.restart_ids.clear()
 		_start_game(ids, db)
 		return
@@ -39,10 +43,13 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	if _selection != null:
 		_selection.queue_free()
 		_selection = null
-	var restore := ReleaseSession.resume_requested
+	var training_restore := not ReleaseSession.training_replay.is_empty()
+	var restore := ReleaseSession.resume_requested or training_restore
 	ReleaseSession.resume_requested = false
-	var saved: Dictionary = ReleaseSession.load_save() if restore else {}
+	var saved: Dictionary = ReleaseSession.training_replay if training_restore else ReleaseSession.load_save() if restore else {}
+	ReleaseSession.training_replay = {}
 	if restore and saved.is_empty():
+		ReleaseSession.resume_error = "Der Spielstand ist ungültig oder nicht lesbar."
 		get_tree().reload_current_scene.call_deferred()
 		return
 	if restore:
@@ -64,6 +71,12 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 				game.perform(entry.action)
 			elif entry.has("choice"):
 				game.resolve_choice(int(entry.choice))
+			elif entry.has("training"):
+				game.training_command(entry.training)
+		if not training_restore and saved.has("log") and game.log_lines != saved.log:
+			ReleaseSession.resume_error = "Dieser Spielstand passt nicht zu den aktuellen Regeln oder Spieldaten."
+			get_tree().reload_current_scene.call_deferred()
+			return
 		game.paced = animate_turns
 	game.turn_started.connect(playback.on_turn)
 	game.log_added.connect(ReleaseSession.on_log)
@@ -95,6 +108,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.restart_requested.connect(_restart_same)
 	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
 	hud.save_requested.connect(_save_game)
+	hud.training_undo_requested.connect(_undo_training)
 	_refresh()
 	print("BOARD_SETUP_MS ", Time.get_ticks_msec() - start_ms)
 
@@ -130,14 +144,25 @@ func _exit_tree() -> void:
 func _restart_same() -> void:
 	ReleaseSession.restart_ids = game.scenario.heroes.duplicate()
 	ReleaseSession.restart_villain = game.villain.id
+	ReleaseSession.restart_training = game.training_mode()
 	get_tree().reload_current_scene()
 
 
 func _save_game() -> void:
 	var dialog := AcceptDialog.new()
 	dialog.title = "Spiel speichern"
-	dialog.dialog_text = "Spielstand gespeichert." if ReleaseSession.save_game(game) else "Speichern ist erst möglich, wenn alle laufenden Effekte und Entscheidungen abgeschlossen sind."
+	dialog.dialog_text = "Der Trainingsraum wird nicht gespeichert." if game.training_mode() else "Spielstand gespeichert." if ReleaseSession.save_game(game) else "Speichern ist erst möglich, wenn alle laufenden Effekte und Entscheidungen abgeschlossen sind."
 	hud.add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
+
+
+
+func _undo_training() -> void:
+	if not game.training_mode() or game.waiting or game.journal.is_empty():
+		return
+	var history := game.journal.duplicate(true)
+	history.pop_back()
+	ReleaseSession.training_replay = {"seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": history}
+	get_tree().reload_current_scene()

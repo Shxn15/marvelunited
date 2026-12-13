@@ -122,7 +122,10 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	log_msg("[b]Spielaufbau abgeschlossen.[/b] %s startet in %s." % [villain.name, locations[villain.location].name])
 
 	# Das Spiel beginnt immer mit dem Schurkenzug.
-	_add_steps([_villain_turn, _start_hero_turn])
+	if training_mode():
+		_add_steps([_start_hero_turn])
+	else:
+		_add_steps([_villain_turn, _start_hero_turn])
 	process()
 
 
@@ -435,6 +438,10 @@ func advance_plot(amount: int) -> void:
 func _start_hero_turn() -> void:
 	var h := active_hero()
 	turn = {}
+	if training_mode() and h.hand.is_empty() and h.deck.is_empty():
+		var fresh := HeroState.from_dict(db.heroes[h.id], h.index)
+		h.deck = fresh.deck
+		h.draw_cards(3)
 	if h.hand.is_empty() and h.deck.is_empty():
 		_lose("%s beginnt den Zug ohne Karten in Hand und Deck." % h.name)
 		return
@@ -558,7 +565,7 @@ func _finish_hero_turn(played: bool) -> void:
 	if played:
 		hero_cards_since_villain += 1
 	current_hero = (current_hero + 1) % heroes.size()
-	if hero_cards_since_villain >= villain_interval:
+	if not training_mode() and hero_cards_since_villain >= villain_interval:
 		_add_steps([_villain_turn])
 	_add_steps([_start_hero_turn])
 
@@ -791,3 +798,92 @@ func _knock_out(h: HeroState) -> void:
 	h.ko = true
 	log_msg("  [color=#ff6666][b]%s ist K.O.![/b][/color]" % h.name)
 	trigger_bam(false)
+
+
+
+# ================================================================== Training
+func training_mode() -> bool:
+	return bool(scenario.get("training", false))
+
+
+func training_command(command: Dictionary) -> void:
+	if not training_mode() or is_busy():
+		return
+	journal.append({"training": command.duplicate(true)})
+	_exec_step(_do_training.bind(command))
+	process()
+
+
+func _do_training(command: Dictionary) -> void:
+	var idx := clampi(int(command.get("hero", current_hero)), 0, heroes.size() - 1)
+	var pos := clampi(int(command.get("location", 0)), 0, locations.size() - 1)
+	var hero: HeroState = heroes[idx]
+	var loc: LocationState = locations[pos]
+	var kind := str(command.get("kind", ""))
+	match kind:
+		"hero":
+			current_hero = idx
+			hero.ko = false
+			turn = {}
+			phase = Phase.HERO_PLAY
+			if hero.hand.is_empty():
+				var fresh := HeroState.from_dict(db.heroes[hero.id], idx)
+				hero.deck = fresh.deck
+				hero.draw_cards(3)
+			turn_started.emit(hero.id, hero.name)
+		"card":
+			var fresh := HeroState.from_dict(db.heroes[hero.id], idx)
+			var card_index := int(command.get("card", -1))
+			if card_index < 0 or card_index >= fresh.deck.size():
+				return
+			var card: HeroCard = fresh.deck.cards[card_index]
+			var hand_idx := hero.hand.find_custom(func(c): return c.id == card.id)
+			if hand_idx < 0:
+				var deck_idx := hero.deck.cards.find_custom(func(c): return c.id == card.id)
+				hero.hand.append(hero.deck.cards.pop_at(deck_idx) if deck_idx >= 0 else card)
+				hand_idx = hero.hand.size() - 1
+			current_hero = idx
+			hero.ko = false
+			turn = {}
+			phase = Phase.HERO_PLAY
+			_play_card(hand_idx)
+		"move_hero":
+			hero.location = pos
+		"move_villain":
+			villain.location = pos
+		"add_thug":
+			loc.add_token(Sym.THUG)
+		"add_civilian":
+			loc.add_token(Sym.CIVILIAN)
+		"remove_thug":
+			loc.remove_token(Sym.THUG)
+		"remove_civilian":
+			loc.remove_token(Sym.CIVILIAN)
+		"wild":
+			hero.tokens[Sym.WILD] = int(hero.tokens.get(Sym.WILD, 0)) + 1
+		"clear_tokens":
+			for key in hero.tokens:
+				hero.tokens[key] = 0
+		"health_up":
+			villain.health = mini(villain.health + 1, villain.max_health)
+		"health_down":
+			villain.health = maxi(villain.health - 1, 1)
+		"threat":
+			var definitions: Array = db.villains[villain.id].get("threats", [])
+			var n := int(command.get("threat", -1))
+			if n >= 0 and n < definitions.size():
+				if loc.threat != null:
+					crisis_tokens.erase(loc.threat)
+				loc.threat = ThreatCard.from_dict(definitions[n])
+		"clear_threat":
+			if loc.threat != null:
+				crisis_tokens.erase(loc.threat)
+				loc.threat.cleared = true
+		"unlock_villain":
+			villain_damageable = true
+		"repeat_special":
+			if phase == Phase.HERO_ACTIONS and not turn.is_empty() and turn.card.has_special():
+				turn.special_used = false
+		"bam":
+			trigger_bam(true)
+	log_msg("[color=#9edbff]Training: %s · %s[/color]" % [kind, loc.name])

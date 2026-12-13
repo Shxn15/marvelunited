@@ -260,3 +260,14 @@ godot --script res://tests/screenshot.gd -- spielbrett.png 0 board 26
 ### Ladeoptimierung der Charakterauswahl
 
 Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Porträts werden einzeln im Hintergrund geladen; im Windows-Build erzeugt `tools/generate_menu_previews.py` kleine WebP-Vorschauen (max. 384 × 512), ohne Originalbilder zu ändern. Im Editor funktioniert die Auswahl auch ohne Vorschauen. Die Konsolenausgaben `CONTENT_DB_MS`, `MENU_LAYOUT_MS` und `BOARD_SETUP_MS` trennen JSON-Import, Menüaufbau und Brettaufbau. `tests/selection_scaling_test.gd` prüft die Auswahl mit über 200 Einträgen.
+
+
+## Nächstes Release: Komfort und Trainingsraum
+
+- Die Fragezeichen-Kachel wählt jeweils einen noch nicht gewählten Helden. Die bisherige virtuelle Heldenleiste bleibt erhalten.
+- Unter Einstellungen: Aufgeben, Neustart mit demselben Team und Schurken, Speichern, getrennte Maus-/WASD-Regler, experimentelle automatische Kamerafokussierung und Soundeffekt-Lautstärke. Der Hauptbildschirm bietet Fortsetzen.
+- Speichern erfolgt an stabilen Spielpunkten. Der Spielstand enthält Szenario, Startseed, Entscheidungen, Aktionen und Protokoll. Beim Laden rekonstruiert die echte Regel-Engine den Zustand; Spielstände mit abweichendem Protokoll werden zurückgewiesen.
+- Das Protokoll ist direkt über die obere Leiste erreichbar. Weitere Angaben stehen am Schurkenporträt als Tooltip.
+- Im Trainingsraum wählt man ein Team, spielt eine beliebige Karte der ausgewählten Helden und bearbeitet Personenmarker, Positionen, Bedrohungen, Joker, Schurken-LP sowie Spezialfähigkeiten über Einstellungen → Trainingswerkzeuge. Automatische Schurkenzüge sind deaktiviert; BAM! ist manuell auslösbar. Neustart setzt den Raum zurück; Undo rekonstruiert den vorherigen Spielschritt. Offene Entscheidungen werden über die normale Spieloberfläche getroffen.
+- Gedrückte rechte oder linke Maustaste drehen die Kamera. R setzt zurück. In der klassischen Kamera bleibt der kurze Rechtsklick zum Inspizieren verfügbar, jedoch ohne Reset.
+- Die Soundeffekte sind synthetische Platzhalter ohne externe Audiodateien.
