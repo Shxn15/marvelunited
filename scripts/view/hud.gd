@@ -11,7 +11,7 @@ var rotation_multiplier := 1.0
 var pan_multiplier := 1.0
 var dynamic_camera := false
 var _overview_portrait: TextureRect
-var _team_status: Label
+var _session: ReleaseSessionService
 signal inspect_requested(index: int)
 signal camera_mode_changed(calm: bool)
 
@@ -78,6 +78,7 @@ func listen(p_game: GameController) -> void:
 
 
 func setup() -> void:
+	_session = ReleaseSessionService.lookup(self)
 	var config := ConfigFile.new()
 	if config.load(CAMERA_SETTINGS_PATH) == OK:
 		calm_camera = bool(config.get_value("camera", "calm", false))
@@ -206,7 +207,8 @@ func _build_storyline() -> void:
 
 
 func _select_camera_mode(id: int) -> void:
-	ReleaseSession.sound("click")
+	if _session != null:
+		_session.sound("click")
 	match id:
 		40:
 			_show_training_tools()
@@ -393,12 +395,14 @@ func _camera_sliders() -> void:
 
 
 func _sound_slider() -> void:
+	if _session == null:
+		return
 	var dialog := AcceptDialog.new()
 	dialog.title = "Soundeffekte"
 	add_child(dialog)
 	var box := VBoxContainer.new()
 	dialog.add_child(box)
-	_add_preference(box, "Lautstärke (0–1)", ReleaseSession.sound_volume, 0.0, 1.0, ReleaseSession.set_sound_volume)
+	_add_preference(box, "Lautstärke (0–1)", _session.sound_volume, 0.0, 1.0, _session.set_sound_volume)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()

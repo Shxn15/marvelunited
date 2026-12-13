@@ -1,3 +1,4 @@
+class_name ReleaseSessionService
 extends Node
 ## Temporary session routing and versioned deterministic saves.
 const SAVE_PATH := "user://partie_v1.save"
@@ -108,3 +109,10 @@ func load_save() -> Dictionary:
 		return {}
 	var data = file.get_var(false)
 	return data if data is Dictionary and data.get("version", 0) == 1 and data.get("scenario") is Dictionary and data.get("journal") is Array and data.has("seed") else {}
+
+
+static func lookup(node: Node) -> ReleaseSessionService:
+	var service := node.get_node_or_null("/root/ReleaseSession") as ReleaseSessionService
+	if service == null and node.get_parent() != null:
+		service = node.get_parent().get_node_or_null("ReleaseSession") as ReleaseSessionService
+	return service

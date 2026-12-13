@@ -15,6 +15,7 @@ var _status: Label
 var _play: Button
 var _random: Portrait
 var _training: Button
+var _session: ReleaseSessionService
 var _foe_name: Label
 var _foe_health: Label
 var _foe_info: Label
@@ -40,6 +41,7 @@ var _menu_reported := false
 
 
 func setup(db: ContentDB, start: Callable) -> void:
+	_session = ReleaseSessionService.lookup(self)
 	_menu_started_ms = Time.get_ticks_msec()
 	_db = db
 	_start = start
@@ -112,17 +114,17 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_training = _button(canvas,"TRAININGSRAUM",Rect2(720,812,215,62),"ice",23)
 	_training.pressed.connect(_launch_training)
 	var resume := _button(canvas,"FORTSETZEN",Rect2(945,812,211,62),"ice",23)
-	resume.disabled = not ReleaseSession.has_save()
+	resume.disabled = _session == null or not _session.has_save()
 	resume.pressed.connect(func():
-		if not _gallery:
-			ReleaseSession.resume_requested = true
+		if not _gallery and _session != null:
+			_session.resume_requested = true
 			_start.call([]))
 	_villain = str(db.scenario.villain)
-	if not ReleaseSession.resume_error.is_empty():
+	if _session != null and not _session.resume_error.is_empty():
 		var dialog := AcceptDialog.new()
 		dialog.title = "Spielstand"
-		dialog.dialog_text = ReleaseSession.resume_error
-		ReleaseSession.resume_error = ""
+		dialog.dialog_text = _session.resume_error
+		_session.resume_error = ""
 		add_child(dialog)
 		dialog.confirmed.connect(dialog.queue_free)
 		dialog.popup_centered.call_deferred()
@@ -272,7 +274,8 @@ func _set_count(n: int) -> void:
 
 
 func _toggle(id: String) -> void:
-	ReleaseSession.sound("click")
+	if _session != null:
+		_session.sound("click")
 	if _selected.has(id):
 		_selected.erase(id)
 	elif _selected.size() < _count:
@@ -289,7 +292,8 @@ func _choose_random() -> void:
 
 
 func _choose_villain(id: String) -> void:
-	ReleaseSession.sound("click")
+	if _session != null:
+		_session.sound("click")
 	_villain = id
 	_refresh()
 

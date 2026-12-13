@@ -10,21 +10,27 @@ var animate_turns := true
 var playback: BoardPlayback
 var setup_seed := 0  # 0 = zufällig, feste Werte für reproduzierbare Screenshots
 var _selection: CanvasLayer
+var _session: ReleaseSessionService
 
 
 func _ready() -> void:
+	_session = ReleaseSessionService.lookup(self)
+	if _session == null:
+		_session = ReleaseSessionService.new()
+		_session.name = "ReleaseSession"
+		add_child(_session)
 	var start_ms := Time.get_ticks_msec()
 	var db := ContentDB.new()
 	db.load_all()
 	print("CONTENT_DB_MS ", Time.get_ticks_msec() - start_ms)
-	if not ReleaseSession.training_replay.is_empty():
+	if not _session.training_replay.is_empty():
 		_start_game([], db)
 		return
-	if not ReleaseSession.restart_ids.is_empty():
-		var ids := ReleaseSession.restart_ids.duplicate()
-		db.scenario.villain = ReleaseSession.restart_villain
-		db.scenario["training"] = ReleaseSession.restart_training
-		ReleaseSession.restart_ids.clear()
+	if not _session.restart_ids.is_empty():
+		var ids := _session.restart_ids.duplicate()
+		db.scenario.villain = _session.restart_villain
+		db.scenario["training"] = _session.restart_training
+		_session.restart_ids.clear()
 		_start_game(ids, db)
 		return
 	if animate_turns and setup_seed == 0:
@@ -43,13 +49,13 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	if _selection != null:
 		_selection.queue_free()
 		_selection = null
-	var training_restore := not ReleaseSession.training_replay.is_empty()
-	var restore := ReleaseSession.resume_requested or training_restore
-	ReleaseSession.resume_requested = false
-	var saved: Dictionary = ReleaseSession.training_replay if training_restore else ReleaseSession.load_save() if restore else {}
-	ReleaseSession.training_replay = {}
+	var training_restore := not _session.training_replay.is_empty()
+	var restore := _session.resume_requested or training_restore
+	_session.resume_requested = false
+	var saved: Dictionary = _session.training_replay if training_restore else _session.load_save() if restore else {}
+	_session.training_replay = {}
 	if restore and saved.is_empty():
-		ReleaseSession.resume_error = "Der Spielstand ist ungültig oder nicht lesbar."
+		_session.resume_error = "Der Spielstand ist ungültig oder nicht lesbar."
 		get_tree().reload_current_scene.call_deferred()
 		return
 	if restore:
@@ -74,12 +80,12 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			elif entry.has("training"):
 				game.training_command(entry.training)
 		if not training_restore and saved.has("log") and game.log_lines != saved.log:
-			ReleaseSession.resume_error = "Dieser Spielstand passt nicht zu den aktuellen Regeln oder Spieldaten."
+			_session.resume_error = "Dieser Spielstand passt nicht zu den aktuellen Regeln oder Spieldaten."
 			get_tree().reload_current_scene.call_deferred()
 			return
 		game.paced = animate_turns
 	game.turn_started.connect(playback.on_turn)
-	game.log_added.connect(ReleaseSession.on_log)
+	game.log_added.connect(_session.on_log)
 	hud.listen(game)
 	if not restore:
 		game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
@@ -142,16 +148,16 @@ func _exit_tree() -> void:
 
 
 func _restart_same() -> void:
-	ReleaseSession.restart_ids = game.scenario.heroes.duplicate()
-	ReleaseSession.restart_villain = game.villain.id
-	ReleaseSession.restart_training = game.training_mode()
+	_session.restart_ids = game.scenario.heroes.duplicate()
+	_session.restart_villain = game.villain.id
+	_session.restart_training = game.training_mode()
 	get_tree().reload_current_scene()
 
 
 func _save_game() -> void:
 	var dialog := AcceptDialog.new()
 	dialog.title = "Spiel speichern"
-	dialog.dialog_text = "Der Trainingsraum wird nicht gespeichert." if game.training_mode() else "Spielstand gespeichert." if ReleaseSession.save_game(game) else "Speichern ist erst möglich, wenn alle laufenden Effekte und Entscheidungen abgeschlossen sind."
+	dialog.dialog_text = "Der Trainingsraum wird nicht gespeichert." if game.training_mode() else "Spielstand gespeichert." if _session.save_game(game) else "Speichern ist erst möglich, wenn alle laufenden Effekte und Entscheidungen abgeschlossen sind."
 	hud.add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
@@ -164,5 +170,5 @@ func _undo_training() -> void:
 		return
 	var history := game.journal.duplicate(true)
 	history.pop_back()
-	ReleaseSession.training_replay = {"seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": history}
+	_session.training_replay = {"seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": history}
 	get_tree().reload_current_scene()
