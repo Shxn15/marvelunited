@@ -34,6 +34,7 @@ Ultron startet bei zwei, drei oder vier Helden mit **4, 8 oder 11 Lebenspunkten*
 
 **Kamera und Übersicht**
 
+- Unter **Einstellungen** oben rechts lässt sich zwischen **Klassisch (orthografisch)** und **Ruhig (25 Grad Perspektive)** wechseln. Die zweite Kamera nutzt ein enges Sichtfeld mit größerem Abstand und einen festen Bildmaßstab beim Neigen. Die Perspektive und die Verkürzung flacher Karten bleiben sichtbar. Beide Modi behalten Drehung, Zoom und Nahansicht. Die Auswahl wird lokal gespeichert; standardmäßig bleibt die klassische Ansicht aktiv.
 - Ziehe auf der Spielfläche, um die Kamera zu drehen und zu neigen. Das Mausrad zoomt. Plättchen und Figuren bleiben auf dem Tisch stehen.
 - Halte die Maus kurz über einen Ort, um seine Regeln einzublenden. Ein Rechtsklick auf ein Ortsplättchen oder seine Bedrohung öffnet die Nahansicht. Ein Rechtsklick auf die Brettmitte vergrößert das Dashboard. Ein weiterer Rechtsklick oder **R** stellt die Gesamtansicht wieder her. Mit **Alt + Ziehen** drehst du die Figuren.
 - **Übersicht** oben rechts öffnet die Missionsdetails, Helden und das Protokoll. Ein Klick auf ein Porträt in der Übersicht zeigt den Standort.

@@ -23,6 +23,7 @@ const PITCH_MAX := 85.0
 const DRAG_THRESHOLD := 6.0  # Pixel, ab denen ein Klick als Ziehen zaehlt
 const ROTATE_SPEED := 0.008
 const PITCH_SPEED := 0.25
+const CALM_FOV := 25.0
 
 ## Bildschirmbereich, den die HUD verdeckt (in Pixeln) - das Brett wird im freien
 ## Bereich zentriert. Wird von main.gd aus der HUD gesetzt.
@@ -36,6 +37,7 @@ var location_views: Array = []
 var hero_pucks: Array = []
 var villain_puck: Puck
 var camera: Camera3D
+var calm_camera := false
 
 var _initialized := false
 var _yaw := 0.0
@@ -150,6 +152,22 @@ func _build_core() -> void:
 	_core.build(game)
 
 
+## Die klassische Ansicht bleibt unveraendert. Der alternative Modus nutzt
+## eine lange Brennweite und einen von Neigung und Drehung unabhaengigen Bildmassstab.
+func set_camera_mode(calm: bool) -> void:
+	if calm_camera == calm or camera == null:
+		return
+	if _pressing or _grab != null:
+		_cancel()
+	calm_camera = calm
+	camera.projection = Camera3D.PROJECTION_PERSPECTIVE if calm else Camera3D.PROJECTION_ORTHOGONAL
+	if calm:
+		camera.fov = CALM_FOV
+	_hover = -1
+	location_unhovered.emit(-1)
+	_process(0.0)
+
+
 func reset_camera() -> void:
 	_target_distance = DIST_DEFAULT
 	_yaw = 0.0
@@ -192,6 +210,15 @@ func _show_location(idx: int) -> void:
 ## Kameratransformation inklusive h_offset und v_offset. Der Schnitt mit
 ## der tatsächlichen Ebene des Markers bleibt auch bei flachen Winkeln exakt.
 func world_point(pixel: Vector2, height := 0.0) -> Vector3:
+	if calm_camera:
+		var ray_origin := camera.project_ray_origin(pixel)
+		var ray_direction := camera.project_ray_normal(pixel)
+		if absf(ray_direction.y) < 0.00001:
+			return Vector3(INF, height, INF)
+		var ray_distance := (height - ray_origin.y) / ray_direction.y
+		if ray_distance < 0.0:
+			return Vector3(INF, height, INF)
+		return ray_origin + ray_direction * ray_distance
 	var viewport_size := get_viewport().get_visible_rect().size
 	var shift := (pixel - viewport_size * 0.5) * camera.size / viewport_size.y
 	var view := camera.get_camera_transform()
@@ -212,7 +239,14 @@ func _over_puck(pixel: Vector2, pawn: Puck) -> bool:
 		return false
 	var base := camera.unproject_position(pawn.position)
 	var head := camera.unproject_position(pawn.position + Vector3.UP * 1.58 * pawn.scale.x)
-	var radius := 0.76 * pawn.scale.x * get_viewport().get_visible_rect().size.y / camera.size
+	var radius: float
+	if calm_camera:
+		if camera.is_position_behind(pawn.position):
+			return false
+		var right := camera.get_camera_transform().basis.x * (0.76 * pawn.scale.x)
+		radius = base.distance_to(camera.unproject_position(pawn.position + right))
+	else:
+		radius = 0.76 * pawn.scale.x * get_viewport().get_visible_rect().size.y / camera.size
 	return Geometry2D.get_closest_point_to_segment(pixel, base, head).distance_to(pixel) < radius
 
 
@@ -459,6 +493,24 @@ func _apply_screen_offset() -> void:
 	var shift_px := vp * 0.5 - free_center  # >0: Inhalt muss nach links/oben
 	# Den sichtbaren Ring für beliebige Seitenverhältnisse einpassen.
 	var free := vp - Vector2(screen_margin_right + screen_margin_left, screen_margin_top + screen_margin_bottom)
+	if calm_camera:
+		# Ein fester Umkreis statt eines pro Neigung neu berechneten Rechtecks.
+		# Reserve fuer die perspektivisch naehere Tischseite in der Gesamtansicht.
+		var radius := 0.0
+		for lv in location_views:
+			for corner in [Vector3(-2.48,0,-2.32), Vector3(2.48,0,-2.32),
+						   Vector3(-2.48,0,2.32), Vector3(2.48,0,2.32),
+						   Vector3(-1.90,0,4.92), Vector3(1.90,0,4.92)]:
+				radius = maxf(radius, (lv.position + corner).length())
+		radius += 0.65
+		var stable_units := maxf(2.0 * radius / maxf(1.0, free.x), 2.0 * radius / maxf(1.0, free.y))
+		stable_units *= 1.18 * _distance / DIST_DEFAULT
+		var frame_height := stable_units * vp.y
+		var camera_distance := frame_height / (2.0 * tan(deg_to_rad(CALM_FOV) * 0.5))
+		camera.position = _focus + camera.global_transform.basis.z * camera_distance
+		camera.h_offset = shift_px.x * stable_units
+		camera.v_offset = -shift_px.y * stable_units
+		return
 	# Auch die unten vorstehenden Bedrohungen einpassen. Die Drehung des
 	# Kameraraums verschiebt deren Mittelpunkt relativ zu den Ortskarten.
 	var pitch := deg_to_rad(_pitch)

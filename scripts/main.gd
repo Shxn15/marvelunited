@@ -34,6 +34,8 @@ func _ready() -> void:
 	board.screen_margin_right = m["right"]
 	board.screen_margin_top = m["top"]
 	board.screen_margin_bottom = m["bottom"]
+	hud.camera_mode_changed.connect(board.set_camera_mode)
+	board.set_camera_mode(hud.calm_camera)
 	hud.dock.move_requested.connect(board.select_move)
 	board.move_mode_changed.connect(hud.dock.set_moving)
 	board.threat_clicked.connect(hud.dock.show_choices)

@@ -4,6 +4,11 @@ extends CanvasLayer
 
 signal restart_requested
 signal inspect_requested(index: int)
+signal camera_mode_changed(calm: bool)
+
+const CAMERA_SETTINGS_PATH := "user://camera_settings.cfg"
+var calm_camera := false
+var _camera_menu: PopupMenu
 
 const RIGHT_W := 382
 const TOP_H := 92
@@ -58,6 +63,9 @@ func listen(p_game: GameController) -> void:
 
 
 func setup() -> void:
+	var config := ConfigFile.new()
+	if config.load(CAMERA_SETTINGS_PATH) == OK:
+		calm_camera = bool(config.get_value("camera", "calm", false))
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -146,7 +154,29 @@ func _build_storyline() -> void:
 	_summary.toggle_mode = true
 	_summary.toggled.connect(_toggle_summary)
 	row.add_child(_summary)
+	var settings := MenuButton.new()
+	settings.text = "Einstellungen"
+	settings.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	settings.tooltip_text = "Kameraansicht wechseln"
+	row.add_child(settings)
+	_camera_menu = settings.get_popup()
+	_camera_menu.add_radio_check_item("Kamera: Klassisch (orthografisch)", 0)
+	_camera_menu.add_radio_check_item("Kamera: Ruhig (25 Grad Perspektive)", 1)
+	_camera_menu.set_item_checked(1 if calm_camera else 0, true)
+	_camera_menu.id_pressed.connect(_select_camera_mode)
 	bg.content_margin_right = 20
+
+
+func _select_camera_mode(id: int) -> void:
+	calm_camera = id == 1
+	_camera_menu.set_item_checked(0, not calm_camera)
+	_camera_menu.set_item_checked(1, calm_camera)
+	var config := ConfigFile.new()
+	config.load(CAMERA_SETTINGS_PATH)
+	config.set_value("camera", "calm", calm_camera)
+	if config.save(CAMERA_SETTINGS_PATH) != OK:
+		push_warning("Kameraeinstellung konnte nicht gespeichert werden.")
+	camera_mode_changed.emit(calm_camera)
 
 
 func _toggle_summary(on: bool) -> void:

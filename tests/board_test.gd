@@ -17,6 +17,28 @@ func run() -> void:
 	var hud: Hud = main.hud
 	var game: GameController = main.game
 	assert(board.location_views.size() == 6)
+	# Beide Modi muessen dieselben Tischpunkte treffen. Die neue Perspektive
+	# darf den Abstand bei reiner Neigung nicht automatisch veraendern.
+	board.set_camera_mode(false)
+	board._process(0.5)
+	assert(board.camera.projection == Camera3D.PROJECTION_ORTHOGONAL)
+	board.set_camera_mode(true)
+	assert(board.camera.projection == Camera3D.PROJECTION_PERSPECTIVE)
+	assert(is_equal_approx(board.camera.fov, 25.0))
+	var stable_distance := board.camera.position.distance_to(board._focus)
+	for pitch in [30.0, 55.0, 82.0]:
+		board._pitch = pitch
+		board._yaw = 0.7
+		board._process(0.5)
+		assert(is_equal_approx(board.camera.position.distance_to(board._focus), stable_distance))
+		for lv in board.location_views:
+			var point: Vector3 = lv.position + Vector3(0.1,0.15,0.2)
+			var pixel := board.camera.unproject_position(point)
+			assert(board.world_point(pixel, point.y).distance_to(point) < 0.01)
+	board.set_camera_mode(false)
+	board.reset_camera()
+	board._process(0.5)
+	assert(board.camera.projection == Camera3D.PROJECTION_ORTHOGONAL)
 	var actors := game.heroes + [game.villain]
 	var figures := board.hero_pucks + [board.villain_puck]
 	for i in actors.size():
