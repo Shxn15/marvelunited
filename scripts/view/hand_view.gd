@@ -6,7 +6,7 @@ extends Control
 
 const MAX_ANGLE_PER_CARD := 4.5   # Grad
 const MAX_SPREAD := 34.0          # Grad gesamt
-const VISIBLE_HEIGHT := 131.0     # so viel der Karte ragt ins Bild
+const VISIBLE_HEIGHT := 151.0     # so viel der Karte ragt ins Bild
 
 var _cards: Array = []
 var _callback := Callable()
@@ -20,6 +20,7 @@ func _ready() -> void:
 ## cards: Array[HeroCard]; callback(index) oder leeres Callable fuer "nur ansehen".
 func show_hand(cards: Array, color: Color, hint: String, callback: Callable) -> void:
 	for c in _cards:
+		c.hide()
 		c.queue_free()
 	_cards.clear()
 	_callback = callback
@@ -37,14 +38,14 @@ func _layout(animate: bool) -> void:
 	var w := size.x
 	var card_w := CardView.CARD_SIZE.x
 	var card_h := CardView.CARD_SIZE.y
-	var spacing := minf(card_w * 0.91, (w - card_w - 40.0) / maxf(1.0, n - 1))
+	var spacing := minf(card_w * 0.965, (w - card_w - 40.0) / maxf(1.0, n - 1))
 	var spread := minf(MAX_SPREAD, MAX_ANGLE_PER_CARD * (n - 1))
 	var base_y := size.y - VISIBLE_HEIGHT
 	for i in n:
 		var t := 0.0 if n == 1 else float(i) / float(n - 1) - 0.5  # -0.5 .. 0.5
 		var cv: CardView = _cards[i]
 		var x := w * 0.5 + t * spacing * (n - 1) - card_w * 0.5
-		var y := base_y + absf(t) * absf(t) * 60.0  # leichter Bogen
+		var y := base_y + absf(t) * absf(t) * 28.0  # leichter Bogen
 		cv.base_position = Vector2(x, y)
 		cv.base_rotation = deg_to_rad(t * spread)
 		cv.apply_base(animate)

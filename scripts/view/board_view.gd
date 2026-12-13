@@ -1,13 +1,10 @@
 class_name BoardView
 extends Node3D
-## Baut das 3D-Spielbrett (Orte im Ring, Pucks, Kamera, Licht) und synchronisiert es
-## mit dem GameController. Enthaelt keine Spielregeln.
-##
-## Kamera-Steuerung:
-##   Linke Maustaste halten + ziehen  -> Brett drehen (waagerecht) / Neigung (senkrecht)
-##   Mausrad                          -> Zoom; beim Ranzoomen wandert der Fokus
-##                                       zum aktuell gespielten Helden.
+## Nur die Kamera umkreist den Tisch. Plättchen, Figuren, Marker und
+## Aufdrucke behalten beim Betrachten ihre Position in der Welt.
 
+signal threat_clicked(actions: Array)
+signal move_mode_changed(on: bool)
 signal location_clicked(index: int)
 signal location_hovered(index: int)
 signal location_unhovered(index: int)
@@ -47,7 +44,11 @@ var _focus := Vector3.ZERO
 var _pressing := false
 var _dragged := false
 var _press_pos := Vector2.ZERO
-var _last_yaw := INF
+var moving := false
+var move_with_wild := false
+var _grab: Puck
+var _cursor := Vector2.ZERO
+var _hover := -1
 var _core: Node3D
 var _meter: Label3D
 var _segments: Array[StandardMaterial3D] = []
@@ -65,9 +66,6 @@ func setup(p_game: GameController) -> void:
 		add_child(lv)
 		lv.position = location_position(i)
 		lv.build(game.locations[i])
-		lv.clicked.connect(_on_location_clicked)
-		lv.hovered.connect(_on_location_hovered)
-		lv.unhovered.connect(func(idx): location_unhovered.emit(idx))
 		location_views.append(lv)
 	for h in game.heroes:
 		var p: Puck = PUCK_SCENE.instantiate()
@@ -173,7 +171,7 @@ func reset_camera() -> void:
 	_pitch = 42.0
 	_show_location(-1)
 	_figure_yaw = 0.0
-	_last_yaw = INF
+	_place_pucks(false)
 
 
 func inspect_location(idx: int) -> void:
@@ -198,59 +196,217 @@ func _show_location(idx: int) -> void:
 	villain_puck.visible = idx < 0 or game.villain.location == idx
 
 
-func _on_location_hovered(idx: int) -> void:
-	if _inspect < 0 and not _pressing:
-		location_hovered.emit(idx)
+# ------------------------------------------------------------------ Eingabe
+
+## Kameratransformation inklusive h_offset und v_offset. Der Schnitt mit
+## der tatsächlichen Ebene des Markers bleibt auch bei flachen Winkeln exakt.
+func world_point(pixel: Vector2, height := 0.0) -> Vector3:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var shift := (pixel - viewport_size * 0.5) * camera.size / viewport_size.y
+	var view := camera.get_camera_transform()
+	var origin := view * Vector3(shift.x, -shift.y, 0)
+	return origin + view.basis.z * ((height - origin.y) / view.basis.z.y)
 
 
-# ------------------------------------------------------------------ Kamera
+func _location_at(pixel: Vector2) -> int:
+	var point := world_point(pixel)
+	for lv in location_views:
+		if lv.visible and lv.contains(point):
+			return lv.index
+	return -1
+
+
+func _over_puck(pixel: Vector2, pawn: Puck) -> bool:
+	if not pawn.visible:
+		return false
+	var base := camera.unproject_position(pawn.position)
+	var head := camera.unproject_position(pawn.position + Vector3.UP * 1.58 * pawn.scale.x)
+	var radius := 0.76 * pawn.scale.x * get_viewport().get_visible_rect().size.y / camera.size
+	return Geometry2D.get_closest_point_to_segment(pixel, base, head).distance_to(pixel) < radius
+
+
+func _marker_at(pixel: Vector2) -> int:
+	var lv: LocationView = location_views[game.active_hero().location]
+	if not lv.visible:
+		return -1
+	return lv.marker_at(world_point(pixel, LocationView.TOKEN_Y))
+
+
+func _highlight() -> void:
+	var targets := game.move_targets() if moving else {}
+	if game.pending.get("kind") == "location":
+		for opt in game.pending.options:
+			targets[opt.value] = 0
+	var allowed := []
+	if not moving:
+		for action in game.get_actions():
+			if action.kind == "rescue":
+				allowed.append(Sym.CIVILIAN)
+			if action.kind == "attack_thug":
+				allowed.append(Sym.THUG)
+	for lv in location_views:
+		var i: int = lv.index
+		lv.set_highlight(targets.has(i), i == _hover and (targets.is_empty() or targets.has(i)), targets.get(i,0))
+		lv.show_actions(game.locations[i], allowed if game.active_hero().location == i else [])
+
+
+func select_move(on: bool, prefer_wild := false) -> void:
+	moving = on and not game.move_targets().is_empty()
+	move_with_wild = moving and prefer_wild
+	if moving:
+		if _inspect >= 0:
+			_show_location(-1)
+		_target_distance = maxf(_target_distance, DIST_DEFAULT)
+		location_unhovered.emit(-1)
+	_highlight()
+	move_mode_changed.emit(moving)
+
+
+func _hover_at(pos: Vector2) -> void:
+	var current := _location_at(pos)
+	if current == _hover:
+		return
+	_hover = current
+	location_unhovered.emit(-1)
+	if current >= 0 and not moving and _inspect < 0 and not _pressing and game.pending.is_empty():
+		location_hovered.emit(current)
+	_highlight()
+
+
+func _cancel() -> void:
+	_pressing = false
+	_dragged = false
+	_grab = null
+	_hover = -1
+	select_move(false)
+	_place_pucks(false)
+
 
 func _input(event: InputEvent) -> void:
-	# Loslassen über der Kartenhand beendet den Drehvorgang ebenfalls.
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		_pressing = false
+	if not _initialized:
+		return
+	# Beim Loslassen über der GUI erreicht uns kein _unhandled_input.
+	# In diesem Fall darf die Figur nie auf dem verdeckten Feld landen.
+	if _pressing and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_release_over_gui.call_deferred()
+	if event is InputEventMouseMotion and get_viewport().gui_get_hovered_control() != null and _hover >= 0:
+		_hover = -1
+		location_unhovered.emit(-1)
+		_highlight()
+
+
+func _release_over_gui() -> void:
+	if _pressing:
+		_cancel()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _initialized and _pressing:
+		_cancel()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_R:
-		reset_camera()
+	if not _initialized:
+		return
+	if event is InputEventKey and event.pressed:
+		if event.keycode == KEY_ESCAPE:
+			_cancel()
+		elif event.keycode == KEY_R:
+			_cancel()
+			reset_camera()
 	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		match mb.button_index:
+		var pos: Vector2 = event.position
+		match event.button_index:
 			MOUSE_BUTTON_LEFT:
-				if mb.pressed:
+				if event.pressed:
 					_pressing = true
 					_dragged = false
-					_press_pos = mb.position
-				else:
-					_pressing = false
+					_press_pos = pos
+					_grab = null
+					var pawn: Puck = hero_pucks[game.active_hero().index]
+					if not event.alt_pressed and _over_puck(pos,pawn) and not game.move_targets().is_empty():
+						_grab = pawn
+				elif _pressing:
+					_release(pos)
 			MOUSE_BUTTON_RIGHT:
-				if mb.pressed:
-					if _inspect >= 0:
+				if event.pressed:
+					if moving or _pressing:
+						_cancel()
+					elif _inspect >= 0:
 						reset_camera()
-						return
-					for lv in location_views:
-						if lv.hovered_now:
-							inspect_location(lv.index)
-							break
-			MOUSE_BUTTON_WHEEL_UP:
-				if mb.pressed:
-					_target_distance = clampf(_target_distance * 0.88, DIST_MIN, DIST_MAX)
-			MOUSE_BUTTON_WHEEL_DOWN:
-				if mb.pressed:
-					_target_distance = clampf(_target_distance / 0.88, DIST_MIN, DIST_MAX)
-	elif event is InputEventMouseMotion and _pressing:
-		var mm := event as InputEventMouseMotion
-		if not _dragged and mm.position.distance_to(_press_pos) > DRAG_THRESHOLD:
+					else:
+						inspect_location(_location_at(pos))
+			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
+				if event.pressed and _grab == null:
+					var factor := 0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/0.88
+					_target_distance = clampf(_target_distance * factor, DIST_MIN, DIST_MAX)
+					location_unhovered.emit(-1)
+	elif event is InputEventMouseMotion:
+		_hover_at(event.position)
+		if not _pressing:
+			return
+		if not _dragged and event.position.distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragged = true
 			location_unhovered.emit(-1)
+			if _grab != null:
+				select_move(true)
 		if _dragged:
-			if mm.alt_pressed:
-				_figure_yaw += mm.relative.x * ROTATE_SPEED
-				_last_yaw = INF
+			if _grab != null:
+				_cursor = event.position
+				_hold_pawn()
+			elif event.alt_pressed:
+				_figure_yaw += event.relative.x * ROTATE_SPEED
+				for p in hero_pucks + [villain_puck]:
+					p.face_yaw(_figure_yaw)
 			else:
-				_yaw -= mm.relative.x * ROTATE_SPEED
-			_pitch = clampf(_pitch + mm.relative.y * PITCH_SPEED, PITCH_MIN, PITCH_MAX)
+				_yaw -= event.relative.x * ROTATE_SPEED
+				_pitch = clampf(_pitch + event.relative.y * PITCH_SPEED, PITCH_MIN, PITCH_MAX)
+
+
+func _hold_pawn() -> void:
+	var at := world_point(_cursor,0.84)
+	at.y = 0.32
+	_grab.move_to(at,false)
+
+
+func _release(pos: Vector2) -> void:
+	_pressing = false
+	var carried := _grab != null and _dragged
+	_grab = null
+	if _dragged and not carried:
+		return
+	var idx := _location_at(pos)
+	if moving:
+		if game.move_targets().has(idx):
+			location_clicked.emit(idx)
+		else:
+			_cancel()
+		return
+	if game.pending.get("kind") == "location":
+		location_clicked.emit(idx)
+		return
+	if game.is_busy() or game.phase != GameController.Phase.HERO_ACTIONS:
+		return
+	var slot := _marker_at(pos)
+	var hero := game.active_hero()
+	var loc: LocationState = game.locations[hero.location]
+	if slot >= 0:
+		var kind := "rescue" if loc.tokens[slot] == Sym.CIVILIAN else "attack_thug"
+		for action in game.get_actions():
+			if action.kind == kind:
+				action.slot = slot
+				game.perform(action)
+				return
+		return
+	if _over_puck(pos,villain_puck):
+		for action in game.get_actions():
+			if action.kind == "attack_villain":
+				game.perform(action)
+				return
+	if idx == hero.location and world_point(pos).z - location_views[idx].position.z >= 1.56:
+		var actions := game.get_actions().filter(func(a): return a.kind == "threat")
+		if not actions.is_empty():
+			threat_clicked.emit(actions)
 
 
 ## Zoom-Anteil: 0 = ganz rausgezoomt (ganzes Brett), 1 = ganz nah am Helden.
@@ -266,10 +422,10 @@ func _process(delta: float) -> void:
 	var hero_pos := Vector3.ZERO
 	var h := game.active_hero()
 	if h != null and h.index < hero_pucks.size():
-		hero_pos = hero_pucks[h.index].position
+		hero_pos = hero_pucks[h.index].position if _grab == null else location_position(h.location)
 	if _inspect >= 0:
 		hero_pos = location_position(_inspect)
-		hero_pos += Basis(Vector3.UP,_yaw) * Vector3(0,0,-0.74) * smoothstep(0.82,1.0,zoom_amount())
+		hero_pos += Vector3(0,0,-0.74) * smoothstep(0.82,1.0,zoom_amount())
 		if _target_distance >= DIST_DEFAULT:
 			reset_camera()
 	var t := zoom_amount()
@@ -284,13 +440,9 @@ func _process(delta: float) -> void:
 	camera.look_at(_focus, Vector3.UP)
 	_apply_screen_offset()
 
-	# Orte drehen sich mit, damit Texte immer lesbar zur Kamera zeigen
-	if not is_equal_approx(_yaw, _last_yaw):
-		_last_yaw = _yaw
-		for lv in location_views:
-			lv.rotation.y = _yaw
-		_core.rotation.y = _yaw
-		_place_pucks(false)
+	if _grab != null and _dragged:
+		_hold_pawn()
+		_hover_at(_cursor)
 
 
 ## Verschiebt das Bild so, dass das Brett im nicht von der HUD verdeckten Bereich liegt.
@@ -310,18 +462,16 @@ func _apply_screen_offset() -> void:
 		var at: Vector3 = lv.position.rotated(Vector3.UP, -_yaw)
 		depth = maxf(depth, absf(at.z)*2.0)
 		width = maxf(width, absf(at.x)*2.0)
-	var unit_x := (width + LocationView.SIZE.x + 0.88) / maxf(1,free.x)
-	var unit_y := ((depth + LocationView.SIZE.z)*sin(deg_to_rad(_pitch)) + 1.15) / maxf(1,free.y)
+	var c := absf(cos(_yaw))
+	var s := absf(sin(_yaw))
+	var span_x := LocationView.SIZE.x*c + LocationView.SIZE.z*s
+	var span_z := LocationView.SIZE.x*s + LocationView.SIZE.z*c
+	var unit_x := (width + span_x + 0.70) / maxf(1,free.x)
+	var unit_y := ((depth + span_z)*sin(deg_to_rad(_pitch)) + 1.05) / maxf(1,free.y)
 	var units_per_px := maxf(unit_x,unit_y) * _distance / DIST_DEFAULT
 	camera.size = units_per_px * vp.y
 	camera.h_offset = shift_px.x * units_per_px
 	camera.v_offset = -shift_px.y * units_per_px + 0.14 * (1.0 - zoom_amount())
-
-
-func _on_location_clicked(idx: int) -> void:
-	if _dragged:
-		return
-	location_clicked.emit(idx)
 
 
 # ------------------------------------------------------------------ Synchronisieren
@@ -334,15 +484,11 @@ func sync(animate := true) -> void:
 	for i in location_views.size():
 		location_views[i].refresh(game.locations[i])
 	_refresh_core()
-	var move_targets: Array = []
-	for a in game.get_actions():
-		if a["kind"] == "move":
-			move_targets.append(int(a["to"]))
-	if game.pending.get("kind", "") == "location":
-		for o in game.pending["options"]:
-			move_targets.append(int(o["value"]))
-	for i in location_views.size():
-		location_views[i].set_highlight(move_targets.has(i))
+	_pressing = false
+	_grab = null
+	_hover = -1
+	location_unhovered.emit(-1)
+	select_move(false)
 	_place_pucks(animate and _initialized)
 	for h in game.heroes:
 		var p: Puck = hero_pucks[h.index]
@@ -352,7 +498,6 @@ func sync(animate := true) -> void:
 
 
 func _place_pucks(anim: bool) -> void:
-	var rot := Basis(Vector3.UP, _yaw)
 	var figures := hero_pucks + [villain_puck]
 	var actors := game.heroes + [game.villain]
 	for i in location_views.size():
@@ -363,7 +508,7 @@ func _place_pucks(anim: bool) -> void:
 		for j in group.size():
 			var p: Puck = group[j]
 			var spacing := minf(1.64, 4.65 / group.size())
-			var offset := rot * Vector3((j - (group.size()-1)*0.5)*spacing, 0.018, -0.74)
+			var offset := Vector3((j - (group.size()-1)*0.5)*spacing, 0.018, -0.74)
 			p.scale = Vector3.ONE * (spacing / 1.64)
 			p.move_to(location_position(i) + offset, anim)
-			p.face_yaw(_yaw + _figure_yaw)
+			p.face_yaw(_figure_yaw)

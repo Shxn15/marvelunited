@@ -10,23 +10,25 @@ var setup_seed := 0  # 0 = zufällig, feste Werte für reproduzierbare Screensho
 
 
 func _ready() -> void:
-	get_viewport().physics_object_picking = true
 	var db := ContentDB.new()
 	db.load_all()
 	game = GameController.new()
+	hud.listen(game)
 	game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
 	board.setup(game)
-	hud.setup(game)
+	hud.setup()
 	game.changed.connect(_refresh)
 	board.location_clicked.connect(_on_location_clicked)
-	board.location_hovered.connect(hud.show_location)
+	board.location_hovered.connect(hud.hover_location)
 	board.location_unhovered.connect(hud.hide_location)
 	var m := hud.screen_margins()
 	board.screen_margin_left = m["left"]
 	board.screen_margin_right = m["right"]
 	board.screen_margin_top = m["top"]
 	board.screen_margin_bottom = m["bottom"]
-	hud.camera_reset.connect(board.reset_camera)
+	hud.dock.move_requested.connect(board.select_move)
+	board.move_mode_changed.connect(hud.dock.set_moving)
+	board.threat_clicked.connect(hud.dock.show_choices)
 	hud.inspect_requested.connect(board.inspect_location)
 	hud.restart_requested.connect(func(): get_tree().reload_current_scene())
 	_refresh()
@@ -46,9 +48,10 @@ func _on_location_clicked(index: int) -> void:
 				game.resolve_choice(i)
 				return
 		return
-	# Bewegung per Klick
+	# Aktivierte Bewegung oder abgelegte Figur
 	for a in game.get_actions():
 		if a["kind"] == "move" and int(a["to"]) == index:
+			a.use_wild = board.move_with_wild
 			game.perform(a)
 			return
 

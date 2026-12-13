@@ -117,3 +117,23 @@ static func contact(parent: Node3D, size: Vector2, pos: Vector3, corner: float, 
 	material.set_shader_parameter("strength",opacity)
 	shadow.material_override = material
 	parent.add_child(shadow)
+
+
+## Weltgebundener Leuchtrand. Funktioniert auch ohne Postprocessing auf OpenGL.
+static func glow(parent: Node3D, size: Vector2, pos: Vector3, cut: float, thickness: float, radius: float) -> MeshInstance3D:
+	var plane := PlaneMesh.new()
+	plane.size = size + Vector2.ONE * radius * 2
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = plane
+	mesh.position = pos
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://scripts/view/glow.gdshader")
+	material.set_shader_parameter("half_size",size*0.5)
+	material.set_shader_parameter("corner",cut)
+	material.set_shader_parameter("width",thickness)
+	material.set_shader_parameter("falloff",radius)
+	mesh.material_override = material
+	mesh.visible = false
+	parent.add_child(mesh)
+	return mesh

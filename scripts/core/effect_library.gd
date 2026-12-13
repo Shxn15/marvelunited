@@ -31,6 +31,7 @@ func _init() -> void:
 	register("rescue_civilians", _rescue_civilians)
 	register("gain_tokens", _gain_tokens)
 	register("draw", _draw)
+	register("interrogate", _interrogate)
 	register("move_hero", _move_hero)
 	register("invulnerable", _invulnerable)
 	register("set_villain_interval", _set_villain_interval)
@@ -163,7 +164,8 @@ func _gain_tokens(game, p: Dictionary, ctx: Dictionary) -> void:
 			for h in game.heroes:
 				if not h.ko:
 					options.append({"label": h.name, "value": h})
-			game.ask("Welcher Held erhaelt die Marker?", options, give, ctx.get("hero", null), "hero")
+			var step := str(p.get("step",""))
+			game.ask("%sWer erhält %s?" % [step, Sym.dict_text(toks)], options, give, ctx.get("hero", null), "hero")
 		_:
 			if ctx.has("hero"):
 				give.call(ctx["hero"])
@@ -221,3 +223,19 @@ func _set_villain_damageable(game, _p: Dictionary, _ctx: Dictionary) -> void:
 
 func _log_effect(game, p: Dictionary, _ctx: Dictionary) -> void:
 	game.log_msg("  " + str(p.get("text", "")))
+
+
+func _interrogate(game, _params: Dictionary, ctx: Dictionary) -> void:
+	var deck: Deck = game.villain.deck
+	if deck.is_empty():
+		game.log_msg("Das Masterplan-Deck ist leer.")
+		return
+	var card: MasterPlanCard = deck.cards.front()
+	var choose := func(bottom: bool):
+		if bottom:
+			deck.put_bottom(deck.draw())
+		game.log_msg("Verhör · %s bleibt oben." % card.name if not bottom else "Verhör · %s liegt jetzt unten." % card.name)
+	game.ask("Verhör · " + card.describe(), [
+		{"label": "Oben lassen", "value": false},
+		{"label": "Unter das Deck legen", "value": true}
+	], choose, ctx.hero, "masterplan")

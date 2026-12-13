@@ -9,7 +9,7 @@ var owner_id := ""
 var symbols: Array = []
 var special_text := ""
 var special_effects: Array = []
-var art := ""  # optionaler Pfad zu einer Kartentextur (spaeter)
+var art := ""  # Kartenfront mit Aktionsstreifen
 
 
 static func from_dict(d: Dictionary, p_owner_id: String) -> HeroCard:

@@ -6,33 +6,14 @@
 	"texture": "",
 	"description": "Lautlose Agentin, schnell und gut im Retten.",
 	"deck": [
-		{ "id": "black_widow_schattenschritt", "name": "Schattenschritt", "count": 2, "symbols": ["move"] },
-		{ "id": "black_widow_praeziser_schlag", "name": "Präziser Schlag", "symbols": ["attack"] },
-		{ "id": "black_widow_evakuierung", "name": "Evakuierung", "count": 2, "symbols": ["heroic"] },
-		{ "id": "black_widow_infiltration", "name": "Infiltration", "symbols": ["move", "attack"] },
-		{ "id": "black_widow_ablenkung", "name": "Ablenkung", "symbols": ["heroic", "move"] },
-		{ "id": "black_widow_improvisation", "name": "Improvisation", "symbols": ["wild"] },
-		{ "id": "black_widow_perfekter_plan", "name": "Perfekter Plan", "symbols": ["wild", "wild"] },
-		{
-			"id": "black_widow_hinterhalt", "name": "Hinterhalt", "symbols": ["attack"],
-			"special": {
-				"text": "Besiege 1 Handlanger an deinem Ort.",
-				"effects": [ { "op": "defeat_thugs", "amount": 1, "where": "here" } ]
-			}
-		},
-		{
-			"id": "black_widow_netzwerk", "name": "Netzwerk", "symbols": ["heroic"],
-			"special": {
-				"text": "Ein anderer Held deiner Wahl zieht 1 Karte.",
-				"effects": [ { "op": "draw", "amount": 1, "target": "choose_other" } ]
-			}
-		},
-		{
-			"id": "black_widow_unsichtbar", "name": "Unsichtbar", "symbols": ["move"],
-			"special": {
-				"text": "Bewege dich zu einem beliebigen Ort.",
-				"effects": [ { "op": "move_hero", "where": "choose_any" } ]
-			}
-		}
+		{"id": "black_widow_01", "name": "Bewegung", "symbols": ["move"], "art": "res://assets/textures/cards/black_widow_1.webp"},
+		{"id": "black_widow_02", "name": "Bewegung + Heldentat", "symbols": ["move", "heroic"], "art": "res://assets/textures/cards/black_widow_2.webp", "count": 2},
+		{"id": "black_widow_04", "name": "Bewegung + Angriff", "symbols": ["move", "attack"], "art": "res://assets/textures/cards/black_widow_4.webp"},
+		{"id": "black_widow_05", "name": "Heldentat + Heldentat", "symbols": ["heroic", "heroic"], "art": "res://assets/textures/cards/black_widow_5.webp"},
+		{"id": "black_widow_06", "name": "Angriff", "symbols": ["attack"], "art": "res://assets/textures/cards/black_widow_6.webp"},
+		{"id": "black_widow_07", "name": "Angriff + Angriff", "symbols": ["attack", "attack"], "art": "res://assets/textures/cards/black_widow_7.webp"},
+		{"id": "black_widow_08", "name": "Joker", "symbols": ["wild"], "art": "res://assets/textures/cards/black_widow_8.webp"},
+		{"id": "black_widow_09", "name": "Joker + Joker", "symbols": ["wild", "wild"], "art": "res://assets/textures/cards/black_widow_9.webp"},
+		{"id": "black_widow_10", "name": "Verhör", "symbols": ["attack"], "art": "res://assets/textures/cards/black_widow_10.webp", "count": 3, "special": {"text": "Sieh dir die oberste Masterplan-Karte an. Du darfst sie unter das Deck legen.", "effects": [{"op": "interrogate"}]}}
 	]
 }

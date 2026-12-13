@@ -9,6 +9,7 @@ extends RefCounted
 ## "pending" gesetzt und die Warteschlange pausiert, bis resolve_choice() kommt.
 
 signal changed
+signal turn_started(actor_id: String, actor_name: String)
 signal log_added(text: String)
 signal game_ended(won: bool, reason: String)
 signal villain_card_played(card: MasterPlanCard)
@@ -275,6 +276,7 @@ func _villain_turn() -> void:
 	if card == null:
 		_lose("%s muss eine Masterplan-Karte ziehen, aber das Deck ist leer." % villain.name)
 		return
+	turn_started.emit(villain.id, villain.name)
 	storyline.append({"type": "villain", "card": card})
 	log_msg("[color=#ff8a80][b]Schurkenzug:[/b] %s spielt \"%s\".[/color]" % [villain.name, card.name])
 	villain_card_played.emit(card)
@@ -374,6 +376,7 @@ func _start_hero_turn() -> void:
 	if h.hand.is_empty() and h.deck.is_empty():
 		_lose("%s beginnt den Zug ohne Karten in Hand und Deck." % h.name)
 		return
+	turn_started.emit(h.id, h.name)
 	h.invulnerable = false
 	log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
 	# 1. Karte ziehen
@@ -407,34 +410,51 @@ func _play_card(index: int) -> void:
 		for s in prev["card"].symbols:
 			pool[s] = int(pool.get(s, 0)) + 1
 		shared = " + Symbole von \"%s\" (%s)" % [prev["card"].name, Sym.list_text(prev["card"].symbols)]
-	turn = {"hero": h, "card": card, "pool": pool, "special_used": not card.has_special()}
+	turn = {"hero": h, "card": card, "pool": pool, "spent": {}, "special_used": not card.has_special()}
 	phase = Phase.HERO_ACTIONS
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
 
 
+## Joker bleiben ein gemeinsamer Vorrat. Sie zählen bei der Reichweite mit,
+## im Tableau aber nur einmal. Erhaltene Marker sind sofort einsetzbar.
+func remaining(sym: String) -> int:
+	if phase != Phase.HERO_ACTIONS:
+		return 0
+	return int(turn.pool.get(sym, 0)) + int(active_hero().tokens.get(sym, 0))
+
+
 func _pool_has(sym: String) -> bool:
-	var h := active_hero()
-	var pool: Dictionary = turn.get("pool", {})
-	return int(pool.get(sym, 0)) > 0 or int(pool.get(Sym.WILD, 0)) > 0 \
-		or int(h.tokens.get(sym, 0)) > 0 or int(h.tokens.get(Sym.WILD, 0)) > 0
+	return remaining(sym) + remaining(Sym.WILD) > 0
 
 
-## Bezahlt ein Symbol. Reihenfolge: Kartensymbol, Joker-Kartensymbol, Marker, Joker-Marker.
-func _pay(sym: String) -> String:
-	var h := active_hero()
-	var pool: Dictionary = turn["pool"]
-	if int(pool.get(sym, 0)) > 0:
-		pool[sym] -= 1
-		return ""
-	if int(pool.get(Sym.WILD, 0)) > 0:
-		pool[Sym.WILD] -= 1
-		return " (Joker)"
-	if int(h.tokens.get(sym, 0)) > 0:
-		h.tokens[sym] -= 1
-		return " (Marker)"
-	if int(h.tokens.get(Sym.WILD, 0)) > 0:
-		h.tokens[Sym.WILD] -= 1
-		return " (Joker-Marker)"
+## Kürzeste Entfernung auf dem Ring. Derselbe Preis gilt für Ziehen und Ortswahl.
+func move_targets() -> Dictionary:
+	var targets := {}
+	if is_busy() or phase != Phase.HERO_ACTIONS:
+		return targets
+	var steps := remaining(Sym.MOVE) + remaining(Sym.WILD)
+	for i in locations.size():
+		var d := absi(active_hero().location - i)
+		d = mini(d, locations.size() - d)
+		if d > 0 and d <= steps:
+			targets[i] = d
+	return targets
+
+
+## Kartensymbol vor Joker, erst danach gespeicherte Aktionsmarker verbrauchen.
+func _pay(sym: String, prefer_wild := false) -> String:
+	# Über das Joker-Menü kann ein Spieler ein konkretes Symbol aufheben.
+	if prefer_wild and remaining(Sym.WILD) > 0:
+		sym = Sym.WILD
+	for source in [turn.pool, active_hero().tokens]:
+		for key in [sym, Sym.WILD]:
+			if int(source.get(key, 0)) <= 0:
+				continue
+			source[key] -= 1
+			turn.spent[key] = int(turn.spent.get(key, 0)) + 1
+			if is_same(source, turn.pool):
+				return " (Joker)" if key == Sym.WILD else ""
+			return " (Joker-Marker)" if key == Sym.WILD else " (Marker)"
 	return ""
 
 
@@ -470,9 +490,9 @@ func get_actions() -> Array:
 	if phase != Phase.HERO_ACTIONS:
 		return actions
 
-	if _pool_has(Sym.MOVE):
-		for n in neighbors(h.location):
-			actions.append({"kind": "move", "to": n, "label": "Nach %s" % locations[n].name})
+	var targets := move_targets()
+	for n in targets:
+		actions.append({"kind": "move", "to": n, "cost": targets[n], "label": "Nach %s" % locations[n].name})
 	if _pool_has(Sym.ATTACK):
 		if loc.count(Sym.THUG) > 0:
 			actions.append({"kind": "attack_thug", "label": "Angriff: Handlanger besiegen"})
@@ -504,31 +524,40 @@ func perform(action: Dictionary) -> void:
 
 func _do_action(a: Dictionary) -> void:
 	var h := active_hero()
+	if phase != Phase.HERO_ACTIONS and a.get("kind") != "play":
+		return
+	var wild := bool(a.get("use_wild", false))
 	match str(a.get("kind", "")):
 		"play":
-			if phase == Phase.HERO_PLAY:
+			if phase == Phase.HERO_PLAY and int(a.index) >= 0 and int(a.index) < h.hand.size():
 				_play_card(int(a["index"]))
 		"move":
-			if phase == Phase.HERO_ACTIONS and _pool_has(Sym.MOVE) and is_adjacent(h.location, int(a["to"])):
-				var src := _pay(Sym.MOVE)
-				move_hero(h, int(a["to"]), src)
+			var target := int(a.get("to", -1))
+			var cost := int(move_targets().get(target, 0))
+			if cost > 0:
+				var src := ""
+				for step in cost:
+					src += _pay(Sym.MOVE, wild)
+				move_hero(h, target, src)
 		"attack_thug":
-			if _pool_has(Sym.ATTACK) and locations[h.location].count(Sym.THUG) > 0:
-				log_msg("  Angriff%s:" % _pay(Sym.ATTACK))
-				defeat_thug(h.location)
+			var slot := int(a.get("slot", -1))
+			if _pool_has(Sym.ATTACK) and locations[h.location].remove_token(Sym.THUG, slot):
+				log_msg("  Angriff%s:" % _pay(Sym.ATTACK, wild))
+				_record_defeat_thug(h.location)
 		"attack_villain":
 			if _pool_has(Sym.ATTACK) and villain.location == h.location and can_damage_villain():
-				log_msg("  Angriff%s:" % _pay(Sym.ATTACK))
+				log_msg("  Angriff%s:" % _pay(Sym.ATTACK, wild))
 				damage_villain(1)
 		"rescue":
-			if _pool_has(Sym.HEROIC) and locations[h.location].count(Sym.CIVILIAN) > 0:
-				log_msg("  Heldentat%s:" % _pay(Sym.HEROIC))
-				rescue_civilian(h.location)
+			var slot := int(a.get("slot", -1))
+			if _pool_has(Sym.HEROIC) and locations[h.location].remove_token(Sym.CIVILIAN, slot):
+				log_msg("  Heldentat%s:" % _pay(Sym.HEROIC, wild))
+				_record_rescue_civilian(h.location)
 		"threat":
 			var s := str(a["symbol"])
 			var loc: LocationState = locations[h.location]
 			if loc.has_active_threat() and loc.threat.needs(s) and _pool_has(s):
-				var src := _pay(s)
+				var src := _pay(s, wild)
 				var done := loc.threat.contribute(s)
 				log_msg("  %s%s auf \"%s\" (%s)." % [Sym.label(s), src, loc.threat.name, loc.threat.progress_text()])
 				if done:
@@ -558,14 +587,22 @@ func move_hero(h: HeroState, to: int, note := "") -> void:
 
 func defeat_thug(loc_index: int) -> void:
 	if locations[loc_index].remove_token(Sym.THUG):
-		log_msg("  Handlanger in %s besiegt." % locations[loc_index].name)
-		_mission_progress(Sym.THUG)
+		_record_defeat_thug(loc_index)
+
+
+func _record_defeat_thug(loc_index: int) -> void:
+	log_msg("  Handlanger in %s besiegt." % locations[loc_index].name)
+	_mission_progress(Sym.THUG)
 
 
 func rescue_civilian(loc_index: int) -> void:
 	if locations[loc_index].remove_token(Sym.CIVILIAN):
-		log_msg("  Zivilist in %s gerettet." % locations[loc_index].name)
-		_mission_progress(Sym.CIVILIAN)
+		_record_rescue_civilian(loc_index)
+
+
+func _record_rescue_civilian(loc_index: int) -> void:
+	log_msg("  Zivilist in %s gerettet." % locations[loc_index].name)
+	_mission_progress(Sym.CIVILIAN)
 
 
 func _threat_cleared(loc: LocationState) -> void:

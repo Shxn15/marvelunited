@@ -46,9 +46,9 @@ func add_token(token: String) -> bool:
 	return true
 
 
-func remove_token(token: String) -> bool:
-	var i := tokens.find(token)
-	if i < 0:
+func remove_token(token: String, slot := -1) -> bool:
+	var i := tokens.find(token) if slot < 0 else slot
+	if i < 0 or i >= tokens.size() or tokens[i] != token:
 		return false
 	tokens.remove_at(i)
 	return true

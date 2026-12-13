@@ -29,6 +29,8 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
+	if _frames == 4:
+		_main.hud.banner.finish()
 	if _frames == 5 and _turns > 0:
 		var game: GameController = _main.game
 		var steps := 0
@@ -44,12 +46,15 @@ func _process(_delta: float) -> bool:
 					pick = a
 					break
 			game.perform(pick)
+	if _frames == 6:
+		_main.hud.banner.finish()
 	if _frames == 6 and _camera_test:
 		var board = _main.board
 		board._yaw = 0.7
 		board._pitch = 50.0
 		board._target_distance = 9.0
 	if _frames == 6 and _log_test:
+		_main.hud._summary.button_pressed = true
 		_main.hud._log_button.button_pressed = true
 	if _frames == 6 and _inspect in ["heroes", "villain"]:
 		var actor = _main.game.villain if _inspect == "villain" else _main.game.active_hero()

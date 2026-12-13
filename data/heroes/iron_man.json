@@ -6,33 +6,16 @@
 	"texture": "",
 	"description": "Gepanzerter Held mit starken Angriffs- und Bewegungsaktionen.",
 	"deck": [
-		{ "id": "iron_man_funkenschlag", "name": "Funkenschlag", "count": 2, "symbols": ["attack"] },
-		{ "id": "iron_man_ueberflug", "name": "Überflug", "count": 2, "symbols": ["move"] },
-		{ "id": "iron_man_stromstoss", "name": "Stromstoß", "symbols": ["attack", "move"] },
-		{ "id": "iron_man_lichtbarriere", "name": "Lichtbarriere", "symbols": ["heroic", "attack"] },
-		{ "id": "iron_man_sprint", "name": "Sprint", "symbols": ["move", "heroic"] },
-		{ "id": "iron_man_improvisieren", "name": "Improvisieren", "symbols": ["wild"] },
-		{ "id": "iron_man_volle_ladung", "name": "Volle Ladung", "symbols": ["wild", "wild"] },
-		{
-			"id": "iron_man_kettenblitz", "name": "Kettenblitz", "symbols": ["attack"],
-			"special": {
-				"text": "Besiege 1 Handlanger an einem angrenzenden Ort.",
-				"effects": [ { "op": "defeat_thugs", "amount": 1, "where": "choose_adjacent" } ]
-			}
-		},
-		{
-			"id": "iron_man_energieschild", "name": "Energieschild", "symbols": ["heroic"],
-			"special": {
-				"text": "Iron Man kann bis zu seinem nächsten Zug keinen Schaden erleiden.",
-				"effects": [ { "op": "invulnerable" } ]
-			}
-		},
-		{
-			"id": "iron_man_ueberladung", "name": "Überladung", "symbols": [],
-			"special": {
-				"text": "Ein Held deiner Wahl erhält 1 Angriffs- und 1 Bewegungsmarker.",
-				"effects": [ { "op": "gain_tokens", "target": "choose_hero", "tokens": { "attack": 1, "move": 1 } } ]
-			}
-		}
+		{"id": "iron_man_01", "name": "Bewegung", "symbols": ["move"], "art": "res://assets/textures/cards/iron_man_1.webp"},
+		{"id": "iron_man_02", "name": "Kampfanalyse", "symbols": ["move"], "art": "res://assets/textures/cards/iron_man_2.webp", "special": {"text": "Verteile zwei Angriffsmarker auf einen oder mehrere Helden.", "effects": [{"op": "gain_tokens", "step": "1/2 · ", "target": "choose_hero", "tokens": {"attack": 1}}, {"op": "gain_tokens", "step": "2/2 · ", "target": "choose_hero", "tokens": {"attack": 1}}]}},
+		{"id": "iron_man_03", "name": "Bewegung + Heldentat", "symbols": ["move", "heroic"], "art": "res://assets/textures/cards/iron_man_3.webp"},
+		{"id": "iron_man_04", "name": "Bewegung + Angriff", "symbols": ["move", "attack"], "art": "res://assets/textures/cards/iron_man_4.webp"},
+		{"id": "iron_man_05", "name": "Heldentat", "symbols": ["heroic"], "art": "res://assets/textures/cards/iron_man_5.webp"},
+		{"id": "iron_man_06", "name": "Aufladen", "symbols": ["heroic"], "art": "res://assets/textures/cards/iron_man_6.webp", "special": {"text": "Ziehe Karten, bis du drei auf der Hand hast.", "effects": [{"op": "draw_to", "amount": 3}]}},
+		{"id": "iron_man_07", "name": "Heldentat + Heldentat", "symbols": ["heroic", "heroic"], "art": "res://assets/textures/cards/iron_man_7.webp"},
+		{"id": "iron_man_08", "name": "Starks Ressourcen", "symbols": ["attack"], "art": "res://assets/textures/cards/iron_man_8.webp", "special": {"text": "Verteile zwei Bewegungsmarker auf einen oder mehrere Helden.", "effects": [{"op": "gain_tokens", "step": "1/2 · ", "target": "choose_hero", "tokens": {"move": 1}}, {"op": "gain_tokens", "step": "2/2 · ", "target": "choose_hero", "tokens": {"move": 1}}]}},
+		{"id": "iron_man_09", "name": "Angriff + Angriff", "symbols": ["attack", "attack"], "art": "res://assets/textures/cards/iron_man_9.webp", "count": 2},
+		{"id": "iron_man_11", "name": "Joker", "symbols": ["wild"], "art": "res://assets/textures/cards/iron_man_11.webp"},
+		{"id": "iron_man_12", "name": "Joker + Joker", "symbols": ["wild", "wild"], "art": "res://assets/textures/cards/iron_man_12.webp"}
 	]
 }

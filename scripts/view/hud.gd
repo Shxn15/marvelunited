@@ -3,11 +3,10 @@ extends CanvasLayer
 ## Storyline, Kartenhand und Tableau. Alle Entscheidungen laufen über das Spiel.
 
 signal restart_requested
-signal camera_reset
 signal inspect_requested(index: int)
 
 const RIGHT_W := 382
-const TOP_H := 84
+const TOP_H := 92
 const HAND_H := 320
 const LOG_W := 460
 const MISSION_ICONS := {
@@ -19,6 +18,16 @@ const MISSION_COLORS := {
 }
 
 var game: GameController
+var dock: ActionDock
+var banner := TurnBanner.new()
+var _right: PanelContainer
+var _summary: Button
+var _counts: Array[Label] = []
+var _life: Label
+var _end_actions: VBoxContainer
+var _decision: PanelContainer
+var _last_story := []
+var _hover_timer: Timer
 var hand_view: HandView
 var _root: Control
 var _log_panel: PanelContainer
@@ -42,24 +51,35 @@ var _overlay_label: Label
 var _hover_index := -1
 
 
-func setup(p_game: GameController) -> void:
+func listen(p_game: GameController) -> void:
 	game = p_game
+	add_child(banner)
+	game.turn_started.connect(banner.announce)
+
+
+func setup() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = TableStyle.theme()
 	add_child(_root)
 	_build_storyline()
-	_build_help()
+	_build_controls()
 	_build_hand()
 	_build_right_panel()
 	_build_log()
 	_build_tooltip()
 	_build_overlay()
+	move_child(banner,-1)
+	_hover_timer = Timer.new()
+	_hover_timer.one_shot = true
+	_hover_timer.wait_time = 0.48
+	_hover_timer.timeout.connect(func(): show_location(_hover_index))
+	add_child(_hover_timer)
 
 
 func screen_margins() -> Dictionary:
-	return {"left": 0.0, "right": float(RIGHT_W), "top": float(TOP_H), "bottom": HandView.VISIBLE_HEIGHT+12.0}
+	return {"left": 135.0, "right": 108.0, "top": float(TOP_H), "bottom": HandView.VISIBLE_HEIGHT+12.0}
 
 
 func _build_storyline() -> void:
@@ -70,11 +90,11 @@ func _build_storyline() -> void:
 	bg.content_margin_left = 22
 	top.add_theme_stylebox_override("panel", bg)
 	top.anchor_right = 1
-	top.offset_right = -RIGHT_W
+	top.offset_right = 0
 	top.offset_bottom = TOP_H
 	_root.add_child(top)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 20)
+	row.add_theme_constant_override("separation", 15)
 	top.add_child(row)
 	var brand := VBoxContainer.new()
 	brand.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -97,28 +117,102 @@ func _build_storyline() -> void:
 	ss.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(ss)
 	_storyline_box = HBoxContainer.new()
-	_storyline_box.add_theme_constant_override("separation", 8)
+	_storyline_box.add_theme_constant_override("separation", 7)
 	_storyline_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ss.add_child(_storyline_box)
 	ss.get_h_scroll_bar().changed.connect(func(): ss.scroll_horizontal = int(ss.get_h_scroll_bar().max_value))
 
 
-func _build_help() -> void:
-	var help := VBoxContainer.new()
-	help.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	help.offset_left = 22
-	help.offset_top = -138
-	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(help)
-	for s in ["Ziehen   ·   Brett drehen", "Mausrad   ·   Zoom", "Rechtsklick   ·   Ortsansicht", "Alt + Ziehen   ·   Figuren drehen"]:
-		var l := TableStyle.title(s,16,TableStyle.MUTED)
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		help.add_child(l)
-	var reset := Button.new()
-	reset.text = "R    Gesamtansicht"
-	reset.pressed.connect(func(): camera_reset.emit())
-	reset.add_theme_font_size_override("font_size",15)
-	help.add_child(reset)
+	# Kleine Live-Zähler lassen das gesamte Brett nutzbar.
+	row.add_child(VSeparator.new())
+	var info := HBoxContainer.new()
+	info.add_theme_constant_override("separation",10)
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(info)
+	info.add_child(_portrait(game.villain,46))
+	_life = TableStyle.title("",20,Color("#ff7373"))
+	_life.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.add_child(_life)
+	for mission in game.missions:
+		var texture := TableStyle.icon(MISSION_ICONS[mission.counter],26)
+		if mission.counter == "threat":
+			texture.modulate = MISSION_COLORS.threat
+		info.add_child(texture)
+		var count := TableStyle.title("",18)
+		count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		info.add_child(count)
+		_counts.append(count)
+	_summary = Button.new()
+	_summary.text = "Übersicht"
+	_summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_summary.toggle_mode = true
+	_summary.toggled.connect(_toggle_summary)
+	row.add_child(_summary)
+	bg.content_margin_right = 20
+
+
+func _toggle_summary(on: bool) -> void:
+	_right.visible = on
+	if not on:
+		_log_button.button_pressed = false
+
+
+func _build_controls() -> void:
+	dock = ActionDock.new()
+	dock.position = Vector2(26,TOP_H+24)
+	dock.build(game)
+	_root.add_child(dock)
+
+	_end_actions = VBoxContainer.new()
+	_end_actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_end_actions.offset_right = -28
+	_end_actions.offset_left = -258
+	_end_actions.offset_bottom = -34
+	_end_actions.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_end_actions.add_theme_constant_override("separation",9)
+	_root.add_child(_end_actions)
+
+	_decision = PanelContainer.new()
+	_decision.position = Vector2(22,TOP_H+22)
+	_decision.custom_minimum_size = Vector2(282,0)
+	var style := TableStyle.panel(Color("#0c1e32f7"),12,7)
+	style.border_color = TableStyle.GOLD
+	style.border_width_top = 3
+	_decision.add_theme_stylebox_override("panel",style)
+	_root.add_child(_decision)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",8)
+	_decision.add_child(stack)
+	_prompt = TableStyle.title("",20,TableStyle.GOLD)
+	_prompt.custom_minimum_size.x = 258
+	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(_prompt)
+	_actions_box = VBoxContainer.new()
+	_actions_box.add_theme_constant_override("separation",4)
+	stack.add_child(_actions_box)
+
+
+func _end_button(action: Dictionary) -> void:
+	var local: bool = action.use_location
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(230,52)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.add_theme_font_size_override("font_size",19 if local else 23)
+	var color := Color("#63e6be") if local else TableStyle.GOLD
+	for state in ["normal","hover","pressed"]:
+		var bg := TableStyle.panel(color if state == "normal" else color.lightened(0.23),8,5)
+		bg.border_width_bottom = 4
+		bg.border_color = color.darkened(0.45)
+		btn.add_theme_stylebox_override(state,bg)
+		btn.add_theme_color_override("font_color" if state == "normal" else "font_"+state+"_color",TableStyle.INK)
+	if local:
+		var loc: LocationState = game.locations[game.active_hero().location]
+		btn.text = str(LocationView.FREE_TEXT.get(loc.id,"Ortsaktion")).to_upper() + "\n+ ZUG BEENDEN"
+		btn.tooltip_text = loc.end_of_turn_text
+	else:
+		btn.text = "ZUG BEENDEN   ›"
+	btn.pressed.connect(game.perform.bind(action))
+	_end_actions.add_child(btn)
 
 
 func _build_hand() -> void:
@@ -126,19 +220,22 @@ func _build_hand() -> void:
 	hand_view.anchor_right = 1
 	hand_view.anchor_top = 1
 	hand_view.anchor_bottom = 1
-	hand_view.offset_right = -RIGHT_W
+	hand_view.offset_right = 0
 	hand_view.offset_top = -HAND_H
 	_root.add_child(hand_view)
 
 
 func _build_right_panel() -> void:
 	var right := PanelContainer.new()
+	_right = right
+	right.hide()
 	var bg := TableStyle.panel(Color("#101e30"), 18)
 	bg.border_color = TableStyle.RULE
 	bg.border_width_left = 2
 	right.add_theme_stylebox_override("panel", bg)
 	right.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 	right.offset_left = -RIGHT_W
+	right.offset_top = TOP_H
 	_root.add_child(right)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation",12)
@@ -182,12 +279,6 @@ func _build_right_panel() -> void:
 	_team.add_theme_constant_override("separation", 6)
 	rv.add_child(_team)
 	_turn_info = _rich(rv)
-	_prompt = TableStyle.title("",21,TableStyle.GOLD)
-	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rv.add_child(_prompt)
-	_actions_box = VBoxContainer.new()
-	_actions_box.add_theme_constant_override("separation", 6)
-	rv.add_child(_actions_box)
 
 
 func _portrait(actor, width: int) -> TextureRect:
@@ -237,7 +328,7 @@ func _build_log() -> void:
 	_log_panel.anchor_bottom = 0.6
 	_log_panel.offset_left = -RIGHT_W - LOG_W - 6
 	_log_panel.offset_right = -RIGHT_W - 6
-	_log_panel.offset_top = 6
+	_log_panel.offset_top = TOP_H + 6
 	_log_panel.visible = false
 	_root.add_child(_log_panel)
 	var v := VBoxContainer.new()
@@ -337,15 +428,17 @@ func refresh() -> void:
 	_refresh_turn()
 	_refresh_actions_and_hand()
 	_refresh_storyline()
-	if _hover_index >= 0:
+	if _tooltip.visible:
 		show_location(_hover_index)
 	_overlay.visible = game.game_over
 	if game.game_over:
+		banner.finish()
 		_overlay_label.text = ("SIEG!\n" if game.won else "NIEDERLAGE\n") + game.game_over_reason
 
 
 func _refresh_villain() -> void:
 	var v := game.villain
+	_life.text = "%d/%d" % [v.health,v.max_health]
 	_hp_label.text = "LEBEN   %d / %d" % [v.health, v.max_health]
 	_bar(_health, v.health, v.max_health, Color("#f74c58"), 10)
 	var s := ""
@@ -373,7 +466,10 @@ func _refresh_villain() -> void:
 func _refresh_missions() -> void:
 	_missions_title.text = "MISSIONEN    %d / %d" % [game.missions_completed, game.missions.size()]
 	_clear(_missions_box)
-	for m in game.missions:
+	for i in game.missions.size():
+		var m: Dictionary = game.missions[i]
+		_counts[i].text = "%d/%d" % [m.progress,m.slots]
+		_counts[i].add_theme_color_override("font_color",Color("#78f6b6") if m.complete else MISSION_COLORS[m.counter])
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		_missions_box.add_child(row)
@@ -434,48 +530,39 @@ func _refresh_turn() -> void:
 
 func _refresh_actions_and_hand() -> void:
 	_clear(_actions_box)
+	_clear(_end_actions)
+	_summary.button_pressed = false
+	dock.refresh()
+	_decision.visible = not game.pending.is_empty()
 	_prompt.text = ""
 	var h := game.active_hero()
-
-	# Offene Entscheidung (z.B. Karte abwerfen, Ort waehlen)
-	if not game.pending.is_empty():
-		_prompt.text = game.pending["prompt"]
-		var chooser = game.pending.get("chooser", null)
-		if game.pending["kind"] in ["discard", "hand"] and chooser != null:
-			_prompt.text += "\n(Karte unten in der Hand anklicken)"
+	if _decision.visible:
+		_prompt.text = game.pending.prompt
+		var chooser = game.pending.get("chooser")
+		_decision.reset_size()
+		if game.pending.kind in ["discard", "hand"] and chooser != null:
 			hand_view.show_hand(chooser.hand, chooser.color,
 				"Abwerfen" if game.pending.kind == "discard" else "Auswählen", _discard_index)
 			return
-		for o_i in game.pending["options"].size():
+		for i in game.pending.options.size():
+			var option: Dictionary = game.pending.options[i]
 			var b := Button.new()
-			var option: Dictionary = game.pending.options[o_i]
-			b.text = _wrap(option.label, 35)
+			b.text = _wrap(option.label,29)
 			b.tooltip_text = option.get("details", "")
-			b.pressed.connect(game.resolve_choice.bind(o_i))
+			b.add_theme_font_size_override("font_size",16)
+			b.pressed.connect(game.resolve_choice.bind(i))
 			_actions_box.add_child(b)
 		_show_hand_readonly(h)
 		return
-
 	if game.game_over or h == null:
 		hand_view.show_hand([], Color.WHITE, "", Callable())
-		return
-
-	var actions := game.get_actions()
-	if game.phase == GameController.Phase.HERO_PLAY:
-		_prompt.text = "Spiele eine Karte aus deiner Hand."
+	elif game.phase == GameController.Phase.HERO_PLAY:
 		hand_view.show_hand(h.hand, h.color, "Ausspielen", _play_index)
-		return
-	if game.phase == GameController.Phase.HERO_ACTIONS:
-		_prompt.text = "Wähle deine nächste Aktion."
-	for a in actions:
-		var b := Button.new()
-		b.text = _wrap(a["label"], 35)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.pressed.connect(game.perform.bind(a))
-		if a["kind"] == "end_turn":
-			b.add_theme_color_override("font_color", Color("#70f4ce") if a.get("use_location",false) else TableStyle.MUTED)
-		_actions_box.add_child(b)
-	_show_hand_readonly(h)
+	else:
+		for a in game.get_actions():
+			if a.kind == "end_turn":
+				_end_button(a)
+		_show_hand_readonly(h)
 
 
 func _show_hand_readonly(h: HeroState) -> void:
@@ -500,35 +587,24 @@ func _discard_index(i: int) -> void:
 
 
 func _refresh_storyline() -> void:
+	var cards: Array = game.storyline.map(func(e): return e.card)
+	if _last_story == cards:
+		return
+	_last_story = cards
 	_clear(_storyline_box)
-	_story_number.text = "%02d KARTEN" % game.storyline.size() if game.storyline.size() != 1 else "01 KARTE"
-	for i in game.storyline.size():
-		var entry: Dictionary = game.storyline[i]
-		var enemy: bool = entry.type == "villain"
-		var actor = game.villain if enemy else entry.hero
-		var text: String = ("Bewegung %d" % entry.card.move) if enemy else Sym.list_text(entry.card.symbols)
-		if enemy and entry.card.bam:
-			text += "    BAM!"
-		var panel := PanelContainer.new()
-		var bg := TableStyle.panel(Color("#3a1c2a") if enemy else Color("#142f47"), 5, 4)
-		bg.border_width_left = 4
-		bg.border_color = actor.color
-		panel.add_theme_stylebox_override("panel", bg)
-		_storyline_box.add_child(panel)
-		var row := HBoxContainer.new()
-		panel.add_child(row)
-		row.add_child(TableStyle.icon(TableStyle.PORTRAITS.get(actor.id), 44))
-		var captions := VBoxContainer.new()
-		captions.add_theme_constant_override("separation",-2)
-		captions.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(captions)
-		captions.add_child(TableStyle.title("%02d    %s" % [i+1,entry.card.name.to_upper()],18))
-		captions.add_child(TableStyle.title(text,15, Color("#ff9393") if enemy else actor.color))
-		panel.tooltip_text = actor.name + "\n" + entry.card.describe()
+	_story_number.text = "%02d KARTEN" % cards.size() if cards.size() != 1 else "01 KARTE"
+	for i in cards.size():
+		var strip := StoryStrip.new()
+		strip.setup(game.storyline[i],game.villain,i+1,i==cards.size()-1)
+		_storyline_box.add_child(strip)
 
 
 # ------------------------------------------------------------------ Orts-Tooltip
+
+func hover_location(i: int) -> void:
+	_hover_index = i
+	_hover_timer.start()
+
 
 func show_location(i: int) -> void:
 	_hover_index = i
@@ -560,6 +636,7 @@ func show_location(i: int) -> void:
 
 func hide_location(i: int) -> void:
 	if i == _hover_index or i < 0:
+		_hover_timer.stop()
 		_hover_index = -1
 		_tooltip.visible = false
 
@@ -568,7 +645,8 @@ func _process(_delta: float) -> void:
 	if _tooltip != null and _tooltip.visible:
 		var vp := _root.get_viewport_rect().size
 		var pos := _root.get_viewport().get_mouse_position() + Vector2(18, 18)
-		pos.x = minf(pos.x, vp.x - _tooltip.size.x - 4)
+		if pos.x + _tooltip.size.x > vp.x:
+			pos.x -= _tooltip.size.x + 36
 		pos.y = minf(pos.y, vp.y - _tooltip.size.y - 4)
 		_tooltip.position = pos
 

@@ -46,8 +46,10 @@ static func _draw_to(game, params: Dictionary, ctx: Dictionary) -> void:
 
 
 static func _card_option(card: HeroCard, index: int) -> Dictionary:
-	return {"value": index, "label": "%s · %s" % [card.name, Sym.list_text(card.symbols)],
-		"details": card.describe()}
+	var label := Sym.list_text(card.symbols)
+	if card.has_special():
+		label = "%s · %s" % [card.name, label]
+	return {"value": index, "label": label, "details": card.describe()}
 
 
 static func _choose_hand(game, hero: HeroState, prompt: String, on_pick: Callable) -> void:

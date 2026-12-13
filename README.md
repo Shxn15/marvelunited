@@ -2,11 +2,11 @@
 
 Iron Man und Black Widow treten im lokalen Hot-Seat gegen Ultron an. Jede Partie beginnt mit sechs zufällig gezogenen Orten aus acht verschiedenen Karten. Die Figuren, Figurenporträts und Ortsillustrationen sind im Projekt enthalten.
 
-![Spielbrett mit den drei Miniaturen](docs/spielbrett.png)
-
 [Detailansicht von Iron Man und Black Widow](docs/miniaturen.png)
 
-Die beiden Heldendecks mit je zwölf Karten, Ultrons zwölf Masterplan-Karten, die sechs Bedrohungen und der Upload stammen aus der Spielvariante dieses Projekts. Die acht Ortskarten bestimmen die Plätze, die Startbelegung und die optionalen Aktionen am Zugende.
+Die beiden Heldendecks enthalten jeweils zwölf Karten. Kartenvorderseiten und Aktionsstreifen nutzen dieselben Bilder. Iron Man verteilt mit **Kampfanalyse** oder **Starks Ressourcen** zwei Angriffs- bzw. Bewegungsmarker. Beide dürfen an denselben Helden gehen. **Aufladen** füllt die Hand auf drei Karten auf. Black Widow kann mit **Verhör** die oberste Masterplan-Karte ansehen und sie oben lassen oder unter das Deck legen.
+
+Ultron verwendet weiterhin die zwölf Masterplan-Karten, die sechs Bedrohungen und die Upload-Leiste des Projekts. Seine Aktionsstreifen zeigen die Bewegungsweite, BAM! und die neuen Marker. Die genaue Verteilung und weitere Effekte stehen im Tooltip.
 
 ## Starten
 
@@ -15,15 +15,17 @@ Die beiden Heldendecks mit je zwölf Karten, Ultrons zwölf Masterplan-Karten, d
 
 ### Steuerung
 
-- **Kartenhand** (unten, als Fächer): Maus über eine Karte hebt sie an, ein Klick spielt sie aus bzw. wirft sie bei Schaden ab.
-- **Aktionen** (rechts): Symbole einsetzen. Bewegen geht auch per Klick auf einen hervorgehobenen Ort.
-- **Brett drehen:** linke Maustaste gedrückt halten und ziehen (waagerecht drehen, senkrecht neigen).
-- **Zoom:** Mausrad. Beim Ranzoomen wandert der Fokus zum Helden, der gerade am Zug ist.
-- **Ortsdetails** erscheinen beim Überfahren der Karte mit der Maus.
-- **Nahansicht** per Rechtsklick auf einen Ort oder Klick auf das Porträt rechts. Ein weiterer Rechtsklick oder **R** zeigt wieder das ganze Brett.
-- **Alt + Ziehen** dreht die Miniaturen um ihre eigene Achse.
-- **Protokoll:** kleiner Button oben rechts.
-- **Storyline:** oben.
+1. **Karte spielen.** Bewege die Maus über eine Karte, um die ganze Vorderseite zu sehen. Klicke zum Ausspielen. Die Leiste oben zeigt den unteren Teil der gespielten Karten. Die letzte Karte hat einen goldenen Rahmen.
+2. **Aktionen einsetzen.** Links stehen die verwendeten Symbole im Verhältnis zur Gesamtzahl. Verbleibende Symbole sind farbig markiert. Der Blitz aktiviert die Sonderfähigkeit. Der Joker öffnet eine Auswahl.
+3. **Figur bewegen.** Ziehe die aktive Miniatur mit der linken Maustaste auf ein leuchtendes Plättchen. Alternativ klickst du erst auf den grünen Pfeil und dann auf das Ziel. Die Zahl am Ort zeigt, wie viele Schritte die kürzeste Strecke kostet. Rechtsklick, Esc oder ein ungültiges Ziel brechen die Bewegung kostenlos ab.
+4. **Retten und kämpfen.** Klicke direkt auf einen leuchtenden blauen oder roten Marker. Über Stern und Faust kannst du die Aktion auch links wählen. Bei mehreren Zielen öffnet sich eine Auswahl. Die Bedrohungsleiste am Ort und ein angreifbarer Ultron sind ebenfalls anklickbar.
+5. **Zug abschließen.** Unten rechts kannst du den Zug beenden oder dabei den freigespielten Ortseffekt nutzen. Die Einblendung beim Zugwechsel lässt sich per Klick, Leertaste oder Esc überspringen.
+
+**Kamera und Übersicht**
+
+- Ziehe auf der Spielfläche, um die Kamera zu drehen und zu neigen. Das Mausrad zoomt. Plättchen und Figuren bleiben auf dem Tisch stehen.
+- Halte die Maus kurz über einen Ort, um seine Regeln einzublenden. Ein Rechtsklick öffnet die Nahansicht. Ein weiterer Rechtsklick oder **R** stellt die Gesamtansicht wieder her. Mit **Alt + Ziehen** drehst du die Figuren.
+- **Übersicht** oben rechts öffnet die Missionsdetails, Helden und das Protokoll. Ein Klick auf ein Porträt in der Übersicht zeigt den Standort.
 
 ## Ortskarten
 
@@ -40,7 +42,7 @@ Blau steht für Zivilisten, Rot mit Maske für Handlanger. Die Tabelle zeigt den
 | S.H.I.E.L.D. Helicarrier | 4 | 1 | 2 | Die eigene Figur an einen beliebigen anderen Ort bewegen. |
 | New York Police Headquarters | 4 | 2 | 1 | Einen Handlanger an einem beliebigen Ort entfernen. Die Mission bleibt unverändert. |
 
-Eine Bedrohung blockiert die Ortsaktion, bis sie beseitigt ist. Das grüne Häkchen zeigt die Freigabe. Bei einem gültigen Ziel erscheint die Aktion rechts. **Zug beenden** überspringt sie. Im Central Park beendet **Fertig** das Verschieben vorzeitig.
+Eine Bedrohung blockiert die Ortsaktion, bis sie beseitigt ist. Das grüne Häkchen zeigt die Freigabe. Bei einem gültigen Ziel erscheint die Aktion über dem gelben Abschlussknopf. **Zug beenden** überspringt sie. Im Central Park beendet **Fertig** das Verschieben vorzeitig.
 
 Krisenmarker und Upload sind getrennte Spielwerte. Ultrons aktueller Masterplan erzeugt keine Krisenmarker. Daher erscheint die Aktion des S.H.I.E.L.D.-Hauptquartiers erst in Szenarien, die Krisen erzeugen. Beispielsweise platziert `{"op":"add_crisis","target":"location","where":"here","amount":1}` einen Marker am Ort des Effekts.
 
@@ -114,8 +116,14 @@ scripts/view/            <- Darstellung
   puck.gd                Figur, Sockel und Bewegungsanimation
   hud.gd                 2D-Oberfläche (Storyline, Aktionen, Protokoll, Tooltip)
   hand_view.gd           Kartenhand als Fächer
-  card_view.gd           Handkarte mit Porträt oder eigenem Bild
+  card_view.gd           Handkarte mit verkleinerter und voller Ansicht
+  action_art.gd          Symbole und Texturausschnitte
+  story_strip.gd         Heldenstreifen und Masterplan
+  action_dock.gd         Aktionszähler und Zielwahl
+  turn_banner.gd         Zugwechsel mit Warteschlange
 scenes/main.tscn, puck.tscn
+tests/cards_test.gd      Deckzusammenstellung, Bildausschnitte und Sondereffekte
+tests/interaction_test.gd   Eingaben über den Viewport, Reichweite, Kosten und Marker
 tests/board_test.gd      Import, Spielfiguren, Kamera und Kartenauswahl
 tests/locations_test.gd  Ortsregeln und alle 28 möglichen Kombinationen
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
@@ -136,7 +144,7 @@ assets/fonts/            Barlow Condensed und Manrope mit OFL-Lizenzen
 **Effekte** werden in den Daten als `{"op": "...", ...}` beschrieben. Vorhandene Operationen:
 - `damage_heroes`, `advance_plot`, `spawn`
 - `defeat_thugs`, `rescue_civilians`, `gain_tokens`
-- `draw`, `move_hero`, `invulnerable`
+- `draw`, `move_hero`, `invulnerable`, `interrogate`
 - `discard_for_crisis`, `add_crisis`, `swap_storyline`, `relocate_tokens`, `draw_to`, `search_deck`, `discard_thug`
 - `set_villain_interval`, `set_villain_damageable`, `log`
 
@@ -182,6 +190,8 @@ godot --headless --export-release "Windows Desktop" build/windows/StorylineHeroe
 godot --headless --import
 godot --headless --script res://tests/locations_test.gd
 godot --headless --script res://tests/board_test.gd
+godot --headless --script res://tests/cards_test.gd
+godot --headless --script res://tests/interaction_test.gd
 godot --headless --script res://tests/sim_test.gd
 ```
 
