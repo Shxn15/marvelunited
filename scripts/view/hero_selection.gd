@@ -272,6 +272,7 @@ func _set_count(n: int) -> void:
 
 
 func _toggle(id: String) -> void:
+	ReleaseSession.sound("click")
 	if _selected.has(id):
 		_selected.erase(id)
 	elif _selected.size() < _count:
@@ -288,6 +289,7 @@ func _choose_random() -> void:
 
 
 func _choose_villain(id: String) -> void:
+	ReleaseSession.sound("click")
 	_villain = id
 	_refresh()
 

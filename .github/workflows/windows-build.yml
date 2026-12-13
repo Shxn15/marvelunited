@@ -79,6 +79,15 @@ jobs:
             exit 1
           fi
 
+      - name: Verify threat lifecycle and training replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/ultron_test.gd 2>&1 | tee "$RUNNER_TEMP/ultron-test.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/ultron-test.log" || ! grep -q 'ULTRON_TEST_OK' "$RUNNER_TEMP/ultron-test.log"; then exit 1; fi
+          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/release_test.gd 2>&1 | tee "$RUNNER_TEMP/release-test.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/release-test.log" || ! grep -q 'RELEASE_TEST_OK' "$RUNNER_TEMP/release-test.log"; then exit 1; fi
+
       - name: Export Windows EXE
         shell: bash
         run: |

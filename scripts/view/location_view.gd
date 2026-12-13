@@ -22,6 +22,7 @@ const FREE_TEXT := {
 
 var index := 0
 var threat_card: MeshInstance3D
+var _displayed_threat: ThreatCard
 var _stamps: Array[MeshInstance3D] = []
 var _life: Label3D
 var _threat_glow: MeshInstance3D
@@ -96,6 +97,7 @@ func build(loc: LocationState) -> void:
 
 
 func _build_threat(t: ThreatCard) -> void:
+	_displayed_threat = t
 	threat_card = BoardMesh.plate(self,Vector3(THREAT_SIZE.x,0.068,THREAT_SIZE.y),
 		Vector3(0,0.049,THREAT_Z),0.075,Color.WHITE,load(t.art))
 	BoardMesh.contact(threat_card,THREAT_SIZE,Vector3(0.025,-0.038,0.04),0.07,0.14,0.88)
@@ -122,6 +124,17 @@ func _build_threat(t: ThreatCard) -> void:
 
 
 func refresh(loc: LocationState, crises := 0) -> void:
+	if loc.threat != _displayed_threat:
+		if is_instance_valid(threat_card):
+			threat_card.hide()
+			threat_card.queue_free()
+		threat_card = null
+		_life = null
+		_threat_glow = null
+		_stamps.clear()
+		_displayed_threat = loc.threat
+		if loc.threat != null and not loc.threat.art.is_empty() and ResourceLoader.exists(loc.threat.art):
+			_build_threat(loc.threat)
 	for i in _tokens.size():
 		var marker := _tokens[i]
 		marker.visible = i < loc.tokens.size()

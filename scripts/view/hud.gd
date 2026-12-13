@@ -229,10 +229,10 @@ func _select_camera_mode(id: int) -> void:
 			save_requested.emit()
 			return
 		31:
-			_confirm_leave("Partie mit demselben Team neu starten?", restart_requested.emit)
+			_confirm_leave("Partie mit demselben Team neu starten?", func(): restart_requested.emit())
 			return
 		32:
-			_confirm_leave("Partie aufgeben und zur Charakterauswahl zurückkehren?", menu_requested.emit)
+			_confirm_leave("Partie aufgeben und zur Charakterauswahl zurückkehren?", func(): menu_requested.emit())
 			return
 	if id == 10:
 		_show_music_settings()

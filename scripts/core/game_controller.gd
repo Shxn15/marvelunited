@@ -837,9 +837,9 @@ func _do_training(command: Dictionary) -> void:
 			if card_index < 0 or card_index >= fresh.deck.size():
 				return
 			var card: HeroCard = fresh.deck.cards[card_index]
-			var hand_idx := hero.hand.find_custom(func(c): return c.id == card.id)
+			var hand_idx := _training_card_index(hero.hand, card.id)
 			if hand_idx < 0:
-				var deck_idx := hero.deck.cards.find_custom(func(c): return c.id == card.id)
+				var deck_idx := _training_card_index(hero.deck.cards, card.id)
 				hero.hand.append(hero.deck.cards.pop_at(deck_idx) if deck_idx >= 0 else card)
 				hand_idx = hero.hand.size() - 1
 			current_hero = idx
@@ -887,3 +887,10 @@ func _do_training(command: Dictionary) -> void:
 		"bam":
 			trigger_bam(true)
 	log_msg("[color=#9edbff]Training: %s · %s[/color]" % [kind, loc.name])
+
+
+func _training_card_index(cards: Array, id: String) -> int:
+	for i in cards.size():
+		if cards[i].id == id:
+			return i
+	return -1
