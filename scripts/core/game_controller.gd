@@ -141,7 +141,7 @@ func abandon() -> void:
 
 
 func cue(event: Dictionary) -> void:
-	if paced and presentation.has_connections():
+	if paced and not presentation.get_connections().is_empty():
 		waiting = true
 		presentation.emit(event)
 
