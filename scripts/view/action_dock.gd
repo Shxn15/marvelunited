@@ -32,7 +32,7 @@ func refresh() -> void:
 	clear_choices()
 	_buttons.clear()
 	var hero := game.active_hero()
-	visible = not game.game_over and game.pending.is_empty() and hero != null
+	visible = not game.is_busy() and game.phase != GameController.Phase.VILLAIN and hero != null
 	if not visible:
 		return
 	var current := HBoxContainer.new()
@@ -45,6 +45,9 @@ func refresh() -> void:
 	_state = TableStyle.title("KARTE WÄHLEN",16,TableStyle.GOLD)
 	title.add_child(_state)
 	current.add_child(title)
+	if game.crisis_tokens.has(hero):
+		current.add_child(TableStyle.icon(preload("res://assets/textures/tokens/crisis.svg"),32))
+		current.add_child(TableStyle.title("×%d" % game.crisis_tokens[hero],20,TableStyle.GOLD))
 	_rows.add_child(current)
 	if game.phase != GameController.Phase.HERO_ACTIONS:
 		return

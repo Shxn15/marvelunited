@@ -8,6 +8,7 @@ extends RefCounted
 ## Braucht ein Schritt eine Entscheidung (z.B. welche Karte abwerfen), wird
 ## "pending" gesetzt und die Warteschlange pausiert, bis resolve_choice() kommt.
 
+signal presentation(event: Dictionary)
 signal changed
 signal turn_started(actor_id: String, actor_name: String)
 signal log_added(text: String)
@@ -43,6 +44,10 @@ var game_over := false
 var won := false
 var game_over_reason := ""
 
+# Nur die spielbare Szene pausiert zwischen Regelschritten. Bots und Tests
+# können dieselben Regeln synchron ganz ohne Präsentation ausführen.
+var paced := false
+var waiting := false
 var _queue: Array = []
 var _staging: Array = []
 var _in_step := false
@@ -135,6 +140,19 @@ func abandon() -> void:
 	_staging.clear()
 
 
+func cue(event: Dictionary) -> void:
+	if paced and presentation.has_connections():
+		waiting = true
+		presentation.emit(event)
+
+
+func resume_presentation() -> void:
+	if not waiting:
+		return
+	waiting = false
+	process()
+
+
 func _add_steps(steps: Array) -> void:
 	if _in_step:
 		_staging.append_array(steps)
@@ -147,7 +165,7 @@ func _exec_step(step: Callable) -> void:
 	_staging = []
 	step.call()
 	_in_step = false
-	if not _staging.is_empty():
+	if not game_over and not _staging.is_empty():
 		_queue = _staging + _queue
 		_staging = []
 
@@ -156,7 +174,7 @@ func process() -> void:
 	if _processing:
 		return
 	_processing = true
-	while not game_over and pending.is_empty() and not _queue.is_empty():
+	while not waiting and not game_over and pending.is_empty() and not _queue.is_empty():
 		var step: Callable = _queue.pop_front()
 		_exec_step(step)
 	_processing = false
@@ -182,7 +200,7 @@ func ask(prompt: String, options: Array, callback: Callable, chooser = null, kin
 
 
 func resolve_choice(index: int) -> void:
-	if pending.is_empty() or index < 0 or index >= pending["options"].size():
+	if waiting or pending.is_empty() or index < 0 or index >= pending["options"].size():
 		return
 	var value = pending["options"][index]["value"]
 	var cb: Callable = pending["callback"]
@@ -192,7 +210,7 @@ func resolve_choice(index: int) -> void:
 
 
 func is_busy() -> bool:
-	return not pending.is_empty() or not _queue.is_empty() or game_over
+	return waiting or not pending.is_empty() or not _queue.is_empty() or game_over
 
 
 # ================================================================== Abfragen
@@ -280,6 +298,7 @@ func _villain_turn() -> void:
 	storyline.append({"type": "villain", "card": card})
 	log_msg("[color=#ff8a80][b]Schurkenzug:[/b] %s spielt \"%s\".[/color]" % [villain.name, card.name])
 	villain_card_played.emit(card)
+	cue({"kind":"reveal","card":card})
 	_add_steps([
 		_villain_move.bind(card),
 		_villain_bam.bind(card),
@@ -290,16 +309,18 @@ func _villain_turn() -> void:
 
 func _villain_move(card: MasterPlanCard) -> void:
 	var n := locations.size()
+	var origin := villain.location
 	villain.location = ((villain.location + card.move * card.direction) % n + n) % n
 	var loc: LocationState = locations[villain.location]
 	if card.move > 0:
+		cue({"kind":"move","from":origin,"steps":card.move,"direction":card.direction})
 		log_msg("  %s bewegt sich %d Ort(e) nach %s." % [villain.name, card.move, loc.name])
 	else:
 		log_msg("  %s bleibt in %s." % [villain.name, loc.name])
 	# Bedrohung mit "Schurke kommt an" am Zielort ausloesen (auch bei Bewegung 0)
 	if loc.has_active_threat() and loc.threat.trigger == "villain_arrives":
 		log_msg("  Bedrohung \"%s\" wird ausgelöst." % loc.threat.name)
-		queue_effects(loc.threat.effects, {"location": loc.index, "threat": loc.threat})
+		_add_steps([_trigger_threat.bind(loc)])
 
 
 func _villain_bam(card: MasterPlanCard) -> void:
@@ -309,12 +330,19 @@ func _villain_bam(card: MasterPlanCard) -> void:
 
 func trigger_bam(include_threats: bool) -> void:
 	log_msg("  [color=#ffd54f][b]BAM![/b][/color] %s" % villain.bam_text)
+	cue({"kind":"bam","message":villain.bam_text})
 	queue_effects(villain.bam_effects, {"location": villain.location})
 	if include_threats:
 		for loc in locations:
 			if loc.has_active_threat() and loc.threat.trigger == "bam":
 				log_msg("  BAM! auf Bedrohung \"%s\" (%s)." % [loc.threat.name, loc.name])
-				queue_effects(loc.threat.effects, {"location": loc.index, "threat": loc.threat})
+				_add_steps([_trigger_threat.bind(loc)])
+
+
+func _trigger_threat(loc: LocationState) -> void:
+	var t := loc.threat
+	cue({"kind":"effect","title":t.name,"location":loc.index,"message":t.text,"art":t.art})
+	queue_effects(t.effects, {"location": loc.index, "threat": t})
 
 
 func _villain_spawn(card: MasterPlanCard) -> void:
@@ -334,14 +362,28 @@ func _villain_spawn(card: MasterPlanCard) -> void:
 func _villain_special(card: MasterPlanCard) -> void:
 	if card.special_effects.is_empty():
 		return
+	cue({"kind":"effect","title":card.name,"location":villain.location,"message":card.special_text,"art":card.art})
 	log_msg("  Spezialeffekt: %s" % card.special_text)
 	queue_effects(card.special_effects, {"location": villain.location})
 
 
 func place_token(loc_index: int, token: String) -> void:
+	if game_over:
+		return
+	var origin := loc_index
+	if villain.overflow_clockwise:
+		for step in locations.size():
+			if locations[loc_index].free_slots() > 0:
+				break
+			loc_index = (loc_index + 1) % locations.size()
+	if origin != loc_index:
+		log_msg("  Überlauf in %s → %s." % [locations[origin].name, locations[loc_index].name])
 	var loc: LocationState = locations[loc_index]
 	if loc.add_token(token):
+		cue({"kind":"drop","location":loc_index,"origin":origin,"slot":loc.tokens.size()-1,"token":token})
 		log_msg("  +1 %s in %s." % [Sym.label(token), loc.name])
+		if villain.full_board_loss and locations.all(func(l): return l.free_slots() == 0):
+			_lose("Alle Orte sind vollständig belegt.")
 	else:
 		log_msg("  [color=#ffab40]Ueberlauf in %s![/color] %s" % [loc.name, villain.overflow_text])
 		queue_effects(villain.overflow_effects, {"location": loc_index})
@@ -350,6 +392,7 @@ func place_token(loc_index: int, token: String) -> void:
 func add_crisis(target, amount := 1) -> void:
 	if target != null and amount > 0:
 		crisis_tokens[target] = int(crisis_tokens.get(target, 0)) + amount
+		log_msg("  %s erhält %d Krisenmarker." % [target.name, amount])
 
 
 func remove_crisis(target) -> void:
@@ -412,6 +455,12 @@ func _play_card(index: int) -> void:
 		shared = " + Symbole von \"%s\" (%s)" % [prev["card"].name, Sym.list_text(prev["card"].symbols)]
 	turn = {"hero": h, "card": card, "pool": pool, "spent": {}, "special_used": not card.has_special()}
 	phase = Phase.HERO_ACTIONS
+	if locations[h.location].has_passive("ignore_symbol"):
+		var options := []
+		for sym in Sym.ALL:
+			if pool[sym] > 0:
+				options.append({"value":sym,"label":Sym.label(sym)})
+		ask("Ultron Virus · Welches Symbol ignorierst du?",options,func(sym): pool[sym] -= 1,h)
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
 
 
@@ -540,19 +589,19 @@ func _do_action(a: Dictionary) -> void:
 					src += _pay(Sym.MOVE, wild)
 				move_hero(h, target, src)
 		"attack_thug":
-			var slot := int(a.get("slot", -1))
+			var slot := int(a.get("slot", locations[h.location].tokens.find(Sym.THUG)))
 			if _pool_has(Sym.ATTACK) and locations[h.location].remove_token(Sym.THUG, slot):
 				log_msg("  Angriff%s:" % _pay(Sym.ATTACK, wild))
-				_record_defeat_thug(h.location)
+				_record_defeat_thug(h.location, slot)
 		"attack_villain":
 			if _pool_has(Sym.ATTACK) and villain.location == h.location and can_damage_villain():
 				log_msg("  Angriff%s:" % _pay(Sym.ATTACK, wild))
 				damage_villain(1)
 		"rescue":
-			var slot := int(a.get("slot", -1))
+			var slot := int(a.get("slot", locations[h.location].tokens.find(Sym.CIVILIAN)))
 			if _pool_has(Sym.HEROIC) and locations[h.location].remove_token(Sym.CIVILIAN, slot):
 				log_msg("  Heldentat%s:" % _pay(Sym.HEROIC, wild))
-				_record_rescue_civilian(h.location)
+				_record_rescue_civilian(h.location, slot)
 		"threat":
 			var s := str(a["symbol"])
 			var loc: LocationState = locations[h.location]
@@ -586,42 +635,46 @@ func move_hero(h: HeroState, to: int, note := "") -> void:
 
 
 func defeat_thug(loc_index: int) -> void:
+	var slot: int = locations[loc_index].tokens.find(Sym.THUG)
 	if locations[loc_index].remove_token(Sym.THUG):
-		_record_defeat_thug(loc_index)
+		_record_defeat_thug(loc_index, slot)
 
 
-func _record_defeat_thug(loc_index: int) -> void:
+func _record_defeat_thug(loc_index: int, slot: int) -> void:
 	log_msg("  Handlanger in %s besiegt." % locations[loc_index].name)
-	_mission_progress(Sym.THUG)
+	_mission_progress(Sym.THUG,loc_index,slot)
 
 
 func rescue_civilian(loc_index: int) -> void:
+	var slot: int = locations[loc_index].tokens.find(Sym.CIVILIAN)
 	if locations[loc_index].remove_token(Sym.CIVILIAN):
-		_record_rescue_civilian(loc_index)
+		_record_rescue_civilian(loc_index, slot)
 
 
-func _record_rescue_civilian(loc_index: int) -> void:
+func _record_rescue_civilian(loc_index: int, slot: int) -> void:
 	log_msg("  Zivilist in %s gerettet." % locations[loc_index].name)
-	_mission_progress(Sym.CIVILIAN)
+	_mission_progress(Sym.CIVILIAN,loc_index,slot)
 
 
 func _threat_cleared(loc: LocationState) -> void:
 	crisis_tokens.erase(loc.threat)
 	log_msg("  [color=#81c784]Bedrohung \"%s\" beseitigt! Ortseffekt von %s ist frei.[/color]" % [loc.threat.name, loc.name])
-	_mission_progress("threat")
+	_mission_progress("threat",loc.index,-1)
 
 
 func damage_villain(amount: int) -> void:
+	cue({"kind":"damage","actor":villain,"amount":amount})
 	villain.health = maxi(0, villain.health - amount)
 	log_msg("  %s erleidet %d Schaden (%d/%d)." % [villain.name, amount, villain.health, villain.max_health])
 	if villain.health <= 0:
 		_win("%s wurde besiegt!" % villain.name)
 
 
-func _mission_progress(counter: String) -> void:
+func _mission_progress(counter: String, location: int, slot: int) -> void:
 	for m in missions:
 		if m["counter"] == counter and not m["complete"]:
 			m["progress"] += 1
+			cue({"kind":"transfer","token":counter,"location":location,"slot":slot,"progress":m.progress,"total":m.slots})
 			if m["progress"] >= m["slots"]:
 				m["complete"] = true
 				missions_completed += 1
@@ -641,6 +694,7 @@ func damage_hero(h: HeroState, amount: int) -> void:
 	if h.invulnerable:
 		log_msg("  %s ist unverwundbar." % h.name)
 		return
+	cue({"kind":"damage","actor":h,"amount":amount})
 	log_msg("  %s erleidet %d Schaden." % [h.name, amount])
 	var steps: Array = []
 	for i in amount:

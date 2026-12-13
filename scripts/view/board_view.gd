@@ -10,7 +10,9 @@ signal location_hovered(index: int)
 signal location_unhovered(index: int)
 
 const PUCK_SCENE := preload("res://scenes/puck.tscn")
-const RING_RADIUS := 6.7
+const RING_RADIUS := 9.4
+const PITCH_DEFAULT := 37.5
+const DASHBOARD := -2
 
 # Kamera-Grenzen
 const DIST_MIN := 4.65
@@ -37,7 +39,7 @@ var camera: Camera3D
 
 var _initialized := false
 var _yaw := 0.0
-var _pitch := 42.0
+var _pitch := PITCH_DEFAULT
 var _distance := DIST_DEFAULT
 var _target_distance := DIST_DEFAULT
 var _focus := Vector3.ZERO
@@ -49,9 +51,8 @@ var move_with_wild := false
 var _grab: Puck
 var _cursor := Vector2.ZERO
 var _hover := -1
-var _core: Node3D
-var _meter: Label3D
-var _segments: Array[StandardMaterial3D] = []
+var _core: MissionDashboard
+var _crisis: Array[Node3D] = []
 var _inspect := -1
 var _arrows: Array[MeshInstance3D] = []
 var _figure_yaw := 0.0
@@ -72,6 +73,11 @@ func setup(p_game: GameController) -> void:
 		add_child(p)
 		p.configure(h.name, h.color, h.model, h.texture)
 		hero_pucks.append(p)
+		var marker := BoardMesh.decal(p,Vector2(0.62,0.62),Vector3(-0.54,0.22,0.38),
+			preload("res://assets/textures/tokens/crisis.svg"))
+		var count := BoardMesh.label(marker, "", Vector3(0.33,0.02,0.1),0.38,0.38,Color.WHITE)
+		count.outline_size = 24
+		_crisis.append(marker)
 	villain_puck = PUCK_SCENE.instantiate()
 	add_child(villain_puck)
 	villain_puck.configure(game.villain.name, game.villain.color, game.villain.model, game.villain.texture)
@@ -138,37 +144,16 @@ func _light(angles: Vector3, color: Color, energy: float, shadows: bool) -> void
 
 
 func _build_core() -> void:
-	_core = Node3D.new()
+	_core = MissionDashboard.new()
+	_core.position.z = 0.53
 	add_child(_core)
-	BoardMesh.contact(_core, Vector2(5.4,5.4), Vector3(0,-0.25,0), 2.7, 0.45, 0.8)
-	BoardMesh.disc(_core, 2.68, 0.15, -0.18, Color("#060f19"))
-	BoardMesh.disc(_core, 2.60, 0.07, -0.08, Color("#4c677f"))
-	BoardMesh.disc(_core, 2.55, 0.06, -0.03, Color("#142739"))
-	BoardMesh.disc(_core, 2.12, 0.06, 0.0, Color("#435269"))
-	BoardMesh.disc(_core, 2.09, 0.05, 0.04, Color("#101926"))
-	BoardMesh.decal(_core, Vector2(2.1,2.1), Vector3(0,0.08,-0.58), preload("res://assets/textures/ultron.svg"))
-	BoardMesh.label(_core, game.villain.name.to_upper(), Vector3(0,0.09,0.64), 0.68, 2.9, Color("#f3f5ff"))
-	_meter = BoardMesh.label(_core, "UPLOAD  00 / 14", Vector3(0,0.09,1.22), 0.40, 2.6, Color("#ff7371"))
-	var steps := game.villain.plot_max
-	for i in steps:
-		var a := TAU * (float(i) + 0.5) / steps
-		var point := Vector3(2.33*sin(a),0.03,-2.33*cos(a))
-		var segment := BoardMesh.plate(_core, Vector3(13.45/steps,0.04,0.22), point, 0.05, Color.WHITE)
-		segment.rotation.y = -a
-		_segments.append(segment.get_surface_override_material(0))
-
-
-func _refresh_core() -> void:
-	var v := game.villain
-	_meter.text = "%s   %02d / %02d" % [v.plot_name.to_upper(), v.plot_value, v.plot_max] if v.plot_max > 0 else ""
-	for i in _segments.size():
-		_segments[i].albedo_color = Color("#ff483c") if i < v.plot_value else Color("#38526b")
+	_core.build(game)
 
 
 func reset_camera() -> void:
 	_target_distance = DIST_DEFAULT
 	_yaw = 0.0
-	_pitch = 42.0
+	_pitch = PITCH_DEFAULT
 	_show_location(-1)
 	_figure_yaw = 0.0
 	_place_pucks(false)
@@ -179,21 +164,27 @@ func inspect_location(idx: int) -> void:
 		reset_camera()
 	elif idx >= 0 and idx < location_views.size():
 		_show_location(idx)
-		_target_distance = 7.4
-		_pitch = 26.0
+		_target_distance = 7.85
+		_pitch = 39.0
+		_yaw = 0.0
+	elif idx == DASHBOARD:
+		_show_location(DASHBOARD)
+		_target_distance = 6.85
+		_yaw = 0.0
+		_pitch = 82.0
 
 
 func _show_location(idx: int) -> void:
 	_inspect = idx
 	location_unhovered.emit(-1)
-	_core.visible = idx < 0
+	_core.visible = true
 	for arrow in _arrows:
-		arrow.visible = idx < 0
+		arrow.visible = idx == -1
 	for lv in location_views:
-		lv.visible = idx < 0 or lv.index == idx
+		lv.visible = idx == -1 or lv.index == idx
 	for hero in game.heroes:
-		hero_pucks[hero.index].visible = idx < 0 or hero.location == idx
-	villain_puck.visible = idx < 0 or game.villain.location == idx
+		hero_pucks[hero.index].visible = idx == -1 or hero.location == idx
+	villain_puck.visible = idx == -1 or game.villain.location == idx
 
 
 # ------------------------------------------------------------------ Eingabe
@@ -211,7 +202,7 @@ func world_point(pixel: Vector2, height := 0.0) -> Vector3:
 func _location_at(pixel: Vector2) -> int:
 	var point := world_point(pixel)
 	for lv in location_views:
-		if lv.visible and lv.contains(point):
+		if lv.visible and (lv.contains(point) or lv.over_threat(point)):
 			return lv.index
 	return -1
 
@@ -240,6 +231,8 @@ func _highlight() -> void:
 	var allowed := []
 	if not moving:
 		for action in game.get_actions():
+			if action.kind == "threat":
+				allowed.append("threat")
 			if action.kind == "rescue":
 				allowed.append(Sym.CIVILIAN)
 			if action.kind == "attack_thug":
@@ -254,7 +247,7 @@ func select_move(on: bool, prefer_wild := false) -> void:
 	moving = on and not game.move_targets().is_empty()
 	move_with_wild = moving and prefer_wild
 	if moving:
-		if _inspect >= 0:
+		if _inspect != -1:
 			_show_location(-1)
 		_target_distance = maxf(_target_distance, DIST_DEFAULT)
 		location_unhovered.emit(-1)
@@ -268,7 +261,7 @@ func _hover_at(pos: Vector2) -> void:
 		return
 	_hover = current
 	location_unhovered.emit(-1)
-	if current >= 0 and not moving and _inspect < 0 and not _pressing and game.pending.is_empty():
+	if current >= 0 and not game.waiting and not moving and _inspect < 0 and not _pressing and game.pending.is_empty():
 		location_hovered.emit(current)
 	_highlight()
 
@@ -306,11 +299,13 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _initialized:
+	if not _initialized or game.waiting:
 		return
 	if event is InputEventKey and event.pressed:
 		if event.keycode == KEY_ESCAPE:
 			_cancel()
+			if _inspect != -1:
+				reset_camera()
 		elif event.keycode == KEY_R:
 			_cancel()
 			reset_camera()
@@ -332,10 +327,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.pressed:
 					if moving or _pressing:
 						_cancel()
-					elif _inspect >= 0:
+					elif _inspect != -1:
 						reset_camera()
 					else:
-						inspect_location(_location_at(pos))
+						var p := world_point(pos)
+						if absf(p.x) <= 4.32 and p.z >= -2.6 and p.z <= 4.82:
+							inspect_location(DASHBOARD)
+						else:
+							inspect_location(_location_at(pos))
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				if event.pressed and _grab == null:
 					var factor := 0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/0.88
@@ -403,7 +402,7 @@ func _release(pos: Vector2) -> void:
 			if action.kind == "attack_villain":
 				game.perform(action)
 				return
-	if idx == hero.location and world_point(pos).z - location_views[idx].position.z >= 1.56:
+	if idx == hero.location and world_point(pos).z - location_views[hero.location].position.z >= 1.56:
 		var actions := game.get_actions().filter(func(a): return a.kind == "threat")
 		if not actions.is_empty():
 			threat_clicked.emit(actions)
@@ -423,14 +422,18 @@ func _process(delta: float) -> void:
 	var h := game.active_hero()
 	if h != null and h.index < hero_pucks.size():
 		hero_pos = hero_pucks[h.index].position if _grab == null else location_position(h.location)
-	if _inspect >= 0:
-		hero_pos = location_position(_inspect)
-		hero_pos += Vector3(0,0,-0.74) * smoothstep(0.82,1.0,zoom_amount())
+	if _inspect != -1:
+		if _inspect == DASHBOARD:
+			hero_pos = _core.position + Vector3(0,0,0.54)
+		else:
+			hero_pos = location_position(_inspect)
+			hero_pos.z += 1.45 - 2.19 * smoothstep(0.73,1.0,zoom_amount())
 		if _target_distance >= DIST_DEFAULT:
 			reset_camera()
 	var t := zoom_amount()
 	# Beim Heranzoomen auch die Köpfe im Bild halten.
-	hero_pos.y += 0.96 * smoothstep(0.45, 1.0, t)
+	if _inspect != DASHBOARD:
+		hero_pos.y += 0.96 * smoothstep(0.73 if _inspect >= 0 else 0.45, 1.0, t)
 	var wanted_focus := Vector3.ZERO.lerp(hero_pos, smoothstep(0.0, 0.78, t))
 	_focus = _focus.lerp(wanted_focus, minf(1.0, delta * 8.0))
 
@@ -456,22 +459,25 @@ func _apply_screen_offset() -> void:
 	var shift_px := vp * 0.5 - free_center  # >0: Inhalt muss nach links/oben
 	# Den sichtbaren Ring für beliebige Seitenverhältnisse einpassen.
 	var free := vp - Vector2(screen_margin_right + screen_margin_left, screen_margin_top + screen_margin_bottom)
-	var depth := 0.0
-	var width := 0.0
+	# Auch die unten vorstehenden Bedrohungen einpassen. Die Drehung des
+	# Kameraraums verschiebt deren Mittelpunkt relativ zu den Ortskarten.
+	var pitch := deg_to_rad(_pitch)
+	var bounds := Rect2()
 	for lv in location_views:
-		var at: Vector3 = lv.position.rotated(Vector3.UP, -_yaw)
-		depth = maxf(depth, absf(at.z)*2.0)
-		width = maxf(width, absf(at.x)*2.0)
-	var c := absf(cos(_yaw))
-	var s := absf(sin(_yaw))
-	var span_x := LocationView.SIZE.x*c + LocationView.SIZE.z*s
-	var span_z := LocationView.SIZE.x*s + LocationView.SIZE.z*c
-	var unit_x := (width + span_x + 0.70) / maxf(1,free.x)
-	var unit_y := ((depth + span_z)*sin(deg_to_rad(_pitch)) + 1.05) / maxf(1,free.y)
+		for corner in [Vector3(-2.48,0,-2.32), Vector3(2.48,0,-2.32),
+					   Vector3(-2.48,0,2.32), Vector3(2.48,0,2.32),
+					   Vector3(-1.90,0,4.92), Vector3(1.90,0,4.92)]:
+			var p: Vector3 = (lv.position+corner).rotated(Vector3.UP,-_yaw)
+			bounds = bounds.expand(Vector2(p.x,p.z*sin(pitch)))
+	var extra := maxf(0.0, 2.25*cos(pitch)-1.4*sin(pitch))
+	bounds = bounds.grow_individual(0.35,0.32+extra,0.35,0.35)
+	var unit_x := bounds.size.x / maxf(1,free.x)
+	var unit_y := bounds.size.y / maxf(1,free.y)
 	var units_per_px := maxf(unit_x,unit_y) * _distance / DIST_DEFAULT
+	var center := bounds.get_center() * (1.0 - smoothstep(0.0,0.65,zoom_amount()))
 	camera.size = units_per_px * vp.y
-	camera.h_offset = shift_px.x * units_per_px
-	camera.v_offset = -shift_px.y * units_per_px + 0.14 * (1.0 - zoom_amount())
+	camera.h_offset = shift_px.x * units_per_px + center.x
+	camera.v_offset = -shift_px.y * units_per_px - center.y
 
 
 # ------------------------------------------------------------------ Synchronisieren
@@ -479,31 +485,39 @@ func _apply_screen_offset() -> void:
 func sync(animate := true) -> void:
 	if game == null:
 		return
-	if _inspect >= 0:
+	if _inspect != -1:
 		reset_camera()
 	for i in location_views.size():
 		location_views[i].refresh(game.locations[i])
-	_refresh_core()
+	_core.refresh(game)
 	_pressing = false
 	_grab = null
 	_hover = -1
 	location_unhovered.emit(-1)
 	select_move(false)
-	_place_pucks(animate and _initialized)
+	if game.waiting and zoom_amount() > 0.0:
+		_target_distance = DIST_DEFAULT
+	if not game.waiting or not _initialized:
+		_place_pucks(animate and _initialized)
 	for h in game.heroes:
 		var p: Puck = hero_pucks[h.index]
+		var tag := _crisis[h.index]
+		var count := int(game.crisis_tokens.get(h,0))
+		tag.visible = count > 0
+		tag.get_child(0).text = str(count) if count > 1 else ""
 		p.set_ko(h.ko)
-		p.set_active(not game.game_over and h == game.active_hero())
+		p.set_active(game.phase in [GameController.Phase.HERO_PLAY, GameController.Phase.HERO_ACTIONS] and h == game.active_hero())
 	_initialized = true
 
 
-func _place_pucks(anim: bool) -> void:
+func _place_pucks(anim: bool, villain_at := -1) -> void:
 	var figures := hero_pucks + [villain_puck]
 	var actors := game.heroes + [game.villain]
 	for i in location_views.size():
 		var group := []
 		for j in actors.size():
-			if actors[j].location == i:
+			var loc: int = villain_at if figures[j] == villain_puck and villain_at >= 0 else actors[j].location
+			if loc == i:
 				group.append(figures[j])
 		for j in group.size():
 			var p: Puck = group[j]

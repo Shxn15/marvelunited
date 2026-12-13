@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	var main := load("res://scenes/main.tscn").instantiate() as Node
+	main.animate_turns = false
 	main.setup_seed = 26
 	root.add_child(main)
 	await process_frame

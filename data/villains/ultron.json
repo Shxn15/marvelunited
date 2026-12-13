@@ -1,77 +1,281 @@
 {
-	"id": "ultron",
-	"name": "Ultron",
-	"color": "#ff4c54",
-	"model": "res://assets/models/ultron.glb",
-	"texture": "",
-	"description": "Eine abtrünnige Maschinenintelligenz, die sich ins Stadtnetz hochladen will.",
-	"health": { "1": 7, "2": 8, "3": 11, "4": 14, "default": 8 },
-	"bam": {
-		"text": "Jeder Held bei Ultron erleidet 2 Schaden. Ist dort kein Held, steigt der Upload um 1.",
-		"effects": [
-			{ "op": "damage_heroes", "where": "villain", "amount": 2,
-			  "if_none": [ { "op": "advance_plot", "amount": 1 } ] }
-		]
-	},
-	"overflow": {
-		"text": "Upload +1 für jeden Marker, der nicht platziert werden kann.",
-		"effects": [ { "op": "advance_plot", "amount": 1 } ]
-	},
-	"plot": {
-		"name": "Upload",
-		"max": 14,
-		"text": "Erreicht der Upload 14, verlieren die Helden."
-	},
-	"master_plan": [
-		{ "id": "ultron_systemscan", "name": "Systemscan", "move": 1, "bam": false,
-		  "spawn": { "left": ["civilian"], "center": ["thug"], "right": ["civilian"] } },
-		{ "id": "ultron_drohnenwelle", "name": "Drohnenwelle", "move": 2, "bam": true,
-		  "spawn": { "left": ["thug"], "center": [], "right": ["thug"] } },
-		{ "id": "ultron_zielerfassung", "name": "Zielerfassung", "move": 0, "bam": true,
-		  "spawn": { "center": ["thug", "thug"] } },
-		{ "id": "ultron_datenraub", "name": "Datenraub", "move": 1, "bam": false,
-		  "spawn": { "left": ["civilian"], "center": ["civilian"], "right": ["civilian"] },
-		  "special": { "text": "Upload +1.", "effects": [ { "op": "advance_plot", "amount": 1 } ] } },
-		{ "id": "ultron_replikation", "name": "Replikation", "move": 3, "bam": false,
-		  "spawn": { "left": ["thug"], "center": ["thug"], "right": ["thug"] } },
-		{ "id": "ultron_fehlfunktion", "name": "Fehlfunktion", "move": 1, "bam": true,
-		  "spawn": { "center": ["civilian"] } },
-		{ "id": "ultron_netzangriff", "name": "Netzangriff", "move": 2, "bam": false,
-		  "spawn": { "left": ["civilian"], "right": ["civilian"] },
-		  "special": { "text": "Jeder Held erleidet 1 Schaden.",
-		               "effects": [ { "op": "damage_heroes", "where": "all", "amount": 1 } ] } },
-		{ "id": "ultron_uebernahme", "name": "Übernahme", "move": 1, "bam": false,
-		  "spawn": { "center": ["thug", "civilian"], "right": ["thug"] } },
-		{ "id": "ultron_stromnetz", "name": "Stromnetz", "move": 0, "bam": false,
-		  "spawn": { "left": ["thug"], "center": ["civilian"], "right": ["thug"] },
-		  "special": { "text": "Jeder Held bei Ultron erleidet 1 Schaden.",
-		               "effects": [ { "op": "damage_heroes", "where": "villain", "amount": 1 } ] } },
-		{ "id": "ultron_berechnung", "name": "Finale Berechnung", "move": 2, "bam": true,
-		  "spawn": { "left": ["civilian"], "center": ["thug"], "right": ["civilian"] } },
-		{ "id": "ultron_kaskade", "name": "Kaskade", "move": 1, "bam": false,
-		  "spawn": { "left": ["thug"], "right": ["thug"] },
-		  "special": { "text": "Upload +1.", "effects": [ { "op": "advance_plot", "amount": 1 } ] } },
-		{ "id": "ultron_neustart", "name": "Neustart", "move": 4, "bam": false,
-		  "spawn": { "left": ["civilian"], "center": ["thug"], "right": ["civilian"] } }
-	],
-	"threats": [
-		{ "id": "th_wachdrohne", "name": "Wachdrohne", "henchman": true, "health": 3,
-		  "trigger": "bam", "text": "BAM! Jeder Held an diesem Ort erleidet 1 Schaden.",
-		  "effects": [ { "op": "damage_heroes", "where": "here", "amount": 1 } ] },
-		{ "id": "th_fabrikroboter", "name": "Fabrikroboter", "henchman": true, "health": 4,
-		  "trigger": "villain_arrives", "text": "Bei Ultrons Ankunft erscheinen 2 Handlanger an diesem Ort.",
-		  "effects": [ { "op": "spawn", "token": "thug", "amount": 2, "where": "here" } ] },
-		{ "id": "th_kampfrahmen", "name": "Kampfrahmen X-9", "henchman": true, "health": 5,
-		  "trigger": "constant", "text": "Solange aktiv, kann Ultron keinen Schaden erleiden.",
-		  "passives": ["villain_invulnerable"] },
-		{ "id": "th_datenknoten", "name": "Datenknoten", "requirements": { "heroic": 3 },
-		  "trigger": "villain_arrives", "text": "Bei Ultrons Ankunft steigt der Upload um 1.",
-		  "effects": [ { "op": "advance_plot", "amount": 1 } ] },
-		{ "id": "th_geiselnahme", "name": "Geiselnahme", "requirements": { "heroic": 3 },
-		  "trigger": "bam", "text": "BAM! +1 Zivilist an diesem Ort.",
-		  "effects": [ { "op": "spawn", "token": "civilian", "amount": 1, "where": "here" } ] },
-		{ "id": "th_stoersender", "name": "Störsender", "requirements": { "heroic": 2, "move": 1 },
-		  "trigger": "constant", "text": "Helden, die ihren Zug hier beginnen, ziehen keine Karte.",
-		  "passives": ["no_draw_here"] }
-	]
+  "id": "ultron",
+  "name": "Ultron",
+  "color": "#ff4c54",
+  "model": "res://assets/models/ultron.glb",
+  "texture": "",
+  "description": "Wenn alle Plätze an allen Orten belegt sind, gewinnt Ultron.",
+  "health": {
+    "2": 4,
+    "3": 8,
+    "4": 11
+  },
+  "bam": {
+    "text": "Lege 3 Handlanger an Ultrons Ort. Jeder Held dort erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "spawn",
+        "where": "villain",
+        "token": "thug",
+        "amount": 3
+      },
+      {
+        "op": "damage_heroes",
+        "where": "villain",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "clockwise": true,
+    "text": "Lege den Marker im Uhrzeigersinn am nächsten freien Ort ab."
+  },
+  "master_plan": [
+    {
+      "id": "ultron_1",
+      "name": "Encephalo-Ray",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/ultron/1.webp",
+      "special": {
+        "text": "Jeder Held erleidet 1 Schaden pro eigenem Krisenmarker. Wähle anschließend einen Helden für 1 Krise.",
+        "effects": [
+          {
+            "op": "encephalo_ray"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ultron_2",
+      "name": "Encephalo-Ray",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/ultron/1.webp",
+      "special": {
+        "text": "Jeder Held erleidet 1 Schaden pro eigenem Krisenmarker. Wähle anschließend einen Helden für 1 Krise.",
+        "effects": [
+          {
+            "op": "encephalo_ray"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ultron_3",
+      "name": "Mesmerize",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/ultron/3.webp",
+      "special": {
+        "text": "Jeder Held bei Ultron oder an einem Nachbarort erhält 1 Krise. Lege 1 Handlanger an jeden Ort ohne Helden.",
+        "effects": [
+          {
+            "op": "mesmerize"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ultron_4",
+      "name": "Mesmerize",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/ultron/3.webp",
+      "special": {
+        "text": "Jeder Held bei Ultron oder an einem Nachbarort erhält 1 Krise. Lege 1 Handlanger an jeden Ort ohne Helden.",
+        "effects": [
+          {
+            "op": "mesmerize"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ultron_5",
+      "name": "Masterplan 5",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/ultron/5.webp"
+    },
+    {
+      "id": "ultron_6",
+      "name": "Masterplan 6",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/ultron/6.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "ultron_7",
+      "name": "Masterplan 7",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/ultron/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "ultron_8",
+      "name": "Masterplan 8",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/ultron/8.webp"
+    },
+    {
+      "id": "ultron_9",
+      "name": "Masterplan 9",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/ultron/8.webp"
+    },
+    {
+      "id": "ultron_10",
+      "name": "Masterplan 10",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/ultron/10.webp"
+    },
+    {
+      "id": "ultron_11",
+      "name": "Masterplan 11",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/ultron/11.webp"
+    },
+    {
+      "id": "ultron_12",
+      "name": "Masterplan 12",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/ultron/12.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "threat_1",
+      "art": "res://assets/textures/ultron/threat_1.webp",
+      "name": "Duplication",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "villain_arrives",
+      "text": "Bei Ultrons Ankunft 1 Handlanger hier platzieren.",
+      "effects": [
+        {
+          "op": "spawn",
+          "where": "here",
+          "token": "thug"
+        }
+      ]
+    },
+    {
+      "id": "threat_2",
+      "art": "res://assets/textures/ultron/threat_2.webp",
+      "name": "Ultron Virus",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "ignore_symbol"
+      ],
+      "text": "Wer hier seinen Zug beginnt, muss ein Aktionssymbol seiner Wahl ignorieren."
+    },
+    {
+      "id": "threat_3",
+      "art": "res://assets/textures/ultron/threat_3.webp",
+      "name": "Ultron Clone",
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam",
+      "text": "1 Handlanger erscheint hier. Alle Helden hier können dies durch je 1 Schaden verhindern.",
+      "effects": [
+        {
+          "op": "clone_spawn"
+        }
+      ]
+    },
+    {
+      "id": "threat_4",
+      "art": "res://assets/textures/ultron/threat_1.webp",
+      "name": "Duplication",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "villain_arrives",
+      "text": "Bei Ultrons Ankunft 1 Handlanger hier platzieren.",
+      "effects": [
+        {
+          "op": "spawn",
+          "where": "here",
+          "token": "thug"
+        }
+      ]
+    },
+    {
+      "id": "threat_5",
+      "art": "res://assets/textures/ultron/threat_2.webp",
+      "name": "Ultron Virus",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "ignore_symbol"
+      ],
+      "text": "Wer hier seinen Zug beginnt, muss ein Aktionssymbol seiner Wahl ignorieren."
+    },
+    {
+      "id": "threat_6",
+      "art": "res://assets/textures/ultron/threat_3.webp",
+      "name": "Ultron Clone",
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam",
+      "text": "1 Handlanger erscheint hier. Alle Helden hier können dies durch je 1 Schaden verhindern.",
+      "effects": [
+        {
+          "op": "clone_spawn"
+        }
+      ]
+    }
+  ],
+  "dashboard": "res://assets/textures/ultron/dashboard.webp",
+  "threat_back": "res://assets/textures/ultron/threat_backside.webp",
+  "full_board_loss": true
 }

@@ -6,7 +6,18 @@ Iron Man und Black Widow treten im lokalen Hot-Seat gegen Ultron an. Jede Partie
 
 Die beiden Heldendecks enthalten jeweils zwölf Karten. Kartenvorderseiten und Aktionsstreifen nutzen dieselben Bilder. Iron Man verteilt mit **Kampfanalyse** oder **Starks Ressourcen** zwei Angriffs- bzw. Bewegungsmarker. Beide dürfen an denselben Helden gehen. **Aufladen** füllt die Hand auf drei Karten auf. Black Widow kann mit **Verhör** die oberste Masterplan-Karte ansehen und sie oben lassen oder unter das Deck legen.
 
-Ultron verwendet weiterhin die zwölf Masterplan-Karten, die sechs Bedrohungen und die Upload-Leiste des Projekts. Seine Aktionsstreifen zeigen die Bewegungsweite, BAM! und die neuen Marker. Die genaue Verteilung und weitere Effekte stehen im Tooltip.
+In der Tischmitte liegen Ultrons Dashboard und drei Missionskarten. Die zwölf Masterplan-Karten und sechs Bedrohungen verwenden die hochgeladenen Motive. Identische Kartenvorderseiten teilen sich eine Textur, jede Karte ist einzeln im Stapel enthalten.
+
+## Ultron
+
+Ultron startet bei zwei, drei oder vier Helden mit **4, 8 oder 11 Lebenspunkten**. Der Schurkenzug zeigt die gezogene Karte, die Bewegung und die einzelnen Effekte. Bei einer Entscheidung pausiert der Ablauf.
+
+- **BAM!** legt drei Handlanger an Ultrons Ort. Jeder Held dort erleidet einen Schaden. Die Klone lösen ihren Effekt bei einem BAM! des Masterplans zusätzlich aus.
+- **Überlauf** verschiebt einen Marker im Uhrzeigersinn bis zum nächsten freien Platz. Sobald alle Orte vollständig belegt sind, gewinnt Ultron.
+- **Encephalo-Ray** verursacht pro Held einen Schaden je eigenem Krisenmarker. Anschließend wählt ihr einen Helden für einen weiteren Krisenmarker.
+- **Mesmerize** gibt jedem Helden bei Ultron oder an einem Nachbarort einen Krisenmarker. Jeder Ort ohne Helden erhält einen Handlanger.
+- **Duplication** legt bei Ultrons Ankunft einen Handlanger an diesen Ort. **Ultron Virus** lässt die Helden, die dort starten, nach dem Ausspielen der Karte ein Symbol ihrer Wahl ignorieren. Drei Heldentaten beseitigen die jeweilige Bedrohung.
+- **Ultron Clone** hat vier Lebenspunkte. Bei einem BAM! legt er einen Handlanger an seinen Ort. Die Helden dort können das verhindern, indem jeder von ihnen einen Schaden nimmt.
 
 ## Starten
 
@@ -24,7 +35,7 @@ Ultron verwendet weiterhin die zwölf Masterplan-Karten, die sechs Bedrohungen u
 **Kamera und Übersicht**
 
 - Ziehe auf der Spielfläche, um die Kamera zu drehen und zu neigen. Das Mausrad zoomt. Plättchen und Figuren bleiben auf dem Tisch stehen.
-- Halte die Maus kurz über einen Ort, um seine Regeln einzublenden. Ein Rechtsklick öffnet die Nahansicht. Ein weiterer Rechtsklick oder **R** stellt die Gesamtansicht wieder her. Mit **Alt + Ziehen** drehst du die Figuren.
+- Halte die Maus kurz über einen Ort, um seine Regeln einzublenden. Ein Rechtsklick auf ein Ortsplättchen oder seine Bedrohung öffnet die Nahansicht. Ein Rechtsklick auf die Brettmitte vergrößert das Dashboard. Ein weiterer Rechtsklick oder **R** stellt die Gesamtansicht wieder her. Mit **Alt + Ziehen** drehst du die Figuren.
 - **Übersicht** oben rechts öffnet die Missionsdetails, Helden und das Protokoll. Ein Klick auf ein Porträt in der Übersicht zeigt den Standort.
 
 ## Ortskarten
@@ -44,7 +55,9 @@ Blau steht für Zivilisten, Rot mit Maske für Handlanger. Die Tabelle zeigt den
 
 Eine Bedrohung blockiert die Ortsaktion, bis sie beseitigt ist. Das grüne Häkchen zeigt die Freigabe. Bei einem gültigen Ziel erscheint die Aktion über dem gelben Abschlussknopf. **Zug beenden** überspringt sie. Im Central Park beendet **Fertig** das Verschieben vorzeitig.
 
-Krisenmarker und Upload sind getrennte Spielwerte. Ultrons aktueller Masterplan erzeugt keine Krisenmarker. Daher erscheint die Aktion des S.H.I.E.L.D.-Hauptquartiers erst in Szenarien, die Krisen erzeugen. Beispielsweise platziert `{"op":"add_crisis","target":"location","where":"here","amount":1}` einen Marker am Ort des Effekts.
+Die lila Totenköpfe liegen unten links auf den Ortsplättchen. Beim Beseitigen einer Bedrohung fliegt ihr Marker zur lila Mission. Gerettete Zivilisten und besiegte Handlanger fliegen auf die blaue bzw. rote Karte. Eine volle Karte verlässt den Tisch. Die Pfeile über den Karten zeigen die Belohnungen in der Reihenfolge der Abschlüsse. Die Reihenfolge der Missionsarten ist frei.
+
+Das orange Ausrufezeichen kennzeichnet Krisen an den Figuren und offene Entscheidungen im Aktionsbereich. Das S.H.I.E.L.D.-Hauptquartier kann einen Krisenmarker entfernen.
 
 ## Umgesetzte Regeln
 
@@ -92,7 +105,7 @@ Krisenmarker und Upload sind getrennte Spielwerte. Ultrons aktueller Masterplan 
 - Niederlage, wenn eines davon eintritt:
   - Der Schurke soll eine Karte ziehen, aber sein Deck ist leer.
   - Ein Held beginnt seinen Zug ohne Karten in Hand und Deck.
-  - Die Schurkenplan-Leiste ist voll.
+  - Bei Ultron sind alle Personenplätze belegt. Andere Schurken können eine eigene Schurkenplan-Leiste verwenden.
 
 ## Projektstruktur
 
@@ -111,6 +124,8 @@ scripts/core/            <- Regel-Engine, komplett ohne Grafik
   deck.gd, sym.gd        Kartenstapel, Symbole/Marker
 scripts/view/            <- Darstellung
   board_view.gd          3D-Brett, Kamera, Licht, Miniaturen
+  mission_dashboard.gd   Schurkenkarte, Missionsfortschritt und Belohnungen
+  board_playback.gd      Schurkenzug und Markerflüge in der Reihenfolge der Regelschritte
   board_mesh.gd          Kartengeometrie, Druckflächen und Schatten
   location_view.gd       ein Ort (Plattform, Markerplätze, Bedrohung)
   puck.gd                Figur, Sockel und Bewegungsanimation
@@ -126,6 +141,8 @@ tests/cards_test.gd      Deckzusammenstellung, Bildausschnitte und Sondereffekte
 tests/interaction_test.gd   Eingaben über den Viewport, Reichweite, Kosten und Marker
 tests/board_test.gd      Import, Spielfiguren, Kamera und Kartenauswahl
 tests/locations_test.gd  Ortsregeln und alle 28 möglichen Kombinationen
+tests/ultron_test.gd     12 Karten, 6 Bedrohungen, Schaden und Überlauf
+tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
 assets/models/           Drei für den Spielbetrieb optimierte GLB-Dateien
@@ -137,12 +154,13 @@ assets/fonts/            Barlow Condensed und Manrope mit OFL-Lizenzen
 
 **Neuer Held:** eine Datei `data/heroes/<id>.json` anlegen (`iron_man.json` als Vorlage) und die ID in `scenario.json` unter `heroes` eintragen. 2–4 Helden funktionieren, die Lebenspunkte des Schurken skalieren über `health`.
 
-**Neuer Schurke:** eine Datei `data/villains/<id>.json` anlegen und in `scenario.json` unter `villain` eintragen. Die Upload-Leiste ist optional (`plot.max` weglassen = keine Leiste).
+**Neuer Schurke:** eine Datei `data/villains/<id>.json` anlegen und in `scenario.json` unter `villain` eintragen. Der Pfad in `dashboard` bestimmt die Karte in der Mitte. Das Feld `art` jeder Bedrohung bzw. Masterplan-Karte benennt die Vorderseite. Mit `overflow.clockwise` wird auf den nächsten freien Platz weitergeleitet. `full_board_loss` löst die Niederlage bei vollem Brett aus. Beide Optionen sind standardmäßig aus. Für eine separate Fortschrittsleiste kann `plot.max` gesetzt werden. Neue Sonderregeln brauchen eine passende Operation oder ein Passiv im Regelcode.
 
 **Neuer Ort:** in `data/locations/` ergänzen.
 
 **Effekte** werden in den Daten als `{"op": "...", ...}` beschrieben. Vorhandene Operationen:
 - `damage_heroes`, `advance_plot`, `spawn`
+- `encephalo_ray`, `mesmerize`, `clone_spawn`
 - `defeat_thugs`, `rescue_civilians`, `gain_tokens`
 - `draw`, `move_hero`, `invulnerable`, `interrogate`
 - `discard_for_crisis`, `add_crisis`, `swap_storyline`, `relocate_tokens`, `draw_to`, `search_deck`, `discard_thug`
@@ -154,7 +172,7 @@ Ortsangaben (`where`):
 
 Eine neue Operation ist eine Funktion `func(game, params, ctx)` in `effect_library.gd`, eingetragen mit `register("name", funktion)`.
 
-Bedrohungen haben drei Auslöser (`trigger`): `bam`, `villain_arrives` oder `constant`. Dazu kommen Dauereffekte über `passives`, aktuell `villain_invulnerable` und `no_draw_here`. Neue Passives prüft man im Controller mit `loc.has_passive("...")`.
+Bedrohungen haben drei Auslöser (`trigger`): `bam`, `villain_arrives` oder `constant`. Dazu kommen Dauereffekte über `passives`, aktuell `villain_invulnerable`, `ignore_symbol` und `no_draw_here`. Neue Passives prüft man im Controller mit `loc.has_passive("...")`.
 
 **Modelle und Texturen:**
 - Bei Held, Schurke und Ort gibt es die Felder `model` (z. B. `res://assets/models/iron_man.glb`) und `texture`.
@@ -192,10 +210,12 @@ godot --headless --script res://tests/locations_test.gd
 godot --headless --script res://tests/board_test.gd
 godot --headless --script res://tests/cards_test.gd
 godot --headless --script res://tests/interaction_test.gd
+godot --headless --script res://tests/ultron_test.gd
+godot --headless --script res://tests/playback_test.gd
 godot --headless --script res://tests/sim_test.gd
 ```
 
-Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes` oder `villain`.
+Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.
 
 ```bash
 godot --script res://tests/screenshot.gd -- spielbrett.png 0 board 26

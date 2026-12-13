@@ -7,6 +7,9 @@ var name := ""
 var color := Color("#e03b3b")
 var model := ""
 var texture := ""
+var dashboard := ""
+var overflow_clockwise := false
+var full_board_loss := false
 var description := ""
 var location := 0
 var health := 10
@@ -25,6 +28,8 @@ var plot_max := 0
 
 static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	var v := VillainState.new()
+	v.dashboard = d.get("dashboard","")
+	v.full_board_loss = d.get("full_board_loss",false)
 	v.id = str(d.get("id", ""))
 	v.name = str(d.get("name", v.id))
 	v.color = Color(str(d.get("color", "#e03b3b")))
@@ -38,6 +43,7 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.bam_text = str(bam.get("text", ""))
 	v.bam_effects = bam.get("effects", []).duplicate(true)
 	var overflow: Dictionary = d.get("overflow", {})
+	v.overflow_clockwise = overflow.get("clockwise", false)
 	v.overflow_text = str(overflow.get("text", ""))
 	v.overflow_effects = overflow.get("effects", []).duplicate(true)
 	var plot: Dictionary = d.get("plot", {})

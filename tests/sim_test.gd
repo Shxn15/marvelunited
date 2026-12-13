@@ -45,7 +45,7 @@ func _init() -> void:
 		reasons[key] = reasons.get(key, 0) + 1
 		_check_invariants(game)
 		for line in game.log_lines:
-			if "Ueberlauf" in line: overflow += 1
+			if "Überlauf" in line or "Ueberlauf" in line: overflow += 1
 			if "Kein Held betroffen" in line: bam_empty += 1
 			if line.begins_with("[color=#81c784][b]Mission"): missions_done += 1
 

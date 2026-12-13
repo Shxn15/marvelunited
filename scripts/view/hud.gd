@@ -11,10 +11,10 @@ const HAND_H := 320
 const LOG_W := 460
 const MISSION_ICONS := {
 	"civilian": LocationView.TOKENS[Sym.CIVILIAN], "thug": LocationView.TOKENS[Sym.THUG],
-	"threat": preload("res://assets/textures/skull.svg")
+	"threat": preload("res://assets/textures/tokens/threat.svg")
 }
 const MISSION_COLORS := {
-	"civilian": Color("#5fc6ff"), "thug": Color("#ff6767"), "threat": Color("#ffb44c")
+	"civilian": Color("#5fc6ff"), "thug": Color("#ff6767"), "threat": Color("#d989ef")
 }
 
 var game: GameController
@@ -135,8 +135,6 @@ func _build_storyline() -> void:
 	info.add_child(_life)
 	for mission in game.missions:
 		var texture := TableStyle.icon(MISSION_ICONS[mission.counter],26)
-		if mission.counter == "threat":
-			texture.modulate = MISSION_COLORS.threat
 		info.add_child(texture)
 		var count := TableStyle.title("",18)
 		count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -183,10 +181,15 @@ func _build_controls() -> void:
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation",8)
 	_decision.add_child(stack)
+	var question := HBoxContainer.new()
+	question.add_theme_constant_override("separation",9)
+	stack.add_child(question)
+	question.add_child(TableStyle.icon(preload("res://assets/textures/tokens/crisis.svg"),36))
 	_prompt = TableStyle.title("",20,TableStyle.GOLD)
-	_prompt.custom_minimum_size.x = 258
+	_prompt.custom_minimum_size.x = 213
+	_prompt.size.x = 213
 	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stack.add_child(_prompt)
+	question.add_child(_prompt)
 	_actions_box = VBoxContainer.new()
 	_actions_box.add_theme_constant_override("separation",4)
 	stack.add_child(_actions_box)
@@ -430,8 +433,8 @@ func refresh() -> void:
 	_refresh_storyline()
 	if _tooltip.visible:
 		show_location(_hover_index)
-	_overlay.visible = game.game_over
-	if game.game_over:
+	_overlay.visible = game.game_over and not game.waiting
+	if _overlay.visible:
 		banner.finish()
 		_overlay_label.text = ("SIEG!\n" if game.won else "NIEDERLAGE\n") + game.game_over_reason
 
@@ -450,10 +453,14 @@ func _refresh_villain() -> void:
 		s += "Nach zwei Missionen angreifbar"
 	if v.plot_max > 0:
 		s += "\n[color=#ff8d8a]%s  %d / %d[/color]      Masterplan  %d Karten" % [v.plot_name, v.plot_value, v.plot_max, v.deck.size()]
+	else:
+		s += "\nMasterplan   %d Karten" % v.deck.size()
+		if v.full_board_loss:
+			s += "\nAlle Orte voll = Niederlage"
 	s += "\nNächster Schurkenzug   %d / %d Heldenkarten" % [game.hero_cards_since_villain, game.villain_interval]
 	s += "\n\n[color=#ffd269][b]BAM![/b][/color]   %s\n[color=#ff9584][b]ÜBERLAUF[/b][/color]   %s" % [v.bam_text,v.overflow_text]
 	_villain_info.tooltip_text = "%s\n%s" % [v.bam_text,v.overflow_text]
-	if game.phase == GameController.Phase.HERO_ACTIONS or not game.pending.is_empty():
+	if v.plot_max > 0 and (game.phase == GameController.Phase.HERO_ACTIONS or not game.pending.is_empty()):
 		s = "%s   %d/%d      Masterplan   %d      Heldenkarten   %d/%d" % [
 			v.plot_name,v.plot_value,v.plot_max,v.deck.size(),game.hero_cards_since_villain,game.villain_interval]
 		if game.can_damage_villain():
@@ -474,8 +481,6 @@ func _refresh_missions() -> void:
 		row.add_theme_constant_override("separation", 10)
 		_missions_box.add_child(row)
 		var icon := TableStyle.icon(MISSION_ICONS.get(m.counter), 33)
-		if m.counter == "threat":
-			icon.modulate = MISSION_COLORS.threat
 		row.add_child(icon)
 		var vb := VBoxContainer.new()
 		vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -494,7 +499,7 @@ func _refresh_turn() -> void:
 	var h := game.active_hero()
 	_clear(_team)
 	for other in game.heroes:
-		var active: bool = other == h and not game.game_over
+		var active: bool = other == h and game.phase in [GameController.Phase.HERO_PLAY, GameController.Phase.HERO_ACTIONS]
 		var panel := PanelContainer.new()
 		var bg := TableStyle.panel(Color("#203a54") if active else Color("#14283d"), 7, 5)
 		bg.border_width_left = 4
@@ -524,7 +529,7 @@ func _refresh_turn() -> void:
 	if h != null and h.total_tokens() > 0:
 		_turn_info.text += "\nAktionsmarker   %s" % Sym.dict_text(h.tokens)
 	for target in game.crisis_tokens:
-		_turn_info.text += "\nKrise bei %s   ×%d" % [target.name, game.crisis_tokens[target]]
+		_turn_info.text += "\n[img=20x20]res://assets/textures/tokens/crisis.svg[/img]  Krise bei %s   ×%d" % [target.name, game.crisis_tokens[target]]
 	_turn_info.visible = not _turn_info.text.is_empty()
 
 
@@ -533,13 +538,19 @@ func _refresh_actions_and_hand() -> void:
 	_clear(_end_actions)
 	_summary.button_pressed = false
 	dock.refresh()
-	_decision.visible = not game.pending.is_empty()
+	_decision.visible = not game.pending.is_empty() and not game.waiting
 	_prompt.text = ""
 	var h := game.active_hero()
+	if game.waiting:
+		if game.phase == GameController.Phase.VILLAIN:
+			hand_view.show_hand([], Color.WHITE, "", Callable())
+		else:
+			_show_hand_readonly(h)
+		return
 	if _decision.visible:
 		_prompt.text = game.pending.prompt
 		var chooser = game.pending.get("chooser")
-		_decision.reset_size()
+		_decision.reset_size.call_deferred()
 		if game.pending.kind in ["discard", "hand"] and chooser != null:
 			hand_view.show_hand(chooser.hand, chooser.color,
 				"Abwerfen" if game.pending.kind == "discard" else "Auswählen", _discard_index)

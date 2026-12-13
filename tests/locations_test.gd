@@ -138,7 +138,7 @@ func _init() -> void:
 
 func _prepare(id: String) -> void:
 	game = GameController.new()
-	game.setup(db,32)
+	game.setup(db,16)  # Kein Virus am Startort, keine offene Schurkenentscheidung.
 	hero = game.active_hero()
 	game.perform({"kind":"play","index":0})
 	for l in game.locations:

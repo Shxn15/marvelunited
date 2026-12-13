@@ -6,6 +6,8 @@ extends Node
 @onready var hud: Hud = $HUD
 
 var game: GameController
+var animate_turns := true
+var playback := BoardPlayback.new()
 var setup_seed := 0  # 0 = zufällig, feste Werte für reproduzierbare Screenshots
 
 
@@ -13,6 +15,12 @@ func _ready() -> void:
 	var db := ContentDB.new()
 	db.load_all()
 	game = GameController.new()
+	add_child(playback)
+	playback.game = game
+	playback.board = board
+	playback.hud = hud
+	game.paced = animate_turns
+	game.presentation.connect(playback.enqueue)
 	hud.listen(game)
 	game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
 	board.setup(game)
@@ -37,6 +45,7 @@ func _ready() -> void:
 func _refresh() -> void:
 	board.sync()
 	hud.refresh()
+	playback.prepare()
 
 
 func _on_location_clicked(index: int) -> void:

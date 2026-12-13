@@ -16,6 +16,10 @@ const FREE_TEXT := {
 }
 
 var index := 0
+var threat_card: MeshInstance3D
+var _stamps: Array[MeshInstance3D] = []
+var _life: Label3D
+var _threat_glow: MeshInstance3D
 var _rim: StandardMaterial3D
 var _stripe: StandardMaterial3D
 var _tokens: Array[MeshInstance3D] = []
@@ -59,10 +63,12 @@ func build(loc: LocationState) -> void:
 		_tokens.append(token)
 		_glows.append(BoardMesh.glow(self,Vector2(0.75,0.75),Vector3(x,TOKEN_Y+0.006,0.45),0.095,0.043,0.28))
 
-	var bar := BoardMesh.plate(self, Vector3(0.50,0.02,0.50), Vector3(-2.06,0.015,1.885), 0.065, Color.WHITE)
+	if loc.threat and not loc.threat.art.is_empty() and ResourceLoader.exists(loc.threat.art):
+		_build_threat(loc.threat)
+	var bar := BoardMesh.plate(self, Vector3(0.58,0.063,0.58), Vector3(-2.06,0.039,1.885), 0.065, Color.WHITE)
 	_stripe = bar.get_surface_override_material(0)
-	_icon = BoardMesh.decal(self, Vector2(0.37,0.37), Vector3(-2.06,0.04,1.885), preload("res://assets/textures/skull.svg"))
-	_check = BoardMesh.decal(self, Vector2(0.37,0.37), Vector3(-2.06,0.04,1.885), preload("res://assets/textures/check.svg"))
+	_icon = BoardMesh.decal(self, Vector2(0.58,0.58), Vector3(-2.06,0.074,1.885), preload("res://assets/textures/tokens/threat.svg"))
+	_check = BoardMesh.decal(self, Vector2(0.37,0.37), Vector3(-2.06,0.074,1.885), preload("res://assets/textures/check.svg"))
 	_threat_label = BoardMesh.label(self, "", Vector3(-1.68,0.026,1.86), 0.4, 2.90, Color("#eff8ff"))
 	_threat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_progress = BoardMesh.label(self, "", Vector3(2.24,0.026,1.86), 0.39, 1.15, Color.WHITE)
@@ -75,6 +81,31 @@ func build(loc: LocationState) -> void:
 	_cost.visible = false
 
 
+func _build_threat(t: ThreatCard) -> void:
+	threat_card = BoardMesh.plate(self, Vector3(3.80,0.075,2.70), Vector3(0,-0.095,3.56),
+		0.07, Color.WHITE, load(t.art))
+	BoardMesh.contact(threat_card, Vector2(3.80,2.70), Vector3(0,-0.15,0.07),0.07,0.21,0.85)
+	_threat_glow = BoardMesh.glow(threat_card,Vector2(3.80,2.70),Vector3(0,0.05,0),0.07,0.035,0.20)
+	_threat_glow.material_override.set_shader_parameter("tint", Color("#e177ff"))
+	if t.henchman:
+		var life := BoardMesh.decal(threat_card,Vector2(0.71,0.71),Vector3(-1.39,0.06,0.84),
+			preload("res://assets/textures/tokens/life.svg"))
+		life.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		_life = BoardMesh.label(threat_card,"",Vector3(-1.62,0.08,0.57),0.39,0.46,Color.WHITE)
+		_life.outline_size = 16
+		_life.outline_modulate = TableStyle.INK
+		return
+	var actions := []
+	for sym in t.requirements:
+		for i in int(t.requirements[sym]):
+			actions.append(sym)
+	var width := 3.70 / maxf(actions.size(),1)
+	for i in actions.size():
+		var marker := BoardMesh.decal(threat_card,Vector2(width*0.94,0.96),
+			Vector3((i-(actions.size()-1)*0.5)*width,0.068,0.81),ActionArt.ICONS[actions[i]])
+		_stamps.append(marker)
+
+
 func refresh(loc: LocationState) -> void:
 	for i in _tokens.size():
 		var marker := _tokens[i]
@@ -84,19 +115,26 @@ func refresh(loc: LocationState) -> void:
 			mat.albedo_color = Color.WHITE
 			mat.albedo_texture = TOKENS[loc.tokens[i]]
 	var active := loc.has_active_threat()
+	if threat_card:
+		threat_card.visible = active
 	_icon.visible = active
 	_check.visible = not active
 	if active:
 		var t := loc.threat
-		_stripe.albedo_color = Color("#d13146") if t.henchman else Color("#bc651a")
+		_stripe.albedo_color = Color("#221126")
 		_threat_label.text = t.name.to_upper()
 		_progress.modulate = Color("#ff8181") if t.henchman else Color("#ffcb68")
 		if t.henchman:
 			_progress.text = "%d LP" % t.remaining_health()
+			if _life:
+				_life.text = str(t.remaining_health())
 		else:
 			var done := 0
 			var total := 0
 			for k in t.requirements:
+				for j in int(t.requirements[k]):
+					if total+j < _stamps.size():
+						_stamps[total+j].visible = j < int(t.progress[k])
 				done += int(t.progress[k])
 				total += int(t.requirements[k])
 			_progress.text = "%d / %d" % [done, total]
@@ -126,6 +164,8 @@ func marker_at(point: Vector3) -> int:
 
 
 func show_actions(loc: LocationState, allowed: Array) -> void:
+	if _threat_glow:
+		_threat_glow.visible = "threat" in allowed and loc.has_active_threat()
 	for i in _glows.size():
 		var token: String = loc.tokens[i] if i < loc.tokens.size() else ""
 		_glows[i].visible = token in allowed
@@ -144,3 +184,7 @@ func set_highlight(target: bool, hover := false, cost := 0) -> void:
 	if _cost.visible:
 		_cost.text = "×%d" % cost
 		_cost.modulate = color
+
+func over_threat(point: Vector3) -> bool:
+	var p := to_local(point)
+	return threat_card != null and threat_card.visible and absf(p.x) < 1.9 and p.z >= 2.21 and p.z <= 4.91

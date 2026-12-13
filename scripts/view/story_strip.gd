@@ -16,7 +16,7 @@ func setup(entry: Dictionary, villain: VillainState, number: int, last: bool) ->
 	_last = last
 	_enemy = entry.type == "villain"
 	_actor = villain if _enemy else entry.hero
-	_strip = ActionArt.strip(_card)
+	_strip = null if _enemy else ActionArt.strip(_card)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(143,66)
 	tooltip_text = _actor.name + "\n" + _card.describe()
@@ -49,7 +49,9 @@ func _draw_plan(box: Rect2) -> void:
 	draw_texture_rect(ActionArt.ICONS.move,Rect2(4,26,34,32),false)
 	draw_string(TableStyle.display_font,Vector2(38,51),str(_card.move),HORIZONTAL_ALIGNMENT_LEFT,-1,24)
 	if _card.bam:
-		draw_string(TableStyle.display_font,Vector2(53,50),"BAM!",HORIZONTAL_ALIGNMENT_LEFT,-1,18,TableStyle.GOLD)
+		draw_texture_rect(preload("res://assets/textures/tokens/bam.svg"),Rect2(62,23,61,40),false)
+	if not _card.special_effects.is_empty():
+		draw_string(TableStyle.display_font,Vector2(55,49),_card.name.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,85,13,TableStyle.PAPER)
 	var count := 0
 	for key in MasterPlanCard.SPAWN_KEYS:
 		for token in _card.spawn.get(key,[]):

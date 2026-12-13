@@ -50,7 +50,8 @@ func _place() -> void:
 
 func run() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
-	main.setup_seed = 26
+	main.animate_turns = false
+	main.setup_seed = 16  # Doppel-Joker auf der Hand, kein Virus am Startort.
 	root.add_child(main)
 	b = main.board
 	hud = main.hud

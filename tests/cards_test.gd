@@ -7,7 +7,7 @@ var g: GameController
 
 func _new_card(hero_index: int, id: String) -> void:
 	g = GameController.new()
-	g.setup(db,26)
+	g.setup(db,16)  # Kein Virus am Startort, keine offene Schurkenentscheidung.
 	g.current_hero = hero_index
 	var h := g.active_hero()
 	h.draw_cards(12)

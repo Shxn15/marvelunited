@@ -1,6 +1,6 @@
 extends SceneTree
 ## Startet die Hauptszene, spielt optional ein paar Bot-Zuege und speichert einen Screenshot.
-## Aufruf: godot --script res://tests/screenshot.gd -- <ausgabe.png> [zuege] [camera|log|board|heroes|villain] [seed]
+## Aufruf: godot --script res://tests/screenshot.gd -- <ausgabe.png> [zuege] [camera|log|board|heroes|villain|dashboard] [seed]
 
 var _frames := 0
 var _out := "user://screenshot.png"
@@ -22,6 +22,7 @@ func _initialize() -> void:
 		_log_test = args[2] == "log"
 		_inspect = args[2]
 	_main = load("res://scenes/main.tscn").instantiate()
+	_main.animate_turns = false
 	if args.size() > 3:
 		_main.setup_seed = int(args[3])
 	root.add_child(_main)
@@ -59,6 +60,8 @@ func _process(_delta: float) -> bool:
 	if _frames == 6 and _inspect in ["heroes", "villain"]:
 		var actor = _main.game.villain if _inspect == "villain" else _main.game.active_hero()
 		_main.board.inspect_location(actor.location)
+	if _frames == 6 and _inspect == "dashboard":
+		_main.board.inspect_location(BoardView.DASHBOARD)
 	if _frames == 70:
 		var img := root.get_texture().get_image()
 		img.save_png(_out)
