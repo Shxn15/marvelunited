@@ -17,7 +17,6 @@ jobs:
     env:
       GODOT_VERSION: '4.3-stable'
       GODOT_TEMPLATE_VERSION: '4.3.stable'
-      XDG_DATA_HOME: ${{ runner.temp }}/godot-data
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,6 +27,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/godot-data"
+          echo "XDG_DATA_HOME=$XDG_DATA_HOME" >> "$GITHUB_ENV"
           base="https://github.com/godotengine/godot-builds/releases/download/$GODOT_VERSION"
           curl --fail --location --retry 3 "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
