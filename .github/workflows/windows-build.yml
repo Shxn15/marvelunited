@@ -74,7 +74,32 @@ jobs:
         run: |
           set -euo pipefail
           timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/resource_scope_test.gd 2>&1 | tee "$RUNNER_TEMP/resource-scope.log"
-          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/resource-scope.log" || ! grep -q 'RESOURCE_SCOPE_OK' "$RUNNER_TEMP/resource-scope.log"; then exit 1; fi
+          # Godot 4.3's dummy renderer can emit this exact two-line diagnostic
+          # while freeing meshes in a headless 3D scene. Keep the raw log and
+          # reject every other error, plus any failed/missing test marker.
+          python3 - "$RUNNER_TEMP/resource-scope.log" <<'PY'
+          import sys
+          from pathlib import Path
+          lines = Path(sys.argv[1]).read_text().splitlines()
+          errors = []
+          ignored = 0
+          i = 0
+          while i < len(lines):
+              line = lines[i]
+              if (line.strip() == 'ERROR: Parameter "m" is null.'
+                      and i + 1 < len(lines)
+                      and lines[i + 1].strip() == 'at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)'):
+                  ignored += 1
+                  i += 2
+                  continue
+              if "SCRIPT ERROR:" in line or "Parse Error:" in line or line.lstrip().startswith("ERROR:"):
+                  errors.append(line)
+              i += 1
+          print(f"Known headless dummy-renderer diagnostics: {ignored}")
+          if errors or "RESOURCE_SCOPE_OK" not in lines:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          PY
 
       - name: Verify hero assets and special abilities
         shell: bash
