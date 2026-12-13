@@ -10,6 +10,7 @@ extends RefCounted
 ## trigger: wann die Effekte ausgeloest werden
 ##   "bam"             - wenn ein BAM! des Masterplans ausgeloest wird
 ##   "villain_arrives" - wenn der Schurke seine Bewegung hier beendet
+##   "hero_starts"     - wenn ein Held hier seinen Zug beginnt
 ##   "constant"        - dauerhafter Effekt, umgesetzt ueber "passives"
 ## passives: Kennungen fuer Dauereffekte, z.B. "villain_invulnerable", "no_draw_here"
 
@@ -82,6 +83,8 @@ func trigger_text() -> String:
 	match trigger:
 		"bam":
 			return "BAM!"
+		"hero_starts":
+			return "Zugbeginn"
 		"villain_arrives":
 			return "Schurke kommt an"
 		_:

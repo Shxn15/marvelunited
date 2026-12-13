@@ -7,7 +7,7 @@ extends Node
 
 var game: GameController
 var animate_turns := true
-var playback := BoardPlayback.new()
+var playback: BoardPlayback
 var setup_seed := 0  # 0 = zufällig, feste Werte für reproduzierbare Screenshots
 var _selection: CanvasLayer
 
@@ -32,12 +32,14 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		_selection = null
 	db.scenario["heroes"] = ids.duplicate()
 	game = GameController.new()
+	playback = BoardPlayback.new()
 	add_child(playback)
 	playback.game = game
 	playback.board = board
 	playback.hud = hud
 	game.paced = animate_turns
 	game.presentation.connect(playback.enqueue)
+	game.turn_started.connect(playback.on_turn)
 	hud.listen(game)
 	game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
 	board.setup(game)

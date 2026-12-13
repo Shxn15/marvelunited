@@ -46,7 +46,7 @@ func _init() -> void:
 	assert(game.heroes[0].name == "Iron Man" and game.heroes[1].name == "Black Widow")
 	assert(game.villain.name == "Ultron")
 	for actor in game.heroes + [game.villain]:
-		assert(actor.model.get_file() == actor.id + ".glb")
+		assert(actor.model in ["res://assets/models/%s.glb" % actor.id, "res://assets/heroes/%s/model.glb" % actor.id])
 		assert(ResourceLoader.exists(actor.model))
 
 	_prepare("times_square")

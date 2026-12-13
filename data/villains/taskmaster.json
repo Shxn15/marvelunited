@@ -1,0 +1,314 @@
+{
+  "id": "taskmaster",
+  "name": "Taskmaster",
+  "color": "#5daef6",
+  "dashboard": "res://assets/textures/taskmaster/dashboard.webp",
+  "back": "res://assets/textures/taskmaster/back.webp",
+  "threat_back": "res://assets/textures/taskmaster/threat_back.webp",
+  "description": "Jede Krise an einem Ort schützt Taskmaster. An leeren Orten entfernt eine Heldentat oder ein Angriff je eine Krise.",
+  "health": {
+    "2": 2,
+    "3": 4,
+    "4": 6
+  },
+  "protected_by_location_crises": true,
+  "bam": {
+    "text": "Jeder Held an Taskmasters Ort erleidet 1 Schaden. Lege dort 1 Krise ab.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "villain",
+        "amount": 1
+      },
+      {
+        "op": "add_crisis",
+        "where": "here"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Lege für jeden nicht platzierten Marker 1 Krise an diesen Ort.",
+    "effects": [
+      {
+        "op": "add_crisis",
+        "where": "here"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "taskmaster_1",
+      "name": "Copycat",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/taskmaster/1.webp",
+      "special": {
+        "text": "Lege für jede Heldentat auf den letzten zwei Heldenkarten 1 Zivilisten hier ab.",
+        "effects": [
+          {
+            "op": "copycat",
+            "symbol": "heroic",
+            "token": "civilian"
+          }
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_2",
+      "name": "Copycat",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/taskmaster/2.webp",
+      "special": {
+        "text": "Lege für jeden Angriff auf den letzten zwei Heldenkarten 1 Handlanger hier ab.",
+        "effects": [
+          {
+            "op": "copycat",
+            "symbol": "attack",
+            "token": "thug"
+          }
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_3",
+      "name": "Dark Schemes",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/taskmaster/3.webp",
+      "special": {
+        "text": "Ist kein Held an Taskmasters Ort, kommt dort 1 Krise hinzu.",
+        "effects": [
+          {
+            "op": "dark_schemes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_4",
+      "name": "Dark Schemes",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/taskmaster/4.webp",
+      "special": {
+        "text": "Ist kein Held an Taskmasters Ort, kommt dort 1 Krise hinzu.",
+        "effects": [
+          {
+            "op": "dark_schemes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_5",
+      "name": "Masterplan 5",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/taskmaster/5.webp"
+    },
+    {
+      "id": "taskmaster_6",
+      "name": "Masterplan 6",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/taskmaster/6.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_7",
+      "name": "Masterplan 7",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/taskmaster/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_8",
+      "name": "Masterplan 8",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/taskmaster/8.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_9",
+      "name": "Masterplan 9",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/taskmaster/9.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_10",
+      "name": "Masterplan 10",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/taskmaster/10.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_11",
+      "name": "Masterplan 11",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/taskmaster/11.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "taskmaster_12",
+      "name": "Masterplan 12",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/taskmaster/12.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "taskmaster_threat_1",
+      "art": "res://assets/textures/taskmaster/threat_1.webp",
+      "name": "Elite Thugs",
+      "passives": [
+        "elite_thugs"
+      ],
+      "text": "Jeder Handlanger hier braucht 2 Schaden, um besiegt zu werden.",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "taskmaster_threat_2",
+      "art": "res://assets/textures/taskmaster/threat_2.webp",
+      "name": "Entangling Trap",
+      "passives": [
+        "entangling_trap"
+      ],
+      "text": "Diesen Ort mit Bewegungssymbolen zu verlassen kostet 2 Bewegungen.",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "taskmaster_threat_3",
+      "art": "res://assets/textures/taskmaster/threat_3.webp",
+      "name": "Explosive Trap",
+      "passives": [
+        "explosive_trap"
+      ],
+      "text": "Jeder Zivilist hier kostet 1 zusätzliche Heldentat.",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "taskmaster_threat_4",
+      "art": "res://assets/textures/taskmaster/threat_4.webp",
+      "name": "Elite Thugs",
+      "passives": [
+        "elite_thugs"
+      ],
+      "text": "Jeder Handlanger hier braucht 2 Schaden, um besiegt zu werden.",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "taskmaster_threat_5",
+      "art": "res://assets/textures/taskmaster/threat_5.webp",
+      "name": "Entangling Trap",
+      "passives": [
+        "entangling_trap"
+      ],
+      "text": "Diesen Ort mit Bewegungssymbolen zu verlassen kostet 2 Bewegungen.",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "taskmaster_threat_6",
+      "art": "res://assets/textures/taskmaster/threat_6.webp",
+      "name": "Explosive Trap",
+      "passives": [
+        "explosive_trap"
+      ],
+      "text": "Jeder Zivilist hier kostet 1 zusätzliche Heldentat.",
+      "requirements": {
+        "heroic": 3
+      }
+    }
+  ]
+}

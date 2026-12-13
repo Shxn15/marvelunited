@@ -24,6 +24,8 @@ var plot_name := ""
 var plot_text := ""
 var plot_value := 0
 var plot_max := 0
+var plot_track: Dictionary = {}
+var protected_by_location_crises := false
 
 
 static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
@@ -50,6 +52,8 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.plot_name = str(plot.get("name", ""))
 	v.plot_text = str(plot.get("text", ""))
 	v.plot_max = int(plot.get("max", 0))
+	v.plot_track = plot.get("track", {})
+	v.protected_by_location_crises = d.get("protected_by_location_crises", false)
 	var cards: Array = []
 	for entry in d.get("master_plan", []):
 		for i in int(entry.get("count", 1)):

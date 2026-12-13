@@ -16,7 +16,10 @@ var cards := {}
 var slots := {}
 var health: Label3D
 var rewards: Array[Label3D] = []
+const INSERT_SIZE := Vector2(7.46,3.28)
 var insert: MeshInstance3D
+var plot_cube: MeshInstance3D
+var plot_positions: Array[Vector3] = []
 
 
 func build(game: GameController) -> void:
@@ -26,10 +29,11 @@ func build(game: GameController) -> void:
 	frame.get_surface_override_material(0).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	var v := game.villain
 	if not v.dashboard.is_empty() and ResourceLoader.exists(v.dashboard):
-		insert = BoardMesh.plate(self,Vector3(7.46,0.08,3.28),Vector3(0,-0.01,-1.47),
+		insert = BoardMesh.plate(self,Vector3(INSERT_SIZE.x,0.08,INSERT_SIZE.y),Vector3(0,-0.01,-1.47),
 			0.07,Color.WHITE,load(v.dashboard))
 	else:
 		BoardMesh.label(self, v.name.to_upper(), Vector3(0,0,-1.6), 0.85,6.0,Color.WHITE)
+	_build_plot(v)
 	var life := BoardMesh.decal(self,Vector2(0.86,0.86),Vector3(-3.16,0.07,-0.35),
 		preload("res://assets/textures/tokens/life.svg"))
 	life.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
@@ -71,6 +75,7 @@ func _build_mission(m: Dictionary) -> void:
 
 func refresh(game: GameController) -> void:
 	health.text = str(game.villain.health)
+	set_plot(game.villain.plot_value)
 	for i in rewards.size():
 		rewards[i].modulate = Color("#008045") if i < game.missions_completed else TableStyle.INK
 	for m in game.missions:
@@ -80,3 +85,35 @@ func refresh(game: GameController) -> void:
 		for i in m.slots:
 			var marker: MeshInstance3D = slots[m.counter][i]
 			marker.material_override.albedo_color = Color.WHITE if i < m.progress else PRINT
+
+
+func _build_plot(v: VillainState) -> void:
+	if v.plot_track.is_empty() or insert == null:
+		return
+	var track := v.plot_track
+	var artwork: Texture2D = insert.get_surface_override_material(0).albedo_texture
+	var pixel_scale := INSERT_SIZE / artwork.get_size()
+	for value in v.plot_max + 1:
+		var point := Vector2(track.origin[0], track.origin[1])
+		if value > 0:
+			var col := (value - 1) % int(track.columns)
+			var row := floori(float(value - 1) / int(track.columns))
+			point = Vector2(track.first[0]+col*track.step[0],track.first[1]+row*track.step[1])
+		var pos := point * pixel_scale - INSERT_SIZE * 0.5
+		plot_positions.append(Vector3(pos.x,0.231,pos.y))
+	plot_cube = MeshInstance3D.new()
+	plot_cube.name = "PlotCube"
+	var cube := BoxMesh.new()
+	cube.size = Vector3.ONE * 0.38
+	plot_cube.mesh = cube
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://scripts/view/plot_cube.gdshader")
+	plot_cube.material_override = material
+	plot_cube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	insert.add_child(plot_cube)
+	BoardMesh.contact(plot_cube,Vector2(0.39,0.39),Vector3(0.02,-0.185,0.025),0.025,0.055,0.45)
+
+
+func set_plot(value: int) -> void:
+	if plot_cube:
+		plot_cube.position = plot_positions[clampi(value, 0, plot_positions.size()-1)]

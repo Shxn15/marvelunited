@@ -1,90 +1,157 @@
 extends CanvasLayer
+## Auswahlreihenfolge = Zugreihenfolge. Alle Profile zeigen das echte Deck.
 
+const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
+const Portrait := preload("res://scripts/view/portrait_button.gd")
+const Brand := preload("res://scripts/view/brand.gd")
 var _db: ContentDB
 var _start: Callable
 var _count := 2
 var _selected: Array = []
+var _villain := "ultron"
 var _tiles: Dictionary = {}
+var _foes: Dictionary = {}
 var _status: Label
 var _play: Button
+var _foe_name: Label
+var _foe_health: Label
+var _foe_info: Label
+var _foe_bam: Label
+var _gallery: Control
+var _page: Control
+var _return_focus: Control
+
 
 func setup(db: ContentDB, start: Callable) -> void:
 	_db = db
 	_start = start
 	layer = 50
-	var background := ColorRect.new()
-	background.color = Color("#091420")
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var background := Backdrop.new()
 	add_child(background)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["left","right","top","bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 32)
-	margin.theme = TableStyle.theme()
-	background.add_child(margin)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 16)
-	margin.add_child(column)
-	column.add_child(TableStyle.title("MARVEL UNITED  /  TEAM ZUSAMMENSTELLEN", 36))
-	column.add_child(TableStyle.title("Wie viele Helden spielen mit?", 25))
-	var row := HBoxContainer.new()
-	column.add_child(row)
+	background.setup()
+	background.theme = TableStyle.theme()
+	var canvas := _canvas(background)
+	_place(canvas, Brand.new(), Rect2(76,20,131,84))
+	_line(canvas,Rect2(231,31,2,63))
+	_text(canvas,"CHARAKTERAUSWAHL",49,Rect2(258,18,722,80))
+	_text(canvas,"TEAMGRÖSSE",21,Rect2(1096,33,160,50),TableStyle.PAPER,TableStyle.name_font)
 	var group := ButtonGroup.new()
 	for n in [2,3,4]:
-		var button := Button.new()
-		button.text = "%d Helden" % n
+		var button := _button(canvas,str(n),Rect2(1241+98*(n-2),31,86,57))
 		button.toggle_mode = true
 		button.button_group = group
 		button.button_pressed = n == _count
 		button.pressed.connect(_set_count.bind(n))
-		row.add_child(button)
-	_status = TableStyle.title("", 21, TableStyle.GOLD)
-	column.add_child(_status)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	scroll.add_child(grid)
+	_rule(canvas,115)
+	_text(canvas,"HELDEN",28,Rect2(77,124,170,41))
+	_status = _text(canvas,"",18,Rect2(235,124,1284,41),Color("#e2f5ff"),TableStyle.body_font)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
 	var ids := db.heroes.keys()
 	ids.sort()
+	var row := ScrollContainer.new()
+	row.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_place(canvas,row,Rect2(62,166,1476,337))
+	var cards := HBoxContainer.new()
+	cards.add_theme_constant_override("separation",19)
+	var margin := MarginContainer.new()
+	for edge in ["left","right","top"]:
+		margin.add_theme_constant_override("margin_" + edge,15)
+	row.add_child(margin)
+	margin.add_child(cards)
 	for id in ids:
-		var data: Dictionary = db.heroes[id]
-		var tile := Button.new()
-		tile.toggle_mode = true
-		tile.custom_minimum_size = Vector2(125, 205)
-		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.tooltip_text = str(data.name)
+		var tile := Portrait.new()
+		tile.setup(id,db.heroes[id].name,Vector2(190,293))
 		tile.pressed.connect(_toggle.bind(id))
-		grid.add_child(tile)
-		var content := VBoxContainer.new()
-		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
-		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(content)
-		var picture := TableStyle.icon(TableStyle.portrait(id), 135)
-		picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		content.add_child(picture)
-		var name_label := TableStyle.title(str(data.name), 23, Color(str(data.color)).lightened(0.35))
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(name_label)
+		tile.inspect.connect(_open_gallery.bind(id))
+		cards.add_child(tile)
 		_tiles[id] = tile
-	_play = Button.new()
-	_play.text = "PARTIE STARTEN  ›"
-	_play.custom_minimum_size.y = 58
+	_rule(canvas,506)
+	_text(canvas,"SCHURKE",28,Rect2(77,514,370,42))
+	var opponents := db.villains.keys()
+	opponents.sort()
+	opponents.erase("ultron")
+	opponents.push_front("ultron")
+	for i in opponents.size():
+		var id: String = opponents[i]
+		var tile := Portrait.new()
+		tile.setup(id,db.villains[id].name,Vector2(162,248))
+		tile.pressed.connect(_choose_villain.bind(id))
+		tile.inspect.connect(_open_gallery.bind(id))
+		_place(canvas,tile,Rect2(77+184*i,567,162,248))
+		_foes[id] = tile
+
+	var info := Panel.new()
+	info.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
+	_place(canvas,info,Rect2(649,567,871,224))
+	_foe_name = _text(info,"",34,Rect2(32,12,484,50),TableStyle.NAVY)
+	_foe_health = _text(info,"",22,Rect2(551,16,282,45),Color("#a81334"),TableStyle.name_font)
+	_foe_health.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_line(info,Rect2(34,66,796,2),Color("#5382a64d"))
+	_foe_info = _text(info,"",19,Rect2(35,71,798,58),TableStyle.NAVY,TableStyle.body_font)
+	_foe_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_place(info,TableStyle.icon(preload("res://assets/textures/tokens/bam.svg"),72),Rect2(31,128,74,72))
+	_foe_bam = _text(info,"",18,Rect2(116,131,708,64),TableStyle.NAVY,TableStyle.body_font)
+	_foe_bam.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text(canvas,"Rechtsklick auf ein Porträt öffnet die Karten.",17,Rect2(79,828,655,49),Color.WHITE,TableStyle.body_font)
+	_play = _button(canvas,"SPIELEN    »",Rect2(1176,805,344,77),"ruby",31)
 	_play.pressed.connect(_launch)
-	column.add_child(_play)
+	_villain = str(db.scenario.villain)
 	_refresh()
+
+
+func _canvas(parent: Control) -> Control:
+	var canvas := Control.new()
+	parent.add_child(canvas)
+	canvas.set_anchors_preset(Control.PRESET_CENTER)
+	canvas.offset_left = -800
+	canvas.offset_top = -450
+	canvas.offset_right = 800
+	canvas.offset_bottom = 450
+	return canvas
+
+
+func _place(parent: Control, child: Control, rect: Rect2) -> void:
+	parent.add_child(child)
+	child.position = rect.position
+	child.size = rect.size
+
+
+func _text(parent: Control, text: String, fs: int, rect: Rect2, tint := Color.WHITE, font: Font = null) -> Label:
+	var label := TableStyle.title(text,fs,tint)
+	if font:
+		label.add_theme_font_override("font",font)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(parent,label,rect)
+	return label
+
+
+func _button(parent: Control, text: String, rect: Rect2, skin := "ice", fs := 23) -> Button:
+	var button := Button.new()
+	button.text = text
+	TableStyle.button_skin(button,skin,fs)
+	_place(parent,button,rect)
+	return button
+
+
+func _line(parent: Control, rect: Rect2, ink := Color("#ceecff55")) -> void:
+	var line := ColorRect.new()
+	line.color = ink
+	_place(parent,line,rect)
+
+
+func _rule(canvas: Control, y: int) -> void:
+	_line(canvas,Rect2(77,y,1444,2))
+	_line(canvas,Rect2(77,y-1,70,4),TableStyle.LILAC)
+
 
 func _set_count(n: int) -> void:
 	_count = n
 	while _selected.size() > _count:
 		_selected.pop_back()
 	_refresh()
+
 
 func _toggle(id: String) -> void:
 	if _selected.has(id):
@@ -93,15 +160,103 @@ func _toggle(id: String) -> void:
 		_selected.append(id)
 	_refresh()
 
+
+func _choose_villain(id: String) -> void:
+	_villain = id
+	_refresh()
+
+
 func _refresh() -> void:
 	for id in _tiles:
-		var button: Button = _tiles[id]
-		button.set_pressed_no_signal(_selected.has(id))
-		button.disabled = not _selected.has(id) and _selected.size() >= _count
-	_status.text = "%d / %d ausgewählt · Reihenfolge entspricht der Zugfolge" % [_selected.size(), _count]
+		var tile: Portrait = _tiles[id]
+		tile.chosen = _selected.has(id)
+		tile.order = _selected.find(id) + 1
+		tile.queue_redraw()
+	for id in _foes:
+		_foes[id].chosen = id == _villain
+		_foes[id].queue_redraw()
+	_status.text = "%d / %d ausgewählt     •     Ihr spielt in der Reihenfolge eurer Auswahl." % [_selected.size(),_count]
+	var v: Dictionary = _db.villains[_villain]
+	_foe_name.text = str(v.name).to_upper()
+	_foe_info.text = v.description
+	_foe_bam.text = v.bam.text
+	_foe_health.text = "%d LP  /  %d HELDEN" % [v.health[str(_count)],_count]
 	_play.disabled = _selected.size() != _count
+	_play.tooltip_text = "Wähle %d Helden." % _count if _play.disabled else "Partie gegen " + v.name
+
 
 func _launch() -> void:
-	if _selected.size() == _count:
+	if _selected.size() == _count and not _gallery:
 		_play.disabled = true
+		_db.scenario.villain = _villain
 		_start.call(_selected.duplicate())
+
+
+func _open_gallery(id: String) -> void:
+	if _gallery:
+		return
+	_return_focus = get_viewport().gui_get_focus_owner()
+	get_child(0).hide()
+	var overlay := Backdrop.new()
+	_gallery = overlay
+	add_child(overlay)
+	overlay.setup(true)
+	overlay.theme = TableStyle.theme()
+	var canvas := _canvas(overlay)
+	var back := _button(canvas,"‹",Rect2(53,38,64,59),"blue",34)
+	back.pressed.connect(_close_gallery)
+	back.grab_focus()
+	_place(canvas,Brand.new(),Rect2(140,25,118,78))
+	var hero := _db.heroes.has(id)
+	var actor: Dictionary = _db.heroes[id] if hero else _db.villains[id]
+	_text(canvas,str(actor.name).to_upper(),40,Rect2(284,25,515,74),TableStyle.NAVY)
+	_rule(canvas,117)
+	_page = Control.new()
+	_place(canvas,_page,Rect2(74,137,1452,702))
+	var tabs := ["HELDENKARTEN"] if hero else ["MASTERPLAN","GEFAHREN","DASHBOARD"]
+	var group := ButtonGroup.new()
+	for i in tabs.size():
+		var tab := _button(canvas,tabs[i],Rect2(807+244*i,37,235,60))
+		tab.toggle_mode = true
+		tab.button_group = group
+		tab.button_pressed = i == 0
+		tab.pressed.connect(_show_page.bind(actor,i,hero))
+	_show_page(actor,0,hero)
+
+
+func _show_page(actor: Dictionary, tab: int, hero: bool) -> void:
+	for child in _page.get_children():
+		child.queue_free()
+	if tab == 2:
+		_insert_card(load(actor.dashboard),Rect2(46,8,1360,640),actor.description)
+	elif tab == 1:
+		for i in actor.threats.size():
+			var t: Dictionary = actor.threats[i]
+			_insert_card(load(t.art),Rect2((i%3)*490,floori(i/3.0)*360,470,335),t.name + "\n" + t.text)
+	else:
+		var cards: Array = HeroState.from_dict(actor,0).deck.cards if hero else VillainState.from_dict(actor,_count).deck.cards
+		for i in cards.size():
+			var card = cards[i]
+			_insert_card(ActionArt.front(card),Rect2((i%6)*244,floori(i/6.0)*360,228,330),card.describe())
+
+
+func _insert_card(texture: Texture2D, rect: Rect2, hint: String) -> void:
+	var view := TableStyle.icon(texture,0)
+	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	view.mouse_filter = Control.MOUSE_FILTER_STOP
+	view.tooltip_text = hint
+	_place(_page,view,rect)
+
+
+func _close_gallery() -> void:
+	_gallery.queue_free()
+	_gallery = null
+	get_child(0).show()
+	if _return_focus:
+		_return_focus.grab_focus()
+
+
+func _input(event: InputEvent) -> void:
+	if _gallery and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_close_gallery()

@@ -11,7 +11,7 @@ signal location_unhovered(index: int)
 
 const PUCK_SCENE := preload("res://scenes/puck.tscn")
 const RING_RADIUS := 9.4
-const PITCH_DEFAULT := 37.5
+const PITCH_DEFAULT := 40.0
 const DASHBOARD := -2
 
 # Kamera-Grenzen
@@ -200,7 +200,7 @@ func inspect_location(idx: int) -> void:
 	elif idx >= 0 and idx < location_views.size():
 		_show_location(idx)
 		_target_distance = 7.85
-		_pitch = 39.0
+		_pitch = 58.0
 		_yaw = 0.0
 	elif idx == DASHBOARD:
 		_show_location(DASHBOARD)
@@ -212,7 +212,7 @@ func inspect_location(idx: int) -> void:
 func _show_location(idx: int) -> void:
 	_inspect = idx
 	location_unhovered.emit(-1)
-	_core.visible = true
+	_core.visible = idx < 0
 	for arrow in _arrows:
 		arrow.visible = idx == -1
 	for lv in location_views:
@@ -282,8 +282,8 @@ func _highlight() -> void:
 	var allowed := []
 	if not moving:
 		for action in game.get_actions():
-			if action.kind == "threat":
-				allowed.append("threat")
+			if action.kind in ["threat", "clear_crisis"]:
+				allowed.append(action.kind)
 			if action.kind == "rescue":
 				allowed.append(Sym.CIVILIAN)
 			if action.kind == "attack_thug":
@@ -456,8 +456,11 @@ func _release(pos: Vector2) -> void:
 			if action.kind == "attack_villain":
 				game.perform(action)
 				return
-	if idx == hero.location and world_point(pos).z - location_views[hero.location].position.z >= 1.56:
-		var actions := game.get_actions().filter(func(a): return a.kind == "threat")
+	if idx == hero.location:
+		var tile: LocationView = location_views[idx]
+		var point := world_point(pos, 0.09)
+		var kind := "clear_crisis" if tile.over_crisis(point) else "threat" if tile.over_threat(point) else ""
+		var actions := game.get_actions().filter(func(a): return a.kind == kind)
 		if not actions.is_empty():
 			threat_clicked.emit(actions)
 			return
@@ -496,7 +499,7 @@ func _pan_calm(direction: Vector2, delta: float) -> void:
 
 
 func _read_calm_pan(delta: float) -> void:
-	if _grab != null or not get_window().has_focus():
+	if _grab != null or game.waiting or not get_window().has_focus():
 		return
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit or focused is Slider:
@@ -526,7 +529,7 @@ func _process(delta: float) -> void:
 			hero_pos = _core.position + Vector3(0,0,0.54)
 		else:
 			hero_pos = location_position(_inspect)
-			hero_pos.z += 1.45 - 2.19 * smoothstep(0.73,1.0,zoom_amount())
+			hero_pos.z += 0.67 + 0.12 * smoothstep(0.73,1.0,zoom_amount())
 		if _target_distance >= DIST_DEFAULT:
 			reset_camera()
 	var t := zoom_amount()
@@ -566,13 +569,11 @@ func _apply_screen_offset() -> void:
 		# Reserve fuer die perspektivisch naehere Tischseite in der Gesamtansicht.
 		var radius := 0.0
 		for lv in location_views:
-			for corner in [Vector3(-2.48,0,-2.32), Vector3(2.48,0,-2.32),
-						   Vector3(-2.48,0,2.32), Vector3(2.48,0,2.32),
-						   Vector3(-1.90,0,4.92), Vector3(1.90,0,4.92)]:
+			for corner in LocationView.corners():
 				radius = maxf(radius, (lv.position + corner).length())
-		radius += 0.65
-		var stable_units := maxf(2.0 * radius / maxf(1.0, free.x), 2.0 * radius / maxf(1.0, free.y))
-		stable_units *= 1.18 * _distance / DIST_DEFAULT
+		radius += 0.25
+		var stable_units := maxf(2.0 * radius / maxf(1.0, free.x), 2.0 * radius * sin(deg_to_rad(PITCH_DEFAULT)) / maxf(1.0, free.y))
+		stable_units *= 1.12 * _distance / DIST_DEFAULT
 		var frame_height := stable_units * vp.y
 		var camera_distance := frame_height / (2.0 * tan(deg_to_rad(CALM_FOV) * 0.5))
 		camera.position = _focus + camera.global_transform.basis.z * camera_distance
@@ -584,12 +585,10 @@ func _apply_screen_offset() -> void:
 	var pitch := deg_to_rad(_pitch)
 	var bounds := Rect2()
 	for lv in location_views:
-		for corner in [Vector3(-2.48,0,-2.32), Vector3(2.48,0,-2.32),
-					   Vector3(-2.48,0,2.32), Vector3(2.48,0,2.32),
-					   Vector3(-1.90,0,4.92), Vector3(1.90,0,4.92)]:
+		for corner in LocationView.corners():
 			var p: Vector3 = (lv.position+corner).rotated(Vector3.UP,-_yaw)
 			bounds = bounds.expand(Vector2(p.x,p.z*sin(pitch)))
-	var extra := maxf(0.0, 2.25*cos(pitch)-1.4*sin(pitch))
+	var extra := maxf(0.0, 2.25*cos(pitch)-3.90*sin(pitch))
 	bounds = bounds.grow_individual(0.35,0.32+extra,0.35,0.35)
 	var unit_x := bounds.size.x / maxf(1,free.x)
 	var unit_y := bounds.size.y / maxf(1,free.y)
@@ -608,7 +607,7 @@ func sync(animate := true) -> void:
 	if _inspect != -1:
 		reset_camera()
 	for i in location_views.size():
-		location_views[i].refresh(game.locations[i])
+		location_views[i].refresh(game.locations[i], int(game.crisis_tokens.get(game.locations[i], 0)))
 	_core.refresh(game)
 	_pressing = false
 	_grab = null
@@ -641,8 +640,8 @@ func _place_pucks(anim: bool, villain_at := -1) -> void:
 				group.append(figures[j])
 		for j in group.size():
 			var p: Puck = group[j]
-			var spacing := minf(1.64, 4.65 / group.size())
-			var offset := Vector3((j - (group.size()-1)*0.5)*spacing, 0.018, -0.74)
+			var spacing := minf(1.64, 5.85 / group.size())
+			var offset := Vector3((j - (group.size()-1)*0.5)*spacing, 0.018, 0.72)
 			p.scale = Vector3.ONE * (spacing / 1.64)
 			p.move_to(location_position(i) + offset, anim)
 			p.face_yaw(_figure_yaw)

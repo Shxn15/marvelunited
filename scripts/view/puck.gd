@@ -53,6 +53,15 @@ func configure(p_name: String, p_color: Color, model_path := "", texture_path :=
 			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 			panel.material_override = mat
 			stand.add_child(panel)
+			var border := MeshInstance3D.new()
+			var card := BoxMesh.new()
+			card.size = Vector3(quad.size.x+0.072,quad.size.y+0.072,0.050)
+			border.mesh = card
+			border.position = panel.position - Vector3(0,0,0.031)
+			border.material_override = BoardMesh.ink(Color("#e1e9fa"))
+			stand.add_child(border)
+			# Etwas nach hinten neigen, damit die Illustration von oben lesbar ist.
+			stand.rotation_degrees.x = -17
 			_attach_model(stand, false)
 
 

@@ -1,12 +1,29 @@
 # Marvel United – Storyline Heroes
 
-Iron Man und Black Widow treten im lokalen Hot-Seat gegen Ultron an. Jede Partie beginnt mit sechs zufällig gezogenen Orten aus acht verschiedenen Karten. Die Figuren, Figurenporträts und Ortsillustrationen sind im Projekt enthalten.
+Wählt zwei bis vier der sieben Helden und spielt am selben Rechner gegen **Ultron**, **Red Skull** oder **Taskmaster**. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
-[Detailansicht von Iron Man und Black Widow](docs/miniaturen.png)
+[Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
-Die beiden Heldendecks enthalten jeweils zwölf Karten. Kartenvorderseiten und Aktionsstreifen nutzen dieselben Bilder. Iron Man verteilt mit **Kampfanalyse** oder **Starks Ressourcen** zwei Angriffs- bzw. Bewegungsmarker. Beide dürfen an denselben Helden gehen. **Aufladen** füllt die Hand auf drei Karten auf. Black Widow kann mit **Verhör** die oberste Masterplan-Karte ansehen und sie oben lassen oder unter das Deck legen.
+Jeder Schurke hat ein eigenes Deck mit zwölf zufällig gemischten Masterplänen. Sechs der acht Orte kommen ins Spiel. Auf jedem liegt eine zufällig zugewiesene Gefahrenkarte über dem Zugende-Effekt. Sobald die Gefahr beseitigt ist, wird der Effekt sichtbar und nutzbar.
 
-In der Tischmitte liegen Ultrons Dashboard und drei Missionskarten. Die zwölf Masterplan-Karten und sechs Bedrohungen verwenden die hochgeladenen Motive. Identische Kartenvorderseiten teilen sich eine Textur, jede Karte ist einzeln im Stapel enthalten.
+**Leertaste im Schurkenzug** schaltet zwischen normalem und sechsfachem Tempo um. Bewegung, BAM!, Gefahren und das Platzieren von Markern werden einzeln gezeigt. Bei einer Entscheidung pausiert die Wiedergabe. Danach und bei jedem Zugwechsel gilt wieder normales Tempo.
+
+## Red Skull
+
+Red Skull hat bei zwei, drei oder vier Helden **4, 8 oder 11 Lebenspunkte**. Der transparente blaue Würfel zeigt die Furcht an. Erreicht er Feld **20**, verlieren die Helden.
+
+- **BAM!** verursacht bei jedem Helden an Red Skulls Ort einen Schaden und erhöht die Furcht um zwei. Jeder Personenmarker, der wegen Überlauf keinen Platz findet, erhöht sie um eins.
+- **Hail Hydra!** entfernt Zivilisten an Orten mit Helden und verursacht Schaden. **Hydra Insurgency** zählt Krisenmarker der Helden. Beide treiben die Furcht voran.
+- **Crossbones** und **Madame Hydra** fügen vor Ort allen Helden Schaden zu. Ein beliebiger Held kann ihn für alle verhindern, indem er die angezeigten Krisenmarker nimmt.
+
+## Taskmaster
+
+Taskmaster hat bei zwei, drei oder vier Helden **2, 4 oder 6 Lebenspunkte**. Auch nach zwei erfüllten Missionen bleibt er geschützt, solange an irgendeinem Ort eine Krise liegt.
+
+- **BAM!** fügt jedem Helden vor Ort einen Schaden zu und platziert dort eine Krise. Überlauf verursacht eine Krise pro fehlendem Platz.
+- Befinden sich an deinem Ort weder Zivilisten noch Handlanger, kannst du das orange Krisensymbol anklicken. Ein Angriff oder eine Heldentat entfernt genau eine Krise. Auch ein Joker ist möglich.
+- **Copycat** zählt die passenden Symbole der letzten zwei Heldenkarten. **Dark Schemes** platziert eine Krise, wenn bei Taskmaster kein Held steht.
+- **Entangling Trap** verteuert das Verlassen des Ortes auf zwei Bewegungssymbole. **Explosive Trap** verlangt zwei Heldentaten pro Rettung. **Elite Thugs** brauchen zwei Angriffe pro Handlanger.
 
 ## Ultron
 
@@ -19,9 +36,9 @@ Ultron startet bei zwei, drei oder vier Helden mit **4, 8 oder 11 Lebenspunkten*
 - **Duplication** legt bei Ultrons Ankunft einen Handlanger an diesen Ort. **Ultron Virus** lässt die Helden, die dort starten, nach dem Ausspielen der Karte ein Symbol ihrer Wahl ignorieren. Drei Heldentaten beseitigen die jeweilige Bedrohung.
 - **Ultron Clone** hat vier Lebenspunkte. Bei einem BAM! legt er einen Handlanger an seinen Ort. Die Helden dort können das verhindern, indem jeder von ihnen einen Schaden nimmt.
 
-## Neue Helden und Auswahl
+## Helden und Auswahl
 
-Beim normalen Spielstart 2–4 Helden aus dem Raster wählen. Die Auswahlreihenfolge ist die Zugfolge. Captain America, Captain Marvel, Hulk, Ant-Man und Wasp ergänzen die bestehenden Helden. Optionale Kartenbilder und Portraits befinden sich in `%AppData%/Marvel United/Hero Art/cards` bzw. `portraits`; alternativ können PNG-, WebP- und JPEG-Dateien pro Held in `assets/heroes/<id>/cards/01.png` bis `12.png` (oder z. B. `Captain_America_1.png`) und `assets/heroes/<id>/portrait.png` eingebaut werden. Vorhandene lokale Grafikpakete bleiben kompatibel. Ohne Grafikpaket bleiben die Helden mit Symbolkarten und Pucks spielbar. Die ruhige Kamera bewegt sich mit WASD nun 75 % schneller als in der vorherigen Version.
+Ant-Man, Black Widow, Captain America, Captain Marvel, Hulk, Iron Man und Wasp bringen jeweils zwölf Karten mit. Optionale Kartenbilder und Portraits befinden sich in `%AppData%/Marvel United/Hero Art/cards` bzw. `portraits`; alternativ können PNG-, WebP- und JPEG-Dateien pro Held in `assets/heroes/<id>/cards/01.png` bis `12.png` (oder z. B. `Captain_America_1.png`) und `assets/heroes/<id>/portrait.png` eingebaut werden. Vorhandene lokale Grafikpakete bleiben kompatibel. Ohne Grafikpaket bleiben die Helden mit Symbolkarten und Pucks spielbar. Die ruhige Kamera bewegt sich mit WASD nun 75 % schneller als in der vorherigen Version.
 
 ## Starten
 
@@ -33,8 +50,8 @@ Beim normalen Spielstart 2–4 Helden aus dem Raster wählen. Die Auswahlreihenf
 1. **Karte spielen.** Bewege die Maus über eine Karte, um die ganze Vorderseite zu sehen. Klicke zum Ausspielen. Die Leiste oben zeigt den unteren Teil der gespielten Karten. Die letzte Karte hat einen goldenen Rahmen.
 2. **Aktionen einsetzen.** Links stehen die verwendeten Symbole im Verhältnis zur Gesamtzahl. Verbleibende Symbole sind farbig markiert. Der Blitz aktiviert die Sonderfähigkeit. Der Joker öffnet eine Auswahl.
 3. **Figur bewegen.** Ziehe die aktive Miniatur mit der linken Maustaste auf ein leuchtendes Plättchen. Alternativ klickst du erst auf den grünen Pfeil und dann auf das Ziel. Die Zahl am Ort zeigt, wie viele Schritte die kürzeste Strecke kostet. Rechtsklick, Esc oder ein ungültiges Ziel brechen die Bewegung kostenlos ab.
-4. **Retten und kämpfen.** Klicke direkt auf einen leuchtenden blauen oder roten Marker. Über Stern und Faust kannst du die Aktion auch links wählen. Bei mehreren Zielen öffnet sich eine Auswahl. Die Bedrohungsleiste am Ort und ein angreifbarer Ultron sind ebenfalls anklickbar.
-5. **Zug abschließen.** Unten rechts kannst du den Zug beenden oder dabei den freigespielten Ortseffekt nutzen. Die Einblendung beim Zugwechsel lässt sich per Klick, Leertaste oder Esc überspringen.
+4. **Retten und kämpfen.** Klicke direkt auf einen leuchtenden blauen oder roten Marker. Über Stern und Faust kannst du die Aktion auch links wählen. Bei mehreren Zielen öffnet sich eine Auswahl. Die Gefahrenkarte, der Totenkopf und ein verwundbarer Schurke am eigenen Ort sind ebenfalls anklickbar.
+5. **Zug abschließen.** Unten rechts kannst du den Zug beenden oder dabei den freigespielten Ortseffekt nutzen. Die Einblendung beim Zugwechsel lässt sich per Klick oder Esc überspringen. Im Schurkenzug aktiviert die Leertaste zugleich den Schnelllauf.
 
 **Kamera und Übersicht**
 
@@ -47,7 +64,7 @@ Beim normalen Spielstart 2–4 Helden aus dem Raster wählen. Die Auswahlreihenf
 
 ## Ortskarten
 
-Blau steht für Zivilisten, Rot mit Maske für Handlanger. Die Tabelle zeigt den Aufbau **vor** Ultrons erstem Zug. Der Masterplan kann die Belegung schon vor der ersten Heldenkarte verändern.
+Blau steht für Zivilisten, Rot mit Maske für Handlanger. Die Tabelle zeigt den Aufbau **vor** dem ersten Schurkenzug. Der Masterplan kann die Belegung schon vor der ersten Heldenkarte verändern.
 
 | Ort | Plätze | Blau | Rot | Optionale Aktion am Zugende |
 | --- | ---: | ---: | ---: | --- |
@@ -60,7 +77,7 @@ Blau steht für Zivilisten, Rot mit Maske für Handlanger. Die Tabelle zeigt den
 | S.H.I.E.L.D. Helicarrier | 4 | 1 | 2 | Die eigene Figur an einen beliebigen anderen Ort bewegen. |
 | New York Police Headquarters | 4 | 2 | 1 | Einen Handlanger an einem beliebigen Ort entfernen. Die Mission bleibt unverändert. |
 
-Eine Bedrohung blockiert die Ortsaktion, bis sie beseitigt ist. Das grüne Häkchen zeigt die Freigabe. Bei einem gültigen Ziel erscheint die Aktion über dem gelben Abschlussknopf. **Zug beenden** überspringt sie. Im Central Park beendet **Fertig** das Verschieben vorzeitig.
+Eine Bedrohung blockiert die Ortsaktion, bis sie beseitigt ist. Das grüne Häkchen zeigt die Freigabe. Bei einem gültigen Ziel erscheint die Aktion über dem roten Abschlussknopf. **Zug beenden** überspringt sie. Im Central Park beendet **Fertig** das Verschieben vorzeitig.
 
 Die lila Totenköpfe liegen unten links auf den Ortsplättchen. Beim Beseitigen einer Bedrohung fliegt ihr Marker zur lila Mission. Gerettete Zivilisten und besiegte Handlanger fliegen auf die blaue bzw. rote Karte. Eine volle Karte verlässt den Tisch. Die Pfeile über den Karten zeigen die Belohnungen in der Reihenfolge der Abschlüsse. Die Reihenfolge der Missionsarten ist frei.
 
@@ -112,7 +129,7 @@ Das orange Ausrufezeichen kennzeichnet Krisen an den Figuren und offene Entschei
 - Niederlage, wenn eines davon eintritt:
   - Der Schurke soll eine Karte ziehen, aber sein Deck ist leer.
   - Ein Held beginnt seinen Zug ohne Karten in Hand und Deck.
-  - Bei Ultron sind alle Personenplätze belegt. Andere Schurken können eine eigene Schurkenplan-Leiste verwenden.
+  - Bei Ultron sind alle Personenplätze belegt. Bei Red Skull erreicht die Furcht 20.
 
 ## Projektstruktur
 
@@ -125,11 +142,13 @@ data/                    <- ALLE Spielinhalte als JSON (ohne Code erweiterbar)
 scripts/core/            <- Regel-Engine, komplett ohne Grafik
   game_controller.gd     Spielablauf, Aktionen, Schritt-Warteschlange
   effect_library.gd      Registry aller Effekt-Operationen ("op")
+  villain_effects.gd     Sonderregeln von Red Skull und Taskmaster
   location_effects.gd    Ortsaktionen und Folgeentscheidungen
   content_db.gd          Lädt die JSON-Daten
   *_state.gd, *_card.gd  Datenmodelle
   deck.gd, sym.gd        Kartenstapel, Symbole/Marker
 scripts/view/            <- Darstellung
+  hero_selection.gd      Heldenwahl, Schurkenwahl und Kartenansicht
   board_view.gd          3D-Brett, Kamera, Licht, Miniaturen
   mission_dashboard.gd   Schurkenkarte, Missionsfortschritt und Belohnungen
   board_playback.gd      Schurkenzug und Markerflüge in der Reihenfolge der Regelschritte
@@ -149,26 +168,30 @@ tests/interaction_test.gd   Eingaben über den Viewport, Reichweite, Kosten und 
 tests/board_test.gd      Import, Spielfiguren, Kamera und Kartenauswahl
 tests/locations_test.gd  Ortsregeln und alle 28 möglichen Kombinationen
 tests/ultron_test.gd     12 Karten, 6 Bedrohungen, Schaden und Überlauf
+tests/villains_test.gd   Karten, Krisen, Furcht, Fallen und Schergen
+tests/villain_ui_test.gd Auswahl, Schnelllauf, Entscheidungsstopps und Würfel
 tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
 assets/heroes/<id>/      Karten, Porträt, Zugbild und optionales Modell je Held
 assets/models/           Weitere Modelle (z. B. Ultron)
 assets/textures/         Ortskarten, Marker, Symbole und Figurenporträts
-assets/fonts/            Barlow Condensed und Manrope mit OFL-Lizenzen
+assets/fonts/            Open Sans, Barlow Condensed und Manrope samt Lizenzen
 ```
 
 ## Erweitern
 
 **Neuer Held:** eine Datei `data/heroes/<id>.json` anlegen (`iron_man.json` als Vorlage) und die ID in `scenario.json` unter `heroes` eintragen. 2–4 Helden funktionieren, die Lebenspunkte des Schurken skalieren über `health`.
 
-**Neuer Schurke:** eine Datei `data/villains/<id>.json` anlegen und in `scenario.json` unter `villain` eintragen. Der Pfad in `dashboard` bestimmt die Karte in der Mitte. Das Feld `art` jeder Bedrohung bzw. Masterplan-Karte benennt die Vorderseite. Mit `overflow.clockwise` wird auf den nächsten freien Platz weitergeleitet. `full_board_loss` löst die Niederlage bei vollem Brett aus. Beide Optionen sind standardmäßig aus. Für eine separate Fortschrittsleiste kann `plot.max` gesetzt werden. Neue Sonderregeln brauchen eine passende Operation oder ein Passiv im Regelcode.
+**Neuer Schurke:** eine Datei `data/villains/<id>.json` anlegen. Der Wert `villain` in `scenario.json` bestimmt die Vorauswahl. Der Pfad in `dashboard` bestimmt die Karte in der Mitte. Das Feld `art` jeder Bedrohung bzw. Masterplan-Karte benennt die Vorderseite. Mit `overflow.clockwise` wird auf den nächsten freien Platz weitergeleitet. `full_board_loss` löst die Niederlage bei vollem Brett aus. Beide Optionen sind standardmäßig aus. Für eine Fortschrittsleiste bestimmt `plot.max` den Grenzwert. Unter `plot.track` geben `origin` und `first` die Mittelpunkte der Felder 0 und 1 in Bildpixeln an. `step` enthält den Abstand der Spalten und Zeilen, `columns` die Zahl der Felder je Zeile. Neue Sonderregeln brauchen eine passende Operation oder ein Passiv im Regelcode.
 
 **Neuer Ort:** in `data/locations/` ergänzen.
 
 **Effekte** werden in den Daten als `{"op": "...", ...}` beschrieben. Vorhandene Operationen:
 - `damage_heroes`, `advance_plot`, `spawn`
 - `encephalo_ray`, `mesmerize`, `clone_spawn`
+- `hail_hydra`, `hydra_insurgency`, `brainwashing`, `subversion`, `hydra_henchman`
+- `copycat`, `dark_schemes`
 - `defeat_thugs`, `rescue_civilians`, `gain_tokens`
 - `draw`, `move_hero`, `invulnerable`, `interrogate`
 - `discard_for_crisis`, `add_crisis`, `swap_storyline`, `relocate_tokens`, `draw_to`, `search_deck`, `discard_thug`
@@ -180,19 +203,19 @@ Ortsangaben (`where`):
 
 Eine neue Operation ist eine Funktion `func(game, params, ctx)` in `effect_library.gd`, eingetragen mit `register("name", funktion)`.
 
-Bedrohungen haben drei Auslöser (`trigger`): `bam`, `villain_arrives` oder `constant`. Dazu kommen Dauereffekte über `passives`, aktuell `villain_invulnerable`, `ignore_symbol` und `no_draw_here`. Neue Passives prüft man im Controller mit `loc.has_passive("...")`.
+Bedrohungen können bei `bam`, `villain_arrives` oder `hero_starts` auslösen oder mit `constant` dauerhaft wirken. Zu den Dauereffekten gehören `elite_thugs`, `explosive_trap` und `entangling_trap`. Neue Passives prüft man im Controller mit `loc.has_passive("...")`.
 
 **Modelle und Texturen:**
 - Bei Held, Schurke und Ort gibt es die Felder `model` (z. B. `res://assets/heroes/iron_man/model.glb`) und `texture`.
 - Ein gesetztes `model` ersetzt den Puck bzw. wird auf den Ort gesetzt, `texture` landet auf Puck bzw. Plattform.
-- Die Ortskarten verwenden den mittleren Bildausschnitt der WebP-Dateien. Die tatsächliche Belegung und die aktuellen Bedrohungen werden in 3D darübergelegt.
+- Die Ortskarten verwenden das vollständige quadratische Druckbild. Die tatsächliche Belegung und die aktuellen Bedrohungen werden in 3D darübergelegt.
 - Heldenkarten übernehmen das Porträt aus `TableStyle.PORTRAITS`. Das optionale Feld `art` übersteuert es.
 
 **Eigene Figurenmodelle (.glb):**
 - Heldenmodell nach `assets/heroes/<id>/model.glb` legen und im Heldendatensatz eintragen; Schurkenmodelle können weiterhin in `assets/models/` liegen.
 - Das Modell wird automatisch auf Spielfigurengröße skaliert (`Puck.MODEL_HEIGHT`) und mittig auf einen flachen Sockel in der Figurenfarbe gestellt (Gold für den aktiven Helden).
 - Es schaut anfangs zur Kamera und wird bei K.O. hingelegt und abgedunkelt.
-- Ohne Modell erscheint der runde Puck.
+- Red Skull und Taskmaster haben Aufsteller aus ihren Kartenrückseiten. Ein hinterlegtes 3D-Modell hat Vorrang.
 
 **Online-Modus (später):**
 - Alle Spielerentscheidungen laufen über `GameController.perform(action)` und `resolve_choice(index)`. `action` ist ein einfaches Dictionary.
@@ -219,8 +242,13 @@ godot --headless --script res://tests/board_test.gd
 godot --headless --script res://tests/cards_test.gd
 godot --headless --script res://tests/interaction_test.gd
 godot --headless --script res://tests/ultron_test.gd
+godot --headless --script res://tests/new_heroes_test.gd
+godot --headless --script res://tests/villains_test.gd
+godot --headless --script res://tests/villain_ui_test.gd
 godot --headless --script res://tests/playback_test.gd
 godot --headless --script res://tests/sim_test.gd
+godot --headless --script res://tests/sim_test.gd -- red_skull
+godot --headless --script res://tests/sim_test.gd -- taskmaster
 ```
 
 Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.

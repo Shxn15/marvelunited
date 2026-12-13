@@ -78,8 +78,8 @@ func _draw() -> void:
 	if card.has_special() and _expanded < 0.65:
 		draw_texture_rect(ActionArt.ICONS.special,Rect2(0,0,37,37),false)
 	if hovering and interactive:
-		draw_rect(Rect2(18,-23,size.x-36,24),TableStyle.GOLD)
-		draw_string(TableStyle.display_font,Vector2(18,-6),_hint.to_upper(),HORIZONTAL_ALIGNMENT_CENTER,size.x-36,16,TableStyle.INK)
+		draw_style_box(TableStyle.skin("blue",0),Rect2(18,-34,size.x-36,37))
+		draw_string(TableStyle.display_font,Vector2(18,-11),_hint.to_upper(),HORIZONTAL_ALIGNMENT_CENTER,size.x-36,16,Color.WHITE)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -1,0 +1,352 @@
+{
+  "id": "red_skull",
+  "name": "Red Skull",
+  "color": "#ff403b",
+  "dashboard": "res://assets/textures/red_skull/dashboard.webp",
+  "back": "res://assets/textures/red_skull/back.webp",
+  "threat_back": "res://assets/textures/red_skull/threat_back.webp",
+  "description": "Bei 20 Furcht verlieren die Helden. Überlauf und HYDRA treiben die Leiste voran.",
+  "health": {
+    "2": 4,
+    "3": 8,
+    "4": 11
+  },
+  "plot": {
+    "name": "Furcht",
+    "max": 20,
+    "text": "Bei 20 Furcht verlieren die Helden.",
+    "track": {
+      "origin": [
+        350,
+        238
+      ],
+      "first": [
+        350,
+        294
+      ],
+      "step": [
+        65,
+        56
+      ],
+      "columns": 10
+    }
+  },
+  "bam": {
+    "text": "Jeder Held an Red Skulls Ort erleidet 1 Schaden. Die Furcht steigt um 2.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "villain",
+        "amount": 1
+      },
+      {
+        "op": "advance_plot",
+        "amount": 2
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Die Furcht steigt für jeden nicht platzierten Marker um 1.",
+    "effects": [
+      {
+        "op": "advance_plot",
+        "amount": 1
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "red_skull_1",
+      "name": "Hail Hydra!",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/red_skull/1.webp",
+      "special": {
+        "text": "Entferne alle Zivilisten an Orten mit Helden. Jeder dieser Helden erleidet 1 Schaden. Pro entferntem Zivilisten steigt die Furcht um 1.",
+        "effects": [
+          {
+            "op": "hail_hydra"
+          }
+        ]
+      }
+    },
+    {
+      "id": "red_skull_2",
+      "name": "Hail Hydra!",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/red_skull/2.webp",
+      "special": {
+        "text": "Entferne alle Zivilisten an Orten mit Helden. Jeder dieser Helden erleidet 1 Schaden. Pro entferntem Zivilisten steigt die Furcht um 1.",
+        "effects": [
+          {
+            "op": "hail_hydra"
+          }
+        ]
+      }
+    },
+    {
+      "id": "red_skull_3",
+      "name": "Hydra Insurgency",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/red_skull/3.webp",
+      "special": {
+        "text": "Die Furcht steigt für jeden Krisenmarker der Helden um 1.",
+        "effects": [
+          {
+            "op": "hydra_insurgency"
+          }
+        ]
+      }
+    },
+    {
+      "id": "red_skull_4",
+      "name": "Hydra Insurgency",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/red_skull/4.webp",
+      "special": {
+        "text": "Die Furcht steigt für jeden Krisenmarker der Helden um 1.",
+        "effects": [
+          {
+            "op": "hydra_insurgency"
+          }
+        ]
+      }
+    },
+    {
+      "id": "red_skull_5",
+      "name": "Masterplan 5",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/red_skull/5.webp"
+    },
+    {
+      "id": "red_skull_6",
+      "name": "Masterplan 6",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/red_skull/6.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "red_skull_7",
+      "name": "Masterplan 7",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/red_skull/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "red_skull_8",
+      "name": "Masterplan 8",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/red_skull/8.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "red_skull_9",
+      "name": "Masterplan 9",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/red_skull/9.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "red_skull_10",
+      "name": "Masterplan 10",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/red_skull/10.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "red_skull_11",
+      "name": "Masterplan 11",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/red_skull/11.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "red_skull_12",
+      "name": "Masterplan 12",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/red_skull/12.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "red_skull_threat_1",
+      "art": "res://assets/textures/red_skull/threat_1.webp",
+      "name": "Brainwashing",
+      "trigger": "villain_arrives",
+      "effects": [
+        {
+          "op": "brainwashing"
+        }
+      ],
+      "text": "Jeder Held hier und an beiden Nachbarorten erhält 1 Krise.",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "red_skull_threat_2",
+      "art": "res://assets/textures/red_skull/threat_2.webp",
+      "name": "Hydra Elite Troops",
+      "passives": [
+        "elite_thugs"
+      ],
+      "text": "Jeder Handlanger hier braucht 2 Schaden, um besiegt zu werden.",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "red_skull_threat_3",
+      "art": "res://assets/textures/red_skull/threat_3.webp",
+      "name": "Subversion",
+      "trigger": "villain_arrives",
+      "effects": [
+        {
+          "op": "subversion"
+        }
+      ],
+      "text": "Entferne alle Handlanger und Zivilisten hier. Die Furcht steigt um die Anzahl der entfernten Marker.",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "red_skull_threat_4",
+      "art": "res://assets/textures/red_skull/threat_4.webp",
+      "name": "Bob Agent of Hydra",
+      "henchman": true,
+      "health": 4,
+      "trigger": "hero_starts",
+      "effects": [
+        {
+          "op": "add_crisis",
+          "target": "hero"
+        }
+      ],
+      "text": "Wer hier seinen Zug beginnt, erhält 1 Krise."
+    },
+    {
+      "id": "red_skull_threat_5",
+      "art": "res://assets/textures/red_skull/threat_5.webp",
+      "name": "Crossbones",
+      "henchman": true,
+      "health": 6,
+      "trigger": "bam",
+      "effects": [
+        {
+          "op": "hydra_henchman",
+          "amount": 2
+        }
+      ],
+      "text": "Jeder Held hier erleidet 2 Schaden. Ein beliebiger Held kann dies verhindern und dafür 2 Krisenmarker nehmen."
+    },
+    {
+      "id": "red_skull_threat_6",
+      "art": "res://assets/textures/red_skull/threat_6.webp",
+      "name": "Madame Hydra",
+      "henchman": true,
+      "health": 5,
+      "trigger": "bam",
+      "effects": [
+        {
+          "op": "hydra_henchman",
+          "amount": 1
+        }
+      ],
+      "text": "Jeder Held hier erleidet 1 Schaden. Ein beliebiger Held kann dies verhindern und dafür 1 Krisenmarker nehmen."
+    }
+  ]
+}

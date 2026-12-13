@@ -1,9 +1,14 @@
 class_name LocationView
 extends Node3D
-## Geschichtete Ortskarte mit versenkten Plätzen und herausnehmbaren Markern.
+## Das Druckbild enthält bereits Name, freie Plätze und Zugende-Effekt.
+## Das untere Viertel wird wie am Tisch von der Bedrohung überdeckt.
 
-const SIZE := Vector3(4.96, 0.19, 4.64)
-const ART := Rect2(0.048, 0.258, 0.904, 0.485)
+const SIZE := Vector3(6.42, 0.19, 6.42)
+const PRINT_SIZE := 6.30
+const THREAT_SIZE := Vector2(4.24, 3.04)
+const THREAT_Z := 3.03
+const TOKEN_Y := 0.131
+const TOKEN_SIDE := 0.77
 const TOKENS := {
 	Sym.CIVILIAN: preload("res://assets/textures/tokens/civilian.svg"),
 	Sym.THUG: preload("res://assets/textures/tokens/thug.svg")
@@ -21,92 +26,102 @@ var _stamps: Array[MeshInstance3D] = []
 var _life: Label3D
 var _threat_glow: MeshInstance3D
 var _rim: StandardMaterial3D
-var _stripe: StandardMaterial3D
 var _tokens: Array[MeshInstance3D] = []
-var _threat_label: Label3D
-var _progress: Label3D
 var _icon: MeshInstance3D
 var _check: MeshInstance3D
 var _glows: Array[MeshInstance3D] = []
 var _outline: MeshInstance3D
 var _cost: Label3D
-const TOKEN_Y := 0.131
+var _crisis: MeshInstance3D
+var _crisis_count: Label3D
+var _crisis_glow: MeshInstance3D
+
+
+static func corners() -> Array[Vector3]:
+	var w := SIZE.x * 0.5
+	var d := SIZE.z * 0.5
+	var edge := THREAT_Z + THREAT_SIZE.y * 0.5
+	return [Vector3(-w,0,-d), Vector3(w,0,-d), Vector3(-w,0,d), Vector3(w,0,d),
+		Vector3(-THREAT_SIZE.x*0.5,0,edge), Vector3(THREAT_SIZE.x*0.5,0,edge)]
 
 
 func build(loc: LocationState) -> void:
 	index = loc.index
-	BoardMesh.contact(self, Vector2(SIZE.x,SIZE.z), Vector3(0.02,-0.249,0.12), 0.2, 0.42, 0.88)
-	BoardMesh.plate(self, SIZE, Vector3(0,-0.157,0), 0.25, Color("#293953"))
-	var frame := BoardMesh.plate(self, Vector3(4.94,0.043,4.62), Vector3(0,-0.04,0), 0.24, Color.WHITE)
+	BoardMesh.contact(self, Vector2(SIZE.x,SIZE.z), Vector3(0.02,-0.249,0.12), 0.11, 0.40, 0.9)
+	BoardMesh.plate(self, SIZE, Vector3(0,-0.157,0), 0.12, Color("#24334b"))
+	var frame := BoardMesh.plate(self, Vector3(SIZE.x,0.046,SIZE.z), Vector3(0,-0.04,0), 0.11, Color.WHITE)
 	_rim = frame.get_surface_override_material(0)
-	BoardMesh.plate(self, Vector3(4.82,0.024,4.50), Vector3(0,-0.012,0), 0.2, Color("#0a1626"))
-	if loc.texture != "" and ResourceLoader.exists(loc.texture):
-		BoardMesh.plate(self, Vector3(4.70,0.003,3.04), Vector3(0,0.004,-0.666), 0.04,
-			Color.WHITE, load(loc.texture), ART)
+	if not loc.texture.is_empty() and ResourceLoader.exists(loc.texture):
+		BoardMesh.plate(self, Vector3(PRINT_SIZE,0.021,PRINT_SIZE), Vector3(0,-0.006,0),
+			0.07, Color.WHITE, load(loc.texture))
+	else:
+		BoardMesh.label(self,loc.name,Vector3(0,0.06,-2.65),0.45,5.9,Color.WHITE)
 	if loc.model != "" and ResourceLoader.exists(loc.model):
 		var scene = load(loc.model)
 		if scene is PackedScene:
 			add_child(scene.instantiate())
 
-	# Schrift, Marker und Plättchen verwenden dasselbe lokale Koordinatensystem.
-	BoardMesh.plate(self, Vector3(4.70,0.01,0.63), Vector3(0,0.014,1.235), 0.095, Color("#caeaf6"))
-	BoardMesh.plate(self, Vector3(0.55,0.01,0.52), Vector3(-2.01,0.025,1.235), 0.07, Color("#12314a"))
-	BoardMesh.label(self, "%02d" % (index+1), Vector3(-2.01,0.04,1.215), 0.41, 0.46, Color("#94e4ff"))
-	BoardMesh.label(self, loc.name.to_upper(), Vector3(0.30,0.035,1.21), 0.49, 3.91, Color("#081626"))
-
+	# Bei 3, 4 und 5 Plätzen liegt die Reihe mittig bei 19,5 % der Kartenhöhe.
 	for i in loc.slots:
-		var x := (i - (loc.slots - 1) * 0.5) * 0.83
-		BoardMesh.contact(self, Vector2(0.77,0.77), Vector3(x,0.009,0.48), 0.12, 0.11, 0.78)
-		BoardMesh.plate(self, Vector3(0.77,0.014,0.77), Vector3(x,0.018,0.45), 0.096, Color("#d0e6f4"))
-		BoardMesh.plate(self, Vector3(0.703,0.008,0.703), Vector3(x,0.031,0.45), 0.076, Color("#1b2c3c"))
-		var token := BoardMesh.plate(self, Vector3(0.745,0.09,0.745), Vector3(x,0.086,0.45), 0.092, Color("#191626"))
+		var x := (i - (loc.slots - 1) * 0.5) * PRINT_SIZE * 0.151
+		var z := -0.305 * PRINT_SIZE
+		# Neutrale Einsätze verdecken auch nach einer Rettung die Startsymbole.
+		BoardMesh.plate(self, Vector3(0.79,0.014,0.79), Vector3(x,0.018,z), 0.098, Color("#edf6fb"))
+		BoardMesh.plate(self, Vector3(0.716,0.008,0.716), Vector3(x,0.031,z), 0.084, Color("#718399"))
+		var token := BoardMesh.plate(self, Vector3(TOKEN_SIDE,0.09,TOKEN_SIDE),
+			Vector3(x,0.086,z), 0.09, Color("#191626"))
+		BoardMesh.contact(token, Vector2.ONE*TOKEN_SIDE, Vector3(0.025,-0.046,0.04),0.1,0.09,0.82)
 		_tokens.append(token)
-		_glows.append(BoardMesh.glow(self,Vector2(0.75,0.75),Vector3(x,TOKEN_Y+0.006,0.45),0.095,0.043,0.28))
+		_glows.append(BoardMesh.glow(self,Vector2.ONE*TOKEN_SIDE,Vector3(x,TOKEN_Y+0.006,z),0.095,0.05,0.27))
 
 	if loc.threat and not loc.threat.art.is_empty() and ResourceLoader.exists(loc.threat.art):
 		_build_threat(loc.threat)
-	var bar := BoardMesh.plate(self, Vector3(0.58,0.063,0.58), Vector3(-2.06,0.039,1.885), 0.065, Color.WHITE)
-	_stripe = bar.get_surface_override_material(0)
-	_icon = BoardMesh.decal(self, Vector2(0.58,0.58), Vector3(-2.06,0.074,1.885), preload("res://assets/textures/tokens/threat.svg"))
-	_check = BoardMesh.decal(self, Vector2(0.37,0.37), Vector3(-2.06,0.074,1.885), preload("res://assets/textures/check.svg"))
-	_threat_label = BoardMesh.label(self, "", Vector3(-1.68,0.026,1.86), 0.4, 2.90, Color("#eff8ff"))
-	_threat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_progress = BoardMesh.label(self, "", Vector3(2.24,0.026,1.86), 0.39, 1.15, Color.WHITE)
-	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-
-	_outline = BoardMesh.glow(self,Vector2(SIZE.x,SIZE.z),Vector3(0,0.008,0),0.25,0.052,0.38)
-	_cost = BoardMesh.label(self, "", Vector3(-1.91,0.04,-1.79),0.55,0.72,Color.WHITE)
+	_icon = BoardMesh.plate(self, Vector3(0.76,0.09,0.76), Vector3(-2.64,0.071,2.43),
+		0.091, Color.WHITE, preload("res://assets/textures/tokens/threat.svg"))
+	BoardMesh.contact(_icon, Vector2(0.76,0.76), Vector3(0.02,-0.058,0.04),0.09,0.13,0.89)
+	_check = BoardMesh.decal(self,Vector2(0.72,0.72), Vector3(-2.64,0.08,2.43),
+		preload("res://assets/textures/check.svg"))
+	_crisis = BoardMesh.decal(self,Vector2(0.9,0.9), Vector3(2.62,0.10,2.38),
+		preload("res://assets/textures/tokens/crisis.svg"))
+	_crisis_count = BoardMesh.label(_crisis,"",Vector3(0,0.05,0.45),0.41,0.68,Color.WHITE)
+	_crisis_count.outline_size = 24
+	_crisis_count.outline_modulate = TableStyle.INK
+	_crisis_glow = BoardMesh.glow(_crisis,Vector2(0.90,1.10),Vector3(0,0.02,0.1),0.1,0.055,0.24)
+	_crisis_glow.material_override.set_shader_parameter("tint",TableStyle.GOLD)
+	_outline = BoardMesh.glow(self,Vector2(SIZE.x,SIZE.z),Vector3(0,0.008,0),0.12,0.065,0.39)
+	_cost = BoardMesh.label(self,"",Vector3(2.57,0.04,-2.74),0.58,0.86,Color.WHITE)
 	_cost.outline_size = 24
 	_cost.outline_modulate = Color("#042337")
 	_cost.visible = false
 
 
 func _build_threat(t: ThreatCard) -> void:
-	threat_card = BoardMesh.plate(self, Vector3(3.80,0.075,2.70), Vector3(0,-0.095,3.56),
-		0.07, Color.WHITE, load(t.art))
-	BoardMesh.contact(threat_card, Vector2(3.80,2.70), Vector3(0,-0.15,0.07),0.07,0.21,0.85)
-	_threat_glow = BoardMesh.glow(threat_card,Vector2(3.80,2.70),Vector3(0,0.05,0),0.07,0.035,0.20)
+	threat_card = BoardMesh.plate(self,Vector3(THREAT_SIZE.x,0.068,THREAT_SIZE.y),
+		Vector3(0,0.049,THREAT_Z),0.075,Color.WHITE,load(t.art))
+	BoardMesh.contact(threat_card,THREAT_SIZE,Vector3(0.025,-0.038,0.04),0.07,0.14,0.88)
+	BoardMesh.contact(threat_card,THREAT_SIZE,Vector3(0.03,-0.29,0.09),0.07,0.25,0.8)
+	_threat_glow = BoardMesh.glow(threat_card,THREAT_SIZE,Vector3(0,0.047,0),0.075,0.047,0.23)
 	_threat_glow.material_override.set_shader_parameter("tint", Color("#e177ff"))
 	if t.henchman:
-		var life := BoardMesh.decal(threat_card,Vector2(0.71,0.71),Vector3(-1.39,0.06,0.84),
+		var life := BoardMesh.decal(threat_card,Vector2(0.87,0.87),Vector3(-1.55,0.06,0.94),
 			preload("res://assets/textures/tokens/life.svg"))
 		life.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		_life = BoardMesh.label(threat_card,"",Vector3(-1.62,0.08,0.57),0.39,0.46,Color.WHITE)
-		_life.outline_size = 16
+		_life = BoardMesh.label(threat_card,"",Vector3(-1.81,0.08,0.67),0.44,0.48,Color.WHITE)
+		_life.outline_size = 18
 		_life.outline_modulate = TableStyle.INK
 		return
 	var actions := []
 	for sym in t.requirements:
 		for i in int(t.requirements[sym]):
 			actions.append(sym)
-	var width := 3.70 / maxf(actions.size(),1)
+	var width := THREAT_SIZE.x * 0.98 / maxf(actions.size(),1)
 	for i in actions.size():
-		var marker := BoardMesh.decal(threat_card,Vector2(width*0.94,0.96),
-			Vector3((i-(actions.size()-1)*0.5)*width,0.068,0.81),ActionArt.ICONS[actions[i]])
+		var marker := BoardMesh.decal(threat_card,Vector2(width*0.94,1.04),
+			Vector3((i-(actions.size()-1)*0.5)*width,0.068,0.91),ActionArt.ICONS[actions[i]])
 		_stamps.append(marker)
 
 
-func refresh(loc: LocationState) -> void:
+func refresh(loc: LocationState, crises := 0) -> void:
 	for i in _tokens.size():
 		var marker := _tokens[i]
 		marker.visible = i < loc.tokens.size()
@@ -119,39 +134,24 @@ func refresh(loc: LocationState) -> void:
 		threat_card.visible = active
 	_icon.visible = active
 	_check.visible = not active
-	if active:
-		var t := loc.threat
-		_stripe.albedo_color = Color("#221126")
-		_threat_label.text = t.name.to_upper()
-		_progress.modulate = Color("#ff8181") if t.henchman else Color("#ffcb68")
-		if t.henchman:
-			_progress.text = "%d LP" % t.remaining_health()
-			if _life:
-				_life.text = str(t.remaining_health())
-		else:
-			var done := 0
-			var total := 0
-			for k in t.requirements:
-				for j in int(t.requirements[k]):
-					if total+j < _stamps.size():
-						_stamps[total+j].visible = j < int(t.progress[k])
-				done += int(t.progress[k])
-				total += int(t.requirements[k])
-			_progress.text = "%d / %d" % [done, total]
-	else:
-		_stripe.albedo_color = Color("#29c494")
-		_progress.modulate = Color("#64efd0")
-		_progress.text = "ZUGENDE"
-		_threat_label.text = str(FREE_TEXT.get(loc.id, "Ortsaktion")).to_upper()
-	for l: Label3D in [_threat_label, _progress]:
-		var max_width := 2.71 if l == _threat_label else 1.12
-		l.pixel_size = minf(0.4 / 82, max_width / maxf(1, l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 82).x))
+	_crisis.visible = crises > 0
+	_crisis_count.text = "×%d" % crises
+	if not active:
+		return
+	var t := loc.threat
+	if t.henchman and _life:
+		_life.text = str(t.remaining_health())
+	var stamp := 0
+	for k in t.requirements:
+		for j in int(t.requirements[k]):
+			if stamp < _stamps.size():
+				_stamps[stamp].visible = j < int(t.progress[k])
+			stamp += 1
 
 
-## Auch bei gedrehter Kamera das tatsächlich getroffene Feld prüfen.
 func contains(point: Vector3) -> bool:
 	var p := to_local(point).abs()
-	return p.x < SIZE.x * 0.5 and p.z < SIZE.z * 0.5 and p.x + p.z <= (SIZE.x + SIZE.z) * 0.5 - 0.25
+	return p.x < SIZE.x * 0.5 and p.z < SIZE.z * 0.5 and p.x + p.z <= (SIZE.x + SIZE.z) * 0.5 - 0.12
 
 
 func marker_at(point: Vector3) -> int:
@@ -166,6 +166,7 @@ func marker_at(point: Vector3) -> int:
 func show_actions(loc: LocationState, allowed: Array) -> void:
 	if _threat_glow:
 		_threat_glow.visible = "threat" in allowed and loc.has_active_threat()
+	_crisis_glow.visible = "clear_crisis" in allowed
 	for i in _glows.size():
 		var token: String = loc.tokens[i] if i < loc.tokens.size() else ""
 		_glows[i].visible = token in allowed
@@ -176,7 +177,7 @@ func show_actions(loc: LocationState, allowed: Array) -> void:
 
 func set_highlight(target: bool, hover := false, cost := 0) -> void:
 	var color := Color("#ffcf5b") if hover else Color("#3dffdd")
-	_rim.albedo_color = color if target or hover else Color("#73a0bb")
+	_rim.albedo_color = color if target or hover else Color("#10213a")
 	_outline.visible = target
 	if target:
 		_outline.material_override.set_shader_parameter("tint",color)
@@ -185,6 +186,15 @@ func set_highlight(target: bool, hover := false, cost := 0) -> void:
 		_cost.text = "×%d" % cost
 		_cost.modulate = color
 
+
 func over_threat(point: Vector3) -> bool:
 	var p := to_local(point)
-	return threat_card != null and threat_card.visible and absf(p.x) < 1.9 and p.z >= 2.21 and p.z <= 4.91
+	if not _icon.visible:
+		return false
+	return (absf(p.x) < THREAT_SIZE.x * 0.5 and absf(p.z - THREAT_Z) <= THREAT_SIZE.y * 0.5) \
+		or Vector2(p.x - _icon.position.x, p.z - _icon.position.z).length() < 0.49
+
+
+func over_crisis(point: Vector3) -> bool:
+	var p := to_local(point) - _crisis.position
+	return _crisis.visible and absf(p.x) <= 0.48 and absf(p.z) <= 0.64

@@ -24,12 +24,14 @@ func setup(entry: Dictionary, villain: VillainState, number: int, last: bool) ->
 
 func _draw() -> void:
 	var tint: Color = Color("#ff6162") if _enemy else _actor.color
-	var bg := TableStyle.panel(Color("#381c2a") if _enemy else Color("#193049"),0,4)
-	bg.border_color = TableStyle.GOLD if _last else Color("#364c61")
+	var bg := TableStyle.panel(Color("#77152f") if _enemy else Color("#0a3767"),0,4)
+	bg.border_color = TableStyle.GOLD if _last else Color("#91caf1")
 	bg.set_border_width_all(2 if _last else 1)
 	draw_style_box(bg,Rect2(Vector2.ZERO,size))
 	draw_string(TableStyle.display_font,Vector2(7,18),"%02d" % _number,HORIZONTAL_ALIGNMENT_LEFT,-1,16,tint)
-	draw_string(TableStyle.display_font,Vector2(29,18),_actor.name.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,-1,16)
+	var name_width := 87 if not _card.special_effects.is_empty() else 109
+	var fs := TableStyle.fit(_actor.name.to_upper(),TableStyle.name_font,16,name_width)
+	draw_string(TableStyle.name_font,Vector2(29,17),_actor.name.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,name_width,fs)
 	if not _card.special_effects.is_empty():
 		draw_texture_rect(ActionArt.ICONS.special,Rect2(117,1,22,22),false)
 	var box := Rect2(3,22,137,41)
@@ -45,15 +47,23 @@ func _draw() -> void:
 
 
 func _draw_plan(box: Rect2) -> void:
-	draw_rect(box,Color("#801d31"))
-	draw_texture_rect(ActionArt.ICONS.move,Rect2(4,26,34,32),false)
-	draw_string(TableStyle.display_font,Vector2(38,51),str(_card.move),HORIZONTAL_ALIGNMENT_LEFT,-1,24)
+	draw_rect(box,Color("#4f1531"))
+	draw_texture_rect(ActionArt.ICONS.move,Rect2(5,28,30,30),false)
+	draw_string(TableStyle.name_font,Vector2(35,51),str(_card.move),HORIZONTAL_ALIGNMENT_LEFT,-1,22)
 	if _card.bam:
-		draw_texture_rect(preload("res://assets/textures/tokens/bam.svg"),Rect2(62,23,61,40),false)
+		var y := 22 if _card.special_effects.is_empty() and _card.spawn.is_empty() else 21
+		var height := 39 if _card.special_effects.is_empty() and _card.spawn.is_empty() else 23
+		draw_texture_rect(preload("res://assets/textures/tokens/bam.svg"),Rect2(60,y,66,height),false)
 	if not _card.special_effects.is_empty():
-		draw_string(TableStyle.display_font,Vector2(55,49),_card.name.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,85,13,TableStyle.PAPER)
-	var count := 0
+		var fs := TableStyle.fit(_card.name.to_upper(),TableStyle.name_font,14,87)
+		draw_string(TableStyle.name_font,Vector2(51,58 if _card.bam else 48),_card.name.to_upper(),HORIZONTAL_ALIGNMENT_CENTER,87,fs,TableStyle.PAPER)
+	var kinds := {}
 	for key in MasterPlanCard.SPAWN_KEYS:
 		for token in _card.spawn.get(key,[]):
-			draw_texture_rect(LocationView.TOKENS[token],Rect2(122-16*count,35,16,16),false)
-			count += 1
+			kinds[token] = int(kinds.get(token,0)) + 1
+	var x := 52 if kinds.size() == 2 else 72
+	for token in kinds:
+		var y := 43 if _card.bam else 32
+		draw_texture_rect(LocationView.TOKENS[token],Rect2(x,y,18,18),false)
+		draw_string(TableStyle.name_font,Vector2(x+20,y+15),"×%d" % kinds[token],HORIZONTAL_ALIGNMENT_LEFT,-1,15)
+		x += 44

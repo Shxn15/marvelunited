@@ -9,6 +9,10 @@ const MAX_STEPS := 3000
 func _init() -> void:
 	var db := ContentDB.new()
 	db.load_all()
+	# Optional einen anderen Schurken mit demselben Satz von 200 Seeds prüfen.
+	var args := OS.get_cmdline_user_args()
+	if not args.is_empty():
+		db.scenario.villain = args[0]
 	assert(db.heroes.size() >= 2, "Helden fehlen")
 	assert(db.villains.has(db.scenario.villain), "Schurke fehlt")
 	for hid in db.heroes:
@@ -69,6 +73,8 @@ func _greedy(game: GameController, actions: Array, rng: RandomNumberGenerator) -
 				score += c.symbols.size() * 2 + (1 if c.has_special() else 0)
 			"attack_villain":
 				score += 100
+			"clear_crisis":
+				score += 80
 			"threat":
 				score += 60
 			"attack_thug", "rescue":

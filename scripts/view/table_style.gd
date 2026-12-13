@@ -4,18 +4,29 @@ extends RefCounted
 
 # Als Originaldateien laden. Das vermeidet einen sporadischen Konflikt
 # im parallelen Font-Import bei einer frischen Godot-Installation.
-static var display_font := _font("BarlowCondensed-Bold")
-static var body_font := _font("Manrope-Regular")
+static var display_font := _condensed("OpenSans-ExtraBoldItalic", 0.84)
+static var name_font := _condensed("OpenSans-ExtraBold", 0.78)
+static var body_font := _font("OpenSans-Semibold")
+const SKINS := {
+	"ruby": preload("res://assets/gui/ruby.svg"),
+	"ice": preload("res://assets/gui/ice.svg"),
+	"blue": preload("res://assets/gui/blue.svg"),
+	"navy": preload("res://assets/gui/navy.svg")
+}
+const NAVY := Color("#0c3158")
+const LILAC := Color("#aeaaff")
 const PORTRAITS := {
+	"red_skull": preload("res://assets/textures/red_skull/back.webp"),
+	"taskmaster": preload("res://assets/textures/taskmaster/back.webp"),
 	"iron_man": preload("res://assets/heroes/iron_man/portrait.png"),
 	"black_widow": preload("res://assets/heroes/black_widow/portrait.png"),
 	"ultron": preload("res://assets/textures/portraits/ultron.png")
 }
 const PAPER := Color("#edf6ff")
-const MUTED := Color("#a2bfd5")
+const MUTED := Color("#bde4ff")
 const GOLD := Color("#ffcf52")
 const INK := Color("#091420")
-const RULE := Color("#28415a")
+const RULE := Color("#386995")
 
 
 static var _custom_textures: Dictionary = {}
@@ -83,12 +94,54 @@ static func _font(file_name: String) -> FontFile:
 	return font
 
 
+static func _condensed(file_name: String, width: float) -> FontVariation:
+	var font := FontVariation.new()
+	font.base_font = _font(file_name)
+	font.spacing_glyph = -1
+	font.variation_transform = Transform2D(Vector2(width,0), Vector2.DOWN, Vector2.ZERO)
+	return font
+
+
+static func skin(variant: String, padding := 10, brightness := 1.0) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = SKINS[variant]
+	style.modulate_color = Color(brightness,brightness,brightness)
+	style.set_texture_margin_all(24)
+	style.set_content_margin_all(padding)
+	style.content_margin_top = padding * 0.65
+	style.content_margin_bottom = padding * 0.65 + 4
+	return style
+
+
+static func button_skin(button: BaseButton, variant := "ice", font_size := 19) -> void:
+	var color := NAVY if variant == "ice" else Color.WHITE
+	button.add_theme_font_override("font",display_font)
+	button.add_theme_font_size_override("font_size",font_size)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state in ["normal","hover","pressed","hover_pressed","disabled"]:
+		var brightness := 1.14 if state.begins_with("hover") else 1.0
+		var pressed: bool = "pressed" in state
+		var face := "blue" if pressed and variant == "ice" else variant
+		var box := skin(face, 14, brightness)
+		if state == "disabled":
+			box.modulate_color = Color(0.66,0.72,0.85,0.78)
+		button.add_theme_stylebox_override(state,box)
+		var prop: String = "font_color" if state == "normal" else "font_" + state + "_color"
+		button.add_theme_color_override(prop, Color.WHITE if pressed else color)
+
+
 static func panel(color: Color, padding := 0, radius := 0) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	style.set_content_margin_all(padding)
 	style.set_corner_radius_all(radius)
 	return style
+
+
+static func fit(text: String, font: Font, fs: int, width: float) -> int:
+	while fs > 11 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x > width:
+		fs -= 1
+	return fs
 
 
 static func title(text: String, size: int, color := PAPER) -> Label:
@@ -103,6 +156,7 @@ static func title(text: String, size: int, color := PAPER) -> Label:
 static func icon(texture: Texture2D, width: int) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.texture = texture
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rect.custom_minimum_size = Vector2(width,width)
@@ -113,24 +167,24 @@ static func icon(texture: Texture2D, width: int) -> TextureRect:
 static func theme() -> Theme:
 	var t := Theme.new()
 	t.default_font = body_font
-	t.default_font_size = 14
-	t.set_font("bold_font", "RichTextLabel", display_font)
+	t.default_font_size = 15
+	t.set_font("bold_font", "RichTextLabel", name_font)
 	t.set_color("default_color", "RichTextLabel", PAPER)
-	t.set_color("font_color", "Button", PAPER)
-	t.set_color("font_hover_color", "Button", Color.WHITE)
-	t.set_font("font","Button",display_font)
+	t.set_color("font_color", "Button", NAVY)
+	t.set_color("font_hover_color", "Button", INK)
+	t.set_color("font_pressed_color", "Button", PAPER)
+	t.set_color("font_hover_pressed_color", "Button", PAPER)
+	t.set_font("font","Button",name_font)
 	t.set_font_size("font_size","Button",18)
-	for state in ["normal","hover","pressed","focus","disabled"]:
-		var st := panel(Color("#1b354c"), 8, 5)
-		st.content_margin_left = 12
-		st.content_margin_right = 12
-		st.border_color = Color("#33516d")
-		st.set_border_width_all(1)
-		if state == "hover" or state == "pressed":
-			st.bg_color = Color("#245177")
-			st.border_color = Color("#75d4ff")
-		if state == "focus":
-			st.bg_color = Color.TRANSPARENT
-			st.border_color = GOLD
-		t.set_stylebox(state, "Button", st)
+	for state in ["normal","hover","pressed","hover_pressed","disabled"]:
+		t.set_stylebox(state, "Button", skin("blue" if "pressed" in state else "ice",12,1.08 if state == "hover" else 1.0))
+	var focus := panel(Color.TRANSPARENT,0,4)
+	focus.border_color = GOLD
+	focus.set_border_width_all(2)
+	t.set_stylebox("focus","Button",focus)
+	t.set_stylebox("panel","PopupMenu",skin("navy",14))
+	t.set_stylebox("hover","PopupMenu",panel(Color("#366eac"),5))
+	t.set_stylebox("panel","TooltipPanel",skin("navy",13))
+	t.set_color("font_color","TooltipLabel",PAPER)
+	t.set_stylebox("panel","AcceptDialog",skin("navy",14))
 	return t

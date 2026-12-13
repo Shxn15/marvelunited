@@ -35,20 +35,28 @@ func refresh() -> void:
 	visible = not game.is_busy() and game.phase != GameController.Phase.VILLAIN and hero != null
 	if not visible:
 		return
+	var header := PanelContainer.new()
+	header.add_theme_stylebox_override("panel",TableStyle.skin("blue",12))
+	header.custom_minimum_size = Vector2(231,82)
 	var current := HBoxContainer.new()
-	current.add_theme_constant_override("separation",9)
-	current.add_child(TableStyle.icon(TableStyle.portrait(hero.id),53))
+	current.add_theme_constant_override("separation",8)
+	current.add_child(TableStyle.icon(TableStyle.portrait(hero.id),54))
 	var title := VBoxContainer.new()
-	title.add_theme_constant_override("separation",-4)
+	title.add_theme_constant_override("separation",-2)
 	title.alignment = BoxContainer.ALIGNMENT_CENTER
-	title.add_child(TableStyle.title(hero.name.to_upper(),24))
+	var fs := TableStyle.fit(hero.name.to_upper(), TableStyle.display_font, 21, 148)
+	title.add_child(TableStyle.title(hero.name.to_upper(),fs))
 	_state = TableStyle.title("KARTE WÄHLEN",16,TableStyle.GOLD)
+	_state.add_theme_font_override("font",TableStyle.name_font)
 	title.add_child(_state)
 	current.add_child(title)
 	if game.crisis_tokens.has(hero):
-		current.add_child(TableStyle.icon(preload("res://assets/textures/tokens/crisis.svg"),32))
-		current.add_child(TableStyle.title("×%d" % game.crisis_tokens[hero],20,TableStyle.GOLD))
-	_rows.add_child(current)
+		var crisis := HBoxContainer.new()
+		crisis.add_child(TableStyle.icon(preload("res://assets/textures/tokens/crisis.svg"),22))
+		crisis.add_child(TableStyle.title("×%d" % game.crisis_tokens[hero],16,TableStyle.GOLD))
+		title.add_child(crisis)
+	header.add_child(current)
+	_rows.add_child(header)
 	if game.phase != GameController.Phase.HERO_ACTIONS:
 		return
 	_state.text = "AKTIONEN"
@@ -57,7 +65,11 @@ func refresh() -> void:
 		var used := int(game.turn.spent.get(sym,0))
 		var total := used + game.remaining(sym)
 		if total > 0:
-			_add_button(sym, Sym.label(sym), used, total, not _matches(actions,sym).is_empty())
+			var matches := _matches(actions,sym)
+			_add_button(sym, Sym.label(sym), used, total, not matches.is_empty())
+			for action in matches:
+				if action.kind in ["attack_thug","rescue"] and action.cost > 1:
+					_buttons[sym].tooltip_text += "\n%s kostet 2 Symbole." % ("Kampf" if action.kind == "attack_thug" else "Rettung")
 	var card: HeroCard = game.turn.card
 	if card.has_special():
 		var reason := game.special_unavailable_reason()
@@ -70,35 +82,31 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 	var btn := Button.new()
 	btn.name = sym
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.custom_minimum_size = Vector2(198,61)
+	btn.custom_minimum_size = Vector2(231,68)
 	btn.disabled = used >= total or not legal
 	btn.mouse_default_cursor_shape = Control.CURSOR_ARROW if btn.disabled else Control.CURSOR_POINTING_HAND
 	var tint: Color = ActionArt.COLORS[sym]
-	for state in ["normal","hover","pressed","disabled"]:
-		var bg := TableStyle.panel(Color("#0c1e32f7"), 0, 5)
-		bg.border_color = TableStyle.RULE if state == "normal" else tint
-		bg.set_border_width_all(1)
-		bg.border_width_left = 4
-		if state in ["hover","pressed"]:
-			bg.bg_color = Color("#18364d").lerp(tint,0.12)
+	for state in ["normal","hover","pressed","disabled","hover_pressed"]:
+		var bg := TableStyle.skin("navy" if state in ["normal","disabled"] else "blue",8)
 		btn.add_theme_stylebox_override(state,bg)
 	var badge := Panel.new()
-	badge.position = Vector2(8,4)
-	badge.size = Vector2(54,53)
-	badge.add_theme_stylebox_override("panel",TableStyle.panel(TableStyle.PAPER,0,4))
+	badge.position = Vector2(12,8)
+	badge.size = Vector2(49,47)
+	badge.add_theme_stylebox_override("panel",TableStyle.panel(TableStyle.PAPER,0,6))
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(badge)
-	var icon := TableStyle.icon(ActionArt.ICONS[sym],54)
+	var icon := TableStyle.icon(ActionArt.ICONS[sym],47)
+	icon.position.x = 1
 	badge.add_child(icon)
-	var label := TableStyle.title(title.to_upper(),18,tint)
-	label.position = Vector2(73,6)
-	if label.get_minimum_size().x > 118:
-		label.add_theme_font_size_override("font_size",15)
+	var fs := TableStyle.fit(title.to_upper(),TableStyle.name_font,18,142)
+	var label := TableStyle.title(title.to_upper(),fs,tint)
+	label.add_theme_font_override("font",TableStyle.name_font)
+	label.position = Vector2(73,7)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(label)
 	var value := "%d / %d" % [used,total]
 	var count := TableStyle.title(value if sym != "special" else ("BENUTZT" if used > 0 else "SPEZIAL"),18)
-	count.position = Vector2(73,28)
+	count.position = Vector2(73,30)
 	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(count)
 	if sym != "special":
@@ -106,14 +114,14 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 			var pip := ColorRect.new()
 			pip.color = tint if i >= used else Color("#38526c")
 			pip.size = Vector2(9,8)
-			pip.position = Vector2(174-12*i,37)
+			pip.position = Vector2(199-12*i,39)
 			pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			btn.add_child(pip)
 	btn.tooltip_text = "%s · %d von %d verbraucht" % [title,used,total]
 	if not legal and used < total:
 		btn.tooltip_text += "\nAn diesem Ort gibt es kein passendes Ziel."
 	if btn.disabled:
-		btn.modulate = Color(0.65,0.7,0.76,0.68)
+		btn.modulate = Color(0.72,0.80,0.91,0.8)
 	btn.pressed.connect(_press.bind(sym))
 	_rows.add_child(btn)
 	_buttons[sym] = btn
@@ -146,7 +154,7 @@ func _press(sym: String) -> void:
 		available = available.filter(func(a): return a.kind != "move")
 		if not available.is_empty():
 			show_choices(available, sym)
-	elif available.size() == 1 and sym != Sym.WILD:
+	elif available.size() == 1 and sym != Sym.WILD and available[0].get("cost",1) == 1:
 		_choose(available.front())
 	else:
 		show_choices(available, sym)
@@ -167,6 +175,10 @@ func show_choices(actions: Array, group := "threat") -> void:
 			"attack_thug": b.text = "Handlanger besiegen"
 			"attack_villain": b.text = game.villain.name + " angreifen"
 			"threat": b.text = game.locations[game.active_hero().location].threat.name
+			"clear_crisis": b.text = "Krise entfernen"
+		if action.kind in ["attack_thug","rescue"] and action.cost > 1:
+			b.text += "  ×%d" % action.cost
+		b.add_theme_font_size_override("font_size",TableStyle.fit(b.text,TableStyle.name_font,17,178))
 		b.tooltip_text = action.label
 		b.pressed.connect(_choose.bind(action))
 		_choices.add_child(b)

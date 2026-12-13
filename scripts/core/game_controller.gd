@@ -232,6 +232,8 @@ func can_damage_villain() -> bool:
 	if not villain_damageable:
 		return false
 	for loc in locations:
+		if villain.protected_by_location_crises and crisis_tokens.has(loc):
+			return false
 		if loc.has_passive("villain_invulnerable"):
 			return false
 	return true
@@ -342,12 +344,16 @@ func trigger_bam(include_threats: bool) -> void:
 func _trigger_threat(loc: LocationState) -> void:
 	var t := loc.threat
 	cue({"kind":"effect","title":t.name,"location":loc.index,"message":t.text,"art":t.art})
-	queue_effects(t.effects, {"location": loc.index, "threat": t})
+	var context := {"location": loc.index, "threat": t}
+	if t.trigger == "hero_starts":
+		context.hero = active_hero()
+	queue_effects(t.effects, context)
 
 
 func _villain_spawn(card: MasterPlanCard) -> void:
 	var n := locations.size()
 	var offsets := {"left": -1, "center": 0, "right": 1}
+	var steps := []
 	# Im Uhrzeigersinn: links-Nachbar, Schurkenort, rechts-Nachbar; jeweils erst Handlanger, dann Zivilisten.
 	for key in MasterPlanCard.SPAWN_KEYS:
 		var toks: Array = card.spawn.get(key, [])
@@ -356,7 +362,8 @@ func _villain_spawn(card: MasterPlanCard) -> void:
 		var li: int = (villain.location + int(offsets[key]) + n) % n
 		for t in [Sym.THUG, Sym.CIVILIAN]:
 			for i in toks.count(t):
-				place_token(li, t)
+				steps.append(place_token.bind(li, t))
+	_add_steps(steps)
 
 
 func _villain_special(card: MasterPlanCard) -> void:
@@ -385,7 +392,8 @@ func place_token(loc_index: int, token: String) -> void:
 		if villain.full_board_loss and locations.all(func(l): return l.free_slots() == 0):
 			_lose("Alle Orte sind vollständig belegt.")
 	else:
-		log_msg("  [color=#ffab40]Ueberlauf in %s![/color] %s" % [loc.name, villain.overflow_text])
+		log_msg("  [color=#ffab40]Überlauf in %s![/color] %s" % [loc.name, villain.overflow_text])
+		cue({"kind":"overflow", "location":loc_index, "token":token, "message":villain.overflow_text})
 		queue_effects(villain.overflow_effects, {"location": loc_index})
 
 
@@ -393,6 +401,9 @@ func add_crisis(target, amount := 1) -> void:
 	if target != null and amount > 0:
 		crisis_tokens[target] = int(crisis_tokens.get(target, 0)) + amount
 		log_msg("  %s erhält %d Krisenmarker." % [target.name, amount])
+		if target is LocationState or target is HeroState:
+			cue({"kind":"crisis", "title":target.name, "amount":amount,
+				"location":target.index if target is LocationState else target.location})
 
 
 func remove_crisis(target) -> void:
@@ -403,9 +414,11 @@ func remove_crisis(target) -> void:
 
 
 func advance_plot(amount: int) -> void:
-	if villain.plot_max <= 0:
+	if villain.plot_max <= 0 or game_over or amount <= 0:
 		return
-	villain.plot_value += amount
+	var previous := villain.plot_value
+	villain.plot_value = mini(villain.plot_max, previous + amount)
+	cue({"kind":"plot", "from":previous, "to":villain.plot_value})
 	log_msg("  %s-Leiste: %d/%d" % [villain.plot_name, villain.plot_value, villain.plot_max])
 	if villain.plot_value >= villain.plot_max:
 		_lose("%s hat seinen Plan vollendet (%s-Leiste voll)." % [villain.name, villain.plot_name])
@@ -438,6 +451,9 @@ func _start_hero_turn() -> void:
 		_add_steps([_finish_hero_turn.bind(false)])
 		return
 	phase = Phase.HERO_PLAY
+	var loc: LocationState = locations[h.location]
+	if loc.has_active_threat() and loc.threat.trigger == "hero_starts":
+		_add_steps([_trigger_threat.bind(loc)])
 
 
 func _play_card(index: int) -> void:
@@ -478,18 +494,35 @@ func _pool_has(sym: String) -> bool:
 	return remaining(sym) + remaining(Sym.WILD) > 0
 
 
-## Kürzeste Entfernung auf dem Ring. Derselbe Preis gilt für Ziehen und Ortswahl.
+## Jeder verlassene Ort zählt. Eine Falle kann die längere Route billiger machen.
 func move_targets() -> Dictionary:
 	var targets := {}
 	if is_busy() or phase != Phase.HERO_ACTIONS:
 		return targets
-	var steps := remaining(Sym.MOVE) + remaining(Sym.WILD)
-	for i in locations.size():
-		var d := absi(active_hero().location - i)
-		d = mini(d, locations.size() - d)
-		if d > 0 and d <= steps:
-			targets[i] = d
+	var budget := remaining(Sym.MOVE) + remaining(Sym.WILD)
+	for direction in [-1, 1]:
+		var index := active_hero().location
+		var cost := 0
+		for step in locations.size() - 1:
+			cost += 2 if locations[index].has_passive("entangling_trap") else 1
+			if cost > budget:
+				break
+			index = posmod(index + direction, locations.size())
+			targets[index] = mini(cost, int(targets.get(index, cost)))
 	return targets
+
+
+func _can_clear_crisis(loc: LocationState, symbol: String) -> bool:
+	return villain.protected_by_location_crises and loc.tokens.is_empty() \
+		and crisis_tokens.has(loc) and symbol in [Sym.ATTACK, Sym.HEROIC] and _pool_has(symbol)
+
+
+func _person_cost(loc: LocationState, token: String) -> int:
+	return 2 if loc.has_passive("elite_thugs" if token == Sym.THUG else "explosive_trap") else 1
+
+
+func _can_remove(loc: LocationState, token: String, sym: String) -> bool:
+	return loc.count(token) > 0 and remaining(sym) + remaining(Sym.WILD) >= _person_cost(loc, token)
 
 
 ## Kartensymbol vor Joker, erst danach gespeicherte Aktionsmarker verbrauchen.
@@ -556,12 +589,15 @@ func get_actions() -> Array:
 	for n in targets:
 		actions.append({"kind": "move", "to": n, "cost": targets[n], "label": "Nach %s" % locations[n].name})
 	if _pool_has(Sym.ATTACK):
-		if loc.count(Sym.THUG) > 0:
-			actions.append({"kind": "attack_thug", "label": "Angriff: Handlanger besiegen"})
+		if _can_remove(loc, Sym.THUG, Sym.ATTACK):
+			actions.append({"kind":"attack_thug", "cost":_person_cost(loc, Sym.THUG), "label":"Angriff · Handlanger besiegen"})
 		if villain.location == h.location and can_damage_villain():
 			actions.append({"kind": "attack_villain", "label": "Angriff: %s 1 Schaden" % villain.name})
-	if _pool_has(Sym.HEROIC) and loc.count(Sym.CIVILIAN) > 0:
-		actions.append({"kind": "rescue", "label": "Heldentat: Zivilist retten"})
+	if _can_remove(loc, Sym.CIVILIAN, Sym.HEROIC):
+		actions.append({"kind":"rescue", "cost":_person_cost(loc, Sym.CIVILIAN), "label":"Heldentat · Zivilist retten"})
+	for sym in [Sym.ATTACK, Sym.HEROIC]:
+		if _can_clear_crisis(loc, sym):
+			actions.append({"kind":"clear_crisis", "symbol":sym, "label":"Krise entfernen · " + Sym.label(sym)})
 	if loc.has_active_threat():
 		for s in Sym.ACTIONS:
 			if loc.threat.needs(s) and _pool_has(s):
@@ -601,20 +637,32 @@ func _do_action(a: Dictionary) -> void:
 				for step in cost:
 					src += _pay(Sym.MOVE, wild)
 				move_hero(h, target, src)
-		"attack_thug":
-			var slot := int(a.get("slot", locations[h.location].tokens.find(Sym.THUG)))
-			if _pool_has(Sym.ATTACK) and locations[h.location].remove_token(Sym.THUG, slot):
-				log_msg("  Angriff%s:" % _pay(Sym.ATTACK, wild))
-				_record_defeat_thug(h.location, slot)
+		"attack_thug", "rescue":
+			var loc: LocationState = locations[h.location]
+			var token := Sym.THUG if a.kind == "attack_thug" else Sym.CIVILIAN
+			var symbol := Sym.ATTACK if token == Sym.THUG else Sym.HEROIC
+			var slot := int(a.get("slot", loc.tokens.find(token)))
+			if slot >= 0 and _can_remove(loc, token, symbol) and loc.remove_token(token, slot):
+				var cost := _person_cost(loc, token)
+				var src := ""
+				for step in cost:
+					src += _pay(symbol, wild and step == 0)
+				log_msg("  %d × %s%s" % [cost, Sym.label(symbol), src])
+				if token == Sym.THUG:
+					_record_defeat_thug(h.location, slot)
+				else:
+					_record_rescue_civilian(h.location, slot)
+		"clear_crisis":
+			var loc: LocationState = locations[h.location]
+			var symbol := str(a.get("symbol", ""))
+			if _can_clear_crisis(loc, symbol):
+				var source := _pay(symbol, wild)
+				remove_crisis(loc)
+				log_msg("  %s%s entfernt 1 Krise in %s." % [Sym.label(symbol), source, loc.name])
 		"attack_villain":
 			if _pool_has(Sym.ATTACK) and villain.location == h.location and can_damage_villain():
 				log_msg("  Angriff%s:" % _pay(Sym.ATTACK, wild))
 				damage_villain(1)
-		"rescue":
-			var slot := int(a.get("slot", locations[h.location].tokens.find(Sym.CIVILIAN)))
-			if _pool_has(Sym.HEROIC) and locations[h.location].remove_token(Sym.CIVILIAN, slot):
-				log_msg("  Heldentat%s:" % _pay(Sym.HEROIC, wild))
-				_record_rescue_civilian(h.location, slot)
 		"threat":
 			var s := str(a["symbol"])
 			var loc: LocationState = locations[h.location]

@@ -9,6 +9,7 @@ const ART := {
 	"ultron": preload("res://assets/textures/turns/ultron.webp")
 }
 const ACCENTS := {
+	"taskmaster": Color("#75c7fc"), "red_skull": Color("#ff3421"),
 	"iron_man": Color("#ffc033"), "black_widow": Color("#ff4542"), "ultron": Color("#ff5433")
 }
 const DURATION := 1.24
@@ -39,7 +40,7 @@ func _next() -> void:
 		return
 	var actor: Array = _queue.pop_front()
 	_actor = actor[0]
-	_name_text = str(actor[1]).to_upper() + "’S TURN"
+	_name_text = str(actor[1]).to_upper() + " AM ZUG"
 	_elapsed = 0.0
 	show()
 	queue_redraw()
@@ -57,7 +58,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event is InputEventKey and event.pressed and event.keycode in [KEY_SPACE,KEY_ESCAPE]:
+	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE,KEY_ESCAPE]:
 		get_viewport().set_input_as_handled()
 		_next()
 
@@ -83,7 +84,7 @@ func _draw() -> void:
 	var dx := (entrance-1.0+exit)*size.x
 	var k := minf(size.x/1536.0,size.y/860.0)
 	var accent: Color = ACCENTS.get(_actor, TableStyle.GOLD)
-	var hostile := _actor == "ultron"
+	var hostile := _actor in ["ultron","red_skull","taskmaster"]
 	var paper := Color("#ffd059") if not hostile else Color("#ff4846")
 	draw_rect(Rect2(Vector2.ZERO,size),Color(0.01,0.03,0.08,0.47 * (entrance-exit)))
 	var center := size*Vector2(0.5,0.47)+Vector2(dx,0)

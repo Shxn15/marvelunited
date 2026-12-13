@@ -9,3 +9,4 @@ build/
 
 *.gd.uid
 *.gdshader.uid
+/assets/heroes/iron_man/model_0.png

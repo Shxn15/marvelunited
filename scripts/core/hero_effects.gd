@@ -19,7 +19,7 @@ static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 			"remote_attack":
 				var has_target := false
 				for i in game.neighbors(hero.location):
-					if not _targets(game, i).is_empty():
+					if not _targets(game, i, int(effect.amount)).is_empty():
 						has_target = true
 				if not has_target:
 					return "An keinem Nachbarort gibt es ein angreifbares Ziel."
@@ -43,10 +43,10 @@ static func _give_other_wild(game, _p: Dictionary, ctx: Dictionary) -> void:
 		game.log_msg("%s erhält einen Joker-Marker." % h.name)
 	game.ask("Leadership · Wer erhält einen Joker?", options, give, ctx.hero, "hero")
 
-static func _targets(game, loc_index: int) -> Array:
+static func _targets(game, loc_index: int, damage: int) -> Array:
 	var loc: LocationState = game.locations[loc_index]
 	var options := []
-	if loc.count(Sym.THUG) > 0:
+	if loc.count(Sym.THUG) > 0 and damage >= game._person_cost(loc, Sym.THUG):
 		options.append({"label":"Handlanger","value":"thug"})
 	if loc.has_active_threat() and loc.threat.henchman:
 		options.append({"label":loc.threat.name,"value":"henchman"})
@@ -58,7 +58,8 @@ static func _hit(game, loc_index: int, kind: String, amount: int) -> void:
 	var loc: LocationState = game.locations[loc_index]
 	match kind:
 		"thug":
-			game.defeat_thug(loc_index)
+			if amount >= game._person_cost(loc, Sym.THUG):
+				game.defeat_thug(loc_index)
 		"henchman":
 			if loc.has_active_threat() and loc.threat.henchman:
 				for i in amount:
@@ -72,21 +73,24 @@ static func _hit(game, loc_index: int, kind: String, amount: int) -> void:
 static func _attack(game, hero: HeroState, loc_index: int, amount: int, single: bool = false) -> void:
 	if amount <= 0 or game.game_over:
 		return
-	var targets := _targets(game, loc_index)
+	var targets := _targets(game, loc_index, amount)
 	if targets.is_empty():
 		game.log_msg("Spezialangriff: kein weiteres angreifbares Ziel.")
 		return
 	var hit := func(kind: String):
-		_hit(game, loc_index, kind, amount if single else 1)
-		if not single and amount > 1:
-			game._add_steps([_attack.bind(game, hero, loc_index, amount - 1)])
+		var spent := amount if single else 1
+		if kind == "thug" and not single:
+			spent = game._person_cost(game.locations[loc_index], Sym.THUG)
+		_hit(game, loc_index, kind, spent)
+		if amount > spent:
+			game._add_steps([_attack.bind(game, hero, loc_index, amount - spent)])
 	game.ask("Spezialangriff · %s" % game.locations[loc_index].name, targets, hit, hero, "option")
 
 static func _remote_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	for i in game.neighbors(hero.location):
-		if not _targets(game,i).is_empty():
+		if not _targets(game, i, int(p.amount)).is_empty():
 			options.append({"label":game.locations[i].name,"value":i})
 	var hit := func(i: int):
 		_attack(game, hero, i, int(p.amount))
@@ -100,7 +104,7 @@ static func _hulk_smash(game, _p: Dictionary, ctx: Dictionary) -> void:
 		loc.remove_token(Sym.CIVILIAN)
 	var steps := []
 	for n in loc.count(Sym.THUG):
-		steps.append(game.defeat_thug.bind(i))
+		steps.append(_hit.bind(game,i,"thug",1))
 	if loc.has_active_threat() and loc.threat.henchman:
 		steps.append(_hit.bind(game,i,"henchman",1))
 	for other in game.heroes:

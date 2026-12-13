@@ -42,6 +42,7 @@ func _init() -> void:
 	register("log", _log_effect)
 	LocationEffects.register_into(self)
 	HeroEffects.register_into(self)
+	VillainEffects.register_into(self)
 
 
 func register(op: String, fn: Callable) -> void:
@@ -123,8 +124,10 @@ func _damage_heroes(game, p: Dictionary, ctx: Dictionary) -> void:
 		if not fallback.is_empty():
 			game.queue_effects(fallback, ctx)
 		return
+	var steps := []
 	for h in targets:
-		game.damage_hero(h, int(p.get("amount", 1)))
+		steps.append(game.damage_hero.bind(h, int(p.get("amount", 1))))
+	game._add_steps(steps)
 
 
 func _advance_plot(game, p: Dictionary, _ctx: Dictionary) -> void:
@@ -133,9 +136,11 @@ func _advance_plot(game, p: Dictionary, _ctx: Dictionary) -> void:
 
 func _spawn(game, p: Dictionary, ctx: Dictionary) -> void:
 	var token := str(p.get("token", Sym.THUG))
+	var steps := []
 	for l in resolve_locations(game, str(p.get("where", "here")), ctx):
 		for i in int(p.get("amount", 1)):
-			game.place_token(l, token)
+			steps.append(game.place_token.bind(l, token))
+	game._add_steps(steps)
 
 
 func _defeat_thugs(game, p: Dictionary, ctx: Dictionary) -> void:
@@ -222,7 +227,10 @@ func _set_villain_interval(game, p: Dictionary, _ctx: Dictionary) -> void:
 
 func _set_villain_damageable(game, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.villain_damageable = true
-	game.log_msg("  %s kann jetzt Schaden erleiden!" % game.villain.name)
+	if game.can_damage_villain():
+		game.log_msg("  %s kann jetzt Schaden erleiden!" % game.villain.name)
+	else:
+		game.log_msg("  Zwei Missionen erfüllt. %s ist noch geschützt." % game.villain.name)
 
 
 func _log_effect(game, p: Dictionary, _ctx: Dictionary) -> void:
