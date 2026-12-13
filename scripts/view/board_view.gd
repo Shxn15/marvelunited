@@ -24,6 +24,8 @@ const DRAG_THRESHOLD := 6.0  # Pixel, ab denen ein Klick als Ziehen zaehlt
 const ROTATE_SPEED := 0.008
 const PITCH_SPEED := 0.25
 const CALM_FOV := 25.0
+const CALM_PAN_SPEED := 10.0
+const CALM_PAN_LIMIT := 22.0
 
 ## Bildschirmbereich, den die HUD verdeckt (in Pixeln) - das Brett wird im freien
 ## Bereich zentriert. Wird von main.gd aus der HUD gesetzt.
@@ -45,6 +47,7 @@ var _pitch := PITCH_DEFAULT
 var _distance := DIST_DEFAULT
 var _target_distance := DIST_DEFAULT
 var _focus := Vector3.ZERO
+var _calm_target := Vector3.ZERO
 var _pressing := false
 var _dragged := false
 var _press_pos := Vector2.ZERO
@@ -160,6 +163,9 @@ func set_camera_mode(calm: bool) -> void:
 	if _pressing or _grab != null:
 		_cancel()
 	calm_camera = calm
+	if calm:
+		_calm_target = _focus
+		_calm_target.y = 0.0
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE if calm else Camera3D.PROJECTION_ORTHOGONAL
 	if calm:
 		camera.fov = CALM_FOV
@@ -169,6 +175,7 @@ func set_camera_mode(calm: bool) -> void:
 
 
 func reset_camera() -> void:
+	_calm_target = Vector3.ZERO
 	_target_distance = DIST_DEFAULT
 	_yaw = 0.0
 	_pitch = PITCH_DEFAULT
@@ -178,6 +185,16 @@ func reset_camera() -> void:
 
 
 func inspect_location(idx: int) -> void:
+	if calm_camera:
+		if idx == DASHBOARD:
+			_set_calm_focus(_core.position + Vector3(0, 0, 0.54))
+			_target_distance = 6.85
+		elif idx >= 0 and idx < location_views.size():
+			_set_calm_focus(location_position(idx))
+			_target_distance = 7.85
+		else:
+			reset_camera()
+		return
 	if idx == _inspect:
 		reset_camera()
 	elif idx >= 0 and idx < location_views.size():
@@ -283,7 +300,8 @@ func select_move(on: bool, prefer_wild := false) -> void:
 	if moving:
 		if _inspect != -1:
 			_show_location(-1)
-		_target_distance = maxf(_target_distance, DIST_DEFAULT)
+		if not calm_camera:
+			_target_distance = maxf(_target_distance, DIST_DEFAULT)
 		location_unhovered.emit(-1)
 	_highlight()
 	move_mode_changed.emit(moving)
@@ -419,6 +437,8 @@ func _release(pos: Vector2) -> void:
 		location_clicked.emit(idx)
 		return
 	if game.is_busy() or game.phase != GameController.Phase.HERO_ACTIONS:
+		if calm_camera and not carried and game.pending.is_empty():
+			_focus_calm_click(pos, idx)
 		return
 	var slot := _marker_at(pos)
 	var hero := game.active_hero()
@@ -440,6 +460,51 @@ func _release(pos: Vector2) -> void:
 		var actions := game.get_actions().filter(func(a): return a.kind == "threat")
 		if not actions.is_empty():
 			threat_clicked.emit(actions)
+			return
+	if calm_camera and not carried and game.pending.is_empty():
+		_focus_calm_click(pos, idx)
+
+
+## A normal click selects an orbit center, without changing zoom or hiding cards.
+func _focus_calm_click(pixel: Vector2, idx: int) -> void:
+	if idx >= 0 and idx < location_views.size():
+		_set_calm_focus(location_position(idx))
+		return
+	var point := world_point(pixel)
+	if point.is_finite() and absf(point.x) <= 4.32 and point.z >= -2.6 and point.z <= 4.82:
+		_set_calm_focus(point)
+
+
+func _set_calm_focus(point: Vector3) -> void:
+	if _inspect != -1:
+		_show_location(-1)
+	_calm_target = Vector3(clampf(point.x, -CALM_PAN_LIMIT, CALM_PAN_LIMIT), 0.0,
+		clampf(point.z, -CALM_PAN_LIMIT, CALM_PAN_LIMIT))
+	_hover = -1
+	location_unhovered.emit(-1)
+
+
+## Movement is relative to camera yaw and scales with zoom for precision.
+func _pan_calm(direction: Vector2, delta: float) -> void:
+	if direction.is_zero_approx():
+		return
+	var local := direction.limit_length(1.0)
+	var right := Vector3(cos(_yaw), 0, -sin(_yaw))
+	var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
+	var speed := CALM_PAN_SPEED * clampf(_distance / DIST_DEFAULT, 0.22, 1.2)
+	_set_calm_focus(_calm_target + (right * local.x + forward * local.y) * speed * delta)
+
+
+func _read_calm_pan(delta: float) -> void:
+	if _grab != null or not get_window().has_focus():
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused is LineEdit or focused is TextEdit or focused is Slider:
+		return
+	var direction := Vector2(
+		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+		float(Input.is_physical_key_pressed(KEY_W)) - float(Input.is_physical_key_pressed(KEY_S)))
+	_pan_calm(direction, delta)
 
 
 ## Zoom-Anteil: 0 = ganz rausgezoomt (ganzes Brett), 1 = ganz nah am Helden.
@@ -469,6 +534,9 @@ func _process(delta: float) -> void:
 	if _inspect != DASHBOARD:
 		hero_pos.y += 0.96 * smoothstep(0.73 if _inspect >= 0 else 0.45, 1.0, t)
 	var wanted_focus := Vector3.ZERO.lerp(hero_pos, smoothstep(0.0, 0.78, t))
+	if calm_camera:
+		_read_calm_pan(delta)
+		wanted_focus = _calm_target
 	_focus = _focus.lerp(wanted_focus, minf(1.0, delta * 8.0))
 
 	var pitch_rad := deg_to_rad(_pitch)
@@ -547,7 +615,7 @@ func sync(animate := true) -> void:
 	_hover = -1
 	location_unhovered.emit(-1)
 	select_move(false)
-	if game.waiting and zoom_amount() > 0.0:
+	if not calm_camera and game.waiting and zoom_amount() > 0.0:
 		_target_distance = DIST_DEFAULT
 	if not game.waiting or not _initialized:
 		_place_pucks(animate and _initialized)

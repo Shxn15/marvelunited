@@ -9,6 +9,9 @@ signal camera_mode_changed(calm: bool)
 const CAMERA_SETTINGS_PATH := "user://camera_settings.cfg"
 var calm_camera := false
 var _camera_menu: PopupMenu
+var _music_dialog: AcceptDialog
+var _music_slider: HSlider
+var _music_percent: Label
 
 const RIGHT_W := 382
 const TOP_H := 92
@@ -157,17 +160,28 @@ func _build_storyline() -> void:
 	var settings := MenuButton.new()
 	settings.text = "Einstellungen"
 	settings.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	settings.tooltip_text = "Kameraansicht wechseln"
+	settings.tooltip_text = "Kamera und Musik einstellen"
 	row.add_child(settings)
 	_camera_menu = settings.get_popup()
 	_camera_menu.add_radio_check_item("Kamera: Klassisch (orthografisch)", 0)
 	_camera_menu.add_radio_check_item("Kamera: Ruhig (25 Grad Perspektive)", 1)
 	_camera_menu.set_item_checked(1 if calm_camera else 0, true)
+	_camera_menu.add_separator()
+	_camera_menu.add_item("Musiklautstärke …", 10)
+	_camera_menu.add_item("Musikordner öffnen", 11)
 	_camera_menu.id_pressed.connect(_select_camera_mode)
 	bg.content_margin_right = 20
 
 
 func _select_camera_mode(id: int) -> void:
+	if id == 10:
+		_show_music_settings()
+		return
+	if id == 11:
+		_open_music_folder()
+		return
+	if id != 0 and id != 1:
+		return
 	calm_camera = id == 1
 	_camera_menu.set_item_checked(0, not calm_camera)
 	_camera_menu.set_item_checked(1, calm_camera)
@@ -177,6 +191,64 @@ func _select_camera_mode(id: int) -> void:
 	if config.save(CAMERA_SETTINGS_PATH) != OK:
 		push_warning("Kameraeinstellung konnte nicht gespeichert werden.")
 	camera_mode_changed.emit(calm_camera)
+
+
+func _show_music_settings() -> void:
+	var music = get_node_or_null("/root/MusicManager")
+	if music == null:
+		return
+	if _music_dialog == null:
+		_music_dialog = AcceptDialog.new()
+		_music_dialog.title = "Hintergrundmusik"
+		_music_dialog.exclusive = true
+		_music_dialog.get_ok_button().text = "Schließen"
+		_root.add_child(_music_dialog)
+		var content := VBoxContainer.new()
+		content.custom_minimum_size = Vector2(360, 0)
+		content.add_theme_constant_override("separation", 12)
+		_music_dialog.add_child(content)
+		var row := HBoxContainer.new()
+		content.add_child(row)
+		var label := Label.new()
+		label.text = "Musiklautstärke"
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+		_music_percent = Label.new()
+		row.add_child(_music_percent)
+		_music_slider = HSlider.new()
+		_music_slider.min_value = 0
+		_music_slider.max_value = 100
+		_music_slider.step = 1
+		_music_slider.value_changed.connect(_change_music_volume)
+		content.add_child(_music_slider)
+		var folder := Button.new()
+		folder.text = "Musikordner der aktuellen Map öffnen"
+		folder.pressed.connect(_open_music_folder)
+		content.add_child(folder)
+	_music_slider.set_value_no_signal(music.music_volume)
+	_music_percent.text = "%d%%" % roundi(music.music_volume)
+	_music_dialog.popup_centered()
+
+
+func _change_music_volume(value: float) -> void:
+	var music = get_node_or_null("/root/MusicManager")
+	if music != null:
+		music.set_music_volume(value)
+	_music_percent.text = "%d%%" % roundi(value)
+
+
+func _open_music_folder() -> void:
+	var music = get_node_or_null("/root/MusicManager")
+	if music == null:
+		return
+	if music.open_music_folder() != OK:
+		var dialog := AcceptDialog.new()
+		dialog.title = "Musikordner"
+		dialog.dialog_text = "Der Ordner konnte nicht geöffnet werden:\n" + str(music.map_folder())
+		_root.add_child(dialog)
+		dialog.confirmed.connect(dialog.queue_free)
+		dialog.canceled.connect(dialog.queue_free)
+		dialog.popup_centered()
 
 
 func _toggle_summary(on: bool) -> void:

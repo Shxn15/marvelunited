@@ -35,6 +35,8 @@ Ultron startet bei zwei, drei oder vier Helden mit **4, 8 oder 11 Lebenspunkten*
 **Kamera und Übersicht**
 
 - Unter **Einstellungen** oben rechts lässt sich zwischen **Klassisch (orthografisch)** und **Ruhig (25 Grad Perspektive)** wechseln. Die zweite Kamera nutzt ein enges Sichtfeld mit größerem Abstand und einen festen Bildmaßstab beim Neigen. Die Perspektive und die Verkürzung flacher Karten bleiben sichtbar. Beide Modi behalten Drehung, Zoom und Nahansicht. Die Auswahl wird lokal gespeichert; standardmäßig bleibt die klassische Ansicht aktiv.
+- Im ruhigen Kameramodus verschieben **WASD** den Kamerafokus relativ zur Blickrichtung. Ein normaler Linksklick auf einen Ort oder das Dashboard fixiert den Zoom-Fokus, ohne andere Orte auszublenden; Spielaktionen behalten Vorrang. R setzt die Kamera zurück. Der Fokus bleibt beim Zugwechsel erhalten.
+- Unter **Einstellungen** lassen sich außerdem die Musiklautstärke (0–100 %, lokal gespeichert) einstellen und der Musikordner der aktuellen Map öffnen. Eigene MP3-, OGG- und WAV-Dateien in `%AppData%/Marvel United/Custom Music/Maps/Standard` werden nacheinander in einer Schleife gespielt.
 - Ziehe auf der Spielfläche, um die Kamera zu drehen und zu neigen. Das Mausrad zoomt. Plättchen und Figuren bleiben auf dem Tisch stehen.
 - Halte die Maus kurz über einen Ort, um seine Regeln einzublenden. Ein Rechtsklick auf ein Ortsplättchen oder seine Bedrohung öffnet die Nahansicht. Ein Rechtsklick auf die Brettmitte vergrößert das Dashboard. Ein weiterer Rechtsklick oder **R** stellt die Gesamtansicht wieder her. Mit **Alt + Ziehen** drehst du die Figuren.
 - **Übersicht** oben rechts öffnet die Missionsdetails, Helden und das Protokoll. Ein Klick auf ein Porträt in der Übersicht zeigt den Standort.

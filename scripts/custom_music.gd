@@ -3,6 +3,8 @@ extends Node
 const DEFAULT_MAP := "Standard"
 const EXTENSIONS := ["mp3", "ogg", "wav"]
 const MAX_FILE_BYTES := 256 * 1024 * 1024
+const MUSIC_SETTINGS_PATH := "user://music_settings.cfg"
+var music_volume := 20.0
 var active_map := DEFAULT_MAP
 var _player: AudioStreamPlayer
 var _last_track := ""
@@ -12,7 +14,10 @@ var _idle_snapshot: Array[String] = []
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_player = AudioStreamPlayer.new()
-	_player.volume_db = -14.0
+	var config := ConfigFile.new()
+	if config.load(MUSIC_SETTINGS_PATH) == OK:
+		music_volume = clampf(float(config.get_value("music", "volume", 20.0)), 0.0, 100.0)
+	_apply_volume()
 	add_child(_player)
 	_player.finished.connect(_play_next)
 	var timer := Timer.new()
@@ -21,6 +26,27 @@ func _ready() -> void:
 	add_child(timer)
 	timer.start()
 	set_map(DEFAULT_MAP)
+
+
+func _apply_volume() -> void:
+	if _player != null:
+		_player.volume_db = -80.0 if music_volume <= 0.0 else linear_to_db(music_volume / 100.0)
+
+
+func set_music_volume(percent: float) -> void:
+	music_volume = clampf(percent, 0.0, 100.0)
+	_apply_volume()
+	var config := ConfigFile.new()
+	config.set_value("music", "volume", music_volume)
+	if config.save(MUSIC_SETTINGS_PATH) != OK:
+		push_warning("Could not save music volume.")
+
+
+func open_music_folder() -> Error:
+	var err := DirAccess.make_dir_recursive_absolute(map_folder())
+	if err != OK:
+		return err
+	return OS.shell_open(map_folder())
 
 
 func music_root() -> String:
