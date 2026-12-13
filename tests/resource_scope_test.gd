@@ -11,7 +11,7 @@ func run() -> void:
 	for path in [idle_card,idle_turn,idle_model]:
 		assert(ResourceLoader.exists(path))
 		assert(not ResourceLoader.has_cached(path), path)
-	var scene := load("res://scenes/main.tscn").instantiate()
+	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	var menu = scene._selection
 	menu.set_process(false)

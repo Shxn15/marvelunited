@@ -20,6 +20,9 @@ func run() -> void:
 		db.locations[id] = {"id": id, "name": id}
 	var selection := preload("res://scripts/view/hero_selection.gd").new()
 	root.add_child(selection)
+	selection._catalog.settings_path = "user://roster_test_favorites.cfg"
+	if FileAccess.file_exists(selection._catalog.settings_path):
+		DirAccess.remove_absolute(selection._catalog.settings_path)
 	selection.setup(db, func(_ids): pass)
 	selection.set_process(false)
 	await process_frame
@@ -66,6 +69,35 @@ func run() -> void:
 	selection._choose_random()
 	assert(selection._selected == chosen)
 	assert(selection._tiles.size() <= 30)
+	selection._hero_search.text = "tony stark"
+	selection._apply_hero_filters()
+	assert(selection._hero_ids == ["iron_man"])
+	assert(selection._selected == chosen)
+	selection._favorite("hero","iron_man")
+	selection._hero_search.text = ""
+	selection._hero_favorites.set_pressed_no_signal(true)
+	selection._apply_hero_filters()
+	assert(selection._hero_ids == ["iron_man"])
+	var persisted := RosterCatalog.new()
+	persisted.settings_path = selection._catalog.settings_path
+	persisted.load_favorites()
+	assert(persisted.is_favorite("hero","iron_man"))
+	assert(persisted.sorted_ids(db.heroes,"hero","","Wakanda","",false,0) == ["black_panther","shuri"])
+	assert(persisted.sorted_ids(db.heroes,"hero","","","Grundspiel",false,0).size() == 7)
+	selection._hero_search.text = "no matching hero"
+	selection._apply_hero_filters()
+	assert(selection._tiles.is_empty() and selection._hero_empty.visible)
+	selection._reset_hero_filters()
+	assert(selection._hero_ids.size() >= 300 and selection._tiles.size() <= 30)
+	selection._foe_search.text = "taskmaster"
+	selection._apply_foe_filters()
+	assert(selection._foe_ids == ["taskmaster"] and selection._villain == first_foe)
+	selection._favorite("villain","taskmaster")
+	selection._foe_search.text = ""
+	selection._foe_favorites.set_pressed_no_signal(true)
+	selection._apply_foe_filters()
+	assert(selection._foe_ids == ["taskmaster"])
+	DirAccess.remove_absolute(selection._catalog.settings_path)
 	selection._open_gallery("ant_man")
 	assert(selection._gallery_pending.size() == 12)
 	selection._pump_gallery()

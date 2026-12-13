@@ -1,6 +1,8 @@
 extends BaseButton
 ## Das Bild wird auf das auf zwei Seiten abgerundete Kartenfenster zugeschnitten.
 signal inspect
+signal favorite_requested
+var _favorite_button: Button
 var portrait: Texture2D
 var actor_name := ""
 var order := 0
@@ -25,6 +27,27 @@ func setup(id: String, title: String, dimensions: Vector2, load_now := true) -> 
 	mouse_exited.connect(_hover.bind(false))
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
+
+func enable_favorite(active: bool) -> void:
+	_favorite_button = Button.new()
+	_favorite_button.flat = true
+	_favorite_button.position = Vector2(9,8)
+	_favorite_button.size = Vector2(29,29)
+	_favorite_button.add_theme_font_size_override("font_size",23)
+	_favorite_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_favorite_button.pressed.connect(func(): favorite_requested.emit())
+	add_child(_favorite_button)
+	set_favorite(active)
+
+
+func set_favorite(active: bool) -> void:
+	if not is_instance_valid(_favorite_button):
+		return
+	_favorite_button.text = "★" if active else "☆"
+	var color := TableStyle.GOLD if active else Color.WHITE
+	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+		_favorite_button.add_theme_color_override(state,color)
+	_favorite_button.tooltip_text = "Favorit entfernen" if active else "Als Favorit markieren"
 
 
 func _gui_input(event: InputEvent) -> void:

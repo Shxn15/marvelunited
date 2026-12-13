@@ -48,6 +48,18 @@ var _foe_first := -1
 var _foe_last := -1
 var _gallery_pending: Array[Dictionary] = []
 var _launching := false
+var _catalog := RosterCatalog.new()
+var _hero_search: LineEdit
+var _foe_search: LineEdit
+var _team_filter: OptionButton
+var _pack_filter: OptionButton
+var _sort_filter: OptionButton
+var _hero_favorites: Button
+var _foe_favorites: Button
+var _hero_empty: Label
+var _foe_empty: Label
+var _selected_strip: HBoxContainer
+var _foe_status: Label
 const FOE_STEP := 184.0
 const FOE_TILE := Vector2(162,248)
 
@@ -56,6 +68,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_session = ReleaseSessionService.lookup(self)
 	_menu_started_ms = Time.get_ticks_msec()
 	_db = db
+	_catalog.load_favorites()
 	_start = start
 	layer = 50
 	var background := Backdrop.new()
@@ -75,12 +88,18 @@ func setup(db: ContentDB, start: Callable) -> void:
 		button.button_pressed = n == _count
 		button.pressed.connect(_set_count.bind(n))
 	_rule(canvas,115)
-	_text(canvas,"HELDEN",28,Rect2(77,124,170,41))
-	_status = _text(canvas,"",18,Rect2(235,124,1284,41),Color("#e2f5ff"),TableStyle.body_font)
+	_text(canvas,"HELDEN",24,Rect2(77,124,104,40))
+	_hero_search = _search_box(canvas,"Helden suchen …",Rect2(183,125,228,35))
+	_team_filter = _option(canvas,Rect2(419,125,210,35),"Alle Teams",_categories(true))
+	_pack_filter = _option(canvas,Rect2(637,125,190,35),"Alle Sets",_categories(false))
+	_sort_filter = _option(canvas,Rect2(835,125,145,35),"A–Z",["Z–A","Favoriten zuerst"])
+	_hero_favorites = _button(canvas,"Favoriten",Rect2(988,125,150,35),"ice",16)
+	_hero_favorites.toggle_mode = true
+	var reset := _button(canvas,"Reset",Rect2(1146,125,92,35),"ice",16)
+	reset.pressed.connect(_reset_hero_filters)
+	_status = _text(canvas,"",16,Rect2(1245,124,275,40),Color("#e2f5ff"),TableStyle.body_font)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-
-	_hero_ids = db.heroes.keys()
-	_hero_ids.sort()
+	_hero_ids = _catalog.sorted_ids(db.heroes,"hero","","","",false,0)
 	_hero_scroll = ScrollContainer.new()
 	_hero_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_place(canvas,_hero_scroll,Rect2(62,166,1257,337))
@@ -93,10 +112,16 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_hero_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hero_content.custom_minimum_size = Vector2(maxf(0.0, ceili(float(_hero_ids.size()) / HERO_ROWS) * HERO_STEP - 6.0) + HERO_PADDING * 2.0, 315.0)
 	_hero_scroll.add_child(_hero_content)
+	_hero_empty = _text(canvas,"Keine passenden Helden",25,Rect2(85,270,1200,55))
+	_hero_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hero_empty.hide()
 	_rule(canvas,506)
-	_text(canvas,"SCHURKE",28,Rect2(77,514,370,42))
-	_foe_ids = db.villains.keys()
-	_foe_ids.sort()
+	_text(canvas,"SCHURKE",24,Rect2(77,514,130,42))
+	_foe_search = _search_box(canvas,"Schurken suchen …",Rect2(210,518,245,35))
+	_foe_favorites = _button(canvas,"Favoriten",Rect2(463,518,164,35),"ice",16)
+	_foe_favorites.toggle_mode = true
+	_foe_status = _text(canvas,"",17,Rect2(649,514,870,42),Color("#e2f5ff"),TableStyle.body_font)
+	_foe_ids = _catalog.sorted_ids(db.villains,"villain","","","",false,0)
 	if _foe_ids.has("ultron"):
 		_foe_ids.erase("ultron")
 		_foe_ids.push_front("ultron")
@@ -108,6 +133,9 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_foe_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_foe_content.custom_minimum_size = Vector2(maxf(0.0, _foe_ids.size()*FOE_STEP-22.0),248.0)
 	_foe_scroll.add_child(_foe_content)
+	_foe_empty = _text(canvas,"Keine passenden Schurken",19,Rect2(80,650,540,50))
+	_foe_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_foe_empty.hide()
 
 	var info := Panel.new()
 	info.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
@@ -121,7 +149,10 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_place(info,TableStyle.icon(preload("res://assets/textures/tokens/bam.svg"),72),Rect2(31,128,74,72))
 	_foe_bam = _text(info,"",18,Rect2(116,131,708,64),TableStyle.NAVY,TableStyle.body_font)
 	_foe_bam.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text(canvas,"Rechtsklick auf ein Porträt öffnet die Karten.",17,Rect2(79,828,655,49),Color.WHITE,TableStyle.body_font)
+	_text(canvas,"TEAM / ZUGFOLGE   •   Rechtsklick: Karten   •   Stern: Favorit",14,Rect2(79,827,630,21),Color.WHITE,TableStyle.body_font)
+	_selected_strip = HBoxContainer.new()
+	_selected_strip.add_theme_constant_override("separation",4)
+	_place(canvas,_selected_strip,Rect2(79,851,630,31))
 	_play = _button(canvas,"SPIELEN    »",Rect2(1176,805,344,77),"ruby",31)
 	_play.pressed.connect(_launch)
 	_training = _button(canvas,"TRAININGSRAUM",Rect2(720,812,215,62),"ice",23)
@@ -142,9 +173,122 @@ func setup(db: ContentDB, start: Callable) -> void:
 		add_child(dialog)
 		dialog.confirmed.connect(dialog.queue_free)
 		dialog.popup_centered.call_deferred()
+	_hero_search.text_changed.connect(func(_value): _apply_hero_filters())
+	_team_filter.item_selected.connect(func(_index): _apply_hero_filters())
+	_pack_filter.item_selected.connect(func(_index): _apply_hero_filters())
+	_sort_filter.item_selected.connect(func(_index): _apply_hero_filters())
+	_hero_favorites.toggled.connect(func(_value): _apply_hero_filters())
+	_foe_search.text_changed.connect(func(_value): _apply_foe_filters())
+	_foe_favorites.toggled.connect(func(_value): _apply_foe_filters())
 	_refresh_visible_heroes()
 	_refresh_visible_foes()
 	_refresh()
+
+
+func _search_box(parent: Control, hint: String, rect: Rect2) -> LineEdit:
+	var field := LineEdit.new()
+	field.placeholder_text = hint
+	field.clear_button_enabled = true
+	field.add_theme_font_override("font",TableStyle.body_font)
+	field.add_theme_font_size_override("font_size",16)
+	var bg := TableStyle.panel(Color("#102b50"),8,5)
+	bg.set_border_width_all(1)
+	bg.border_color = TableStyle.LILAC
+	field.add_theme_stylebox_override("normal",bg)
+	field.add_theme_color_override("font_color",Color.WHITE)
+	field.add_theme_color_override("font_placeholder_color",TableStyle.MUTED)
+	_place(parent,field,rect)
+	return field
+
+
+func _option(parent: Control, rect: Rect2, initial: String, items: Array) -> OptionButton:
+	var option := OptionButton.new()
+	option.add_item(initial)
+	for item in items:
+		option.add_item(str(item))
+	TableStyle.button_skin(option,"ice",16)
+	option.fit_to_longest_item = false
+	option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_place(parent,option,rect)
+	return option
+
+
+func _categories(by_team: bool) -> Array:
+	var result: Array = []
+	for actor in _db.heroes.values():
+		var tags: Array = RosterCatalog.teams(actor) if by_team else [RosterCatalog.expansion(actor)]
+		for tag in tags:
+			if not result.has(tag):
+				result.append(tag)
+	result.sort()
+	return result
+
+
+func _filter_value(option: OptionButton) -> String:
+	return "" if option.selected <= 0 else option.get_item_text(option.selected)
+
+
+func _clear_tiles(tiles: Dictionary,parent: Control) -> void:
+	for id in tiles.keys():
+		var tile: Portrait = tiles[id]
+		parent.remove_child(tile)
+		tile.queue_free()
+		_portrait_attempted.erase(id)
+	tiles.clear()
+
+
+func _apply_hero_filters() -> void:
+	if _launching:
+		return
+	var ids := _catalog.sorted_ids(_db.heroes,"hero",_hero_search.text,_filter_value(_team_filter),_filter_value(_pack_filter),_hero_favorites.button_pressed,_sort_filter.selected)
+	if ids != _hero_ids:
+		_hero_ids = ids
+		_clear_tiles(_tiles,_hero_content)
+		_hero_first = -1
+		_hero_last = -1
+		_hero_scroll.scroll_horizontal = 0
+		_hero_content.custom_minimum_size.x = maxf(0.0,ceili(float(ids.size())/HERO_ROWS)*HERO_STEP-6.0)+HERO_PADDING*2.0
+		_refresh_visible_heroes()
+	_hero_empty.visible = ids.is_empty()
+	_refresh()
+
+
+func _apply_foe_filters() -> void:
+	if _launching:
+		return
+	var ids := _catalog.sorted_ids(_db.villains,"villain",_foe_search.text,"","",_foe_favorites.button_pressed,0)
+	if ids.has("ultron"):
+		ids.erase("ultron")
+		ids.push_front("ultron")
+	if ids != _foe_ids:
+		_foe_ids = ids
+		_clear_tiles(_foes,_foe_content)
+		_foe_first = -1
+		_foe_last = -1
+		_foe_scroll.scroll_horizontal = 0
+		_foe_content.custom_minimum_size.x = maxf(0.0,ids.size()*FOE_STEP-22.0)
+		_refresh_visible_foes()
+	_foe_empty.visible = ids.is_empty()
+	_refresh()
+
+
+func _reset_hero_filters() -> void:
+	_hero_search.text = ""
+	_team_filter.select(0)
+	_pack_filter.select(0)
+	_sort_filter.select(0)
+	_hero_favorites.set_pressed_no_signal(false)
+	_apply_hero_filters()
+
+
+func _favorite(kind: String,id: String) -> void:
+	if _launching:
+		return
+	_catalog.toggle_favorite(kind,id)
+	if kind == "hero":
+		_apply_hero_filters()
+	else:
+		_apply_foe_filters()
 
 
 ## Virtualize the scrolling strip. Its width represents the whole roster, but only
@@ -179,6 +323,8 @@ func _refresh_visible_heroes() -> void:
 		tile.order = _selected.find(id) + 1
 		tile.pressed.connect(_toggle.bind(id))
 		tile.inspect.connect(_open_gallery.bind(id))
+		tile.favorite_requested.connect(_favorite.bind("hero",id))
+		tile.enable_favorite(_catalog.is_favorite("hero",id))
 		_hero_content.add_child(tile)
 		var index: int = wanted[id]
 		tile.position = Vector2(HERO_PADDING + floori(float(index) / HERO_ROWS) * HERO_STEP, HERO_PADDING + (index % HERO_ROWS) * HERO_ROW_STEP)
@@ -215,6 +361,8 @@ func _refresh_visible_foes() -> void:
 		tile.chosen = id == _villain
 		tile.pressed.connect(_choose_villain.bind(id))
 		tile.inspect.connect(_open_gallery.bind(id))
+		tile.favorite_requested.connect(_favorite.bind("villain",id))
+		tile.enable_favorite(_catalog.is_favorite("villain",id))
 		_foe_content.add_child(tile)
 		tile.position = Vector2(float(wanted[id])*FOE_STEP,0)
 		_foes[id] = tile
@@ -377,17 +525,34 @@ func _refresh() -> void:
 		var tile: Portrait = _tiles[id]
 		tile.chosen = _selected.has(id)
 		tile.order = _selected.find(id) + 1
+		tile.set_favorite(_catalog.is_favorite("hero",id))
 		tile.queue_redraw()
 	for id in _foes:
 		_foes[id].chosen = id == _villain
+		_foes[id].set_favorite(_catalog.is_favorite("villain",id))
 		_foes[id].queue_redraw()
-	_status.text = "%d / %d ausgewählt     •     Ihr spielt in der Reihenfolge eurer Auswahl." % [_selected.size(),_count]
+	_status.text = "%d / %d Helden  •  Team %d/%d" % [_hero_ids.size(),_db.heroes.size(),_selected.size(),_count]
+	_foe_status.text = "%d / %d Schurken  •  Gewählt: %s" % [_foe_ids.size(),_db.villains.size(),_db.villains[_villain].name]
+	for child in _selected_strip.get_children():
+		_selected_strip.remove_child(child)
+		child.queue_free()
+	for i in _selected.size():
+		var id: String = _selected[i]
+		var chip := Button.new()
+		chip.text = "%d. %s ×" % [i+1,_db.heroes[id].name]
+		chip.tooltip_text = "Aus Team entfernen"
+		TableStyle.button_skin(chip,"ice",13)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		chip.pressed.connect(_toggle.bind(id))
+		_selected_strip.add_child(chip)
 	var v: Dictionary = _db.villains[_villain]
 	_foe_name.text = str(v.name).to_upper()
 	_foe_info.text = v.description
 	_foe_bam.text = v.bam.text
 	_foe_health.text = "%d LP  /  %d HELDEN" % [v.health[str(_count)],_count]
-	_random.disabled = _selected.size() >= _count or _selected.size() >= _hero_ids.size()
+	_random.disabled = _selected.size() >= _count or _hero_ids.all(func(id): return _selected.has(id))
+	_random.tooltip_text = "Zufälliger Held aus den aktuellen Suchergebnissen"
 	_play.disabled = _selected.size() != _count
 	_training.disabled = _play.disabled
 	_play.tooltip_text = "Wähle %d Helden." % _count if _play.disabled else "Partie gegen " + v.name
