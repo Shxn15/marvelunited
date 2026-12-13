@@ -500,7 +500,7 @@ func _play_card(index: int) -> void:
 func remaining(sym: String) -> int:
 	if phase != Phase.HERO_ACTIONS:
 		return 0
-	return int(turn.pool.get(sym, 0)) + int(active_hero().tokens.get(sym, 0))
+	return int(turn.pool.get(sym, 0)) + int(active_hero().tokens.get(sym, 0)) * (2 if turn.get("double_tokens", false) else 1)
 
 
 func _pool_has(sym: String) -> bool:
@@ -552,6 +552,8 @@ func _pay(sym: String, prefer_wild := false) -> String:
 			if is_same(source, turn.pool):
 				turn.pool_spent[key] = int(turn.pool_spent.get(key, 0)) + 1
 				return " (Joker)" if key == Sym.WILD else ""
+			if turn.get("double_tokens", false):
+				turn.pool[key] = int(turn.pool.get(key, 0)) + 1
 			return " (Joker-Marker)" if key == Sym.WILD else " (Marker)"
 	return ""
 

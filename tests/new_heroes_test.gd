@@ -48,6 +48,7 @@ func run() -> void:
 			assert(ActionArt.front(c) != null, c.id + " image")
 		for n in range(10, 13):
 			test_special(id, n)
+	test_batch()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -123,3 +124,68 @@ func test_special(id: String, n: int) -> void:
 	g.abandon()
 	dock.free()
 	print("SPECIAL_OK ", id, " ", n)
+
+func test_batch() -> void:
+	for id in ["beta_ray_bill", "black_panther", "groot", "rocket"]:
+		var h := HeroState.from_dict(db.heroes[id], 0)
+		assert(h.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for c in h.deck.cards:
+			assert(ResourceLoader.exists(c.art), c.id)
+			assert(ActionArt.front(c) != null, c.id)
+			for e in c.special_effects:
+				assert(EffectLibrary.new().has_op(e.op), c.id)
+	var g := fixture("beta_ray_bill", 10)
+	g.perform({"kind":"play","index":0})
+	var hand_before := g.active_hero().hand.size()
+	g.perform({"kind":"special"})
+	assert(g.remaining(Sym.ATTACK) == 2)
+	assert(g.active_hero().hand.size() == hand_before + 1)
+	g.abandon()
+	g = fixture("black_panther", 10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.remaining(Sym.ATTACK) == 1 and g.remaining(Sym.HEROIC) == 1)
+	g.abandon()
+	g = fixture("groot", 1)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 1)
+	assert(g.heroes[1].location == 1)
+	g.abandon()
+	g = fixture("groot", 4)
+	g.perform({"kind":"play","index":0})
+	hand_before = g.active_hero().hand.size()
+	var other_before: int = g.heroes[1].hand.size()
+	g.perform({"kind":"special"})
+	assert(g.active_hero().hand.size() == hand_before + 1 and g.heroes[1].hand.size() == other_before + 1)
+	g.abandon()
+	g = fixture("groot", 10)
+	g.heroes[1].location = 1
+	g.locations[0].tokens = [Sym.THUG]
+	g.locations[1].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.locations[0].tokens.is_empty() and g.locations[1].tokens.is_empty())
+	g.abandon()
+	g = fixture("rocket", 10)
+	g.active_hero().tokens[Sym.ATTACK] = 1
+	g.locations[0].tokens = [Sym.THUG, Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, true)
+	assert(g.remaining(Sym.ATTACK) == 2)
+	g.perform({"kind":"attack_thug"})
+	assert(g.remaining(Sym.ATTACK) == 1 and g.active_hero().tokens[Sym.ATTACK] == 0)
+	g.perform({"kind":"attack_thug"})
+	assert(g.remaining(Sym.ATTACK) == 0 and g.locations[0].tokens.is_empty())
+	g.abandon()
+	g = fixture("rocket", 11)
+	g.active_hero().tokens[Sym.MOVE] = 2
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, true)
+	choose_value(g, Sym.MOVE)
+	choose_value(g, "")
+	assert(g.active_hero().tokens[Sym.MOVE] == 1 and g.active_hero().tokens[Sym.WILD] == 1)
+	g.abandon()

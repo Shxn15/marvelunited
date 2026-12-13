@@ -16,7 +16,7 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	assert(selection._hero_ids.size() >= 207)
-	assert(selection._tiles.size() <= 11)
+	assert(selection._tiles.size() <= 30)
 	var first: String = selection._hero_ids[0]
 	selection._toggle(first)
 	assert(selection._tiles[first].chosen)
@@ -26,7 +26,7 @@ func run() -> void:
 	var last: String = selection._hero_ids.back()
 	assert(selection._tiles.has(last))
 	assert(not selection._tiles.has(first))
-	assert(selection._tiles.size() <= 11)
+	assert(selection._tiles.size() <= 30)
 	selection._toggle(last)
 	assert(selection._selected == [first,last])
 	selection._hero_scroll.scroll_horizontal = 0
@@ -39,7 +39,7 @@ func run() -> void:
 	var chosen: Array = selection._selected.duplicate()
 	selection._choose_random()
 	assert(selection._selected == chosen)
-	assert(selection._tiles.size() <= 11)
+	assert(selection._tiles.size() <= 30)
 	selection.free()
 	print("SELECTION_SCALING_OK")
 	quit()

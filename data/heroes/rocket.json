@@ -1,0 +1,134 @@
+{
+  "id": "rocket",
+  "name": "Rocket",
+  "color": "#ea7743",
+  "model": "",
+  "texture": "",
+  "description": "Rocket",
+  "deck": [
+    {
+      "id": "rocket_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/rocket/cards/01.webp"
+    },
+    {
+      "id": "rocket_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/rocket/cards/02.webp"
+    },
+    {
+      "id": "rocket_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/rocket/cards/03.webp"
+    },
+    {
+      "id": "rocket_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/rocket/cards/04.webp"
+    },
+    {
+      "id": "rocket_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/rocket/cards/05.webp"
+    },
+    {
+      "id": "rocket_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/rocket/cards/06.webp"
+    },
+    {
+      "id": "rocket_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/rocket/cards/07.webp"
+    },
+    {
+      "id": "rocket_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/rocket/cards/08.webp"
+    },
+    {
+      "id": "rocket_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/rocket/cards/09.webp"
+    },
+    {
+      "id": "rocket_10",
+      "name": "Master Tinkerer",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/rocket/cards/10.webp",
+      "special": {
+        "text": "Erhalte einen Joker-Marker ODER nutze deine Aktionsmarker in diesem Zug zweimal.",
+        "effects": [
+          {
+            "op": "rocket_tinker"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rocket_11",
+      "name": "Raccoon Senses",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/rocket/cards/11.webp",
+      "special": {
+        "text": "Erhalte einen Joker-Marker ODER wandle beliebig viele eigene Aktionsmarker in Joker-Marker um.",
+        "effects": [
+          {
+            "op": "rocket_senses"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rocket_12",
+      "name": "Master Tinkerer",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/rocket/cards/12.webp",
+      "special": {
+        "text": "Erhalte einen Joker-Marker ODER nutze deine Aktionsmarker in diesem Zug zweimal.",
+        "effects": [
+          {
+            "op": "rocket_tinker"
+          }
+        ]
+      }
+    }
+  ]
+}

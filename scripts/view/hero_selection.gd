@@ -24,9 +24,11 @@ var _gallery: Control
 var _page: Control
 var _return_focus: Control
 
-const HERO_TILE := Vector2(190,293)
-const HERO_STEP := 209.0
-const HERO_PADDING := 15.0
+const HERO_TILE := Vector2(105,145)
+const HERO_STEP := 111.0
+const HERO_ROW_STEP := 152.0
+const HERO_ROWS := 2
+const HERO_PADDING := 10.0
 const HERO_BUFFER := 1
 var _hero_ids: Array = []
 var _hero_scroll: ScrollContainer
@@ -73,13 +75,13 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_hero_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_place(canvas,_hero_scroll,Rect2(62,166,1257,337))
 	_random = Portrait.new()
-	_random.setup("", "ZUFALL", HERO_TILE, false)
+	_random.setup("", "ZUFALL", Vector2(190,293), false)
 	_random.random_tile = true
 	_place(canvas,_random,Rect2(1330,181,190,293))
 	_random.pressed.connect(_choose_random)
 	_hero_content = Control.new()
 	_hero_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hero_content.custom_minimum_size = Vector2(maxf(0.0, _hero_ids.size() * HERO_STEP - 19.0) + HERO_PADDING * 2.0, 315.0)
+	_hero_content.custom_minimum_size = Vector2(maxf(0.0, ceili(float(_hero_ids.size()) / HERO_ROWS) * HERO_STEP - 6.0) + HERO_PADDING * 2.0, 315.0)
 	_hero_scroll.add_child(_hero_content)
 	_rule(canvas,506)
 	_text(canvas,"SCHURKE",28,Rect2(77,514,370,42))
@@ -139,8 +141,8 @@ func _refresh_visible_heroes() -> void:
 		return
 	var left := float(_hero_scroll.scroll_horizontal)
 	var width := _hero_scroll.size.x
-	var first := clampi(floori((left - HERO_PADDING) / HERO_STEP) - HERO_BUFFER, 0, _hero_ids.size() - 1)
-	var last := clampi(ceili((left + width - HERO_PADDING) / HERO_STEP) + HERO_BUFFER, first, _hero_ids.size() - 1)
+	var first := clampi((floori((left - HERO_PADDING) / HERO_STEP) - HERO_BUFFER) * HERO_ROWS, 0, _hero_ids.size() - 1)
+	var last := clampi((ceili((left + width - HERO_PADDING) / HERO_STEP) + HERO_BUFFER + 1) * HERO_ROWS - 1, first, _hero_ids.size() - 1)
 	if first == _hero_first and last == _hero_last:
 		return
 	_hero_first = first
@@ -165,7 +167,8 @@ func _refresh_visible_heroes() -> void:
 		tile.pressed.connect(_toggle.bind(id))
 		tile.inspect.connect(_open_gallery.bind(id))
 		_hero_content.add_child(tile)
-		tile.position = Vector2(HERO_PADDING + float(wanted[id]) * HERO_STEP, HERO_PADDING)
+		var index: int = wanted[id]
+		tile.position = Vector2(HERO_PADDING + floori(float(index) / HERO_ROWS) * HERO_STEP, HERO_PADDING + (index % HERO_ROWS) * HERO_ROW_STEP)
 		_tiles[id] = tile
 
 

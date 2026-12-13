@@ -1,0 +1,148 @@
+{
+  "id": "black_panther",
+  "name": "Black Panther",
+  "color": "#8463ae",
+  "model": "",
+  "texture": "",
+  "description": "Black Panther",
+  "deck": [
+    {
+      "id": "black_panther_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/01.webp"
+    },
+    {
+      "id": "black_panther_02",
+      "name": "Bewegung + Bewegung",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/02.webp"
+    },
+    {
+      "id": "black_panther_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/03.webp"
+    },
+    {
+      "id": "black_panther_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/04.webp"
+    },
+    {
+      "id": "black_panther_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/05.webp"
+    },
+    {
+      "id": "black_panther_06",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/06.webp"
+    },
+    {
+      "id": "black_panther_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/07.webp"
+    },
+    {
+      "id": "black_panther_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/08.webp"
+    },
+    {
+      "id": "black_panther_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/09.webp"
+    },
+    {
+      "id": "black_panther_10",
+      "name": "Panther Habit",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/10.webp",
+      "special": {
+        "text": "Eine zusätzliche Heldentat und ein Angriff.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "heroic": 1,
+              "attack": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_panther_11",
+      "name": "Panther Habit",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/11.webp",
+      "special": {
+        "text": "Eine zusätzliche Bewegung und ein Angriff.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "move": 1,
+              "attack": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_panther_12",
+      "name": "Panther Habit",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_panther/cards/12.webp",
+      "special": {
+        "text": "Eine zusätzliche Bewegung und eine Heldentat.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "move": 1,
+              "heroic": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

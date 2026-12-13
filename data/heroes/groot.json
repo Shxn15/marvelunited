@@ -1,0 +1,199 @@
+{
+  "id": "groot",
+  "name": "Groot",
+  "color": "#8f9e45",
+  "model": "",
+  "texture": "",
+  "description": "Groot",
+  "deck": [
+    {
+      "id": "groot_01",
+      "name": "I Am Groot?",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/groot/cards/01.webp",
+      "special": {
+        "text": "Bewege einen anderen Helden an einen seiner Nachbarorte.",
+        "effects": [
+          {
+            "op": "move_other_adjacent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_02",
+      "name": "I Am Groot?",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/groot/cards/02.webp",
+      "special": {
+        "text": "Bewege einen anderen Helden an einen seiner Nachbarorte.",
+        "effects": [
+          {
+            "op": "move_other_adjacent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_03",
+      "name": "I Am Groot?",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/groot/cards/03.webp",
+      "special": {
+        "text": "Bewege einen anderen Helden an einen seiner Nachbarorte.",
+        "effects": [
+          {
+            "op": "move_other_adjacent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_04",
+      "name": "We Are Groot",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/groot/cards/04.webp",
+      "special": {
+        "text": "Du und ein anderer Held ziehen je eine Karte.",
+        "effects": [
+          {
+            "op": "draw"
+          },
+          {
+            "op": "draw",
+            "target": "choose_other"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_05",
+      "name": "We Are Groot",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/groot/cards/05.webp",
+      "special": {
+        "text": "Du und ein anderer Held ziehen je eine Karte.",
+        "effects": [
+          {
+            "op": "draw"
+          },
+          {
+            "op": "draw",
+            "target": "choose_other"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_06",
+      "name": "We Are Groot",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/groot/cards/06.webp",
+      "special": {
+        "text": "Du und ein anderer Held ziehen je eine Karte.",
+        "effects": [
+          {
+            "op": "draw"
+          },
+          {
+            "op": "draw",
+            "target": "choose_other"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_07",
+      "name": "I Am Groot!",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/groot/cards/07.webp",
+      "special": {
+        "text": "Du und ein anderer Held führen je einen Angriff an eurem jeweiligen Ort aus.",
+        "effects": [
+          {
+            "op": "joint_attack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_08",
+      "name": "I Am Groot!",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/groot/cards/08.webp",
+      "special": {
+        "text": "Du und ein anderer Held führen je einen Angriff an eurem jeweiligen Ort aus.",
+        "effects": [
+          {
+            "op": "joint_attack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_09",
+      "name": "I Am Groot!",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/groot/cards/09.webp",
+      "special": {
+        "text": "Du und ein anderer Held führen je einen Angriff an eurem jeweiligen Ort aus.",
+        "effects": [
+          {
+            "op": "joint_attack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_10",
+      "name": "I Am Groot!",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/groot/cards/10.webp",
+      "special": {
+        "text": "Du und ein anderer Held führen je einen Angriff an eurem jeweiligen Ort aus.",
+        "effects": [
+          {
+            "op": "joint_attack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "groot_11",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/groot/cards/11.webp"
+    },
+    {
+      "id": "groot_12",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/groot/cards/12.webp"
+    }
+  ]
+}

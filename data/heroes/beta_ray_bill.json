@@ -1,0 +1,155 @@
+{
+  "id": "beta_ray_bill",
+  "name": "Beta Ray Bill",
+  "color": "#e7ad45",
+  "model": "",
+  "texture": "",
+  "description": "Beta Ray Bill",
+  "deck": [
+    {
+      "id": "beta_ray_bill_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/01.webp"
+    },
+    {
+      "id": "beta_ray_bill_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/02.webp"
+    },
+    {
+      "id": "beta_ray_bill_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/03.webp"
+    },
+    {
+      "id": "beta_ray_bill_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/04.webp"
+    },
+    {
+      "id": "beta_ray_bill_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/05.webp"
+    },
+    {
+      "id": "beta_ray_bill_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/06.webp"
+    },
+    {
+      "id": "beta_ray_bill_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/07.webp"
+    },
+    {
+      "id": "beta_ray_bill_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/08.webp"
+    },
+    {
+      "id": "beta_ray_bill_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/09.webp"
+    },
+    {
+      "id": "beta_ray_bill_10",
+      "name": "Stormbreaker",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/10.webp",
+      "special": {
+        "text": "Zwei zusätzliche Angriffsaktionen. Ziehe eine Karte.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 2
+            }
+          },
+          {
+            "op": "draw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "beta_ray_bill_11",
+      "name": "Stormbreaker",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/11.webp",
+      "special": {
+        "text": "Zwei zusätzliche Angriffsaktionen. Ziehe eine Karte.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 2
+            }
+          },
+          {
+            "op": "draw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "beta_ray_bill_12",
+      "name": "Stormbreaker",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/beta_ray_bill/cards/12.webp",
+      "special": {
+        "text": "Zwei zusätzliche Angriffsaktionen. Ziehe eine Karte.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 2
+            }
+          },
+          {
+            "op": "draw"
+          }
+        ]
+      }
+    }
+  ]
+}

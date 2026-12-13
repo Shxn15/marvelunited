@@ -9,6 +9,11 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("wings", _wings)
 	library.register("energy_projection", _energy)
 	library.register("quantum_leap", _quantum)
+	library.register("bonus_actions", _bonus_actions)
+	library.register("move_other_adjacent", _move_other_adjacent)
+	library.register("joint_attack", _joint_attack)
+	library.register("rocket_tinker", _rocket_tinker)
+	library.register("rocket_senses", _rocket_senses)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -189,3 +194,77 @@ static func _quantum(game, _p: Dictionary, ctx: Dictionary) -> void:
 		game.turn.pool = pool
 		game.turn.special_used = not replacement.has_special()
 	game.ask("Quantum Leap · Eigene Storyline-Karte wählen",options,swap,h,"storyline")
+
+## Bonus symbols belong to the current turn, not to the printed storyline strip.
+static func _bonus_actions(game, p: Dictionary, _ctx: Dictionary) -> void:
+	var tokens: Dictionary = p.get("tokens", {})
+	for key in tokens:
+		game.turn.pool[key] = int(game.turn.pool.get(key, 0)) + int(tokens[key])
+	game.log_msg("  Zusätzliche Aktionen: " + Sym.dict_text(tokens))
+
+
+static func _other_options(game, hero: HeroState) -> Array:
+	var options := []
+	for other in game.heroes:
+		if other != hero and not other.ko:
+			options.append({"label": other.name, "value": other})
+	return options
+
+
+static func _move_other_adjacent(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var choose := func(other: HeroState):
+		var options := []
+		for i in game.neighbors(other.location):
+			options.append({"label": game.locations[i].name, "value": i})
+		game.ask("I Am Groot? · Zielort", options, func(i: int): game.move_hero(other, i), hero, "location")
+	game.ask("I Am Groot? · Anderen Helden wählen", _other_options(game, hero), choose, hero, "hero")
+
+
+static func _joint_attack(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := _other_options(game, hero)
+	if options.is_empty():
+		_attack(game, hero, hero.location, 1)
+		return
+	var choose := func(other: HeroState):
+		game._add_steps([_attack.bind(game, hero, hero.location, 1), _attack.bind(game, other, other.location, 1)])
+	game.ask("I Am Groot! · Mitstreiter wählen", options, choose, hero, "hero")
+
+
+static func _rocket_tinker(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var choose := func(double_use: bool):
+		if double_use:
+			game.turn["double_tokens"] = true
+			game.log_msg("  Aktionsmarker können in diesem Zug zweimal genutzt werden.")
+		else:
+			hero.tokens[Sym.WILD] += 1
+			game.log_msg("  Rocket erhält einen Joker-Marker.")
+	game.ask("Master Tinkerer", [{"label":"Joker-Marker erhalten","value":false},{"label":"Aktionsmarker zweimal nutzen","value":true}], choose, hero, "option")
+
+
+static func _rocket_senses(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var choose := func(convert: bool):
+		if convert:
+			_convert_rocket_tokens(game, hero)
+		else:
+			hero.tokens[Sym.WILD] += 1
+			game.log_msg("  Rocket erhält einen Joker-Marker.")
+	game.ask("Raccoon Senses", [{"label":"Joker-Marker erhalten","value":false},{"label":"Aktionsmarker umwandeln","value":true}], choose, hero, "option")
+
+
+static func _convert_rocket_tokens(game, hero: HeroState) -> void:
+	var options := [{"label":"Fertig","value":""}]
+	for sym in Sym.ACTIONS:
+		if int(hero.tokens.get(sym, 0)) > 0:
+			options.append({"label": Sym.label(sym) + " in Joker umwandeln","value":sym})
+	var convert := func(sym: String):
+		if sym.is_empty():
+			return
+		hero.tokens[sym] -= 1
+		hero.tokens[Sym.WILD] += 1
+		game.log_msg("  Rocket wandelt einen Aktionsmarker in einen Joker um.")
+		_convert_rocket_tokens(game, hero)
+	game.ask("Raccoon Senses · Marker wählen", options, convert, hero, "option")
