@@ -33,3 +33,25 @@ for actor, path in sources.items():
         image.thumbnail((384, 512), Image.Resampling.LANCZOS)
         image.save(output / (actor + ".webp"), "WEBP", quality=86, method=4)
 print(f"Generated {len(sources)} menu previews")
+
+# Storyline uses a 137 x 41 logical pixel strip. Generate a separate high-DPI
+# crop instead of holding each entire full-resolution card in memory.
+strip_count = 0
+for folder in sorted((root / "assets" / "heroes").iterdir()):
+    if not folder.is_dir():
+        continue
+    for path in sorted((folder / "cards").glob("*")):
+        if path.suffix.lower() not in extensions:
+            continue
+        target = output / "strips" / folder.name / "cards" / (path.stem + ".webp")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with Image.open(path) as original:
+            image = ImageOps.exif_transpose(original).convert("RGBA")
+            width, height = image.size
+            top = round(height * 0.79)
+            bottom = min(height, top + round(height * 0.21))
+            image = image.crop((0, top, width, bottom))
+            image.thumbnail((384, 384), Image.Resampling.LANCZOS)
+            image.save(target, "WEBP", quality=94, method=4)
+        strip_count += 1
+print(f"Generated {strip_count} compact storyline strips")

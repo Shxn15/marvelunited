@@ -16,7 +16,7 @@ func setup(entry: Dictionary, villain: VillainState, number: int, last: bool) ->
 	_last = last
 	_enemy = entry.type == "villain"
 	_actor = villain if _enemy else entry.hero
-	_strip = null if _enemy else ActionArt.strip(_card)
+	_strip = null if _enemy else ActionArt.story_strip(_card)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(143,66)
 	tooltip_text = _actor.name + "\n" + _card.describe()

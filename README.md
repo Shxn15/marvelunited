@@ -275,3 +275,10 @@ Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Portr�
 ## Erweiterter Heldenkader
 
 15 neue Helden mit je zwölf Karten: Beta Ray Bill, Black Panther, Gamora, Ghost-Spider, Groot, Korg, Miles Morales, Rocket, Shuri, Spider-Ham, Spider-Man, Star-Lord, Thor, Valkyrie und Winter Soldier. Alle Kartengrafiken liegen in `assets/heroes/<id>/cards/`, Porträts im jeweiligen Heldenordner. Die kompakte, zweireihige Heldenauswahl lädt weiterhin nur sichtbare Kacheln und einen kleinen Puffer. Neue Spezialeffekte nutzen die reguläre Regel-Engine und Entscheidungswarteschlange; im Trainingsraum lassen sich die Karten direkt auswählen.
+
+
+## Ressourcen und Build-Größe
+
+Der Windows-Build erzeugt kleine Menüporträts und separate Storyline-Aktionsstreifen mit `python tools/generate_menu_previews.py` (Pillow erforderlich). Die Originalkarten bleiben unverändert und werden für die Hand und die Karten-Galerie benutzt. Im Editor ohne generierte Vorschauen funktioniert weiterhin der Originaltextur-Fallback. Unveränderte Kartenhände behalten ihre UI-Nodes; Vollbildporträts werden erst bei Bedarf geladen. Lokale Zusatzgrafiken werden nicht dauerhaft im Cache gehalten.
+
+Neue Texturimporte verwenden standardmäßig hochqualitative verlustbehaftete Kompression (0,94) mit Mipmaps, um den Export zu verkleinern. Die Originaldateien bleiben erhalten. Bereits importierte Texturen behalten ggf. ihre bisherigen Import-Einstellungen: für einen vergleichbaren lokalen Build die generierten Bild-Import-Sidecars und den lokalen Import-Cache neu erstellen lassen (nicht die Originalbilder löschen). Der frische CI-Checkout verwendet die neuen Defaults. Die Upload-Inbox gehört nicht in den Windows-Export. Dateigröße und Ladezeit bitte getrennt messen: die Kompression verringert primär die Größe auf dem Datenträger, die kleinen Storyline-Texturen verringern den Speicherbedarf während der Partie.

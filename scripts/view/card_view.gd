@@ -17,6 +17,7 @@ var hovering := false
 var _tween: Tween
 var _front: Texture2D
 var _strip: Texture2D
+var _fallback_portrait: Texture2D
 var _hint := ""
 var _expanded := 0.0:
 	set(value):
@@ -30,7 +31,9 @@ func setup(p_card: HeroCard, p_color: Color, hint_text: String, p_interactive: b
 	interactive = p_interactive
 	_hint = hint_text
 	_front = ActionArt.front(card)
-	_strip = ActionArt.strip(card)
+	_strip = ActionArt.crop(_front, 0.79, 0.21) if _front else null
+	if _front == null:
+		_fallback_portrait = TableStyle.portrait(card.owner_id)
 	size = CARD_SIZE
 	pivot_offset = Vector2(CARD_SIZE.x * 0.5, 0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -63,7 +66,7 @@ func _draw() -> void:
 		draw_texture_rect_region(_front,art,region)
 		draw_texture_rect(_strip,foot,false)
 	else:
-		var portrait: Texture2D = TableStyle.portrait(card.owner_id)
+		var portrait := _fallback_portrait
 		if portrait:
 			var side := minf(w,h-62)
 			draw_texture_rect(portrait,Rect2((size.x-side)*0.5,4,side,side),false)

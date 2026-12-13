@@ -15,12 +15,13 @@ const SKINS := {
 }
 const NAVY := Color("#0c3158")
 const LILAC := Color("#aeaaff")
+# Paths, not preloaded textures: only actors actually used need full art.
 const PORTRAITS := {
-	"red_skull": preload("res://assets/textures/red_skull/back.webp"),
-	"taskmaster": preload("res://assets/textures/taskmaster/back.webp"),
-	"iron_man": preload("res://assets/heroes/iron_man/portrait.png"),
-	"black_widow": preload("res://assets/heroes/black_widow/portrait.png"),
-	"ultron": preload("res://assets/textures/portraits/ultron.png")
+	"red_skull": "res://assets/textures/red_skull/back.webp",
+	"taskmaster": "res://assets/textures/taskmaster/back.webp",
+	"iron_man": "res://assets/heroes/iron_man/portrait.png",
+	"black_widow": "res://assets/heroes/black_widow/portrait.png",
+	"ultron": "res://assets/textures/portraits/ultron.png"
 }
 const PAPER := Color("#edf6ff")
 const MUTED := Color("#bde4ff")
@@ -36,7 +37,10 @@ static func hero_art(relative: String) -> Texture2D:
 	if ResourceLoader.exists(packaged):
 		return load(packaged) as Texture2D
 	if _custom_textures.has(relative):
-		return _custom_textures[relative]
+		var existing := (_custom_textures[relative] as WeakRef).get_ref() as Texture2D
+		if existing != null:
+			return existing
+		_custom_textures.erase(relative)
 	var base := OS.get_data_dir()
 	if OS.get_name() == "Windows" and not OS.get_environment("APPDATA").is_empty():
 		base = OS.get_environment("APPDATA")
@@ -48,7 +52,8 @@ static func hero_art(relative: String) -> Texture2D:
 		return null
 	img.generate_mipmaps()
 	var tex := ImageTexture.create_from_image(img)
-	_custom_textures[relative] = tex
+	# Keep no strong reference to unused custom art across matches.
+	_custom_textures[relative] = weakref(tex)
 	return tex
 
 
@@ -101,8 +106,8 @@ static func selection_portrait_path(id: String) -> String:
 
 
 static func portrait(id: String) -> Texture2D:
-	if PORTRAITS.has(id):
-		return PORTRAITS[id]
+	if PORTRAITS.has(id) and ResourceLoader.exists(PORTRAITS[id]):
+		return load(PORTRAITS[id]) as Texture2D
 	return hero_texture(id, "portrait.webp")
 
 

@@ -10,6 +10,10 @@ const VISIBLE_HEIGHT := 151.0     # so viel der Karte ragt ins Bild
 
 var _cards: Array = []
 var _callback := Callable()
+var _shown_cards: Array = []
+var _shown_color := Color.WHITE
+var _shown_hint := ""
+var _shown_interactive := false
 
 
 func _ready() -> void:
@@ -19,15 +23,24 @@ func _ready() -> void:
 
 ## cards: Array[HeroCard]; callback(index) oder leeres Callable fuer "nur ansehen".
 func show_hand(cards: Array, color: Color, hint: String, callback: Callable) -> void:
+	# HUD refreshes on token movement, damage and other board changes.
+	# Keep existing card nodes/textures and hover animations if the hand is unchanged.
+	var interactive := callback.is_valid()
+	_callback = callback
+	if _shown_cards == cards and _shown_color == color and _shown_hint == hint and _shown_interactive == interactive:
+		return
+	_shown_cards = cards.duplicate()
+	_shown_color = color
+	_shown_hint = hint
+	_shown_interactive = interactive
 	for c in _cards:
 		c.hide()
 		c.queue_free()
 	_cards.clear()
-	_callback = callback
 	for i in cards.size():
 		var cv := CardView.new()
 		add_child(cv)
-		cv.setup(cards[i], color, hint, callback.is_valid())
+		cv.setup(cards[i], color, hint, interactive)
 		cv.card_pressed.connect(_on_card_pressed)
 		_cards.append(cv)
 	_layout(false)

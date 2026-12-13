@@ -26,6 +26,8 @@ window/stretch/aspect="expand"
 [importer_defaults]
 
 texture={
+"compress/mode": 1,
+"compress/lossy_quality": 0.94,
 "detect_3d/compress_to": 0,
 "mipmaps/generate": true
 }

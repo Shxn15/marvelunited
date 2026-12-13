@@ -74,7 +74,7 @@ func run() -> void:
 	_click(hud.hand_view._cards[1].get_global_rect().position + Vector2(70,50))
 	assert(g.phase == GameController.Phase.HERO_ACTIONS)
 	assert(hud.dock.visible and not hud._right.visible and hud.dock._buttons.has(Sym.WILD))
-	assert(hud._storyline_box.get_child(1)._strip is AtlasTexture)
+	assert(hud._storyline_box.get_child(1)._strip is Texture2D)
 	assert(lv._glows[0].visible and lv._glows[1].visible)
 	var initial: Transform3D = lv.global_transform
 	var base: Transform3D = pawn.global_transform
