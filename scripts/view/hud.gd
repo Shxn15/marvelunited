@@ -16,6 +16,8 @@ signal inspect_requested(index: int)
 signal camera_mode_changed(calm: bool)
 
 const CAMERA_SETTINGS_PATH := "user://camera_settings.cfg"
+signal park_changed(enabled: bool)
+var park_enabled := false
 var calm_camera := false
 var _camera_menu: PopupMenu
 var _music_dialog: AcceptDialog
@@ -81,6 +83,7 @@ func setup() -> void:
 	_session = ReleaseSessionService.lookup(self)
 	var config := ConfigFile.new()
 	if config.load(CAMERA_SETTINGS_PATH) == OK:
+		park_enabled = bool(config.get_value("board", "park", false))
 		calm_camera = bool(config.get_value("camera", "calm", false))
 		rotation_multiplier = clampf(float(config.get_value("camera", "rotation", 1.0)), 0.25, 3.0)
 		pan_multiplier = clampf(float(config.get_value("camera", "pan", 1.0)), 0.25, 3.0)
@@ -186,6 +189,9 @@ func _build_storyline() -> void:
 	_camera_menu.add_radio_check_item("Kamera: Ruhig (25 Grad Perspektive)", 1)
 	_camera_menu.set_item_checked(1 if calm_camera else 0, true)
 	_camera_menu.add_separator()
+	_camera_menu.add_check_item("Karte · Manhattan bei Sonnenuntergang", 50)
+	_camera_menu.set_item_checked(_camera_menu.get_item_index(50), park_enabled)
+	_camera_menu.add_separator()
 	_camera_menu.add_item("Musiklautstärke …", 10)
 	_camera_menu.add_item("Musikordner öffnen", 11)
 	_camera_menu.add_item("Nächster Song", 12)
@@ -207,6 +213,16 @@ func _build_storyline() -> void:
 
 
 func _select_camera_mode(id: int) -> void:
+	if id == 50:
+		park_enabled = not park_enabled
+		_camera_menu.set_item_checked(_camera_menu.get_item_index(50), park_enabled)
+		var settings := ConfigFile.new()
+		settings.load(CAMERA_SETTINGS_PATH)
+		settings.set_value("board", "park", park_enabled)
+		if settings.save(CAMERA_SETTINGS_PATH) != OK:
+			push_warning("Kartenauswahl konnte nicht gespeichert werden.")
+		park_changed.emit(park_enabled)
+		return
 	if _session != null:
 		_session.sound("click")
 	match id:

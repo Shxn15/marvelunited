@@ -105,6 +105,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	board.screen_margin_right = m["right"]
 	board.screen_margin_top = m["top"]
 	board.screen_margin_bottom = m["bottom"]
+	hud.park_changed.connect(board.set_park)
+	board.set_park(hud.park_enabled)
 	hud.camera_mode_changed.connect(board.set_camera_mode)
 	board.set_camera_mode(hud.calm_camera)
 	hud.camera_preferences_changed.connect(board.set_camera_preferences)

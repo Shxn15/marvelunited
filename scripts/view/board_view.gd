@@ -94,10 +94,45 @@ func setup(p_game: GameController) -> void:
 	villain_puck.configure(game.villain.name, game.villain.color, game.villain.model, game.villain.texture)
 
 
+var _park: Node3D
+var _table: MeshInstance3D
+var _world: WorldEnvironment
+var _classic: Environment
+
+func set_park(enabled: bool) -> void:
+	if enabled == is_instance_valid(_park):
+		return
+	if _pressing or _grab != null:
+		_cancel()
+	if enabled:
+		_park = preload("res://maps/manhattan/park.tscn").instantiate()
+		add_child(_park)
+		var sunset := _classic.duplicate() as Environment
+		sunset.background_mode = Environment.BG_SKY
+		sunset.sky = Sky.new()
+		var sky_material := ShaderMaterial.new()
+		sky_material.shader = preload("res://maps/manhattan/sunset.gdshader")
+		sunset.sky.sky_material = sky_material
+		_world.environment = sunset
+	else:
+		remove_child(_park)
+		_park.queue_free()
+		_park = null
+		_world.environment = _classic
+	_table.visible = not enabled
+	for i in location_views.size():
+		location_views[i].position = location_position(i)
+		var angle := TAU * float(i) / location_views.size()
+		_arrows[i].position.z = -cos(angle)*RING_RADIUS + _park_offset(angle)
+	_place_pucks(false)
+
+func _park_offset(angle: float) -> float:
+	return 0.84 * maxf(0.0, -cos(angle)) if _park != null else 0.0
+
 ## Position eines Ortes: Index steigt im Uhrzeigersinn (von oben gesehen).
 func location_position(i: int) -> Vector3:
 	var a := TAU * (float(i) + 0.5) / float(game.locations.size())
-	return Vector3(sin(a) * RING_RADIUS, 0, -cos(a) * RING_RADIUS)
+	return Vector3(sin(a) * RING_RADIUS, 0, -cos(a) * RING_RADIUS + _park_offset(a))
 
 
 func _build_environment() -> void:
@@ -121,6 +156,8 @@ func _build_environment() -> void:
 	sky.ground_horizon_color = Color("#546784")
 	sky.ground_bottom_color = Color("#3d466c")
 	e.sky.sky_material = sky
+	_world = env
+	_classic = e
 	env.environment = e
 	add_child(env)
 	_light(Vector3(-48, -32, 0), Color("#fff3e4"), 1.03, true)
@@ -129,6 +166,7 @@ func _build_environment() -> void:
 	var table := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(144,144)
+	_table = table
 	table.mesh = plane
 	table.position.y = -0.26
 	var mat := ShaderMaterial.new()
