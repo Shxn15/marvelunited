@@ -21,8 +21,24 @@ var _gallery: Control
 var _page: Control
 var _return_focus: Control
 
+const HERO_TILE := Vector2(190,293)
+const HERO_STEP := 209.0
+const HERO_PADDING := 15.0
+const HERO_BUFFER := 1
+var _hero_ids: Array = []
+var _hero_scroll: ScrollContainer
+var _hero_content: Control
+var _hero_first := -1
+var _hero_last := -1
+var _portrait_attempted: Dictionary = {}
+var _portrait_path := ""
+var _portrait_id := ""
+var _menu_started_ms := 0
+var _menu_reported := false
+
 
 func setup(db: ContentDB, start: Callable) -> void:
+	_menu_started_ms = Time.get_ticks_msec()
 	_db = db
 	_start = start
 	layer = 50
@@ -47,25 +63,15 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_status = _text(canvas,"",18,Rect2(235,124,1284,41),Color("#e2f5ff"),TableStyle.body_font)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-	var ids := db.heroes.keys()
-	ids.sort()
-	var row := ScrollContainer.new()
-	row.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_place(canvas,row,Rect2(62,166,1476,337))
-	var cards := HBoxContainer.new()
-	cards.add_theme_constant_override("separation",19)
-	var margin := MarginContainer.new()
-	for edge in ["left","right","top"]:
-		margin.add_theme_constant_override("margin_" + edge,15)
-	row.add_child(margin)
-	margin.add_child(cards)
-	for id in ids:
-		var tile := Portrait.new()
-		tile.setup(id,db.heroes[id].name,Vector2(190,293))
-		tile.pressed.connect(_toggle.bind(id))
-		tile.inspect.connect(_open_gallery.bind(id))
-		cards.add_child(tile)
-		_tiles[id] = tile
+	_hero_ids = db.heroes.keys()
+	_hero_ids.sort()
+	_hero_scroll = ScrollContainer.new()
+	_hero_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_place(canvas,_hero_scroll,Rect2(62,166,1476,337))
+	_hero_content = Control.new()
+	_hero_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hero_content.custom_minimum_size = Vector2(maxf(0.0, _hero_ids.size() * HERO_STEP - 19.0) + HERO_PADDING * 2.0, 315.0)
+	_hero_scroll.add_child(_hero_content)
 	_rule(canvas,506)
 	_text(canvas,"SCHURKE",28,Rect2(77,514,370,42))
 	var opponents := db.villains.keys()
@@ -75,7 +81,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	for i in opponents.size():
 		var id: String = opponents[i]
 		var tile := Portrait.new()
-		tile.setup(id,db.villains[id].name,Vector2(162,248))
+		tile.setup(id,db.villains[id].name,Vector2(162,248),false)
 		tile.pressed.connect(_choose_villain.bind(id))
 		tile.inspect.connect(_open_gallery.bind(id))
 		_place(canvas,tile,Rect2(77+184*i,567,162,248))
@@ -97,7 +103,96 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_play = _button(canvas,"SPIELEN    »",Rect2(1176,805,344,77),"ruby",31)
 	_play.pressed.connect(_launch)
 	_villain = str(db.scenario.villain)
+	_refresh_visible_heroes()
 	_refresh()
+
+
+## Virtualize the scrolling strip. Its width represents the whole roster, but only
+## visible cells and one neighbor per side exist as nodes or hold textures.
+func _refresh_visible_heroes() -> void:
+	if _hero_scroll == null or _hero_ids.is_empty():
+		return
+	var left := float(_hero_scroll.scroll_horizontal)
+	var width := _hero_scroll.size.x
+	var first := clampi(floori((left - HERO_PADDING) / HERO_STEP) - HERO_BUFFER, 0, _hero_ids.size() - 1)
+	var last := clampi(ceili((left + width - HERO_PADDING) / HERO_STEP) + HERO_BUFFER, first, _hero_ids.size() - 1)
+	if first == _hero_first and last == _hero_last:
+		return
+	_hero_first = first
+	_hero_last = last
+	var wanted := {}
+	for i in range(first,last + 1):
+		wanted[_hero_ids[i]] = i
+	for id in _tiles.keys():
+		if not wanted.has(id):
+			var old_tile: Portrait = _tiles[id]
+			_hero_content.remove_child(old_tile)
+			old_tile.queue_free()
+			_tiles.erase(id)
+			_portrait_attempted.erase(id)
+	for id in wanted:
+		if _tiles.has(id):
+			continue
+		var tile := Portrait.new()
+		tile.setup(id,_db.heroes[id].name,HERO_TILE,false)
+		tile.chosen = _selected.has(id)
+		tile.order = _selected.find(id) + 1
+		tile.pressed.connect(_toggle.bind(id))
+		tile.inspect.connect(_open_gallery.bind(id))
+		_hero_content.add_child(tile)
+		tile.position = Vector2(HERO_PADDING + float(wanted[id]) * HERO_STEP, HERO_PADDING)
+		_tiles[id] = tile
+
+
+func _portrait_tile(id: String) -> Portrait:
+	return _tiles.get(id, _foes.get(id)) as Portrait
+
+
+## Only one threaded request in flight. Poll it, never block waiting on it.
+## Do not queue off-screen cells, and discard results for recycled cells.
+func _pump_portraits() -> void:
+	if not _portrait_path.is_empty():
+		var status := ResourceLoader.load_threaded_get_status(_portrait_path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			var texture := ResourceLoader.load_threaded_get(_portrait_path) as Texture2D
+			var tile := _portrait_tile(_portrait_id)
+			if is_instance_valid(tile):
+				tile.portrait = texture
+				_portrait_attempted[_portrait_id] = true
+				tile.queue_redraw()
+		_portrait_path = ""
+		_portrait_id = ""
+	if _gallery:
+		return
+	var ids: Array = _tiles.keys() + _foes.keys()
+	for id in ids:
+		if _portrait_attempted.has(id):
+			continue
+		_portrait_attempted[id] = true
+		var path := TableStyle.selection_portrait_path(id)
+		if path.is_empty():
+			var tile := _portrait_tile(id)
+			if is_instance_valid(tile):
+				tile.portrait = TableStyle.portrait(id)
+				tile.queue_redraw()
+			return
+		if ResourceLoader.load_threaded_request(path,"Texture2D") == OK:
+			_portrait_path = path
+			_portrait_id = id
+		return
+
+
+func _process(_delta: float) -> void:
+	if _hero_scroll == null:
+		return
+	if not _gallery:
+		_refresh_visible_heroes()
+	if not _menu_reported:
+		_menu_reported = true
+		print("MENU_LAYOUT_MS ", Time.get_ticks_msec() - _menu_started_ms, " roster=", _hero_ids.size(), " live_tiles=", _tiles.size())
+	_pump_portraits()
 
 
 func _canvas(parent: Control) -> Control:
@@ -189,6 +284,9 @@ func _launch() -> void:
 	if _selected.size() == _count and not _gallery:
 		_play.disabled = true
 		_db.scenario.villain = _villain
+		# Allow the next frame to present the loading state before board setup.
+		_play.text = "LÄDT …"
+		await get_tree().process_frame
 		_start.call(_selected.duplicate())
 
 

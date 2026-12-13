@@ -40,6 +40,14 @@ jobs:
           mkdir -p "$template_dir"
           unzip -j "$RUNNER_TEMP/templates.tpz" 'templates/windows_release_x86_64.exe' -d "$template_dir"
 
+      - name: Generate small menu previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/preview-venv"
+          "$RUNNER_TEMP/preview-venv/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
+          "$RUNNER_TEMP/preview-venv/bin/python" tools/generate_menu_previews.py
+
       - name: Import Godot project
         shell: bash
         run: |
@@ -48,6 +56,16 @@ jobs:
           godot --headless --path "$GITHUB_WORKSPACE" --editor --import 2>&1 | tee "$RUNNER_TEMP/import.log"
           if grep -Eq 'SCRIPT ERROR:|Parse Error:' "$RUNNER_TEMP/import.log"; then
             echo "::error::Godot script error during import"
+            exit 1
+          fi
+
+      - name: Verify virtualized character selection
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/selection_scaling_test.gd 2>&1 | tee "$RUNNER_TEMP/selection-test.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/selection-test.log" || ! grep -q 'SELECTION_SCALING_OK' "$RUNNER_TEMP/selection-test.log"; then
+            echo "::error::Selection scaling test failed"
             exit 1
           fi
 

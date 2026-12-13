@@ -13,8 +13,10 @@ var _selection: CanvasLayer
 
 
 func _ready() -> void:
+	var start_ms := Time.get_ticks_msec()
 	var db := ContentDB.new()
 	db.load_all()
+	print("CONTENT_DB_MS ", Time.get_ticks_msec() - start_ms)
 	if animate_turns and setup_seed == 0:
 		var music = get_node_or_null("/root/MusicManager")
 		if music != null:
@@ -27,6 +29,7 @@ func _ready() -> void:
 
 
 func _start_game(ids: Array, db: ContentDB) -> void:
+	var start_ms := Time.get_ticks_msec()
 	if _selection != null:
 		_selection.queue_free()
 		_selection = null
@@ -64,6 +67,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.inspect_requested.connect(board.inspect_location)
 	hud.restart_requested.connect(func(): get_tree().reload_current_scene())
 	_refresh()
+	print("BOARD_SETUP_MS ", Time.get_ticks_msec() - start_ms)
 
 
 func _refresh() -> void:

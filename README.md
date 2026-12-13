@@ -256,3 +256,7 @@ Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ei
 ```bash
 godot --script res://tests/screenshot.gd -- spielbrett.png 0 board 26
 ```
+
+### Ladeoptimierung der Charakterauswahl
+
+Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Porträts werden einzeln im Hintergrund geladen; im Windows-Build erzeugt `tools/generate_menu_previews.py` kleine WebP-Vorschauen (max. 384 × 512), ohne Originalbilder zu ändern. Im Editor funktioniert die Auswahl auch ohne Vorschauen. Die Konsolenausgaben `CONTENT_DB_MS`, `MENU_LAYOUT_MS` und `BOARD_SETUP_MS` trennen JSON-Import, Menüaufbau und Brettaufbau. `tests/selection_scaling_test.gd` prüft die Auswahl mit über 200 Einträgen.

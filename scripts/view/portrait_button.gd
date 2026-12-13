@@ -8,11 +8,12 @@ var chosen := false
 var _lift: Tween
 
 
-func setup(id: String, title: String, dimensions: Vector2) -> void:
+func setup(id: String, title: String, dimensions: Vector2, load_now := true) -> void:
 	var art_path := "res://assets/heroes/%s/turn.webp" % id
 	if id == "ultron":
 		art_path = "res://assets/textures/turns/ultron.webp"
-	portrait = load(art_path) if ResourceLoader.exists(art_path) else TableStyle.portrait(id)
+	if load_now:
+		portrait = load(art_path) if ResourceLoader.exists(art_path) else TableStyle.portrait(id)
 	actor_name = title.to_upper()
 	custom_minimum_size = dimensions
 	size = dimensions
