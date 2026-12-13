@@ -1,0 +1,18 @@
+# Karten-Upload / Artwork Inbox
+
+Alle neuen Kartenbilder und Porträts können direkt in diesen Ordner hochgeladen werden. Keine einzelnen Heldenordner nötig.
+
+## Dateinamen
+
+- `Spider_Man_1.png` bis `Spider_Man_12.png`: Heldenkarten.
+- `Spider_Man_portrait.png` oder `Spider_Man_back.png`: Porträt/Kartenrückseite (bei eindeutiger Zuordnung).
+- PNG, WebP und JPEG sind möglich. Originaldateinamen können beibehalten werden, wenn Charakter und Kartennummer eindeutig erkennbar sind.
+- Bei Schurken bitte nach Möglichkeit Masterplan, Threat und Dashboard im Dateinamen unterscheiden.
+
+## Verarbeitung
+
+Nach dem Upload ChatGPT bitten, die Dateien zu sortieren. Heldenkarten gehören nach `assets/heroes/<id>/cards/`, Porträts nach `assets/heroes/<id>/portrait.<ext>`. Schurkenbilder werden anhand der bestehenden Daten und Assetstruktur zugeordnet. Neue Charaktere benötigen außerdem die passenden JSON-Definitionen und gegebenenfalls Spezialeffekte im Regelcode.
+
+Keine vorhandenen Assets ohne Prüfung überschreiben. Unklare Dateien in diesem Ordner lassen und melden. Erfolgreich zugeordnete Dateien können beim Sortieren aus diesem Ordner entfernt werden.
+
+Dieser Ordner ist eine manuell verarbeitete Inbox, kein automatischer Import in das Spiel.
