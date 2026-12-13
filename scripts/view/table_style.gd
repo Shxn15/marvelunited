@@ -43,17 +43,31 @@ static func hero_art(relative: String) -> Texture2D:
 
 ## Canonical per-hero layout, with compatibility for the previously supplied local art pack.
 static func hero_texture(id: String, relative: String) -> Texture2D:
-	var packaged := "res://assets/heroes/" + id + "/" + relative
-	if ResourceLoader.exists(packaged):
-		return load(packaged) as Texture2D
-	var legacy := ""
-	if relative == "portrait.webp":
-		legacy = "portraits/" + id + ".webp"
+	var root := "res://assets/heroes/" + id + "/"
+	var stems: Array[String] = [relative.get_basename()]
+	var title := id.capitalize().replace(" ", "_")
+	var dashed := title.replace("_", "-")
+	var legacy_stems: Array[String] = []
+	if relative.get_file().get_basename() == "portrait":
+		stems.append_array([title + "_Back", dashed + "_Back", title + "_Hero", dashed + "_Hero"])
+		legacy_stems.append("portraits/" + id)
 	elif relative.begins_with("cards/"):
 		var number := relative.get_file().get_basename().to_int()
-		legacy = "cards/%s_%d.webp" % [id, number]
-	if not legacy.is_empty():
-		return hero_art(legacy)
+		if number > 0:
+			stems.append_array(["cards/%d" % number, "cards/%s_%d" % [title, number],
+				"cards/%s_%d" % [dashed, number], "cards/%s_%d" % [id, number]])
+			legacy_stems.append("cards/%s_%d" % [id, number])
+	# Godot's imported textures work in both the editor and exported EXE.
+	for stem in stems:
+		for ext in ["webp", "png", "jpg", "jpeg", "PNG", "JPG", "WEBP"]:
+			var packaged := root + stem + "." + ext
+			if ResourceLoader.exists(packaged):
+				return load(packaged) as Texture2D
+	for stem in legacy_stems:
+		for ext in ["webp", "png", "jpg", "jpeg", "PNG", "JPG", "WEBP"]:
+			var texture := hero_art(stem + "." + ext)
+			if texture != null:
+				return texture
 	return null
 
 

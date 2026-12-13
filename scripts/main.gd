@@ -16,6 +16,9 @@ func _ready() -> void:
 	var db := ContentDB.new()
 	db.load_all()
 	if animate_turns and setup_seed == 0:
+		var music = get_node_or_null("/root/MusicManager")
+		if music != null:
+			music.stop_map()
 		_selection = preload("res://scripts/view/hero_selection.gd").new()
 		add_child(_selection)
 		_selection.setup(db, _start_game.bind(db))
@@ -39,6 +42,9 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
 	board.setup(game)
 	hud.setup()
+	var music = get_node_or_null("/root/MusicManager")
+	if music != null and DisplayServer.get_name() != "headless":
+		music.set_map(str(db.scenario.get("map", "Standard")))
 	game.changed.connect(_refresh)
 	board.location_clicked.connect(_on_location_clicked)
 	board.location_hovered.connect(hud.hover_location)

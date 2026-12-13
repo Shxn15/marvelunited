@@ -11,6 +11,10 @@ var active_map := DEFAULT_MAP
 var _player: AudioStreamPlayer
 var _last_track := ""
 var _idle_snapshot: Array[String] = []
+var _playlist: Array[String] = []
+var _known_tracks: Array[String] = []
+var _map_started := false
+var _shuffle_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -27,7 +31,8 @@ func _ready() -> void:
 	timer.timeout.connect(_check_idle)
 	add_child(timer)
 	timer.start()
-	set_map(DEFAULT_MAP)
+	_shuffle_rng.randomize()
+	DirAccess.make_dir_recursive_absolute(map_folder())
 
 
 func _apply_volume() -> void:
@@ -51,7 +56,7 @@ func current_track_name() -> String:
 
 
 func skip_track() -> void:
-	if _player == null:
+	if _player == null or not _map_started:
 		return
 	_player.stop()
 	_play_next()
@@ -84,16 +89,31 @@ func set_map(map_name: String) -> void:
 	var clean := map_name.strip_edges().validate_filename()
 	if clean.is_empty() or clean == "." or clean == "..":
 		clean = DEFAULT_MAP
+	if clean != active_map:
+		_last_track = ""
 	active_map = clean
+	_map_started = true
 	_player.stop()
 	_player.stream = null
-	_last_track = ""
+	_playlist.clear()
+	_known_tracks.clear()
 	_idle_snapshot.clear()
 	var err := DirAccess.make_dir_recursive_absolute(map_folder())
 	if err != OK:
 		push_warning("Could not create custom music folder: " + map_folder())
 		return
 	_play_next()
+
+
+func stop_map() -> void:
+	_map_started = false
+	if _player != null:
+		_player.stop()
+		_player.stream = null
+	_playlist.clear()
+	_known_tracks.clear()
+	_idle_snapshot.clear()
+	track_changed.emit("")
 
 
 func _tracks() -> Array[String]:
@@ -109,7 +129,7 @@ func _tracks() -> Array[String]:
 
 
 func _check_idle() -> void:
-	if _player.playing:
+	if not _map_started or _player.playing:
 		return
 	var tracks := _tracks()
 	# Retry newly added or replaced files, but do not spam errors for bad files.
@@ -120,19 +140,64 @@ func _check_idle() -> void:
 		_play_next()
 
 
+## Shuffle a complete round without immediately replaying the previous track.
+func _shuffle_round(tracks: Array[String], previous: String) -> Array[String]:
+	var shuffled: Array[String] = tracks.duplicate()
+	for i in range(shuffled.size() - 1, 0, -1):
+		var j := _shuffle_rng.randi_range(0, i)
+		var tmp := shuffled[i]
+		shuffled[i] = shuffled[j]
+		shuffled[j] = tmp
+	if shuffled.size() > 1 and shuffled[0] == previous:
+		var j := _shuffle_rng.randi_range(1, shuffled.size() - 1)
+		shuffled[0] = shuffled[j]
+		shuffled[j] = previous
+	return shuffled
+
+
 func _play_next() -> void:
+	if not _map_started:
+		return
 	var tracks := _tracks()
 	_idle_snapshot.clear()
 	for track in tracks:
 		_idle_snapshot.append(track + ":" + str(FileAccess.get_modified_time(map_folder().path_join(track))))
 	if tracks.is_empty():
+		_playlist.clear()
+		_known_tracks.clear()
 		_player.stream = null
 		_last_track = ""
 		track_changed.emit("")
 		return
-	var start := (tracks.find(_last_track) + 1) % tracks.size()
-	for offset in tracks.size():
-		var track := tracks[(start + offset) % tracks.size()]
+	# Keep the rest of the shuffled round, but account for added/deleted files.
+	var remaining: Array[String] = []
+	for track in _playlist:
+		if track in tracks:
+			remaining.append(track)
+	for track in tracks:
+		if track not in _known_tracks:
+			remaining.insert(_shuffle_rng.randi_range(0, remaining.size()), track)
+	_playlist = remaining
+	_known_tracks = tracks.duplicate()
+	var attempted: Dictionary = {}
+	var refilled := false
+	while attempted.size() < tracks.size():
+		if _playlist.is_empty():
+			if refilled:
+				break
+			_playlist = _shuffle_round(tracks, _last_track)
+			refilled = true
+		if _playlist.is_empty():
+			break
+		# Newly inserted files must not create an immediate repeat either.
+		if _playlist.size() > 1 and _playlist[0] == _last_track:
+			var tmp := _playlist[0]
+			_playlist[0] = _playlist[1]
+			_playlist[1] = tmp
+		var track: String = _playlist.pop_front()
+		if attempted.has(track):
+			continue
+		attempted[track] = true
 		var stream := _load_track(map_folder().path_join(track))
 		if stream == null:
 			push_warning("Skipping unsupported or unreadable music file: " + track)
@@ -143,7 +208,6 @@ func _play_next() -> void:
 		track_changed.emit(current_track_name())
 		return
 	_player.stream = null
-	_last_track = ""
 	track_changed.emit("")
 
 

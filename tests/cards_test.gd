@@ -44,6 +44,11 @@ func _init() -> void:
 			if c.has_special():
 				total += 1
 		assert(total == 3)
+	var captain := HeroState.from_dict(db.heroes["captain_america"], 0)
+	assert(TableStyle.portrait("captain_america") != null)
+	assert(captain.deck.size() == 12)
+	for c in captain.deck.cards:
+		assert(ActionArt.front(c) != null)
 	_new_card(0,"iron_man_02")
 	assert(g.pending.kind == "hero")
 	g.resolve_choice(0)
