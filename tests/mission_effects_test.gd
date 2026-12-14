@@ -174,6 +174,11 @@ func run() -> void:
 	loc.tokens = [Sym.CIVILIAN]
 	game.process()
 	game.perform({"kind":"threat","symbol":Sym.ATTACK})
+	# Classic hits queue the punch sound. Wait for playback before the next input.
+	assert(game.waiting and scene.playback.events.size() == 1)
+	assert(scene.playback.events.front().kind == "punch")
+	await _settle(tile)
+	assert(not hud._root.get_children().any(func(n): return n is ComicImpact or n is MissionEffects))
 	game.perform({"kind":"rescue"})
 	assert(not game.waiting and scene.playback.events.is_empty())
 	assert(loc.threat.remaining_health() == 3 and loc.tokens.is_empty())
