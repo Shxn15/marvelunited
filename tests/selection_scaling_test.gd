@@ -122,7 +122,9 @@ func run() -> void:
 	selection._close_gallery()
 	assert(selection._gallery_pending.is_empty())
 	assert(not selection._portraits_reported)
-	assert(selection._preview_remaining["actor"] > 0)
+	assert(not selection._previews.group_ready("actor"))
+	assert(not selection._previews.group_ready("location"))
+	assert(selection._previews.cached_count() == 0)
 	selection._open_location_pool()
 	assert(selection._location_checks.size() == db.locations.size())
 	selection._location_search.text = "Central Park"
