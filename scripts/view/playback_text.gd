@@ -1,0 +1,44 @@
+extends RefCounted
+## Read-only descriptions and timing for villain playback.
+
+
+static func threat_text(game: GameController, e: Dictionary) -> String:
+	var loc: LocationState = game.locations[e.location]
+	var trigger := "BAM!" if e.trigger == "bam" else "Ankunft"
+	var prefix := "%s in %s löst die Gefahr aus. " % [trigger,loc.name]
+	if loc.threat and not loc.threat.effects.is_empty() and not game.heroes_at(e.location).any(func(h): return not h.ko):
+		match loc.threat.effects[0].op:
+			"clone_spawn":
+				return prefix + "Kein Held kann den Klon aufhalten. 1 Handlanger erscheint."
+			"hydra_henchman":
+				return prefix + "Kein Held vor Ort. Niemand nimmt Schaden."
+	return prefix + str(e.message)
+
+
+static func reading_time(message: String) -> float:
+	return clampf(0.55 + message.length() / 31.0,1.65,5.60)
+
+
+static func wave_text(game: GameController, wave: Array) -> String:
+	var destinations := {}
+	for e in wave:
+		if e.kind not in ["drop","overflow"]:
+			continue
+		if not destinations.has(e.origin):
+			destinations[e.origin] = []
+		destinations[e.origin].append(e.token)
+	var lines := PackedStringArray()
+	for i in destinations:
+		var tokens: Array = destinations[i]
+		var amounts := PackedStringArray()
+		for token in [Sym.THUG,Sym.CIVILIAN]:
+			var n := tokens.count(token)
+			if n > 0:
+				amounts.append("%d %s" % [n,"Zivilisten" if n > 1 and token == Sym.CIVILIAN else Sym.label(token)])
+		var place: String = game.locations[i].name
+		if i == game.villain.location:
+			lines.append("%s am Ort von %s.\n%s" % [" + ".join(amounts),game.villain.name,place])
+		else:
+			var side := "Links" if i == game.neighbors(game.villain.location)[0] else "Rechts"
+			lines.append("%s  ·  %s\n%s" % [side," + ".join(amounts),place])
+	return "\n".join(lines)

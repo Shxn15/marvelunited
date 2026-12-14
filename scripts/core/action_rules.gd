@@ -36,3 +36,28 @@ static func heroes_at(heroes: Array, loc_index: int) -> Array:
 		if h.location == loc_index:
 			r.append(h)
 	return r
+
+
+## Consume symbols in exactly the existing card/joker/marker order.
+static func pay(turn: Dictionary, tokens: Dictionary, sym: String, prefer_wild := false) -> String:
+	# Über das Joker-Menü kann ein Spieler ein konkretes Symbol aufheben.
+	if prefer_wild and remaining(turn, tokens, Sym.WILD) > 0:
+		sym = Sym.WILD
+	for source in [turn.pool, tokens]:
+		for key in [sym, Sym.WILD]:
+			if int(source.get(key, 0)) <= 0:
+				continue
+			source[key] -= 1
+			turn.spent[key] = int(turn.spent.get(key, 0)) + 1
+			if is_same(source, turn.pool):
+				turn.pool_spent[key] = int(turn.pool_spent.get(key, 0)) + 1
+				return " (Joker)" if key == Sym.WILD else ""
+			var token_spent: Dictionary = turn.get("token_spent", {})
+			token_spent[key] = int(token_spent.get(key, 0)) + 1
+			turn["token_spent"] = token_spent
+			if turn.get("gamora_bonus", false) and key in [Sym.ATTACK, Sym.WILD]:
+				turn.pool[Sym.ATTACK] += 1
+			if turn.get("double_tokens", false):
+				turn.pool[key] = int(turn.pool.get(key, 0)) + 1
+			return " (Joker-Marker)" if key == Sym.WILD else " (Marker)"
+	return ""

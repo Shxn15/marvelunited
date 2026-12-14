@@ -563,27 +563,7 @@ func _can_remove(loc: LocationState, token: String, sym: String) -> bool:
 
 ## Kartensymbol vor Joker, erst danach gespeicherte Aktionsmarker verbrauchen.
 func _pay(sym: String, prefer_wild := false) -> String:
-	# Über das Joker-Menü kann ein Spieler ein konkretes Symbol aufheben.
-	if prefer_wild and remaining(Sym.WILD) > 0:
-		sym = Sym.WILD
-	for source in [turn.pool, active_hero().tokens]:
-		for key in [sym, Sym.WILD]:
-			if int(source.get(key, 0)) <= 0:
-				continue
-			source[key] -= 1
-			turn.spent[key] = int(turn.spent.get(key, 0)) + 1
-			if is_same(source, turn.pool):
-				turn.pool_spent[key] = int(turn.pool_spent.get(key, 0)) + 1
-				return " (Joker)" if key == Sym.WILD else ""
-			var token_spent: Dictionary = turn.get("token_spent", {})
-			token_spent[key] = int(token_spent.get(key, 0)) + 1
-			turn["token_spent"] = token_spent
-			if turn.get("gamora_bonus", false) and key in [Sym.ATTACK, Sym.WILD]:
-				turn.pool[Sym.ATTACK] += 1
-			if turn.get("double_tokens", false):
-				turn.pool[key] = int(turn.pool.get(key, 0)) + 1
-			return " (Joker-Marker)" if key == Sym.WILD else " (Marker)"
-	return ""
+	return ActionRules.pay(turn, active_hero().tokens, sym, prefer_wild)
 
 
 func _finish_hero_turn(played: bool) -> void:

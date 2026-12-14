@@ -1,0 +1,72 @@
+extends RefCounted
+## Read-only presentation strings; no widgets, animations or rule mutations.
+
+static func villain_summary(game: GameController) -> Dictionary:
+	var v := game.villain
+	var life := "%d/%d" % [v.health,v.max_health]
+	# Count played masterplans as well; works with any deck schema.
+	var played := game.storyline.filter(func(e): return e.type == "villain").size()
+	var master_count := "%d/%d" % [v.deck.size(),v.deck.size()+played]
+	var plot := ""
+	if v.plot_max > 0:
+		plot = "%s  %d/%d" % [v.plot_name.to_upper(),v.plot_value,v.plot_max]
+	elif v.protected_by_location_crises:
+		var crises := 0
+		for loc in game.locations:
+			crises += int(game.crisis_tokens.get(loc,0))
+		plot = "KRISEN  ×%d" % crises
+	var hp_label := "LEBEN   %d / %d" % [v.health, v.max_health]
+	var s := ""
+	if game.can_damage_villain():
+		s += "[color=#81e6a3]Verwundbar[/color]"
+	elif game.villain_damageable:
+		s += "Durch Ortskrisen geschützt" if v.protected_by_location_crises else "Durch eine Bedrohung geschützt"
+	else:
+		s += "Nach zwei Missionen angreifbar"
+	if v.plot_max > 0:
+		s += "\n[color=#ff8d8a]%s  %d / %d[/color]      Masterplan  %d Karten" % [v.plot_name, v.plot_value, v.plot_max, v.deck.size()]
+	else:
+		s += "\nMasterplan   %d Karten" % v.deck.size()
+		if v.full_board_loss:
+			s += "\nAlle Orte voll = Niederlage"
+	s += "\nNächster Schurkenzug   %d / %d Heldenkarten" % [game.hero_cards_since_villain, game.effective_villain_interval()]
+	s += "\n\n[color=#ffd269][b]BAM![/b][/color]   %s\n[color=#ff9584][b]ÜBERLAUF[/b][/color]   %s" % [v.bam_text,v.overflow_text]
+	var tooltip := "%s\n%s" % [v.bam_text,v.overflow_text]
+	if v.protected_by_location_crises:
+		s += "\n[color=#82d6ff][b]KRISEN[/b][/color]   " + v.description
+	var overview := "%s\nMasterplan: %d Karten\nNächster Schurkenzug: %d / %d\nBAM!: %s\nÜberlauf: %s" % [v.name, v.deck.size(), game.hero_cards_since_villain, game.effective_villain_interval(), v.bam_text, v.overflow_text]
+	for hero in game.heroes:
+		overview += "\n%s · %s · Hand %d · Deck %d%s%s" % [hero.name, game.locations[hero.location].name, hero.hand.size(), hero.deck.size(), " · K.O." if hero.ko else "", " · geschützt" if hero.invulnerable else ""]
+		if hero.total_tokens() > 0:
+			overview += " · " + Sym.dict_text(hero.tokens)
+	for target in game.crisis_tokens:
+		overview += "\nKrise bei %s: %d" % [target.name, game.crisis_tokens[target]]
+	for mission in game.missions:
+		overview += "\n%s: %d/%d" % [mission.name,mission.progress,mission.slots]
+	return {"life": life, "master_count": master_count, "plot": plot, "hp_label": hp_label, "info": s, "tooltip": tooltip, "overview": overview}
+
+
+static func location_text(game: GameController, i: int) -> String:
+	var loc: LocationState = game.locations[i]
+	var s := "[b]%s[/b]  (%d/%d Plätze)\n" % [loc.name, loc.tokens.size(), loc.slots]
+	s += "[color=#84dfff]Zivilisten  %d[/color]    [color=#ff968a]Handlanger  %d[/color]\n" % [loc.count(Sym.CIVILIAN), loc.count(Sym.THUG)]
+	if game.crisis_tokens.has(loc):
+		s += "[color=#ffcf52]Krisen  ×%d[/color]\n" % game.crisis_tokens[loc]
+		if game.villain.protected_by_location_crises:
+			s += "Erst alle Personen entfernen. Dann 1 Krise mit Angriff oder Heldentat entfernen.\n"
+	var here: PackedStringArray = []
+	for h in game.heroes:
+		if h.location == i:
+			here.append(h.name)
+	if game.villain.location == i:
+		here.append(game.villain.name)
+	if not here.is_empty():
+		s += "Anwesend: %s\n" % ", ".join(here)
+	if loc.has_active_threat():
+		var t := loc.threat
+		s += "[color=#ffab40][b]%s: %s[/b][/color] (%s)\n" % ["Scherge" if t.henchman else "Bedrohung", t.name, t.progress_text()]
+		s += "%s: %s\n" % [t.trigger_text(), t.text]
+		s += "[color=#b2c4d8]Nach Beseitigung der Bedrohung zum Zugende: %s[/color]" % loc.end_of_turn_text
+	else:
+		s += "[color=#81c784]Zugende-Effekt: %s[/color]" % loc.end_of_turn_text
+	return s

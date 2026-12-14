@@ -7,6 +7,7 @@ const BAM := preload("res://assets/textures/tokens/bam.svg")
 const LIFE := preload("res://assets/textures/tokens/life.svg")
 const CRISIS := preload("res://assets/textures/tokens/crisis.svg")
 const ACCENT := Color("#ff694c")
+const PlaybackText := preload("res://scripts/view/playback_text.gd")
 var board: BoardView
 var hud: Hud
 var game: GameController
@@ -236,16 +237,7 @@ func _hero_present(index: int) -> bool:
 
 
 func _threat_text(e: Dictionary) -> String:
-	var loc: LocationState = game.locations[e.location]
-	var trigger := "BAM!" if e.trigger == "bam" else "Ankunft"
-	var prefix := "%s in %s löst die Gefahr aus. " % [trigger,loc.name]
-	if loc.threat and not loc.threat.effects.is_empty() and not _hero_present(e.location):
-		match loc.threat.effects[0].op:
-			"clone_spawn":
-				return prefix + "Kein Held kann den Klon aufhalten. 1 Handlanger erscheint."
-			"hydra_henchman":
-				return prefix + "Kein Held vor Ort. Niemand nimmt Schaden."
-	return prefix + str(e.message)
+	return PlaybackText.threat_text(game, e)
 
 
 func _effect(e: Dictionary) -> void:
@@ -279,7 +271,7 @@ func _figures_moving() -> bool:
 
 
 func _reading_time(message: String) -> float:
-	return clampf(0.55 + message.length() / 31.0,1.65,5.60)
+	return PlaybackText.reading_time(message)
 
 
 func _counter(e: Dictionary) -> void:
@@ -391,28 +383,7 @@ func _printed_placements() -> void:
 
 
 func _wave_text(wave: Array) -> String:
-	var destinations := {}
-	for e in wave:
-		if e.kind not in ["drop","overflow"]:
-			continue
-		if not destinations.has(e.origin):
-			destinations[e.origin] = []
-		destinations[e.origin].append(e.token)
-	var lines := PackedStringArray()
-	for i in destinations:
-		var tokens: Array = destinations[i]
-		var amounts := PackedStringArray()
-		for token in [Sym.THUG,Sym.CIVILIAN]:
-			var n := tokens.count(token)
-			if n > 0:
-				amounts.append("%d %s" % [n,"Zivilisten" if n > 1 and token == Sym.CIVILIAN else Sym.label(token)])
-		var place: String = game.locations[i].name
-		if i == game.villain.location:
-			lines.append("%s am Ort von %s.\n%s" % [" + ".join(amounts),game.villain.name,place])
-		else:
-			var side := "Links" if i == game.neighbors(game.villain.location)[0] else "Rechts"
-			lines.append("%s  ·  %s\n%s" % [side," + ".join(amounts),place])
-	return "\n".join(lines)
+	return PlaybackText.wave_text(game, wave)
 
 
 func _highlight_location(index: int, color: Color) -> void:

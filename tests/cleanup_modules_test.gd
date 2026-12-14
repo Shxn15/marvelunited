@@ -4,6 +4,8 @@ const CameraMath := preload("res://scripts/view/board_camera_math.gd")
 const VillainPlan := preload("res://scripts/core/villain_plan.gd")
 const HeroVisibility := preload("res://scripts/view/hero_visibility.gd")
 const ActionRules := preload("res://scripts/core/action_rules.gd")
+const HudText := preload("res://scripts/view/hud_text.gd")
+const PlaybackText := preload("res://scripts/view/playback_text.gd")
 const FigureLayout := preload("res://scripts/view/figure_layout.gd")
 const LocationPoolView := preload("res://scripts/view/location_pool_view.gd")
 
@@ -89,5 +91,53 @@ func _init() -> void:
 	assert(ActionRules.heroes_at([hero_a, hero_b], 0).is_empty())
 	hero_b.location = 2
 	assert(ActionRules.heroes_at([hero_a, hero_b], 2) == [hero_a, hero_b])
+
+	# Preserve card-before-marker priority, explicit wild choice and token bonuses.
+	var payment := {"pool": {Sym.ATTACK: 1, Sym.WILD: 1}, "spent": {}, "pool_spent": {}}
+	var markers := {Sym.ATTACK: 1}
+	assert(ActionRules.pay(payment, markers, Sym.ATTACK) == "")
+	assert(markers[Sym.ATTACK] == 1 and payment.pool_spent[Sym.ATTACK] == 1)
+	assert(ActionRules.pay(payment, markers, Sym.ATTACK, true) == " (Joker)")
+	assert(ActionRules.pay(payment, markers, Sym.ATTACK) == " (Marker)")
+	assert(payment.token_spent[Sym.ATTACK] == 1 and payment.spent[Sym.ATTACK] == 2)
+	assert(ActionRules.pay(payment, markers, Sym.ATTACK) == "")
+	var bonus := {"pool": {Sym.ATTACK: 0}, "spent": {}, "pool_spent": {}, "double_tokens": true, "gamora_bonus": true}
+	var bonus_markers := {Sym.ATTACK: 1}
+	assert(ActionRules.pay(bonus, bonus_markers, Sym.ATTACK) == " (Marker)")
+	assert(bonus.pool[Sym.ATTACK] == 2 and bonus_markers[Sym.ATTACK] == 0)
+
+	# UI formatting remains read-only and can be verified without a 3D renderer.
+	var display_game := GameController.new()
+	display_game.locations = locations
+	display_game.villain = villain
+	villain.deck = Deck.new()
+	villain.name = "Testschurke"
+	villain.location = 0
+	locations[0].name = "Mitte"
+	locations[5].name = "Links"
+	locations[1].name = "Rechts"
+	display_game.villain_damageable = true
+	display_game.storyline = [{"type": "villain"}]
+	var summary := HudText.villain_summary(display_game)
+	assert(summary.life == "10/10" and summary.master_count == "0/1")
+	assert("Verwundbar" in summary.info and "Testschurke" in summary.overview)
+	assert("Mitte" in HudText.location_text(display_game, 0))
+	villain.protected_by_location_crises = true
+	display_game.crisis_tokens[locations[0]] = 2
+	summary = HudText.villain_summary(display_game)
+	assert(summary.plot == "KRISEN  ×2" and "Durch Ortskrisen geschützt" in summary.info)
+	assert("Krisen  ×2" in HudText.location_text(display_game, 0))
+	assert(display_game.crisis_tokens[locations[0]] == 2)
+	assert(is_equal_approx(PlaybackText.reading_time(""), 1.65))
+	assert(is_equal_approx(PlaybackText.reading_time("x".repeat(300)), 5.60))
+	assert(PlaybackText.wave_text(display_game, []) == "")
+	assert(PlaybackText.wave_text(display_game, [
+		{"kind": "drop", "origin": 0, "token": Sym.CIVILIAN},
+		{"kind": "overflow", "origin": 0, "token": Sym.CIVILIAN},
+		{"kind": "drop", "origin": 5, "token": Sym.THUG},
+		{"kind": "drop", "origin": 1, "token": Sym.THUG}
+	]) == "2 Zivilisten am Ort von Testschurke.\nMitte\nLinks  ·  1 Handlanger\nLinks\nRechts  ·  1 Handlanger\nRechts")
+	assert(PlaybackText.threat_text(display_game, {"location": 0, "trigger": "bam", "message": "Test"}) == "BAM! in Mitte löst die Gefahr aus. Test")
+	display_game.abandon()
 	print("CLEANUP_MODULES_OK")
 	quit()
