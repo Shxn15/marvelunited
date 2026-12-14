@@ -167,11 +167,11 @@ func contains(point: Vector3) -> bool:
 	return p.x < SIZE.x * 0.5 and p.z < SIZE.z * 0.5 and p.x + p.z <= (SIZE.x + SIZE.z) * 0.5 - 0.12
 
 
-func marker_at(point: Vector3) -> int:
+func marker_at(point: Vector3, include_hidden := false) -> int:
 	var p := to_local(point)
 	for i in _tokens.size():
 		var delta := (p - _tokens[i].position).abs()
-		if _tokens[i].visible and maxf(delta.x,delta.z) < 0.4:
+		if (include_hidden or _tokens[i].visible) and maxf(delta.x,delta.z) < 0.4:
 			return i
 	return -1
 
