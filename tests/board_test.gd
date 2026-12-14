@@ -18,6 +18,8 @@ func run() -> void:
 	var game: GameController = main.game
 	assert(board.location_views.size() == 6)
 	_check_park(board)
+	_check_right_pan(board)
+	_check_threat_preview(board, hud, game)
 	# Beide Modi muessen dieselben Tischpunkte treffen. Die neue Perspektive
 	# darf den Abstand bei reiner Neigung nicht automatisch veraendern.
 	board.set_camera_mode(false)
@@ -137,6 +139,7 @@ func _check_park(board: BoardView) -> void:
 	board._set_calm_focus(Vector3(22,0,-22))
 	board._pitch = BoardView.PITCH_MIN
 	board._process(0.5)
+	board.set_traffic_enabled(true)
 	board.set_park(true)
 	assert(board._park.has_node("Midtown/EmpireState"))
 	assert(board.location_views[2].position.z > original.z)
@@ -159,7 +162,68 @@ func _check_park(board: BoardView) -> void:
 		assert(step.normalized().dot(start.basis.x) > 0.95)
 	assert(inner.origin.distance_to(outer.origin) > 0.5)
 	assert(inner.basis.x.dot(outer.basis.x) < -0.99)
+	board.set_traffic_enabled(false)
+	var frozen: Array = traffic.running.duplicate()
+	traffic._process(0.5)
+	assert(traffic.running == frozen and not traffic.is_processing())
+	board.set_traffic_enabled(true)
+	traffic._process(0.1)
+	assert(traffic.running != frozen and traffic.is_processing())
+	board.set_traffic_enabled(false)
 	board.set_park(false)
+	board.set_park(true)
+	assert(not board._park.get_node("Traffic").is_processing())
+	board.set_park(false)
+	board.set_traffic_enabled(true)
 	assert(board._table.visible and board.location_views[2].position == original)
 	board.reset_camera()
 	board._process(0.5)
+
+
+func _check_right_pan(board: BoardView) -> void:
+	for calm in [false, true]:
+		board.set_camera_mode(calm)
+		board.reset_camera()
+		board._process(0.5)
+		var down := InputEventMouseButton.new()
+		down.button_index = MOUSE_BUTTON_RIGHT
+		down.position = Vector2(800, 450)
+		down.pressed = true
+		board._unhandled_input(down)
+		var motion := InputEventMouseMotion.new()
+		motion.position = down.position + Vector2(-120, 0)
+		motion.relative = Vector2(-120, 0)
+		board._unhandled_input(motion)
+		assert(board._right_dragged and board._right_direction.x < -0.99)
+		var yaw := board._yaw
+		var pitch := board._pitch
+		board._pan_calm(board._right_direction, 0.1)
+		var first := board._calm_target.x
+		board._pan_calm(board._right_direction, 0.1)
+		assert(first < 0.0 and board._calm_target.x < first)
+		assert(board._yaw == yaw and board._pitch == pitch)
+		down.pressed = false
+		board._unhandled_input(down)
+		assert(not board._right_pressed and board._right_direction == Vector2.ZERO)
+		board.reset_camera()
+		board._process(0.5)
+
+
+func _check_threat_preview(board: BoardView, hud: Hud, game: GameController) -> void:
+	for i in game.locations.size():
+		if not game.locations[i].has_active_threat():
+			continue
+		var tile: LocationView = board.location_views[i]
+		var point := tile.to_global(Vector3(0, 0.09, LocationView.THREAT_Z))
+		assert(board._threat_at(board.camera.unproject_position(point)) == i)
+		hud.hover_threat(i)
+		assert(not hud._threat_preview.visible and hud._hover_timer.time_left > 0.0)
+		hud._show_hover()
+		assert(hud._threat_preview.visible and not hud._tooltip.visible)
+		assert(hud._threat_preview_title.text == game.locations[i].threat.name)
+		if ResourceLoader.exists(game.locations[i].threat.art):
+			assert(hud._threat_preview_art.texture != null)
+		hud.hide_location(-1)
+		assert(not hud._threat_preview.visible)
+		return
+	assert(false, "Expected at least one active threat")

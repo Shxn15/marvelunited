@@ -7,6 +7,7 @@ signal threat_clicked(actions: Array)
 signal move_mode_changed(on: bool)
 signal location_clicked(index: int)
 signal location_hovered(index: int)
+signal threat_hovered(index: int)
 signal location_unhovered(index: int)
 
 const PUCK_SCENE := preload("res://scenes/puck.tscn")
@@ -22,6 +23,7 @@ const PITCH_MIN := 15.0
 const PARK_PITCH_MIN := 28.0
 const PITCH_MAX := 85.0
 const DRAG_THRESHOLD := 6.0  # Pixel, ab denen ein Klick als Ziehen zaehlt
+const RIGHT_PAN_RADIUS := 90.0
 const ROTATE_SPEED := 0.008
 const PITCH_SPEED := 0.25
 const CALM_FOV := 25.0
@@ -47,6 +49,9 @@ var dynamic_camera := false
 var _right_pressed := false
 var _right_dragged := false
 var _right_origin := Vector2.ZERO
+var _right_direction := Vector2.ZERO
+var _manual_pan := false
+var traffic_enabled := true
 
 var _initialized := false
 var _yaw := 0.0
@@ -63,6 +68,7 @@ var move_with_wild := false
 var _grab: Puck
 var _cursor := Vector2.ZERO
 var _hover := -1
+var _hover_threat := false
 var _core: MissionDashboard
 var _crisis: Array[Node3D] = []
 var _inspect := -1
@@ -103,14 +109,16 @@ var _classic: Environment
 func set_park(enabled: bool) -> void:
 	if enabled == is_instance_valid(_park):
 		return
-	if _pressing or _grab != null:
+	if _pressing or _right_pressed or _grab != null:
 		_cancel()
+	_clear_hover()
 	if enabled:
 		# Load the city kit only when this map is visible.
 		_park = load("res://maps/manhattan/park.tscn").instantiate()
 		_calm_target = _limit_focus(_calm_target)
 		_focus = _limit_focus(_focus)
 		add_child(_park)
+		set_traffic_enabled(traffic_enabled)
 		var sunset := _classic.duplicate() as Environment
 		sunset.background_mode = Environment.BG_SKY
 		sunset.sky = Sky.new()
@@ -131,6 +139,14 @@ func set_park(enabled: bool) -> void:
 		_arrows[i].position.z = ring_point(angle,enabled).y
 	_place_pucks(false)
 	_process(0.0)
+
+
+func set_traffic_enabled(enabled: bool) -> void:
+	traffic_enabled = enabled
+	if is_instance_valid(_park):
+		var traffic := _park.get_node_or_null("Traffic")
+		if traffic != null:
+			traffic.call("set_movement_enabled", enabled)
 
 
 ## Shared X/Z positions for cards, arrows and the park planting plan.
@@ -218,16 +234,16 @@ func _build_core() -> void:
 func set_camera_mode(calm: bool) -> void:
 	if calm_camera == calm or camera == null:
 		return
-	if _pressing or _grab != null:
+	if _pressing or _right_pressed or _grab != null:
 		_cancel()
+	_manual_pan = false
 	calm_camera = calm
 	if calm:
 		_calm_target = _limit_focus(_focus)
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE if calm else Camera3D.PROJECTION_ORTHOGONAL
 	if calm:
 		camera.fov = CALM_FOV
-	_hover = -1
-	location_unhovered.emit(-1)
+	_clear_hover()
 	_process(0.0)
 
 
@@ -245,6 +261,7 @@ func focus_event(index: int) -> void:
 
 
 func reset_camera() -> void:
+	_manual_pan = false
 	_calm_target = Vector3.ZERO
 	_target_distance = DIST_DEFAULT
 	_yaw = 0.0
@@ -265,6 +282,7 @@ func inspect_location(idx: int) -> void:
 		else:
 			reset_camera()
 		return
+	_manual_pan = false
 	if idx == _inspect:
 		reset_camera()
 	elif idx >= 0 and idx < location_views.size():
@@ -281,7 +299,7 @@ func inspect_location(idx: int) -> void:
 
 func _show_location(idx: int) -> void:
 	_inspect = idx
-	location_unhovered.emit(-1)
+	_clear_hover()
 	_core.visible = idx < 0
 	for arrow in _arrows:
 		arrow.visible = idx == -1
@@ -377,24 +395,48 @@ func select_move(on: bool, prefer_wild := false) -> void:
 	move_mode_changed.emit(moving)
 
 
-func _hover_at(pos: Vector2) -> void:
-	var current := _location_at(pos)
-	if current == _hover:
-		return
-	_hover = current
+func _clear_hover() -> void:
+	_hover = -1
+	_hover_threat = false
 	location_unhovered.emit(-1)
-	if current >= 0 and not game.waiting and not moving and _inspect < 0 and not _pressing and game.pending.is_empty():
-		location_hovered.emit(current)
+
+
+func _threat_at(pos: Vector2) -> int:
+	var point := world_point(pos, 0.09)
+	if not point.is_finite():
+		return -1
+	for lv in location_views:
+		if lv.visible and game.locations[lv.index].has_active_threat() and lv.over_threat(point):
+			return lv.index
+	return -1
+
+
+func _hover_at(pos: Vector2) -> void:
+	var can_preview := not game.waiting and not moving and not _pressing and not _right_pressed and game.pending.is_empty()
+	var threat := _threat_at(pos) if can_preview else -1
+	var current := threat if threat >= 0 else _location_at(pos)
+	var is_threat := threat >= 0
+	if current == _hover and is_threat == _hover_threat:
+		return
+	_clear_hover()
+	_hover = current
+	_hover_threat = is_threat
+	if current >= 0 and can_preview:
+		if is_threat:
+			threat_hovered.emit(current)
+		elif _inspect < 0:
+			location_hovered.emit(current)
 	_highlight()
 
 
 func _cancel() -> void:
 	_right_pressed = false
 	_right_dragged = false
+	_right_direction = Vector2.ZERO
 	_pressing = false
 	_dragged = false
 	_grab = null
-	_hover = -1
+	_clear_hover()
 	select_move(false)
 	_place_pucks(false)
 
@@ -408,14 +450,17 @@ func _input(event: InputEvent) -> void:
 		_release_over_gui.call_deferred()
 	if _right_pressed and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
 		_release_right_over_gui.call_deferred()
-	if event is InputEventMouseMotion and get_viewport().gui_get_hovered_control() != null and _hover >= 0:
-		_hover = -1
-		location_unhovered.emit(-1)
-		_highlight()
+	if event is InputEventMouseMotion:
+		if _right_pressed:
+			_update_right_pan(event.position)
+		if get_viewport().gui_get_hovered_control() != null and _hover >= 0:
+			_clear_hover()
+			_highlight()
 
 
 func _release_right_over_gui() -> void:
 	_right_pressed = false
+	_right_direction = Vector2.ZERO
 
 
 func _release_over_gui() -> void:
@@ -424,8 +469,10 @@ func _release_over_gui() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _initialized and (_pressing or _right_pressed):
-		_cancel()
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _initialized:
+		if _pressing or _right_pressed:
+			_cancel()
+		_clear_hover()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -444,6 +491,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.button_index:
 			MOUSE_BUTTON_LEFT:
 				if event.pressed:
+					if _right_pressed:
+						return
+					_clear_hover()
 					_pressing = true
 					_dragged = false
 					_press_pos = pos
@@ -458,11 +508,15 @@ func _unhandled_input(event: InputEvent) -> void:
 					if moving or _grab != null:
 						_cancel()
 						return
+					if _pressing:
+						return
+					_clear_hover()
 					_right_pressed = true
 					_right_dragged = false
 					_right_origin = pos
+					_right_direction = Vector2.ZERO
 				elif _right_pressed:
-					_right_pressed = false
+					_release_right_over_gui()
 					# A short right click can inspect in classic mode, but never resets.
 					if not _right_dragged and not _pressing and not calm_camera:
 						var point := world_point(pos)
@@ -473,22 +527,17 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.pressed and _grab == null:
 					var factor := 0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/0.88
 					_target_distance = clampf(_target_distance * factor, DIST_MIN, DIST_MAX)
-					location_unhovered.emit(-1)
+					_clear_hover()
 	elif event is InputEventMouseMotion:
-		_hover_at(event.position)
-		if _right_pressed and not _pressing:
-			if not _right_dragged and event.position.distance_to(_right_origin) > DRAG_THRESHOLD:
-				_right_dragged = true
-				location_unhovered.emit(-1)
-			if _right_dragged:
-				_yaw -= event.relative.x * ROTATE_SPEED * rotation_multiplier
-				_pitch = clampf(_pitch + event.relative.y * PITCH_SPEED * rotation_multiplier, PITCH_MIN, PITCH_MAX)
+		if _right_pressed:
+			_update_right_pan(event.position)
 			return
+		_hover_at(event.position)
 		if not _pressing:
 			return
 		if not _dragged and event.position.distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragged = true
-			location_unhovered.emit(-1)
+			_clear_hover()
 			if _grab != null:
 				select_move(true)
 		if _dragged:
@@ -502,6 +551,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				_yaw -= event.relative.x * ROTATE_SPEED * rotation_multiplier
 				_pitch = clampf(_pitch + event.relative.y * PITCH_SPEED * rotation_multiplier, PITCH_MIN, PITCH_MAX)
+
+
+## Hold RMB like an analog stick: displacement from the press point sets
+## direction and speed, even when no further mouse-motion events arrive.
+func _update_right_pan(pos: Vector2) -> void:
+	var offset := pos - _right_origin
+	var distance := offset.length()
+	if distance <= DRAG_THRESHOLD:
+		_right_direction = Vector2.ZERO
+		return
+	_right_dragged = true
+	var strength := clampf((distance - DRAG_THRESHOLD) / (RIGHT_PAN_RADIUS - DRAG_THRESHOLD), 0.0, 1.0)
+	_right_direction = Vector2(offset.x, -offset.y).normalized() * strength
 
 
 func _hold_pawn() -> void:
@@ -582,14 +644,16 @@ func _set_calm_focus(point: Vector3) -> void:
 	if _inspect != -1:
 		_show_location(-1)
 	_calm_target = _limit_focus(point)
-	_hover = -1
-	location_unhovered.emit(-1)
+	_clear_hover()
 
 
 ## Movement is relative to camera yaw and scales with zoom for precision.
 func _pan_calm(direction: Vector2, delta: float) -> void:
 	if direction.is_zero_approx():
 		return
+	if not calm_camera and not _manual_pan:
+		_calm_target = _limit_focus(_focus)
+		_manual_pan = true
 	var local := direction.limit_length(1.0)
 	var right := Vector3(cos(_yaw), 0, -sin(_yaw))
 	var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
@@ -598,7 +662,10 @@ func _pan_calm(direction: Vector2, delta: float) -> void:
 
 
 func _read_calm_pan(delta: float) -> void:
-	if _grab != null or game.waiting or not get_window().has_focus():
+	if _grab != null or _pressing or game.waiting or not get_window().has_focus():
+		return
+	if _right_pressed:
+		_pan_calm(_right_direction, delta)
 		return
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit or focused is Slider:
@@ -636,11 +703,14 @@ func _process(delta: float) -> void:
 	if _inspect != DASHBOARD:
 		hero_pos.y += 0.96 * smoothstep(0.73 if _inspect >= 0 else 0.45, 1.0, t)
 	var wanted_focus := Vector3.ZERO.lerp(hero_pos, smoothstep(0.0, 0.78, t))
-	if calm_camera:
-		_read_calm_pan(delta)
+	_read_calm_pan(delta)
+	if calm_camera or _manual_pan:
 		_calm_target = _limit_focus(_calm_target)
 		wanted_focus = _calm_target
-	_focus = _focus.lerp(wanted_focus, minf(1.0, delta * 8.0))
+	if _right_pressed and _right_dragged and (calm_camera or _manual_pan):
+		_focus = wanted_focus
+	else:
+		_focus = _focus.lerp(wanted_focus, minf(1.0, delta * 8.0))
 
 	if _park != null:
 		_pitch = maxf(_pitch, PARK_PITCH_MIN)
@@ -654,6 +724,11 @@ func _process(delta: float) -> void:
 	if _grab != null and _dragged:
 		_hold_pawn()
 		_hover_at(_cursor)
+	elif _initialized and not _pressing and not _right_pressed and not game.waiting and not moving and game.pending.is_empty() and get_window().has_focus() and get_viewport().gui_get_hovered_control() == null:
+		_hover_at(get_viewport().get_mouse_position())
+	elif _hover >= 0 and not _pressing and _grab == null:
+		_clear_hover()
+		_highlight()
 
 
 ## Verschiebt das Bild so, dass das Brett im nicht von der HUD verdeckten Bereich liegt.
@@ -714,8 +789,7 @@ func sync(animate := true) -> void:
 	_core.refresh(game)
 	_pressing = false
 	_grab = null
-	_hover = -1
-	location_unhovered.emit(-1)
+	_clear_hover()
 	select_move(false)
 	if not calm_camera and game.waiting and zoom_amount() > 0.0:
 		_target_distance = DIST_DEFAULT

@@ -17,7 +17,9 @@ signal camera_mode_changed(calm: bool)
 
 const CAMERA_SETTINGS_PATH := "user://camera_settings.cfg"
 signal park_changed(enabled: bool)
+signal traffic_changed(enabled: bool)
 var park_enabled := false
+var traffic_enabled := true
 var calm_camera := false
 var _camera_menu: PopupMenu
 var _music_dialog: AcceptDialog
@@ -70,6 +72,11 @@ var _tooltip_text: RichTextLabel
 var _overlay: PanelContainer
 var _overlay_label: Label
 var _hover_index := -1
+var _hover_is_threat := false
+var _threat_preview: PanelContainer
+var _threat_preview_art: TextureRect
+var _threat_preview_title: Label
+var _threat_preview_details: Label
 
 
 func listen(p_game: GameController) -> void:
@@ -84,6 +91,7 @@ func setup() -> void:
 	var config := ConfigFile.new()
 	if config.load(CAMERA_SETTINGS_PATH) == OK:
 		park_enabled = bool(config.get_value("board", "park", false))
+		traffic_enabled = bool(config.get_value("board", "traffic", true))
 		calm_camera = bool(config.get_value("camera", "calm", false))
 		rotation_multiplier = clampf(float(config.get_value("camera", "rotation", 1.0)), 0.25, 3.0)
 		pan_multiplier = clampf(float(config.get_value("camera", "pan", 1.0)), 0.25, 3.0)
@@ -99,12 +107,13 @@ func setup() -> void:
 	_build_right_panel()
 	_build_log()
 	_build_tooltip()
+	_build_threat_preview()
 	_build_overlay()
 	move_child(banner,-1)
 	_hover_timer = Timer.new()
 	_hover_timer.one_shot = true
 	_hover_timer.wait_time = 0.48
-	_hover_timer.timeout.connect(func(): show_location(_hover_index))
+	_hover_timer.timeout.connect(_show_hover)
 	add_child(_hover_timer)
 
 
@@ -191,6 +200,8 @@ func _build_storyline() -> void:
 	_camera_menu.add_separator()
 	_camera_menu.add_check_item("Karte · Manhattan bei Sonnenuntergang", 50)
 	_camera_menu.set_item_checked(_camera_menu.get_item_index(50), park_enabled)
+	_camera_menu.add_check_item("Manhattan · Autos fahren", 51)
+	_camera_menu.set_item_checked(_camera_menu.get_item_index(51), traffic_enabled)
 	_camera_menu.add_separator()
 	_camera_menu.add_item("Musiklautstärke …", 10)
 	_camera_menu.add_item("Musikordner öffnen", 11)
@@ -213,6 +224,16 @@ func _build_storyline() -> void:
 
 
 func _select_camera_mode(id: int) -> void:
+	if id == 51:
+		traffic_enabled = not traffic_enabled
+		_camera_menu.set_item_checked(_camera_menu.get_item_index(51), traffic_enabled)
+		var config := ConfigFile.new()
+		config.load(CAMERA_SETTINGS_PATH)
+		config.set_value("board", "traffic", traffic_enabled)
+		if config.save(CAMERA_SETTINGS_PATH) != OK:
+			push_warning("Verkehrseinstellung konnte nicht gespeichert werden.")
+		traffic_changed.emit(traffic_enabled)
+		return
 	if id == 50:
 		park_enabled = not park_enabled
 		_camera_menu.set_item_checked(_camera_menu.get_item_index(50), park_enabled)
@@ -629,6 +650,39 @@ func _build_tooltip() -> void:
 	_tooltip.add_child(_tooltip_text)
 
 
+## Flat card art in screen space, independent of the board's camera.
+func _build_threat_preview() -> void:
+	_threat_preview = PanelContainer.new()
+	_threat_preview.add_theme_stylebox_override("panel", TableStyle.skin("navy", 12))
+	_threat_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_threat_preview)
+	_threat_preview.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_threat_preview.offset_left = -468
+	_threat_preview.offset_right = -20
+	_threat_preview.offset_top = TOP_H + 18
+	_threat_preview.offset_bottom = TOP_H + 18
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 6)
+	_threat_preview.add_child(column)
+	_threat_preview_title = TableStyle.title("", 18, TableStyle.GOLD)
+	_threat_preview_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_threat_preview_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_threat_preview_title)
+	_threat_preview_art = TextureRect.new()
+	_threat_preview_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_threat_preview_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_threat_preview_art.custom_minimum_size = Vector2(420, 306)
+	_threat_preview_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_threat_preview_art)
+	_threat_preview_details = Label.new()
+	_threat_preview_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_threat_preview_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_threat_preview_details.add_theme_font_size_override("font_size", 16)
+	column.add_child(_threat_preview_details)
+	_threat_preview.hide()
+
+
 func _build_overlay() -> void:
 	_overlay = PanelContainer.new()
 	var osb := TableStyle.skin("navy",28)
@@ -691,7 +745,9 @@ func refresh() -> void:
 	_refresh_turn()
 	_refresh_actions_and_hand()
 	_refresh_storyline()
-	if _tooltip.visible:
+	if _threat_preview.visible:
+		show_threat(_hover_index)
+	elif _tooltip.visible:
 		show_location(_hover_index)
 	_overlay.visible = game.game_over and not game.waiting
 	if _overlay.visible:
@@ -891,8 +947,42 @@ func _refresh_storyline() -> void:
 # ------------------------------------------------------------------ Orts-Tooltip
 
 func hover_location(i: int) -> void:
+	hide_location(-1)
 	_hover_index = i
 	_hover_timer.start()
+
+
+func hover_threat(i: int) -> void:
+	hide_location(-1)
+	_hover_index = i
+	_hover_is_threat = true
+	_hover_timer.start()
+
+
+func _show_hover() -> void:
+	if _hover_is_threat:
+		show_threat(_hover_index)
+	else:
+		show_location(_hover_index)
+
+
+func show_threat(i: int) -> void:
+	if game == null or i < 0 or i >= game.locations.size() or not game.locations[i].has_active_threat():
+		hide_location(-1)
+		return
+	var t: ThreatCard = game.locations[i].threat
+	_hover_index = i
+	_hover_is_threat = true
+	_tooltip.hide()
+	_threat_preview_title.text = t.name
+	var art: Texture2D = null
+	if not t.art.is_empty() and ResourceLoader.exists(t.art):
+		art = load(t.art) as Texture2D
+	_threat_preview_art.texture = art
+	_threat_preview_art.visible = art != null
+	_threat_preview_details.text = t.progress_text() if art != null else "%s: %s\n%s" % [t.trigger_text(), t.text, t.progress_text()]
+	_threat_preview.show()
+	_threat_preview.reset_size()
 
 
 func show_location(i: int) -> void:
@@ -931,7 +1021,10 @@ func hide_location(i: int) -> void:
 	if i == _hover_index or i < 0:
 		_hover_timer.stop()
 		_hover_index = -1
+		_hover_is_threat = false
 		_tooltip.visible = false
+		_threat_preview.hide()
+		_threat_preview_art.texture = null
 
 
 func _process(_delta: float) -> void:

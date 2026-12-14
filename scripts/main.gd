@@ -99,6 +99,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	game.changed.connect(_refresh)
 	board.location_clicked.connect(_on_location_clicked)
 	board.location_hovered.connect(hud.hover_location)
+	board.threat_hovered.connect(hud.hover_threat)
 	board.location_unhovered.connect(hud.hide_location)
 	var m := hud.screen_margins()
 	board.screen_margin_left = m["left"]
@@ -106,6 +107,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	board.screen_margin_top = m["top"]
 	board.screen_margin_bottom = m["bottom"]
 	hud.park_changed.connect(board.set_park)
+	hud.traffic_changed.connect(board.set_traffic_enabled)
+	board.set_traffic_enabled(hud.traffic_enabled)
 	board.set_park(hud.park_enabled)
 	hud.camera_mode_changed.connect(board.set_camera_mode)
 	board.set_camera_mode(hud.calm_camera)

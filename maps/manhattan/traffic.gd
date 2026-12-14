@@ -20,6 +20,12 @@ class Car:
 
 var cars: Array[Car] = []
 var running := [0.0,0.0]
+var movement_enabled := true
+
+
+func set_movement_enabled(enabled: bool) -> void:
+	movement_enabled = enabled
+	set_process(enabled)
 
 
 func build(props: Props, rng: RandomNumberGenerator) -> void:
@@ -62,7 +68,7 @@ func _quarter(lane: int) -> float:
 
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() or not movement_enabled:
 		return
 	for lane in 2:
 		running[lane] = fposmod(running[lane]+SPEEDS[lane]*delta, 4.0*_quarter(lane))
