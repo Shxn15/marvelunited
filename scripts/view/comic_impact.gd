@@ -14,6 +14,7 @@ var kind: Kind
 var radius: float
 var accent: Color
 var villain_id := ""
+var show_damage := false
 var elapsed := 0.0
 var duration := 0.55
 
@@ -76,6 +77,12 @@ func _draw() -> void:
 		return
 	_smoke(t,reach,r)
 	_shards(c,r,t,pitch)
+	if show_damage:
+		var rise := 1.0 - pow(1.0-t,3.0)
+		var size := int(clampf(r*0.88,21,62)*(1.0+0.20*sin(PI*smoothstep(0,0.28,t))))
+		var at := c + Vector2(-60,r*(0.16-0.60*rise))
+		draw_string_outline(TableStyle.display_font,at,"−1",HORIZONTAL_ALIGNMENT_CENTER,120,size,maxi(6,size/6),INK)
+		draw_string(TableStyle.display_font,at,"−1",HORIZONTAL_ALIGNMENT_CENTER,120,size,FLASH)
 
 
 func _star(c: Vector2, r: float) -> void:

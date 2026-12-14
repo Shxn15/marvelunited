@@ -85,7 +85,9 @@ Blau steht für Zivilisten, Rot mit Maske für Handlanger. Die Tabelle zeigt den
 
 Eine Bedrohung blockiert die Ortsaktion, bis sie beseitigt ist. Das grüne Häkchen zeigt die Freigabe. Bei einem gültigen Ziel erscheint die Aktion über dem roten Abschlussknopf. **Zug beenden** überspringt sie. Im Central Park beendet **Fertig** das Verschieben vorzeitig.
 
-Die lila Totenköpfe liegen unten links auf den Ortsplättchen. Beim Beseitigen einer Bedrohung fliegt ihr Marker zur lila Mission. Gerettete Zivilisten und besiegte Handlanger fliegen auf die blaue bzw. rote Karte. Eine volle Karte verlässt den Tisch. Die Pfeile über den Karten zeigen die Belohnungen in der Reihenfolge der Abschlüsse. Die Reihenfolge der Missionsarten ist frei.
+Die lila Totenköpfe liegen unten links auf den Ortsplättchen. Beim Beseitigen einer Bedrohung fliegt ihr Marker zur lila Mission. Gerettete Zivilisten und besiegte Handlanger fliegen auf die blaue bzw. rote Karte. Die Pfeile über den Karten zeigen die Belohnungen in der Reihenfolge der Abschlüsse. Die Reihenfolge der Missionsarten ist frei.
+
+Mit **Comic-Animationen** löst jeder Treffer auf einen Schergen eine Rauchwelle direkt auf seinem Porträt aus. Auch bei Mehrfachangriffen sinken die Lebenspunkte einzeln. Bei Rettungen steigt am Ort ein Herz auf. Eine blaue Lichtspur führt bis zum freien Missionsplatz. Ist die Mission schon erledigt, bleibt der Rettungseffekt am Ort. Eine volle Missionskarte leuchtet vom Schloss aus einmal rundherum und anschließend ganz grün, bevor sie sich vom Brett hebt. Über das Kameramenü könnt ihr zu den klassischen Animationen wechseln.
 
 Das orange Ausrufezeichen kennzeichnet Krisen an den Figuren und offene Entscheidungen im Aktionsbereich. Das S.H.I.E.L.D.-Hauptquartier kann einen Krisenmarker entfernen.
 
@@ -157,6 +159,7 @@ scripts/view/            <- Darstellung
   hero_selection.gd      Heldenwahl, Schurkenwahl und Kartenansicht
   board_view.gd          3D-Brett, Kamera, Licht, Miniaturen
   mission_dashboard.gd   Schurkenkarte, Missionsfortschritt und Belohnungen
+  mission_effects.gd     Rettungsflug, Lichtspur und Abschluss der Missionskarten
   board_playback.gd      Schurkenzug und Markerflüge in der Reihenfolge der Regelschritte
   master_plan_view.gd    Aufdecken, Leuchtkonturen und Schritterklärungen
   deck_tray.gd           Einklappbare Kartenstapel mit Restkartenanzeige
@@ -181,6 +184,7 @@ tests/villains_test.gd   Karten, Krisen, Furcht, Fallen und Schergen
 tests/villain_ui_test.gd Auswahl, Schrittsprünge, Entscheidungsstopps und Würfel
 tests/master_plan_test.gd Kartenbereiche, Decks, Markerwellen und Überläufe
 tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
+tests/mission_effects_test.gd Schergentreffer, Rettungen und grüner Kartenrand
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
 assets/heroes/<id>/      Karten, Porträt, Zugbild und optionales Modell je Held
@@ -259,6 +263,7 @@ godot --headless --script res://tests/villains_test.gd
 godot --headless --script res://tests/villain_ui_test.gd
 godot --headless --script res://tests/master_plan_test.gd
 godot --headless --script res://tests/playback_test.gd
+godot --headless --script res://tests/mission_effects_test.gd
 godot --headless --script res://tests/sim_test.gd
 godot --headless --script res://tests/sim_test.gd -- red_skull
 godot --headless --script res://tests/sim_test.gd -- taskmaster

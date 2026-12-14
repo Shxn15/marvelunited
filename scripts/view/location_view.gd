@@ -123,6 +123,12 @@ func _build_threat(t: ThreatCard) -> void:
 		_stamps.append(marker)
 
 
+## All current henchman layouts put the face and upper body in the left
+## quarter of the print. Stay clear of the health counter below the portrait.
+func henchman_target() -> Vector3:
+	return threat_card.to_global(Vector3(-THREAT_SIZE.x*0.26,0.055,-THREAT_SIZE.y*0.085))
+
+
 func refresh(loc: LocationState, crises := 0) -> void:
 	if loc.threat != _displayed_threat:
 		if is_instance_valid(threat_card):

@@ -226,7 +226,7 @@ func _build_storyline() -> void:
 	_camera_menu.add_item("Soundeffekte …", 22)
 	_camera_menu.add_check_item("Comic-Animationen (statt klassisch)", 52)
 	_camera_menu.set_item_checked(_camera_menu.get_item_index(52), comic_animations)
-	_camera_menu.set_item_tooltip(_camera_menu.get_item_index(52), "An: schnelle Treffer und Meteor-Effekte. Aus: bisherige Animationen.")
+	_camera_menu.set_item_tooltip(_camera_menu.get_item_index(52), "Zeigt Treffer, Rettungen und Missionsabschlüsse mit Comic-Effekten.")
 	_camera_menu.add_separator()
 	_camera_menu.add_item("Spiel speichern", 30)
 	_camera_menu.add_item("Partie neu starten", 31)

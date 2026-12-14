@@ -812,7 +812,7 @@ func _do_action(a: Dictionary) -> void:
 					if key == s:
 						break
 					stamp += int(loc.threat.requirements[key])
-				var done := loc.threat.contribute(s)
+				var done := contribute_threat(loc, s)
 				if comic_animations and not loc.threat.henchman and s == Sym.HEROIC:
 					cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp,"cleared":done})
 				log_msg("  %s%s auf \"%s\" (%s)." % [Sym.label(s), src, loc.threat.name, loc.threat.progress_text()])
@@ -860,7 +860,22 @@ func rescue_civilian(loc_index: int) -> void:
 
 func _record_rescue_civilian(loc_index: int, slot: int) -> void:
 	log_msg("  Zivilist in %s gerettet." % locations[loc_index].name)
-	_mission_progress(Sym.CIVILIAN,loc_index,slot)
+	# After the ninth rescue there is no longer a destination on the dashboard.
+	if not _mission_progress(Sym.CIVILIAN,loc_index,slot) and comic_animations:
+		cue({"kind":"rescue","location":loc_index,"slot":slot})
+
+
+## Both paid attacks and card effects pass through here. Snapshot each hit
+## before a multi-hit special can reduce the same henchman to zero.
+func contribute_threat(loc: LocationState, symbol: String) -> bool:
+	if not loc.has_active_threat() or not loc.threat.needs(symbol):
+		return false
+	var done := loc.threat.contribute(symbol)
+	if comic_animations and loc.threat.henchman and symbol == Sym.ATTACK:
+		var hero := active_hero()
+		cue({"kind":"henchman_hit","location":loc.index,"health":loc.threat.remaining_health(),
+			"hero":hero.index if hero and hero.location == loc.index else -1,"cleared":done})
+	return done
 
 
 func _threat_cleared(loc: LocationState) -> void:
@@ -877,7 +892,7 @@ func damage_villain(amount: int) -> void:
 		_win("%s wurde besiegt!" % villain.name)
 
 
-func _mission_progress(counter: String, location: int, slot: int) -> void:
+func _mission_progress(counter: String, location: int, slot: int) -> bool:
 	for m in missions:
 		if m["counter"] == counter and not m["complete"]:
 			m["progress"] += 1
@@ -891,7 +906,8 @@ func _mission_progress(counter: String, location: int, slot: int) -> void:
 				if idx < rewards.size():
 					log_msg("  " + str(rewards[idx].get("text", "")))
 					queue_effects(rewards[idx].get("effects", []), {})
-			return
+			return true
+	return false
 
 
 ## Schaden an einem Helden: pro Schaden 1 Handkarte unter das eigene Deck.

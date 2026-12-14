@@ -12,6 +12,8 @@ const ORDER := [Sym.THUG, Sym.CIVILIAN, "threat"]
 const TITLES := ["HANDLANGER", "ZIVILISTEN", "BEDROHUNGEN"]
 const REWARDS := ["2 HELDENKARTEN", "VERWUNDBAR", "+1 HANDKARTE"]
 const PRINT := Color(1, 1, 1, 0.22)
+const CARD_SIZE := Vector3(2.42,0.072,3.23)
+const CARD_CUT := 0.09
 var cards := {}
 var slots := {}
 var health: Label3D
@@ -58,7 +60,7 @@ func _build_mission(m: Dictionary) -> void:
 	card.position = Vector3((col-1)*2.50,0.02,2.67)
 	cards[m.counter] = card
 	BoardMesh.contact(card,Vector2(2.42,3.21),Vector3(0.02,-0.075,0.07),0.08,0.12,0.75)
-	BoardMesh.plate(card,Vector3(2.42,0.072,3.23),Vector3.ZERO,0.09,Color.WHITE,
+	BoardMesh.plate(card,CARD_SIZE,Vector3.ZERO,CARD_CUT,Color.WHITE,
 		load("res://assets/textures/dashboard/%s.svg" % m.counter))
 	BoardMesh.label(card,TITLES[col],Vector3(0,0.052,-0.88),0.31,1.97,TableStyle.INK)
 	var columns := 2 if m.slots == 4 else 3

@@ -12,19 +12,24 @@ static func ink(color: Color, texture: Texture2D = null) -> StandardMaterial3D:
 	return mat
 
 
-## Abgeschrägte Ecken statt Quader. Die Druckfläche wird ohne Bildkopien
-## direkt aus dem gewünschten Ausschnitt der Kartentextur abgetastet.
-static func plate(parent: Node3D, size: Vector3, pos: Vector3, cut: float, color: Color,
-		texture: Texture2D = null, uv_rect := Rect2(0, 0, 1, 1)) -> MeshInstance3D:
+static func plate_border(size: Vector3, cut: float) -> PackedVector3Array:
 	var w := size.x * 0.5
 	var d := size.z * 0.5
 	var h := size.y * 0.5
-	var border := PackedVector3Array([
+	return PackedVector3Array([
 		Vector3(-w + cut,h,-d), Vector3(w - cut,h,-d),
 		Vector3(w,h,-d + cut), Vector3(w,h,d - cut),
 		Vector3(w - cut,h,d), Vector3(-w + cut,h,d),
 		Vector3(-w,h,d - cut), Vector3(-w,h,-d + cut)
 	])
+
+
+## Abgeschrägte Ecken statt Quader. Die Druckfläche wird ohne Bildkopien
+## direkt aus dem gewünschten Ausschnitt der Kartentextur abgetastet.
+static func plate(parent: Node3D, size: Vector3, pos: Vector3, cut: float, color: Color,
+		texture: Texture2D = null, uv_rect := Rect2(0, 0, 1, 1)) -> MeshInstance3D:
+	var border := plate_border(size,cut)
+	var h := size.y * 0.5
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 8:

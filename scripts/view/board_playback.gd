@@ -107,6 +107,13 @@ func prepare() -> void:
 				_set_crisis(e, false)
 			"drop":
 				board.location_views[e.location]._tokens[e.slot].hide()
+			"henchman_hit":
+				var tile: LocationView = board.location_views[e.location]
+				if is_instance_valid(tile._life):
+					tile.threat_card.show()
+					tile._icon.show()
+					tile._check.hide()
+					tile._life.text = str(int(e.health) + 1)
 			"heroic_drop":
 				var tile: LocationView = board.location_views[e.location]
 				if is_instance_valid(tile.threat_card) and int(e.stamp) < tile._stamps.size():
@@ -150,8 +157,10 @@ func _run() -> void:
 					await _printed_placements()
 				else:
 					await _placement(e)
-			"thug_hit":
-				await _thug_hit(e)
+			"thug_hit","henchman_hit":
+				await _strike(e)
+			"rescue":
+				await _rescue(e)
 			"heroic_drop":
 				await _heroic_drop(e)
 			"transfer":
@@ -520,6 +529,37 @@ func _transfer(e: Dictionary) -> void:
 	var dash := board._core
 	var card: Node3D = dash.cards[e.token]
 	var dest: MeshInstance3D = dash.slots[e.token][e.progress-1]
+	if e.token == Sym.CIVILIAN and e.comic:
+		await _rescue(e,dest)
+	else:
+		await _fly_token(e,card,dest)
+	if e.progress == e.total:
+		await _finish_mission(e,card)
+
+
+func _rescue(e: Dictionary, dest: MeshInstance3D = null) -> void:
+	var tile: LocationView = board.location_views[e.location]
+	var start := tile._tokens[e.slot].global_position
+	var side := LocationView.TOKEN_SIDE
+	var flyer := BoardMesh.plate(board,Vector3(side,0.085,side),board.to_local(start),
+		0.07,Color.WHITE,MissionDashboard.TOKENS[Sym.CIVILIAN])
+	var fx := MissionEffects.attach(hud._root,board.camera)
+	var flight := fx.rescue(flyer,dest)
+	# The rules already compacted the row. Let the neighbours slide into
+	# the vacated space only after the civilian has lifted off the board.
+	for i in range(e.slot,tile._tokens.size()-1):
+		var other := tile._tokens[i]
+		if not other.visible:
+			break
+		var home := other.position
+		other.position = tile._tokens[i+1].position
+		flight.parallel().tween_property(other,"position",home,0.17).set_delay(0.13).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _play(flight)
+	flyer.queue_free()
+	fx.queue_free()
+
+
+func _fly_token(e: Dictionary, card: Node3D, dest: MeshInstance3D) -> void:
 	var loc: LocationView = board.location_views[e.location]
 	var start := loc._icon.global_position if e.slot < 0 else loc._tokens[e.slot].global_position
 	var side := LocationView.TOKEN_SIDE
@@ -528,7 +568,7 @@ func _transfer(e: Dictionary) -> void:
 	var end := dest.global_position+Vector3.UP*0.055
 	var final_size: float = dest.mesh.size.x / side
 	var fly := create_tween()
-	var comic: bool = str(e.token) == Sym.THUG and bool(e.get("comic", true))
+	var comic: bool = e.token == Sym.THUG and e.comic
 	if comic:
 		# Hard cut from the launch to a vertical, accelerating meteor drop.
 		flyer.scale = Vector3.ONE * final_size
@@ -545,17 +585,25 @@ func _transfer(e: Dictionary) -> void:
 	dest.material_override.albedo_color = Color.WHITE
 	if comic:
 		var original_y := card.position.y
-		ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.LAND,1.24,TableStyle.GOLD)
+		ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.LAND,1.08,TableStyle.GOLD)
 		var recoil := create_tween()
 		recoil.tween_property(card,"position:y",original_y-0.065,0.035).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		recoil.tween_property(card,"position:y",original_y,0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await _play(recoil)
-	if e.progress == e.total:
-		var rewards: Array = game.scenario.get("mission_rewards",[])
-		var message := ""
-		if game.missions_completed > 0 and game.missions_completed <= rewards.size():
-			message = rewards[game.missions_completed-1].get("text", "")
-		_show("Mission erfüllt",MissionDashboard.TOKENS[e.token],message,true)
+
+
+func _finish_mission(e: Dictionary, card: Node3D) -> void:
+	var rewards: Array = game.scenario.get("mission_rewards",[])
+	var message := ""
+	if game.missions_completed > 0 and game.missions_completed <= rewards.size():
+		message = rewards[game.missions_completed-1].get("text", "")
+	_show("Mission erfüllt",MissionDashboard.TOKENS[e.token],message,true)
+	if e.comic:
+		var fx := MissionEffects.attach(hud._root,board.camera)
+		await _play(fx.complete(card))
+		fx.queue_free()
+	else:
+		var home := card.transform
 		var retire := create_tween()
 		retire.tween_interval(0.32)
 		retire.tween_property(card,"position:y",0.76,0.24).set_trans(Tween.TRANS_QUAD)
@@ -564,34 +612,70 @@ func _transfer(e: Dictionary) -> void:
 		retire.tween_interval(0.65)
 		await _play(retire)
 		card.hide()
+		card.transform = home
 
 
 
-func _thug_hit(e: Dictionary) -> void:
+func _strike(e: Dictionary) -> void:
 	var loc: LocationView = board.location_views[e.location]
-	var hero: Puck = board.hero_pucks[e.hero]
-	if int(e.slot) < 0 or int(e.slot) >= loc._tokens.size():
-		return
-	if hero.is_moving():
+	var on_card: bool = e.kind == "henchman_hit"
+	var start: Vector3
+	var flyer: MeshInstance3D
+	if on_card:
+		if not is_instance_valid(loc._life):
+			return
+		start = loc.henchman_target()
+	else:
+		if int(e.slot) < 0 or int(e.slot) >= loc._tokens.size():
+			return
+		# A second token may already occupy this compacted slot.
+		start = loc._tokens[e.slot].global_position + Vector3.UP*0.068
+		var side := LocationView.TOKEN_SIDE
+		flyer = BoardMesh.plate(board,Vector3(side,0.09,side),board.to_local(start-Vector3.UP*0.05),
+			0.09,Color.WHITE,LocationView.TOKENS[Sym.THUG])
+
+	# A ranged attack lands directly on the print. Never move a distant
+	# hero onto the target location for the sake of the animation.
+	var hero: Puck = board.hero_pucks[e.hero] if e.hero >= 0 else null
+	var home: Vector3
+	var strike := create_tween()
+	if hero and hero.is_moving():
 		hero.move_to(hero._move_target,false)
-	var home := hero.global_position
-	# A second token may already occupy this compacted slot.
-	var start := loc._tokens[e.slot].global_position + Vector3.UP*0.018
-	var direction := Vector3(start.x-home.x,0,start.z-home.z).normalized()
-	var strike := Vector3(start.x,home.y,start.z)-direction*0.83
-	var side := LocationView.TOKEN_SIDE
-	var flyer := BoardMesh.plate(board,Vector3(side,0.09,side),board.to_local(start),
-		0.09,Color.WHITE,LocationView.TOKENS[Sym.THUG])
-	var approach := create_tween()
-	approach.tween_property(hero,"global_position",strike,0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	# Contact, launch and return follow in one tween: no frozen hit-stop.
-	approach.tween_callback(func():
-		ComicImpact.play(hud._root,board.camera,start+Vector3.UP*0.05,ComicImpact.Kind.STRIKE,1.82,Color("#ffb527")))
-	approach.tween_property(flyer,"global_position",start+Vector3.UP*7.0,0.17).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	approach.parallel().tween_property(flyer,"rotation:z",-0.65,0.17)
-	approach.parallel().tween_property(hero,"global_position",home,0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await _play(approach)
-	flyer.queue_free()
+	if hero and loc.contains(hero.global_position):
+		home = hero.global_position
+		var target := Vector3(start.x,home.y,start.z)
+		var reach := maxf(0.0,home.distance_to(target)-0.83)
+		strike.tween_property(hero,"global_position",home.move_toward(target,reach),0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	else:
+		hero = null
+		strike.tween_interval(0.08)
+	strike.tween_callback(func():
+		var hit := ComicImpact.play(hud._root,board.camera,start,ComicImpact.Kind.STRIKE,
+			1.12 if on_card else 1.58,Color("#ffb527"))
+		if on_card:
+			hit.show_damage = true
+			loc._life.text = str(e.health)
+			loc._life.modulate = Color("#ff8e69")
+	)
+	if on_card:
+		var life := loc._life
+		var original := life.scale
+		strike.tween_property(life,"scale",original*1.52,0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		strike.parallel().tween_property(life,"modulate",Color.WHITE,0.23)
+		strike.parallel().tween_property(life,"scale",original,0.17).from(original*1.52).set_delay(0.06).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		strike.tween_property(flyer,"global_position",start+Vector3.UP*7.0,0.17).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		strike.parallel().tween_property(flyer,"rotation:z",-0.65,0.17)
+	if hero:
+		strike.parallel().tween_property(hero,"global_position",home,0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await _play(strike)
+	if flyer:
+		flyer.queue_free()
+	if on_card and e.cleared:
+		await _delay(0.19)
+		loc.threat_card.hide()
+		loc._icon.hide()
+		loc._check.show()
 
 
 func _heroic_drop(e: Dictionary) -> void:

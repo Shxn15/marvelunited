@@ -102,7 +102,7 @@ static func _hit(game, loc_index: int, kind: String, amount: int) -> void:
 		"henchman":
 			if loc.has_active_threat() and loc.threat.henchman:
 				for i in amount:
-					if loc.threat.contribute(Sym.ATTACK):
+					if game.contribute_threat(loc, Sym.ATTACK):
 						game._threat_cleared(loc)
 						break
 		"villain":
