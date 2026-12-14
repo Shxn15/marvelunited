@@ -18,6 +18,8 @@ signal camera_mode_changed(calm: bool)
 const CAMERA_SETTINGS_PATH := "user://camera_settings.cfg"
 signal park_changed(enabled: bool)
 signal traffic_changed(enabled: bool)
+signal animation_style_changed(comic: bool)
+var comic_animations := true
 var park_enabled := false
 var traffic_enabled := true
 var calm_camera := false
@@ -92,6 +94,7 @@ func setup() -> void:
 	if config.load(CAMERA_SETTINGS_PATH) == OK:
 		park_enabled = bool(config.get_value("board", "park", false))
 		traffic_enabled = bool(config.get_value("board", "traffic", true))
+		comic_animations = bool(config.get_value("animation", "comic", true))
 		calm_camera = bool(config.get_value("camera", "calm", false))
 		rotation_multiplier = clampf(float(config.get_value("camera", "rotation", 1.0)), 0.25, 3.0)
 		pan_multiplier = clampf(float(config.get_value("camera", "pan", 1.0)), 0.25, 3.0)
@@ -191,7 +194,7 @@ func _build_storyline() -> void:
 	settings.flat = false
 	TableStyle.button_skin(settings,"blue",17)
 	settings.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	settings.tooltip_text = "Kamera und Musik einstellen"
+	settings.tooltip_text = "Kamera, Animationen und Musik einstellen"
 	row.add_child(settings)
 	_camera_menu = settings.get_popup()
 	_camera_menu.add_radio_check_item("Kamera: Klassisch (orthografisch)", 0)
@@ -211,6 +214,9 @@ func _build_storyline() -> void:
 	_camera_menu.add_check_item("Dynamische Kamera (experimentell)", 21)
 	_camera_menu.set_item_checked(_camera_menu.get_item_index(21), dynamic_camera)
 	_camera_menu.add_item("Soundeffekte …", 22)
+	_camera_menu.add_check_item("Comic-Animationen (statt klassisch)", 52)
+	_camera_menu.set_item_checked(_camera_menu.get_item_index(52), comic_animations)
+	_camera_menu.set_item_tooltip(_camera_menu.get_item_index(52), "An: schnelle Treffer und Meteor-Effekte. Aus: bisherige Animationen.")
 	_camera_menu.add_separator()
 	_camera_menu.add_item("Spiel speichern", 30)
 	_camera_menu.add_item("Partie neu starten", 31)
@@ -224,6 +230,16 @@ func _build_storyline() -> void:
 
 
 func _select_camera_mode(id: int) -> void:
+	if id == 52:
+		comic_animations = not comic_animations
+		_camera_menu.set_item_checked(_camera_menu.get_item_index(52), comic_animations)
+		var config := ConfigFile.new()
+		config.load(CAMERA_SETTINGS_PATH)
+		config.set_value("animation", "comic", comic_animations)
+		if config.save(CAMERA_SETTINGS_PATH) != OK:
+			push_warning("Animationsstil konnte nicht gespeichert werden.")
+		animation_style_changed.emit(comic_animations)
+		return
 	if id == 51:
 		traffic_enabled = not traffic_enabled
 		_camera_menu.set_item_checked(_camera_menu.get_item_index(51), traffic_enabled)
