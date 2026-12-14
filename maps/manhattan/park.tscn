@@ -3,4 +3,5 @@
 [ext_resource type="Script" path="res://maps/manhattan/park.gd" id="1"]
 
 [node name="Manhattan" type="Node3D"]
+position = Vector3(0, 0, 1)
 script = ExtResource("1")

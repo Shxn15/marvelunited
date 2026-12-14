@@ -1,147 +1,211 @@
 @tool
 extends Node3D
+## The park's local origin is the centre of its two ring roads. The board
+## offsets this scene one unit south to include the threat cards.
+
+const Props = preload("props.gd")
+const District = preload("district.gd")
+const Traffic = preload("traffic.gd")
+const GRASS_Y := -0.28
+const GREENS := ["#396840","#528538","#366950","#547d3b","#638c3d","#30705a"]
 
 @export var city_seed := 718
-@export_range(0.5, 1.4) var tower_scale := 1.0
-@export_range(50, 900) var tree_count := 510
+@export_range(0.5,1.4) var tower_scale := 1.0
+@export_range(50,550) var tree_count := 209
 
-const WALLS := ["#b57978", "#967590", "#8e86a6", "#d99b83", "#757baa", "#c99086"]
-const LEAVES := ["#386743", "#5d883e", "#326353", "#719745", "#446e38"]
 var rng := RandomNumberGenerator.new()
-var batches := {}
-var material := ShaderMaterial.new()
+var paths: Array[PackedVector2Array] = []
+var tiles: Array[Rect2] = []
+var arrows := PackedVector2Array()
+
 
 func _ready() -> void:
+	var scenery := Props.new()
 	rng.seed = city_seed
-	material.shader = preload("ink.gdshader")
-	_park()
-	_blocks()
-	_avenues()
-	for kind in batches:
-		_draw_batch(kind)
-	batches.clear()
+	_ground("Hudson",560.0,-0.83,true)
+	_ground("CentralPark",28.36,GRASS_Y,false)
+	scenery.box(Vector3(0,-0.35,0),Vector3(28.8,0.12,28.8),Color("#be9980"),Props.FLAT)
+	_walks()
+	_board_footprint()
+	_gardens(scenery)
+	_footbridge(scenery)
+	var city := Node3D.new()
+	city.name = "Midtown"
+	add_child(city)
+	District.new().build(city,scenery,city_seed,tower_scale)
+	var traffic := Traffic.new()
+	traffic.name = "Traffic"
+	add_child(traffic)
+	traffic.build(scenery,rng)
+	scenery.build(self)
 
-func _part(kind: String, pos: Vector3, size: Vector3, color: String, style := Color(0,0,0,0), angle := 0.0) -> void:
-	if not batches.has(kind):
-		batches[kind] = []
-	var basis := Basis(Vector3.UP, angle) * Basis.from_scale(size)
-	batches[kind].append([Transform3D(basis,pos), Color(color),style])
 
-func _draw_batch(kind: String) -> void:
-	var mesh: PrimitiveMesh = BoxMesh.new()
-	if kind == "Canopy":
-		mesh = SphereMesh.new()
-		mesh.radial_segments = 8
-		mesh.rings = 4
-		mesh.height = 1
-	elif kind == "Tank" or kind == "Cap":
-		mesh = CylinderMesh.new()
-		mesh.height = 1
-		mesh.radial_segments = 12
-		if kind == "Cap":
-			mesh.top_radius = 0
-	mesh.material = material
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.use_custom_data = true
-	mm.mesh = mesh
-	mm.instance_count = batches[kind].size()
-	for i in mm.instance_count:
-		var part: Array = batches[kind][i]
-		mm.set_instance_transform(i,part[0])
-		mm.set_instance_color(i,part[1])
-		mm.set_instance_custom_data(i,part[2])
-	var group := MultiMeshInstance3D.new()
-	group.name = kind
-	group.multimesh = mm
-	group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(group)
+func _ground(label: String, width: float, y: float, river: bool) -> void:
+	var surface := MeshInstance3D.new()
+	surface.name = label
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE*width
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("landscape.gdshader")
+	paint.set_shader_parameter("river",river)
+	plane.material = paint
+	surface.mesh = plane
+	surface.position.y = y
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(surface)
 
-func _park() -> void:
-	var flat := Color(0,0,-2,0)
-	_part("River",Vector3(0,-1.62,0),Vector3(140,.1,140),"#324d79",flat)
-	_part("Streets",Vector3(0,-.8,0),Vector3(56,1,86),"#494563",flat)
-	_part("Lawn",Vector3(0,-.28,1),Vector3(27,.04,28),"#355840",flat)
-	for i in 240:
-		var p := Vector3(rng.randf_range(-12,12),-.258,rng.randf_range(-11,13))
-		_part("Canopy",p,Vector3(2.8,.008,1.8),["#416544","#395c39","#386144"][i%3],flat)
+
+func _walks() -> void:
+	var path := SurfaceTool.new()
+	path.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var perimeter: Array[Vector2] = []
+	var plaza: Array[Vector2] = []
+	for i in 4:
+		var a := i*PI*0.5
+		for point in [Vector2(-11.4,11.4),Vector2(-8.7,12.66),Vector2(-4.3,12.95),
+				Vector2(0,12.77),Vector2(4.6,13.04),Vector2(8.7,12.66)]:
+			perimeter.append(point.rotated(-a))
+		for gate in [-8.7,0.0,8.7]:
+			_ribbon(path,[Vector2(gate,12.61),Vector2(gate,14.24)],a,0.45)
+		_ribbon(path,[Vector2(-8.7,12.66),Vector2(-9.2,10.1),Vector2(-7.3,6.32),
+			Vector2(-5.4,5.9),Vector2(-4.24,2.4)],a,0.24)
+	for i in 24:
+		plaza.append(Vector2(4.9,4.8)*Vector2.from_angle(i*TAU/24))
+	_ribbon(path,perimeter,0.0,0.33,true)
+	_ribbon(path,plaza,0.0,0.24,true)
 	for side in [-1,1]:
-		for i in 100:
-			var z := i*.27-12.5
-			var x: float = side*(9.6+1.65*sin(z*.55))
-			_part("Paths",Vector3(x,-.25,z),Vector3(.32,.01,.46),"#958262",flat)
-			_part("Lines",Vector3(side*14.23,-.286,z),Vector3(.035,.01,.14),"#f3bf80",flat)
-			_part("Lines",Vector3(z-1,-.286,1+side*14.75),Vector3(.14,.01,.035),"#f3bf80",flat)
-	for i in 13:
-		var z := -10.8+i*.55
-		_part("Canopy",Vector3(sin(z*1.1)*.52,-.248,z),Vector3(2.26,.012,1.54),"#387384",flat)
-		_part("Ripples",Vector3(sin(z*1.1)*.52,-.238,z),Vector3(rng.randf_range(.15,.83),.004,.035),"#92b7b2",flat)
-	for i in tree_count:
-		var x := rng.randf_range(-13.1,13.1)
-		var z := rng.randf_range(-12.6,14.6)
-		var edge: bool = abs(x)>12.8 or abs(z-1)>13.15
-		if abs(x)<1.9 and z < -3 or abs(Vector2(x,z).length()-9.4)<.62:
+		_ribbon(path,[Vector2(1.25*side,-10.65),Vector2(2.6*side,-10.76),
+			Vector2(4.44*side,-13.02)],0.0,0.34)
+	var mesh := path.commit()
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.surface_set_material(0,material)
+	var walks := MeshInstance3D.new()
+	walks.name = "Footpaths"
+	walks.mesh = mesh
+	walks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(walks)
+
+
+func _ribbon(mesh: SurfaceTool, points: Array, angle: float, width: float, closed := false) -> void:
+	var curve := Curve2D.new()
+	curve.bake_interval = 0.12
+	var count := points.size()
+	for i in range(count+1 if closed else count):
+		var next := (i+1)%count if closed else mini(i+1,count-1)
+		var prev := (i-1+count)%count if closed else maxi(i-1,0)
+		var tangent: Vector2 = (points[next]-points[prev])/6.0
+		curve.add_point(points[i%count].rotated(angle),-tangent.rotated(angle),tangent.rotated(angle))
+	var samples := curve.get_baked_points()
+	paths.append(samples)
+	var previous: Array[Vector3] = []
+	for i in samples.size():
+		var tangent := samples[mini(i+1,samples.size()-1)]-samples[maxi(i-1,0)]
+		if closed and (i == 0 or i == samples.size()-1):
+			tangent = samples[1]-samples[-2]
+		var normal := tangent.normalized().orthogonal()
+		var strip: Array[Vector3] = []
+		for edge in [-0.66,-0.46,0.46,0.66]:
+			var v: Vector2 = samples[i]+normal*edge*width
+			strip.append(Vector3(v.x,GRASS_Y+0.004+(0.005 if absf(edge)<0.5 else 0.0),v.y))
+		if i > 0:
+			for band in 2:
+				var opposite := 3-band
+				mesh.set_color(Color("#c5a376") if band == 1 else Color("#8d8056"))
+				for pt in [previous[band],strip[band],strip[opposite],previous[band],strip[opposite],previous[opposite]]:
+					mesh.add_vertex(pt)
+		previous = strip
+
+
+func _near_walk(p: Vector2, gap: float) -> bool:
+	for samples in paths:
+		for i in range(0,samples.size(),2):
+			if samples[i].distance_squared_to(p)<gap*gap:
+				return true
+	return false
+
+
+func _board_footprint() -> void:
+	var origin := Vector2(position.x,position.z)
+	var size := Vector2(LocationView.SIZE.x,LocationView.SIZE.z)
+	for i in 6:
+		var center := BoardView.ring_point(TAU*(i+0.5)/6.0,true)-origin
+		tiles.append(Rect2(center-size*0.5,size))
+		var threat := center+Vector2(0,LocationView.THREAT_Z)
+		tiles.append(Rect2(threat-LocationView.THREAT_SIZE*0.5,LocationView.THREAT_SIZE))
+		arrows.append(BoardView.ring_point(TAU*i/6.0,true)-origin)
+
+
+func _clearance(p: Vector2) -> float:
+	# Leave the dashboard, pond, location tiles and arrows unobstructed.
+	var d := maxf(absf(p.x)-4.5,absf(p.y)-4.17)
+	d = minf(d,maxf(absf(p.x)-1.44,absf(p.y+8.6)-3.36))
+	for tile in tiles:
+		var diff := (p-tile.get_center()).abs()-tile.size*0.5
+		d = minf(d,maxf(diff.x,diff.y))
+	for arrow in arrows:
+		d = minf(d,p.distance_to(arrow)-0.55)
+	return d
+
+
+func _gardens(props: Props) -> void:
+	var planted: Array[Vector2] = []
+	for attempt in tree_count*9:
+		if planted.size() >= tree_count:
+			break
+		var p := Vector2(rng.randf_range(-13.85,13.85),rng.randf_range(-13.85,13.85))
+		var d := _clearance(p)
+		if d < 0.39 or _near_walk(p,0.48):
 			continue
-		var r := rng.randf_range(.33,.86)
-		var p := Vector3(x,-.244,z)
-		_part("Canopy",p+Vector3(.14,0,.09),Vector3(r*1.26,.008,r),"#233f39",flat)
-		_part("Canopy",p,Vector3(r,r if edge else .36,r),LEAVES[rng.randi()%5],Color(0,0,-1,0))
-		if edge and i%3==0:
-			_part("Lamp",p+Vector3.UP*.23,Vector3(.04,.48,.04),"#342d46")
-			_part("Canopy",p+Vector3.UP*.51,Vector3.ONE*.15,"#ffdf84",flat)
+		var occupied := false
+		for other in planted:
+			if p.distance_squared_to(other)<0.57:
+				occupied = true
+				break
+		if occupied:
+			continue
+		planted.append(p)
+		var h := minf(1.30,0.22+0.55*d)*rng.randf_range(0.58,1.0)
+		var pos := Vector3(p.x,GRASS_Y,p.y)
+		var tint := Color(GREENS[rng.randi()%GREENS.size()])
+		props.tree(pos,h,tint,rng)
+		for j in rng.randi_range(1,3):
+			var offset := Vector2.from_angle(rng.randf_range(0,TAU))*minf(0.37,d*0.45)
+			var bush := pos+Vector3(offset.x,0.09,offset.y)
+			props.add("Foliage",bush,Vector3(0.36,0.29,0.34),tint,Props.LEAF)
+			if j == 1:
+				props.add("Foliage",bush+Vector3.UP*0.14,Vector3(0.12,0.06,0.09),Color("#efa25c"),Props.FLAT)
+	for i in 4:
+		for x in [-10.4,-5.7,-2.1,2.1,5.7,10.4]:
+			var p := Vector2(x,13.5).rotated(i*PI*0.5)
+			props.lamp(Vector3(p.x,GRASS_Y,p.y))
 
-func _blocks() -> void:
-	for i in range(-9,9):
-		for j in range(-14,14):
-			var x := (i+.5)*3.1
-			var z := (j+.5)*3.1+1
-			if abs(x)<15 and abs(z-1)<15:
-				continue
-			var p := Vector3(x,-.29,z)
-			_part("Pavement",p,Vector3(2.68,.09,2.68),"#b89391")
-			var h := rng.randf_range(1.4,4.7)
-			if abs(x)>20 or abs(z-1)>21:
-				h *= 1.9
-			var landmark := i==6 and j==-3
-			if landmark:
-				h = 6.8
-			h *= tower_scale
-			var width := rng.randf_range(1.65,2.38)
-			var wall: String = WALLS[rng.randi()%WALLS.size()]
-			var roof := p
-			for level in (4 if landmark else 1):
-				_part("Facades",roof+Vector3.UP*h*.5,Vector3(width,h,width),wall,Color(round(width*2.6),round(h*2.6),1,rng.randf()))
-				roof.y += h
-				_part("Cornice",roof,Vector3(width+.09,.12,width+.09),"#f6b496")
-				_part("Roof",roof+Vector3.UP*.067,Vector3(width-.16,.045,width-.16),"#745e79")
-				width *= .76
-				h = 1.25
-			_part("Utilities",roof+Vector3(-.25,.25,-.22),Vector3(.58,.34,.52),"#ad8b99")
-			if landmark:
-				_part("Spire",roof+Vector3.UP,Vector3(.105,2,.105),"#ffca91")
-			elif rng.randf()<.23:
-				for side in [-1,1]:
-					_part("Supports",roof+Vector3(.36+side*.22,.29,.34),Vector3(.06,.48,.08),"#382c45")
-				_part("Tank",roof+Vector3(.36,.78,.34),Vector3(.69,.67,.69),"#a46152")
-				_part("Cap",roof+Vector3(.36,1.26,.34),Vector3(.8,.32,.8),"#483453")
 
-func _avenues() -> void:
-	var flat := Color(0,0,-2,0)
-	for axis in 2:
-		var along := Vector3.RIGHT if axis == 0 else Vector3.BACK
-		var across := Vector3.BACK if axis == 0 else Vector3.RIGHT
+func _footbridge(props: Props) -> void:
+	# Follow the same irregular shoreline as the water material.
+	for i in 54:
+		var a := i*TAU/54.0
+		var z := sin(a)*3.19
+		var x := cos(a)*(1.20+0.12*sin(z*2.9))-0.21*sin(z*1.65)-0.09*cos(z*3.08)
+		if absf(z+2.05)<0.4 or absf(x)>1.34:
+			continue
+		var p := Vector3(x,GRASS_Y,z-8.6)
+		var stone := rng.randf_range(0.08,0.22)
+		props.add("Foliage",p,Vector3(1.3,0.88,1.0)*stone,Color("#ab9382"))
+		if i%6 < 3:
+			props.add("Foliage",p+Vector3(x*0.075,0.066,z*0.041),
+				Vector3(0.29,0.36,0.29),Color("#678542"),Props.LEAF)
+	# A small arched timber footbridge crosses the narrow end of the lake.
+	for i in range(-9,10):
+		var x := i*0.143
+		var y := GRASS_Y + 0.046 + 0.175*(1.0-pow(x/1.29,2.0))
+		var p := Vector3(x,y,-10.65)
+		props.box(p,Vector3(0.14,0.062,0.48),Color("#c28559"))
 		for side in [-1,1]:
-			var center: Vector3 = Vector3(0,-.282,1) + across*side*(14.75 if axis == 0 else 14.23)
-			for i in range(-4,5):
-				var crossing: Vector3 = center + along*i*3.1
-				for stripe in range(-3,4):
-					_part("Crossings",crossing+across*stripe*.13,along*.46+across*.065+Vector3.UP*.009,"#e8c7ab",flat)
-				var car: Vector3 = crossing + along*rng.randf_range(.72,2.4) + across*.29*side
-				_part("Traffic",car+Vector3.UP*.06,along*.43+across*.21+Vector3.UP*.12,["#f0a537","#dad6d4","#606486"][rng.randi()%3])
-				_part("Traffic",car+Vector3.UP*.14,along*.22+across*.18+Vector3.UP*.073,"#414669")
-	for i in 420:
-		var p := Vector3(rng.randf_range(28.1,49.0),-1.55,rng.randf_range(-42,42))
-		if i%2 == 0:
-			p.x *= -1
-		_part("Reflections",p,Vector3(rng.randf_range(.17,1.52),.01,.047),"#996b88" if p.x<0 else "#557097",flat)
+			var at: Vector3 = p+Vector3.BACK*0.22*side
+			props.box(at+Vector3.UP*0.17,Vector3(0.15,0.042,0.035),Color("#814b48"))
+			if i%3 == 0:
+				props.box(at,Vector3(0.043,0.4,0.043),Color("#653744"))

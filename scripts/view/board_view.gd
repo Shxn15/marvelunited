@@ -19,6 +19,7 @@ const DIST_MIN := 4.65
 const DIST_MAX := 24.0
 const DIST_DEFAULT := 21.0
 const PITCH_MIN := 15.0
+const PARK_PITCH_MIN := 28.0
 const PITCH_MAX := 85.0
 const DRAG_THRESHOLD := 6.0  # Pixel, ab denen ein Klick als Ziehen zaehlt
 const ROTATE_SPEED := 0.008
@@ -105,13 +106,17 @@ func set_park(enabled: bool) -> void:
 	if _pressing or _grab != null:
 		_cancel()
 	if enabled:
-		_park = preload("res://maps/manhattan/park.tscn").instantiate()
+		# Load the city kit only when this map is visible.
+		_park = load("res://maps/manhattan/park.tscn").instantiate()
+		_calm_target = _limit_focus(_calm_target)
+		_focus = _limit_focus(_focus)
 		add_child(_park)
 		var sunset := _classic.duplicate() as Environment
 		sunset.background_mode = Environment.BG_SKY
 		sunset.sky = Sky.new()
 		var sky_material := ShaderMaterial.new()
 		sky_material.shader = preload("res://maps/manhattan/sunset.gdshader")
+		sky_material.set_shader_parameter("panorama", load("res://maps/manhattan/evening.webp"))
 		sunset.sky.sky_material = sky_material
 		_world.environment = sunset
 	else:
@@ -123,16 +128,24 @@ func set_park(enabled: bool) -> void:
 	for i in location_views.size():
 		location_views[i].position = location_position(i)
 		var angle := TAU * float(i) / location_views.size()
-		_arrows[i].position.z = -cos(angle)*RING_RADIUS + _park_offset(angle)
+		_arrows[i].position.z = ring_point(angle,enabled).y
 	_place_pucks(false)
+	_process(0.0)
 
-func _park_offset(angle: float) -> float:
-	return 0.84 * maxf(0.0, -cos(angle)) if _park != null else 0.0
+
+## Shared X/Z positions for cards, arrows and the park planting plan.
+static func ring_point(angle: float, park: bool) -> Vector2:
+	var point := Vector2(sin(angle), -cos(angle)) * RING_RADIUS
+	if park:
+		point.y += 0.84 * maxf(0.0, -cos(angle))
+	return point
+
 
 ## Position eines Ortes: Index steigt im Uhrzeigersinn (von oben gesehen).
 func location_position(i: int) -> Vector3:
 	var a := TAU * (float(i) + 0.5) / float(game.locations.size())
-	return Vector3(sin(a) * RING_RADIUS, 0, -cos(a) * RING_RADIUS + _park_offset(a))
+	var p := ring_point(a, _park != null)
+	return Vector3(p.x, 0, p.y)
 
 
 func _build_environment() -> void:
@@ -176,7 +189,8 @@ func _build_environment() -> void:
 	add_child(table)
 	for i in game.locations.size():
 		var a := TAU * float(i) / game.locations.size()
-		var pos := Vector3(sin(a)*RING_RADIUS,-0.23,-cos(a)*RING_RADIUS)
+		var point := ring_point(a, false)
+		var pos := Vector3(point.x,-0.23,point.y)
 		var arrow := BoardMesh.decal(self, Vector2(0.66,0.52), pos, preload("res://assets/textures/direction.svg"))
 		arrow.rotation.y = -a
 		_arrows.append(arrow)
@@ -208,8 +222,7 @@ func set_camera_mode(calm: bool) -> void:
 		_cancel()
 	calm_camera = calm
 	if calm:
-		_calm_target = _focus
-		_calm_target.y = 0.0
+		_calm_target = _limit_focus(_focus)
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE if calm else Camera3D.PROJECTION_ORTHOGONAL
 	if calm:
 		camera.fov = CALM_FOV
@@ -555,11 +568,20 @@ func _focus_calm_click(pixel: Vector2, idx: int) -> void:
 		_set_calm_focus(point)
 
 
+func _limit_focus(point: Vector3) -> Vector3:
+	if _park != null:
+		# Zoomed out, the entire location ring remains reachable. Zooming
+		# in opens up the outer edges of the cards for closer inspection.
+		var bounded := Vector3(clampf(point.x, -12.6, 12.6), 0.0, clampf(point.z, -11.4, 13.4))
+		return bounded.limit_length(10.2 + 5.0 * zoom_amount())
+	return Vector3(clampf(point.x,-CALM_PAN_LIMIT,CALM_PAN_LIMIT),0.0,
+		clampf(point.z,-CALM_PAN_LIMIT,CALM_PAN_LIMIT))
+
+
 func _set_calm_focus(point: Vector3) -> void:
 	if _inspect != -1:
 		_show_location(-1)
-	_calm_target = Vector3(clampf(point.x, -CALM_PAN_LIMIT, CALM_PAN_LIMIT), 0.0,
-		clampf(point.z, -CALM_PAN_LIMIT, CALM_PAN_LIMIT))
+	_calm_target = _limit_focus(point)
 	_hover = -1
 	location_unhovered.emit(-1)
 
@@ -616,12 +638,16 @@ func _process(delta: float) -> void:
 	var wanted_focus := Vector3.ZERO.lerp(hero_pos, smoothstep(0.0, 0.78, t))
 	if calm_camera:
 		_read_calm_pan(delta)
+		_calm_target = _limit_focus(_calm_target)
 		wanted_focus = _calm_target
 	_focus = _focus.lerp(wanted_focus, minf(1.0, delta * 8.0))
 
+	if _park != null:
+		_pitch = maxf(_pitch, PARK_PITCH_MIN)
 	var pitch_rad := deg_to_rad(_pitch)
-	var offset := Vector3(sin(_yaw) * cos(pitch_rad), sin(pitch_rad), cos(_yaw) * cos(pitch_rad)) * 32.0
-	camera.position = _focus + offset
+	var axis := Vector3(sin(_yaw) * cos(pitch_rad), sin(pitch_rad), cos(_yaw) * cos(pitch_rad))
+	# Keep the orthographic near plane outside the waterfront.
+	camera.position = _focus + axis * (96.0 if _park != null else 32.0)
 	camera.look_at(_focus, Vector3.UP)
 	_apply_screen_offset()
 

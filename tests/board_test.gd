@@ -17,6 +17,7 @@ func run() -> void:
 	var hud: Hud = main.hud
 	var game: GameController = main.game
 	assert(board.location_views.size() == 6)
+	_check_park(board)
 	# Beide Modi muessen dieselben Tischpunkte treffen. Die neue Perspektive
 	# darf den Abstand bei reiner Neigung nicht automatisch veraendern.
 	board.set_camera_mode(false)
@@ -127,3 +128,38 @@ func run() -> void:
 	assert(game.pending.is_empty())
 	print("BOARD_TEST_OK")
 	quit()
+
+
+func _check_park(board: BoardView) -> void:
+	board.set_park(false)
+	var original := board.location_position(2)
+	board.set_camera_mode(true)
+	board._set_calm_focus(Vector3(22,0,-22))
+	board._pitch = BoardView.PITCH_MIN
+	board._process(0.5)
+	board.set_park(true)
+	assert(board._park.has_node("Midtown/EmpireState"))
+	assert(board.location_views[2].position.z > original.z)
+	assert(board._pitch >= BoardView.PARK_PITCH_MIN)
+	assert(board._focus.length() < 11.0)
+	board._target_distance = BoardView.DIST_MIN
+	board._process(0.5)
+	board._pan_calm(Vector2(1,1),2.0)
+	assert(board._calm_target.length() <= 15.21)
+	var traffic = board._park.get_node("Traffic")
+	var inner: Transform3D = traffic.lane_pose(0,0.0)
+	var outer: Transform3D = traffic.lane_pose(1,0.0)
+	traffic._process(0.1)
+	for lane in 2:
+		var pose: Transform3D = traffic.lane_pose(lane,traffic.running[lane])
+		var start := inner if lane == 0 else outer
+		var step := pose.origin-start.origin
+		# The inner lane crosses the loop seam in reverse.
+		assert(step.length() > 0.1 and step.length() < 0.2)
+		assert(step.normalized().dot(start.basis.x) > 0.95)
+	assert(inner.origin.distance_to(outer.origin) > 0.5)
+	assert(inner.basis.x.dot(outer.basis.x) < -0.99)
+	board.set_park(false)
+	assert(board._table.visible and board.location_views[2].position == original)
+	board.reset_camera()
+	board._process(0.5)

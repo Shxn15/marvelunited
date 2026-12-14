@@ -44,6 +44,15 @@ func _finish() -> void:
 	assert(not g.waiting and not playback.running and not playback.fast)
 
 
+func _wait_for_board() -> void:
+	# The selection renders its loading state before creating the match.
+	for frame in 8:
+		if scene.game != null:
+			return
+		await process_frame
+	assert(scene.game != null)
+
+
 func run() -> void:
 	scene = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
@@ -67,6 +76,7 @@ func run() -> void:
 	var data: Dictionary = menu._db.villains.red_skull
 	scene.setup_seed = 16
 	_click(menu._play)
+	await _wait_for_board()
 	g = scene.game
 	playback = scene.playback
 	assert(g.villain.id == "red_skull" and g.heroes[0].id == "iron_man")
@@ -143,6 +153,9 @@ func _taskmaster() -> void:
 	scene.animate_turns = false
 	scene.setup_seed = 16
 	menu._launch()
+	await _wait_for_board()
+	# Exercise the crisis marker hit test on the park map.
+	scene.board.set_park(true)
 	scene.hud.banner.finish()
 	g = scene.game
 	assert(g.villain.id == "taskmaster" and not scene.board._core.plot_cube)
