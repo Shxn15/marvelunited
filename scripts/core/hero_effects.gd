@@ -38,7 +38,7 @@ static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 				if game.locations.filter(func(l): return l.has_active_threat()).size() < 2:
 					return "Es sind weniger als zwei Bedrohungen im Spiel."
 			"delay_villain":
-				if hero.location != game.villain.location:
+				if not game.villain.in_play or hero.location != game.villain.location:
 					return "Du musst am Ort des Schurken sein."
 			"defeat_all_thugs":
 				if game.locations[hero.location].count(Sym.THUG) == 0:
@@ -65,7 +65,7 @@ static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 			"quantum_leap":
 				var has_card := false
 				for i in range(game.storyline.size() - 1):
-					if game.storyline[i].get("hero") == hero:
+					if game.storyline[i].get("hero") == hero and not game.storyline[i].get("facedown", false):
 						has_card = true
 				if not has_card:
 					return "Noch keine eigene frühere Karte in der Storyline."
@@ -87,7 +87,7 @@ static func _targets(game, loc_index: int, damage: int) -> Array:
 	var options := []
 	if loc.count(Sym.THUG) > 0 and damage >= game._person_cost(loc, Sym.THUG):
 		options.append({"label":"Handlanger","value":"thug"})
-	if loc.has_active_threat() and loc.threat.henchman:
+	if game.can_hit_henchman(loc):
 		options.append({"label":loc.threat.name,"value":"henchman"})
 	if game.villain.location == loc_index and game.can_damage_villain():
 		options.append({"label":game.villain.name,"value":"villain"})
@@ -100,7 +100,7 @@ static func _hit(game, loc_index: int, kind: String, amount: int) -> void:
 			if amount >= game._person_cost(loc, Sym.THUG):
 				game.defeat_thug(loc_index)
 		"henchman":
-			if loc.has_active_threat() and loc.threat.henchman:
+			if game.can_hit_henchman(loc):
 				for i in amount:
 					if game.contribute_threat(loc, Sym.ATTACK):
 						game._threat_cleared(loc)
@@ -148,7 +148,7 @@ static func _hulk_smash(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var steps := []
 	for n in loc.count(Sym.THUG):
 		steps.append(_hit.bind(game,i,"thug",1))
-	if loc.has_active_threat() and loc.threat.henchman:
+	if game.can_hit_henchman(loc):
 		steps.append(_hit.bind(game,i,"henchman",1))
 	for other in game.heroes:
 		if other != hero and not other.ko and other.location == i:
@@ -212,20 +212,21 @@ static func _quantum(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var options := []
 	for i in last:
 		var entry: Dictionary = game.storyline[i]
-		if entry.get("hero") == h:
+		if entry.get("hero") == h and not entry.get("facedown", false):
 			options.append({"label":"#%d · %s" % [i+1,entry.card.name],"value":i})
 	var swap := func(i: int):
-		var old: HeroCard = game.storyline[last].card
 		var replacement: HeroCard = game.storyline[i].card
-		game.storyline[i].card = old
-		game.storyline[last].card = replacement
+		var previous: Dictionary = game.storyline[i]
+		game.storyline[i] = game.storyline[last]
+		game.storyline[last] = previous
+		game.turn.entry = previous
 		game.turn.card = replacement
 		var pool := {Sym.MOVE:0,Sym.ATTACK:0,Sym.HEROIC:0,Sym.WILD:0}
-		for sym in replacement.symbols:
+		for sym in game.story_symbols(previous):
 			pool[sym] += 1
 		var prev: Dictionary = game.previous_hero_entry(last)
 		if not prev.is_empty():
-			for sym in prev.card.symbols:
+			for sym in game.story_symbols(prev):
 				pool[sym] += 1
 		for sym in game.turn.pool_spent:
 			pool[sym] = maxi(0,pool[sym]-int(game.turn.pool_spent[sym]))
@@ -345,6 +346,8 @@ static func _swap_threats(game, _p: Dictionary, ctx: Dictionary) -> void:
 			var saved: ThreatCard = game.locations[a].threat
 			game.locations[a].threat = game.locations[b].threat
 			game.locations[b].threat = saved
+			game.locations[a].convert_civilians()
+			game.locations[b].convert_civilians()
 			game.log_msg("  Bedrohungen in %s und %s getauscht." % [game.locations[a].name, game.locations[b].name])
 		game.ask("Webweaver · Zweite Bedrohung", rest, second, hero, "location")
 	game.ask("Webweaver · Erste Bedrohung", options, first, hero, "location")
@@ -402,7 +405,7 @@ static func _young_genius(game, _p: Dictionary, ctx: Dictionary) -> void:
 
 static func _delay_villain(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
-	if hero.location == game.villain.location:
+	if game.villain.in_play and hero.location == game.villain.location:
 		game.villain_delay += 1
 		game.log_msg("  Der nächste Schurkenzug wird um eine Heldenkarte verzögert.")
 

@@ -136,6 +136,7 @@ jobs:
           }
           run_test cleanup_modules_test CLEANUP_MODULES_OK
           run_test villains_test VILLAINS_TEST_OK
+          run_test expansion_villains_test EXPANSION_VILLAINS_OK
           run_test locations_test LOCATIONS_TEST_OK
           run_test sim_test SIM_TEST_OK
           for villain in red_skull taskmaster; do

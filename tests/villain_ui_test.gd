@@ -60,11 +60,17 @@ func run() -> void:
 	preload("res://tests/base_match.gd").select(menu)
 	await process_frame
 	await process_frame
-	assert(menu._play.disabled and menu._foes.size() == 3)
+	assert(menu._play.disabled and menu._foe_ids.size() >= 18 and menu._foes.size() <= 6)
 	_click(menu._tiles.iron_man)
 	_click(menu._tiles.black_widow)
+	menu._foe_search.text = "Red Skull"
+	menu._apply_foe_filters()
+	await process_frame
 	_click(menu._foes.red_skull)
 	assert(not menu._play.disabled and menu._villain == "red_skull")
+	menu._foe_search.text = "Taskmaster"
+	menu._apply_foe_filters()
+	await process_frame
 	_click(menu._foes.taskmaster, MOUSE_BUTTON_RIGHT)
 	await process_frame
 	assert(menu._page.get_child_count() == 12)
@@ -72,6 +78,20 @@ func run() -> void:
 		menu._show_page(menu._db.villains.taskmaster,tab,false)
 		await process_frame
 		assert(menu._page.get_child_count() == (6 if tab == 1 else 1))
+	menu._close_gallery()
+	await process_frame
+	menu._foe_search.text = "Kingpin"
+	menu._apply_foe_filters()
+	await process_frame
+	_click(menu._foes.kingpin, MOUSE_BUTTON_RIGHT)
+	await process_frame
+	menu._show_page(menu._db.villains.kingpin, 3, false)
+	for frame in 10:
+		await process_frame
+	assert(menu._page.get_child_count() == 9)
+	for child in menu._page.get_children():
+		if child is TextureRect:
+			assert(child.texture != null)
 	menu._close_gallery()
 	await process_frame
 	var data: Dictionary = menu._db.villains.red_skull

@@ -1,0 +1,286 @@
+{
+  "id": "kang",
+  "name": "Kang",
+  "color": "#65ceec",
+  "dashboard": "res://assets/textures/kang/dashboard.webp",
+  "back": "res://assets/textures/kang/back.webp",
+  "description": "Ein K.O. löst statt BAM! einen weiteren Masterplan aus. Krisen sperren Ortseffekte.",
+  "health": {
+    "2": 4,
+    "3": 7,
+    "4": 10
+  },
+  "bam": {
+    "text": "2 Schaden je Held hier und 1 nebenan. Außerhalb des Spiels stattdessen nur 1 Handlanger an jedem Ort.",
+    "effects": [
+      {
+        "op": "kang_bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "1 Krise an diesem Ort. Der Zugende-Effekt entfällt.",
+    "effects": [
+      {
+        "op": "location_crisis"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "kang_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/kang/1.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "kang_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/kang/2.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kang_3",
+      "name": "Masterplan 3",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/kang/3.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kang_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/kang/4.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "kang_5",
+      "name": "Masterplan 5",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/kang/5.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kang_6",
+      "name": "Masterplan 6",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/kang/6.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kang_7",
+      "name": "Time Master",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kang/7.webp",
+      "movement": "time",
+      "movement_text": "Kang aus dem Spiel nehmen oder am Ort mit den meisten Helden zurückbringen und dann BAM!"
+    },
+    {
+      "id": "kang_8",
+      "name": "Time Master",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kang/8.webp",
+      "movement": "time",
+      "movement_text": "Kang aus dem Spiel nehmen oder am Ort mit den meisten Helden zurückbringen und dann BAM!"
+    },
+    {
+      "id": "kang_9",
+      "name": "Time Master",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kang/9.webp",
+      "movement": "time",
+      "movement_text": "Kang aus dem Spiel nehmen oder am Ort mit den meisten Helden zurückbringen und dann BAM!"
+    },
+    {
+      "id": "kang_10",
+      "name": "Time Master",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kang/10.webp",
+      "movement": "time",
+      "movement_text": "Kang aus dem Spiel nehmen oder am Ort mit den meisten Helden zurückbringen und dann BAM!"
+    },
+    {
+      "id": "kang_11",
+      "name": "Time Master",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kang/11.webp",
+      "movement": "time",
+      "movement_text": "Kang aus dem Spiel nehmen oder am Ort mit den meisten Helden zurückbringen und dann BAM!"
+    },
+    {
+      "id": "kang_12",
+      "name": "Time Master",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kang/12.webp",
+      "movement": "time",
+      "movement_text": "Kang aus dem Spiel nehmen oder am Ort mit den meisten Helden zurückbringen und dann BAM!"
+    }
+  ],
+  "threats": [
+    {
+      "id": "kang_threat_1",
+      "art": "res://assets/textures/kang/threat_1.webp",
+      "name": "Time Army",
+      "text": "An jedem Ort mit Handlangern erleidet der aktive Held am Zugende 1 Schaden.",
+      "passives": [
+        "time_army"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kang_threat_2",
+      "art": "res://assets/textures/kang/threat_2.webp",
+      "name": "Time Hideout",
+      "text": "Kang ist hier und an beiden Nachbarorten geschützt.",
+      "passives": [
+        "nearby_shield"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kang_threat_3",
+      "art": "res://assets/textures/kang/threat_3.webp",
+      "name": "Time Paradox",
+      "text": "Kang kehrt mit vollem Leben zurück.",
+      "passives": [
+        "time_paradox"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kang_threat_4",
+      "art": "res://assets/textures/kang/threat_4.webp",
+      "name": "Time Army",
+      "text": "An jedem Ort mit Handlangern erleidet der aktive Held am Zugende 1 Schaden.",
+      "passives": [
+        "time_army"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kang_threat_5",
+      "art": "res://assets/textures/kang/threat_5.webp",
+      "name": "Time Hideout",
+      "text": "Kang ist hier und an beiden Nachbarorten geschützt.",
+      "passives": [
+        "nearby_shield"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kang_threat_6",
+      "art": "res://assets/textures/kang/threat_6.webp",
+      "name": "Time Paradox",
+      "text": "Kang kehrt mit vollem Leben zurück.",
+      "passives": [
+        "time_paradox"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    }
+  ]
+}

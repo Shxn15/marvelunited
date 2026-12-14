@@ -1,0 +1,312 @@
+{
+  "id": "bullseye",
+  "name": "Bullseye",
+  "color": "#8caeba",
+  "dashboard": "res://assets/textures/bullseye/dashboard.webp",
+  "back": "res://assets/textures/bullseye/back.webp",
+  "description": "Jedes K.O. gibt einen K.O.-Marker statt BAM! Bei so vielen Markern wie Helden oder bei Überlauf verliert ihr.",
+  "health": {
+    "2": 5,
+    "3": 7,
+    "4": 10
+  },
+  "bam": {
+    "text": "Jeder Held an beiden Nachbarorten erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "adjacent",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Sofortige Niederlage.",
+    "effects": [
+      {
+        "op": "lose_overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "bullseye_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/bullseye/1.webp"
+    },
+    {
+      "id": "bullseye_2",
+      "name": "Impossible Shot",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/bullseye/2.webp",
+      "special": {
+        "text": "2 Schaden für jeden Helden am gegenüberliegenden Ort.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "opposite",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "bullseye_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/bullseye/3.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "bullseye_4",
+      "name": "Masterplan 4",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/bullseye/4.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "bullseye_5",
+      "name": "Impossible Shot",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/bullseye/5.webp",
+      "special": {
+        "text": "2 Schaden für jeden Helden am gegenüberliegenden Ort.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "opposite",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "bullseye_6",
+      "name": "Masterplan 6",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/bullseye/6.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "bullseye_7",
+      "name": "Masterplan 7",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/bullseye/7.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "bullseye_8",
+      "name": "Masterplan 8",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/bullseye/8.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "bullseye_9",
+      "name": "Masterplan 9",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/bullseye/9.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "bullseye_10",
+      "name": "Masterplan 10",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/bullseye/10.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "bullseye_11",
+      "name": "Master Assassin",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/bullseye/11.webp",
+      "movement": "empty",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort ohne Helden.",
+      "special": {
+        "text": "2 Schaden für jeden Helden nebenan.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "adjacent",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "bullseye_12",
+      "name": "Master Assassin",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/bullseye/12.webp",
+      "movement": "empty",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort ohne Helden.",
+      "special": {
+        "text": "2 Schaden für jeden Helden nebenan.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "adjacent",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "bullseye_threat_1",
+      "art": "res://assets/textures/bullseye/threat_1.webp",
+      "name": "Diversion",
+      "text": "Solange aktiv, kann Bullseye nicht besiegt werden.",
+      "passives": [
+        "no_win"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "bullseye_threat_2",
+      "art": "res://assets/textures/bullseye/threat_2.webp",
+      "name": "Hiding Place",
+      "text": "Bullseye ist an diesem Ort geschützt.",
+      "passives": [
+        "local_shield"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "bullseye_threat_3",
+      "art": "res://assets/textures/bullseye/threat_3.webp",
+      "name": "Striking Unseen",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "bullseye_threat_4",
+      "art": "res://assets/textures/bullseye/threat_4.webp",
+      "name": "Diversion",
+      "text": "Solange aktiv, kann Bullseye nicht besiegt werden.",
+      "passives": [
+        "no_win"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "bullseye_threat_5",
+      "art": "res://assets/textures/bullseye/threat_5.webp",
+      "name": "Hiding Place",
+      "text": "Bullseye ist an diesem Ort geschützt.",
+      "passives": [
+        "local_shield"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "bullseye_threat_6",
+      "art": "res://assets/textures/bullseye/threat_6.webp",
+      "name": "Striking Unseen",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    }
+  ]
+}

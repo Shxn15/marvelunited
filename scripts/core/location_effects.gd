@@ -31,7 +31,7 @@ static func available(game, loc: LocationState, hero: HeroState) -> bool:
 		"swap_storyline":
 			return not hero.hand.is_empty() and not _own_cards(game, hero).is_empty()
 		"discard_for_crisis":
-			return not hero.hand.is_empty() and not game.crisis_tokens.is_empty()
+			return not hero.hand.is_empty() and not _crisis_targets(game).is_empty()
 		"relocate_tokens":
 			return not loc.tokens.is_empty() and not _destinations(game, loc).is_empty()
 		"discard_thug":
@@ -85,7 +85,7 @@ static func _own_cards(game, hero: HeroState) -> Array:
 	var result := []
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
-		if entry.get("hero") == hero and entry.type == "hero":
+		if entry.get("hero") == hero and entry.type == "hero" and not entry.get("facedown", false):
 			var option := _card_option(entry.card, i)
 			option.label = "#%02d  %s" % [i + 1, option.label]
 			result.append(option)
@@ -101,6 +101,7 @@ static func _swap_storyline(game, _params: Dictionary, ctx: Dictionary) -> void:
 		var swap := func(story_index: int):
 			var entry: Dictionary = game.storyline[story_index]
 			var old_card: HeroCard = entry.card
+			entry.erase("covered")
 			entry.card = hero.hand[hand_index]
 			hero.hand[hand_index] = old_card
 			game.log_msg("  %s tauscht „%s“ gegen „%s“." % [hero.name, entry.card.name, old_card.name])
@@ -120,18 +121,32 @@ static func _add_crisis(game, params: Dictionary, ctx: Dictionary) -> void:
 		game.add_crisis(ctx[key], count)
 
 
-static func _discard_for_crisis(game, _params: Dictionary, ctx: Dictionary) -> void:
-	var hero: HeroState = ctx.hero
+static func _crisis_targets(game) -> Array:
 	var targets := []
+	for loc in game.locations:
+		for slot in loc.marked_slots:
+			targets.append({"label": "%s · Zivilist %d" % [loc.name, slot + 1], "value": {"loc":loc,"slot":slot}})
 	for target in game.crisis_tokens:
+		if target is HeroState and target.ko:
+			continue
 		var label := "%s  ×%d" % [target.name, game.crisis_tokens[target]]
 		targets.append({"label": label, "value": target})
+	return targets
+
+
+static func _discard_for_crisis(game, _params: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var targets := _crisis_targets(game)
 	if targets.is_empty():
 		return
 	var pay := func(i: int):
 		var remove := func(target):
 			var card: HeroCard = hero.hand.pop_at(i)
 			hero.deck.put_bottom(card)
+			if target is Dictionary:
+				target.loc.marked_slots.erase(target.slot)
+				game.log_msg("  Krisenmarker von einem Zivilisten entfernt.")
+				return
 			game.remove_crisis(target)
 			game.log_msg("  %s legt „%s“ unter das Deck und entfernt 1 Krise bei %s." % [hero.name, card.name, target.name])
 		game.ask("Wo entfernst du 1 Krisenmarker?", targets, remove, hero, "crisis")
@@ -167,16 +182,30 @@ static func _relocate_tokens(game, params: Dictionary, ctx: Dictionary) -> void:
 	var options := []
 	for token in [Sym.CIVILIAN, Sym.THUG]:
 		if origin.count(token) > 0:
+			if token == Sym.CIVILIAN and not origin.marked_slots.is_empty():
+				options.append({"label":"Markierten Zivilisten verschieben","value":"marked"})
+				if origin.marked_slots.size() == origin.count(token):
+					continue
 			options.append({"label": "%s verschieben" % Sym.label(token), "value": token})
 	options.append({"label": "Fertig", "value": ""})
 	var choose_token := func(token: String):
 		if token.is_empty():
 			return
+		var marked := token == "marked"
+		var person := Sym.CIVILIAN if marked else token
+		var slot := origin.tokens.find(person)
+		if marked:
+			slot = origin.marked_slots.front()
+		else:
+			while slot >= 0 and slot in origin.marked_slots:
+				slot = origin.tokens.find(person, slot + 1)
 		var transfer := func(i: int):
 			var dest: LocationState = game.locations[i]
-			if dest.free_slots() > 0 and origin.remove_token(token):
-				dest.add_token(token)
-				game.log_msg("  %s von %s nach %s verschoben." % [Sym.label(token), origin.name, dest.name])
+			if dest.free_slots() > 0 and origin.remove_token(person, slot):
+				dest.add_token(person)
+				if marked:
+					dest.marked_slots.append(dest.tokens.size() - 1)
+				game.log_msg("  %s von %s nach %s verschoben." % [Sym.label(person), origin.name, dest.name])
 				_relocate_tokens(game, {"amount": remaining - 1}, ctx)
 		game.ask("Wohin mit dem Marker?", destinations, transfer, ctx.hero, "location")
 	game.ask("Marker verschieben · noch %d möglich" % remaining, options, choose_token, ctx.hero, "token")

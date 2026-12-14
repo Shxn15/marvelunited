@@ -26,6 +26,19 @@ var plot_value := 0
 var plot_max := 0
 var plot_track: Dictionary = {}
 var protected_by_location_crises := false
+var in_play := true
+var hero_start := 0
+var steps_moved := 0
+var resolving := false
+var extra_plans := 0
+var threat_deck: Array = []
+var plans: Array = []
+var hostages := 0
+var crisis_limit := 0
+var ko_limit := 0
+var ko_count := 0
+var setup_text := ""
+var first_card := ""
 
 
 static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
@@ -59,4 +72,10 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 		for i in int(entry.get("count", 1)):
 			cards.append(MasterPlanCard.from_dict(entry))
 	v.deck = Deck.new(cards)
+	v.setup_text = str(d.get("setup_text", ""))
+	v.first_card = str(d.get("first_card", ""))
+	match v.id:
+		"venom": v.crisis_limit = 12 - 2 * hero_count
+		"ronan": v.ko_limit = 4
+		"bullseye", "corvus_glaive": v.ko_limit = hero_count
 	return v

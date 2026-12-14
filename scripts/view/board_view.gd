@@ -95,6 +95,9 @@ func setup(p_game: GameController) -> void:
 		add_child(lv)
 		lv.position = location_position(i)
 		lv.build(game.locations[i])
+		var plan_number: int = game.locations[i].plan_number
+		if plan_number > 0:
+			lv.setup_plan(load(game.db.villains[game.villain.id].plan_tokens[plan_number]))
 		location_views.append(lv)
 	for h in game.heroes:
 		var p: Puck = PUCK_SCENE.instantiate()
@@ -318,8 +321,14 @@ func _show_location(idx: int) -> void:
 	for lv in location_views:
 		lv.visible = idx == -1 or lv.index == idx
 	for hero in game.heroes:
-		hero_pucks[hero.index].visible = idx == -1 or hero.location == idx
-	villain_puck.visible = idx == -1 or game.villain.location == idx
+		hero_pucks[hero.index].visible = not hero.eliminated and (idx == -1 or hero.location == idx)
+	villain_puck.visible = _villain_visible(idx)
+
+
+func _villain_visible(idx: int) -> bool:
+	if not game.villain.in_play:
+		return game.villain.id == "hela" and idx == -1
+	return idx == -1 or game.villain.location == idx
 
 
 # ------------------------------------------------------------------ Eingabe
@@ -913,6 +922,9 @@ func sync(animate := true) -> void:
 	for i in location_views.size():
 		location_views[i].refresh(game.locations[i], int(game.crisis_tokens.get(game.locations[i], 0)))
 	_core.refresh(game)
+	villain_puck.visible = _villain_visible(_inspect)
+	if not game.villain.in_play and game.villain.id == "hela":
+		villain_puck.move_to(_core.position + Vector3(-2.37,0.09,-1.62),false)
 	_pressing = false
 	_grab = null
 	_clear_hover()
@@ -924,6 +936,8 @@ func sync(animate := true) -> void:
 		_place_pucks(animate and _initialized)
 	for h in game.heroes:
 		var p: Puck = hero_pucks[h.index]
+		if h.eliminated:
+			p.hide()
 		var tag := _crisis[h.index]
 		var count := int(game.crisis_tokens.get(h,0))
 		tag.visible = count > 0
@@ -941,6 +955,8 @@ func _place_pucks(anim: bool, villain_at := -1) -> void:
 	for i in location_views.size():
 		var group := []
 		for j in actors.size():
+			if (actors[j] is HeroState and actors[j].eliminated) or (actors[j] == game.villain and not game.villain.in_play):
+				continue
 			var loc: int = villain_at if figures[j] == villain_puck and villain_at >= 0 else actors[j].location
 			if loc == i:
 				group.append(figures[j])

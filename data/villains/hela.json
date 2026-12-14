@@ -1,0 +1,384 @@
+{
+  "id": "hela",
+  "name": "Hela",
+  "color": "#63cfca",
+  "dashboard": "res://assets/textures/hela/dashboard.webp",
+  "back": "res://assets/textures/hela/back.webp",
+  "description": "Fenris Wolf schützt Hela. Sind alle Helden gleichzeitig K.O., verliert ihr.",
+  "health": {
+    "2": 4,
+    "3": 7,
+    "4": 10
+  },
+  "bam": {
+    "text": "Jeder Held hier erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Fenris Wolf erhält 1 Leben, auch über sein Startleben hinaus. Ohne Wolf kehren Necroswords an einen freien Ort zurück.",
+    "effects": [
+      {
+        "op": "hela_overflow"
+      }
+    ]
+  },
+  "setup_text": "Hela startet auf dem Dashboard. Banished liegt oben auf dem gemischten Deck.",
+  "first_card": "hela_1",
+  "dashboard_back": "res://assets/textures/hela/dashboard_back.webp",
+  "master_plan": [
+    {
+      "id": "hela_1",
+      "name": "Banished",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/hela/1.webp",
+      "movement": "none",
+      "movement_text": "Hela betritt das Brett erst beim ersten BAM!"
+    },
+    {
+      "id": "hela_2",
+      "name": "Raise Undead Army",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/hela/2.webp",
+      "special": {
+        "text": "Je 2 Handlanger an allen Orten. Danach Fenris Wolf am ersten freien Ort im Uhrzeigersinn zurückbringen.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug",
+            "amount": 2
+          },
+          {
+            "op": "revive_fenris"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hela_3",
+      "name": "Raise Undead Army",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/hela/3.webp",
+      "special": {
+        "text": "Je 2 Handlanger an allen Orten. Danach Fenris Wolf am ersten freien Ort im Uhrzeigersinn zurückbringen.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug",
+            "amount": 2
+          },
+          {
+            "op": "revive_fenris"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hela_4",
+      "name": "Raise Undead Army",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/hela/4.webp",
+      "special": {
+        "text": "Je 2 Handlanger an allen Orten. Danach Fenris Wolf am ersten freien Ort im Uhrzeigersinn zurückbringen.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug",
+            "amount": 2
+          },
+          {
+            "op": "revive_fenris"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hela_5",
+      "name": "Masterplan 5",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/hela/5.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "movement": "most_cards",
+      "movement_text": "Zum Helden mit den meisten Handkarten. Bei Gleichstand entscheidet ihr."
+    },
+    {
+      "id": "hela_6",
+      "name": "Masterplan 6",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/hela/6.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "movement": "most_cards",
+      "movement_text": "Zum Helden mit den meisten Handkarten. Bei Gleichstand entscheidet ihr."
+    },
+    {
+      "id": "hela_7",
+      "name": "Masterplan 7",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/hela/7.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "movement": "most_cards",
+      "movement_text": "Zum Helden mit den meisten Handkarten. Bei Gleichstand entscheidet ihr."
+    },
+    {
+      "id": "hela_8",
+      "name": "Masterplan 8",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/hela/8.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "movement": "most_cards",
+      "movement_text": "Zum Helden mit den meisten Handkarten. Bei Gleichstand entscheidet ihr."
+    },
+    {
+      "id": "hela_9",
+      "name": "Masterplan 9",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/hela/9.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "movement": "most_cards",
+      "movement_text": "Zum Helden mit den meisten Handkarten. Bei Gleichstand entscheidet ihr."
+    },
+    {
+      "id": "hela_10",
+      "name": "Masterplan 10",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/hela/10.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "movement": "most_cards",
+      "movement_text": "Zum Helden mit den meisten Handkarten. Bei Gleichstand entscheidet ihr."
+    },
+    {
+      "id": "hela_11",
+      "name": "Masterplan 11",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/hela/11.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      },
+      "movement": "most_cards",
+      "movement_text": "Zum Helden mit den meisten Handkarten. Bei Gleichstand entscheidet ihr."
+    },
+    {
+      "id": "hela_12",
+      "name": "Masterplan 12",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/hela/12.webp",
+      "movement": "most_cards",
+      "movement_text": "Zum Helden mit den meisten Handkarten. Bei Gleichstand entscheidet ihr."
+    }
+  ],
+  "threats": [
+    {
+      "id": "hela_threat_1",
+      "art": "res://assets/textures/hela/threat_1.webp",
+      "name": "Fenris Wolf",
+      "text": "1 Schaden für einen Helden hier. Hela bleibt geschützt.",
+      "passives": [
+        "villain_invulnerable",
+        "fenris"
+      ],
+      "effects": [
+        {
+          "op": "hit_one"
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4
+    },
+    {
+      "id": "hela_threat_2",
+      "art": "res://assets/textures/hela/threat_2.webp",
+      "name": "Necroswords",
+      "text": "1 Schaden für einen Helden hier, mit Handlangern 2.",
+      "passives": [
+        "necroswords"
+      ],
+      "effects": [
+        {
+          "op": "necro_hit"
+        }
+      ],
+      "trigger": "bam",
+      "requirements": {
+        "move": 1,
+        "heroic": 2
+      }
+    },
+    {
+      "id": "hela_threat_3",
+      "art": "res://assets/textures/hela/threat_3.webp",
+      "name": "Necroswords",
+      "text": "1 Schaden für einen Helden hier, mit Handlangern 2.",
+      "passives": [
+        "necroswords"
+      ],
+      "effects": [
+        {
+          "op": "necro_hit"
+        }
+      ],
+      "trigger": "bam",
+      "requirements": {
+        "move": 1,
+        "heroic": 2
+      }
+    },
+    {
+      "id": "hela_threat_4",
+      "art": "res://assets/textures/hela/threat_4.webp",
+      "name": "Necroswords",
+      "text": "1 Schaden für einen Helden hier, mit Handlangern 2.",
+      "passives": [
+        "necroswords"
+      ],
+      "effects": [
+        {
+          "op": "necro_hit"
+        }
+      ],
+      "trigger": "bam",
+      "requirements": {
+        "move": 1,
+        "heroic": 2
+      }
+    },
+    {
+      "id": "hela_threat_5",
+      "art": "res://assets/textures/hela/threat_5.webp",
+      "name": "Necroswords",
+      "text": "1 Schaden für einen Helden hier, mit Handlangern 2.",
+      "passives": [
+        "necroswords"
+      ],
+      "effects": [
+        {
+          "op": "necro_hit"
+        }
+      ],
+      "trigger": "bam",
+      "requirements": {
+        "move": 1,
+        "heroic": 2
+      }
+    },
+    {
+      "id": "hela_threat_6",
+      "art": "res://assets/textures/hela/threat_6.webp",
+      "name": "Necroswords",
+      "text": "1 Schaden für einen Helden hier, mit Handlangern 2.",
+      "passives": [
+        "necroswords"
+      ],
+      "effects": [
+        {
+          "op": "necro_hit"
+        }
+      ],
+      "trigger": "bam",
+      "requirements": {
+        "move": 1,
+        "heroic": 2
+      }
+    }
+  ]
+}

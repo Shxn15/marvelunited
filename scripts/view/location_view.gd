@@ -36,6 +36,9 @@ var _cost: Label3D
 var _crisis: MeshInstance3D
 var _crisis_count: Label3D
 var _crisis_glow: MeshInstance3D
+var _plan: MeshInstance3D
+var _marks: Dictionary = {}
+var _blocks: Dictionary = {}
 
 
 static func corners() -> Array[Vector3]:
@@ -135,7 +138,31 @@ func set_crisis_count(count: int) -> void:
 	_crisis_count.text = "×%d" % count
 
 
+func setup_plan(texture: Texture2D) -> void:
+	_plan = BoardMesh.decal(self, Vector2.ONE * 1.17, Vector3(2.55,0.12,2.38), texture)
+	_plan.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+
+
+func _refresh_special_tokens(loc: LocationState) -> void:
+	if _plan:
+		_plan.visible = loc.plan_number > 0
+	for i in _tokens.size():
+		var pos := _tokens[i].position
+		if i in loc.marked_slots and not _marks.has(i):
+			_marks[i] = BoardMesh.decal(self,Vector2.ONE*0.49,pos+Vector3(0,0.08,-0.41),
+				preload("res://assets/textures/tokens/crisis.svg"))
+		if _marks.has(i):
+			_marks[i].visible = i in loc.marked_slots
+		var blocked := i >= loc.slots - loc.blocked_slots
+		if blocked and not _blocks.has(i):
+			_blocks[i] = BoardMesh.decal(self,Vector2.ONE*TOKEN_SIDE,pos,
+				preload("res://assets/textures/tokens/crisis.svg"))
+		if _blocks.has(i):
+			_blocks[i].visible = blocked
+
+
 func refresh(loc: LocationState, crises := 0) -> void:
+	_refresh_special_tokens(loc)
 	if loc.threat != _displayed_threat:
 		if is_instance_valid(threat_card):
 			threat_card.hide()
@@ -158,7 +185,7 @@ func refresh(loc: LocationState, crises := 0) -> void:
 	if threat_card:
 		threat_card.visible = active
 	_icon.visible = active
-	_check.visible = not active
+	_check.visible = not active and not loc.end_blocked
 	set_crisis_count(crises)
 	if not active:
 		return

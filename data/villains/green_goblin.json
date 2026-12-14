@@ -1,0 +1,343 @@
+{
+  "id": "green_goblin",
+  "name": "Green Goblin",
+  "color": "#acb842",
+  "dashboard": "res://assets/textures/green_goblin/dashboard.webp",
+  "back": "res://assets/textures/green_goblin/back.webp",
+  "description": "Verliert bei sechs aktiven Gefahren. Entführte schützen Goblin. An seinem Ort kostet die Rettung je zwei Heldentaten. Beseitigte Gefahren wieder einmischen.",
+  "health": {
+    "2": 5,
+    "3": 7,
+    "4": 10
+  },
+  "bam": {
+    "text": "1 Schaden je Held hier plus aktive Formeln. Nächsten freien Ort im Uhrzeigersinn bedrohen.",
+    "effects": [
+      {
+        "op": "goblin_bam"
+      },
+      {
+        "op": "draw_threat"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Nächsten freien Ort im Uhrzeigersinn bedrohen.",
+    "effects": [
+      {
+        "op": "draw_threat"
+      }
+    ]
+  },
+  "setup_text": "Alle Gefahren als verdeckten Stapel und ihre Marker beiseitelegen. Die Orte starten ohne Gefahr.",
+  "dashboard_back": "res://assets/textures/green_goblin/dashboard_back.webp",
+  "master_plan": [
+    {
+      "id": "green_goblin_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/1.webp"
+    },
+    {
+      "id": "green_goblin_2",
+      "name": "Goblin Formula",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/2.webp",
+      "special": {
+        "text": "Solange offen, +1 Leben und +1 BAM!-Schaden.",
+        "effects": [
+          {
+            "op": "goblin_formula"
+          }
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/3.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_4",
+      "name": "Masterplan 4",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/4.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_5",
+      "name": "Kidnap",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/5.webp",
+      "special": {
+        "text": "Einen Zivilisten von hier aufs Dashboard entführen.",
+        "effects": [
+          {
+            "op": "kidnap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_6",
+      "name": "Masterplan 6",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/6.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_7",
+      "name": "Masterplan 7",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_8",
+      "name": "Kidnap",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/8.webp",
+      "special": {
+        "text": "Einen Zivilisten von hier aufs Dashboard entführen.",
+        "effects": [
+          {
+            "op": "kidnap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_9",
+      "name": "Masterplan 9",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/9.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_10",
+      "name": "Goblin Formula",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/10.webp",
+      "special": {
+        "text": "Solange offen, +1 Leben und +1 BAM!-Schaden.",
+        "effects": [
+          {
+            "op": "goblin_formula"
+          }
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_11",
+      "name": "Masterplan 11",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/11.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "green_goblin_12",
+      "name": "Masterplan 12",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/green_goblin/12.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "green_goblin_threat_1",
+      "art": "res://assets/textures/green_goblin/threat_1.webp",
+      "name": "Corporate Thugs",
+      "text": "Beim Auslegen 1 Handlanger. Handlanger hier benötigen je 2 Schaden.",
+      "passives": [
+        "elite_thugs"
+      ],
+      "effects": [
+        {
+          "op": "spawn",
+          "where": "here",
+          "token": "thug",
+          "amount": 1
+        }
+      ],
+      "trigger": "placed",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "green_goblin_threat_2",
+      "art": "res://assets/textures/green_goblin/threat_2.webp",
+      "name": "Corporate Thugs",
+      "text": "Beim Auslegen 1 Handlanger. Handlanger hier benötigen je 2 Schaden.",
+      "passives": [
+        "elite_thugs"
+      ],
+      "effects": [
+        {
+          "op": "spawn",
+          "where": "here",
+          "token": "thug",
+          "amount": 1
+        }
+      ],
+      "trigger": "placed",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "green_goblin_threat_3",
+      "art": "res://assets/textures/green_goblin/threat_3.webp",
+      "name": "Using Civilians as Shield",
+      "text": "Solange hier Zivilisten sind, ist Green Goblin geschützt.",
+      "passives": [
+        "civilian_shield"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "green_goblin_threat_4",
+      "art": "res://assets/textures/green_goblin/threat_4.webp",
+      "name": "Electro",
+      "text": "Jeder Held an beiden Nachbarorten erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "adjacent",
+          "amount": 1
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4
+    },
+    {
+      "id": "green_goblin_threat_5",
+      "art": "res://assets/textures/green_goblin/threat_5.webp",
+      "name": "Kraven",
+      "text": "Zum nächsten freien Ort mit Helden ziehen, dann dort jedem 1 Schaden zufügen.",
+      "effects": [
+        {
+          "op": "kraven"
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4
+    },
+    {
+      "id": "green_goblin_threat_6",
+      "art": "res://assets/textures/green_goblin/threat_6.webp",
+      "name": "Lizard",
+      "text": "Verteilt hier 2 Schaden unter den Helden.",
+      "effects": [
+        {
+          "op": "split_two"
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 5
+    }
+  ]
+}

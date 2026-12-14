@@ -1,0 +1,335 @@
+{
+  "id": "corvus_glaive",
+  "name": "Corvus Glaive",
+  "color": "#70bdd0",
+  "dashboard": "res://assets/textures/corvus_glaive/dashboard.webp",
+  "back": "res://assets/textures/corvus_glaive/back.webp",
+  "description": "Jedes K.O. gibt einen K.O.-Marker. Bei so vielen Markern wie Helden verliert ihr.",
+  "health": {
+    "2": 5,
+    "3": 8,
+    "4": 11
+  },
+  "bam": {
+    "text": "Jeder Held hier erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held am überfüllten Ort erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "corvus_glaive_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/corvus_glaive/1.webp"
+    },
+    {
+      "id": "corvus_glaive_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/corvus_glaive/2.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/corvus_glaive/3.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/corvus_glaive/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/corvus_glaive/5.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_6",
+      "name": "Masterplan 6",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/corvus_glaive/6.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_7",
+      "name": "Masterplan 7",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/corvus_glaive/7.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_8",
+      "name": "Masterplan 8",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/corvus_glaive/8.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_9",
+      "name": "Glaive Attack",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/corvus_glaive/9.webp",
+      "movement": "alone",
+      "movement_text": "Zum nächsten Ort mit genau einem Helden oder stehen bleiben.",
+      "special": {
+        "text": "2 Schaden für den einzelnen Helden. Gibt es keinen, erleiden alle Helden 1 Schaden.",
+        "effects": [
+          {
+            "op": "glaive"
+          }
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_10",
+      "name": "Glaive Attack",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/corvus_glaive/10.webp",
+      "movement": "alone",
+      "movement_text": "Zum nächsten Ort mit genau einem Helden oder stehen bleiben.",
+      "special": {
+        "text": "2 Schaden für den einzelnen Helden. Gibt es keinen, erleiden alle Helden 1 Schaden.",
+        "effects": [
+          {
+            "op": "glaive"
+          }
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_11",
+      "name": "Slaughter",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/corvus_glaive/11.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn.",
+      "special": {
+        "text": "1 Schaden je Held hier.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "here",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "corvus_glaive_12",
+      "name": "Slaughter",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/corvus_glaive/12.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn.",
+      "special": {
+        "text": "1 Schaden je Held hier.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "here",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "corvus_glaive_threat_1",
+      "art": "res://assets/textures/corvus_glaive/threat_1.webp",
+      "name": "Civilians in Peril",
+      "text": "Alle Zivilisten hier ablegen. Wurde mindestens einer abgelegt, folgt danach ein weiterer Masterplan.",
+      "effects": [
+        {
+          "op": "peril"
+        }
+      ],
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "corvus_glaive_threat_2",
+      "art": "res://assets/textures/corvus_glaive/threat_2.webp",
+      "name": "Dangerous Terrain",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "corvus_glaive_threat_3",
+      "art": "res://assets/textures/corvus_glaive/threat_3.webp",
+      "name": "Hidden Traps",
+      "text": "Wer hier seinen Zug beendet, erleidet 1 Schaden.",
+      "passives": [
+        "end_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "corvus_glaive_threat_4",
+      "art": "res://assets/textures/corvus_glaive/threat_4.webp",
+      "name": "Civilians in Peril",
+      "text": "Alle Zivilisten hier ablegen. Wurde mindestens einer abgelegt, folgt danach ein weiterer Masterplan.",
+      "effects": [
+        {
+          "op": "peril"
+        }
+      ],
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "corvus_glaive_threat_5",
+      "art": "res://assets/textures/corvus_glaive/threat_5.webp",
+      "name": "Dangerous Terrain",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "corvus_glaive_threat_6",
+      "art": "res://assets/textures/corvus_glaive/threat_6.webp",
+      "name": "Hidden Traps",
+      "text": "Wer hier seinen Zug beendet, erleidet 1 Schaden.",
+      "passives": [
+        "end_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    }
+  ]
+}

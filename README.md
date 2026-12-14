@@ -1,10 +1,24 @@
 # Marvel United – Storyline Heroes
 
-Wählt zwei bis vier der 22 Helden und spielt am selben Rechner gegen **Ultron**, **Red Skull** oder **Taskmaster**. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 22 Helden und spielt am selben Rechner gegen einen von **18 Schurken**. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
-Jeder Schurke hat ein eigenes Deck mit zwölf zufällig gemischten Masterplänen. Sechs der acht Orte kommen ins Spiel. Auf jedem liegt eine zufällig zugewiesene Gefahrenkarte über dem Zugende-Effekt. Sobald die Gefahr beseitigt ist, wird der Effekt sichtbar und nutzbar.
+Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
+
+## Neue Schurken
+
+Neben Ultron, Red Skull und Taskmaster könnt ihr Baron Zemo, Bullseye, Carnage, Corvus Glaive, Dormammu, Green Goblin, Hela, Kang, Killmonger, Kingpin, Loki, M.O.D.O.K., Rhino, Ronan und Venom wählen. Die neuen Figuren verwenden die hochgeladenen Kartenrückseiten als Aufsteller.
+
+Bei **Dormammu, Green Goblin, Hela, Kingpin, M.O.D.O.K. und Rhino** öffnet ein Rechtsklick auf das Porträt auch den Reiter **Aufbau**. Dort seht ihr die Dashboard-Rückseite. Das Spiel führt die Vorbereitung automatisch aus.
+
+- **Kingpin** verteilt sechs offene Planmarker. Bei einem Plansprung zieht er zur niedrigsten noch ausliegenden Zahl und legt den Marker ab. Sobald der sechste Plan abgelegt ist, verliert ihr.
+- **Green Goblin** beginnt mit einem separaten Gefahrenstapel. Beseitigte Gefahren kommen zurück in den Stapel. Befreit Entführte mit jeweils zwei Heldentaten an seinem Ort. Gefahren an allen sechs Orten bedeuten die Niederlage.
+- **Dormammu** kann keinen Schaden erleiden. Je nach Teamgröße bleiben zwei, drei oder vier Rituale im Deck. Die zweite Mission entfernt einen Masterplan. Ihr gewinnt, wenn ihr den letzten Plan übersteht, bevor die Ritualleiste voll ist.
+- **Hela** beginnt auf dem Dashboard mit „Banished“ oben im Deck. **M.O.D.O.K.** beginnt mit „Preparation“ und verlegt „Psionic Powers“, falls die Gefahr am Heldenstart liegt. **Rhino** beginnt mit der Karte mit Bewegung null.
+- **Gefahren mit gemischten Kosten** lassen sich direkt am Ort anklicken. Ihr wählt das gewünschte Symbol aus den bezahlbaren Möglichkeiten. Verdeckte oder mit Krisen belegte Symbole liefern keine Aktionen.
+
+Die Schurkenregeln folgen den Karten und Dashboards. Ergänzende Klärungen zu K.O., Überlauf und Storyline stehen in der [offiziellen FAQ](https://www.cmon.com/wp-content/uploads/2023/06/Marvel_United_FAQ_3_1.pdf).
 
 **Schurkenzug mitlesen** · Die oberste Karte dreht sich vom Schurkendeck nach links ins Bild. Auf der Karte leuchtet der nächste Schritt auf, darunter steht die Erklärung auf Deutsch. Der Schurke bewegt sich erst danach. BAM! und Sondertexte vergrößern sich, ausgelöste Gefahren leuchten am jeweiligen Ort. Bei Personenmarkern seht ihr zuerst die Mitte und dann beide Nachbarorte. Ein voller Ort wird markiert. Bei Ultron könnt ihr dem Marker bis zum nächsten freien Platz folgen.
 
@@ -91,7 +105,9 @@ Mit **Comic-Animationen** löst jeder Treffer auf einen Schergen eine Rauchwelle
 
 Das orange Ausrufezeichen kennzeichnet Krisen an den Figuren und offene Entscheidungen im Aktionsbereich. Das S.H.I.E.L.D.-Hauptquartier kann einen Krisenmarker entfernen.
 
-## Umgesetzte Regeln
+## Grundregeln
+
+Die Sonderregeln auf den Karten und Dashboards haben Vorrang.
 
 **Aufbau**
 - 6 zufällige Orte mit ihren Startmarkern.
@@ -102,7 +118,7 @@ Das orange Ausrufezeichen kennzeichnet Krisen an den Figuren und offene Entschei
 - Die Lebenspunkte des Schurken richten sich nach der Heldenanzahl.
 
 **Schurkenzug** (das Spiel beginnt damit). Der Schurke zieht eine Masterplan-Karte und arbeitet sie von oben nach unten ab:
-1. Im Uhrzeigersinn bewegen. Danach lösen „Schurke kommt an“-Bedrohungen am Zielort aus, auch bei Bewegung 0.
+1. Der Bewegung auf der Karte folgen. Danach lösen „Schurke kommt an“-Bedrohungen am Zielort aus, auch bei Bewegung 0.
 2. BAM!: der Effekt des Schurken-Tableaus plus alle BAM!-Bedrohungen.
 3. Handlanger und Zivilisten platzieren. Die Regeln verteilen sie wie bisher im Uhrzeigersinn von links über die Mitte nach rechts, jeweils zuerst Handlanger. Die Animation zeigt die Mitte zuerst. Ein goldener Platz kann bereits für einen Überlauf von links reserviert sein.
 4. Spezialeffekt.
@@ -260,6 +276,8 @@ godot --headless --script res://tests/interaction_test.gd
 godot --headless --script res://tests/ultron_test.gd
 godot --headless --script res://tests/new_heroes_test.gd
 godot --headless --script res://tests/villains_test.gd
+godot --headless --script res://tests/expansion_villains_test.gd
+godot --headless --script res://tests/expansion_villain_ui_test.gd
 godot --headless --script res://tests/villain_ui_test.gd
 godot --headless --script res://tests/master_plan_test.gd
 godot --headless --script res://tests/playback_test.gd

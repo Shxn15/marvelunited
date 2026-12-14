@@ -523,6 +523,10 @@ func _refresh() -> void:
 	_foe_info.text = v.description
 	_foe_bam.text = v.bam.text
 	_foe_health.text = "%d LP  /  %d HELDEN" % [v.health[str(_count)],_count]
+	if v.id == "dormammu":
+		_foe_health.text = "%d MASTERPLÄNE" % (8 + _count)
+	_foe_info.add_theme_font_size_override("font_size", 16 if v.description.length() > 137 else 19)
+	_foe_info.tooltip_text = v.description + "\n" + str(v.get("setup_text", ""))
 	_random.disabled = _selected.size() >= _count or _hero_ids.all(func(id): return _selected.has(id))
 	_random.tooltip_text = "Zufälliger Held aus den aktuellen Suchergebnissen"
 	var pool_ready := LocationPool.enabled_ids(_db, _excluded_locations).size() >= LocationPool.required_count(_db)
@@ -776,9 +780,12 @@ func _open_gallery(id: String) -> void:
 	_page = Control.new()
 	SelectionLayout.place(canvas,_page,Rect2(74,137,1452,702))
 	var tabs := ["PROFIL","KARTEN","AUSRÜSTUNG"] if hero else ["MASTERPLAN","GEFAHREN","DASHBOARD"]
+	if not hero and actor.has("dashboard_back"):
+		tabs.append("AUFBAU")
+	var step := 183 if tabs.size() == 4 else 244
 	var group := ButtonGroup.new()
 	for i in tabs.size():
-		var tab := SelectionLayout.make_button(canvas,tabs[i],Rect2(807+244*i,37,235,60))
+		var tab := SelectionLayout.make_button(canvas,tabs[i],Rect2(807+step*i,37,step-9,60))
 		tab.toggle_mode = true
 		tab.button_group = group
 		tab.button_pressed = i == 0

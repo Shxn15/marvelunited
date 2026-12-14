@@ -1,0 +1,356 @@
+{
+  "id": "ronan",
+  "name": "Ronan",
+  "color": "#ba94ac",
+  "dashboard": "res://assets/textures/ronan/dashboard.webp",
+  "back": "res://assets/textures/ronan/back.webp",
+  "description": "Jedes K.O. gibt einen K.O.-Marker. Bei vier Markern verliert die Gruppe.",
+  "health": {
+    "2": 5,
+    "3": 9,
+    "4": 12
+  },
+  "bam": {
+    "text": "Ein Held eurer Wahl hier erleidet 2 Schaden.",
+    "effects": [
+      {
+        "op": "hit_one_twice"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Für jeden fehlenden Platz 1 Schaden einem beliebigen Helden zuweisen.",
+    "effects": [
+      {
+        "op": "hit_any"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "ronan_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/ronan/1.webp"
+    },
+    {
+      "id": "ronan_2",
+      "name": "Masterplan 2",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/ronan/2.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "ronan_3",
+      "name": "Masterplan 3",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/ronan/3.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn."
+    },
+    {
+      "id": "ronan_4",
+      "name": "Masterplan 4",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/ronan/4.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn."
+    },
+    {
+      "id": "ronan_5",
+      "name": "Masterplan 5",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/ronan/5.webp",
+      "direction": -1,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden gegen den Uhrzeigersinn."
+    },
+    {
+      "id": "ronan_6",
+      "name": "Masterplan 6",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/ronan/6.webp",
+      "direction": -1,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden gegen den Uhrzeigersinn."
+    },
+    {
+      "id": "ronan_7",
+      "name": "Masterplan 7",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/ronan/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn."
+    },
+    {
+      "id": "ronan_8",
+      "name": "Masterplan 8",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/ronan/8.webp",
+      "direction": -1,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden gegen den Uhrzeigersinn."
+    },
+    {
+      "id": "ronan_9",
+      "name": "Kree-Law",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/ronan/9.webp",
+      "special": {
+        "text": "An jedem Ort 1 Handlanger.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug",
+            "amount": 1
+          }
+        ]
+      },
+      "movement": "empty",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort ohne Helden."
+    },
+    {
+      "id": "ronan_10",
+      "name": "Kree-Law",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/ronan/10.webp",
+      "direction": -1,
+      "special": {
+        "text": "An jedem Ort 1 Handlanger.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug",
+            "amount": 1
+          }
+        ]
+      },
+      "movement": "empty",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort ohne Helden."
+    },
+    {
+      "id": "ronan_11",
+      "name": "Cosmi-Rod",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/ronan/11.webp",
+      "special": {
+        "text": "1 Schaden je Held hier.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "here",
+            "amount": 1
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn."
+    },
+    {
+      "id": "ronan_12",
+      "name": "Cosmi-Rod",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/ronan/12.webp",
+      "direction": -1,
+      "special": {
+        "text": "1 Schaden je Held hier.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "here",
+            "amount": 1
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden gegen den Uhrzeigersinn."
+    }
+  ],
+  "threats": [
+    {
+      "id": "ronan_threat_1",
+      "art": "res://assets/textures/ronan/threat_1.webp",
+      "name": "Jailbreak",
+      "text": "Diesen Ort zu verlassen kostet 2 Bewegung.",
+      "passives": [
+        "entangling_trap"
+      ],
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    },
+    {
+      "id": "ronan_threat_2",
+      "art": "res://assets/textures/ronan/threat_2.webp",
+      "name": "Jailbreak",
+      "text": "Diesen Ort zu verlassen kostet 2 Bewegung.",
+      "passives": [
+        "entangling_trap"
+      ],
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    },
+    {
+      "id": "ronan_threat_3",
+      "art": "res://assets/textures/ronan/threat_3.webp",
+      "name": "Kree Elite Force",
+      "text": "Handlanger hier benötigen je 2 Schaden.",
+      "passives": [
+        "elite_thugs"
+      ],
+      "requirements": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "ronan_threat_4",
+      "art": "res://assets/textures/ronan/threat_4.webp",
+      "name": "Kree Elite Force",
+      "text": "Handlanger hier benötigen je 2 Schaden.",
+      "passives": [
+        "elite_thugs"
+      ],
+      "requirements": {
+        "attack": 3
+      }
+    },
+    {
+      "id": "ronan_threat_5",
+      "art": "res://assets/textures/ronan/threat_5.webp",
+      "name": "Space Ambush",
+      "text": "Wer hier startet, erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_active"
+        }
+      ],
+      "trigger": "hero_starts",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    },
+    {
+      "id": "ronan_threat_6",
+      "art": "res://assets/textures/ronan/threat_6.webp",
+      "name": "Space Ambush",
+      "text": "Wer hier startet, erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_active"
+        }
+      ],
+      "trigger": "hero_starts",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    }
+  ]
+}

@@ -73,8 +73,9 @@ func _build_status(parent: Control, villain: VillainState) -> void:
 	portrait.mouse_filter = Control.MOUSE_FILTER_STOP
 	portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	parent.add_child(portrait)
-	var extended := villain.plot_max > 0 or villain.protected_by_location_crises
-	HudSkin.label(parent,villain.name.to_upper(),Rect2(104,9 if extended else 16,85,27),20,Color("#ffb6a2"))
+	var extended := villain.plot_max > 0 or villain.protected_by_location_crises or villain.ko_limit > 0 \
+		or villain.id in ["kingpin", "green_goblin", "killmonger", "venom", "modok", "kang", "hela"]
+	HudSkin.label(parent,villain.name.to_upper(),Rect2(104,9 if extended else 16,85,27),TableStyle.fit(villain.name.to_upper(),HudSkin.heading,20,85),Color("#ffb6a2"))
 	HudSkin.picture(parent,HudSkin.art("life"),Rect2(102,35 if extended else 45,29,26))
 	_life = HudSkin.label(parent,"",Rect2(136,30 if extended else 39,51,34),26)
 	plot = HudSkin.label(parent,"",Rect2(96,61,92,21),15,TableStyle.GOLD)
@@ -137,7 +138,8 @@ func refresh(summary: Dictionary) -> void:
 	_deck.text = summary.master_count
 	plot.text = summary.plot
 	plot.visible = not plot.text.is_empty()
-	var current := _game.storyline.map(func(e): return e.card)
+	var current := _game.storyline.map(func(e):
+		return [e.card, e.get("facedown", false), e.get("covered", []).size()])
 	if _shown == current and not _number.text.is_empty():
 		return
 	_shown = current

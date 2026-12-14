@@ -39,7 +39,7 @@ static func _story_options(game, except := -1) -> Array:
 	var result := []
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
-		if i != except and entry.type == "hero":
+		if i != except and entry.type == "hero" and not entry.get("facedown", false):
 			result.append({"label": "#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value": i, "details": entry.card.describe()})
 	return result
 

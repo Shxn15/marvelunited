@@ -5,6 +5,10 @@ extends RefCounted
 static func threat_text(game: GameController, e: Dictionary) -> String:
 	var loc: LocationState = game.locations[e.location]
 	var trigger := "BAM!" if e.trigger == "bam" else "Ankunft"
+	if e.trigger == "placed":
+		trigger = "Auslegen"
+	elif e.trigger == "hero_starts":
+		trigger = "Zugbeginn"
 	var prefix := "%s in %s löst die Gefahr aus. " % [trigger,loc.name]
 	if loc.threat and not loc.threat.effects.is_empty() and not game.heroes_at(e.location).any(func(h): return not h.ko):
 		match loc.threat.effects[0].op:

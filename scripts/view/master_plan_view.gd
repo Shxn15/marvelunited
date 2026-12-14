@@ -122,6 +122,9 @@ func describe(heading: String, message: String) -> void:
 func _arrow() -> PackedVector2Array:
 	# The arrow moves up on the BAM! layout. Follow its silhouette down
 	# around the number, leaving the neighbouring burst outside the halo.
+	if card.movement in ["charge","empty","illusion","most_civilians","most_cards","plan"]:
+		var x := 98 if card.direction == 1 else 94
+		return PackedVector2Array([Vector2(x,42), Vector2(x+72,42),Vector2(x+72,122),Vector2(x,122)])
 	var mid := Vector2(134,85 if card.bam else 112)
 	var points := PackedVector2Array([mid+Vector2(-1,-33),mid+Vector2(1,-41),mid+Vector2(34,-17),mid+Vector2(22,-14)])
 	for i in 23:

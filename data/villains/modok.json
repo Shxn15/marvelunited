@@ -1,0 +1,324 @@
+{
+  "id": "modok",
+  "name": "M.O.D.O.K.",
+  "aliases": ["MODAK"],
+  "color": "#fd9235",
+  "dashboard": "res://assets/textures/modok/dashboard.webp",
+  "back": "res://assets/textures/modok/back.webp",
+  "description": "Verdeckte Karten sind leer. M.O.D.O.K. dreht immer die älteste offene Heldenkarte um. Bei ausschließlich verdeckten Heldenkarten verliert ihr.",
+  "health": {
+    "2": 4,
+    "3": 7,
+    "4": 10
+  },
+  "bam": {
+    "text": "Eine Heldenkarte umdrehen, bei späteren BAM!-Karten zusätzlich eine pro offener Bewusstseinsübertragung.",
+    "effects": [
+      {
+        "op": "modok_bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Eine Heldenkarte umdrehen.",
+    "effects": [
+      {
+        "op": "flip_hero"
+      }
+    ]
+  },
+  "setup_text": "Preparation nach oben legen. Psionic Powers am Heldenstart mit der nächsten Gefahr im Uhrzeigersinn tauschen.",
+  "first_card": "modok_12",
+  "dashboard_back": "res://assets/textures/modok/dashboard_back.webp",
+  "master_plan": [
+    {
+      "id": "modok_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/modok/1.webp"
+    },
+    {
+      "id": "modok_2",
+      "name": "Super-Genius Intelligence",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/modok/2.webp",
+      "special": {
+        "text": "Nächster Schurkenzug eine Heldenkarte früher.",
+        "effects": [
+          {
+            "op": "accelerate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "modok_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/modok/3.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "modok_4",
+      "name": "Masterplan 4",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/modok/4.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "modok_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/modok/5.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "modok_6",
+      "name": "Masterplan 6",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/modok/6.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "modok_7",
+      "name": "Masterplan 7",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/modok/7.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "modok_8",
+      "name": "Consciousness Transferral",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/modok/8.webp",
+      "special": {
+        "text": "Solange offen, dreht jedes BAM! späterer Karten eine weitere Heldenkarte um.",
+        "effects": [
+          {
+            "op": "transferral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "modok_9",
+      "name": "Consciousness Transferral",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/modok/9.webp",
+      "special": {
+        "text": "Solange offen, dreht jedes BAM! späterer Karten eine weitere Heldenkarte um.",
+        "effects": [
+          {
+            "op": "transferral"
+          }
+        ]
+      }
+    },
+    {
+      "id": "modok_10",
+      "name": "Masterplan 10",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/modok/10.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "modok_11",
+      "name": "Masterplan 11",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/modok/11.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "modok_12",
+      "name": "Preparation",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/modok/12.webp",
+      "movement": "start",
+      "movement_text": "Zum Startort der Helden."
+    }
+  ],
+  "threats": [
+    {
+      "id": "modok_threat_1",
+      "art": "res://assets/textures/modok/threat_1.webp",
+      "name": "Energy Projection",
+      "text": "Die älteste offene Heldenkarte umdrehen.",
+      "effects": [
+        {
+          "op": "flip_hero"
+        }
+      ],
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "modok_threat_2",
+      "art": "res://assets/textures/modok/threat_2.webp",
+      "name": "Psionic Powers",
+      "text": "Wer hier startet, spielt seine Karte verdeckt.",
+      "passives": [
+        "face_down"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "modok_threat_3",
+      "art": "res://assets/textures/modok/threat_3.webp",
+      "name": "Technopathy",
+      "text": "Alle Aktionsmarker ablegen oder 2 Heldenkarten umdrehen. Ohne Marker immer umdrehen.",
+      "effects": [
+        {
+          "op": "technopathy"
+        }
+      ],
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "modok_threat_4",
+      "art": "res://assets/textures/modok/threat_4.webp",
+      "name": "Chameleon",
+      "text": "Ein Held hier erleidet 1 Schaden je Angriff auf den letzten zwei Heldenkarten.",
+      "effects": [
+        {
+          "op": "chameleon"
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4
+    },
+    {
+      "id": "modok_threat_5",
+      "art": "res://assets/textures/modok/threat_5.webp",
+      "name": "Living Laser",
+      "text": "1 Schaden je Held hier. Ohne Helden 1 Karte umdrehen.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1,
+          "if_none": [
+            {
+              "op": "flip_hero"
+            }
+          ]
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4
+    },
+    {
+      "id": "modok_threat_6",
+      "art": "res://assets/textures/modok/threat_6.webp",
+      "name": "Spot",
+      "text": "Je Heldentat auf den letzten zwei Heldenkarten 1 Heldenkarte umdrehen.",
+      "effects": [
+        {
+          "op": "spot"
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4
+    }
+  ]
+}

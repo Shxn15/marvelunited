@@ -10,6 +10,8 @@ var _face: Texture2D
 var _frame: Texture2D
 var _tint: Color
 var _latest: bool
+var _hidden := false
+var _symbols := []
 
 
 func setup(entry: Dictionary, villain: VillainState, index: int, last: bool) -> void:
@@ -25,7 +27,19 @@ func setup(entry: Dictionary, villain: VillainState, index: int, last: bool) -> 
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	size = CARD
+	_hidden = entry.get("facedown", false)
+	if _hidden:
+		tooltip_text = actor.name + " · verdeckt"
+		var back := HudSkin.label(self,"VERDECKT",Rect2(61,20,104,36),17)
+		back.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		return
 	tooltip_text = actor.name + "\n" + card.describe()
+	if not enemy:
+		_symbols = GameController.story_symbols(entry)
+		if entry.has("covered"):
+			tooltip_text = actor.name + " · noch aktiv: " + Sym.list_text(_symbols)
+			for _symbol in entry.covered:
+				_symbols.append("crisis")
 	var special: bool = not card.special_effects.is_empty()
 	var title := HudSkin.label(self,actor.name.to_upper(),Rect2(61,4,79 if special else 100,22),17)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -43,10 +57,12 @@ func _draw() -> void:
 	if _latest:
 		draw_texture_rect(HudSkin.art("skin_gold_edge"),box,false)
 		draw_texture_rect(HudSkin.art("latest_tab"),Rect2(53,78,64,10),false)
+	if _hidden:
+		return
 	if card is MasterPlanCard:
 		_draw_plan(card)
 	else:
-		_draw_symbols(card.symbols)
+		_draw_symbols(_symbols)
 
 
 func _draw_symbols(symbols: Array) -> void:
@@ -56,6 +72,8 @@ func _draw_symbols(symbols: Array) -> void:
 	for i in count:
 		var x := 112.5 + (i-(count-1)*0.5)*step
 		var icon: Texture2D = ActionArt.ICONS.get(symbols[i],ActionArt.ICONS.special)
+		if symbols[i] == "crisis":
+			icon = preload("res://assets/textures/tokens/crisis.svg")
 		draw_texture_rect(icon,Rect2(x-width/2,50-width/2,width,width),false)
 
 
@@ -69,6 +87,8 @@ func _draw_plan(plan: MasterPlanCard) -> void:
 	var side := 23 if detailed else 28
 	draw_texture_rect(ActionArt.ICONS.move,Rect2(71,top,side,side),false)
 	var amount := str(plan.move) if plan.direction >= 0 else "-%d" % plan.move
+	if not plan.movement.is_empty():
+		amount = "*"
 	draw_string(TableStyle.name_font,Vector2(72+side,top+side-6),amount,HORIZONTAL_ALIGNMENT_LEFT,-1,17 if detailed else 20)
 	if plan.bam:
 		var box := Rect2(111,31,43,24) if detailed else Rect2(109,34,49,33)

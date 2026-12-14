@@ -1,0 +1,334 @@
+{
+  "id": "loki",
+  "name": "Loki",
+  "color": "#efb347",
+  "dashboard": "res://assets/textures/loki/dashboard.webp",
+  "back": "res://assets/textures/loki/back.webp",
+  "description": "Bei K.O. legt Loki statt BAM! einen weiteren Masterplan verdeckt in die Storyline.",
+  "health": {
+    "2": 3,
+    "3": 5,
+    "4": 7
+  },
+  "bam": {
+    "text": "Jeder Held hier erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Loki erhält 1 Leben, auch über sein Startleben hinaus.",
+    "effects": [
+      {
+        "op": "loki_heal"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "loki_1",
+      "name": "Spread Discord",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/loki/1.webp",
+      "special": {
+        "text": "Je 1 Schaden für Helden mit anderen Helden vor Ort. Sind alle allein, einen Masterplan verdeckt anlegen.",
+        "effects": [
+          {
+            "op": "discord"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loki_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/loki/2.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "loki_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/loki/3.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "loki_4",
+      "name": "Sorcery",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/loki/4.webp",
+      "special": {
+        "text": "Je 1 Schaden für allein stehende Helden. Ist niemand allein, einen Masterplan verdeckt anlegen.",
+        "effects": [
+          {
+            "op": "sorcery"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loki_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/loki/5.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "loki_6",
+      "name": "Masterplan 6",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/loki/6.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "loki_7",
+      "name": "Sorcery",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/loki/7.webp",
+      "special": {
+        "text": "Je 1 Schaden für allein stehende Helden. Ist niemand allein, einen Masterplan verdeckt anlegen.",
+        "effects": [
+          {
+            "op": "sorcery"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loki_8",
+      "name": "Masterplan 8",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/loki/8.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "loki_9",
+      "name": "Spread Discord",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/loki/9.webp",
+      "special": {
+        "text": "Je 1 Schaden für Helden mit anderen Helden vor Ort. Sind alle allein, einen Masterplan verdeckt anlegen.",
+        "effects": [
+          {
+            "op": "discord"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loki_10",
+      "name": "Masterplan 10",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/loki/10.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "loki_11",
+      "name": "Masterplan 11",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/loki/11.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "loki_12",
+      "name": "Master of Illusions",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/loki/12.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "movement": "illusion",
+      "movement_text": "Zur nächsten Illusion im Uhrzeigersinn."
+    }
+  ],
+  "threats": [
+    {
+      "id": "loki_threat_1",
+      "art": "res://assets/textures/loki/threat_1.webp",
+      "name": "Frost Giant",
+      "text": "1 Schaden je Held hier.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 5
+    },
+    {
+      "id": "loki_threat_2",
+      "art": "res://assets/textures/loki/threat_2.webp",
+      "name": "Frost Giant",
+      "text": "1 Schaden je Held hier.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 5
+    },
+    {
+      "id": "loki_threat_3",
+      "art": "res://assets/textures/loki/threat_3.webp",
+      "name": "Illusion",
+      "text": "Loki ist hier geschützt.",
+      "passives": [
+        "local_shield",
+        "illusion"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "loki_threat_4",
+      "art": "res://assets/textures/loki/threat_4.webp",
+      "name": "Illusion",
+      "text": "Loki ist hier geschützt.",
+      "passives": [
+        "local_shield",
+        "illusion"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "loki_threat_5",
+      "art": "res://assets/textures/loki/threat_5.webp",
+      "name": "Master Trickster",
+      "text": "Wenn Loki hier Schaden nimmt, erleidet jeder Held hier 1 Schaden.",
+      "passives": [
+        "trickster"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "loki_threat_6",
+      "art": "res://assets/textures/loki/threat_6.webp",
+      "name": "Master Trickster",
+      "text": "Wenn Loki hier Schaden nimmt, erleidet jeder Held hier 1 Schaden.",
+      "passives": [
+        "trickster"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    }
+  ]
+}

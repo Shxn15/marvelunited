@@ -1,0 +1,401 @@
+{
+  "id": "dormammu",
+  "name": "Dormammu",
+  "color": "#f89d35",
+  "dashboard": "res://assets/textures/dormammu/dashboard.webp",
+  "back": "res://assets/textures/dormammu/back.webp",
+  "description": "Unverwundbar. Übersteht den letzten Masterplan vor Ritual 20. Nach zwei Missionen entfällt die oberste Karte. K.O. erhöht das Ritual um die Heldenzahl statt BAM!",
+  "health": {
+    "2": 0,
+    "3": 0,
+    "4": 0
+  },
+  "bam": {
+    "text": "Jeder Held hier erleidet 2 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 2
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Ritual +1 je fehlendem Platz.",
+    "effects": [
+      {
+        "op": "advance_plot"
+      }
+    ]
+  },
+  "plot": {
+    "name": "Ritual",
+    "max": 20,
+    "text": "Bei 20 Punkten verlieren die Helden.",
+    "track": {
+      "origin": [
+        344,
+        237
+      ],
+      "first": [
+        344,
+        293
+      ],
+      "step": [
+        64.5,
+        55
+      ],
+      "columns": 10
+    }
+  },
+  "setup_text": "Bei 2/3/4 Helden vor dem Spiel zufällig 2/1/0 Ritual-Karten entfernen.",
+  "dashboard_back": "res://assets/textures/dormammu/dashboard_back.webp",
+  "master_plan": [
+    {
+      "id": "dormammu_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/dormammu/1.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "dormammu_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/dormammu/2.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "dormammu_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/dormammu/3.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "dormammu_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/dormammu/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "dormammu_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/dormammu/5.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "dormammu_6",
+      "name": "Masterplan 6",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/dormammu/6.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "dormammu_7",
+      "name": "Ritual",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/dormammu/7.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Ritual +1 pro Person an Dormammus Ort.",
+        "effects": [
+          {
+            "op": "ritual"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dormammu_8",
+      "name": "Ritual",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/dormammu/8.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Ritual +1 pro Person an Dormammus Ort.",
+        "effects": [
+          {
+            "op": "ritual"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dormammu_9",
+      "name": "Ritual",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/dormammu/9.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Ritual +1 pro Person an Dormammus Ort.",
+        "effects": [
+          {
+            "op": "ritual"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dormammu_10",
+      "name": "Ritual",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/dormammu/10.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Ritual +1 pro Person an Dormammus Ort.",
+        "effects": [
+          {
+            "op": "ritual"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dormammu_11",
+      "name": "Masterplan 11",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/dormammu/11.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "dormammu_12",
+      "name": "Masterplan 12",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/dormammu/12.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "dormammu_threat_1",
+      "art": "res://assets/textures/dormammu/threat_1.webp",
+      "name": "Banishment",
+      "text": "Jede Rettung hier kostet eine zusätzliche Heldentat.",
+      "passives": [
+        "explosive_trap"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "dormammu_threat_2",
+      "art": "res://assets/textures/dormammu/threat_2.webp",
+      "name": "Dark Dimension",
+      "text": "Handlanger hier benötigen je 2 Schaden.",
+      "passives": [
+        "elite_thugs"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "dormammu_threat_3",
+      "art": "res://assets/textures/dormammu/threat_3.webp",
+      "name": "Elemental Control",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "dormammu_threat_4",
+      "art": "res://assets/textures/dormammu/threat_4.webp",
+      "name": "Banishment",
+      "text": "Jede Rettung hier kostet eine zusätzliche Heldentat.",
+      "passives": [
+        "explosive_trap"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "dormammu_threat_5",
+      "art": "res://assets/textures/dormammu/threat_5.webp",
+      "name": "Dark Dimension",
+      "text": "Handlanger hier benötigen je 2 Schaden.",
+      "passives": [
+        "elite_thugs"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "dormammu_threat_6",
+      "art": "res://assets/textures/dormammu/threat_6.webp",
+      "name": "Elemental Control",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    }
+  ]
+}

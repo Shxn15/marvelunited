@@ -1,0 +1,344 @@
+{
+  "id": "kingpin",
+  "name": "Kingpin",
+  "color": "#d45c99",
+  "dashboard": "res://assets/textures/kingpin/dashboard.webp",
+  "back": "res://assets/textures/kingpin/back.webp",
+  "description": "Sechs offene Pläne liegen zufällig verteilt. Beim sechsten abgelegten Plan verliert ihr. Bei K.O. spielt Kingpin einen weiteren Masterplan statt BAM!",
+  "health": {
+    "2": 6,
+    "3": 8,
+    "4": 11
+  },
+  "bam": {
+    "text": "Jeder Held hier erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held am überfüllten Ort erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "setup_text": "Mische die Marker 1–6 und lege an jedem Ort eine Zahl offen aus.",
+  "dashboard_back": "res://assets/textures/kingpin/dashboard_back.webp",
+  "plan_tokens": [
+    "res://assets/textures/kingpin/plan_token.webp",
+    "res://assets/textures/kingpin/plan_token_01.webp",
+    "res://assets/textures/kingpin/plan_token_02.webp",
+    "res://assets/textures/kingpin/plan_token_03.webp",
+    "res://assets/textures/kingpin/plan_token_04.webp",
+    "res://assets/textures/kingpin/plan_token_05.webp",
+    "res://assets/textures/kingpin/plan_token_06.webp"
+  ],
+  "master_plan": [
+    {
+      "id": "kingpin_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/kingpin/1.webp"
+    },
+    {
+      "id": "kingpin_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/kingpin/2.webp",
+      "spawn": {
+        "right": [
+          "thug",
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "kingpin_3",
+      "name": "Masterplan 3",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/kingpin/3.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kingpin_4",
+      "name": "Masterplan 4",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/kingpin/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kingpin_5",
+      "name": "Masterplan 5",
+      "move": 4,
+      "bam": false,
+      "art": "res://assets/textures/kingpin/5.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kingpin_6",
+      "name": "Masterplan 6",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/kingpin/6.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kingpin_7",
+      "name": "Advance the Plan",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/kingpin/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "movement": "plan",
+      "movement_text": "Zum niedrigsten Planmarker springen und ihn ablegen."
+    },
+    {
+      "id": "kingpin_8",
+      "name": "Advance the Plan",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/kingpin/8.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "movement": "plan",
+      "movement_text": "Zum niedrigsten Planmarker springen und ihn ablegen."
+    },
+    {
+      "id": "kingpin_9",
+      "name": "Advance the Plan",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/kingpin/9.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "movement": "plan",
+      "movement_text": "Zum niedrigsten Planmarker springen und ihn ablegen."
+    },
+    {
+      "id": "kingpin_10",
+      "name": "Advance the Plan",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/kingpin/10.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug",
+          "thug"
+        ]
+      },
+      "movement": "plan",
+      "movement_text": "Zum niedrigsten Planmarker springen und ihn ablegen."
+    },
+    {
+      "id": "kingpin_11",
+      "name": "Advance the Plan",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/kingpin/11.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "movement": "plan",
+      "movement_text": "Zum niedrigsten Planmarker springen und ihn ablegen."
+    },
+    {
+      "id": "kingpin_12",
+      "name": "Advance the Plan",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/kingpin/12.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "movement": "plan",
+      "movement_text": "Zum niedrigsten Planmarker springen und ihn ablegen."
+    }
+  ],
+  "threats": [
+    {
+      "id": "kingpin_threat_1",
+      "art": "res://assets/textures/kingpin/threat_1.webp",
+      "name": "Connections",
+      "text": "Besiegte Handlanger zählen nirgendwo für die Mission.",
+      "passives": [
+        "block_thug"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kingpin_threat_2",
+      "art": "res://assets/textures/kingpin/threat_2.webp",
+      "name": "Secrets",
+      "text": "Gerettete Zivilisten zählen nirgendwo für die Mission.",
+      "passives": [
+        "block_civilian"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kingpin_threat_3",
+      "art": "res://assets/textures/kingpin/threat_3.webp",
+      "name": "Corrupted Elite Thugs",
+      "text": "Zivilisten hier werden sofort zu Handlangern. Handlanger hier benötigen je 2 Schaden.",
+      "passives": [
+        "corrupt",
+        "elite_thugs"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kingpin_threat_4",
+      "art": "res://assets/textures/kingpin/threat_4.webp",
+      "name": "Connections",
+      "text": "Besiegte Handlanger zählen nirgendwo für die Mission.",
+      "passives": [
+        "block_thug"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kingpin_threat_5",
+      "art": "res://assets/textures/kingpin/threat_5.webp",
+      "name": "Secrets",
+      "text": "Gerettete Zivilisten zählen nirgendwo für die Mission.",
+      "passives": [
+        "block_civilian"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "kingpin_threat_6",
+      "art": "res://assets/textures/kingpin/threat_6.webp",
+      "name": "Bullseye",
+      "text": "Hier und nebenan je 1 Schaden pro Held. An jedem dieser Orte ohne Helden 1 Zivilisten ablegen.",
+      "effects": [
+        {
+          "op": "bullseye_henchman"
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 5
+    }
+  ]
+}

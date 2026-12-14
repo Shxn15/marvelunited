@@ -7,6 +7,8 @@ const SPAWN_KEYS := ["left", "center", "right"]
 
 var id := ""
 var name := ""
+var movement := ""
+var movement_text := ""
 var move := 0
 var direction := 1  # 1 = im Uhrzeigersinn, -1 = gegen den Uhrzeigersinn
 var bam := false
@@ -22,6 +24,8 @@ static func from_dict(d: Dictionary) -> MasterPlanCard:
 	var c := MasterPlanCard.new()
 	c.id = str(d.get("id", ""))
 	c.name = str(d.get("name", c.id))
+	c.movement = str(d.get("movement", ""))
+	c.movement_text = str(d.get("movement_text", ""))
 	c.move = int(d.get("move", 0))
 	c.direction = int(d.get("direction", 1))
 	c.bam = bool(d.get("bam", false))
@@ -57,8 +61,8 @@ func spawn_text() -> String:
 
 
 func describe() -> String:
-	var s := "%s\nBewegung %d" % [name, move]
-	if direction < 0:
+	var s := name + "\n" + (movement_text if movement != "" else "Bewegung %d" % move)
+	if direction < 0 and movement.is_empty():
 		s += " (gg. Uhrzeiger)"
 	if bam:
 		s += "  BAM!"

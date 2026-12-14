@@ -13,6 +13,8 @@ var deck: Deck
 var hand: Array = []  # HeroCard
 var location := 0
 var ko := false
+var ko_tokens := 0
+var eliminated := false
 var invulnerable := false
 var protect_last_card := false
 var tokens := {Sym.MOVE: 0, Sym.ATTACK: 0, Sym.HEROIC: 0, Sym.WILD: 0}

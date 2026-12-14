@@ -1,0 +1,336 @@
+{
+  "id": "venom",
+  "name": "Venom",
+  "color": "#ab3742",
+  "dashboard": "res://assets/textures/venom/dashboard.webp",
+  "back": "res://assets/textures/venom/back.webp",
+  "description": "Bei 2/3/4 Helden scheidet jeder mit 8/6/4 Krisen aus. Sind alle ausgeschieden, verliert ihr. Bei K.O. folgt statt BAM! ein weiterer Masterplan.",
+  "health": {
+    "2": 5,
+    "3": 8,
+    "4": 11
+  },
+  "bam": {
+    "text": "Jeder Held hier erleidet 1 Schaden, mit Krise 2. Danach erhält jeder hier eine Krise.",
+    "effects": [
+      {
+        "op": "venom_bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Ein Held eurer Wahl erhält eine Krise.",
+    "effects": [
+      {
+        "op": "crisis_any"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "venom_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/venom/1.webp"
+    },
+    {
+      "id": "venom_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/venom/2.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "venom_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/venom/3.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "venom_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/venom/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "venom_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/venom/5.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "venom_6",
+      "name": "Masterplan 6",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/venom/6.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "venom_7",
+      "name": "Masterplan 7",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/venom/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "venom_8",
+      "name": "Masterplan 8",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/venom/8.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "venom_9",
+      "name": "Entangle",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/venom/9.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn.",
+      "special": {
+        "text": "1 Krise für einen Helden hier, dann BAM!",
+        "effects": [
+          {
+            "op": "crisis_here"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "venom_10",
+      "name": "Entangle",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/venom/10.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn.",
+      "special": {
+        "text": "1 Krise für einen Helden hier, dann BAM!",
+        "effects": [
+          {
+            "op": "crisis_here"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "venom_11",
+      "name": "Entangle",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/venom/11.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn.",
+      "special": {
+        "text": "1 Krise für einen Helden hier, dann BAM!",
+        "effects": [
+          {
+            "op": "crisis_here"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "venom_12",
+      "name": "Entangle",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/venom/12.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn.",
+      "special": {
+        "text": "1 Krise für einen Helden hier, dann BAM!",
+        "effects": [
+          {
+            "op": "crisis_here"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "venom_threat_1",
+      "art": "res://assets/textures/venom/threat_1.webp",
+      "name": "Infect",
+      "text": "Ein Held eurer Wahl erhält 1 Krise.",
+      "effects": [
+        {
+          "op": "crisis_any"
+        }
+      ],
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "venom_threat_2",
+      "art": "res://assets/textures/venom/threat_2.webp",
+      "name": "Organic Fangs",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "venom_threat_3",
+      "art": "res://assets/textures/venom/threat_3.webp",
+      "name": "Shapeshifting",
+      "text": "Wer hier seinen Zug beendet, erhält 1 Krise.",
+      "passives": [
+        "end_crisis"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "venom_threat_4",
+      "art": "res://assets/textures/venom/threat_4.webp",
+      "name": "Infect",
+      "text": "Ein Held eurer Wahl erhält 1 Krise.",
+      "effects": [
+        {
+          "op": "crisis_any"
+        }
+      ],
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "venom_threat_5",
+      "art": "res://assets/textures/venom/threat_5.webp",
+      "name": "Organic Fangs",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "venom_threat_6",
+      "art": "res://assets/textures/venom/threat_6.webp",
+      "name": "Shapeshifting",
+      "text": "Wer hier seinen Zug beendet, erhält 1 Krise.",
+      "passives": [
+        "end_crisis"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    }
+  ]
+}

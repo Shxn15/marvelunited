@@ -13,7 +13,17 @@ static func show_page(page: Control, pending: Array[Dictionary], profiles: Dicti
 		return
 	if hero and tab == 2:
 		return
-	if not hero and tab == 2:
+	if not hero and tab == 3 and actor.has("dashboard_back"):
+		var has_plans := actor.has("plan_tokens")
+		var frame := Rect2(176,0,1100,488) if has_plans else Rect2(46,0,1360,605)
+		insert_card(page, pending, load_texture.bind(str(actor.dashboard_back)), frame, actor.setup_text)
+		var hint := SelectionLayout.make_label(page, actor.setup_text, 23, Rect2(36,frame.end.y,1380,68),Color.WHITE,TableStyle.body_font)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if has_plans:
+			for i in actor.plan_tokens.size():
+				insert_card(page, pending, load_texture.bind(str(actor.plan_tokens[i])),Rect2(167+162*i,558,140,140),"Plan %d" % i if i else "Rückseite")
+	elif not hero and tab == 2:
 		insert_card(page, pending, load_texture.bind(str(actor.dashboard)),Rect2(46,8,1360,640),actor.description)
 	elif not hero and tab == 1:
 		for i in actor.threats.size():

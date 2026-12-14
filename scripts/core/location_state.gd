@@ -9,6 +9,10 @@ var slots := 4
 var start_tokens: Array = []
 var tokens: Array = []  # Sym.CIVILIAN / Sym.THUG
 var threat: ThreatCard = null
+var plan_number := 0
+var marked_slots: Array[int] = []
+var blocked_slots := 0
+var end_blocked := false
 var end_of_turn_text := ""
 var end_of_turn_effects: Array = []
 var texture := ""
@@ -35,14 +39,14 @@ func count(token: String) -> int:
 
 
 func free_slots() -> int:
-	return slots - tokens.size()
+	return slots - tokens.size() - blocked_slots
 
 
 ## Platziert einen Marker. false = kein Platz (Ueberlauf).
 func add_token(token: String) -> bool:
 	if free_slots() <= 0:
 		return false
-	tokens.append(token)
+	tokens.append(Sym.THUG if token == Sym.CIVILIAN and has_passive("corrupt") else token)
 	return true
 
 
@@ -51,6 +55,10 @@ func remove_token(token: String, slot := -1) -> bool:
 	if i < 0 or i >= tokens.size() or tokens[i] != token:
 		return false
 	tokens.remove_at(i)
+	marked_slots.erase(i)
+	for k in marked_slots.size():
+		if marked_slots[k] > i:
+			marked_slots[k] -= 1
 	return true
 
 
@@ -64,4 +72,11 @@ func has_passive(p: String) -> bool:
 
 ## Der Zugende-Effekt ist nur nutzbar, wenn keine aktive Bedrohung ihn verdeckt.
 func end_of_turn_available() -> bool:
-	return not has_active_threat() and not end_of_turn_effects.is_empty()
+	return not end_blocked and not has_active_threat() and not end_of_turn_effects.is_empty()
+
+
+func convert_civilians() -> void:
+	if has_passive("corrupt"):
+		for slot in tokens.size():
+			if tokens[slot] == Sym.CIVILIAN:
+				tokens[slot] = Sym.THUG

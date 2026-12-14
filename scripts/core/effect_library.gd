@@ -43,6 +43,7 @@ func _init() -> void:
 	LocationEffects.register_into(self)
 	HeroEffects.register_into(self)
 	VillainEffects.register_into(self)
+	preload("res://scripts/core/expansion_villain_effects.gd").register_into(self)
 
 
 func register(op: String, fn: Callable) -> void:
@@ -73,6 +74,8 @@ func resolve_locations(game, where: String, ctx: Dictionary) -> Array:
 			return [here]
 		"villain":
 			return [game.villain.location]
+		"opposite":
+			return [(here + game.locations.size() / 2) % game.locations.size()]
 		"adjacent":
 			return game.neighbors(here)
 		"here_and_adjacent":
@@ -140,9 +143,10 @@ func _advance_plot(game, p: Dictionary, _ctx: Dictionary) -> void:
 func _spawn(game, p: Dictionary, ctx: Dictionary) -> void:
 	var token := str(p.get("token", Sym.THUG))
 	var steps := []
+	var overflowed := {}
 	for l in resolve_locations(game, str(p.get("where", "here")), ctx):
 		for i in int(p.get("amount", 1)):
-			steps.append(game.place_token.bind(l, token))
+			steps.append(game.place_token.bind(l, token, "", overflowed))
 	game._add_steps(steps)
 
 

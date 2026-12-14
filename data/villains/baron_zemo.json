@@ -1,0 +1,359 @@
+{
+  "id": "baron_zemo",
+  "name": "Baron Zemo",
+  "color": "#ba629b",
+  "dashboard": "res://assets/textures/baron_zemo/dashboard.webp",
+  "back": "res://assets/textures/baron_zemo/back.webp",
+  "description": "Am Zugende deckt jeder eigene Krisenmarker ein Symbol der gespielten Karte ab. Übrige Krisen bleiben beim Helden.",
+  "health": {
+    "2": 3,
+    "3": 5,
+    "4": 8
+  },
+  "bam": {
+    "text": "1 Schaden für einen Helden hier. 1 Krise für den nächsten Helden im Uhrzeigersinn.",
+    "effects": [
+      {
+        "op": "hit_one"
+      },
+      {
+        "op": "nearest_crisis"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Der nächste Held im Uhrzeigersinn erhält 1 Krise. Bei Gleichstand entscheidet ihr.",
+    "effects": [
+      {
+        "op": "nearest_crisis"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "baron_zemo_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/baron_zemo/1.webp"
+    },
+    {
+      "id": "baron_zemo_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/baron_zemo/2.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/baron_zemo/3.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/baron_zemo/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/baron_zemo/5.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_6",
+      "name": "Masterplan 6",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/baron_zemo/6.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_7",
+      "name": "Thunderbolts!",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/baron_zemo/7.webp",
+      "special": {
+        "text": "Hier 3 Handlanger einsetzen, dann BAM!",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "here",
+            "token": "thug",
+            "amount": 3
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_8",
+      "name": "Thunderbolts!",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/baron_zemo/8.webp",
+      "special": {
+        "text": "Hier 3 Handlanger einsetzen, dann BAM!",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "here",
+            "token": "thug",
+            "amount": 3
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_9",
+      "name": "Masterplan 9",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/baron_zemo/9.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_10",
+      "name": "Masterplan 10",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/baron_zemo/10.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "thug",
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_11",
+      "name": "Citizen V",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/baron_zemo/11.webp",
+      "movement": "most_civilians",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "Hier alle Personenmarker ablegen.",
+        "effects": [
+          {
+            "op": "discard_people"
+          }
+        ]
+      }
+    },
+    {
+      "id": "baron_zemo_12",
+      "name": "Citizen V",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/baron_zemo/12.webp",
+      "movement": "most_civilians",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "Hier alle Personenmarker ablegen.",
+        "effects": [
+          {
+            "op": "discard_people"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "baron_zemo_threat_1",
+      "art": "res://assets/textures/baron_zemo/threat_1.webp",
+      "name": "Masters of Evil",
+      "text": "Alle Schergen sind vor Schaden geschützt.",
+      "passives": [
+        "protect_henchmen"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "baron_zemo_threat_2",
+      "art": "res://assets/textures/baron_zemo/threat_2.webp",
+      "name": "Beetle",
+      "text": "Hier 1 Handlanger ablegen. Auch mit 2 Heldentaten in einem Zug besiegbar.",
+      "effects": [
+        {
+          "op": "beetle"
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4,
+      "heroic_cost": 2
+    },
+    {
+      "id": "baron_zemo_threat_3",
+      "art": "res://assets/textures/baron_zemo/threat_3.webp",
+      "name": "Fixer",
+      "text": "Hier 1 Zivilisten ablegen. Auch mit 2 Heldentaten in einem Zug besiegbar.",
+      "effects": [
+        {
+          "op": "discard_civilian"
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 3,
+      "heroic_cost": 2
+    },
+    {
+      "id": "baron_zemo_threat_4",
+      "art": "res://assets/textures/baron_zemo/threat_4.webp",
+      "name": "Goliath",
+      "text": "2 Schaden für einen Helden hier. Auch mit 3 Heldentaten in einem Zug besiegbar.",
+      "effects": [
+        {
+          "op": "hit_one_twice"
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 5,
+      "heroic_cost": 3
+    },
+    {
+      "id": "baron_zemo_threat_5",
+      "art": "res://assets/textures/baron_zemo/threat_5.webp",
+      "name": "Moonstone",
+      "text": "2 Schaden je Held hier, 1 je Held nebenan.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 2
+        },
+        {
+          "op": "damage_heroes",
+          "where": "adjacent",
+          "amount": 1
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 5
+    },
+    {
+      "id": "baron_zemo_threat_6",
+      "art": "res://assets/textures/baron_zemo/threat_6.webp",
+      "name": "Screaming Mimi",
+      "text": "Jeder Held an beiden Nachbarorten erleidet 1 Schaden. Auch mit 2 Heldentaten in einem Zug besiegbar.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "adjacent",
+          "amount": 1
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 3,
+      "heroic_cost": 2
+    }
+  ]
+}

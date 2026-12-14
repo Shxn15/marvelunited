@@ -89,7 +89,7 @@ func refresh() -> void:
 				if action.kind in ["attack_thug","rescue"] and action.cost > 1:
 					_buttons[sym].tooltip_text += "\n%s kostet 2 Symbole." % ("Kampf" if action.kind == "attack_thug" else "Rettung")
 	var card: HeroCard = game.turn.card
-	if card.has_special():
+	if card.has_special() and not game.turn.get("entry", {}).get("facedown", false):
 		var reason := game.special_unavailable_reason()
 		var used := 1 if game.turn.special_used else 0
 		_add_button("special", card.name, used, 1, reason.is_empty())
@@ -189,11 +189,12 @@ func show_choices(actions: Array, group := "threat") -> void:
 		match action.kind:
 			"move": b.text = "Ort wählen"
 			"rescue": b.text = "Zivilist retten"
+			"free_hostage": b.text = "Entführten retten"
 			"attack_thug": b.text = "Handlanger besiegen"
 			"attack_villain": b.text = game.villain.name + " angreifen"
 			"threat": b.text = game.locations[game.active_hero().location].threat.name
 			"clear_crisis": b.text = "Krise entfernen"
-		if action.kind in ["attack_thug","rescue"] and action.cost > 1:
+		if action.kind in ["attack_thug","rescue","free_hostage","threat"] and action.get("cost",1) > 1:
 			b.text += "  (%d)" % action.cost
 		HudSkin.button(b,"choice",TableStyle.fit(b.text,HudSkin.heading,19,164),HudSkin.INK)
 		HudSkin.picture(b,HudSkin.art("go"),Rect2(215,12,12,19))
@@ -209,7 +210,7 @@ func _target_icon(btn: Button, action: Dictionary, group: String) -> void:
 	if group in Sym.ACTIONS:
 		match action.kind:
 			"attack_thug": icon = LocationView.TOKENS[Sym.THUG]
-			"rescue": icon = LocationView.TOKENS[Sym.CIVILIAN]
+			"rescue", "free_hostage": icon = LocationView.TOKENS[Sym.CIVILIAN]
 			"clear_crisis": icon = preload("res://assets/textures/tokens/crisis.svg")
 			"threat","attack_villain":
 				var portrait := HudSkin.Portrait.new(game.villain.id,true)

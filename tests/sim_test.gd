@@ -105,7 +105,7 @@ func _greedy(game: GameController, actions: Array, rng: RandomNumberGenerator) -
 				score += c.symbols.size() * 2 + (1 if c.has_special() else 0)
 			"attack_villain":
 				score += 100
-			"clear_crisis":
+			"clear_crisis", "free_hostage":
 				score += 80
 			"threat":
 				score += 60
@@ -134,7 +134,9 @@ func _greedy(game: GameController, actions: Array, rng: RandomNumberGenerator) -
 
 func _check_invariants(game: GameController) -> void:
 	for loc in game.locations:
-		assert(loc.tokens.size() <= loc.slots, "Ort ueberfuellt")
+		assert(loc.free_slots() >= 0, "Ort ueberfuellt")
+		for index in loc.marked_slots:
+			assert(loc.tokens[index] == Sym.CIVILIAN)
 	for h in game.heroes:
 		var total: int = h.hand.size() + h.deck.size()
 		for e in game.storyline:

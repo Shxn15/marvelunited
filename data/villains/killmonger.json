@@ -1,0 +1,346 @@
+{
+  "id": "killmonger",
+  "name": "Killmonger",
+  "color": "#d5b869",
+  "dashboard": "res://assets/textures/killmonger/dashboard.webp",
+  "back": "res://assets/textures/killmonger/back.webp",
+  "description": "Krisen belegen Personenplätze. Bei mindestens drei Krisen an vier Orten verliert ihr.",
+  "health": {
+    "2": 6,
+    "3": 9,
+    "4": 12
+  },
+  "bam": {
+    "text": "1 Schaden je Held hier, dann die Person ganz links durch eine Krise ersetzen.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      },
+      {
+        "op": "replace_person"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Bei Killmonger die Person ganz links durch eine Krise ersetzen.",
+    "effects": [
+      {
+        "op": "replace_person"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "killmonger_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/killmonger/1.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "killmonger_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/killmonger/2.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "killmonger_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/killmonger/3.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "killmonger_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/killmonger/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "killmonger_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/killmonger/5.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "killmonger_6",
+      "name": "Masterplan 6",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/killmonger/6.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "killmonger_7",
+      "name": "Masterplan 7",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/killmonger/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "killmonger_8",
+      "name": "Masterplan 8",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/killmonger/8.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "killmonger_9",
+      "name": "Duel",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/killmonger/9.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn.",
+      "special": {
+        "text": "Ein Held eurer Wahl hier erleidet 2 Schaden.",
+        "effects": [
+          {
+            "op": "hit_one_twice"
+          }
+        ]
+      }
+    },
+    {
+      "id": "killmonger_10",
+      "name": "Duel",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/killmonger/10.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn.",
+      "special": {
+        "text": "Ein Held eurer Wahl hier erleidet 2 Schaden.",
+        "effects": [
+          {
+            "op": "hit_one_twice"
+          }
+        ]
+      }
+    },
+    {
+      "id": "killmonger_11",
+      "name": "Overthrow",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/killmonger/11.webp",
+      "movement": "closest_civilians",
+      "movement_text": "Zum nächsten Ort mit den meisten Zivilisten. Ohne Zivilisten einen Ort im Uhrzeigersinn.",
+      "special": {
+        "text": "Alle Zivilisten hier durch Krisen ersetzen.",
+        "effects": [
+          {
+            "op": "overthrow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "killmonger_12",
+      "name": "Overthrow",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/killmonger/12.webp",
+      "movement": "closest_civilians",
+      "movement_text": "Zum nächsten Ort mit den meisten Zivilisten. Ohne Zivilisten einen Ort im Uhrzeigersinn.",
+      "special": {
+        "text": "Alle Zivilisten hier durch Krisen ersetzen.",
+        "effects": [
+          {
+            "op": "overthrow"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "killmonger_threat_1",
+      "art": "res://assets/textures/killmonger/threat_1.webp",
+      "name": "Assassination Attempt",
+      "text": "Wer hier seinen Zug beendet, erleidet 1 Schaden.",
+      "passives": [
+        "end_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "killmonger_threat_2",
+      "art": "res://assets/textures/killmonger/threat_2.webp",
+      "name": "Mercenaries",
+      "text": "Handlanger hier benötigen je 2 Schaden.",
+      "passives": [
+        "elite_thugs"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "killmonger_threat_3",
+      "art": "res://assets/textures/killmonger/threat_3.webp",
+      "name": "Weapon Smuggling",
+      "text": "1 Krise auf einen freien Platz legen. Ist der Ort voll, die Person ganz links ersetzen.",
+      "effects": [
+        {
+          "op": "smuggling"
+        }
+      ],
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "killmonger_threat_4",
+      "art": "res://assets/textures/killmonger/threat_4.webp",
+      "name": "Assassination Attempt",
+      "text": "Wer hier seinen Zug beendet, erleidet 1 Schaden.",
+      "passives": [
+        "end_damage"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "killmonger_threat_5",
+      "art": "res://assets/textures/killmonger/threat_5.webp",
+      "name": "Mercenaries",
+      "text": "Handlanger hier benötigen je 2 Schaden.",
+      "passives": [
+        "elite_thugs"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "killmonger_threat_6",
+      "art": "res://assets/textures/killmonger/threat_6.webp",
+      "name": "Weapon Smuggling",
+      "text": "1 Krise auf einen freien Platz legen. Ist der Ort voll, die Person ganz links ersetzen.",
+      "effects": [
+        {
+          "op": "smuggling"
+        }
+      ],
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      }
+    }
+  ]
+}

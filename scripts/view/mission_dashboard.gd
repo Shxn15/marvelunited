@@ -20,6 +20,8 @@ var health: Label3D
 var rewards: Array[Label3D] = []
 const INSERT_SIZE := Vector2(7.46,3.28)
 var insert: MeshInstance3D
+var scenario_token: MeshInstance3D
+var scenario_count: Label3D
 var plot_cube: MeshInstance3D
 var plot_positions: Array[Vector3] = []
 
@@ -42,9 +44,21 @@ func build(game: GameController) -> void:
 	health = BoardMesh.label(self, "11", Vector3(-3.44,0.105,-0.63),0.48,0.65,Color.WHITE)
 	health.outline_size = 20
 	health.outline_modulate = TableStyle.INK
+	if v.id == "dormammu":
+		life.hide()
+		health.hide()
+	if v.id in ["kingpin","green_goblin"]:
+		var art: Texture2D = load(game.db.villains[v.id].plan_tokens[0]) if v.id == "kingpin" else TOKENS[Sym.CIVILIAN]
+		scenario_token = BoardMesh.decal(self,Vector2.ONE*0.68,Vector3(-2.10,0.10,-0.43),art)
+		scenario_count = BoardMesh.label(scenario_token,"",Vector3(0.42,0.05,0.1),0.38,0.74,Color.WHITE)
+		scenario_count.outline_size = 18
+		scenario_count.outline_modulate = TableStyle.INK
 	for col in ORDER.size():
 		var x := (col-1)*2.5
-		rewards.append(BoardMesh.label(self,REWARDS[col],Vector3(x,-0.035,0.68),0.225,2.02,TableStyle.INK))
+		var reward: String = REWARDS[col]
+		if col == 1 and v.id == "dormammu":
+			reward = "Obersten Masterplan\nentfernen"
+		rewards.append(BoardMesh.label(self,reward,Vector3(x,-0.035,0.68),0.225,2.02,TableStyle.INK))
 		BoardMesh.plate(self,Vector3(1.95,0.02,0.78),Vector3(x,-0.035,2.1),0.09,Color("#279556"))
 		BoardMesh.label(self,"ERFÜLLT",Vector3(x,0,2.1),0.39,1.8,Color.WHITE)
 	for m in game.missions:
@@ -77,6 +91,10 @@ func _build_mission(m: Dictionary) -> void:
 
 func refresh(game: GameController) -> void:
 	health.text = str(game.villain.health)
+	if scenario_token:
+		var count := game.villain.hostages if game.villain.id == "green_goblin" else game.villain.plans.count(0)
+		scenario_token.visible = count > 0
+		scenario_count.text = "×%d" % count
 	set_plot(game.villain.plot_value)
 	for i in rewards.size():
 		rewards[i].modulate = Color("#008045") if i < game.missions_completed else TableStyle.INK

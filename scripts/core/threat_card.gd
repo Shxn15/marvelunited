@@ -17,6 +17,7 @@ extends RefCounted
 var id := ""
 var name := ""
 var henchman := false
+var heroic_cost := 0
 var requirements: Dictionary = {}
 var progress: Dictionary = {}
 var trigger := "constant"
@@ -31,6 +32,7 @@ static func from_dict(d: Dictionary) -> ThreatCard:
 	var t := ThreatCard.new()
 	t.id = str(d.get("id", ""))
 	t.name = str(d.get("name", t.id))
+	t.heroic_cost = int(d.get("heroic_cost", 0))
 	t.henchman = bool(d.get("henchman", false))
 	if t.henchman:
 		t.requirements = {Sym.ATTACK: int(d.get("health", 1))}
@@ -83,6 +85,8 @@ func trigger_text() -> String:
 	match trigger:
 		"bam":
 			return "BAM!"
+		"placed":
+			return "Beim Auslegen"
 		"hero_starts":
 			return "Zugbeginn"
 		"villain_arrives":

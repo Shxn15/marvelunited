@@ -47,7 +47,7 @@ static func action_symbol(action: Dictionary) -> String:
 	match action.kind:
 		"move": return Sym.MOVE
 		"attack_thug", "attack_villain": return Sym.ATTACK
-		"rescue": return Sym.HEROIC
+		"rescue", "free_hostage": return Sym.HEROIC
 		"threat", "clear_crisis": return action.symbol
 		"special": return "special"
 	return ""

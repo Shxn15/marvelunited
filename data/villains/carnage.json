@@ -1,0 +1,397 @@
+{
+  "id": "carnage",
+  "name": "Carnage",
+  "color": "#fa4636",
+  "dashboard": "res://assets/textures/carnage/dashboard.webp",
+  "back": "res://assets/textures/carnage/back.webp",
+  "description": "Jedes K.O. erhöht die Brut um 1. Bei 10 verliert ihr.",
+  "health": {
+    "2": 5,
+    "3": 8,
+    "4": 11
+  },
+  "bam": {
+    "text": "1 Schaden je Held, dann alle Zivilisten hier mit Krisen markieren.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      },
+      {
+        "op": "infect_all"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Am Ort mit den meisten Zivilisten alle markierten ablegen. Jeweils Brut +1. Bei Gleichstand zuerst im Uhrzeigersinn.",
+    "effects": [
+      {
+        "op": "carnage_overflow"
+      }
+    ]
+  },
+  "plot": {
+    "name": "Brut",
+    "max": 10,
+    "text": "Bei 10 Punkten verlieren die Helden.",
+    "track": {
+      "origin": [
+        344,
+        292
+      ],
+      "first": [
+        344,
+        345
+      ],
+      "step": [
+        64.5,
+        55
+      ],
+      "columns": 10
+    }
+  },
+  "master_plan": [
+    {
+      "id": "carnage_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/carnage/1.webp"
+    },
+    {
+      "id": "carnage_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/carnage/2.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "carnage_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/carnage/3.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "carnage_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/carnage/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "carnage_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/carnage/5.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "carnage_6",
+      "name": "Masterplan 6",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/carnage/6.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "carnage_7",
+      "name": "Masterplan 7",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/carnage/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "carnage_8",
+      "name": "Masterplan 8",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/carnage/8.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "carnage_9",
+      "name": "Spawn of Evil",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/carnage/9.webp",
+      "movement": "most_civilians",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "An jedem Ort 1 Zivilisten einsetzen.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "carnage_10",
+      "name": "Spawn of Evil",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/carnage/10.webp",
+      "movement": "most_civilians",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "An jedem Ort 1 Zivilisten einsetzen.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "carnage_11",
+      "name": "Spawn of Evil",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/carnage/11.webp",
+      "movement": "most_civilians",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "An jedem Ort 1 Zivilisten einsetzen.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "carnage_12",
+      "name": "Spawn of Evil",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/carnage/12.webp",
+      "movement": "most_civilians",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "An jedem Ort 1 Zivilisten einsetzen.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "carnage_threat_1",
+      "art": "res://assets/textures/carnage/threat_1.webp",
+      "name": "Carnage’s Offspring",
+      "text": "1 Zivilisten markieren, dann 1 einsetzen und jedem Helden hier 1 Schaden zufügen.",
+      "effects": [
+        {
+          "op": "infect_one"
+        },
+        {
+          "op": "spawn",
+          "where": "here",
+          "token": "civilian",
+          "amount": 1
+        },
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4
+    },
+    {
+      "id": "carnage_threat_2",
+      "art": "res://assets/textures/carnage/threat_2.webp",
+      "name": "Carnage’s Offspring",
+      "text": "1 Zivilisten markieren, dann 1 einsetzen und jedem Helden hier 1 Schaden zufügen.",
+      "effects": [
+        {
+          "op": "infect_one"
+        },
+        {
+          "op": "spawn",
+          "where": "here",
+          "token": "civilian",
+          "amount": 1
+        },
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4
+    },
+    {
+      "id": "carnage_threat_3",
+      "art": "res://assets/textures/carnage/threat_3.webp",
+      "name": "Carnage’s Offspring",
+      "text": "1 Zivilisten markieren, dann 1 einsetzen und jedem Helden hier 1 Schaden zufügen.",
+      "effects": [
+        {
+          "op": "infect_one"
+        },
+        {
+          "op": "spawn",
+          "where": "here",
+          "token": "civilian",
+          "amount": 1
+        },
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ],
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4
+    },
+    {
+      "id": "carnage_threat_4",
+      "art": "res://assets/textures/carnage/threat_4.webp",
+      "name": "Symbiote Ambush",
+      "text": "Jede Rettung hier kostet eine zusätzliche Heldentat.",
+      "passives": [
+        "explosive_trap"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "carnage_threat_5",
+      "art": "res://assets/textures/carnage/threat_5.webp",
+      "name": "Symbiote Ambush",
+      "text": "Jede Rettung hier kostet eine zusätzliche Heldentat.",
+      "passives": [
+        "explosive_trap"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    },
+    {
+      "id": "carnage_threat_6",
+      "art": "res://assets/textures/carnage/threat_6.webp",
+      "name": "Symbiote Ambush",
+      "text": "Jede Rettung hier kostet eine zusätzliche Heldentat.",
+      "passives": [
+        "explosive_trap"
+      ],
+      "requirements": {
+        "heroic": 3
+      }
+    }
+  ]
+}

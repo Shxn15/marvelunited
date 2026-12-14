@@ -15,9 +15,31 @@ static func villain_summary(game: GameController) -> Dictionary:
 		for loc in game.locations:
 			crises += int(game.crisis_tokens.get(loc,0))
 		plot = "KRISEN  ×%d" % crises
+	elif v.ko_limit > 0:
+		plot = "K.O.  %d/%d" % [v.ko_count,v.ko_limit]
+	elif v.id == "kingpin":
+		plot = "PLÄNE  %d/6" % v.plans.count(0)
+	elif v.id == "green_goblin":
+		plot = "GEFAHR  %d/6" % game.locations.filter(func(l): return l.has_active_threat()).size()
+	elif v.id == "killmonger":
+		plot = "ORTE  %d/4" % game.locations.filter(func(l): return l.blocked_slots >= 3).size()
+	elif v.id == "venom":
+		plot = "LIMIT  %d" % v.crisis_limit
+	elif v.id == "modok":
+		plot = "OFFEN  %d" % game.storyline.filter(func(e): return e.type == "hero" and not e.get("facedown",false)).size()
+	elif not v.in_play:
+		plot = "ABWESEND"
 	var hp_label := "LEBEN   %d / %d" % [v.health, v.max_health]
 	var s := ""
-	if game.can_damage_villain():
+	if v.id == "dormammu":
+		life = "∞"
+		hp_label = "UNVERWUNDBAR"
+		s = "Übersteht den letzten Masterplan."
+	elif not v.in_play:
+		s = "Auf dem Dashboard" if v.id == "hela" else "Außerhalb des Spiels"
+	elif v.hostages:
+		s = "Entführte schützen Green Goblin · %d" % v.hostages
+	elif game.can_damage_villain():
 		s += "[color=#81e6a3]Verwundbar[/color]"
 	elif game.villain_damageable:
 		s += "Durch Ortskrisen geschützt" if v.protected_by_location_crises else "Durch eine Bedrohung geschützt"
@@ -35,8 +57,17 @@ static func villain_summary(game: GameController) -> Dictionary:
 	if v.protected_by_location_crises:
 		s += "\n[color=#82d6ff][b]KRISEN[/b][/color]   " + v.description
 	var overview := "%s\nMasterplan: %d Karten\nNächster Schurkenzug: %d / %d\nBAM!: %s\nÜberlauf: %s" % [v.name, v.deck.size(), game.hero_cards_since_villain, game.effective_villain_interval(), v.bam_text, v.overflow_text]
+	if v.id not in ["ultron","red_skull","taskmaster"]:
+		s += "\n" + v.description
+		overview += "\n" + plot + "\n" + v.description
+		tooltip += "\n" + v.description
 	for hero in game.heroes:
+		if hero.eliminated:
+			overview += "\n%s · ausgeschieden" % hero.name
+			continue
 		overview += "\n%s · %s · Hand %d · Deck %d%s%s" % [hero.name, game.locations[hero.location].name, hero.hand.size(), hero.deck.size(), " · K.O." if hero.ko else "", " · geschützt" if hero.invulnerable else ""]
+		if hero.ko_tokens > 0:
+			overview += " · K.O.-Marker ×%d" % hero.ko_tokens
 		if hero.total_tokens() > 0:
 			overview += " · " + Sym.dict_text(hero.tokens)
 	for target in game.crisis_tokens:
@@ -48,17 +79,21 @@ static func villain_summary(game: GameController) -> Dictionary:
 
 static func location_text(game: GameController, i: int) -> String:
 	var loc: LocationState = game.locations[i]
-	var s := "[b]%s[/b]  (%d/%d Plätze)\n" % [loc.name, loc.tokens.size(), loc.slots]
+	var s := "[b]%s[/b]  (%d/%d Plätze)\n" % [loc.name, loc.tokens.size() + loc.blocked_slots, loc.slots]
 	s += "[color=#84dfff]Zivilisten  %d[/color]    [color=#ff968a]Handlanger  %d[/color]\n" % [loc.count(Sym.CIVILIAN), loc.count(Sym.THUG)]
+	if loc.plan_number > 0:
+		s += "[color=#cbf354]Kingpins Plan %d[/color]\n" % loc.plan_number
+	if not loc.marked_slots.is_empty():
+		s += "Markierte Zivilisten ×%d\n" % loc.marked_slots.size()
 	if game.crisis_tokens.has(loc):
 		s += "[color=#ffcf52]Krisen  ×%d[/color]\n" % game.crisis_tokens[loc]
 		if game.villain.protected_by_location_crises:
 			s += "Erst alle Personen entfernen. Dann 1 Krise mit Angriff oder Heldentat entfernen.\n"
 	var here: PackedStringArray = []
 	for h in game.heroes:
-		if h.location == i:
+		if h.location == i and not h.eliminated:
 			here.append(h.name)
-	if game.villain.location == i:
+	if game.villain.in_play and game.villain.location == i:
 		here.append(game.villain.name)
 	if not here.is_empty():
 		s += "Anwesend: %s\n" % ", ".join(here)
@@ -67,6 +102,8 @@ static func location_text(game: GameController, i: int) -> String:
 		s += "[color=#ffab40][b]%s: %s[/b][/color] (%s)\n" % ["Scherge" if t.henchman else "Bedrohung", t.name, t.progress_text()]
 		s += "%s: %s\n" % [t.trigger_text(), t.text]
 		s += "[color=#b2c4d8]Nach Beseitigung der Bedrohung zum Zugende: %s[/color]" % loc.end_of_turn_text
+	elif loc.end_blocked:
+		s += "Eine Krise sperrt den Zugende-Effekt."
 	else:
 		s += "[color=#81c784]Zugende-Effekt: %s[/color]" % loc.end_of_turn_text
 	return s

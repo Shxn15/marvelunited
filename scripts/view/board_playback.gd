@@ -146,6 +146,9 @@ func _run() -> void:
 				await _play(flip)
 				hud.story_bar.set_revealing(false)
 				await _delay(0.26)
+			"notice":
+				_show(e.title,null,e.message,true,"SONDERREGEL")
+				await _delay(_reading_time(e.message))
 			"move":
 				await _move(e)
 			"bam":
@@ -191,6 +194,11 @@ func _move(e: Dictionary) -> void:
 	var index := int(e.from)
 	var dest: String = game.locations[game.villain.location].name
 	var who := game.villain.name
+	if e.steps == 0 and not str(e.get("message", "")).is_empty():
+		board._place_pucks(true)
+		plan.focus("move","Bewegung",str(e.message) + "\n" + dest)
+		await _pulse(game.villain.location, _reading_time(e.message))
+		return
 	if e.steps == 0:
 		var why := "Toony Web hält %s auf." % who if plan.card.move > 0 else "Der Pfeil zeigt 0."
 		plan.focus("move","Bewegung","%s %s bleibt am Ort %s." % [why,who,dest])
@@ -199,7 +207,10 @@ func _move(e: Dictionary) -> void:
 		return
 	var direction := "im Uhrzeigersinn" if e.direction > 0 else "gegen den Uhrzeigersinn"
 	var distance := "1 Ort" if e.steps == 1 else "%d Orte" % e.steps
-	plan.focus("move","Bewegung","%s zieht %s %s bis %s." % [who,distance,direction,dest])
+	var description := "%s zieht %s %s bis %s." % [who,distance,direction,dest]
+	if not str(e.get("message","")).is_empty():
+		description = e.message + "\n" + description
+	plan.focus("move","Bewegung",description)
 	await _delay(0.85)
 	for step in e.steps:
 		if skipping:
@@ -219,6 +230,10 @@ func _bam(e: Dictionary) -> void:
 	var index := game.villain.location
 	var title := game.villain.name + "  ·  BAM!" if e.printed else "K.O. löst BAM! aus"
 	var message: String = e.message
+	if not game.villain.in_play:
+		_show(title,BAM,"Kang ist abwesend. An jedem Ort erscheint ein Handlanger.",true,"BAM!")
+		await _delay(2.2)
+		return
 	if not _hero_present(index):
 		message += " Kein Held vor Ort."
 	if plan and plan.visible:
@@ -336,14 +351,17 @@ func _printed_placements() -> void:
 	var waves := {"center":[],"sides":[]}
 	var key := ""
 	var plot := -1
-	for event in events:
+	while not events.is_empty():
+		var event: Dictionary = events.front()
 		var source := str(event.get("spawn_key",""))
+		if source.is_empty() and event.kind not in ["plot","crisis"]:
+			break
+		events.pop_front()
 		if not source.is_empty():
 			key = "center" if source == "center" else "sides"
 		if event.kind == "plot" and plot < 0:
 			plot = event.from
 		waves[key].append(event)
-	events.clear()
 	# An overflow from the left can already own a centre slot in the rule
 	# result. Mark it until that incoming token is shown in the second wave.
 	var reserved: Array = waves.sides.filter(func(e):
@@ -517,7 +535,7 @@ func _transfer(e: Dictionary) -> void:
 
 func _rescue(e: Dictionary, dest: MeshInstance3D = null) -> void:
 	var tile: LocationView = board.location_views[e.location]
-	var start := tile._tokens[e.slot].global_position
+	var start := tile._tokens[e.slot].global_position if e.slot >= 0 else board._core.scenario_token.global_position
 	var side := LocationView.TOKEN_SIDE
 	var flyer := BoardMesh.plate(board,Vector3(side,0.085,side),board.to_local(start),
 		0.07,Color.WHITE,MissionDashboard.TOKENS[Sym.CIVILIAN])
@@ -525,7 +543,7 @@ func _rescue(e: Dictionary, dest: MeshInstance3D = null) -> void:
 	var flight := fx.rescue(flyer,dest)
 	# The rules already compacted the row. Let the neighbours slide into
 	# the vacated space only after the civilian has lifted off the board.
-	for i in range(e.slot,tile._tokens.size()-1):
+	for i in range(e.slot if e.slot >= 0 else tile._tokens.size(),tile._tokens.size()-1):
 		var other := tile._tokens[i]
 		if not other.visible:
 			break
@@ -540,6 +558,8 @@ func _rescue(e: Dictionary, dest: MeshInstance3D = null) -> void:
 func _fly_token(e: Dictionary, card: Node3D, dest: MeshInstance3D) -> void:
 	var loc: LocationView = board.location_views[e.location]
 	var start := loc._icon.global_position if e.slot < 0 else loc._tokens[e.slot].global_position
+	if e.token == Sym.CIVILIAN and e.slot < 0:
+		start = board._core.scenario_token.global_position
 	var side := LocationView.TOKEN_SIDE
 	var flyer := BoardMesh.plate(board,Vector3(side,0.085,side),board.to_local(start),
 		0.07,Color.WHITE,MissionDashboard.TOKENS[e.token])
@@ -665,7 +685,7 @@ func _heroic_drop(e: Dictionary) -> void:
 	var stamp := loc._stamps[index]
 	var plane := stamp.mesh as PlaneMesh
 	var end := stamp.global_position + Vector3.UP*0.012
-	var flyer := BoardMesh.decal(board,plane.size,board.to_local(end+Vector3.UP*4.2),ActionArt.ICONS[Sym.HEROIC])
+	var flyer := BoardMesh.decal(board,plane.size,board.to_local(end+Vector3.UP*4.2),ActionArt.ICONS[e.get("symbol",Sym.HEROIC)])
 	var fall := create_tween()
 	fall.tween_property(flyer,"global_position",end,0.16).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
 	await _play(fall)

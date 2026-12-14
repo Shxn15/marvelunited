@@ -149,7 +149,7 @@ func _build_storyline() -> void:
 	story_bar.build(game)
 	story_bar.portrait.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			inspect_requested.emit(game.villain.location))
+			inspect_requested.emit(game.villain.location if game.villain.in_play else BoardView.DASHBOARD))
 	_plot = story_bar.plot
 	_summary = story_bar.log_button
 	_summary.toggled.connect(_toggle_summary)
@@ -818,7 +818,9 @@ func _refresh_turn() -> void:
 		vb.add_theme_constant_override("separation",0)
 		row.add_child(vb)
 		var state := "    AM ZUG" if active else ""
-		if other.ko:
+		if other.eliminated:
+			state = "    AUSGESCHIEDEN"
+		elif other.ko:
 			state = "    K.O."
 		elif other.invulnerable:
 			state += "    GESCHÜTZT"

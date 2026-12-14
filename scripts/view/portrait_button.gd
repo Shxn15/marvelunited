@@ -31,6 +31,10 @@ func setup(id: String, title: String, dimensions: Vector2, load_now := true) -> 
 func enable_favorite(active: bool) -> void:
 	_favorite_button = Button.new()
 	_favorite_button.flat = true
+	# The menu's full-size button skin would cover the center of small portraits.
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		_favorite_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_favorite_button.add_theme_font_override("font", ThemeDB.fallback_font)
 	_favorite_button.position = Vector2(9,8)
 	_favorite_button.size = Vector2(29,29)
 	_favorite_button.add_theme_font_size_override("font_size",23)

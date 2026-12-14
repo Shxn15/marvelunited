@@ -116,6 +116,9 @@ static func hud_portrait(id: String) -> Texture2D:
 static func portrait(id: String) -> Texture2D:
 	if PORTRAITS.has(id) and ResourceLoader.exists(PORTRAITS[id]):
 		return load(PORTRAITS[id]) as Texture2D
+	var back := "res://assets/textures/%s/back.webp" % id
+	if ResourceLoader.exists(back):
+		return load(back) as Texture2D
 	return hero_texture(id, "portrait.webp")
 
 
