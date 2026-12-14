@@ -36,9 +36,25 @@ var _hero_scroll: ScrollContainer
 var _hero_content: Control
 var _hero_first := -1
 var _hero_last := -1
-var _portrait_attempted: Dictionary = {}
-var _portrait_path := ""
-var _portrait_id := ""
+const PREVIEW_CONCURRENCY := 6
+var _preview_queue: Array[Dictionary] = []
+var _preview_pending: Dictionary = {}
+var _preview_textures: Dictionary = {}
+var _preview_remaining := {"actor": 0, "location": 0}
+var _location_previews_ready := false
+var _location_images: Dictionary = {}
+var _location_statuses: Dictionary = {}
+var _location_search: LineEdit
+var _location_expansion: OptionButton
+var _location_state_filter: OptionButton
+var _location_preview: TextureRect
+var _location_preview_title: Label
+var _location_preview_text: Label
+var _location_empty: Label
+var _hover_id := ""
+var _hover_deadline := 0
+var _hover_request_path := ""
+var _hover_request_id := ""
 var _menu_started_ms := 0
 var _menu_reported := false
 var _portraits_reported := false
@@ -203,6 +219,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_foe_favorites.toggled.connect(func(_value): _apply_foe_filters())
 	_refresh_visible_heroes()
 	_refresh_visible_foes()
+	_queue_menu_previews()
 	_refresh()
 
 
@@ -254,7 +271,6 @@ func _clear_tiles(tiles: Dictionary,parent: Control) -> void:
 		var tile: Portrait = tiles[id]
 		parent.remove_child(tile)
 		tile.queue_free()
-		_portrait_attempted.erase(id)
 	tiles.clear()
 
 
@@ -313,7 +329,7 @@ func _favorite(kind: String,id: String) -> void:
 
 
 ## Virtualize the scrolling strip. Its width represents the whole roster, but only
-## visible cells and one neighbor per side exist as nodes or hold textures.
+## visible cells and neighbors exist as nodes; compact previews stay cached.
 func _refresh_visible_heroes() -> void:
 	if _hero_scroll == null or _hero_ids.is_empty():
 		return
@@ -334,12 +350,13 @@ func _refresh_visible_heroes() -> void:
 			_hero_content.remove_child(old_tile)
 			old_tile.queue_free()
 			_tiles.erase(id)
-			_portrait_attempted.erase(id)
 	for id in wanted:
 		if _tiles.has(id):
 			continue
 		var tile := Portrait.new()
 		tile.setup(id,_db.heroes[id].name,HERO_TILE,false)
+		if _portraits_reported:
+			tile.portrait = _preview_textures.get("actor:" + str(id)) as Texture2D
 		tile.chosen = _selected.has(id)
 		tile.order = _selected.find(id) + 1
 		tile.pressed.connect(_toggle.bind(id))
@@ -373,12 +390,13 @@ func _refresh_visible_foes() -> void:
 			_foe_content.remove_child(old_tile)
 			old_tile.queue_free()
 			_foes.erase(id)
-			_portrait_attempted.erase(id)
 	for id in wanted:
 		if _foes.has(id):
 			continue
 		var tile := Portrait.new()
 		tile.setup(id,_db.villains[id].name,FOE_TILE,false)
+		if _portraits_reported:
+			tile.portrait = _preview_textures.get("actor:" + str(id)) as Texture2D
 		tile.chosen = id == _villain
 		tile.pressed.connect(_choose_villain.bind(id))
 		tile.inspect.connect(_open_gallery.bind(id))
@@ -389,48 +407,89 @@ func _refresh_visible_foes() -> void:
 		_foes[id] = tile
 
 
-func _portrait_tile(id: String) -> Portrait:
-	return _tiles.get(id, _foes.get(id)) as Portrait
-
-
-## Only one threaded request in flight. Poll it, never block waiting on it.
-## Do not queue off-screen cells, and discard results for recycled cells.
-func _pump_portraits() -> void:
-	if not _portrait_path.is_empty():
-		var status := ResourceLoader.load_threaded_get_status(_portrait_path)
-		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			return
-		if status == ResourceLoader.THREAD_LOAD_LOADED:
-			var texture := ResourceLoader.load_threaded_get(_portrait_path) as Texture2D
-			var tile := _portrait_tile(_portrait_id)
-			if is_instance_valid(tile):
-				tile.portrait = texture
-				_portrait_attempted[_portrait_id] = true
-				tile.queue_redraw()
-		_portrait_path = ""
-		_portrait_id = ""
-	if _gallery or _launching:
-		return
-	var ids: Array = _tiles.keys() + _foes.keys()
-	for id in ids:
-		if _portrait_attempted.has(id):
+## Prepare compact previews ahead of time, publishing complete groups together.
+func _queue_menu_previews() -> void:
+	var seen := {}
+	var actors: Array = _tiles.keys() + _foes.keys() + _db.heroes.keys() + _db.villains.keys()
+	for id in actors:
+		if seen.has(id):
 			continue
-		_portrait_attempted[id] = true
-		var path := TableStyle.selection_portrait_path(id)
-		if path.is_empty():
-			var tile := _portrait_tile(id)
-			if is_instance_valid(tile):
-				tile.portrait = TableStyle.portrait(id)
-				tile.queue_redraw()
-			return
-		if ResourceLoader.load_threaded_request(path,"Texture2D") == OK:
-			_portrait_path = path
-			_portrait_id = id
+		seen[id] = true
+		var path := TableStyle.selection_portrait_path(str(id))
+		if not path.is_empty():
+			_enqueue_preview("actor", str(id), path, path.begins_with("res://assets/previews/"))
+	for id in _db.locations:
+		var path := "res://assets/previews/locations/%s.webp" % id
+		var compact := ResourceLoader.exists(path)
+		if not compact:
+			path = str(_db.locations[id].get("texture", ""))
+		if not path.is_empty() and ResourceLoader.exists(path):
+			_enqueue_preview("location", str(id), path, compact)
+
+
+func _enqueue_preview(kind: String, id: String, path: String, compact: bool) -> void:
+	_preview_queue.append({"kind": kind, "key": kind + ":" + id, "path": path, "compact": compact})
+	_preview_remaining[kind] += 1
+
+
+func _complete_preview(job: Dictionary, texture: Texture2D) -> void:
+	if texture != null:
+		# In the editor, resize a fallback original and release the full-size reference.
+		if not job.compact:
+			var image := texture.get_image()
+			texture = null
+			if image != null and not image.is_empty():
+				if not image.is_compressed() or image.decompress() == OK:
+					var dimensions := Vector2(image.get_size())
+					var factor := minf(1.0, minf(320.0 / dimensions.x, 320.0 / dimensions.y))
+					if factor < 1.0:
+						image.resize(maxi(1, roundi(dimensions.x * factor)), maxi(1, roundi(dimensions.y * factor)), Image.INTERPOLATE_LANCZOS)
+					image.generate_mipmaps()
+					texture = ImageTexture.create_from_image(image)
+		if texture != null:
+			_preview_textures[job.key] = texture
+	_preview_remaining[job.kind] -= 1
+
+
+func _pump_portraits() -> void:
+	for path in _preview_pending.keys():
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		var texture: Texture2D = null
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			texture = ResourceLoader.load_threaded_get(path) as Texture2D
+		_complete_preview(_preview_pending[path], texture)
+		_preview_pending.erase(path)
+	if _launching:
 		return
-	if not _portraits_reported:
+	var budget := PREVIEW_CONCURRENCY
+	while not _preview_queue.is_empty() and _preview_pending.size() < PREVIEW_CONCURRENCY and budget > 0:
+		var job: Dictionary = _preview_queue.front()
+		var path: String = job.path
+		if _preview_pending.has(path) or path == _hover_request_path:
+			break
+		_preview_queue.pop_front()
+		budget -= 1
+		if ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
+			_preview_pending[path] = job
+		else:
+			_complete_preview(job, null)
+	if not _portraits_reported and _preview_remaining["actor"] == 0:
 		_portraits_reported = true
+		for id in _tiles:
+			_tiles[id].portrait = _preview_textures.get("actor:" + str(id))
+			_tiles[id].queue_redraw()
+		for id in _foes:
+			_foes[id].portrait = _preview_textures.get("actor:" + str(id))
+			_foes[id].queue_redraw()
 		PerformanceTrace.record("menu_visible_portraits", Time.get_ticks_msec()-_menu_started_ms,
-			{"hero_tiles": _tiles.size(), "villain_tiles": _foes.size()})
+			{"hero_tiles": _tiles.size(), "villain_tiles": _foes.size(), "cached_previews": _preview_textures.size()})
+	if not _location_previews_ready and _preview_remaining["location"] == 0:
+		_location_previews_ready = true
+		_publish_location_previews()
+		PerformanceTrace.record("menu_location_previews", Time.get_ticks_msec()-_menu_started_ms,
+			{"locations": _db.locations.size(), "cached_previews": _preview_textures.size()})
 
 
 func _process(_delta: float) -> void:
@@ -446,15 +505,20 @@ func _process(_delta: float) -> void:
 			{"hero_roster": _hero_ids.size(), "villain_roster": _foe_ids.size(),
 			"hero_tiles": _tiles.size(), "villain_tiles": _foes.size()})
 	_pump_portraits()
+	_pump_location_hover()
 	_pump_gallery()
 
 
 func _exit_tree() -> void:
-	# A threaded request must be collected even if its menu is destroyed.
-	# The persistent session drains it without blocking the next screen.
-	if not _portrait_path.is_empty() and is_instance_valid(_session) and _session.is_inside_tree():
-		_session.retire_texture_request(_portrait_path)
-	_portrait_path = ""
+	if is_instance_valid(_session) and _session.is_inside_tree():
+		for path in _preview_pending:
+			_session.retire_texture_request(path)
+		if not _hover_request_path.is_empty():
+			_session.retire_texture_request(_hover_request_path)
+	_preview_pending.clear()
+	_preview_queue.clear()
+	_preview_textures.clear()
+	_hover_request_path = ""
 
 
 func _canvas(parent: Control) -> Control:
@@ -591,17 +655,36 @@ func _open_location_pool() -> void:
 	_location_dialog.theme = TableStyle.theme()
 	add_child(_location_dialog)
 	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(560, 0)
+	column.custom_minimum_size = Vector2(1180, 610)
 	column.add_theme_constant_override("separation", 10)
 	_location_dialog.add_child(column)
 	var info := Label.new()
-	info.text = "Nur aktivierte Orte können zufällig gezogen werden.\nMindestens %d Orte müssen aktiv bleiben." % LocationPool.required_count(_db)
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.text = "Nur aktivierte Orte können zufällig gezogen werden. Mindestens %d Orte müssen aktiv bleiben." % LocationPool.required_count(_db)
 	column.add_child(info)
 	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 10)
 	column.add_child(bar)
+	_location_search = LineEdit.new()
+	_location_search.placeholder_text = "Ort suchen …"
+	_location_search.clear_button_enabled = true
+	_location_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(_location_search)
+	_location_expansion = OptionButton.new()
+	_location_expansion.add_item("Alle Sets")
+	var expansions: Array = []
+	for entry in _db.locations.values():
+		var expansion := str(entry.get("expansion", "Grundspiel"))
+		if not expansions.has(expansion):
+			expansions.append(expansion)
+	expansions.sort()
+	for expansion in expansions:
+		_location_expansion.add_item(str(expansion))
+	bar.add_child(_location_expansion)
+	_location_state_filter = OptionButton.new()
+	for label in ["Alle Orte", "Aktiv", "Inaktiv"]:
+		_location_state_filter.add_item(label)
+	bar.add_child(_location_state_filter)
 	_location_count_label = Label.new()
-	_location_count_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(_location_count_label)
 	var all_button := Button.new()
 	all_button.text = "Alle aktivieren"
@@ -611,47 +694,196 @@ func _open_location_pool() -> void:
 		_excluded_locations.clear()
 		_save_location_pool()
 		_refresh_location_pool())
-	var search := LineEdit.new()
-	search.placeholder_text = "Ort suchen …"
-	search.clear_button_enabled = true
-	column.add_child(search)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 16)
+	column.add_child(body)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size.x = 744
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(left)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 360)
+	scroll.custom_minimum_size.y = 490
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
+	left.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(grid)
+	_location_empty = Label.new()
+	_location_empty.text = "Keine passenden Orte"
+	left.add_child(_location_empty)
+	var detail := VBoxContainer.new()
+	detail.custom_minimum_size.x = 420
+	detail.add_theme_constant_override("separation", 8)
+	body.add_child(detail)
+	_location_preview_title = Label.new()
+	_location_preview_title.add_theme_font_size_override("font_size", 24)
+	_location_preview_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.add_child(_location_preview_title)
+	_location_preview = TextureRect.new()
+	_location_preview.custom_minimum_size = Vector2(420, 350)
+	_location_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_location_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_location_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	detail.add_child(_location_preview)
+	_location_preview_text = Label.new()
+	_location_preview_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.add_child(_location_preview_text)
 	var ids := _db.locations.keys()
 	ids.sort_custom(func(a, b): return str(_db.locations[a].get("name", a)).nocasecmp_to(str(_db.locations[b].get("name", b))) < 0)
 	_location_checks.clear()
 	for id in ids:
 		var entry: Dictionary = _db.locations[id]
-		var check := CheckButton.new()
-		check.text = str(entry.get("name", id))
-		if entry.has("expansion"):
-			check.text += "  ·  " + str(entry.expansion)
-		check.custom_minimum_size.y = 36
-		check.tooltip_text = str(entry.get("end_of_turn", {}).get("text", ""))
-		list.add_child(check)
+		var check := Button.new()
+		check.toggle_mode = true
+		check.custom_minimum_size = Vector2(174, 162)
+		check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		check.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		TableStyle.button_skin(check, "ice", 16)
+		grid.add_child(check)
+		var tile := VBoxContainer.new()
+		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		check.add_child(tile)
+		tile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		tile.offset_left = 7
+		tile.offset_right = -7
+		tile.offset_top = 6
+		tile.offset_bottom = -6
+		tile.add_theme_constant_override("separation", 2)
+		var image := TextureRect.new()
+		image.custom_minimum_size.y = 104
+		image.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_child(image)
+		var title := Label.new()
+		title.text = str(entry.get("name", id))
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		title.add_theme_color_override("font_color", TableStyle.NAVY)
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_child(title)
+		var status := Label.new()
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		status.add_theme_font_size_override("font_size", 14)
+		status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_child(status)
 		check.toggled.connect(_set_location_enabled.bind(str(id)))
+		check.mouse_entered.connect(_show_location_hover.bind(str(id)))
+		check.mouse_exited.connect(_leave_location_hover.bind(str(id)))
+		check.focus_entered.connect(_show_location_hover.bind(str(id)))
+		check.focus_exited.connect(_leave_location_hover.bind(str(id)))
 		_location_checks[id] = check
-	search.text_changed.connect(func(query: String):
-		for id in _location_checks:
-			var check: CheckButton = _location_checks[id]
-			check.visible = query.strip_edges().is_empty() or check.text.to_lower().contains(query.strip_edges().to_lower()))
+		_location_images[id] = image
+		_location_statuses[id] = status
+	_location_search.text_changed.connect(func(_query): _filter_locations())
+	_location_expansion.item_selected.connect(func(_index): _filter_locations())
+	_location_state_filter.item_selected.connect(func(_index): _filter_locations())
 	_location_dialog.confirmed.connect(_close_location_pool)
 	_location_dialog.canceled.connect(_close_location_pool)
+	_clear_location_hover()
+	if _location_previews_ready:
+		_publish_location_previews()
 	_refresh_location_pool()
-	_location_dialog.popup_centered()
+	_location_dialog.popup_centered(Vector2i(1220, 650))
+
+
+func _publish_location_previews() -> void:
+	for id in _location_images:
+		_location_images[id].texture = _preview_textures.get("location:" + str(id))
+
+
+func _filter_locations() -> void:
+	if not is_instance_valid(_location_dialog):
+		return
+	var query := _location_search.text.strip_edges().to_lower()
+	var expansion := _location_expansion.get_item_text(_location_expansion.selected)
+	var visible_count := 0
+	for id in _location_checks:
+		var entry: Dictionary = _db.locations[id]
+		var pack := str(entry.get("expansion", "Grundspiel"))
+		var enabled := not _excluded_locations.has(id)
+		var matches := (query.is_empty() or str(entry.get("name", id)).to_lower().contains(query) or pack.to_lower().contains(query))
+		matches = matches and (_location_expansion.selected == 0 or expansion == pack)
+		matches = matches and (_location_state_filter.selected == 0 or (_location_state_filter.selected == 1 and enabled) or (_location_state_filter.selected == 2 and not enabled))
+		_location_checks[id].visible = matches
+		if matches:
+			visible_count += 1
+		elif _hover_id == id:
+			_clear_location_hover()
+	_location_empty.visible = visible_count == 0
+
+
+func _show_location_hover(id: String) -> void:
+	if not is_instance_valid(_location_dialog) or not _db.locations.has(id):
+		return
+	if _hover_id == id:
+		return
+	_hover_id = id
+	_hover_deadline = Time.get_ticks_msec() + 120
+	var entry: Dictionary = _db.locations[id]
+	_location_preview_title.text = str(entry.get("name", id))
+	_location_preview_text.text = str(entry.get("end_of_turn", {}).get("text", ""))
+	_location_preview.texture = null
+
+
+func _leave_location_hover(id: String) -> void:
+	if _hover_id == id:
+		_clear_location_hover()
+
+
+func _clear_location_hover() -> void:
+	_hover_id = ""
+	_hover_deadline = 0
+	if is_instance_valid(_location_preview):
+		_location_preview.texture = null
+		_location_preview_title.text = "ORTSVORSCHAU"
+		_location_preview_text.text = "Fahre mit der Maus über einen Ort, um die Originalkarte zu lesen."
+
+
+func _pump_location_hover() -> void:
+	if not _hover_request_path.is_empty():
+		var status := ResourceLoader.load_threaded_get_status(_hover_request_path)
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			var texture := ResourceLoader.load_threaded_get(_hover_request_path) as Texture2D
+			if _hover_id == _hover_request_id and is_instance_valid(_location_preview):
+				_location_preview.texture = texture
+		_hover_request_path = ""
+		_hover_request_id = ""
+	if _hover_id.is_empty() or _hover_deadline == 0 or Time.get_ticks_msec() < _hover_deadline:
+		return
+	if not is_instance_valid(_location_preview):
+		return
+	if _location_preview.texture != null:
+		_hover_deadline = 0
+		return
+	var path := str(_db.locations[_hover_id].get("texture", ""))
+	if _preview_pending.has(path):
+		return
+	_hover_deadline = 0
+	if not path.is_empty() and ResourceLoader.exists(path):
+		if ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
+			_hover_request_path = path
+			_hover_request_id = _hover_id
 
 
 func _close_location_pool() -> void:
+	_clear_location_hover()
 	_location_checks.clear()
+	_location_images.clear()
+	_location_statuses.clear()
 	_location_count_label = null
 	if is_instance_valid(_location_dialog):
 		_location_dialog.queue_free()
 	_location_dialog = null
+	_location_preview = null
 
 
 func _set_location_enabled(enabled: bool, id: String) -> void:
@@ -673,10 +905,17 @@ func _refresh_location_pool() -> void:
 	if is_instance_valid(_location_count_label):
 		_location_count_label.text = "%d von %d aktiv" % [count, _db.locations.size()]
 	for id in _location_checks:
-		var check: CheckButton = _location_checks[id]
+		var check: Button = _location_checks[id]
 		var enabled := not _excluded_locations.has(id)
 		check.set_pressed_no_signal(enabled)
 		check.disabled = enabled and count <= required
+		var image: TextureRect = _location_images[id]
+		image.modulate = Color.WHITE if enabled else Color(0.45, 0.45, 0.45, 0.75)
+		var status: Label = _location_statuses[id]
+		status.text = "✓ AKTIV" if enabled else "– INAKTIV"
+		status.add_theme_color_override("font_color", Color("#17623c") if enabled else Color("#7b2941"))
+	if is_instance_valid(_location_dialog):
+		_filter_locations()
 
 
 func _launch_training() -> void:

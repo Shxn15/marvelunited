@@ -1,5 +1,6 @@
 """Generate compact menu thumbnails from original art, without modifying originals."""
 from pathlib import Path
+import json
 from PIL import Image, ImageOps
 
 root = Path(__file__).resolve().parents[1]
@@ -30,9 +31,29 @@ for stem in ("portraits", "turns"):
 for actor, path in sources.items():
     with Image.open(path) as original:
         image = ImageOps.exif_transpose(original).convert("RGBA")
-        image.thumbnail((384, 512), Image.Resampling.LANCZOS)
+        image.thumbnail((256, 320), Image.Resampling.LANCZOS)
         image.save(output / (actor + ".webp"), "WEBP", quality=86, method=4)
 print(f"Generated {len(sources)} menu previews")
+
+# Preserve full card composition in the location grid.
+location_output = output / "locations"
+location_output.mkdir(exist_ok=True)
+location_count = 0
+for data_path in sorted((root / "data" / "locations").glob("*.json")):
+    entries = json.loads(data_path.read_text(encoding="utf-8"))
+    for entry in entries if isinstance(entries, list) else [entries]:
+        resource = entry.get("texture", "")
+        if not resource.startswith("res://"):
+            continue
+        source = root / resource.removeprefix("res://")
+        if not source.is_file():
+            raise FileNotFoundError(source)
+        with Image.open(source) as original:
+            image = ImageOps.exif_transpose(original).convert("RGBA")
+            image.thumbnail((320, 240), Image.Resampling.LANCZOS)
+            image.save(location_output / (entry["id"] + ".webp"), "WEBP", quality=86, method=4)
+        location_count += 1
+print(f"Generated {location_count} location previews")
 
 # Storyline uses a 137 x 41 logical pixel strip. Generate a separate high-DPI
 # crop instead of holding each entire full-resolution card in memory.
