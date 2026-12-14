@@ -251,7 +251,7 @@ func _transfer(e: Dictionary) -> void:
 	var end := dest.global_position+Vector3.UP*0.055
 	var final_size: float = dest.mesh.size.x / side
 	var fly := create_tween()
-	var comic := e.token == Sym.THUG and bool(e.get("comic", true))
+	var comic: bool = str(e.token) == Sym.THUG and bool(e.get("comic", true))
 	if comic:
 		# Hard cut from the launch to a vertical, accelerating meteor drop.
 		flyer.scale = Vector3.ONE * final_size
