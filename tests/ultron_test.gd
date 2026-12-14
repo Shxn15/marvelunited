@@ -79,8 +79,13 @@ func _test_threats() -> void:
 	var hero := g.active_hero()
 	var loc: LocationState = g.locations[hero.location]
 	loc.threat = ThreatCard.from_dict(defs[1])
+	# A shuffled hand is not a stable fixture when the location pool changes.
+	# Force two distinct symbols so the Virus must ask instead of auto-selecting.
+	var card := HeroCard.from_dict({"id":"virus_test","symbols":[Sym.MOVE,Sym.ATTACK]}, hero.id)
+	hero.hand[2] = card
 	g.perform({"kind":"play","index":2})
-	assert(g.pending.options.size() == 2)
+	assert(g.pending.get("kind", "") == "option")
+	assert(g.pending.get("options", []).size() == 2)
 	var ignored: String = g.pending.options.front().value
 	g.resolve_choice(0)
 	assert(g.remaining(ignored) == 0)
