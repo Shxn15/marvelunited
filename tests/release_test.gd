@@ -57,6 +57,16 @@ func _init() -> void:
 	assert(TableStyle.display_font == TableStyle._agency and TableStyle.body_font == TableStyle._agency and TableStyle.name_font == TableStyle._agency)
 	var session := ReleaseSessionService.new()
 	session._load_punches()
+	session._load_action_sounds()
+	assert(ResourceLoader.exists("res://assets/gui/brand_logo.png"))
+	assert(session._sounds.has("rescue") and session._sounds.has("turn"))
+	for key in ["rescue","turn"]:
+		assert(session._sounds[key] is AudioStreamMP3 and session._sounds[key].get_length() > 0.0)
+	var preview := TableStyle.readable_tooltip("Eine längere deutsche Kartenbeschreibung muss korrekt umgebrochen werden.")
+	var preview_label := preview.get_child(0) as Label
+	assert(preview_label.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART)
+	assert(preview_label.custom_minimum_size.x == 354)
+	preview.free()
 	assert(session._punches.size() == 3)
 	for clip in session._punches:
 		assert(clip is AudioStreamMP3 and clip.get_length() > 0.0)

@@ -144,3 +144,7 @@ func _animate_to(pos: Vector2, rot: float, sc: float, animate: bool) -> void:
 	_tween.tween_property(self, "rotation", rot, 0.16)
 	_tween.tween_property(self, "scale", Vector2(sc, sc), 0.16)
 	_tween.tween_property(self, "_expanded", 1.0 if hovering else 0.0, 0.16)
+
+
+func _make_custom_tooltip(for_text: String) -> Object:
+	return TableStyle.readable_tooltip(for_text)

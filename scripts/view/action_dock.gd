@@ -12,6 +12,10 @@ var _group := ""
 var _state: Label
 var _rows: VBoxContainer
 
+class PreviewButton extends Button:
+	func _make_custom_tooltip(for_text: String) -> Object:
+		return TableStyle.readable_tooltip(for_text)
+
 
 func build(controller: GameController) -> void:
 	game = controller
@@ -53,7 +57,7 @@ func refresh() -> void:
 	if game.crisis_tokens.has(hero):
 		var crisis := HBoxContainer.new()
 		crisis.add_child(TableStyle.icon(preload("res://assets/textures/tokens/crisis.svg"),22))
-		crisis.add_child(TableStyle.title("×%d" % game.crisis_tokens[hero],16,TableStyle.GOLD))
+		crisis.add_child(TableStyle.title(str(game.crisis_tokens[hero]),18,TableStyle.GOLD))
 		title.add_child(crisis)
 	header.add_child(current)
 	_rows.add_child(header)
@@ -79,7 +83,7 @@ func refresh() -> void:
 
 
 func _add_button(sym: String, title: String, used: int, total: int, legal: bool) -> void:
-	var btn := Button.new()
+	var btn := PreviewButton.new()
 	btn.name = sym
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.custom_minimum_size = Vector2(231,68)
@@ -164,7 +168,7 @@ func show_choices(actions: Array, group := "threat") -> void:
 	clear_choices()
 	_group = group
 	for action in actions:
-		var b := Button.new()
+		var b := PreviewButton.new()
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		b.icon = ActionArt.ICONS[ActionArt.action_symbol(action)]
 		b.add_theme_constant_override("icon_max_width",31)

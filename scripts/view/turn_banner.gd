@@ -47,6 +47,9 @@ func _next() -> void:
 	_name_text = str(actor[1]).to_upper() + " AM ZUG"
 	_elapsed = 0.0
 	show()
+	var session := ReleaseSessionService.lookup(self)
+	if session != null:
+		session.sound("turn")
 	queue_redraw()
 
 

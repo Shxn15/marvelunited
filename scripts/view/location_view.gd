@@ -85,13 +85,13 @@ func build(loc: LocationState) -> void:
 	_crisis = BoardMesh.decal(self,Vector2(0.9,0.9), Vector3(2.62,0.10,2.38),
 		preload("res://assets/textures/tokens/crisis.svg"))
 	_crisis_count = BoardMesh.label(_crisis,"",Vector3(0,0.05,0.45),0.41,0.68,Color.WHITE)
-	_crisis_count.outline_size = 24
+	_crisis_count.outline_size = 10
 	_crisis_count.outline_modulate = TableStyle.INK
 	_crisis_glow = BoardMesh.glow(_crisis,Vector2(0.90,1.10),Vector3(0,0.02,0.1),0.1,0.055,0.24)
 	_crisis_glow.material_override.set_shader_parameter("tint",TableStyle.GOLD)
 	_outline = BoardMesh.glow(self,Vector2(SIZE.x,SIZE.z),Vector3(0,0.008,0),0.12,0.065,0.39)
-	_cost = BoardMesh.label(self,"",Vector3(2.57,0.04,-2.74),0.58,0.86,Color.WHITE)
-	_cost.outline_size = 24
+	_cost = BoardMesh.label(self,"x1",Vector3(2.57,0.04,-2.74),0.46,0.86,Color.WHITE)
+	_cost.outline_size = 10
 	_cost.outline_modulate = Color("#042337")
 	_cost.visible = false
 
@@ -154,7 +154,7 @@ func refresh(loc: LocationState, crises := 0) -> void:
 	_icon.visible = active
 	_check.visible = not active
 	_crisis.visible = crises > 0
-	_crisis_count.text = "×%d" % crises
+	_crisis_count.text = str(crises)
 	if not active:
 		return
 	var t := loc.threat
@@ -202,7 +202,7 @@ func set_highlight(target: bool, hover := false, cost := 0) -> void:
 		_outline.material_override.set_shader_parameter("tint",color)
 	_cost.visible = target and cost > 0
 	if _cost.visible:
-		_cost.text = "×%d" % cost
+		_cost.text = "x%d" % cost
 		_cost.modulate = color
 
 

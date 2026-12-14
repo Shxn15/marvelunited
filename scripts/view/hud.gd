@@ -140,27 +140,37 @@ func _build_storyline() -> void:
 	var top := PanelContainer.new()
 	var bg := TableStyle.skin("navy",5)
 	bg.content_margin_left = 22
+	bg.content_margin_right = 20
+	bg.content_margin_top = 11
+	bg.content_margin_bottom = 11
 	top.add_theme_stylebox_override("panel", bg)
 	top.anchor_right = 1
 	top.offset_right = 0
 	top.offset_bottom = TOP_H
 	_root.add_child(top)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 13)
+	row.add_theme_constant_override("separation", 10)
+	row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(row)
 	var brand := preload("res://scripts/view/brand.gd").new()
 	brand.custom_minimum_size = Vector2(102,66)
+	brand.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(brand)
 	row.add_child(VSeparator.new())
 	var track := VBoxContainer.new()
 	track.alignment = BoxContainer.ALIGNMENT_CENTER
 	track.add_theme_constant_override("separation", 0)
+	track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	track.custom_minimum_size.x = 82
 	row.add_child(track)
 	track.add_child(TableStyle.title("TRAINING" if game.training_mode() else "STORYLINE", 22))
 	_story_number = TableStyle.title("", 15, TableStyle.MUTED)
 	track.add_child(_story_number)
 	var ss := ScrollContainer.new()
 	ss.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ss.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	ss.custom_minimum_size.y = 66
+	ss.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ss.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(ss)
 	_storyline_box = HBoxContainer.new()
@@ -175,6 +185,7 @@ func _build_storyline() -> void:
 	var info := HBoxContainer.new()
 	info.add_theme_constant_override("separation",10)
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(info)
 	_overview_portrait = _portrait(game.villain,51)
 	info.add_child(_overview_portrait)
@@ -196,7 +207,8 @@ func _build_storyline() -> void:
 	info.add_child(deck_icon)
 	_summary = Button.new()
 	_summary.text = "PROTOKOLL"
-	TableStyle.button_skin(_summary,"ice",17)
+	TableStyle.compact_button(_summary,false)
+	_summary.custom_minimum_size = Vector2(112,44)
 	_summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_summary.toggle_mode = true
 	_summary.toggled.connect(_toggle_summary)
@@ -204,11 +216,11 @@ func _build_storyline() -> void:
 	var settings := MenuButton.new()
 	settings.text = ""
 	settings.icon = preload("res://assets/gui/settings_gear.svg")
-	settings.custom_minimum_size = Vector2(48,42)
+	settings.custom_minimum_size = Vector2(50,44)
 	settings.add_theme_constant_override("icon_max_width",28)
 	_settings_button = settings
 	settings.flat = false
-	TableStyle.button_skin(settings,"blue",17)
+	TableStyle.compact_button(settings,true)
 	settings.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	settings.tooltip_text = "Kamera, Animationen und Musik einstellen"
 	row.add_child(settings)
@@ -678,26 +690,31 @@ func _build_log() -> void:
 
 func _build_tooltip() -> void:
 	_tooltip = PanelContainer.new()
-	var sb := _bg()
+	var sb := TableStyle.tooltip_panel()
 	_tooltip.add_theme_stylebox_override("panel", sb)
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.visible = false
-	_tooltip.custom_minimum_size = Vector2(330, 0)
+	_tooltip.custom_minimum_size = Vector2(362, 0)
 	_root.add_child(_tooltip)
 	_tooltip_text = RichTextLabel.new()
 	_tooltip_text.bbcode_enabled = true
 	_tooltip_text.fit_content = true
-	_tooltip_text.custom_minimum_size = Vector2(314, 0)
+	_tooltip_text.custom_minimum_size = Vector2(330, 0)
+	_tooltip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tooltip_text.scroll_active = false
 	_tooltip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip_text.add_theme_font_size_override("normal_font_size", 14)
-	_tooltip_text.add_theme_font_size_override("bold_font_size", 17)
+	_tooltip_text.add_theme_font_override("normal_font",TableStyle.body_font)
+	_tooltip_text.add_theme_font_override("bold_font",TableStyle.name_font)
+	_tooltip_text.add_theme_font_size_override("normal_font_size", 18)
+	_tooltip_text.add_theme_font_size_override("bold_font_size", 20)
+	_tooltip_text.add_theme_constant_override("line_separation",3)
 	_tooltip.add_child(_tooltip_text)
 
 
 ## Flat card art in screen space, independent of the board's camera.
 func _build_threat_preview() -> void:
 	_threat_preview = PanelContainer.new()
-	_threat_preview.add_theme_stylebox_override("panel", TableStyle.skin("navy", 12))
+	_threat_preview.add_theme_stylebox_override("panel", TableStyle.tooltip_panel())
 	_threat_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_threat_preview)
 	_threat_preview.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -722,7 +739,9 @@ func _build_threat_preview() -> void:
 	_threat_preview_details = Label.new()
 	_threat_preview_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_threat_preview_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_threat_preview_details.add_theme_font_size_override("font_size", 16)
+	_threat_preview_details.add_theme_font_override("font",TableStyle.body_font)
+	_threat_preview_details.add_theme_font_size_override("font_size", 18)
+	_threat_preview_details.add_theme_constant_override("line_spacing",3)
 	column.add_child(_threat_preview_details)
 	_threat_preview.hide()
 
@@ -1029,7 +1048,7 @@ func show_threat(i: int) -> void:
 		art = load(t.art) as Texture2D
 	_threat_preview_art.texture = art
 	_threat_preview_art.visible = art != null
-	_threat_preview_details.text = t.progress_text() if art != null else "%s: %s\n%s" % [t.trigger_text(), t.text, t.progress_text()]
+	_threat_preview_details.text = "%s: %s\n%s" % [t.trigger_text(), t.text, t.progress_text()]
 	_threat_preview.show()
 	_threat_preview.reset_size()
 
@@ -1063,6 +1082,7 @@ func show_location(i: int) -> void:
 		s += "[color=#81c784]Zugende-Effekt: %s[/color]" % loc.end_of_turn_text
 	_tooltip_text.text = s
 	_tooltip.visible = true
+	_tooltip.size.x = 362
 	_tooltip.reset_size()
 
 
@@ -1082,7 +1102,8 @@ func _process(_delta: float) -> void:
 		var pos := _root.get_viewport().get_mouse_position() + Vector2(18, 18)
 		if pos.x + _tooltip.size.x > vp.x:
 			pos.x -= _tooltip.size.x + 36
-		pos.y = minf(pos.y, vp.y - _tooltip.size.y - 4)
+		pos.x = clampf(pos.x,8,maxf(8,vp.x-_tooltip.size.x-8))
+		pos.y = clampf(pos.y,8,maxf(8,vp.y-_tooltip.size.y-8))
 		_tooltip.position = pos
 
 

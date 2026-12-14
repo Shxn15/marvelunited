@@ -20,3 +20,5 @@ Dieser Ordner ist eine manuell verarbeitete Inbox, kein automatischer Import in 
 ## Weitere Assets
 
 Location-Bilder werden nach `assets/textures/locations/` einsortiert und in `data/locations/` referenziert. Identische Upload-Kopien können nach Prüfung des Git-Blob-SHA entfernt werden. Schriftdateien und Treffergeräusche gehören nach `assets/fonts/` beziehungsweise `assets/audio/`. Bitte nur Dateien hochladen, für die die notwendigen Nutzungsrechte vorliegen.
+
+UI-Logo: `assets/gui/brand_logo.png`. Standard-Sounds für Rettung und Zugbanner: `assets/audio/rescue.mp3` und `assets/audio/turn.mp3`.

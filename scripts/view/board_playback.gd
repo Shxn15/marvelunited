@@ -304,7 +304,7 @@ func _set_crisis(e: Dictionary, placed: bool) -> void:
 	else:
 		var tile: LocationView = board.location_views[e.location]
 		tile._crisis.visible = count > 0
-		tile._crisis_count.text = "×%d" % count
+		tile._crisis_count.text = str(count)
 		if game.villain.protected_by_location_crises:
 			_visible_crises += int(e.amount) if placed else -int(e.amount)
 			hud._plot.text = "KRISEN  ×%d" % _visible_crises

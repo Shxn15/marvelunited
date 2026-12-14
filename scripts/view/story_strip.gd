@@ -67,3 +67,7 @@ func _draw_plan(box: Rect2) -> void:
 		draw_texture_rect(LocationView.TOKENS[token],Rect2(x,y,18,18),false)
 		draw_string(TableStyle.name_font,Vector2(x+20,y+15),"×%d" % kinds[token],HORIZONTAL_ALIGNMENT_LEFT,-1,15)
 		x += 44
+
+
+func _make_custom_tooltip(for_text: String) -> Object:
+	return TableStyle.readable_tooltip(for_text)

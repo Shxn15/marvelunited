@@ -1,11 +1,22 @@
 extends Control
 ## Skalierbare zweizeilige Wortmarke für Auswahl und Spielleiste.
 
+var _brand_art: Texture2D
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_brand_art = preload("res://assets/gui/brand_logo.png")
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	queue_redraw()
 
 
 func _draw() -> void:
+	if _brand_art != null:
+		var dimensions := _brand_art.get_size()
+		var ratio := minf(size.x/dimensions.x,size.y/dimensions.y)
+		var fitted := dimensions * ratio
+		draw_texture_rect(_brand_art,Rect2((size-fitted)*0.5,fitted),false)
+		return
 	var k := minf(size.x / 160.0, size.y / 104.0)
 	var pos := (size - Vector2(160,104)*k) * 0.5
 	draw_set_transform(pos, 0, Vector2.ONE*k)

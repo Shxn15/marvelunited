@@ -44,6 +44,7 @@ func _ready() -> void:
 	for key in ["card", "hit", "rescue", "bam", "mission", "click"]:
 		_sounds[key] = _make_sound(key)
 	_load_punches()
+	_load_action_sounds()
 
 func set_sound_volume(value: float) -> void:
 	sound_volume = clampf(value, 0.0, 1.0)
@@ -77,6 +78,14 @@ func _load_punches() -> void:
 			if clip != null:
 				_punches.append(clip)
 				break
+
+func _load_action_sounds() -> void:
+	for key in ["rescue","turn"]:
+		var path := "res://assets/audio/%s.mp3" % key
+		if ResourceLoader.exists(path):
+			var clip := load(path) as AudioStreamMP3
+			if clip != null:
+				_sounds[key] = clip
 
 func punch() -> void:
 	if _punches.is_empty():

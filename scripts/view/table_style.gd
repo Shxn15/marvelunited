@@ -122,10 +122,13 @@ static func portrait(id: String) -> Texture2D:
 static func _custom_font() -> FontFile:
 	for path in ["user://custom_assets/AgencyFB-Bold.ttf","res://assets/fonts/AgencyFB-Bold.ttf"]:
 		if path.begins_with("res://") and ResourceLoader.exists(path):
-			return load(path) as FontFile
+			var packaged := load(path) as FontFile
+			packaged.fallbacks = [_font("OpenSans-Semibold")]
+			return packaged
 		if FileAccess.file_exists(path):
 			var font := FontFile.new()
 			font.data = FileAccess.get_file_as_bytes(path)
+			font.fallbacks = [_font("OpenSans-Semibold")]
 			return font
 	return null
 
@@ -226,7 +229,59 @@ static func theme() -> Theme:
 	t.set_stylebox("focus","Button",focus)
 	t.set_stylebox("panel","PopupMenu",skin("navy",14))
 	t.set_stylebox("hover","PopupMenu",panel(Color("#366eac"),5))
-	t.set_stylebox("panel","TooltipPanel",skin("navy",13))
+	t.set_stylebox("panel","TooltipPanel",tooltip_panel())
+	t.set_font("font","TooltipLabel",body_font)
+	t.set_font_size("font_size","TooltipLabel",19)
 	t.set_color("font_color","TooltipLabel",PAPER)
 	t.set_stylebox("panel","AcceptDialog",skin("navy",14))
 	return t
+
+
+## Compact button artwork uses its own nine-slice margins.
+static func compact_button(button: BaseButton, gear: bool) -> void:
+	button.add_theme_font_override("font",display_font)
+	button.add_theme_font_size_override("font_size",18)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.focus_mode = Control.FOCUS_NONE
+	for state in ["normal","hover","pressed","hover_pressed","disabled"]:
+		var box := StyleBoxTexture.new()
+		var dark: bool = gear or "pressed" in state
+		box.texture = preload("res://assets/gui/compact_blue.svg") if dark else preload("res://assets/gui/compact_ice.svg")
+		box.set_texture_margin_all(12)
+		box.set_content_margin_all(8)
+		box.content_margin_left = 10
+		box.content_margin_right = 10
+		box.modulate_color = Color(1.13,1.13,1.13) if state.begins_with("hover") else Color.WHITE
+		if state == "disabled":
+			box.modulate_color = Color(0.65,0.71,0.8,0.8)
+		button.add_theme_stylebox_override(state,box)
+		var prop := "font_color" if state == "normal" else "font_" + state + "_color"
+		button.add_theme_color_override(prop,Color.WHITE if dark else NAVY)
+	button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+
+
+static func tooltip_panel() -> StyleBoxFlat:
+	var box := panel(Color("#0b2749"),16,7)
+	box.set_border_width_all(2)
+	box.border_color = Color("#84c4f3")
+	box.shadow_size = 5
+	box.shadow_color = Color(0,0,0,0.48)
+	box.shadow_offset = Vector2(0,3)
+	return box
+
+
+static func readable_tooltip(for_text: String) -> Control:
+	var panel_box := PanelContainer.new()
+	panel_box.add_theme_stylebox_override("panel",tooltip_panel())
+	panel_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label := Label.new()
+	label.text = for_text
+	label.custom_minimum_size.x = 354
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_override("font",body_font)
+	label.add_theme_font_size_override("font_size",20)
+	label.add_theme_color_override("font_color",PAPER)
+	label.add_theme_constant_override("line_spacing",4)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_box.add_child(label)
+	return panel_box

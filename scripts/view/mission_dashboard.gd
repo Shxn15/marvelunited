@@ -44,7 +44,7 @@ func build(game: GameController) -> void:
 	health.outline_modulate = TableStyle.INK
 	for col in ORDER.size():
 		var x := (col-1)*2.5
-		rewards.append(BoardMesh.label(self,REWARDS[col],Vector3(x,-0.035,0.68),0.25,2.18,TableStyle.INK))
+		rewards.append(BoardMesh.label(self,REWARDS[col],Vector3(x,-0.035,0.68),0.225,2.02,TableStyle.INK))
 		BoardMesh.plate(self,Vector3(1.95,0.02,0.78),Vector3(x,-0.035,2.1),0.09,Color("#279556"))
 		BoardMesh.label(self,"ERFÜLLT",Vector3(x,0,2.1),0.39,1.8,Color.WHITE)
 	for m in game.missions:
