@@ -1,0 +1,715 @@
+[
+  {
+    "id": "heimdalls_observatory",
+    "name": "Heimdall's Observatory",
+    "expansion": "Asgard",
+    "slots": 4,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/heimdalls_observatory.webp",
+    "end_of_turn": {
+      "text": "Beliebig viele Helden hierher versetzen.",
+      "effects": [
+        {
+          "op": "gather_heroes"
+        }
+      ]
+    }
+  },
+  {
+    "id": "valhalla",
+    "name": "Valhalla",
+    "expansion": "Asgard",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/valhalla.webp",
+    "end_of_turn": {
+      "text": "Beliebig viele Handkarten ablegen und genauso viele ziehen.",
+      "effects": [
+        {
+          "op": "cycle_hand"
+        }
+      ]
+    }
+  },
+  {
+    "id": "odins_vault",
+    "name": "Odin's Vault",
+    "expansion": "Asgard",
+    "slots": 2,
+    "start": [],
+    "texture": "res://assets/textures/locations/odins_vault.webp",
+    "end_of_turn": {
+      "text": "Bei 1–2 Handkarten eine Karte ziehen.",
+      "effects": [
+        {
+          "op": "draw_if_low"
+        }
+      ]
+    }
+  },
+  {
+    "id": "asgardian_palace",
+    "name": "Asgardian Palace",
+    "expansion": "Asgard",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/asgardian_palace.webp",
+    "end_of_turn": {
+      "text": "Bis zu zwei Zivilisten und/oder Handlanger an einem Ort hinzufügen.",
+      "effects": [
+        {
+          "op": "add_people",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "throne_room",
+    "name": "Throne Room",
+    "expansion": "Asgard",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/throne_room.webp",
+    "end_of_turn": {
+      "text": "Einen anderen Helden auf einen seiner Nachbarorte versetzen.",
+      "effects": [
+        {
+          "op": "location_move_other"
+        }
+      ]
+    }
+  },
+  {
+    "id": "bifrost_bridge",
+    "name": "Bifrost Bridge",
+    "expansion": "Asgard",
+    "slots": 3,
+    "start": [
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/bifrost_bridge.webp",
+    "end_of_turn": {
+      "text": "Alle Helden hier gemeinsam an einen anderen Ort versetzen.",
+      "effects": [
+        {
+          "op": "move_group"
+        }
+      ]
+    }
+  },
+  {
+    "id": "shuris_lab",
+    "name": "Shuri's Lab",
+    "expansion": "Black Panther",
+    "slots": 3,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/shuris_lab.webp",
+    "end_of_turn": {
+      "text": "Hand auf drei Karten auffüllen.",
+      "effects": [
+        {
+          "op": "draw_to",
+          "amount": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "warrior_falls",
+    "name": "Warrior Falls",
+    "expansion": "Black Panther",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/warrior_falls.webp",
+    "end_of_turn": {
+      "text": "Einen Angriff an diesem Ort ausführen.",
+      "effects": [
+        {
+          "op": "location_attack"
+        }
+      ]
+    }
+  },
+  {
+    "id": "royal_palace",
+    "name": "Royal Palace",
+    "expansion": "Black Panther",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/royal_palace.webp",
+    "end_of_turn": {
+      "text": "Eine Karte aus dem Deck wählen, Deck mischen und Karte obenauf legen.",
+      "effects": [
+        {
+          "op": "search_deck"
+        }
+      ]
+    }
+  },
+  {
+    "id": "great_mound",
+    "name": "Great Mound",
+    "expansion": "Black Panther",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/great_mound.webp",
+    "end_of_turn": {
+      "text": "Eine Handkarte ablegen, um einen beliebigen Krisenmarker zu entfernen.",
+      "effects": [
+        {
+          "op": "discard_for_crisis"
+        }
+      ]
+    }
+  },
+  {
+    "id": "golden_city",
+    "name": "Golden City",
+    "expansion": "Black Panther",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/golden_city.webp",
+    "end_of_turn": {
+      "text": "An einen beliebigen anderen Ort bewegen.",
+      "effects": [
+        {
+          "op": "move_hero",
+          "where": "choose_any"
+        }
+      ]
+    }
+  },
+  {
+    "id": "jabari_village",
+    "name": "Jabari Village",
+    "expansion": "Black Panther",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/jabari_village.webp",
+    "end_of_turn": {
+      "text": "Einen Joker-Marker erhalten.",
+      "effects": [
+        {
+          "op": "gain_tokens",
+          "tokens": {
+            "wild": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "oscorp_tower",
+    "name": "Oscorp Tower",
+    "expansion": "Enter the Spider-Verse",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/oscorp_tower.webp",
+    "end_of_turn": {
+      "text": "Einen Bewegungsmarker erhalten.",
+      "effects": [
+        {
+          "op": "gain_tokens",
+          "tokens": {
+            "move": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "queens",
+    "name": "Queens",
+    "expansion": "Enter the Spider-Verse",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/queens.webp",
+    "end_of_turn": {
+      "text": "Bei 1–2 Handkarten eine Karte ziehen.",
+      "effects": [
+        {
+          "op": "draw_if_low"
+        }
+      ]
+    }
+  },
+  {
+    "id": "brooklyn_bridge",
+    "name": "Brooklyn Bridge",
+    "expansion": "Enter the Spider-Verse",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/brooklyn_bridge.webp",
+    "end_of_turn": {
+      "text": "Einen Zivilisten an einem beliebigen Ort hinzufügen, dann einen hier retten.",
+      "effects": [
+        {
+          "op": "bridge_rescue"
+        }
+      ]
+    }
+  },
+  {
+    "id": "daily_bugle",
+    "name": "Daily Bugle",
+    "expansion": "Enter the Spider-Verse",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/daily_bugle.webp",
+    "end_of_turn": {
+      "text": "Oberste Masterplan-Karte ansehen und optional nach unten legen.",
+      "effects": [
+        {
+          "op": "interrogate"
+        }
+      ]
+    }
+  },
+  {
+    "id": "osborn_laboratories",
+    "name": "Osborn Laboratories",
+    "expansion": "Enter the Spider-Verse",
+    "slots": 3,
+    "start": [
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/osborn_laboratories.webp",
+    "end_of_turn": {
+      "text": "Einen Angriffsmarker erhalten.",
+      "effects": [
+        {
+          "op": "gain_tokens",
+          "tokens": {
+            "attack": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "midtown_high_school",
+    "name": "Midtown High School",
+    "expansion": "Enter the Spider-Verse",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/midtown_high_school.webp",
+    "end_of_turn": {
+      "text": "Einen Heldentatmarker erhalten.",
+      "effects": [
+        {
+          "op": "gain_tokens",
+          "tokens": {
+            "heroic": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "new_york",
+    "name": "New York",
+    "expansion": "Gauntlet",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/new_york.webp",
+    "end_of_turn": {
+      "text": "Einen Aktionsmarker ablegen und eine Karte ziehen.",
+      "effects": [
+        {
+          "op": "trade_token_draw"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sanctum_sanctorum",
+    "name": "Sanctum Sanctorum",
+    "expansion": "Gauntlet",
+    "slots": 3,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/sanctum_sanctorum.webp",
+    "end_of_turn": {
+      "text": "Einen passenden Aktionsmarker aus dem Vorrat auf eine Bedrohung oder Power-Up-Karte legen.",
+      "effects": [
+        {
+          "op": "free_threat_token"
+        }
+      ]
+    }
+  },
+  {
+    "id": "vormir",
+    "name": "Vormir",
+    "expansion": "Gauntlet",
+    "slots": 4,
+    "start": [
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/vormir.webp",
+    "end_of_turn": {
+      "text": "Einen anderen Helden hier K.O. setzen und eine Bedrohung sofort beseitigen.",
+      "effects": [
+        {
+          "op": "sacrifice_for_threat"
+        }
+      ]
+    }
+  },
+  {
+    "id": "asgard",
+    "name": "Asgard",
+    "expansion": "Gauntlet",
+    "slots": 3,
+    "start": [],
+    "texture": "res://assets/textures/locations/asgard.webp",
+    "end_of_turn": {
+      "text": "Bei 1–2 Handkarten eine Karte ziehen.",
+      "effects": [
+        {
+          "op": "draw_if_low"
+        }
+      ]
+    }
+  },
+  {
+    "id": "nidavellir",
+    "name": "Nidavellir",
+    "expansion": "Gauntlet",
+    "slots": 3,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/nidavellir.webp",
+    "end_of_turn": {
+      "text": "Einen Angriffsmarker erhalten; optional eine Handkarte für einen weiteren ablegen.",
+      "effects": [
+        {
+          "op": "gain_tokens",
+          "tokens": {
+            "attack": 1
+          }
+        },
+        {
+          "op": "discard_for_attack",
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "hala",
+    "name": "Hala",
+    "expansion": "Gauntlet",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/hala.webp",
+    "end_of_turn": {
+      "text": "Eine Handkarte mit einer eigenen offenen Storyline-Karte tauschen.",
+      "effects": [
+        {
+          "op": "swap_storyline"
+        }
+      ]
+    }
+  },
+  {
+    "id": "sanctuary_thanos",
+    "name": "Sanctuary",
+    "expansion": "Gauntlet Thanos",
+    "slots": 3,
+    "start": [
+      "civilian",
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/sanctuary_thanos.webp",
+    "end_of_turn": {
+      "text": "An einen beliebigen anderen Ort bewegen.",
+      "effects": [
+        {
+          "op": "move_hero",
+          "where": "choose_any"
+        }
+      ]
+    }
+  },
+  {
+    "id": "avengers_mansion_thanos",
+    "name": "Avengers Mansion (Thanos)",
+    "expansion": "Gauntlet Thanos",
+    "slots": 3,
+    "start": [
+      "civilian",
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/avengers_mansion_thanos.webp",
+    "end_of_turn": {
+      "text": "Hand auf drei Karten auffüllen.",
+      "effects": [
+        {
+          "op": "draw_to",
+          "amount": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "wakanda_fields",
+    "name": "Wakanda Fields",
+    "expansion": "Gauntlet Thanos",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "civilian",
+      "civilian",
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/wakanda_fields.webp",
+    "end_of_turn": {
+      "text": "Einen Joker-Marker je anderem Helden hier erhalten.",
+      "effects": [
+        {
+          "op": "wild_per_hero"
+        }
+      ]
+    }
+  },
+  {
+    "id": "titan",
+    "name": "Titan",
+    "expansion": "Gauntlet Thanos",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "civilian",
+      "civilian",
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/titan.webp",
+    "end_of_turn": {
+      "text": "Thanos an diesen Ort versetzen.",
+      "effects": [
+        {
+          "op": "move_thanos"
+        }
+      ]
+    }
+  },
+  {
+    "id": "thanos_palace",
+    "name": "Thanos' Palace",
+    "expansion": "Gauntlet Thanos",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian",
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/thanos_palace.webp",
+    "end_of_turn": {
+      "text": "Eine Handkarte ablegen und zwei Angriffsmarker erhalten.",
+      "effects": [
+        {
+          "op": "discard_for_attack",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "quantum_tunnel",
+    "name": "Quantum Tunnel",
+    "expansion": "Gauntlet Thanos",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian",
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/quantum_tunnel.webp",
+    "end_of_turn": {
+      "text": "Zwei beliebige Heldenkarten in der Storyline vertauschen.",
+      "effects": [
+        {
+          "op": "swap_two_story_cards"
+        }
+      ]
+    }
+  },
+  {
+    "id": "the_milano",
+    "name": "The Milano",
+    "expansion": "Guardians",
+    "slots": 2,
+    "start": [],
+    "texture": "res://assets/textures/locations/the_milano.webp",
+    "end_of_turn": {
+      "text": "An einen beliebigen anderen Ort bewegen.",
+      "effects": [
+        {
+          "op": "move_hero",
+          "where": "choose_any"
+        }
+      ]
+    }
+  },
+  {
+    "id": "morag",
+    "name": "Morag",
+    "expansion": "Guardians",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/morag.webp",
+    "end_of_turn": {
+      "text": "Einen Joker-Marker erhalten.",
+      "effects": [
+        {
+          "op": "gain_tokens",
+          "tokens": {
+            "wild": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "kyln",
+    "name": "Kyln",
+    "expansion": "Guardians",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/kyln.webp",
+    "end_of_turn": {
+      "text": "Eine Handkarte ablegen und einen passenden Marker auf eine beliebige Bedrohung legen.",
+      "effects": [
+        {
+          "op": "free_threat_token",
+          "discard": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "xandar",
+    "name": "Xandar",
+    "expansion": "Guardians",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/xandar.webp",
+    "end_of_turn": {
+      "text": "Hand auf drei Karten auffüllen.",
+      "effects": [
+        {
+          "op": "draw_to",
+          "amount": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "knowhere",
+    "name": "Knowhere",
+    "expansion": "Guardians",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/knowhere.webp",
+    "end_of_turn": {
+      "text": "Einen Aktionsmarker ablegen und zwei Bewegungs-, Angriffs- oder Heldentatmarker nach Wahl erhalten.",
+      "effects": [
+        {
+          "op": "trade_token_two"
+        }
+      ]
+    }
+  },
+  {
+    "id": "collectors_museum",
+    "name": "Collector's Museum",
+    "expansion": "Guardians",
+    "slots": 3,
+    "start": [
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/collectors_museum.webp",
+    "end_of_turn": {
+      "text": "Einen Aktionsmarker ablegen und eine Karte ziehen.",
+      "effects": [
+        {
+          "op": "trade_token_draw"
+        }
+      ]
+    }
+  }
+]

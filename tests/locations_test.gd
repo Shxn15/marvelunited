@@ -17,6 +17,7 @@ func _init() -> void:
 	db.load_all()
 	assert(db.locations.size() >= SETUP.size())
 	_check_pool()
+	_check_expansion_locations()
 	# Keep the original eight-location rules/combination regression isolated.
 	db.scenario["location_pool"] = SETUP.keys()
 	var combinations := {}
@@ -195,3 +196,19 @@ func _check_pool() -> void:
 	if not excluded.is_empty():
 		assert(catalog.set_enabled(db, excluded, excluded[0], true))
 		assert(catalog.enabled_ids(db, excluded).size() == 7)
+
+
+func _check_expansion_locations() -> void:
+	var library := EffectLibrary.new()
+	var count := 0
+	for entry in db.locations.values():
+		if not entry.has("expansion"):
+			continue
+		count += 1
+		var l := LocationState.from_dict(entry, 0)
+		assert(l.slots >= 2 and l.slots <= 5 and l.start_tokens.size() <= l.slots)
+		assert(ResourceLoader.exists(l.texture))
+		assert(not l.end_of_turn_effects.is_empty())
+		for effect in l.end_of_turn_effects:
+			assert(library.has_op(effect.op))
+	assert(count == 36)

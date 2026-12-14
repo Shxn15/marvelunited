@@ -1,5 +1,7 @@
 class_name LocationEffects
 extends RefCounted
+
+const Expansion := preload("res://scripts/core/expansion_location_effects.gd")
 ## Optionale Ortsaktionen. Der Controller wartet auf jede Entscheidung,
 ## auch auf den zweiten Marker im Central Park.
 
@@ -12,6 +14,7 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("relocate_tokens", _relocate_tokens)
 	library.register("discard_thug", _discard_thug)
 	library.register("add_crisis", _add_crisis)
+	Expansion.register_into(library)
 
 
 static func available(game, loc: LocationState, hero: HeroState) -> bool:
@@ -36,6 +39,10 @@ static func available(game, loc: LocationState, hero: HeroState) -> bool:
 		"rescue_civilians":
 			if effect.get("where", "here") == "here":
 				return loc.count(Sym.CIVILIAN) > 0
+		"interrogate":
+			return not game.villain.deck.is_empty()
+	if effect.get("op", "") in Expansion.OPS:
+		return Expansion.available(game, loc, hero, effect)
 	return true
 
 

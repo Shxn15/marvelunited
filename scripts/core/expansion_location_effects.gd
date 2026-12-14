@@ -1,0 +1,256 @@
+extends RefCounted
+## Location-specific optional effects. All choices use the controller journal.
+const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two"]
+
+
+static func register_into(library: EffectLibrary) -> void:
+	for op in OPS:
+		library.register(op, execute.bind(op))
+
+
+static func _other_heroes(game, hero: HeroState, only_here := false) -> Array:
+	var result := []
+	for h in game.heroes:
+		if h != hero and not h.ko and (not only_here or h.location == hero.location):
+			result.append({"label": h.name, "value": h})
+	return result
+
+
+static func _places(game, excluded := -1, needs_room := false) -> Array:
+	var result := []
+	for loc in game.locations:
+		if loc.index != excluded and (not needs_room or loc.free_slots() > 0):
+			result.append({"label": loc.name, "value": loc.index, "location": loc.index})
+	return result
+
+
+static func _threats(game, needs_token := false) -> Array:
+	var result := []
+	for loc in game.locations:
+		if not loc.has_active_threat() or loc.threat.henchman:
+			continue
+		if needs_token and not Sym.ACTIONS.any(func(s): return loc.threat.needs(s)):
+			continue
+		result.append({"label": loc.name + " · " + loc.threat.name, "value": loc.index, "location": loc.index})
+	return result
+
+
+static func _story_options(game, except := -1) -> Array:
+	var result := []
+	for i in game.storyline.size():
+		var entry: Dictionary = game.storyline[i]
+		if i != except and entry.type == "hero":
+			result.append({"label": "#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value": i, "details": entry.card.describe()})
+	return result
+
+
+static func available(game, loc: LocationState, hero: HeroState, effect: Dictionary) -> bool:
+	match str(effect.get("op", "")):
+		"gather_heroes":
+			return _other_heroes(game, hero).any(func(o): return o.value.location != loc.index)
+		"cycle_hand", "discard_for_attack":
+			return not hero.hand.is_empty()
+		"draw_if_low":
+			return hero.hand.size() in [1, 2] and not hero.deck.is_empty()
+		"location_move_other":
+			return not _other_heroes(game, hero).is_empty()
+		"location_attack":
+			return not HeroEffects._targets(game, loc.index, 1).is_empty()
+		"add_people":
+			return not _places(game, -1, true).is_empty()
+		"bridge_rescue":
+			return not _places(game, -1, true).is_empty()
+		"trade_token_draw":
+			return hero.total_tokens() > 0 and not hero.deck.is_empty()
+		"trade_token_two":
+			return hero.total_tokens() > 0
+		"free_threat_token":
+			return (not effect.get("discard", false) or not hero.hand.is_empty()) and not _threats(game, true).is_empty()
+		"sacrifice_for_threat":
+			return not _other_heroes(game, hero, true).is_empty() and not _threats(game).is_empty()
+		"wild_per_hero":
+			return not _other_heroes(game, hero, true).is_empty()
+		"move_thanos":
+			return game.villain.id == "thanos" and game.villain.location != loc.index
+		"swap_two_story_cards":
+			return _story_options(game).size() >= 2
+	return true
+
+
+static func _gain(game, hero: HeroState, symbol: String, amount := 1) -> void:
+	hero.tokens[symbol] = int(hero.tokens.get(symbol, 0)) + amount
+	game.log_msg("  %s erhält %d × %s." % [hero.name, amount, Sym.label(symbol)])
+
+
+static func _hand_options(hero: HeroState, optional := false) -> Array:
+	var result := []
+	for i in hero.hand.size():
+		var option := LocationEffects._card_option(hero.hand[i], i)
+		option.card_index = i
+		result.append(option)
+	if optional:
+		result.append({"label": "Fertig / überspringen", "value": -1})
+	return result
+
+
+static func _discard(game, hero: HeroState, index: int) -> void:
+	var card: HeroCard = hero.hand.pop_at(index)
+	hero.deck.put_bottom(card)
+	game.log_msg("  %s legt „%s“ unter das Deck." % [hero.name, card.name])
+
+
+static func _cycle(game, hero: HeroState, count: int) -> void:
+	if hero.hand.is_empty():
+		hero.draw_cards(count)
+		return
+	var choose := func(index: int):
+		if index < 0:
+			hero.draw_cards(count)
+		else:
+			_discard(game, hero, index)
+			_cycle(game, hero, count + 1)
+	game.ask("Valhalla · Handkarte ablegen oder fertig", _hand_options(hero, true), choose, hero, "option")
+
+
+static func _gather(game, hero: HeroState, here: int) -> void:
+	var options := _other_heroes(game, hero).filter(func(o): return o.value.location != here)
+	if options.is_empty():
+		return
+	options.append({"label": "Fertig", "value": null})
+	var choose := func(other):
+		if other != null:
+			game.move_hero(other, here)
+			_gather(game, hero, here)
+	game.ask("Welchen Helden hierher versetzen?", options, choose, hero, "hero")
+
+
+static func _add_people(game, hero: HeroState, target: int, remaining: int) -> void:
+	if remaining <= 0 or game.game_over or game.locations[target].free_slots() <= 0:
+		return
+	var choose := func(token: String):
+		if token.is_empty():
+			return
+		game.place_token(target, token)
+		if remaining > 1:
+			game._add_steps([_add_people.bind(game, hero, target, remaining - 1)])
+	game.ask("Welchen Marker hinzufügen?", [{"label":"Zivilist","value":Sym.CIVILIAN},{"label":"Handlanger","value":Sym.THUG},{"label":"Fertig","value":""}], choose, hero, "token")
+
+
+static func _choose_gain(game, hero: HeroState, remaining: int) -> void:
+	if remaining <= 0:
+		return
+	var options := []
+	for s in Sym.ACTIONS:
+		options.append({"label":Sym.label(s),"value":s})
+	var choose := func(s: String):
+		_gain(game, hero, s)
+		_choose_gain(game, hero, remaining - 1)
+	game.ask("Welchen Aktionsmarker erhalten?", options, choose, hero, "token")
+
+
+static func _trade(game, hero: HeroState, draw: bool) -> void:
+	var options := []
+	for s in Sym.ALL:
+		if int(hero.tokens.get(s, 0)) > 0:
+			options.append({"label":Sym.label(s),"value":s})
+	var choose := func(s: String):
+		hero.tokens[s] -= 1
+		game.log_msg("  %s gibt einen %s-Marker ab." % [hero.name, Sym.label(s)])
+		if draw:
+			hero.draw_cards(1)
+		else:
+			_choose_gain(game, hero, 2)
+	game.ask("Welchen Aktionsmarker abgeben?", options, choose, hero, "token")
+
+
+static func _contribute(game, hero: HeroState) -> void:
+	var pick_location := func(i: int):
+		var loc: LocationState = game.locations[i]
+		var options := []
+		for s in Sym.ACTIONS:
+			if loc.threat.needs(s):
+				options.append({"label":Sym.label(s),"value":s})
+		var choose := func(s: String):
+			if loc.threat.contribute(s):
+				game._threat_cleared(loc)
+			else:
+				game.log_msg("  %s auf %s (%s)." % [Sym.label(s), loc.threat.name, loc.threat.progress_text()])
+		game.ask("Welchen passenden Marker platzieren?", options, choose, hero, "token")
+	game.ask("Auf welche Bedrohung?", _threats(game, true), pick_location, hero, "location")
+
+
+static func execute(game, p: Dictionary, ctx: Dictionary, op: String) -> void:
+	var hero: HeroState = ctx.hero
+	var here: int = ctx.location
+	if not available(game, game.locations[here], hero, p):
+		return
+	match op:
+		"gather_heroes":
+			_gather(game, hero, here)
+		"cycle_hand":
+			_cycle(game, hero, 0)
+		"draw_if_low":
+			hero.draw_cards(1)
+		"add_people":
+			game.ask("An welchem Ort Marker hinzufügen?", _places(game, -1, true), func(i: int): _add_people(game, hero, i, int(p.amount)), hero, "location")
+		"location_move_other":
+			var pick := func(other: HeroState):
+				var options := []
+				for i in game.neighbors(other.location):
+					options.append({"label":game.locations[i].name,"value":i})
+				game.ask("Wohin bewegen?", options, func(i: int): game.move_hero(other, i), hero, "location")
+			game.ask("Welchen anderen Helden bewegen?", _other_heroes(game, hero), pick, hero, "hero")
+		"move_group":
+			var group: Array = game.heroes_at(here).filter(func(h): return not h.ko)
+			var move := func(i: int):
+				for h in group:
+					game.move_hero(h, i)
+			game.ask("Wohin alle Helden bewegen?", _places(game, here), move, hero, "location")
+		"location_attack":
+			HeroEffects._attack(game, hero, here, 1)
+		"bridge_rescue":
+			var add := func(i: int):
+				game.place_token(i, Sym.CIVILIAN)
+				game._add_steps([game.rescue_civilian.bind(here)])
+			game.ask("Wo einen Zivilisten hinzufügen?", _places(game, -1, true), add, hero, "location")
+		"trade_token_draw", "trade_token_two":
+			_trade(game, hero, op == "trade_token_draw")
+		"free_threat_token":
+			if p.get("discard", false):
+				var discard := func(i: int):
+					_discard(game, hero, i)
+					_contribute(game, hero)
+				game.ask("Welche Handkarte ablegen?", _hand_options(hero), discard, hero, "hand")
+			else:
+				_contribute(game, hero)
+		"sacrifice_for_threat":
+			var choose_hero := func(other: HeroState):
+				var clear := func(i: int):
+					while not other.hand.is_empty():
+						_discard(game, other, 0)
+					var loc: LocationState = game.locations[i]
+					loc.threat.cleared = true
+					game._threat_cleared(loc)
+					game._knock_out(other)
+				game.ask("Welche Bedrohung sofort beseitigen?", _threats(game), clear, hero, "location")
+			game.ask("Welchen anderen Helden K.O. setzen?", _other_heroes(game, hero, true), choose_hero, hero, "hero")
+		"discard_for_attack":
+			var discard := func(i: int):
+				if i >= 0:
+					_discard(game, hero, i)
+					_gain(game, hero, Sym.ATTACK, int(p.amount))
+			game.ask("Handkarte für Angriffsmarker ablegen?", _hand_options(hero, true), discard, hero, "option")
+		"wild_per_hero":
+			_gain(game, hero, Sym.WILD, _other_heroes(game, hero, true).size())
+		"move_thanos":
+			game.villain.location = here
+			game.log_msg("  Thanos bewegt sich nach %s." % game.locations[here].name)
+		"swap_two_story_cards":
+			var first := func(i: int):
+				var second := func(j: int):
+					var old: Dictionary = game.storyline[i]
+					game.storyline[i] = game.storyline[j]
+					game.storyline[j] = old
+					game.log_msg("  Zwei Heldenkarten in der Storyline wurden vertauscht.")
+				game.ask("Zweite Heldenkarte wählen", _story_options(game, i), second, hero, "storyline")
+			game.ask("Erste Heldenkarte wählen", _story_options(game), first, hero, "storyline")

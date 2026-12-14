@@ -618,6 +618,8 @@ func _open_location_pool() -> void:
 		var entry: Dictionary = _db.locations[id]
 		var check := CheckButton.new()
 		check.text = str(entry.get("name", id))
+		if entry.has("expansion"):
+			check.text += "  ·  " + str(entry.expansion)
 		check.custom_minimum_size.y = 36
 		check.tooltip_text = str(entry.get("end_of_turn", {}).get("text", ""))
 		list.add_child(check)

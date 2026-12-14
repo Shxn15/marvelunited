@@ -64,6 +64,9 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		return
 	if restore:
 		db.scenario = saved.scenario.duplicate(true)
+		# Pre-expansion saves used an empty pool to mean the original eight.
+		if db.scenario.get("location_pool", []).is_empty():
+			db.scenario["location_pool"] = db.locations.keys().filter(func(id): return not db.locations[id].has("expansion"))
 	else:
 		db.scenario["heroes"] = ids.duplicate()
 	game = GameController.new()
