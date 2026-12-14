@@ -314,3 +314,8 @@ Die lokale Datei `user://performance.jsonl` wird pro Programmstart neu angelegt 
 Helden nach Name, ID und bekannten Aliasnamen (z. B. Tony Stark) suchen, nach Team oder Set filtern, A–Z / Z–A oder nach Favoriten zuerst sortieren. Der Stern auf jeder Kachel speichert Helden- und Schurkenfavoriten lokal in `user://roster_favorites.cfg`. Die Schurkenliste hat eine eigene Suche und Favoritenansicht. Die Zufallsauswahl berücksichtigt den aktuellen Heldenfilter. Ausgewählte Helden bleiben beim Wechsel eines Filters im Team; unten können sie in Zugreihenfolge einzeln entfernt werden.
 
 Die UI-Metadaten kommen optional aus `teams` (Array), `expansion` (String) und `aliases` (Array) der JSON-Definitionen. Bestehende Teamgruppen sind thematische Zuordnungen in `scripts/view/roster_catalog.gd`, nicht Spielregeln. Das Grundspiel ist zugeordnet; nicht dokumentierte Erweiterungsnamen erscheinen als „Nicht zugeordnet“. Filter arbeiten nur mit Metadaten.
+
+
+## Persönliche Schrift und Treffergeräusche
+
+Die Dateien können lokal in `user://custom_assets/` abgelegt werden (Windows: `%APPDATA%/Godot/app_userdata/Marvel United – Storyline Heroes/custom_assets/`). Beim nächsten Spielstart werden `AgencyFB-Bold.ttf` und `punch_1.mp3`, `punch_2.mp3`, `punch_3.mp3` geladen. Alternativ können lizenzierte Dateien im Projekt unter `assets/fonts/` bzw. `assets/audio/` liegen. Ohne persönliche Dateien bleiben die bisherigen Fonts und Effekte nutzbar. Gedruckte Kartenbilder bleiben unverändert.

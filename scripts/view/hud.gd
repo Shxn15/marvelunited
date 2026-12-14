@@ -48,6 +48,8 @@ var _right: PanelContainer
 var _summary: Button
 var _counts: Array[Label] = []
 var _life: Label
+var _master_count: Label
+var _settings_button: MenuButton
 var _plot: Label
 var _end_actions: VBoxContainer
 var _decision: PanelContainer
@@ -182,16 +184,16 @@ func _build_storyline() -> void:
 	info.add_child(stats)
 	_life = TableStyle.title("",19,Color("#ff9699"))
 	_plot = TableStyle.title("",15,TableStyle.GOLD)
-	stats.add_child(_life)
+	var life_row := HBoxContainer.new()
+	life_row.add_child(_life)
+	life_row.add_child(TableStyle.icon(preload("res://assets/textures/tokens/life.svg"),24))
+	stats.add_child(life_row)
 	stats.add_child(_plot)
 	info.add_child(VSeparator.new())
-	for mission in game.missions:
-		var texture := TableStyle.icon(MISSION_ICONS[mission.counter],26)
-		info.add_child(texture)
-		var count := TableStyle.title("",18)
-		count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		info.add_child(count)
-		_counts.append(count)
+	_master_count = TableStyle.title("",19)
+	info.add_child(_master_count)
+	var deck_icon := TableStyle.icon(preload("res://assets/gui/deck_count.svg"),26)
+	info.add_child(deck_icon)
 	_summary = Button.new()
 	_summary.text = "PROTOKOLL"
 	TableStyle.button_skin(_summary,"ice",17)
@@ -200,7 +202,11 @@ func _build_storyline() -> void:
 	_summary.toggled.connect(_toggle_summary)
 	row.add_child(_summary)
 	var settings := MenuButton.new()
-	settings.text = "EINSTELLUNGEN"
+	settings.text = ""
+	settings.icon = preload("res://assets/gui/settings_gear.svg")
+	settings.custom_minimum_size = Vector2(48,42)
+	settings.add_theme_constant_override("icon_max_width",28)
+	_settings_button = settings
 	settings.flat = false
 	TableStyle.button_skin(settings,"blue",17)
 	settings.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -690,7 +696,7 @@ func _build_threat_preview() -> void:
 	_threat_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_threat_preview)
 	_threat_preview.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_threat_preview.offset_left = -468
+	_threat_preview.offset_left = -355
 	_threat_preview.offset_right = -20
 	_threat_preview.offset_top = TOP_H + 18
 	_threat_preview.offset_bottom = TOP_H + 18
@@ -705,7 +711,7 @@ func _build_threat_preview() -> void:
 	_threat_preview_art = TextureRect.new()
 	_threat_preview_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_threat_preview_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_threat_preview_art.custom_minimum_size = Vector2(420, 306)
+	_threat_preview_art.custom_minimum_size = Vector2(308, 224)
 	_threat_preview_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_threat_preview_art)
 	_threat_preview_details = Label.new()
@@ -792,7 +798,11 @@ func refresh() -> void:
 
 func _refresh_villain() -> void:
 	var v := game.villain
-	_life.text = "%d/%d LP" % [v.health,v.max_health]
+	_life.text = "%d/%d" % [v.health,v.max_health]
+	_master_count.text = "%d/%d" % [v.deck.size(),game.db.villains[v.id].get("cards", game.db.villains[v.id].get("masterplan", [])).size()]
+	# Count played masterplans as well; works with any deck schema.
+	var played := game.storyline.filter(func(e): return e.type == "villain").size()
+	_master_count.text = "%d/%d" % [v.deck.size(),v.deck.size()+played]
 	_plot.text = ""
 	if v.plot_max > 0:
 		_plot.text = "%s  %d/%d" % [v.plot_name.to_upper(),v.plot_value,v.plot_max]
@@ -830,6 +840,8 @@ func _refresh_villain() -> void:
 			overview += " · " + Sym.dict_text(hero.tokens)
 	for target in game.crisis_tokens:
 		overview += "\nKrise bei %s: %d" % [target.name, game.crisis_tokens[target]]
+	for mission in game.missions:
+		overview += "\n%s: %d/%d" % [mission.name,mission.progress,mission.slots]
 	_overview_portrait.tooltip_text = overview
 
 
@@ -838,8 +850,6 @@ func _refresh_missions() -> void:
 	_clear(_missions_box)
 	for i in game.missions.size():
 		var m: Dictionary = game.missions[i]
-		_counts[i].text = "%d/%d" % [m.progress,m.slots]
-		_counts[i].add_theme_color_override("font_color",Color("#78f6b6") if m.complete else MISSION_COLORS[m.counter])
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		_missions_box.add_child(row)
@@ -1145,3 +1155,17 @@ func _show_training_tools() -> void:
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo or event.keycode != KEY_ESCAPE:
+		return
+	if not is_instance_valid(_settings_button) or game == null:
+		return
+	if _camera_menu.visible:
+		_camera_menu.hide()
+	elif not game.pending.is_empty() or dock._moving:
+		return
+	else:
+		_settings_button.show_popup()
+	get_viewport().set_input_as_handled()

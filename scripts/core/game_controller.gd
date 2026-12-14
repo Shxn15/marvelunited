@@ -45,6 +45,14 @@ var log_lines: Array = []
 var initial_seed := 0
 var journal: Array = []
 var game_over := false
+var rescued_total := 0
+var defeated_total := 0
+var elapsed_before_ms := 0
+var match_started_ms := 0
+
+func elapsed_ms() -> int:
+	return elapsed_before_ms + maxi(0,Time.get_ticks_msec()-match_started_ms)
+
 var won := false
 var game_over_reason := ""
 
@@ -73,6 +81,7 @@ var _placement_cues: Array[Dictionary] = []
 
 func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	db = p_db
+	match_started_ms = Time.get_ticks_msec()
 	effects = EffectLibrary.new()
 	if seed_value != 0:
 		rng.seed = seed_value
@@ -844,10 +853,15 @@ func move_hero(h: HeroState, to: int, note := "") -> void:
 func defeat_thug(loc_index: int) -> void:
 	var slot: int = locations[loc_index].tokens.find(Sym.THUG)
 	if locations[loc_index].remove_token(Sym.THUG):
+		if comic_animations:
+			cue({"kind":"thug_hit","location":loc_index,"slot":slot,"hero":-1})
 		_record_defeat_thug(loc_index, slot)
 
 
 func _record_defeat_thug(loc_index: int, slot: int) -> void:
+	defeated_total += 1
+	if not comic_animations:
+		cue({"kind":"punch"})
 	log_msg("  Handlanger in %s besiegt." % locations[loc_index].name)
 	_mission_progress(Sym.THUG,loc_index,slot)
 
@@ -859,6 +873,7 @@ func rescue_civilian(loc_index: int) -> void:
 
 
 func _record_rescue_civilian(loc_index: int, slot: int) -> void:
+	rescued_total += 1
 	log_msg("  Zivilist in %s gerettet." % locations[loc_index].name)
 	# After the ninth rescue there is no longer a destination on the dashboard.
 	if not _mission_progress(Sym.CIVILIAN,loc_index,slot) and comic_animations:
@@ -871,6 +886,8 @@ func contribute_threat(loc: LocationState, symbol: String) -> bool:
 	if not loc.has_active_threat() or not loc.threat.needs(symbol):
 		return false
 	var done := loc.threat.contribute(symbol)
+	if not comic_animations and loc.threat.henchman and symbol == Sym.ATTACK:
+		cue({"kind":"punch"})
 	if comic_animations and loc.threat.henchman and symbol == Sym.ATTACK:
 		var hero := active_hero()
 		cue({"kind":"henchman_hit","location":loc.index,"health":loc.threat.remaining_health(),

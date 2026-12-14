@@ -4,9 +4,10 @@ extends RefCounted
 
 # Als Originaldateien laden. Das vermeidet einen sporadischen Konflikt
 # im parallelen Font-Import bei einer frischen Godot-Installation.
-static var display_font := _condensed("OpenSans-ExtraBoldItalic", 0.84)
-static var name_font := _condensed("OpenSans-ExtraBold", 0.78)
-static var body_font := _font("OpenSans-Semibold")
+static var _agency: FontFile = _custom_font()
+static var display_font: Font = _agency if _agency else _condensed("OpenSans-ExtraBoldItalic", 0.84)
+static var name_font: Font = _agency if _agency else _condensed("OpenSans-ExtraBold", 0.78)
+static var body_font: Font = _agency if _agency else _font("OpenSans-Semibold")
 const SKINS := {
 	"ruby": preload("res://assets/gui/ruby.svg"),
 	"ice": preload("res://assets/gui/ice.svg"),
@@ -116,6 +117,17 @@ static func portrait(id: String) -> Texture2D:
 	if PORTRAITS.has(id) and ResourceLoader.exists(PORTRAITS[id]):
 		return load(PORTRAITS[id]) as Texture2D
 	return hero_texture(id, "portrait.webp")
+
+
+static func _custom_font() -> FontFile:
+	for path in ["user://custom_assets/AgencyFB-Bold.ttf","res://assets/fonts/AgencyFB-Bold.ttf"]:
+		if FileAccess.file_exists(path):
+			var font := FontFile.new()
+			font.data = FileAccess.get_file_as_bytes(path)
+			return font
+		if ResourceLoader.exists(path):
+			return load(path) as FontFile
+	return null
 
 
 static func _font(file_name: String) -> FontFile:

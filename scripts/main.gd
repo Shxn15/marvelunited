@@ -94,11 +94,16 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			get_tree().reload_current_scene.call_deferred()
 			return
 		game.paced = animate_turns
+		game.elapsed_before_ms = int(saved.get("elapsed_ms",0))
+		game.match_started_ms = Time.get_ticks_msec()
 	game.turn_started.connect(playback.on_turn)
 	game.log_added.connect(_session.on_log)
 	hud.listen(game)
 	if not restore:
 		game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
+	game.game_ended.connect(func(won: bool, _reason: String):
+		if animate_turns and not game.training_mode():
+			MatchHistory.record(game,won))
 	board.setup(game)
 	hud.setup()
 	game.comic_animations = hud.comic_animations
@@ -107,6 +112,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	if music != null and DisplayServer.get_name() != "headless":
 		music.set_map(str(db.scenario.get("map", "Standard")))
 	game.changed.connect(_refresh)
+	board.action_preview.connect(hud.dock.set_preview)
 	board.location_clicked.connect(_on_location_clicked)
 	board.location_hovered.connect(hud.hover_location)
 	board.threat_hovered.connect(hud.hover_threat)

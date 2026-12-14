@@ -14,6 +14,8 @@ var sound_volume := 0.35
 var _sounds: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _voice := 0
+var _punches: Array[AudioStream] = []
+var _last_punch := -1
 var _retired_texture_requests: Array[String] = []
 
 func retire_texture_request(path: String) -> void:
@@ -41,6 +43,7 @@ func _ready() -> void:
 		_players.append(player)
 	for key in ["card", "hit", "rescue", "bam", "mission", "click"]:
 		_sounds[key] = _make_sound(key)
+	_load_punches()
 
 func set_sound_volume(value: float) -> void:
 	sound_volume = clampf(value, 0.0, 1.0)
@@ -58,13 +61,37 @@ func sound(key: String) -> void:
 	player.volume_db = linear_to_db(sound_volume) - 8.0
 	player.play()
 
+func _load_punches() -> void:
+	for i in range(1,4):
+		for base in ["user://custom_assets","res://assets/audio"]:
+			var path := "%s/punch_%d.mp3" % [base,i]
+			var clip: AudioStream
+			if FileAccess.file_exists(path):
+				clip = AudioStreamMP3.new()
+				clip.data = FileAccess.get_file_as_bytes(path)
+			elif ResourceLoader.exists(path):
+				clip = load(path) as AudioStream
+			if clip != null:
+				_punches.append(clip)
+				break
+
+func punch() -> void:
+	if _punches.is_empty():
+		sound("hit")
+		return
+	var choices: Array[int] = []
+	for i in _punches.size():
+		if i != _last_punch or _punches.size() == 1:
+			choices.append(i)
+	_last_punch = int(choices.pick_random())
+	_sounds["punch"] = _punches[_last_punch]
+	sound("punch")
+
 func on_log(line: String) -> void:
 	if "Mission erfuellt" in line:
 		sound("mission")
 	elif "BAM!" in line:
 		sound("bam")
-	elif "Schaden" in line or "besiegt." in line:
-		sound("hit")
 	elif "gerettet." in line:
 		sound("rescue")
 	elif " spielt " in line:
@@ -114,7 +141,7 @@ func save_game(game: GameController) -> bool:
 	var file := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_var({"version": 1, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true), "log": game.log_lines.duplicate()}, false)
+	file.store_var({"version": 1, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true), "log": game.log_lines.duplicate(), "elapsed_ms": game.elapsed_ms()}, false)
 	file.close()
 	return DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH) == OK
 

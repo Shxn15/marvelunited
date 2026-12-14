@@ -4,6 +4,8 @@ extends Node3D
 ## Aufdrucke behalten beim Betrachten ihre Position in der Welt.
 
 signal threat_clicked(actions: Array)
+signal action_preview(symbols: Array)
+var _preview_symbols: Array = []
 signal move_mode_changed(on: bool)
 signal location_clicked(index: int)
 signal location_hovered(index: int)
@@ -416,6 +418,7 @@ func select_move(on: bool, prefer_wild := false) -> void:
 
 
 func _clear_hover() -> void:
+	_set_action_preview([])
 	_hover = -1
 	_hover_threat = false
 	location_unhovered.emit(-1)
@@ -431,7 +434,40 @@ func _threat_at(pos: Vector2) -> int:
 	return -1
 
 
+func _set_action_preview(symbols: Array) -> void:
+	if symbols != _preview_symbols:
+		_preview_symbols = symbols
+		action_preview.emit(symbols)
+
+
+func _preview_at(pos: Vector2) -> void:
+	var symbols: Array = []
+	if game.active_hero() == null or game.is_busy() or game.phase != GameController.Phase.HERO_ACTIONS:
+		_set_action_preview(symbols)
+		return
+	var hero := game.active_hero()
+	var slot := _marker_at(pos)
+	var idx := _location_at(pos)
+	var tile: LocationView = location_views[hero.location]
+	var point := world_point(pos, 0.09)
+	for a in game.get_actions():
+		var match_target := false
+		match a.kind:
+			"move": match_target = idx == int(a.to) and (moving or slot < 0 and not _hover_threat)
+			"rescue": match_target = slot >= 0 and game.locations[hero.location].tokens[slot] == Sym.CIVILIAN
+			"attack_thug": match_target = slot >= 0 and game.locations[hero.location].tokens[slot] == Sym.THUG
+			"attack_villain": match_target = _over_puck(pos, villain_puck)
+			"threat": match_target = idx == hero.location and tile.over_threat(point)
+			"clear_crisis": match_target = idx == hero.location and tile.over_crisis(point)
+		if match_target:
+			var sym := ActionArt.action_symbol(a)
+			if not symbols.has(sym):
+				symbols.append(sym)
+	_set_action_preview(symbols)
+
+
 func _hover_at(pos: Vector2) -> void:
+	_preview_at(pos)
 	var can_preview := not game.waiting and not moving and not _pressing and not _right_pressed and game.pending.is_empty()
 	var threat := _threat_at(pos) if can_preview else -1
 	var current := threat if threat >= 0 else _location_at(pos)
@@ -447,6 +483,7 @@ func _hover_at(pos: Vector2) -> void:
 		elif _inspect < 0:
 			location_hovered.emit(current)
 	_highlight()
+	_preview_at(pos)
 
 
 func _cancel() -> void:
@@ -756,7 +793,7 @@ func _pan_calm(direction: Vector2, delta: float) -> void:
 
 
 func _read_calm_pan(delta: float) -> void:
-	if _grab != null or _pressing or _busy_camera_pressed or not get_window().has_focus():
+	if _grab != null or (_pressing and not _dragged) or not get_window().has_focus():
 		return
 	if _right_pressed:
 		return

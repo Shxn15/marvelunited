@@ -165,7 +165,11 @@ func _run() -> void:
 				await _heroic_drop(e)
 			"transfer":
 				await _transfer(e)
+			"punch":
+				_punch()
 			"damage":
+				if e.actor == game.villain:
+					_punch()
 				_show(e.actor.name,LIFE,"%d Schaden" % e.amount,true,"SCHADEN")
 				await _pulse(e.actor.location,1.15)
 			"discard_tokens":
@@ -650,6 +654,7 @@ func _strike(e: Dictionary) -> void:
 		hero = null
 		strike.tween_interval(0.08)
 	strike.tween_callback(func():
+		_punch()
 		var hit := ComicImpact.play(hud._root,board.camera,start,ComicImpact.Kind.STRIKE,
 			1.12 if on_card else 1.58,Color("#ffb527"))
 		if on_card:
@@ -744,3 +749,11 @@ func _show(title: String, texture: Texture2D, caption: String, slide := false, s
 		_panel.position.x = -105
 		_slide = create_tween()
 		_slide.tween_property(_panel,"position:x",18,0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _punch() -> void:
+	if skipping:
+		return
+	var session := ReleaseSessionService.lookup(self)
+	if session != null:
+		session.punch()

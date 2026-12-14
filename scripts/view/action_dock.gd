@@ -210,3 +210,22 @@ func set_moving(on: bool) -> void:
 		var btn: Button = _buttons[Sym.MOVE]
 		btn.toggle_mode = true
 		btn.set_pressed_no_signal(on)
+
+
+var _preview: Array = []
+var _preview_time := 0.0
+
+func set_preview(symbols: Array) -> void:
+	_preview = symbols.duplicate()
+
+func _process(delta: float) -> void:
+	_preview_time += delta
+	for sym in _buttons:
+		var button: Button = _buttons[sym]
+		if not is_instance_valid(button) or button.disabled:
+			continue
+		var active: bool = sym in _preview or (sym == Sym.WILD and not _preview.is_empty())
+		var badge := button.get_child(0) as Control
+		if badge:
+			badge.modulate = Color.WHITE * (1.0 + (0.18 + 0.12 * sin(_preview_time * 8.0)) if active else 1.0)
+			badge.modulate.a = 1.0

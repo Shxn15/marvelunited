@@ -10,7 +10,7 @@ const TOKENS := {
 }
 const ORDER := [Sym.THUG, Sym.CIVILIAN, "threat"]
 const TITLES := ["HANDLANGER", "ZIVILISTEN", "BEDROHUNGEN"]
-const REWARDS := ["2 HELDENKARTEN", "VERWUNDBAR", "+1 HANDKARTE"]
+const REWARDS := ["Schurke zieht nach je 2\nHeldenkarten", "Helden können den\nSchurken angreifen", "Alle Helden ziehen\n1 Karte"]
 const PRINT := Color(1, 1, 1, 0.22)
 const CARD_SIZE := Vector3(2.42,0.072,3.23)
 const CARD_CUT := 0.09

@@ -50,6 +50,8 @@ var _foe_last := -1
 var _gallery_pending: Array[Dictionary] = []
 var _launching := false
 var _catalog := RosterCatalog.new()
+var _hidden_heroes: Array = []
+const HERO_VISIBILITY := "user://hero_visibility.cfg"
 var _hero_search: LineEdit
 var _foe_search: LineEdit
 var _team_filter: OptionButton
@@ -76,6 +78,9 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_db = db
 	_excluded_locations = LocationPool.load_excluded(db)
 	_catalog.load_favorites()
+	var visibility := ConfigFile.new()
+	if visibility.load(HERO_VISIBILITY) == OK:
+		_hidden_heroes = visibility.get_value("heroes", "hidden", [])
 	_start = start
 	layer = 50
 	var background := Backdrop.new()
@@ -104,9 +109,11 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_hero_favorites.toggle_mode = true
 	var reset := _button(canvas,"Reset",Rect2(1146,125,92,35),"ice",16)
 	reset.pressed.connect(_reset_hero_filters)
-	_status = _text(canvas,"",16,Rect2(1245,124,275,40),Color("#e2f5ff"),TableStyle.body_font)
+	var manage := _button(canvas,"HELDEN VERWALTEN",Rect2(1244,125,155,35),"ice",14)
+	manage.pressed.connect(_manage_heroes)
+	_status = _text(canvas,"",14,Rect2(1404,124,116,40),Color("#e2f5ff"),TableStyle.body_font)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hero_ids = _catalog.sorted_ids(db.heroes,"hero","","","",false,0)
+	_hero_ids = _catalog.sorted_ids(db.heroes,"hero","","","",false,0).filter(func(id): return not _hidden_heroes.has(id))
 	_hero_scroll = ScrollContainer.new()
 	_hero_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_place(canvas,_hero_scroll,Rect2(62,166,1257,337))
@@ -121,7 +128,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_hero_scroll.add_child(_hero_content)
 	_hero_empty = _text(canvas,"Keine passenden Helden",25,Rect2(85,270,1200,55))
 	_hero_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hero_empty.hide()
+	_hero_empty.visible = _hero_ids.is_empty()
 	_rule(canvas,506)
 	_text(canvas,"SCHURKE",24,Rect2(77,514,130,42))
 	_foe_search = _search_box(canvas,"Schurken suchen …",Rect2(210,518,245,35))
@@ -147,6 +154,8 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_foe_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_foe_empty.hide()
 
+	var stats_button := _button(canvas,"STATISTIKEN",Rect2(1100,518,210,35),"ice",16)
+	stats_button.pressed.connect(func(): MatchHistory.show_dialog(self,_db))
 	var info := Panel.new()
 	info.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
 	_place(canvas,info,Rect2(649,567,871,224))
@@ -250,7 +259,7 @@ func _clear_tiles(tiles: Dictionary,parent: Control) -> void:
 func _apply_hero_filters() -> void:
 	if _launching:
 		return
-	var ids := _catalog.sorted_ids(_db.heroes,"hero",_hero_search.text,_filter_value(_team_filter),_filter_value(_pack_filter),_hero_favorites.button_pressed,_sort_filter.selected)
+	var ids := _catalog.sorted_ids(_db.heroes,"hero",_hero_search.text,_filter_value(_team_filter),_filter_value(_pack_filter),_hero_favorites.button_pressed,_sort_filter.selected).filter(func(id): return not _hidden_heroes.has(id))
 	if ids != _hero_ids:
 		_hero_ids = ids
 		_clear_tiles(_tiles,_hero_content)
@@ -541,7 +550,7 @@ func _refresh() -> void:
 		_foes[id].chosen = id == _villain
 		_foes[id].set_favorite(_catalog.is_favorite("villain",id))
 		_foes[id].queue_redraw()
-	_status.text = "%d / %d Helden  •  Team %d/%d" % [_hero_ids.size(),_db.heroes.size(),_selected.size(),_count]
+	_status.text = "%d/%d · %d/%d" % [_hero_ids.size(),_db.heroes.size(),_selected.size(),_count]
 	_foe_status.text = "%d / %d Schurken  •  Gewählt: %s" % [_foe_ids.size(),_db.villains.size(),_db.villains[_villain].name]
 	for child in _selected_strip.get_children():
 		_selected_strip.remove_child(child)
@@ -782,3 +791,64 @@ func _input(event: InputEvent) -> void:
 	if _gallery and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_close_gallery()
+
+
+func _manage_heroes() -> void:
+	if _launching or _gallery:
+		return
+	var dialog := AcceptDialog.new()
+	dialog.title = "HELDEN VERWALTEN"
+	dialog.theme = TableStyle.theme()
+	dialog.ok_button_text = "Fertig"
+	add_child(dialog)
+	var column := VBoxContainer.new()
+	column.custom_minimum_size = Vector2(540,0)
+	dialog.add_child(column)
+	var hint := Label.new()
+	hint.text = "Ausgeblendete Helden erscheinen nicht im Raster oder Zufallspool."
+	column.add_child(hint)
+	var search := LineEdit.new()
+	search.placeholder_text = "Held suchen …"
+	column.add_child(search)
+	var all := Button.new()
+	all.text = "Alle einblenden"
+	column.add_child(all)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0,380)
+	column.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var checks: Array[CheckButton] = []
+	for id in _catalog.sorted_ids(_db.heroes,"hero","","","",false,0):
+		var check := CheckButton.new()
+		check.text = str(_db.heroes[id].name)
+		check.button_pressed = not _hidden_heroes.has(id)
+		list.add_child(check)
+		checks.append(check)
+		check.toggled.connect(func(on: bool):
+			if on:
+				_hidden_heroes.erase(id)
+			elif not _hidden_heroes.has(id):
+				_hidden_heroes.append(id)
+				_selected.erase(id)
+			_save_hero_visibility()
+			_apply_hero_filters())
+	all.pressed.connect(func():
+		_hidden_heroes.clear()
+		for check in checks:
+			check.set_pressed_no_signal(true)
+		_save_hero_visibility()
+		_apply_hero_filters())
+	search.text_changed.connect(func(query: String):
+		for check in checks:
+			check.visible = check.text.to_lower().contains(query.to_lower()))
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+func _save_hero_visibility() -> void:
+	var config := ConfigFile.new()
+	config.set_value("heroes","hidden",_hidden_heroes)
+	if config.save(HERO_VISIBILITY) != OK:
+		push_warning("Heldenauswahl konnte nicht gespeichert werden.")
