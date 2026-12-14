@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Auswahlreihenfolge = Zugreihenfolge. Alle Profile zeigen das echte Deck.
 
+const LocationPoolView := preload("res://scripts/view/location_pool_view.gd")
 const GalleryPages := preload("res://scripts/view/gallery_pages.gd")
 const SelectionLayout := preload("res://scripts/view/selection_layout.gd")
 const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
@@ -538,148 +539,30 @@ func _refresh() -> void:
 func _open_location_pool() -> void:
 	if _gallery or _launching or is_instance_valid(_location_dialog):
 		return
-	_location_dialog = AcceptDialog.new()
-	_location_dialog.title = "ORTE · ZUFALLSPOOL"
-	_location_dialog.ok_button_text = "Fertig"
-	_location_dialog.theme = TableStyle.theme()
-	add_child(_location_dialog)
-	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(1180, 610)
-	column.add_theme_constant_override("separation", 10)
-	_location_dialog.add_child(column)
-	var info := Label.new()
-	info.text = "Nur aktivierte Orte können zufällig gezogen werden. Mindestens %d Orte müssen aktiv bleiben." % LocationPool.required_count(_db)
-	column.add_child(info)
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 10)
-	column.add_child(bar)
-	_location_search = LineEdit.new()
-	_location_search.placeholder_text = "Ort suchen …"
-	_location_search.clear_button_enabled = true
-	_location_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.add_child(_location_search)
-	_location_expansion = OptionButton.new()
-	_location_expansion.add_item("Alle Sets")
-	var expansions: Array = []
-	for entry in _db.locations.values():
-		var expansion := str(entry.get("expansion", "Grundspiel"))
-		if not expansions.has(expansion):
-			expansions.append(expansion)
-	expansions.sort()
-	for expansion in expansions:
-		_location_expansion.add_item(str(expansion))
-	bar.add_child(_location_expansion)
-	_location_state_filter = OptionButton.new()
-	for label in ["Alle Orte", "Aktiv", "Inaktiv"]:
-		_location_state_filter.add_item(label)
-	bar.add_child(_location_state_filter)
-	_location_count_label = Label.new()
-	bar.add_child(_location_count_label)
-	var all_button := Button.new()
-	all_button.text = "Alle aktivieren"
-	TableStyle.button_skin(all_button, "ice", 16)
-	bar.add_child(all_button)
-	all_button.pressed.connect(func():
-		_excluded_locations.clear()
-		_save_location_pool()
-		_refresh_location_pool())
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 16)
-	column.add_child(body)
-	var left := VBoxContainer.new()
-	left.custom_minimum_size.x = 744
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(left)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 490
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(grid)
-	_location_empty = Label.new()
-	_location_empty.text = "Keine passenden Orte"
-	left.add_child(_location_empty)
-	var detail := VBoxContainer.new()
-	detail.custom_minimum_size.x = 420
-	detail.add_theme_constant_override("separation", 8)
-	body.add_child(detail)
-	_location_preview_title = Label.new()
-	_location_preview_title.add_theme_font_size_override("font_size", 24)
-	_location_preview_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.add_child(_location_preview_title)
-	_location_preview = TextureRect.new()
-	_location_preview.custom_minimum_size = Vector2(420, 350)
-	_location_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_location_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_location_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	detail.add_child(_location_preview)
-	_location_preview_text = Label.new()
-	_location_preview_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.add_child(_location_preview_text)
-	var ids := _db.locations.keys()
-	ids.sort_custom(func(a, b): return str(_db.locations[a].get("name", a)).nocasecmp_to(str(_db.locations[b].get("name", b))) < 0)
-	_location_checks.clear()
-	for id in ids:
-		var entry: Dictionary = _db.locations[id]
-		var check := Button.new()
-		check.toggle_mode = true
-		check.custom_minimum_size = Vector2(174, 162)
-		check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		check.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		TableStyle.button_skin(check, "ice", 16)
-		grid.add_child(check)
-		var tile := VBoxContainer.new()
-		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		check.add_child(tile)
-		tile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		tile.offset_left = 7
-		tile.offset_right = -7
-		tile.offset_top = 6
-		tile.offset_bottom = -6
-		tile.add_theme_constant_override("separation", 2)
-		var image := TextureRect.new()
-		image.custom_minimum_size.y = 104
-		image.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(image)
-		var title := Label.new()
-		title.text = str(entry.get("name", id))
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		title.add_theme_color_override("font_color", TableStyle.NAVY)
-		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(title)
-		var status := Label.new()
-		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		status.add_theme_font_size_override("font_size", 14)
-		status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(status)
-		check.toggled.connect(_set_location_enabled.bind(str(id)))
-		check.mouse_entered.connect(_show_location_hover.bind(str(id)))
-		check.mouse_exited.connect(_leave_location_hover.bind(str(id)))
-		check.focus_entered.connect(_show_location_hover.bind(str(id)))
-		check.focus_exited.connect(_leave_location_hover.bind(str(id)))
-		_location_checks[id] = check
-		_location_images[id] = image
-		_location_statuses[id] = status
-	_location_search.text_changed.connect(func(_query): _filter_locations())
-	_location_expansion.item_selected.connect(func(_index): _filter_locations())
-	_location_state_filter.item_selected.connect(func(_index): _filter_locations())
-	_location_dialog.confirmed.connect(_close_location_pool)
-	_location_dialog.canceled.connect(_close_location_pool)
+	var ui := LocationPoolView.build(self, _db, _enable_all_locations, _set_location_enabled, _show_location_hover, _leave_location_hover, _filter_locations, _close_location_pool)
+	_location_dialog = ui.dialog
+	_location_search = ui.search
+	_location_expansion = ui.expansion
+	_location_state_filter = ui.state_filter
+	_location_count_label = ui.count_label
+	_location_empty = ui.empty_label
+	_location_preview_title = ui.preview_title
+	_location_preview = ui.preview_image
+	_location_preview_text = ui.preview_text
+	_location_checks = ui.checks
+	_location_images = ui.images
+	_location_statuses = ui.statuses
 	_clear_location_hover()
 	if _location_previews_ready:
 		_publish_location_previews()
 	_refresh_location_pool()
 	_location_dialog.popup_centered(Vector2i(1220, 650))
+
+
+func _enable_all_locations() -> void:
+	_excluded_locations.clear()
+	_save_location_pool()
+	_refresh_location_pool()
 
 
 func _publish_location_previews() -> void:
