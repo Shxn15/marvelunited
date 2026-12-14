@@ -4,6 +4,7 @@ extends CanvasLayer
 const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
 const Portrait := preload("res://scripts/view/portrait_button.gd")
 const Brand := preload("res://scripts/view/brand.gd")
+const LocationPool := preload("res://scripts/core/location_pool.gd")
 var _db: ContentDB
 var _start: Callable
 var _count := 2
@@ -60,6 +61,11 @@ var _hero_empty: Label
 var _foe_empty: Label
 var _selected_strip: HBoxContainer
 var _foe_status: Label
+var _locations_button: Button
+var _location_dialog: AcceptDialog
+var _location_count_label: Label
+var _location_checks: Dictionary = {}
+var _excluded_locations: Array = []
 const FOE_STEP := 184.0
 const FOE_TILE := Vector2(162,248)
 
@@ -68,6 +74,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_session = ReleaseSessionService.lookup(self)
 	_menu_started_ms = Time.get_ticks_msec()
 	_db = db
+	_excluded_locations = LocationPool.load_excluded(db)
 	_catalog.load_favorites()
 	_start = start
 	layer = 50
@@ -120,7 +127,10 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_foe_search = _search_box(canvas,"Schurken suchen …",Rect2(210,518,245,35))
 	_foe_favorites = _button(canvas,"Favoriten",Rect2(463,518,164,35),"ice",16)
 	_foe_favorites.toggle_mode = true
-	_foe_status = _text(canvas,"",17,Rect2(649,514,870,42),Color("#e2f5ff"),TableStyle.body_font)
+	_foe_status = _text(canvas,"",17,Rect2(649,514,655,42),Color("#e2f5ff"),TableStyle.body_font)
+	_locations_button = _button(canvas,"ORTE",Rect2(1320,518,200,35),"ice",16)
+	_locations_button.tooltip_text = "Orte für den zufälligen Spielaufbau ein- und ausschalten"
+	_locations_button.pressed.connect(_open_location_pool)
 	_foe_ids = _catalog.sorted_ids(db.villains,"villain","","","",false,0)
 	if _foe_ids.has("ultron"):
 		_foe_ids.erase("ultron")
@@ -553,22 +563,125 @@ func _refresh() -> void:
 	_foe_health.text = "%d LP  /  %d HELDEN" % [v.health[str(_count)],_count]
 	_random.disabled = _selected.size() >= _count or _hero_ids.all(func(id): return _selected.has(id))
 	_random.tooltip_text = "Zufälliger Held aus den aktuellen Suchergebnissen"
-	_play.disabled = _selected.size() != _count
+	var pool_ready := LocationPool.enabled_ids(_db, _excluded_locations).size() >= LocationPool.required_count(_db)
+	_play.disabled = _selected.size() != _count or not pool_ready
 	_training.disabled = _play.disabled
-	_play.tooltip_text = "Wähle %d Helden." % _count if _play.disabled else "Partie gegen " + v.name
+	_refresh_location_pool()
+	_play.tooltip_text = "Zu wenige spielbare Orte." if not pool_ready else ("Wähle %d Helden." % _count if _play.disabled else "Partie gegen " + v.name)
+
+
+## Location settings are independent of hero filters and apply only to new games.
+func _open_location_pool() -> void:
+	if _gallery or _launching or is_instance_valid(_location_dialog):
+		return
+	_location_dialog = AcceptDialog.new()
+	_location_dialog.title = "ORTE · ZUFALLSPOOL"
+	_location_dialog.ok_button_text = "Fertig"
+	_location_dialog.theme = TableStyle.theme()
+	add_child(_location_dialog)
+	var column := VBoxContainer.new()
+	column.custom_minimum_size = Vector2(560, 0)
+	column.add_theme_constant_override("separation", 10)
+	_location_dialog.add_child(column)
+	var info := Label.new()
+	info.text = "Nur aktivierte Orte können zufällig gezogen werden.\nMindestens %d Orte müssen aktiv bleiben." % LocationPool.required_count(_db)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(info)
+	var bar := HBoxContainer.new()
+	column.add_child(bar)
+	_location_count_label = Label.new()
+	_location_count_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(_location_count_label)
+	var all_button := Button.new()
+	all_button.text = "Alle aktivieren"
+	TableStyle.button_skin(all_button, "ice", 16)
+	bar.add_child(all_button)
+	all_button.pressed.connect(func():
+		_excluded_locations.clear()
+		_save_location_pool()
+		_refresh_location_pool())
+	var search := LineEdit.new()
+	search.placeholder_text = "Ort suchen …"
+	search.clear_button_enabled = true
+	column.add_child(search)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 360)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var ids := _db.locations.keys()
+	ids.sort_custom(func(a, b): return str(_db.locations[a].get("name", a)).nocasecmp_to(str(_db.locations[b].get("name", b))) < 0)
+	_location_checks.clear()
+	for id in ids:
+		var entry: Dictionary = _db.locations[id]
+		var check := CheckButton.new()
+		check.text = str(entry.get("name", id))
+		check.custom_minimum_size.y = 36
+		check.tooltip_text = str(entry.get("end_of_turn", {}).get("text", ""))
+		list.add_child(check)
+		check.toggled.connect(_set_location_enabled.bind(str(id)))
+		_location_checks[id] = check
+	search.text_changed.connect(func(query: String):
+		for id in _location_checks:
+			var check: CheckButton = _location_checks[id]
+			check.visible = query.strip_edges().is_empty() or check.text.to_lower().contains(query.strip_edges().to_lower()))
+	_location_dialog.confirmed.connect(_close_location_pool)
+	_location_dialog.canceled.connect(_close_location_pool)
+	_refresh_location_pool()
+	_location_dialog.popup_centered()
+
+
+func _close_location_pool() -> void:
+	_location_checks.clear()
+	_location_count_label = null
+	if is_instance_valid(_location_dialog):
+		_location_dialog.queue_free()
+	_location_dialog = null
+
+
+func _set_location_enabled(enabled: bool, id: String) -> void:
+	if LocationPool.set_enabled(_db, _excluded_locations, id, enabled):
+		_save_location_pool()
+	_refresh_location_pool()
+
+
+func _save_location_pool() -> void:
+	if not LocationPool.save_excluded(_excluded_locations):
+		push_warning("Ortsauswahl konnte nicht gespeichert werden.")
+
+
+func _refresh_location_pool() -> void:
+	var count := LocationPool.enabled_ids(_db, _excluded_locations).size()
+	var required := LocationPool.required_count(_db)
+	if is_instance_valid(_locations_button):
+		_locations_button.text = "ORTE  %d/%d" % [count, _db.locations.size()]
+	if is_instance_valid(_location_count_label):
+		_location_count_label.text = "%d von %d aktiv" % [count, _db.locations.size()]
+	for id in _location_checks:
+		var check: CheckButton = _location_checks[id]
+		var enabled := not _excluded_locations.has(id)
+		check.set_pressed_no_signal(enabled)
+		check.disabled = enabled and count <= required
 
 
 func _launch_training() -> void:
-	if _selected.size() == _count and not _gallery and not _launching:
+	if not _play.disabled and not _gallery and not _launching:
 		_db.scenario["training"] = true
 		_launch()
 
 
 func _launch() -> void:
-	if _selected.size() == _count and not _gallery and not _launching:
+	if not _play.disabled and not _gallery and not _launching:
+		var pool := LocationPool.enabled_ids(_db, _excluded_locations)
+		if pool.size() < LocationPool.required_count(_db):
+			return
+		_db.scenario["location_pool"] = pool
 		_launching = true
 		_play.disabled = true
 		_training.disabled = true
+		_locations_button.disabled = true
 		_db.scenario.villain = _villain
 		var chosen := _selected.duplicate()
 		# Give the loading label an actual frame to render before board setup.

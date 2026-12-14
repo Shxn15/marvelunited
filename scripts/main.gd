@@ -32,6 +32,8 @@ func _ready() -> void:
 		var ids := _session.restart_ids.duplicate()
 		db.scenario.villain = _session.restart_villain
 		db.scenario["training"] = _session.restart_training
+		db.scenario["location_pool"] = _session.restart_location_pool.duplicate()
+		_session.restart_location_pool.clear()
 		_session.restart_ids.clear()
 		_start_game(ids, db)
 		return
@@ -170,6 +172,7 @@ func _restart_same() -> void:
 	_session.restart_ids = game.scenario.heroes.duplicate()
 	_session.restart_villain = game.villain.id
 	_session.restart_training = game.training_mode()
+	_session.restart_location_pool = game.scenario.get("location_pool", []).duplicate()
 	get_tree().reload_current_scene()
 
 

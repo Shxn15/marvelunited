@@ -6,6 +6,7 @@ const AUDIO_CONFIG := "user://sound_settings.cfg"
 var restart_ids: Array = []
 var restart_villain := ""
 var restart_training := false
+var restart_location_pool: Array = []
 var training_replay: Dictionary = {}
 var resume_error := ""
 var resume_requested := false

@@ -15,7 +15,10 @@ var loc: LocationState
 
 func _init() -> void:
 	db.load_all()
-	assert(db.locations.size() == 8)
+	assert(db.locations.size() >= SETUP.size())
+	_check_pool()
+	# Keep the original eight-location rules/combination regression isolated.
+	db.scenario["location_pool"] = SETUP.keys()
 	var combinations := {}
 	for n in range(1,301):
 		var g := GameController.new()
@@ -165,3 +168,30 @@ func _pick(kind: String, value) -> void:
 			game.resolve_choice(i)
 			return
 	assert(false, "Fehlende Option " + kind)
+
+
+func _check_pool() -> void:
+	var catalog := preload("res://scripts/core/location_pool.gd")
+	var excluded: Array = []
+	var keys := db.locations.keys()
+	for i in range(keys.size() - 6):
+		assert(catalog.set_enabled(db, excluded, keys[i], false))
+	var pool: Array = catalog.enabled_ids(db, excluded)
+	assert(pool.size() == 6)
+	assert(not catalog.set_enabled(db, excluded, pool[0], false))
+	var previous: Array = db.scenario.get("location_pool", []).duplicate()
+	db.scenario["location_pool"] = pool
+	for seed_value in [11, 23, 42]:
+		var match_game := GameController.new()
+		match_game.setup(db, seed_value)
+		assert(match_game.locations.size() == 6)
+		for location in match_game.locations:
+			assert(pool.has(location.id) and not excluded.has(location.id))
+	db.scenario["location_pool"] = previous
+	var path := "user://location_pool_test.cfg"
+	assert(catalog.save_excluded(excluded, path))
+	assert(catalog.load_excluded(db, path) == excluded)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	if not excluded.is_empty():
+		assert(catalog.set_enabled(db, excluded, excluded[0], true))
+		assert(catalog.enabled_ids(db, excluded).size() == 7)

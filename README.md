@@ -187,7 +187,7 @@ assets/fonts/            Open Sans, Barlow Condensed und Manrope samt Lizenzen
 
 **Neuer Schurke:** eine Datei `data/villains/<id>.json` anlegen. Der Wert `villain` in `scenario.json` bestimmt die Vorauswahl. Der Pfad in `dashboard` bestimmt die Karte in der Mitte. Das Feld `art` jeder Bedrohung bzw. Masterplan-Karte benennt die Vorderseite. Mit `overflow.clockwise` wird auf den nächsten freien Platz weitergeleitet. `full_board_loss` löst die Niederlage bei vollem Brett aus. Beide Optionen sind standardmäßig aus. Für eine Fortschrittsleiste bestimmt `plot.max` den Grenzwert. Unter `plot.track` geben `origin` und `first` die Mittelpunkte der Felder 0 und 1 in Bildpixeln an. `step` enthält den Abstand der Spalten und Zeilen, `columns` die Zahl der Felder je Zeile. Neue Sonderregeln brauchen eine passende Operation oder ein Passiv im Regelcode.
 
-**Neuer Ort:** in `data/locations/` ergänzen.
+**Neuer Ort:** in `data/locations/` ergänzen. Neue spielbare Ortsdatensätze erscheinen automatisch im Hauptmenü unter **ORTE (aktiv/gesamt)**. Dort können einzelne Orte für die zufällige Auswahl deaktiviert, gesucht oder alle wieder aktiviert werden. Mindestens sechs Orte bleiben aktiv; neue Ortsdatensätze sind standardmäßig aktiviert. Die lokale Einstellung wird gespeichert, beim Start wird der gewählte Pool im Szenario festgehalten. Fortsetzen und Neustart einer Partie behalten den ursprünglichen Pool. Upload-Bilder ohne Ortsdatensatz sind noch nicht spielbar.
 
 **Effekte** werden in den Daten als `{"op": "...", ...}` beschrieben. Vorhandene Operationen:
 - `damage_heroes`, `advance_plot`, `spawn`
