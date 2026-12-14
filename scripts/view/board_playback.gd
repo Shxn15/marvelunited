@@ -102,6 +102,14 @@ func prepare() -> void:
 				board._core.set_plot(e.from)
 			"drop":
 				board.location_views[e.location]._tokens[e.slot].hide()
+			"heroic_drop":
+				var tile: LocationView = board.location_views[e.location]
+				if is_instance_valid(tile.threat_card) and int(e.stamp) < tile._stamps.size():
+					tile.threat_card.show()
+					tile._stamps[e.stamp].hide()
+					if e.cleared:
+						tile._icon.show()
+						tile._check.hide()
 			"transfer":
 				var dash := board._core
 				dash.cards[e.token].show()
@@ -147,6 +155,10 @@ func _run() -> void:
 				await _pulse(e.location,_reading_time(e.message))
 			"drop":
 				await _drop(e)
+			"thug_hit":
+				await _thug_hit(e)
+			"heroic_drop":
+				await _heroic_drop(e)
 			"transfer":
 				await _transfer(e)
 			"damage":
@@ -239,14 +251,27 @@ func _transfer(e: Dictionary) -> void:
 	var end := dest.global_position+Vector3.UP*0.055
 	var final_size: float = dest.mesh.size.x / side
 	var fly := create_tween()
-	fly.tween_method(func(t: float):
-		flyer.global_position = start.lerp(end,t)+Vector3.UP*(sin(PI*t)*2.5+0.055)
-		flyer.scale = Vector3.ONE*(lerpf(1,final_size,t)+sin(PI*t)*0.34)
-		flyer.rotation.y = sin(PI*t)*0.42
-	,0.0,1.0,0.68).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if e.token == Sym.THUG:
+		# Hard cut from the launch to a vertical, accelerating meteor drop.
+		flyer.scale = Vector3.ONE * final_size
+		flyer.global_position = end + Vector3.UP * 5.0
+		fly.tween_property(flyer,"global_position",end,0.17).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
+	else:
+		fly.tween_method(func(t: float):
+			flyer.global_position = start.lerp(end,t)+Vector3.UP*(sin(PI*t)*2.5+0.055)
+			flyer.scale = Vector3.ONE*(lerpf(1,final_size,t)+sin(PI*t)*0.34)
+			flyer.rotation.y = sin(PI*t)*0.42
+		,0.0,1.0,0.68).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _play(fly)
 	flyer.queue_free()
 	dest.material_override.albedo_color = Color.WHITE
+	if e.token == Sym.THUG:
+		var original_y := card.position.y
+		_impact_fx(end,0.65,Color("#fff0d1"),false)
+		var recoil := create_tween()
+		recoil.tween_property(card,"position:y",original_y-0.035,0.045)
+		recoil.tween_property(card,"position:y",original_y,0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		await _play(recoil)
 	if e.progress == e.total:
 		var rewards: Array = game.scenario.get("mission_rewards",[])
 		var message := ""
@@ -261,6 +286,106 @@ func _transfer(e: Dictionary) -> void:
 		retire.tween_interval(0.65)
 		await _play(retire)
 		card.hide()
+
+
+
+## Brief, world-space comic shockwave. Never modifies the camera.
+func _impact_fx(at: Vector3, radius: float, tint: Color, smoke: bool) -> void:
+	var root := Node3D.new()
+	board.add_child(root)
+	root.global_position = at + Vector3.UP * 0.025
+	var ring := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.60
+	torus.outer_radius = 0.72
+	torus.rings = 32
+	torus.ring_segments = 8
+	ring.mesh = torus
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var ring_mat := BoardMesh.ink(tint)
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring.material_override = ring_mat
+	root.add_child(ring)
+	var puffs: Array[MeshInstance3D] = []
+	var smoke_mat := BoardMesh.ink(Color(0.91,0.94,1.0,0.90))
+	smoke_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if smoke:
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.16
+		sphere.height = 0.32
+		sphere.radial_segments = 8
+		sphere.rings = 4
+		for i in 8:
+			var puff := MeshInstance3D.new()
+			puff.mesh = sphere
+			puff.material_override = smoke_mat
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(puff)
+			puffs.append(puff)
+	var fx := create_tween()
+	fx.set_speed_scale(_speed())
+	fx.tween_method(func(t: float):
+		var spread := lerpf(0.28,radius,1.0-pow(1.0-t,3.0))
+		ring.scale = Vector3(spread,0.14,spread)
+		ring_mat.albedo_color = Color(tint.r,tint.g,tint.b,(1.0-t)*0.95)
+		smoke_mat.albedo_color.a = 0.90*(1.0-t)
+		for i in puffs.size():
+			var angle := TAU * i / puffs.size()
+			var puff := puffs[i]
+			puff.position = Vector3(cos(angle)*spread,0.07+sin(PI*t)*0.14,sin(angle)*spread)
+			puff.scale = Vector3(1.0,0.66,1.0)*lerpf(0.65,1.5,t)
+	,0.0,1.0,0.24)
+	fx.tween_callback(root.queue_free)
+
+
+func _thug_hit(e: Dictionary) -> void:
+	var loc: LocationView = board.location_views[e.location]
+	var hero: Puck = board.hero_pucks[e.hero]
+	if int(e.slot) < 0 or int(e.slot) >= loc._tokens.size():
+		return
+	if hero.is_moving():
+		hero.move_to(hero._move_target,false)
+	var home := hero.global_position
+	var start := loc._tokens[e.slot].global_position
+	var direction := Vector3(start.x-home.x,0,start.z-home.z).normalized()
+	var strike := Vector3(start.x,home.y,start.z)-direction*0.83
+	var side := LocationView.TOKEN_SIDE
+	var flyer := BoardMesh.plate(board,Vector3(side,0.09,side),board.to_local(start),
+		0.09,Color.WHITE,LocationView.TOKENS[Sym.THUG])
+	var approach := create_tween()
+	approach.tween_property(hero,"global_position",strike-direction*0.18,0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	approach.tween_property(hero,"global_position",strike,0.055).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	approach.tween_interval(0.045)
+	await _play(approach)
+	_impact_fx(start+Vector3.UP*0.05,1.55,Color("#fff5d9"),true)
+	var launch := create_tween().set_parallel(true)
+	launch.tween_property(flyer,"global_position",start+Vector3.UP*7.0,0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	launch.tween_property(flyer,"rotation:z",-0.65,0.19)
+	launch.tween_property(hero,"global_position",home,0.21).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await _play(launch)
+	flyer.queue_free()
+
+
+func _heroic_drop(e: Dictionary) -> void:
+	var loc: LocationView = board.location_views[e.location]
+	var index := int(e.stamp)
+	if not is_instance_valid(loc.threat_card) or index < 0 or index >= loc._stamps.size():
+		return
+	var stamp := loc._stamps[index]
+	var plane := stamp.mesh as PlaneMesh
+	var end := stamp.global_position + Vector3.UP*0.012
+	var flyer := BoardMesh.decal(board,plane.size,board.to_local(end+Vector3.UP*4.2),ActionArt.ICONS[Sym.HEROIC])
+	var fall := create_tween()
+	fall.tween_property(flyer,"global_position",end,0.16).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
+	await _play(fall)
+	flyer.queue_free()
+	stamp.show()
+	_impact_fx(end,0.72,Color("#ffe083"),false)
+	await _delay(0.20)
+	if e.cleared:
+		loc.threat_card.hide()
+		loc._icon.hide()
+		loc._check.show()
 
 
 func _show(title: String, texture: Texture2D, caption: String, slide := false, stage := "MISSION") -> void:
