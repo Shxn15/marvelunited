@@ -20,6 +20,11 @@ var _stage: Label
 var _slide: Tween
 var _animation: Tween
 var _walking := false
+var _plan_card: MasterPlanCard
+var _plan_steps: HBoxContainer
+var _plan_spawn: HBoxContainer
+var _plan_groups: Dictionary = {}
+var _plan_active := ""
 var villain_turn := false
 var fast := false
 const FAST_SPEED := 6.0
@@ -27,6 +32,11 @@ const FAST_SPEED := 6.0
 
 func on_turn(actor_id: String, _name: String) -> void:
 	villain_turn = actor_id == game.villain.id
+	_plan_card = null
+	_plan_active = ""
+	if _plan_steps:
+		_plan_steps.hide()
+		_plan_spawn.hide()
 	_set_speed(false)
 
 
@@ -129,9 +139,12 @@ func _run() -> void:
 					travel = "1 Schritt im Uhrzeigersinn"
 				if card.bam:
 					travel += "\nBAM!"
-				_show(card.name,ActionArt.front(card),travel,true,"MASTERPLAN")
-				await _delay(2.45)
+				_plan_card = card
+				_show(card.name,ActionArt.front(card),"",true,"MASTERPLAN")
+				_build_plan_groups(card)
+				await _delay(0.85)
 			"move":
+				_set_plan_active("move")
 				var index := int(e.from)
 				for step in e.steps:
 					index = posmod(index+int(e.direction),game.locations.size())
@@ -147,8 +160,9 @@ func _run() -> void:
 					_walking = false
 				board._place_pucks(false)
 			"bam":
+				_set_plan_active("bam")
 				_show(game.locations[game.villain.location].name,BAM,e.message,true,"BAM!")
-				await _pulse(game.villain.location,_reading_time(e.message))
+				await _pulse(game.villain.location,0.65 if _plan_card else _reading_time(e.message))
 			"effect":
 				var art: Texture2D = load(e.art) if not e.art.is_empty() and ResourceLoader.exists(e.art) else null
 				_show(e.title,art,e.message,true,game.locations[e.location].name)
@@ -173,6 +187,7 @@ func _run() -> void:
 				_show(game.locations[e.location].name, null, e.message, false,"MARKER ABLEGEN")
 				await _pulse(e.location,1.4)
 			"overflow":
+				_set_spawn_active(e)
 				_show(game.locations[e.location].name, LocationView.TOKENS[e.token], e.message, false,"ÜBERLAUF")
 				await _pulse(e.location,_reading_time(e.message))
 			"plot":
@@ -220,6 +235,11 @@ func _drop(e: Dictionary) -> void:
 	var loc: LocationView = board.location_views[e.location]
 	var slot: MeshInstance3D = loc._tokens[e.slot]
 	var y := slot.position.y
+	var is_plan_spawn := _set_spawn_active(e)
+	if is_plan_spawn:
+		loc.set_highlight(true)
+		loc._outline.material_override.set_shader_parameter("tint",TableStyle.GOLD)
+		board.focus_event(e.location)
 	var label := "ÜBERLAUF" if e.origin != e.location else "VERSTÄRKUNG"
 	var message := "+1 %s" % Sym.label(e.token)
 	if e.origin != e.location:
@@ -231,12 +251,14 @@ func _drop(e: Dictionary) -> void:
 	glow.material_override.set_shader_parameter("tint",Sym.color(e.token))
 	glow.show()
 	var fall := create_tween()
-	fall.tween_property(slot,"position:y",y,0.43).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_property(slot,"position:y",y,0.20 if is_plan_spawn else 0.43).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	fall.tween_property(slot,"position:y",y+0.15,0.07)
 	fall.tween_property(slot,"position:y",y,0.08)
 	await _play(fall)
-	await _delay(0.42)
+	await _delay(0.08 if is_plan_spawn else 0.42)
 	glow.hide()
+	if is_plan_spawn:
+		loc.set_highlight(false)
 
 
 func _transfer(e: Dictionary) -> void:
@@ -386,6 +408,72 @@ func _heroic_drop(e: Dictionary) -> void:
 		loc._check.show()
 
 
+func _set_spawn_active(e: Dictionary) -> bool:
+	var key := str(e.get("spawn_key", ""))
+	if _plan_card == null or key.is_empty():
+		return false
+	_set_plan_active(key)
+	return true
+
+
+func _plan_group(parent: HBoxContainer, key: String, label: String, icons: Array) -> void:
+	var group := PanelContainer.new()
+	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(group)
+	var column := VBoxContainer.new()
+	group.add_child(column)
+	var title := TableStyle.title(label,13,Color.WHITE)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(row)
+	for entry in icons:
+		var icon := TableStyle.icon(entry[0],20)
+		row.add_child(icon)
+		if int(entry[1]) > 0:
+			row.add_child(TableStyle.title(str(entry[1]),14,Color.WHITE))
+	_plan_groups[key] = group
+
+
+func _build_plan_groups(card: MasterPlanCard) -> void:
+	for row in [_plan_steps,_plan_spawn]:
+		for child in row.get_children():
+			row.remove_child(child)
+			child.queue_free()
+	_plan_groups.clear()
+	_plan_group(_plan_steps,"move","BEWEGUNG",[[ActionArt.ICONS[Sym.MOVE],card.move]])
+	if card.bam:
+		_plan_group(_plan_steps,"bam","BAM!",[[BAM,0]])
+	for key in MasterPlanCard.SPAWN_KEYS:
+		var tokens: Array = card.spawn.get(key, [])
+		var icons: Array = []
+		for token in [Sym.THUG,Sym.CIVILIAN]:
+			var count := tokens.count(token)
+			if count > 0:
+				icons.append([LocationView.TOKENS[token],count])
+		var labels := {"left":"LINKS","center":"MITTE","right":"RECHTS"}
+		_plan_group(_plan_spawn,key,labels[key],icons)
+	_plan_steps.show()
+	_plan_spawn.show()
+	_set_plan_active("")
+
+
+func _set_plan_active(key: String) -> void:
+	_plan_active = key
+	for k in _plan_groups:
+		var group: PanelContainer = _plan_groups[k]
+		var active: bool = k == key
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#605019") if active else Color("#17253c")
+		style.border_color = TableStyle.GOLD if active else Color("#293c59")
+		style.set_border_width_all(2)
+		style.set_corner_radius_all(5)
+		group.add_theme_stylebox_override("panel",style)
+		group.modulate = Color.WHITE if active or key.is_empty() else Color(0.72,0.76,0.82)
+
+
 func _show(title: String, texture: Texture2D, caption: String, slide := false, stage := "MISSION") -> void:
 	if not _panel:
 		_panel = PanelContainer.new()
@@ -409,15 +497,25 @@ func _show(title: String, texture: Texture2D, caption: String, slide := false, s
 		_speed_hint.custom_minimum_size = Vector2(236,44)
 		_speed_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_speed_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		for node in [_stage,_heading,_icon,_caption,_speed_hint]:
+		_plan_steps = HBoxContainer.new()
+		_plan_spawn = HBoxContainer.new()
+		_plan_steps.hide()
+		_plan_spawn.hide()
+		for node in [_stage,_heading,_icon,_plan_steps,_plan_spawn,_caption,_speed_hint]:
 			column.add_child(node)
 			if node is Label and node != _speed_hint:
 				node.custom_minimum_size.x = 236
 				node.size.x = 236
 				node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if _plan_card:
+		texture = ActionArt.front(_plan_card)
+		slide = false
+		if stage in ["MASTERPLAN","BEWEGUNG","BAM!","VERSTÄRKUNG"]:
+			caption = ""
 	_stage.text = stage.to_upper()
-	_heading.text = title.to_upper()
+	_heading.text = (_plan_card.name if _plan_card else title).to_upper()
 	_caption.text = caption
+	_caption.visible = not caption.is_empty()
 	_set_speed(fast)
 	_icon.texture = texture
 	_icon.visible = texture != null

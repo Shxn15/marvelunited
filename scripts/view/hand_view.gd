@@ -14,6 +14,7 @@ var _shown_cards: Array = []
 var _shown_color := Color.WHITE
 var _shown_hint := ""
 var _shown_interactive := false
+var _pending_draws: Array[CardView] = []
 
 
 func _ready() -> void:
@@ -22,13 +23,21 @@ func _ready() -> void:
 
 
 ## cards: Array[HeroCard]; callback(index) oder leeres Callable fuer "nur ansehen".
-func show_hand(cards: Array, color: Color, hint: String, callback: Callable) -> void:
+func show_hand(cards: Array, color: Color, hint: String, callback: Callable, drawn: Array = [], defer_draw := false) -> void:
 	# HUD refreshes on token movement, damage and other board changes.
 	# Keep existing card nodes/textures and hover animations if the hand is unchanged.
 	var interactive := callback.is_valid()
 	_callback = callback
 	if _shown_cards == cards and _shown_color == color and _shown_hint == hint and _shown_interactive == interactive:
 		return
+	if _shown_cards == cards and _shown_color == color:
+		_shown_hint = hint
+		_shown_interactive = interactive
+		for cv in _cards:
+			cv.update_interaction(hint, interactive)
+		return
+	var previous := _shown_cards.duplicate()
+	_pending_draws.clear()
 	_shown_cards = cards.duplicate()
 	_shown_color = color
 	_shown_hint = hint
@@ -43,7 +52,20 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable) -> 
 		cv.setup(cards[i], color, hint, interactive)
 		cv.card_pressed.connect(_on_card_pressed)
 		_cards.append(cv)
+		if drawn.has(cards[i]) and not previous.has(cards[i]):
+			_pending_draws.append(cv)
+			cv.hide()
 	_layout(false)
+	if not defer_draw:
+		play_pending_draws()
+
+
+func play_pending_draws() -> void:
+	for cv in _pending_draws:
+		if is_instance_valid(cv):
+			cv.show()
+			cv.deal_in()
+	_pending_draws.clear()
 
 
 func _layout(animate: bool) -> void:

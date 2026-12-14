@@ -46,6 +46,29 @@ func setup(p_card: HeroCard, p_color: Color, hint_text: String, p_interactive: b
 		modulate = Color(0.78,0.83,0.89)
 
 
+func update_interaction(hint: String, enabled: bool) -> void:
+	_hint = hint
+	interactive = enabled
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if interactive else Control.CURSOR_ARROW
+	modulate = Color.WHITE if interactive else Color(0.78,0.83,0.89)
+	queue_redraw()
+
+
+## Short, non-blocking deal from above/right into the fan.
+func deal_in() -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	position = base_position + Vector2(110,-170)
+	rotation = base_rotation + 0.16
+	scale = Vector2.ONE * 0.91
+	z_index = 20
+	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self,"position",base_position,0.30)
+	_tween.tween_property(self,"rotation",base_rotation,0.30)
+	_tween.tween_property(self,"scale",Vector2.ONE,0.30)
+	_tween.chain().tween_callback(func(): z_index = 50 if hovering else 0)
+
+
 func _draw() -> void:
 	var w := size.x - BORDER*2
 	var h := lerpf(REST_HEIGHT, size.y, _expanded)

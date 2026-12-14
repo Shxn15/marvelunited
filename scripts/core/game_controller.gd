@@ -393,7 +393,7 @@ func _villain_spawn(card: MasterPlanCard) -> void:
 		var li: int = (villain.location + int(offsets[key]) + n) % n
 		for t in [Sym.THUG, Sym.CIVILIAN]:
 			for i in toks.count(t):
-				steps.append(place_token.bind(li, t))
+				steps.append(place_token.bind(li, t, key))
 	_add_steps(steps)
 
 
@@ -405,7 +405,7 @@ func _villain_special(card: MasterPlanCard) -> void:
 	queue_effects(card.special_effects, {"location": villain.location})
 
 
-func place_token(loc_index: int, token: String) -> void:
+func place_token(loc_index: int, token: String, spawn_key := "") -> void:
 	if game_over:
 		return
 	var origin := loc_index
@@ -418,13 +418,13 @@ func place_token(loc_index: int, token: String) -> void:
 		log_msg("  Überlauf in %s → %s." % [locations[origin].name, locations[loc_index].name])
 	var loc: LocationState = locations[loc_index]
 	if loc.add_token(token):
-		cue({"kind":"drop","location":loc_index,"origin":origin,"slot":loc.tokens.size()-1,"token":token})
+		cue({"kind":"drop","location":loc_index,"origin":origin,"slot":loc.tokens.size()-1,"token":token,"spawn_key":spawn_key})
 		log_msg("  +1 %s in %s." % [Sym.label(token), loc.name])
 		if villain.full_board_loss and locations.all(func(l): return l.free_slots() == 0):
 			_lose("Alle Orte sind vollständig belegt.")
 	else:
 		log_msg("  [color=#ffab40]Überlauf in %s![/color] %s" % [loc.name, villain.overflow_text])
-		cue({"kind":"overflow", "location":loc_index, "token":token, "message":villain.overflow_text})
+		cue({"kind":"overflow", "location":loc_index, "token":token, "message":villain.overflow_text, "spawn_key":spawn_key, "origin":origin})
 		queue_effects(villain.overflow_effects, {"location": loc_index})
 
 
@@ -472,6 +472,7 @@ func _start_hero_turn() -> void:
 	h.protect_last_card = false
 	log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
 	# 1. Karte ziehen
+	var hand_before_draw := h.hand.duplicate()
 	if h.ko:
 		h.ko = false
 		var target := int(scenario.get("ko_draw", 4))
@@ -486,6 +487,7 @@ func _start_hero_turn() -> void:
 		log_msg("  %s hat keine Karte zum Spielen." % h.name)
 		_add_steps([_finish_hero_turn.bind(false)])
 		return
+	turn["drawn_cards"] = h.hand.filter(func(card): return not hand_before_draw.has(card))
 	phase = Phase.HERO_PLAY
 	var loc: LocationState = locations[h.location]
 	if loc.has_active_threat() and loc.threat.trigger == "hero_starts":

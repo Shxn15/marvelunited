@@ -530,6 +530,9 @@ func _build_hand() -> void:
 	hand_view.offset_right = 0
 	hand_view.offset_top = -HAND_H
 	_root.add_child(hand_view)
+	banner.visibility_changed.connect(func():
+		if not banner.visible:
+			hand_view.play_pending_draws())
 
 
 func _build_right_panel() -> void:
@@ -918,7 +921,7 @@ func _refresh_actions_and_hand() -> void:
 	if game.game_over or h == null:
 		hand_view.show_hand([], Color.WHITE, "", Callable())
 	elif game.phase == GameController.Phase.HERO_PLAY:
-		hand_view.show_hand(h.hand, h.color, "Ausspielen", _play_index)
+		hand_view.show_hand(h.hand, h.color, "Ausspielen", _play_index, game.turn.get("drawn_cards", []), banner.visible)
 	else:
 		for a in game.get_actions():
 			if a.kind == "end_turn":
@@ -929,7 +932,7 @@ func _refresh_actions_and_hand() -> void:
 func _show_hand_readonly(h: HeroState) -> void:
 	if h == null:
 		return
-	hand_view.show_hand(h.hand, h.color, "", Callable())
+	hand_view.show_hand(h.hand, h.color, "", Callable(), game.turn.get("drawn_cards", []) if game.phase == GameController.Phase.HERO_PLAY else [], banner.visible)
 
 
 func _play_index(i: int) -> void:
