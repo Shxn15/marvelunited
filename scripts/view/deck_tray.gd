@@ -1,0 +1,158 @@
+class_name DeckTray
+extends Control
+## Kartenrücken der aktuellen Partie. Ein eigener Pfeil pro Tischseite.
+
+signal expansion_changed
+const CARD := Vector2(68, 96)
+const STRIDE := 77
+const TAB := 36
+const INK := Color("#071222")
+const TRIM := Color("#91b3d2")
+var expanded := true
+var covers: Array[Texture2D] = []
+var slots: Array[Control] = []
+var toggle: Button
+var _actors: Array
+var _hostile: bool
+var _game: GameController
+var _hovered := -1
+var _slide: Tween
+var _openness := 1.0:
+	set(value):
+		_openness = value
+		_layout()
+
+
+func setup(game: GameController, hostile: bool) -> void:
+	_game = game
+	_hostile = hostile
+	_actors = [game.villain] if hostile else game.heroes
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	size = Vector2(_actors.size() * STRIDE + TAB, 108)
+	set_anchors_preset(PRESET_BOTTOM_LEFT if hostile else PRESET_BOTTOM_RIGHT)
+	offset_left = 22 if hostile else -size.x - 22
+	offset_right = 22 + STRIDE + TAB if hostile else -22
+	offset_top = -126
+	offset_bottom = -18
+	for i in _actors.size():
+		var actor = _actors[i]
+		var back := ""
+		if hostile:
+			back = game.db.villains[actor.id].get("back","")
+		var cover: Texture2D = load(back) if not back.is_empty() and ResourceLoader.exists(back) else TableStyle.hud_portrait(actor.id)
+		covers.append(cover)
+		var hit := Control.new()
+		hit.size = CARD + Vector2(0,7)
+		hit.mouse_entered.connect(_hover.bind(i))
+		hit.mouse_exited.connect(_hover.bind(-1))
+		add_child(hit)
+		slots.append(hit)
+	toggle = Button.new()
+	toggle.flat = true
+	toggle.focus_mode = Control.FOCUS_NONE
+	toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	toggle.size = Vector2(TAB,40)
+	toggle.position.y = size.y - 42
+	for state in ["normal","hover","pressed"]:
+		toggle.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	toggle.mouse_entered.connect(queue_redraw)
+	toggle.mouse_exited.connect(queue_redraw)
+	toggle.pressed.connect(_toggle)
+	add_child(toggle)
+	_layout()
+
+
+func _hover(index: int) -> void:
+	_hovered = index
+	queue_redraw()
+
+
+func _layout() -> void:
+	# Collapse into the corner, keeping only the handle on the table.
+	toggle.position.x = STRIDE * _openness if _hostile else (size.x-TAB) * (1.0-_openness)
+	for i in slots.size():
+		slots[i].position = Vector2(0 if _hostile else TAB + 9 + i * STRIDE, 4 + 128 * (1.0 - _openness))
+		slots[i].visible = _openness > 0.0
+	toggle.tooltip_text = ("Schurkendeck" if _hostile else "Heldendecks") + (" einklappen" if expanded else " ausklappen")
+	queue_redraw()
+
+
+func _toggle() -> void:
+	expanded = not expanded
+	_hovered = -1
+	if _slide and _slide.is_valid():
+		_slide.kill()
+	_slide = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	_slide.tween_property(self,"_openness",1.0 if expanded else 0.0,0.22)
+	expansion_changed.emit()
+
+
+func draw_origin() -> Rect2:
+	if not expanded:
+		return toggle.get_global_rect()
+	return Rect2(slots[0].global_position,CARD)
+
+
+func count_text(i: int) -> String:
+	var count: int = _actors[i].deck.size()
+	return "%s   ·   %d %s" % [_actors[i].name,count,"Karte" if count == 1 else "Karten"]
+
+
+## Also used on the moving master plan until it turns edge-on.
+static func draw_back(canvas: CanvasItem, box: Rect2, texture: Texture2D, color: Color, actor_name: String) -> void:
+	canvas.draw_rect(box,INK)
+	var inner := box.grow(-2.0)
+	canvas.draw_rect(inner,color.darkened(0.55))
+	if texture:
+		var s := texture.get_size()
+		var crop := Vector2(minf(s.x,s.y*CARD.aspect()),minf(s.y,s.x/CARD.aspect()))
+		canvas.draw_texture_rect_region(texture, inner, Rect2((s-crop)*0.5,crop))
+	else:
+		canvas.draw_string(TableStyle.display_font,box.get_center()+Vector2(-12,10),actor_name.left(1),HORIZONTAL_ALIGNMENT_CENTER,24,24)
+	canvas.draw_rect(inner,color.lightened(0.25),false,1.5)
+
+
+func _draw() -> void:
+	var tab := toggle.get_rect()
+	var edge := TableStyle.panel(Color("#10223bea"),0,7)
+	edge.set_border_width_all(1)
+	edge.border_color = TableStyle.GOLD if toggle.is_hovered() else TRIM
+	draw_style_box(edge,tab)
+	var c := tab.get_center()
+	var dy := 4.0 if expanded else -4.0
+	draw_polyline(PackedVector2Array([c+Vector2(-8,-dy),c+Vector2(0,dy),c+Vector2(8,-dy)]),edge.border_color,3.3,true)
+	if _openness <= 0.0:
+		return
+	for i in slots.size():
+		var actor = _actors[i]
+		var count: int = actor.deck.size()
+		var box := Rect2(slots[i].position,CARD)
+		var tint: Color = actor.color
+		var active: bool = _game.phase == GameController.Phase.VILLAIN if _hostile else _game.phase in [GameController.Phase.HERO_PLAY,GameController.Phase.HERO_ACTIONS] and _game.active_hero() == actor
+		if i == _hovered:
+			box.position.y -= 5
+		if i == _hovered or active:
+			var rim := TableStyle.panel(INK,0,3)
+			rim.set_border_width_all(2)
+			rim.border_color = TableStyle.GOLD
+			rim.shadow_color = Color(1.0,0.69,0.12,0.43)
+			rim.shadow_size = 8
+			draw_style_box(rim,box.grow(2))
+		if count == 0:
+			draw_rect(box,Color("#081728dd"))
+			draw_rect(box,tint,false,1.5)
+			draw_string(TableStyle.name_font,box.position+Vector2(0,55),"LEER",HORIZONTAL_ALIGNMENT_CENTER,CARD.x,18)
+			continue
+		for layer in range(mini(3,count-1),0,-1):
+			var paper := Rect2(box.position + Vector2(0,layer * 2.7),CARD)
+			draw_rect(paper,INK)
+			draw_rect(paper.grow(-1),TRIM)
+		draw_back(self,box,covers[i],tint,actor.name)
+	if _hovered >= 0:
+		var label := count_text(_hovered)
+		var w := ceilf(TableStyle.body_font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+24
+		var left := clampf(slots[_hovered].position.x + CARD.x/2 - w/2,-global_position.x+10,get_viewport_rect().size.x-global_position.x-w-10)
+		var bubble := Rect2(left,-48,w,36)
+		draw_style_box(edge,bubble)
+		draw_string(TableStyle.body_font,bubble.position+Vector2(0,24),label,HORIZONTAL_ALIGNMENT_CENTER,w,16,Color.WHITE)

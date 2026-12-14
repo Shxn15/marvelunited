@@ -6,7 +6,11 @@ Wählt zwei bis vier der 22 Helden und spielt am selben Rechner gegen **Ultron**
 
 Jeder Schurke hat ein eigenes Deck mit zwölf zufällig gemischten Masterplänen. Sechs der acht Orte kommen ins Spiel. Auf jedem liegt eine zufällig zugewiesene Gefahrenkarte über dem Zugende-Effekt. Sobald die Gefahr beseitigt ist, wird der Effekt sichtbar und nutzbar.
 
-**Leertaste im Schurkenzug** schaltet zwischen normalem und sechsfachem Tempo um. Bewegung, BAM!, Gefahren und das Platzieren von Markern werden einzeln gezeigt. Bei einer Entscheidung pausiert die Wiedergabe. Danach und bei jedem Zugwechsel gilt wieder normales Tempo.
+**Schurkenzug mitlesen** · Die oberste Karte dreht sich vom Schurkendeck nach links ins Bild. Auf der Karte leuchtet der nächste Schritt auf, darunter steht die Erklärung auf Deutsch. Der Schurke bewegt sich erst danach. BAM! und Sondertexte vergrößern sich, ausgelöste Gefahren leuchten am jeweiligen Ort. Bei Personenmarkern seht ihr zuerst die Mitte und dann beide Nachbarorte. Ein voller Ort wird markiert. Bei Ultron könnt ihr dem Marker bis zum nächsten freien Platz folgen.
+
+**Leertaste** überspringt jeweils die aktuelle Einblendung oder den aktuellen Schritt mit seinen Animationen. Der nächste läuft in normalem Tempo. Halten überspringt keine weiteren Schritte. Bei einer Entscheidung bleibt die Karte sichtbar, bis ihr gewählt habt.
+
+**Kartenstapel** · Unten links liegt das Schurkendeck, rechts liegen die zwei bis vier Heldendecks in Zugreihenfolge. Mit den beiden Pfeilen klappt ihr die Seiten unabhängig voneinander ein und aus. Haltet die Maus über einen Stapel, um den Namen und die verbleibende Kartenanzahl zu sehen.
 
 ## Red Skull
 
@@ -51,7 +55,7 @@ Ant-Man, Black Widow, Captain America, Captain Marvel, Hulk, Iron Man und Wasp b
 2. **Aktionen einsetzen.** Links stehen die verwendeten Symbole im Verhältnis zur Gesamtzahl. Verbleibende Symbole sind farbig markiert. Der Blitz aktiviert die Sonderfähigkeit. Der Joker öffnet eine Auswahl.
 3. **Figur bewegen.** Ziehe die aktive Miniatur mit der linken Maustaste auf ein leuchtendes Plättchen. Alternativ klickst du erst auf den grünen Pfeil und dann auf das Ziel. Die Zahl am Ort zeigt, wie viele Schritte die kürzeste Strecke kostet. Rechtsklick, Esc oder ein ungültiges Ziel brechen die Bewegung kostenlos ab.
 4. **Retten und kämpfen.** Klicke direkt auf einen leuchtenden blauen oder roten Marker. Über Stern und Faust kannst du die Aktion auch links wählen. Bei mehreren Zielen öffnet sich eine Auswahl. Die Gefahrenkarte, der Totenkopf und ein verwundbarer Schurke am eigenen Ort sind ebenfalls anklickbar.
-5. **Zug abschließen.** Unten rechts kannst du den Zug beenden oder dabei den freigespielten Ortseffekt nutzen. Die Einblendung beim Zugwechsel lässt sich per Klick oder Esc überspringen. Im Schurkenzug aktiviert die Leertaste zugleich den Schnelllauf.
+5. **Zug abschließen.** Unten rechts über den Heldendecks kannst du den Zug beenden oder dabei den freigespielten Ortseffekt nutzen. Die Einblendung beim Zugwechsel lässt sich per Klick, Esc oder Leertaste überspringen.
 
 **Kamera und Übersicht**
 
@@ -98,7 +102,7 @@ Das orange Ausrufezeichen kennzeichnet Krisen an den Figuren und offene Entschei
 **Schurkenzug** (das Spiel beginnt damit). Der Schurke zieht eine Masterplan-Karte und arbeitet sie von oben nach unten ab:
 1. Im Uhrzeigersinn bewegen. Danach lösen „Schurke kommt an“-Bedrohungen am Zielort aus, auch bei Bewegung 0.
 2. BAM!: der Effekt des Schurken-Tableaus plus alle BAM!-Bedrohungen.
-3. Handlanger und Zivilisten platzieren (links / Schurkenort / rechts, im Uhrzeigersinn, jeweils erst Handlanger). Ist kein Platz frei, greift der Überlauf-Effekt.
+3. Handlanger und Zivilisten platzieren. Die Regeln verteilen sie wie bisher im Uhrzeigersinn von links über die Mitte nach rechts, jeweils zuerst Handlanger. Die Animation zeigt die Mitte zuerst. Ein goldener Platz kann bereits für einen Überlauf von links reserviert sein.
 4. Spezialeffekt.
 
 **Heldenzug**
@@ -154,6 +158,9 @@ scripts/view/            <- Darstellung
   board_view.gd          3D-Brett, Kamera, Licht, Miniaturen
   mission_dashboard.gd   Schurkenkarte, Missionsfortschritt und Belohnungen
   board_playback.gd      Schurkenzug und Markerflüge in der Reihenfolge der Regelschritte
+  master_plan_view.gd    Aufdecken, Leuchtkonturen und Schritterklärungen
+  deck_tray.gd           Einklappbare Kartenstapel mit Restkartenanzeige
+  comic_impact.gd        Rauchwelle, Landungen und BAM!-Effekte
   board_mesh.gd          Kartengeometrie, Druckflächen und Schatten
   location_view.gd       ein Ort (Plattform, Markerplätze, Bedrohung)
   puck.gd                Figur, Sockel und Bewegungsanimation
@@ -171,7 +178,8 @@ tests/board_test.gd      Import, Spielfiguren, Kamera und Kartenauswahl
 tests/locations_test.gd  Ortsregeln und alle 28 möglichen Kombinationen
 tests/ultron_test.gd     12 Karten, 6 Bedrohungen, Schaden und Überlauf
 tests/villains_test.gd   Karten, Krisen, Furcht, Fallen und Schergen
-tests/villain_ui_test.gd Auswahl, Schnelllauf, Entscheidungsstopps und Würfel
+tests/villain_ui_test.gd Auswahl, Schrittsprünge, Entscheidungsstopps und Würfel
+tests/master_plan_test.gd Kartenbereiche, Decks, Markerwellen und Überläufe
 tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
@@ -249,6 +257,7 @@ godot --headless --script res://tests/ultron_test.gd
 godot --headless --script res://tests/new_heroes_test.gd
 godot --headless --script res://tests/villains_test.gd
 godot --headless --script res://tests/villain_ui_test.gd
+godot --headless --script res://tests/master_plan_test.gd
 godot --headless --script res://tests/playback_test.gd
 godot --headless --script res://tests/sim_test.gd
 godot --headless --script res://tests/sim_test.gd -- red_skull

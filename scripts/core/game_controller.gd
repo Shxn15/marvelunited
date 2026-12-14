@@ -63,6 +63,10 @@ var _queue: Array = []
 var _staging: Array = []
 var _in_step := false
 var _processing := false
+# Printed placements share one presentation boundary. Resolve them in rule
+# order (including nested overflow effects) so saves and bot games stay equal.
+var _collecting_placements := false
+var _placement_cues: Array[Dictionary] = []
 
 
 # ================================================================== Setup
@@ -151,6 +155,7 @@ func _shuffle(arr: Array) -> void:
 ## Beim Schließen der Szene können noch Rückrufe auf diese Partie verweisen.
 func abandon() -> void:
 	pending.clear()
+	_placement_cues.clear()
 	_queue.clear()
 	_staging.clear()
 	_clear_rapid_attacks()
@@ -158,6 +163,9 @@ func abandon() -> void:
 
 func cue(event: Dictionary) -> void:
 	if paced and not presentation.get_connections().is_empty():
+		if _collecting_placements:
+			_placement_cues.append(event)
+			return
 		waiting = true
 		event["comic"] = comic_animations
 		presentation.emit(event)
@@ -195,6 +203,8 @@ func process() -> void:
 	while not waiting and not game_over and pending.is_empty() and not _queue.is_empty():
 		var step: Callable = _queue.pop_front()
 		_exec_step(step)
+	if _collecting_placements and (game_over or not pending.is_empty()):
+		_publish_placements()
 	_processing = false
 	changed.emit()
 
@@ -343,8 +353,8 @@ func _villain_move(card: MasterPlanCard) -> void:
 		log_msg("  Toony Web verhindert die Schurkenbewegung.")
 	villain.location = ((villain.location + movement * card.direction) % n + n) % n
 	var loc: LocationState = locations[villain.location]
+	cue({"kind":"move","from":origin,"steps":movement,"direction":card.direction})
 	if movement > 0:
-		cue({"kind":"move","from":origin,"steps":movement,"direction":card.direction})
 		log_msg("  %s bewegt sich %d Ort(e) nach %s." % [villain.name, movement, loc.name])
 	else:
 		log_msg("  %s bleibt in %s." % [villain.name, loc.name])
@@ -361,7 +371,7 @@ func _villain_bam(card: MasterPlanCard) -> void:
 
 func trigger_bam(include_threats: bool) -> void:
 	log_msg("  [color=#ffd54f][b]BAM![/b][/color] %s" % villain.bam_text)
-	cue({"kind":"bam","message":villain.bam_text})
+	cue({"kind":"bam","message":villain.bam_text,"printed":include_threats})
 	queue_effects(villain.bam_effects, {"location": villain.location})
 	if include_threats:
 		for loc in locations:
@@ -374,7 +384,7 @@ func _trigger_threat(loc: LocationState) -> void:
 	if not loc.has_active_threat():
 		return
 	var t := loc.threat
-	cue({"kind":"effect","title":t.name,"location":loc.index,"message":t.text,"art":t.art})
+	cue({"kind":"effect","title":t.name,"location":loc.index,"message":t.text,"art":t.art,"trigger":t.trigger})
 	var context := {"location": loc.index, "threat": t}
 	if t.trigger == "hero_starts":
 		context.hero = active_hero()
@@ -394,13 +404,23 @@ func _villain_spawn(card: MasterPlanCard) -> void:
 		for t in [Sym.THUG, Sym.CIVILIAN]:
 			for i in toks.count(t):
 				steps.append(place_token.bind(li, t, key))
+	if paced and not steps.is_empty():
+		_collecting_placements = true
+		steps.append(_publish_placements)
 	_add_steps(steps)
+
+
+func _publish_placements() -> void:
+	_collecting_placements = false
+	for event in _placement_cues:
+		cue(event)
+	_placement_cues.clear()
 
 
 func _villain_special(card: MasterPlanCard) -> void:
 	if card.special_effects.is_empty():
 		return
-	cue({"kind":"effect","title":card.name,"location":villain.location,"message":card.special_text,"art":card.art})
+	cue({"kind":"effect","title":card.name,"location":villain.location,"message":card.special_text,"art":card.art,"trigger":"special"})
 	log_msg("  Spezialeffekt: %s" % card.special_text)
 	queue_effects(card.special_effects, {"location": villain.location})
 
@@ -433,7 +453,7 @@ func add_crisis(target, amount := 1) -> void:
 		crisis_tokens[target] = int(crisis_tokens.get(target, 0)) + amount
 		log_msg("  %s erhält %d Krisenmarker." % [target.name, amount])
 		if target is LocationState or target is HeroState:
-			cue({"kind":"crisis", "title":target.name, "amount":amount,
+			cue({"kind":"crisis", "title":target.name, "amount":amount, "target":target, "total":crisis_tokens[target],
 				"location":target.index if target is LocationState else target.location})
 
 

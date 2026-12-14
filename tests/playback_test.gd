@@ -21,11 +21,13 @@ func _finish_animation() -> void:
 
 
 func run() -> void:
+	preload("res://tests/base_match.gd").prepare(root)
 	Engine.time_scale = 15
 	scene = load("res://scenes/main.tscn").instantiate()
 	scene.setup_seed = 16
 	root.add_child(scene)
 	g = scene.game
+	g.comic_animations = true
 	b = scene.board
 	assert(g.waiting and scene.playback.events.front().kind == "reveal")
 	var start := g.villain.location
@@ -81,10 +83,13 @@ func run() -> void:
 	for step in 3:
 		g.perform({"kind":"threat","symbol":Sym.HEROIC})
 		if step < 2:
+			assert(not view._stamps[step].visible)
+			await _finish_animation()
 			assert(view._stamps[step].visible and view._icon.visible)
 	assert(events.back().token == "threat" and events.back().slot == -1)
-	assert(dash.cards.threat.visible and not view._icon.visible and not view.threat_card.visible)
+	assert(dash.cards.threat.visible and view._icon.visible and view.threat_card.visible)
 	await _finish_animation()
+	assert(not view._icon.visible and not view.threat_card.visible)
 	assert(not dash.cards.threat.visible and g.villain_interval == 2 and not g.can_damage_villain())
 	g.missions[1].progress = 8
 	g.perform({"kind":"attack_thug"})
@@ -93,7 +98,10 @@ func run() -> void:
 	var n := events.size()
 	loc.tokens = [Sym.THUG,Sym.CIVILIAN]
 	g.perform({"kind":"attack_thug"})
-	assert(events.size() == n and g.missions[1].progress == 9)
+	# The strike still plays, but a full mission gets no second transfer.
+	assert(events.size() == n + 1 and events.back().kind == "thug_hit")
+	assert(g.missions[1].progress == 9)
+	await _finish_animation()
 	var hands := g.heroes.map(func(hero): return hero.hand.size())
 	g.missions[0].progress = 8
 	g.perform({"kind":"rescue"})

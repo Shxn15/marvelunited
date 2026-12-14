@@ -54,6 +54,8 @@ var _decision: PanelContainer
 var _last_story := []
 var _hover_timer: Timer
 var hand_view: HandView
+var villain_deck: DeckTray
+var hero_decks: DeckTray
 var _root: Control
 var _log_panel: PanelContainer
 var _log: RichTextLabel
@@ -107,6 +109,14 @@ func setup() -> void:
 	_build_storyline()
 	_build_controls()
 	_build_hand()
+	villain_deck = DeckTray.new()
+	_root.add_child(villain_deck)
+	villain_deck.setup(game,true)
+	hero_decks = DeckTray.new()
+	_root.add_child(hero_decks)
+	hero_decks.setup(game,false)
+	hero_decks.expansion_changed.connect(_align_end_actions)
+	_align_end_actions()
 	_build_right_panel()
 	_build_log()
 	_build_tooltip()
@@ -471,7 +481,6 @@ func _build_controls() -> void:
 	_end_actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_end_actions.offset_right = -28
 	_end_actions.offset_left = -275
-	_end_actions.offset_bottom = -34
 	_end_actions.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_end_actions.add_theme_constant_override("separation",9)
 	_root.add_child(_end_actions)
@@ -505,6 +514,11 @@ func _build_controls() -> void:
 	_actions_box.minimum_size_changed.connect(func():
 		choices.custom_minimum_size.y = minf(465,_actions_box.get_combined_minimum_size().y)
 		_decision.reset_size.call_deferred())
+
+
+func _align_end_actions() -> void:
+	var margin := 145 if hero_decks.expanded else 70
+	_end_actions.position.y = _root.size.y - margin - _end_actions.size.y
 
 
 func _end_button(action: Dictionary) -> void:
@@ -758,6 +772,8 @@ func _rich(parent: Control) -> RichTextLabel:
 func refresh() -> void:
 	if game == null:
 		return
+	villain_deck.queue_redraw()
+	hero_decks.queue_redraw()
 	_log.text = "\n".join(game.log_lines)
 	_refresh_villain()
 	_refresh_missions()

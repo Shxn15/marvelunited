@@ -23,6 +23,7 @@ func _new_card(hero_index: int, id: String) -> void:
 
 func _init() -> void:
 	db.load_all()
+	db.scenario["location_pool"] = preload("res://tests/base_match.gd").LOCATIONS.duplicate()
 	var decks := {
 		"iron_man":["M","M","MH","MA","H","H","HH","A","AA","AA","J","JJ"],
 		"black_widow":["M","MH","MH","MA","HH","A","AA","J","JJ","A","A","A"]

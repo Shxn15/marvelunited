@@ -49,6 +49,7 @@ func _place() -> void:
 
 
 func run() -> void:
+	preload("res://tests/base_match.gd").prepare(root)
 	main = load("res://scenes/main.tscn").instantiate()
 	main.animate_turns = false
 	main.setup_seed = 16  # Doppel-Joker auf der Hand, kein Virus am Startort.

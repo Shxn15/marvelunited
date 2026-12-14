@@ -188,6 +188,7 @@ func _check_pool() -> void:
 		assert(match_game.locations.size() == 6)
 		for location in match_game.locations:
 			assert(pool.has(location.id) and not excluded.has(location.id))
+		match_game.abandon()
 	db.scenario["location_pool"] = previous
 	var path := "user://location_pool_test.cfg"
 	assert(catalog.save_excluded(excluded, path))

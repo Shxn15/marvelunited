@@ -73,7 +73,8 @@ func _layout(animate: bool) -> void:
 	var w := size.x
 	var card_w := CardView.CARD_SIZE.x
 	var card_h := CardView.CARD_SIZE.y
-	var spacing := minf(card_w * 0.965, (w - card_w - 40.0) / maxf(1.0, n - 1))
+	# Keep both corners clear for the draw piles, even after extra draws.
+	var spacing := minf(card_w * 0.965, (w - card_w - 770.0) / maxf(1.0, n - 1))
 	var spread := minf(MAX_SPREAD, MAX_ANGLE_PER_CARD * (n - 1))
 	var base_y := size.y - VISIBLE_HEIGHT
 	for i in n:

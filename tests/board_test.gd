@@ -244,8 +244,9 @@ func _check_continuous_motion(board: BoardView) -> void:
 	pawn.move_to(dest)
 	assert(pawn._tween == motion)
 	for i in 4:
-		if pawn.is_moving():
-			motion.custom_step(0.09)
+		# Four probes inside the 0.264 s swish, before the tween completes.
+		assert(pawn.is_moving())
+		motion.custom_step(0.05)
 		var before := pawn.position
 		pawn.move_to(dest)
 		assert(pawn._tween == motion and pawn.position.is_equal_approx(before))

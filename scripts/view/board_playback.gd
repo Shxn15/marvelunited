@@ -1,94 +1,71 @@
 class_name BoardPlayback
 extends Node
-## Der Controller meldet die Ergebnisse eines Schrittes vor dem Zeichnen.
-## Alle zugehörigen Animationen laufen vor der nächsten Regel oder Eingabe.
+## A step is one part of the print together with its consequences. Only
+## resume the controller after all visible results have reached their targets.
 
 const BAM := preload("res://assets/textures/tokens/bam.svg")
 const LIFE := preload("res://assets/textures/tokens/life.svg")
+const CRISIS := preload("res://assets/textures/tokens/crisis.svg")
 const ACCENT := Color("#ff694c")
 var board: BoardView
 var hud: Hud
 var game: GameController
 var events: Array[Dictionary] = []
 var running := false
+var villain_turn := false
+var plan: MasterPlanView
+var skipping := false
 var _panel: PanelContainer
 var _heading: Label
 var _icon: TextureRect
 var _caption: Label
-var _speed_hint: Label
 var _stage: Label
 var _slide: Tween
-var _animation: Tween
-var _walking := false
-var _plan_card: MasterPlanCard
-var _plan_steps: HBoxContainer
-var _plan_spawn: HBoxContainer
-var _plan_groups: Dictionary = {}
-var _plan_active := ""
-var villain_turn := false
-var fast := false
-const FAST_SPEED := 6.0
+var _visible_crises := 0
 
 
 func on_turn(actor_id: String, _name: String) -> void:
 	villain_turn = actor_id == game.villain.id
-	_plan_card = null
-	_plan_active = ""
-	if _plan_steps:
-		_plan_steps.hide()
-		_plan_spawn.hide()
-	_set_speed(false)
+	skipping = false
+	if plan:
+		plan.clear()
+	if _panel:
+		_panel.hide()
 
 
 func _input(event: InputEvent) -> void:
-	if not villain_turn or not game.waiting or not event is InputEventKey or event.keycode != KEY_SPACE:
+	if not villain_turn or not event is InputEventKey or event.keycode != KEY_SPACE:
 		return
-	# Auch Wiederholungen abfangen, damit ein gehaltener Tastendruck nie
-	# eine Option bestätigt. Nur der erste Druck schaltet das Tempo um.
+	# Consume key repeats and releases, including while a choice has focus.
 	get_viewport().set_input_as_handled()
-	if event.pressed and not event.echo:
-		if hud.banner.visible:
-			hud.banner.finish()
-		_set_speed(not fast)
-
-
-func _set_speed(value: bool) -> void:
-	fast = value
-	if _animation and _animation.is_valid():
-		_animation.set_speed_scale(_speed())
-	if _walking:
-		_sync_movement_speed()
-	if fast and _slide and _slide.is_valid():
-		_slide.kill()
-		_panel.position.x = 18
-	if _speed_hint:
-		_speed_hint.text = "×6   •   LEERTASTE   ›   NORMAL" if fast else "LEERTASTE   »   SPULEN"
-		_speed_hint.visible = villain_turn
-
-
-func _sync_movement_speed() -> void:
-	# Keep the same movement speed multiplier when toggling fast-forward.
-	for puck in board.hero_pucks + [board.villain_puck]:
-		if puck._tween and puck._tween.is_valid():
-			puck._tween.set_speed_scale(_speed())
-
-
-func _speed() -> float:
-	return FAST_SPEED if fast else 1.0
+	if not event.pressed or event.echo:
+		return
+	if hud.banner.visible:
+		hud.banner.finish()
+	elif game.waiting and game.pending.is_empty():
+		skipping = true
+		for child in hud._root.get_children():
+			if child is ComicImpact:
+				child.hide()
 
 
 func _delay(seconds: float) -> void:
 	var remaining := seconds
-	while remaining > 0.0:
+	while remaining > 0.0 and not skipping:
 		await get_tree().process_frame
-		remaining -= get_process_delta_time() * _speed()
+		remaining -= get_process_delta_time()
 
 
 func _play(tween: Tween) -> void:
-	_animation = tween
-	tween.set_speed_scale(_speed())
-	await tween.finished
-	_animation = null
+	# Seek the current animation to its exact end, including landing callbacks.
+	# Killing it on Space would leave hidden markers or a half-turned card.
+	tween.pause()
+	while tween.is_valid():
+		if not skipping:
+			await get_tree().process_frame
+		if not tween.custom_step(60.0 if skipping else get_process_delta_time()):
+			break
+	tween.kill()
 
 
 func enqueue(event: Dictionary) -> void:
@@ -98,18 +75,36 @@ func enqueue(event: Dictionary) -> void:
 		_run.call_deferred()
 
 
-## Mehrere Marker können im selben Regelschritt erscheinen. Alle Ziele
-## bis zur jeweiligen Landung ausblenden, auch im ersten gerenderten Frame.
 func prepare() -> void:
 	if not game.waiting:
-		_set_speed(false)
+		skipping = false
 		if _panel:
 			_panel.hide()
+		if plan and game.game_over:
+			plan.clear()
+		if plan and plan.visible:
+			plan.paused = true
+			hud._decision.position.x = plan.position.x + plan.size.x + 22
+		else:
+			hud._decision.position.x = 22
 		return
-	for e in events:
+	if plan:
+		plan.paused = false
+	_visible_crises = 0
+	if game.villain.protected_by_location_crises:
+		for loc in game.locations:
+			_visible_crises += int(game.crisis_tokens.get(loc,0))
+	# Board.sync() sees the resolved state. Hide all not-yet-landed tokens,
+	# and rewind counters to the first value even with multiple overflows.
+	for i in range(events.size()-1,-1,-1):
+		var e := events[i]
 		match e.kind:
+			"reveal":
+				hud._storyline_box.get_child(-1).hide()
 			"plot":
-				board._core.set_plot(e.from)
+				_set_plot(e.from)
+			"crisis":
+				_set_crisis(e, false)
 			"drop":
 				board.location_views[e.location]._tokens[e.slot].hide()
 			"heroic_drop":
@@ -133,42 +128,28 @@ func _run() -> void:
 		var e: Dictionary = events.pop_front()
 		match e.kind:
 			"reveal":
-				var card: MasterPlanCard = e.card
-				var travel := "Bleibt am Ort" if card.move == 0 else "%d Schritte im Uhrzeigersinn" % card.move
-				if card.move == 1:
-					travel = "1 Schritt im Uhrzeigersinn"
-				if card.bam:
-					travel += "\nBAM!"
-				_plan_card = card
-				_show(card.name,ActionArt.front(card),"",true,"MASTERPLAN")
-				_build_plan_groups(card)
-				await _delay(0.85)
+				if not plan:
+					plan = MasterPlanView.new()
+					hud._root.add_child(plan)
+					plan.position = Vector2(22,Hud.TOP_H+18)
+				plan.take(e.card,game.villain,hud.villain_deck)
+				var flip := create_tween()
+				flip.tween_property(plan,"deal",1.0,0.78)
+				await _play(flip)
+				hud._storyline_box.get_child(-1).show()
+				await _delay(0.26)
 			"move":
-				_set_plan_active("move")
-				var index := int(e.from)
-				for step in e.steps:
-					index = posmod(index+int(e.direction),game.locations.size())
-					_show(game.locations[index].name,ActionArt.ICONS.move,
-						"Schritt %d von %d" % [step+1,e.steps],false,"BEWEGUNG")
-					board._place_pucks(true,index)
-					_walking = true
-					_sync_movement_speed()
-					await _pulse(index,0.86 if step < e.steps-1 else 1.18)
-					# Wait for the actual landing, not only a fixed delay.
-					while _figures_moving():
-						await get_tree().process_frame
-					_walking = false
-				board._place_pucks(false)
+				await _move(e)
 			"bam":
-				_set_plan_active("bam")
-				_show(game.locations[game.villain.location].name,BAM,e.message,true,"BAM!")
-				await _pulse(game.villain.location,0.65 if _plan_card else _reading_time(e.message))
+				await _bam(e)
 			"effect":
-				var art: Texture2D = load(e.art) if not e.art.is_empty() and ResourceLoader.exists(e.art) else null
-				_show(e.title,art,e.message,true,game.locations[e.location].name)
-				await _pulse(e.location,_reading_time(e.message))
-			"drop":
-				await _drop(e)
+				await _effect(e)
+			"drop","overflow":
+				if not str(e.get("spawn_key","")).is_empty():
+					events.push_front(e)
+					await _printed_placements()
+				else:
+					await _placement(e)
 			"thug_hit":
 				await _thug_hit(e)
 			"heroic_drop":
@@ -177,23 +158,100 @@ func _run() -> void:
 				await _transfer(e)
 			"damage":
 				_show(e.actor.name,LIFE,"%d Schaden" % e.amount,true,"SCHADEN")
-				await _pulse(e.actor.location,1.35)
-			"crisis":
-				var count := int(e.amount)
-				_show(e.title,preload("res://assets/textures/tokens/crisis.svg"),
-					"+%d %s" % [count,"Krise" if count == 1 else "Krisen"],false,"KRISE")
-				await _pulse(e.location,1.3)
+				await _pulse(e.actor.location,1.15)
 			"discard_tokens":
-				_show(game.locations[e.location].name, null, e.message, false,"MARKER ABLEGEN")
-				await _pulse(e.location,1.4)
-			"overflow":
-				_set_spawn_active(e)
-				_show(game.locations[e.location].name, LocationView.TOKENS[e.token], e.message, false,"ÜBERLAUF")
-				await _pulse(e.location,_reading_time(e.message))
-			"plot":
-				await _advance_plot(e)
+				_show(game.locations[e.location].name,null,e.message,false,"MARKER ABLEGEN")
+				await _pulse(e.location,1.35)
+			"plot","crisis":
+				await _counter(e)
 	running = false
 	game.resume_presentation()
+
+
+func _move(e: Dictionary) -> void:
+	skipping = false
+	var index := int(e.from)
+	var dest: String = game.locations[game.villain.location].name
+	var who := game.villain.name
+	if e.steps == 0:
+		var why := "Toony Web hält %s auf." % who if plan.card.move > 0 else "Der Pfeil zeigt 0."
+		plan.focus("move","Bewegung","%s %s bleibt am Ort %s." % [why,who,dest])
+		await _delay(0.50)
+		await _pulse(index,1.25)
+		return
+	var direction := "im Uhrzeigersinn" if e.direction > 0 else "gegen den Uhrzeigersinn"
+	var distance := "1 Ort" if e.steps == 1 else "%d Orte" % e.steps
+	plan.focus("move","Bewegung","%s zieht %s %s bis %s." % [who,distance,direction,dest])
+	await _delay(0.85)
+	for step in e.steps:
+		if skipping:
+			break
+		index = posmod(index+int(e.direction),game.locations.size())
+		board._place_pucks(true,index)
+		if e.steps > 1:
+			plan.describe("Bewegung","%s zieht %s.\n%d von %d  ·  %s" % [who,direction,step+1,e.steps,game.locations[index].name])
+		await _pulse(index,0.43 if step < e.steps-1 else 0.80)
+		while not skipping and _figures_moving():
+			await get_tree().process_frame
+	board._place_pucks(false)
+
+
+func _bam(e: Dictionary) -> void:
+	skipping = false
+	var index := game.villain.location
+	var title := game.villain.name + "  ·  BAM!" if e.printed else "K.O. löst BAM! aus"
+	var message: String = e.message
+	if not _hero_present(index):
+		message += " Kein Held vor Ort."
+	if plan and plan.visible:
+		plan.focus("bam" if e.printed else "",title,message)
+	else:
+		_show(title,BAM,message,true,game.locations[index].name)
+	await _delay(0.62)
+	if not skipping:
+		ComicImpact.play(hud._root,board.camera,board.villain_puck.global_position+Vector3.UP*0.85,
+			ComicImpact.Kind.BAM,1.95,game.villain.color,game.villain.id)
+	await _pulse(index,maxf(1.15,_reading_time(message)-0.62))
+
+
+func _hero_present(index: int) -> bool:
+	return game.heroes_at(index).any(func(h): return not h.ko)
+
+
+func _threat_text(e: Dictionary) -> String:
+	var loc: LocationState = game.locations[e.location]
+	var trigger := "BAM!" if e.trigger == "bam" else "Ankunft"
+	var prefix := "%s in %s löst die Gefahr aus. " % [trigger,loc.name]
+	if loc.threat and not loc.threat.effects.is_empty() and not _hero_present(e.location):
+		match loc.threat.effects[0].op:
+			"clone_spawn":
+				return prefix + "Kein Held kann den Klon aufhalten. 1 Handlanger erscheint."
+			"hydra_henchman":
+				return prefix + "Kein Held vor Ort. Niemand nimmt Schaden."
+	return prefix + str(e.message)
+
+
+func _effect(e: Dictionary) -> void:
+	skipping = false
+	var tile: LocationView = board.location_views[e.location]
+	var special: bool = e.trigger == "special"
+	var message: String = e.message
+	if plan and plan.visible:
+		if special:
+			plan.focus("special",e.title,message)
+		else:
+			message = _threat_text(e)
+			plan.focus("bam" if e.trigger == "bam" else "move",e.title,message)
+	else:
+		var art: Texture2D = load(e.art) if not e.art.is_empty() and ResourceLoader.exists(e.art) else null
+		_show(e.title,art,message,true,game.locations[e.location].name)
+	if not special and is_instance_valid(tile._threat_glow):
+		tile._threat_glow.show()
+	if special:
+		await _delay(0.48)
+	await _pulse(e.location,_reading_time(message))
+	if not special and is_instance_valid(tile._threat_glow):
+		tile._threat_glow.hide()
 
 
 func _figures_moving() -> bool:
@@ -204,7 +262,41 @@ func _figures_moving() -> bool:
 
 
 func _reading_time(message: String) -> float:
-	return clampf(1.0 + message.length() / 26.0, 2.0, 6.2)
+	return clampf(0.55 + message.length() / 31.0,1.65,5.60)
+
+
+func _counter(e: Dictionary) -> void:
+	if e.kind == "plot":
+		await _advance_plot(e)
+		return
+	var count := int(e.amount)
+	_show(e.title,CRISIS,"+%d %s" % [count,"Krise" if count == 1 else "Krisen"],false,"KRISE")
+	_set_crisis(e, true)
+	var marker: Node3D = board._crisis[e.target.index] if e.target is HeroState else board.location_views[e.location]._crisis
+	if not skipping:
+		ComicImpact.play(hud._root,board.camera,marker.global_position,ComicImpact.Kind.RIPPLE,1.05,Color("#ff9d26"))
+	await _pulse(e.location,0.92)
+
+
+func _set_crisis(e: Dictionary, placed: bool) -> void:
+	var count: int = e.total if placed else e.total-e.amount
+	if e.target is HeroState:
+		var tag := board._crisis[e.target.index]
+		tag.visible = count > 0
+		tag.get_child(0).text = str(count) if count > 1 else ""
+	else:
+		var tile: LocationView = board.location_views[e.location]
+		tile._crisis.visible = count > 0
+		tile._crisis_count.text = "×%d" % count
+		if game.villain.protected_by_location_crises:
+			_visible_crises += int(e.amount) if placed else -int(e.amount)
+			hud._plot.text = "KRISEN  ×%d" % _visible_crises
+
+
+func _set_plot(value: int) -> void:
+	var v := game.villain
+	board._core.set_plot(value)
+	hud._plot.text = "%s  %d/%d" % [v.plot_name.to_upper(),value,v.plot_max]
 
 
 func _advance_plot(e: Dictionary) -> void:
@@ -219,46 +311,209 @@ func _advance_plot(e: Dictionary) -> void:
 			step.tween_property(dashboard.plot_cube,"position",dest + Vector3.UP*0.16,0.19)
 			step.tween_property(dashboard.plot_cube,"position",dest,0.10)
 		await _play(step)
+	_set_plot(e.to)
 	await _delay(1.35)
 
 
 func _pulse(index: int, duration: float) -> void:
 	board.focus_event(index)
+	_highlight_location(index,ACCENT)
+	await _delay(duration)
+	board.location_views[index].set_highlight(false)
+
+
+func _printed_placements() -> void:
+	# Keep each overflow and its consequences with the printed source.
+	# The rules resolve clockwise. We show the middle, then both neighbours.
+	var waves := {"center":[],"sides":[]}
+	var key := ""
+	var plot := -1
+	for event in events:
+		var source := str(event.get("spawn_key",""))
+		if not source.is_empty():
+			key = "center" if source == "center" else "sides"
+		if event.kind == "plot" and plot < 0:
+			plot = event.from
+		waves[key].append(event)
+	events.clear()
+	# An overflow from the left can already own a centre slot in the rule
+	# result. Mark it until that incoming token is shown in the second wave.
+	var reserved: Array = waves.sides.filter(func(e):
+		return e.kind == "drop" and e.location == game.villain.location and e.origin != e.location)
+	for group in ["center","sides"]:
+		var wave: Array = waves[group]
+		if wave.is_empty():
+			continue
+		skipping = false
+		var heading := "Mitte" if group == "center" else "Nachbarorte"
+		var summary := _wave_text(wave)
+		for incoming in reserved:
+			var glow: MeshInstance3D = board.location_views[incoming.location]._glows[incoming.slot]
+			glow.material_override.set_shader_parameter("tint",TableStyle.GOLD)
+			glow.visible = group == "center"
+		if group == "center" and not reserved.is_empty():
+			summary += "\nGold markierte Plätze sind für Überlauf reserviert."
+		plan.focus(group,heading,summary)
+		await _delay(1.85 if group == "center" and not reserved.is_empty() else 0.74)
+		var direct := wave.filter(func(e): return e.kind == "drop" and e.location == e.origin)
+		if not direct.is_empty():
+			await _land_wave(direct)
+			await _delay(0.54)
+		for event in wave:
+			match event.kind:
+				"drop","overflow":
+					if event.kind == "overflow" or event.origin != event.location:
+						await _placement(event)
+				"plot":
+					# Rebase the visual counter when centre and left both overflow.
+					var delta: int = event.to-event.from
+					await _advance_plot({"from":plot,"to":plot+delta})
+					plot += delta
+				"crisis":
+					await _counter(event)
+
+
+func _wave_text(wave: Array) -> String:
+	var destinations := {}
+	for e in wave:
+		if e.kind not in ["drop","overflow"]:
+			continue
+		if not destinations.has(e.origin):
+			destinations[e.origin] = []
+		destinations[e.origin].append(e.token)
+	var lines := PackedStringArray()
+	for i in destinations:
+		var tokens: Array = destinations[i]
+		var amounts := PackedStringArray()
+		for token in [Sym.THUG,Sym.CIVILIAN]:
+			var n := tokens.count(token)
+			if n > 0:
+				amounts.append("%d %s" % [n,"Zivilisten" if n > 1 and token == Sym.CIVILIAN else Sym.label(token)])
+		var place: String = game.locations[i].name
+		if i == game.villain.location:
+			lines.append("%s am Ort von %s.\n%s" % [" + ".join(amounts),game.villain.name,place])
+		else:
+			var side := "Links" if i == game.neighbors(game.villain.location)[0] else "Rechts"
+			lines.append("%s  ·  %s\n%s" % [side," + ".join(amounts),place])
+	return "\n".join(lines)
+
+
+func _highlight_location(index: int, color: Color) -> void:
 	var tile: LocationView = board.location_views[index]
 	tile.set_highlight(true)
-	tile._outline.material_override.set_shader_parameter("tint",ACCENT)
-	await _delay(duration)
-	tile.set_highlight(false)
+	tile._outline.material_override.set_shader_parameter("tint",color)
 
 
-func _drop(e: Dictionary) -> void:
-	var loc: LocationView = board.location_views[e.location]
-	var slot: MeshInstance3D = loc._tokens[e.slot]
-	var y := slot.position.y
-	var is_plan_spawn := _set_spawn_active(e)
-	if is_plan_spawn:
-		loc.set_highlight(true)
-		loc._outline.material_override.set_shader_parameter("tint",TableStyle.GOLD)
-		board.focus_event(e.location)
-	var label := "ÜBERLAUF" if e.origin != e.location else "VERSTÄRKUNG"
-	var message := "+1 %s" % Sym.label(e.token)
+func _placement(e: Dictionary) -> void:
+	if e.kind == "overflow":
+		_show("Überlauf",LocationView.TOKENS[e.token],
+			"%s ist voll. %s" % [game.locations[e.location].name,e.message],false,"Überlauf")
+		_full(e.location)
+		await _pulse(e.location,_reading_time(e.message))
+		return
 	if e.origin != e.location:
-		message += " aus " + game.locations[e.origin].name
-	_show(game.locations[e.location].name,LocationView.TOKENS[e.token],message,false,label)
-	slot.position.y = y+3.0
-	slot.show()
-	var glow := loc._glows[e.slot]
-	glow.material_override.set_shader_parameter("tint",Sym.color(e.token))
-	glow.show()
+		await _redirect(e)
+		return
+	_show(game.locations[e.location].name,LocationView.TOKENS[e.token],"+1 %s" % Sym.label(e.token),false,"Verstärkung")
+	await _land_wave([e])
+	await _delay(0.32)
+
+
+func _full(index: int) -> void:
+	if not skipping:
+		ComicImpact.play(hud._root,board.camera,board.location_position(index)+Vector3(0,0.65,-1.7),
+			ComicImpact.Kind.FULL,1.0,TableStyle.GOLD)
+
+
+func _redirect(e: Dictionary) -> void:
+	var origin: String = game.locations[e.origin].name
+	var dest: String = game.locations[e.location].name
+	var marker: Texture2D = LocationView.TOKENS[e.token]
+	_show("Überlauf",marker,"%s ist voll. 1 %s wandert im Uhrzeigersinn weiter bis %s." % [origin,Sym.label(e.token),dest],false,"Überlauf")
+	if skipping:
+		board.location_views[e.location]._tokens[e.slot].show()
+		return
+	var current := int(e.origin)
+	board.focus_event(current)
+	_highlight_location(current,ACCENT)
+	var start := board.location_position(current) + Vector3(0,1.55,-1.7)
+	var side := LocationView.TOKEN_SIDE
+	var flyer := BoardMesh.plate(board,Vector3(side,0.09,side),start+Vector3.UP*7,0.08,Color.WHITE,marker)
 	var fall := create_tween()
-	fall.tween_property(slot,"position:y",y,0.20 if is_plan_spawn else 0.43).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	fall.tween_property(slot,"position:y",y+0.15,0.07)
-	fall.tween_property(slot,"position:y",y,0.08)
+	fall.tween_property(flyer,"position",start,0.33).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	await _play(fall)
-	await _delay(0.08 if is_plan_spawn else 0.42)
-	glow.hide()
-	if is_plan_spawn:
-		loc.set_highlight(false)
+	_full(current)
+	await _delay(0.62)
+	while current != e.location and not skipping:
+		var next := (current+1) % game.locations.size()
+		var end := board.location_position(next)+Vector3(0,1.55,-1.7)
+		var final: bool = next == e.location
+		if final:
+			end = board.to_local(board.location_views[next]._tokens[e.slot].global_position)
+		_highlight_location(next,TableStyle.GOLD if final else ACCENT)
+		var hop := create_tween()
+		hop.tween_method(_hop.bind(flyer,start,end),0.0,1.0,0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await _play(hop)
+		board.location_views[current].set_highlight(false)
+		current = next
+		start = end
+		if not final:
+			_full(current)
+			await _delay(0.32)
+	board.location_views[current].set_highlight(false)
+	flyer.queue_free()
+	var tile: LocationView = board.location_views[e.location]
+	tile._tokens[e.slot].show()
+	if not skipping:
+		_highlight_location(e.location,TableStyle.GOLD)
+		_landing(tile,e)
+		await _delay(0.68)
+		tile.set_highlight(false)
+
+
+func _hop(t: float, flyer: Node3D, start: Vector3, end: Vector3) -> void:
+	flyer.position = start.lerp(end,t)+Vector3.UP*(sin(PI*t)*2.1)
+	flyer.rotation.z = sin(PI*t)*0.27
+
+
+func _land_wave(items: Array) -> void:
+	var fall := create_tween().set_parallel(true)
+	var offsets := {}
+	for e in items:
+		var tile: LocationView = board.location_views[e.location]
+		var slot := tile._tokens[e.slot]
+		_highlight_location(e.location,TableStyle.GOLD)
+		if items.size() == 1:
+			board.focus_event(e.location)
+		# Stagger within a location. Both neighbours launch at the same time.
+		var delay := float(offsets.get(e.location,0.0))
+		offsets[e.location] = delay+0.12
+		var glow := tile._glows[e.slot]
+		glow.material_override.set_shader_parameter("tint",Sym.color(e.token))
+		glow.show()
+		fall.tween_method(_fall.bind(slot,slot.position.y),0.0,1.0,0.54).set_delay(delay)
+		fall.tween_callback(_landing.bind(tile,e)).set_delay(delay+0.39)
+	await _play(fall)
+	await _delay(0.15)
+	for e in items:
+		var tile: LocationView = board.location_views[e.location]
+		tile._glows[e.slot].hide()
+		tile.set_highlight(false)
+
+
+func _fall(t: float, slot: MeshInstance3D, home: float) -> void:
+	slot.show()
+	var turn := minf(1.0,t/0.72)
+	var bounce := maxf(0,(t-0.72)/0.28)
+	slot.position.y = home + 8.5*(1.0-turn*turn) + 0.19*sin(PI*bounce)
+	slot.rotation.z = (1.0-turn)*0.54
+	slot.scale = Vector3.ONE*(1.0+(1.0-turn)*0.48+0.12*sin(PI*bounce))
+
+
+func _landing(tile: LocationView, e: Dictionary) -> void:
+	if not skipping:
+		ComicImpact.play(hud._root,board.camera,tile._tokens[e.slot].global_position,
+			ComicImpact.Kind.RIPPLE,0.79,Sym.color(e.token))
 
 
 func _transfer(e: Dictionary) -> void:
@@ -290,7 +545,7 @@ func _transfer(e: Dictionary) -> void:
 	dest.material_override.albedo_color = Color.WHITE
 	if comic:
 		var original_y := card.position.y
-		_impact_fx(end,1.35,Color("#fff0d1"),true)
+		ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.LAND,1.24,TableStyle.GOLD)
 		var recoil := create_tween()
 		recoil.tween_property(card,"position:y",original_y-0.065,0.035).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		recoil.tween_property(card,"position:y",original_y,0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -312,55 +567,6 @@ func _transfer(e: Dictionary) -> void:
 
 
 
-## Brief, world-space comic shockwave. Never modifies the camera.
-func _impact_fx(at: Vector3, radius: float, tint: Color, smoke: bool) -> void:
-	var root := Node3D.new()
-	board.add_child(root)
-	root.global_position = at + Vector3.UP * 0.025
-	var ring := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 0.60
-	torus.outer_radius = 0.72
-	torus.rings = 32
-	torus.ring_segments = 8
-	ring.mesh = torus
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var ring_mat := BoardMesh.ink(tint)
-	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ring.material_override = ring_mat
-	root.add_child(ring)
-	var puffs: Array[MeshInstance3D] = []
-	var smoke_mat := BoardMesh.ink(Color(0.91,0.94,1.0,0.90))
-	smoke_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	if smoke:
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.16
-		sphere.height = 0.32
-		sphere.radial_segments = 8
-		sphere.rings = 4
-		for i in 8:
-			var puff := MeshInstance3D.new()
-			puff.mesh = sphere
-			puff.material_override = smoke_mat
-			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			root.add_child(puff)
-			puffs.append(puff)
-	var fx := create_tween()
-	fx.set_speed_scale(_speed())
-	fx.tween_method(func(t: float):
-		var spread := lerpf(0.28,radius,1.0-pow(1.0-t,3.0))
-		ring.scale = Vector3(spread,0.14,spread)
-		ring_mat.albedo_color = Color(tint.r,tint.g,tint.b,(1.0-t)*0.95)
-		smoke_mat.albedo_color.a = 0.90*(1.0-t)
-		for i in puffs.size():
-			var angle := TAU * i / puffs.size()
-			var puff := puffs[i]
-			puff.position = Vector3(cos(angle)*spread,0.07+sin(PI*t)*0.14,sin(angle)*spread)
-			puff.scale = Vector3(1.0,0.66,1.0)*lerpf(0.65,1.5,t)
-	,0.0,1.0,0.24)
-	fx.tween_callback(root.queue_free)
-
-
 func _thug_hit(e: Dictionary) -> void:
 	var loc: LocationView = board.location_views[e.location]
 	var hero: Puck = board.hero_pucks[e.hero]
@@ -369,7 +575,8 @@ func _thug_hit(e: Dictionary) -> void:
 	if hero.is_moving():
 		hero.move_to(hero._move_target,false)
 	var home := hero.global_position
-	var start := loc._tokens[e.slot].global_position
+	# A second token may already occupy this compacted slot.
+	var start := loc._tokens[e.slot].global_position + Vector3.UP*0.018
 	var direction := Vector3(start.x-home.x,0,start.z-home.z).normalized()
 	var strike := Vector3(start.x,home.y,start.z)-direction*0.83
 	var side := LocationView.TOKEN_SIDE
@@ -378,7 +585,8 @@ func _thug_hit(e: Dictionary) -> void:
 	var approach := create_tween()
 	approach.tween_property(hero,"global_position",strike,0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	# Contact, launch and return follow in one tween: no frozen hit-stop.
-	approach.tween_callback(func(): _impact_fx(start+Vector3.UP*0.05,1.55,Color("#fff5d9"),true))
+	approach.tween_callback(func():
+		ComicImpact.play(hud._root,board.camera,start+Vector3.UP*0.05,ComicImpact.Kind.STRIKE,1.82,Color("#ffb527")))
 	approach.tween_property(flyer,"global_position",start+Vector3.UP*7.0,0.17).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	approach.parallel().tween_property(flyer,"rotation:z",-0.65,0.17)
 	approach.parallel().tween_property(hero,"global_position",home,0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -400,7 +608,7 @@ func _heroic_drop(e: Dictionary) -> void:
 	await _play(fall)
 	flyer.queue_free()
 	stamp.show()
-	_impact_fx(end,0.72,Color("#ffe083"),false)
+	ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.RIPPLE,0.72,TableStyle.GOLD)
 	await _delay(0.20)
 	if e.cleared:
 		loc.threat_card.hide()
@@ -408,73 +616,10 @@ func _heroic_drop(e: Dictionary) -> void:
 		loc._check.show()
 
 
-func _set_spawn_active(e: Dictionary) -> bool:
-	var key := str(e.get("spawn_key", ""))
-	if _plan_card == null or key.is_empty():
-		return false
-	_set_plan_active(key)
-	return true
-
-
-func _plan_group(parent: HBoxContainer, key: String, label: String, icons: Array) -> void:
-	var group := PanelContainer.new()
-	group.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	group.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(group)
-	var column := VBoxContainer.new()
-	group.add_child(column)
-	var title := TableStyle.title(label,13,Color.WHITE)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(row)
-	for entry in icons:
-		var icon := TableStyle.icon(entry[0],20)
-		row.add_child(icon)
-		if int(entry[1]) > 0:
-			row.add_child(TableStyle.title(str(entry[1]),14,Color.WHITE))
-	_plan_groups[key] = group
-
-
-func _build_plan_groups(card: MasterPlanCard) -> void:
-	for row in [_plan_steps,_plan_spawn]:
-		for child in row.get_children():
-			row.remove_child(child)
-			child.queue_free()
-	_plan_groups.clear()
-	_plan_group(_plan_steps,"move","BEWEGUNG",[[ActionArt.ICONS[Sym.MOVE],card.move]])
-	if card.bam:
-		_plan_group(_plan_steps,"bam","BAM!",[[BAM,0]])
-	for key in MasterPlanCard.SPAWN_KEYS:
-		var tokens: Array = card.spawn.get(key, [])
-		var icons: Array = []
-		for token in [Sym.THUG,Sym.CIVILIAN]:
-			var count := tokens.count(token)
-			if count > 0:
-				icons.append([LocationView.TOKENS[token],count])
-		var labels := {"left":"LINKS","center":"MITTE","right":"RECHTS"}
-		_plan_group(_plan_spawn,key,labels[key],icons)
-	_plan_steps.show()
-	_plan_spawn.show()
-	_set_plan_active("")
-
-
-func _set_plan_active(key: String) -> void:
-	_plan_active = key
-	for k in _plan_groups:
-		var group: PanelContainer = _plan_groups[k]
-		var active: bool = k == key
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("#605019") if active else Color("#17253c")
-		style.border_color = TableStyle.GOLD if active else Color("#293c59")
-		style.set_border_width_all(2)
-		style.set_corner_radius_all(5)
-		group.add_theme_stylebox_override("panel",style)
-		group.modulate = Color.WHITE if active or key.is_empty() else Color(0.72,0.76,0.82)
-
-
 func _show(title: String, texture: Texture2D, caption: String, slide := false, stage := "MISSION") -> void:
+	if plan and plan.visible:
+		plan.describe(title,caption)
+		return
 	if not _panel:
 		_panel = PanelContainer.new()
 		_panel.add_theme_stylebox_override("panel",TableStyle.skin("navy",18))
@@ -491,32 +636,16 @@ func _show(title: String, texture: Texture2D, caption: String, slide := false, s
 		_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_caption = TableStyle.title("",17)
 		_caption.add_theme_font_override("font", TableStyle.body_font)
-		_speed_hint = TableStyle.title("",16,TableStyle.NAVY)
-		_speed_hint.add_theme_stylebox_override("normal", TableStyle.skin("ice",7))
-		_speed_hint.add_theme_font_override("font",TableStyle.name_font)
-		_speed_hint.custom_minimum_size = Vector2(236,44)
-		_speed_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_speed_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_plan_steps = HBoxContainer.new()
-		_plan_spawn = HBoxContainer.new()
-		_plan_steps.hide()
-		_plan_spawn.hide()
-		for node in [_stage,_heading,_icon,_plan_steps,_plan_spawn,_caption,_speed_hint]:
+		for node in [_stage,_heading,_icon,_caption]:
 			column.add_child(node)
-			if node is Label and node != _speed_hint:
+			if node is Label:
 				node.custom_minimum_size.x = 236
 				node.size.x = 236
 				node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if _plan_card:
-		texture = ActionArt.front(_plan_card)
-		slide = false
-		if stage in ["MASTERPLAN","BEWEGUNG","BAM!","VERSTÄRKUNG"]:
-			caption = ""
 	_stage.text = stage.to_upper()
-	_heading.text = (_plan_card.name if _plan_card else title).to_upper()
+	_heading.text = title.to_upper()
 	_caption.text = caption
 	_caption.visible = not caption.is_empty()
-	_set_speed(fast)
 	_icon.texture = texture
 	_icon.visible = texture != null
 	if texture:
@@ -527,7 +656,7 @@ func _show(title: String, texture: Texture2D, caption: String, slide := false, s
 	if _slide and _slide.is_valid():
 		_slide.kill()
 	_panel.position.x = 18
-	if slide and not fast:
+	if slide:
 		_panel.position.x = -105
 		_slide = create_tween()
 		_slide.tween_property(_panel,"position:x",18,0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

@@ -41,7 +41,7 @@ func _finish() -> void:
 		if not g.waiting:
 			break
 		await process_frame
-	assert(not g.waiting and not playback.running and not playback.fast)
+	assert(not g.waiting and not playback.running and not playback.skipping)
 
 
 func _wait_for_board() -> void:
@@ -57,6 +57,7 @@ func run() -> void:
 	scene = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	var menu = scene._selection
+	preload("res://tests/base_match.gd").select(menu)
 	await process_frame
 	await process_frame
 	assert(menu._play.disabled and menu._foes.size() == 3)
@@ -80,17 +81,24 @@ func run() -> void:
 	g = scene.game
 	playback = scene.playback
 	assert(g.villain.id == "red_skull" and g.heroes[0].id == "iron_man")
-	assert(g.waiting and scene.hud.banner.visible and not playback.fast)
+	assert(g.waiting and scene.hud.banner.visible and not playback.skipping)
 	_space()
-	assert(playback.fast and not scene.hud.banner.visible)
+	assert(not playback.skipping and not scene.hud.banner.visible)
+	await process_frame
+	await process_frame
+	assert(playback.plan.visible and playback.plan.deal < 1.0)
+	_space()
+	assert(playback.skipping)
+	for frame in 6:
+		await process_frame
+		if playback.plan.active == "move":
+			break
+	assert(playback.plan.active == "move" and not playback.skipping)
+	assert(playback.plan.deal == 1.0 and playback.plan._regions.size() == 1)
 	_space(true)
-	assert(playback.fast)
+	assert(not playback.skipping)
 	_space()
-	assert(not playback.fast)
-	await process_frame
-	await process_frame
-	assert(playback._speed_hint.visible and "LEERTASTE" in playback._speed_hint.text)
-	_space()
+	assert(playback.skipping)
 	Engine.time_scale = 10
 	await _finish()
 	assert(g.phase == GameController.Phase.HERO_PLAY and g.pending.is_empty())
@@ -108,17 +116,20 @@ func run() -> void:
 	g._add_steps([g._villain_turn,g._start_hero_turn])
 	g.process()
 	_space()
-	assert(playback.fast)
+	assert(not scene.hud.banner.visible and not playback.skipping)
 	await _finish()
 	await process_frame
 	await process_frame
 	assert(g.pending.kind == "option" and scene.hud._decision.visible)
 	assert(scene.hud._actions_box.get_child_count() == 3)
 	assert(scene.hud._actions_box.get_parent().size.y > 60)
+	assert(playback.plan.visible and playback.plan.paused)
+	assert(scene.hud._decision.position.x > playback.plan.get_global_rect().end.x)
 	_space(true)
-	assert(g.pending.kind == "option" and not playback.fast)
+	_space()
+	assert(g.pending.kind == "option" and not playback.skipping)
 	_click(scene.hud._actions_box.get_child(0))
-	assert(g.waiting and not playback.fast)
+	assert(g.waiting and not playback.skipping)
 	_space()
 	await _finish()
 	assert(g.pending.kind == "discard" and g.pending.chooser == g.heroes[0])
@@ -147,6 +158,7 @@ func _taskmaster() -> void:
 	scene = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	var menu = scene._selection
+	preload("res://tests/base_match.gd").select(menu)
 	menu._toggle("iron_man")
 	menu._toggle("black_widow")
 	menu._choose_villain("taskmaster")
