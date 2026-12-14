@@ -70,6 +70,9 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	else:
 		db.scenario["heroes"] = ids.duplicate()
 	game = GameController.new()
+	var animation_settings := ConfigFile.new()
+	if animation_settings.load(Hud.CAMERA_SETTINGS_PATH) == OK:
+		game.comic_animations = bool(animation_settings.get_value("animation", "comic", true))
 	playback = BoardPlayback.new()
 	add_child(playback)
 	playback.game = game
@@ -98,6 +101,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
 	board.setup(game)
 	hud.setup()
+	game.comic_animations = hud.comic_animations
+	hud.animation_style_changed.connect(func(comic: bool): game.comic_animations = comic)
 	var music = get_node_or_null("/root/MusicManager")
 	if music != null and DisplayServer.get_name() != "headless":
 		music.set_map(str(db.scenario.get("map", "Standard")))

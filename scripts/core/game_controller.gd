@@ -51,6 +51,13 @@ var game_over_reason := ""
 # Nur die spielbare Szene pausiert zwischen Regelschritten. Bots und Tests
 # können dieselben Regeln synchron ganz ohne Präsentation ausführen.
 var paced := false
+# Presentation preference only; never changes the underlying rules or journal.
+var comic_animations := true
+var rapid_attack_slots: Array[int] = []
+var _rapid_attack_hero := -1
+var _rapid_attack_location := -1
+var _rapid_attack_window := false
+var _rapid_removed_slot := -1
 var waiting := false
 var _queue: Array = []
 var _staging: Array = []
@@ -146,11 +153,13 @@ func abandon() -> void:
 	pending.clear()
 	_queue.clear()
 	_staging.clear()
+	_clear_rapid_attacks()
 
 
 func cue(event: Dictionary) -> void:
 	if paced and not presentation.get_connections().is_empty():
 		waiting = true
+		event["comic"] = comic_animations
 		presentation.emit(event)
 
 
@@ -159,6 +168,7 @@ func resume_presentation() -> void:
 		return
 	waiting = false
 	process()
+	_drain_rapid_attacks()
 
 
 func _add_steps(steps: Array) -> void:
@@ -652,9 +662,76 @@ func get_actions() -> Array:
 func perform(action: Dictionary) -> void:
 	if is_busy():
 		return
+	if action.get("kind") != "attack_thug" or phase != Phase.HERO_ACTIONS or active_hero() == null:
+		_clear_rapid_attacks()
+	else:
+		_rapid_attack_hero = active_hero().index
+		_rapid_attack_location = active_hero().location
+		_rapid_attack_window = true
 	journal.append({"action": action.duplicate(true)})
 	_exec_step(_do_action.bind(action))
 	process()
+
+
+func _clear_rapid_attacks() -> void:
+	rapid_attack_slots.clear()
+	_rapid_attack_hero = -1
+	_rapid_attack_location = -1
+	_rapid_attack_window = false
+	_rapid_removed_slot = -1
+
+
+func can_queue_rapid_attack(slot: int) -> bool:
+	if not waiting or not _rapid_attack_window or game_over or not pending.is_empty() or not _queue.is_empty():
+		return false
+	if phase != Phase.HERO_ACTIONS or active_hero() == null:
+		return false
+	var h := active_hero()
+	if h.index != _rapid_attack_hero or h.location != _rapid_attack_location:
+		return false
+	var loc: LocationState = locations[h.location]
+	if slot < 0 or slot >= loc.tokens.size() or loc.tokens[slot] != Sym.THUG or slot in rapid_attack_slots:
+		return false
+	var cost := _person_cost(loc, Sym.THUG)
+	return remaining(Sym.ATTACK) + remaining(Sym.WILD) >= cost * (rapid_attack_slots.size() + 1)
+
+
+func queue_rapid_attack_from_previous_slot(slot: int) -> bool:
+	# The previous marker row may have compacted since the player aimed.
+	if _rapid_removed_slot < 0 or slot <= _rapid_removed_slot:
+		return false
+	return queue_rapid_attack(slot - 1)
+
+
+func queue_rapid_attack(slot: int) -> bool:
+	if not can_queue_rapid_attack(slot):
+		return false
+	rapid_attack_slots.append(slot)
+	return true
+
+
+## Keep the rules serialized; only inputs are buffered during the animation.
+## Re-index the remaining targets when the compact token array loses a slot.
+func _drain_rapid_attacks() -> void:
+	if waiting or not pending.is_empty() or not _queue.is_empty() or game_over:
+		_clear_rapid_attacks()
+		return
+	while not rapid_attack_slots.is_empty():
+		if phase != Phase.HERO_ACTIONS or active_hero() == null or active_hero().index != _rapid_attack_hero or active_hero().location != _rapid_attack_location:
+			break
+		var slot: int = rapid_attack_slots.pop_front()
+		var loc: LocationState = locations[_rapid_attack_location]
+		if slot < 0 or slot >= loc.tokens.size() or loc.tokens[slot] != Sym.THUG or not _can_remove(loc, Sym.THUG, Sym.ATTACK):
+			break
+		for i in rapid_attack_slots.size():
+			if rapid_attack_slots[i] > slot:
+				rapid_attack_slots[i] -= 1
+		perform({"kind":"attack_thug", "slot":slot})
+		if waiting:
+			return
+		if is_busy():
+			break
+	_clear_rapid_attacks()
 
 
 func _do_action(a: Dictionary) -> void:
@@ -686,6 +763,9 @@ func _do_action(a: Dictionary) -> void:
 					src += _pay(symbol, wild and step == 0)
 				log_msg("  %d × %s%s" % [cost, Sym.label(symbol), src])
 				if token == Sym.THUG:
+					_rapid_removed_slot = slot
+					if comic_animations:
+						cue({"kind":"thug_hit","location":h.location,"slot":slot,"hero":h.index})
 					_record_defeat_thug(h.location, slot)
 				else:
 					_record_rescue_civilian(h.location, slot)
@@ -705,7 +785,14 @@ func _do_action(a: Dictionary) -> void:
 			var loc: LocationState = locations[h.location]
 			if loc.has_active_threat() and loc.threat.needs(s) and _pool_has(s):
 				var src := _pay(s, wild)
+				var stamp := int(loc.threat.progress[s])
+				for key in loc.threat.requirements:
+					if key == s:
+						break
+					stamp += int(loc.threat.requirements[key])
 				var done := loc.threat.contribute(s)
+				if comic_animations and not loc.threat.henchman and s == Sym.HEROIC:
+					cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp,"cleared":done})
 				log_msg("  %s%s auf \"%s\" (%s)." % [Sym.label(s), src, loc.threat.name, loc.threat.progress_text()])
 				if done:
 					_threat_cleared(loc)

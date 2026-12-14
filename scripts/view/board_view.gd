@@ -383,6 +383,19 @@ func _highlight() -> void:
 		lv.show_actions(game.locations[i], allowed if game.active_hero().location == i else [])
 
 
+func _show_queued_attacks() -> void:
+	if game.active_hero() == null or game.phase != GameController.Phase.HERO_ACTIONS:
+		return
+	var tile: LocationView = location_views[game.active_hero().location]
+	for i in tile._glows.size():
+		if i in game.rapid_attack_slots:
+			tile._glows[i].visible = true
+			tile._glows[i].material_override.set_shader_parameter("tint", Color("#ffd24d"))
+		elif game.can_queue_rapid_attack(i):
+			tile._glows[i].visible = true
+			tile._glows[i].material_override.set_shader_parameter("tint", Color("#ff3027"))
+
+
 func select_move(on: bool, prefer_wild := false) -> void:
 	moving = on and not game.move_targets().is_empty()
 	move_with_wild = moving and prefer_wild
@@ -479,7 +492,22 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _initialized or game.waiting:
+	if not _initialized:
+		return
+	if game.waiting:
+		# A click is accepted immediately while the preceding attack animates.
+		# Other busy states still block input as before.
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.alt_pressed and game.active_hero() != null:
+			var slot := _marker_at(event.position)
+			var accepted := game.queue_rapid_attack(slot)
+			if not accepted and slot < 0:
+				var tile: LocationView = location_views[game.active_hero().location]
+				if tile.visible:
+					var old_slot := tile.marker_at(world_point(event.position, LocationView.TOKEN_Y),true)
+					accepted = game.queue_rapid_attack_from_previous_slot(old_slot)
+			if accepted:
+				_show_queued_attacks()
+				get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed:
 		if event.keycode == KEY_ESCAPE:
@@ -807,6 +835,8 @@ func sync(animate := true) -> void:
 		p.set_ko(h.ko)
 		p.set_active(game.phase in [GameController.Phase.HERO_PLAY, GameController.Phase.HERO_ACTIONS] and h == game.active_hero())
 	_initialized = true
+	if game.waiting:
+		_show_queued_attacks()
 
 
 func _place_pucks(anim: bool, villain_at := -1) -> void:
