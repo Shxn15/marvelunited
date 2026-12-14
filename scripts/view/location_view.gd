@@ -85,6 +85,7 @@ func build(loc: LocationState) -> void:
 	_crisis = BoardMesh.decal(self,Vector2(0.9,0.9), Vector3(2.62,0.10,2.38),
 		preload("res://assets/textures/tokens/crisis.svg"))
 	_crisis_count = BoardMesh.label(_crisis,"",Vector3(0,0.05,0.45),0.41,0.68,Color.WHITE)
+	_crisis_count.font = HudSkin.count_font
 	_crisis_count.outline_size = 10
 	_crisis_count.outline_modulate = TableStyle.INK
 	_crisis_glow = BoardMesh.glow(_crisis,Vector2(0.90,1.10),Vector3(0,0.02,0.1),0.1,0.055,0.24)
@@ -129,6 +130,11 @@ func henchman_target() -> Vector3:
 	return threat_card.to_global(Vector3(-THREAT_SIZE.x*0.26,0.055,-THREAT_SIZE.y*0.085))
 
 
+func set_crisis_count(count: int) -> void:
+	_crisis.visible = count > 0
+	_crisis_count.text = "×%d" % count
+
+
 func refresh(loc: LocationState, crises := 0) -> void:
 	if loc.threat != _displayed_threat:
 		if is_instance_valid(threat_card):
@@ -153,8 +159,7 @@ func refresh(loc: LocationState, crises := 0) -> void:
 		threat_card.visible = active
 	_icon.visible = active
 	_check.visible = not active
-	_crisis.visible = crises > 0
-	_crisis_count.text = str(crises)
+	set_crisis_count(crises)
 	if not active:
 		return
 	var t := loc.threat

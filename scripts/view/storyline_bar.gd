@@ -1,0 +1,194 @@
+class_name StorylineBar
+extends Control
+## History only creates the cards that fit. Moving through it never changes the game.
+
+const FIRST_X := 296
+const STEP := 181
+const RIGHT_WIDTH := 508
+const DESIGN_WIDTH := 1920
+const HEIGHT := 105
+
+var cards := Control.new()
+var settings := MenuButton.new()
+var log_button := Button.new()
+var plot: Label
+var portrait: HudSkin.Portrait
+var _prev := TextureButton.new()
+var _next := TextureButton.new()
+var _number: Label
+var _mark: TextureRect
+var _life: Label
+var _deck: Label
+var _game: GameController
+var _shown: Array = []
+var _first := 0
+var _slots := 6
+var _revealing := false
+
+
+func build(game: GameController) -> void:
+	_game = game
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	anchor_right = 1.0
+	offset_bottom = HEIGHT
+	mouse_force_pass_scroll_events = false
+	HudSkin.picture(self,preload("res://assets/gui/brand_logo.png"),Rect2(11,8,113,73))
+	HudSkin.label(self,"TRAINING" if game.training_mode() else "STORYLINE",Rect2(152,17,105,34),24)
+	_number = HudSkin.label(self,"",Rect2(152,47,105,25),17,Color("#8bd9ff"))
+	_mark = HudSkin.mark(self,Vector2(231,56),Color("#337abb"))
+	_nav(_prev,"prev","Ältere Karten",-1)
+	_nav(_next,"next","Neuere Karten",1)
+	cards.position = Vector2(FIRST_X,7)
+	cards.mouse_filter = Control.MOUSE_FILTER_PASS
+	add_child(cards)
+	var status := Control.new()
+	status.anchor_left = 1.0
+	status.anchor_right = 1.0
+	status.offset_left = -RIGHT_WIDTH
+	status.offset_bottom = 94
+	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(status)
+	_build_status(status,game.villain)
+	_build_buttons(status)
+	resized.connect(_layout)
+	_layout()
+
+
+func _draw() -> void:
+	# Leave both ends at native size. Extra width belongs to history.
+	var tex := HudSkin.art("hud_rail")
+	var left := 252
+	var centre := size.x - left - RIGHT_WIDTH
+	var native_centre := DESIGN_WIDTH - left - RIGHT_WIDTH
+	draw_texture_rect_region(tex,Rect2(0,0,left,HEIGHT),Rect2(0,0,left*2,HEIGHT*2))
+	draw_texture_rect_region(tex,Rect2(left,0,centre,HEIGHT),Rect2(left*2,0,native_centre*2,HEIGHT*2))
+	draw_texture_rect_region(tex,Rect2(left+centre,0,RIGHT_WIDTH,HEIGHT),
+		Rect2((left+native_centre)*2,0,RIGHT_WIDTH*2,HEIGHT*2))
+
+
+func _build_status(parent: Control, villain: VillainState) -> void:
+	portrait = HudSkin.Portrait.new(villain.id,true)
+	portrait.position = Vector2(21,10)
+	portrait.scale = Vector2.ONE * 0.958
+	portrait.mouse_filter = Control.MOUSE_FILTER_STOP
+	portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	parent.add_child(portrait)
+	var extended := villain.plot_max > 0 or villain.protected_by_location_crises
+	HudSkin.label(parent,villain.name.to_upper(),Rect2(104,9 if extended else 16,85,27),20,Color("#ffb6a2"))
+	HudSkin.picture(parent,HudSkin.art("life"),Rect2(102,35 if extended else 45,29,26))
+	_life = HudSkin.label(parent,"",Rect2(136,30 if extended else 39,51,34),26)
+	plot = HudSkin.label(parent,"",Rect2(96,61,92,21),15,TableStyle.GOLD)
+	if villain.protected_by_location_crises:
+		plot.add_theme_font_override("font",HudSkin.count_font)
+	var heading := HudSkin.label(parent,"MASTERPLAN",Rect2(201,15,104,26),18,Color("#a9d8fc"))
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	HudSkin.picture(parent,HudSkin.art("masterplan"),Rect2(205,39,30,34))
+	_deck = HudSkin.label(parent,"",Rect2(243,39,65,34),26)
+	_deck.mouse_filter = Control.MOUSE_FILTER_STOP
+	_deck.tooltip_text = "Verbleibende Masterplankarten / Gesamtzahl"
+
+
+func _build_buttons(parent: Control) -> void:
+	log_button.text = "PROTOKOLL"
+	log_button.toggle_mode = true
+	HudSkin.button(log_button,"log_icon",17,HudSkin.INK)
+	log_button.position = Vector2(328,23)
+	log_button.size = Vector2(116,51)
+	parent.add_child(log_button)
+	settings.flat = false
+	settings.tooltip_text = "Kamera, Animationen und Musik einstellen"
+	HudSkin.button(settings,"gear",17)
+	settings.position = Vector2(452,23)
+	settings.size = Vector2(51,51)
+	parent.add_child(settings)
+
+
+func _nav(btn: TextureButton, key: String, hint: String, step: int) -> void:
+	var prefix := "history_" + key + "_"
+	btn.texture_normal = HudSkin.art(prefix+"normal")
+	btn.texture_hover = HudSkin.art(prefix+"hover")
+	btn.texture_pressed = HudSkin.art(prefix+"pressed")
+	btn.texture_disabled = HudSkin.art(prefix+"disabled")
+	btn.ignore_texture_size = true
+	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	btn.size = Vector2(25,60)
+	btn.tooltip_text = hint
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.pressed.connect(page.bind(step))
+	add_child(btn)
+
+
+func _layout() -> void:
+	_prev.position = Vector2(261,17)
+	_next.position = Vector2(size.x-RIGHT_WIDTH-30,17)
+	var capacity := maxi(1,floori((_next.position.x-FIRST_X)/STEP))
+	cards.size = Vector2(capacity*STEP-10,79)
+	if capacity != _slots:
+		var tail := _first + _slots >= _shown.size()
+		_slots = capacity
+		_first = maxi(0,_shown.size()-_slots) if tail else mini(_first,maxi(0,_shown.size()-_slots))
+		_rebuild()
+	queue_redraw()
+
+
+func refresh(summary: Dictionary) -> void:
+	portrait.tooltip_text = summary.overview
+	_life.text = summary.life
+	_deck.text = summary.master_count
+	plot.text = summary.plot
+	plot.visible = not plot.text.is_empty()
+	var current := _game.storyline.map(func(e): return e.card)
+	if _shown == current and not _number.text.is_empty():
+		return
+	_shown = current
+	_mark.visible = current.size() < 100
+	_number.text = "%02d KARTEN" % current.size() if current.size() != 1 else "01 KARTE"
+	_first = maxi(0,current.size()-_slots)
+	_rebuild()
+
+
+func page(delta: int) -> void:
+	if _revealing:
+		return
+	var target := clampi(_first+delta,0,maxi(0,_shown.size()-_slots))
+	if target != _first:
+		_first = target
+		_rebuild()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_LEFT]:
+			page(-1)
+			accept_event()
+		elif event.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_RIGHT]:
+			page(1)
+			accept_event()
+
+
+func _rebuild() -> void:
+	for child in cards.get_children():
+		cards.remove_child(child)
+		child.queue_free()
+	for i in range(_first,mini(_first+_slots,_shown.size())):
+		var strip := StoryStrip.new()
+		strip.position = Vector2((i-_first)*STEP,0)
+		strip.setup(_game.storyline[i],_game.villain,i+1,i==_shown.size()-1)
+		cards.add_child(strip)
+	_update_navigation()
+
+
+func set_revealing(active: bool) -> void:
+	_revealing = active
+	if active and _first+_slots < _shown.size():
+		_first = _shown.size()-_slots
+		_rebuild()
+	else:
+		_update_navigation()
+
+
+func _update_navigation() -> void:
+	_prev.disabled = _revealing or _first == 0
+	_next.disabled = _revealing or _first+_slots >= _shown.size()
+	if cards.get_child_count() > 0:
+		cards.get_child(-1).visible = not _revealing

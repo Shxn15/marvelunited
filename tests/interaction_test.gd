@@ -48,6 +48,38 @@ func _place() -> void:
 	b._process(0.5)
 
 
+func _check_top_bar() -> void:
+	var bar := hud.story_bar
+	var history_size := g.storyline.size()
+	var distance := b._target_distance
+	for i in 7:
+		g.storyline.append(g.storyline.back())
+	hud._refresh_villain()
+	assert(bar.cards.get_child_count() == 6 and bar.cards.get_child(0).number == 3)
+	_click(bar._prev.get_global_rect().get_center())
+	assert(bar.cards.get_child(0).number == 2)
+	var wheel := InputEventMouseButton.new()
+	wheel.position = bar.cards.get_global_rect().get_center()
+	wheel.pressed = true
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	_motion(wheel.position)
+	root.push_input(wheel,true)
+	wheel.pressed = false
+	root.push_input(wheel,true)
+	assert(bar.cards.get_child(0).number == 1 and b._target_distance == distance)
+	_click(bar._next.get_global_rect().get_center())
+	assert(bar.cards.get_child(0).number == 2)
+	g.storyline.resize(history_size)
+	hud._refresh_villain()
+	_click(bar.log_button.get_global_rect().get_center())
+	assert(hud._log_panel.visible)
+	_click(bar.log_button.get_global_rect().get_center())
+	assert(not hud._log_panel.visible)
+	_click(bar.settings.get_global_rect().get_center())
+	assert(hud._camera_menu.visible)
+	hud._camera_menu.hide()
+
+
 func run() -> void:
 	preload("res://tests/base_match.gd").prepare(root)
 	main = load("res://scenes/main.tscn").instantiate()
@@ -64,6 +96,8 @@ func run() -> void:
 	assert(hud.banner._actor == "iron_man")
 	_click(Vector2(830,430))
 	assert(not hud.banner.visible)
+	_check_top_bar()
+	await process_frame
 	var hero := g.active_hero()
 	var pawn: Puck = b.hero_pucks[hero.index]
 	var origin := hero.location
@@ -75,7 +109,9 @@ func run() -> void:
 	_click(hud.hand_view._cards[1].get_global_rect().position + Vector2(70,50))
 	assert(g.phase == GameController.Phase.HERO_ACTIONS)
 	assert(hud.dock.visible and not hud._right.visible and hud.dock._buttons.has(Sym.WILD))
-	assert(hud._storyline_box.get_child(1)._strip is Texture2D)
+	var played: StoryStrip = hud.story_bar.cards.get_child(1)
+	assert(played._face is Texture2D and played.card.symbols == [Sym.WILD,Sym.WILD])
+	assert(played.actor_id == hero.id and played._latest)
 	assert(lv._glows[0].visible and lv._glows[1].visible)
 	var initial: Transform3D = lv.global_transform
 	var base: Transform3D = pawn.global_transform
@@ -159,9 +195,11 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	var choices := hud.dock._choices.get_children().filter(func(btn): return btn.text == "Handlanger besiegen")
-	assert(choices.size() == 1)
+	assert(choices.size() == 1 and hud.dock._flyout.visible)
+	assert(choices.front().get_global_rect().position.x > hud.dock._buttons.wild.get_global_rect().end.x)
 	_click(choices.front().get_global_rect().get_center())
 	assert(here.tokens.is_empty() and hero.tokens.attack == 1 and hero.tokens.wild == 0)
+	assert(not hud.dock._flyout.visible)
 	await process_frame
 	await process_frame
 	_click(hud._end_actions.get_child(-1).get_global_rect().get_center())

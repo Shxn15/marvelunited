@@ -10,7 +10,8 @@ signal camera_preferences_changed(rotation: float, pan: float, dynamic: bool)
 var rotation_multiplier := 1.0
 var pan_multiplier := 1.0
 var dynamic_camera := false
-var _overview_portrait: TextureRect
+var story_bar: StorylineBar
+var _chrome: Control
 var _session: ReleaseSessionService
 signal inspect_requested(index: int)
 signal camera_mode_changed(calm: bool)
@@ -48,13 +49,10 @@ var banner: TurnBanner
 var _right: PanelContainer
 var _summary: Button
 var _counts: Array[Label] = []
-var _life: Label
-var _master_count: Label
 var _settings_button: MenuButton
 var _plot: Label
 var _end_actions: VBoxContainer
 var _decision: PanelContainer
-var _last_story := []
 var _hover_timer: Timer
 var hand_view: HandView
 var villain_deck: DeckTray
@@ -72,8 +70,6 @@ var _team: VBoxContainer
 var _turn_info: RichTextLabel
 var _prompt: Label
 var _actions_box: VBoxContainer
-var _storyline_box: HBoxContainer
-var _story_number: Label
 var _tooltip: PanelContainer
 var _tooltip_text: RichTextLabel
 var _overlay: PanelContainer
@@ -137,95 +133,29 @@ func screen_margins() -> Dictionary:
 	return {"left": 135.0, "right": 108.0, "top": float(TOP_H), "bottom": HandView.VISIBLE_HEIGHT+12.0}
 
 
+func _fit_chrome() -> void:
+	_chrome.scale = Vector2.ONE * HudSkin.SCALE
+	_chrome.size = _root.size / HudSkin.SCALE
+
+
 func _build_storyline() -> void:
-	var top := PanelContainer.new()
-	var bg := TableStyle.skin("navy",5)
-	bg.content_margin_left = 22
-	bg.content_margin_right = 20
-	bg.content_margin_top = 11
-	bg.content_margin_bottom = 11
-	top.add_theme_stylebox_override("panel", bg)
-	top.anchor_right = 1
-	top.offset_right = 0
-	top.offset_bottom = TOP_H
-	_root.add_child(top)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top.add_child(row)
-	var brand := preload("res://scripts/view/brand.gd").new()
-	brand.custom_minimum_size = Vector2(102,66)
-	brand.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(brand)
-	row.add_child(VSeparator.new())
-	var track := VBoxContainer.new()
-	track.alignment = BoxContainer.ALIGNMENT_CENTER
-	track.add_theme_constant_override("separation", 0)
-	track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	track.custom_minimum_size.x = 82
-	row.add_child(track)
-	track.add_child(TableStyle.title("TRAINING" if game.training_mode() else "STORYLINE", 22))
-	_story_number = TableStyle.title("", 15, TableStyle.MUTED)
-	track.add_child(_story_number)
-	var ss := ScrollContainer.new()
-	ss.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ss.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	ss.custom_minimum_size.y = 66
-	ss.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ss.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(ss)
-	_storyline_box = HBoxContainer.new()
-	_storyline_box.add_theme_constant_override("separation", 7)
-	_storyline_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ss.add_child(_storyline_box)
-	ss.get_h_scroll_bar().changed.connect(func(): ss.scroll_horizontal = int(ss.get_h_scroll_bar().max_value))
-
-
-	# Kleine Live-Zähler lassen das gesamte Brett nutzbar.
-	row.add_child(VSeparator.new())
-	var info := HBoxContainer.new()
-	info.add_theme_constant_override("separation",10)
-	info.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(info)
-	_overview_portrait = _portrait(game.villain,51)
-	info.add_child(_overview_portrait)
-	var stats := VBoxContainer.new()
-	stats.add_theme_constant_override("separation",-2)
-	stats.alignment = BoxContainer.ALIGNMENT_CENTER
-	info.add_child(stats)
-	_life = TableStyle.title("",19,Color("#ff9699"))
-	_plot = TableStyle.title("",15,TableStyle.GOLD)
-	var life_row := HBoxContainer.new()
-	life_row.add_child(_life)
-	life_row.add_child(TableStyle.icon(preload("res://assets/textures/tokens/life.svg"),24))
-	stats.add_child(life_row)
-	stats.add_child(_plot)
-	info.add_child(VSeparator.new())
-	_master_count = TableStyle.title("",19)
-	info.add_child(_master_count)
-	var deck_icon := TableStyle.icon(preload("res://assets/gui/deck_count.svg"),26)
-	info.add_child(deck_icon)
-	_summary = Button.new()
-	_summary.text = "PROTOKOLL"
-	TableStyle.compact_button(_summary,false)
-	_summary.custom_minimum_size = Vector2(112,44)
-	_summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_summary.toggle_mode = true
+	_chrome = Control.new()
+	_chrome.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_chrome)
+	_root.resized.connect(_fit_chrome)
+	_fit_chrome()
+	story_bar = StorylineBar.new()
+	_chrome.add_child(story_bar)
+	story_bar.build(game)
+	story_bar.portrait.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			inspect_requested.emit(game.villain.location))
+	_plot = story_bar.plot
+	_summary = story_bar.log_button
 	_summary.toggled.connect(_toggle_summary)
-	row.add_child(_summary)
-	var settings := MenuButton.new()
-	settings.text = ""
-	settings.icon = preload("res://assets/gui/settings_gear.svg")
-	settings.custom_minimum_size = Vector2(50,44)
-	settings.add_theme_constant_override("icon_max_width",28)
-	_settings_button = settings
-	settings.flat = false
-	TableStyle.compact_button(settings,true)
-	settings.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	settings.tooltip_text = "Kamera, Animationen und Musik einstellen"
-	row.add_child(settings)
-	_camera_menu = settings.get_popup()
+	_settings_button = story_bar.settings
+	_camera_menu = _settings_button.get_popup()
+	HudSkin.menu(_camera_menu)
 	_camera_menu.add_radio_check_item("Kamera: Klassisch (orthografisch)", 0)
 	_camera_menu.add_radio_check_item("Kamera: Ruhig (25 Grad Perspektive)", 1)
 	_camera_menu.set_item_checked(1 if calm_camera else 0, true)
@@ -256,7 +186,6 @@ func _build_storyline() -> void:
 		_camera_menu.add_item("Trainingswerkzeuge …", 40)
 		_camera_menu.add_item("Training: Schritt rückgängig", 41)
 	_camera_menu.id_pressed.connect(_select_camera_mode)
-	bg.content_margin_right = 20
 
 
 func _select_camera_mode(id: int) -> void:
@@ -351,6 +280,7 @@ func _show_music_settings() -> void:
 		return
 	if _music_dialog == null:
 		_music_dialog = AcceptDialog.new()
+		HudSkin.dialog(_music_dialog)
 		_music_dialog.title = "Hintergrundmusik"
 		_music_dialog.exclusive = true
 		_music_dialog.get_ok_button().text = "Schließen"
@@ -368,6 +298,7 @@ func _show_music_settings() -> void:
 		_music_percent = Label.new()
 		row.add_child(_music_percent)
 		_music_slider = HSlider.new()
+		HudSkin.slider(_music_slider)
 		_music_slider.min_value = 0
 		_music_slider.max_value = 100
 		_music_slider.step = 1
@@ -378,11 +309,15 @@ func _show_music_settings() -> void:
 		_music_track.custom_minimum_size.x = 360
 		content.add_child(_music_track)
 		var skip := Button.new()
+		HudSkin.button(skip,"btn_paper",16,HudSkin.INK)
+		skip.custom_minimum_size.y = 36
 		skip.text = "Nächster Song  ›"
 		skip.pressed.connect(_skip_music)
 		content.add_child(skip)
 		music.track_changed.connect(_refresh_music_track)
 		var folder := Button.new()
+		HudSkin.button(folder,"btn_paper",16,HudSkin.INK)
+		folder.custom_minimum_size.y = 36
 		folder.text = "Musikordner der aktuellen Map öffnen"
 		folder.pressed.connect(_open_music_folder)
 		content.add_child(folder)
@@ -453,6 +388,7 @@ func _add_preference(parent: Control, label: String, value: float, low: float, h
 	title.text = "%s: %.2f" % [label, value]
 	parent.add_child(title)
 	var slider := HSlider.new()
+	HudSkin.slider(slider)
 	slider.min_value = low
 	slider.max_value = high
 	slider.step = 0.05
@@ -466,6 +402,7 @@ func _add_preference(parent: Control, label: String, value: float, low: float, h
 
 func _camera_sliders() -> void:
 	var dialog := AcceptDialog.new()
+	HudSkin.dialog(dialog)
 	dialog.title = "Kameraempfindlichkeit"
 	add_child(dialog)
 	var box := VBoxContainer.new()
@@ -485,6 +422,7 @@ func _sound_slider() -> void:
 	if _session == null:
 		return
 	var dialog := AcceptDialog.new()
+	HudSkin.dialog(dialog)
 	dialog.title = "Soundeffekte"
 	add_child(dialog)
 	var box := VBoxContainer.new()
@@ -497,14 +435,14 @@ func _sound_slider() -> void:
 
 func _build_controls() -> void:
 	dock = ActionDock.new()
-	dock.position = Vector2(26,TOP_H+24)
+	dock.position = Vector2(26,129)
 	dock.build(game)
-	_root.add_child(dock)
+	_chrome.add_child(dock)
 
 	_end_actions = VBoxContainer.new()
 	_end_actions.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_end_actions.offset_right = -28
-	_end_actions.offset_left = -275
+	_end_actions.offset_left = -213
 	_end_actions.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_end_actions.add_theme_constant_override("separation",9)
 	_root.add_child(_end_actions)
@@ -512,7 +450,8 @@ func _build_controls() -> void:
 	_decision = PanelContainer.new()
 	_decision.position = Vector2(22,TOP_H+22)
 	_decision.custom_minimum_size = Vector2(292,0)
-	var style := TableStyle.skin("navy",18)
+	var style := HudSkin.panel("panel_dark")
+	style.set_content_margin_all(18)
 	_decision.add_theme_stylebox_override("panel",style)
 	_root.add_child(_decision)
 	var stack := VBoxContainer.new()
@@ -535,27 +474,30 @@ func _build_controls() -> void:
 	_actions_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_actions_box.add_theme_constant_override("separation",4)
 	choices.add_child(_actions_box)
+	HudSkin.scrollbar(choices.get_v_scroll_bar())
 	_actions_box.minimum_size_changed.connect(func():
 		choices.custom_minimum_size.y = minf(465,_actions_box.get_combined_minimum_size().y)
 		_decision.reset_size.call_deferred())
 
 
 func _align_end_actions() -> void:
-	var margin := 145 if hero_decks.expanded else 70
+	var margin := 137 if hero_decks.expanded else 70
 	_end_actions.position.y = _root.size.y - margin - _end_actions.size.y
 
 
 func _end_button(action: Dictionary) -> void:
 	var local: bool = action.use_location
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(247,62)
-	TableStyle.button_skin(btn,"ice" if local else "ruby",17 if local else 22)
+	btn.custom_minimum_size = Vector2(185,52 if local else 47)
+	HudSkin.button(btn,"btn_paper" if local else "btn_primary",15 if local else 19,HudSkin.INK if local else HudSkin.PAPER)
 	if local:
 		var loc: LocationState = game.locations[game.active_hero().location]
 		btn.text = str(LocationView.FREE_TEXT.get(loc.id,"Ortsaktion")).to_upper() + "\n+ ZUG BEENDEN"
 		btn.tooltip_text = loc.end_of_turn_text
+		btn.clip_text = true
 	else:
-		btn.text = "ZUG BEENDEN   »"
+		btn.text = "ZUG BEENDEN"
+		HudSkin.picture(btn,HudSkin.art("continue"),Rect2(148,11,21,21))
 	btn.pressed.connect(game.perform.bind(action))
 	_end_actions.add_child(btn)
 
@@ -666,7 +608,9 @@ func _bar(box: HBoxContainer, current: int, total: int, tint: Color, h: int) -> 
 
 func _build_log() -> void:
 	_log_panel = PanelContainer.new()
-	var sb := _bg()
+	var sb := HudSkin.panel("window_dark")
+	sb.set_content_margin_all(19)
+	sb.content_margin_top = 9
 	_log_panel.add_theme_stylebox_override("panel", sb)
 	_log_panel.anchor_left = 1
 	_log_panel.anchor_right = 1
@@ -679,7 +623,10 @@ func _build_log() -> void:
 	_root.add_child(_log_panel)
 	var v := VBoxContainer.new()
 	_log_panel.add_child(v)
-	v.add_child(_title("Protokoll"))
+	var title := _title("PROTOKOLL")
+	title.add_theme_font_override("font",HudSkin.heading)
+	title.custom_minimum_size.y = 56
+	v.add_child(title)
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
@@ -687,6 +634,7 @@ func _build_log() -> void:
 	_log.add_theme_font_size_override("normal_font_size", 14)
 	_log.add_theme_font_size_override("bold_font_size", 16)
 	v.add_child(_log)
+	HudSkin.scrollbar(_log.get_v_scroll_bar())
 
 
 func _build_tooltip() -> void:
@@ -810,7 +758,6 @@ func refresh() -> void:
 	_refresh_missions()
 	_refresh_turn()
 	_refresh_actions_and_hand()
-	_refresh_storyline()
 	if _threat_preview.visible:
 		show_threat(_hover_index)
 	elif _tooltip.visible:
@@ -823,15 +770,11 @@ func refresh() -> void:
 
 func _refresh_villain() -> void:
 	var summary := HudText.villain_summary(game)
-	_life.text = summary.life
-	_master_count.text = summary.master_count
-	_plot.text = summary.plot
-	_plot.visible = not _plot.text.is_empty()
+	story_bar.refresh(summary)
 	_hp_label.text = summary.hp_label
 	_bar(_health, game.villain.health, game.villain.max_health, Color("#f74c58"), 10)
 	_villain_info.tooltip_text = summary.tooltip
 	_villain_info.text = summary.info
-	_overview_portrait.tooltip_text = summary.overview
 
 
 func _refresh_missions() -> void:
@@ -928,7 +871,7 @@ func _refresh_actions_and_hand() -> void:
 			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			b.tooltip_text = option.get("details", "")
-			b.add_theme_font_size_override("font_size",16)
+			HudSkin.button(b,"btn_paper",16,HudSkin.INK)
 			b.pressed.connect(game.resolve_choice.bind(i))
 			_actions_box.add_child(b)
 		_show_hand_readonly(h)
@@ -963,19 +906,6 @@ func _discard_index(i: int) -> void:
 		if int(opts[o_i].get("card_index", -1)) == i:
 			game.resolve_choice(o_i)
 			return
-
-
-func _refresh_storyline() -> void:
-	var cards: Array = game.storyline.map(func(e): return e.card)
-	if _last_story == cards:
-		return
-	_last_story = cards
-	_clear(_storyline_box)
-	_story_number.text = "%02d KARTEN" % cards.size() if cards.size() != 1 else "01 KARTE"
-	for i in cards.size():
-		var strip := StoryStrip.new()
-		strip.setup(game.storyline[i],game.villain,i+1,i==cards.size()-1)
-		_storyline_box.add_child(strip)
 
 
 # ------------------------------------------------------------------ Orts-Tooltip

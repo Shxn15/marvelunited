@@ -1,7 +1,6 @@
 class_name ActionArt
 extends RefCounted
-## Die Originalkarte ist die einzige Texturquelle für Hand und Storyline.
-## AtlasTexture vermeidet zusätzliche Kopien für die schmalen Ausschnitte.
+## Die Hand nutzt weiterhin den aufgedruckten Aktionsstreifen der Originalkarte.
 
 const ICONS := {
 	Sym.MOVE: preload("res://assets/textures/actions/move.svg"),
@@ -42,20 +41,6 @@ static func crop(texture: Texture2D, top: float, height: float) -> AtlasTexture:
 static func strip(card) -> Texture2D:
 	var texture := front(card)
 	return crop(texture, 0.79, 0.21) if texture else null
-
-## Storyline cards need only the printed action bar. Generated previews avoid
-## keeping full-resolution fronts alive for every card played this match.
-## The original atlas remains the fallback for local/custom art and editor runs.
-static func story_strip(card) -> Texture2D:
-	var prefix := "res://assets/heroes/"
-	if card.art.begins_with(prefix):
-		var relative: String = card.art.trim_prefix(prefix).get_basename()
-		var path := "res://assets/previews/strips/" + relative + ".webp"
-		if ResourceLoader.exists(path):
-			var texture := load(path) as Texture2D
-			if texture != null:
-				return texture
-	return strip(card)
 
 
 static func action_symbol(action: Dictionary) -> String:

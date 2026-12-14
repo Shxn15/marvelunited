@@ -1,72 +1,87 @@
 class_name StoryStrip
 extends Control
-## Kartenfolge mit den gedruckten Aktionsstreifen und kompaktem Masterplan.
+## A whole, data-driven card. Never resolves the full card front.
 
-var _card
-var _actor
-var _number: int
-var _last: bool
-var _strip: Texture2D
-var _enemy: bool
+const CARD := Vector2(171,79)
+var card
+var number: int
+var actor_id: String
+var _face: Texture2D
+var _frame: Texture2D
+var _tint: Color
+var _latest: bool
 
 
-func setup(entry: Dictionary, villain: VillainState, number: int, last: bool) -> void:
-	_card = entry.card
-	_number = number
-	_last = last
-	_enemy = entry.type == "villain"
-	_actor = villain if _enemy else entry.hero
-	_strip = null if _enemy else ActionArt.story_strip(_card)
+func setup(entry: Dictionary, villain: VillainState, index: int, last: bool) -> void:
+	card = entry.card
+	number = index
+	_latest = last
+	var enemy: bool = entry.type == "villain"
+	var actor = villain if enemy else entry.hero
+	actor_id = actor.id
+	_face = HudSkin.portrait(actor_id)
+	_tint = Color("#d11349") if enemy else HudSkin.ACCENTS.get(actor_id,actor.color)
+	_frame = HudSkin.art("skin_enemy" if enemy else ("skin_hero_warm" if actor_id == "miles_morales" else "skin_hero"))
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	custom_minimum_size = Vector2(143,66)
-	tooltip_text = _actor.name + "\n" + _card.describe()
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	size = CARD
+	tooltip_text = actor.name + "\n" + card.describe()
+	var special: bool = not card.special_effects.is_empty()
+	var title := HudSkin.label(self,actor.name.to_upper(),Rect2(61,4,79 if special else 100,22),17)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if special:
+		HudSkin.picture(self,HudSkin.art("special_sticker"),Rect2(141.5,4,21.4,21.4))
+	var tag := HudSkin.label(self,"%02d" % number,Rect2(6,56,30,20),15,HudSkin.INK if last else HudSkin.PAPER)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _draw() -> void:
-	var tint: Color = Color("#ff6162") if _enemy else _actor.color
-	var bg := TableStyle.panel(Color("#77152f") if _enemy else Color("#0a3767"),0,4)
-	bg.border_color = TableStyle.GOLD if _last else Color("#91caf1")
-	bg.set_border_width_all(2 if _last else 1)
-	draw_style_box(bg,Rect2(Vector2.ZERO,size))
-	draw_string(TableStyle.display_font,Vector2(7,18),"%02d" % _number,HORIZONTAL_ALIGNMENT_LEFT,-1,16,tint)
-	var name_width := 87 if not _card.special_effects.is_empty() else 109
-	var fs := TableStyle.fit(_actor.name.to_upper(),TableStyle.name_font,16,name_width)
-	draw_string(TableStyle.name_font,Vector2(29,17),_actor.name.to_upper(),HORIZONTAL_ALIGNMENT_LEFT,name_width,fs)
-	if not _card.special_effects.is_empty():
-		draw_texture_rect(ActionArt.ICONS.special,Rect2(117,1,22,22),false)
-	var box := Rect2(3,22,137,41)
-	if _strip:
-		draw_texture_rect(_strip,box,false)
-	elif _enemy:
-		_draw_plan(box)
+	var box := Rect2(Vector2.ZERO,CARD)
+	draw_texture_rect(HudSkin.art("skin_tint"),box,false,_tint)
+	HudSkin.face(self,actor_id,_face,Vector2(2.2,2.4),true)
+	draw_texture_rect(_frame,box,false)
+	if _latest:
+		draw_texture_rect(HudSkin.art("skin_gold_edge"),box,false)
+		draw_texture_rect(HudSkin.art("latest_tab"),Rect2(53,78,64,10),false)
+	if card is MasterPlanCard:
+		_draw_plan(card)
 	else:
-		draw_rect(box,TableStyle.PAPER)
-		for j in _card.symbols.size():
-			var x: float = 72.0 + (j-(_card.symbols.size()-1)*0.5)*44
-			draw_texture_rect(ActionArt.ICONS[_card.symbols[j]],Rect2(x-21,22,41,41),false)
+		_draw_symbols(card.symbols)
 
 
-func _draw_plan(box: Rect2) -> void:
-	draw_rect(box,Color("#4f1531"))
-	draw_texture_rect(ActionArt.ICONS.move,Rect2(5,28,30,30),false)
-	draw_string(TableStyle.name_font,Vector2(35,51),str(_card.move),HORIZONTAL_ALIGNMENT_LEFT,-1,22)
-	if _card.bam:
-		var y := 22 if _card.special_effects.is_empty() and _card.spawn.is_empty() else 21
-		var height := 39 if _card.special_effects.is_empty() and _card.spawn.is_empty() else 23
-		draw_texture_rect(preload("res://assets/textures/tokens/bam.svg"),Rect2(60,y,66,height),false)
-	if not _card.special_effects.is_empty():
-		var fs := TableStyle.fit(_card.name.to_upper(),TableStyle.name_font,14,87)
-		draw_string(TableStyle.name_font,Vector2(51,58 if _card.bam else 48),_card.name.to_upper(),HORIZONTAL_ALIGNMENT_CENTER,87,fs,TableStyle.PAPER)
-	var kinds := {}
+func _draw_symbols(symbols: Array) -> void:
+	var count := symbols.size()
+	var step := minf(38.4,75.0/maxi(1,count))
+	var width := 43.0 if count == 1 else step + 1.0
+	for i in count:
+		var x := 112.5 + (i-(count-1)*0.5)*step
+		var icon: Texture2D = ActionArt.ICONS.get(symbols[i],ActionArt.ICONS.special)
+		draw_texture_rect(icon,Rect2(x-width/2,50-width/2,width,width),false)
+
+
+func _draw_plan(plan: MasterPlanCard) -> void:
+	var counts := {}
 	for key in MasterPlanCard.SPAWN_KEYS:
-		for token in _card.spawn.get(key,[]):
-			kinds[token] = int(kinds.get(token,0)) + 1
-	var x := 52 if kinds.size() == 2 else 72
-	for token in kinds:
-		var y := 43 if _card.bam else 32
-		draw_texture_rect(LocationView.TOKENS[token],Rect2(x,y,18,18),false)
-		draw_string(TableStyle.name_font,Vector2(x+20,y+15),"×%d" % kinds[token],HORIZONTAL_ALIGNMENT_LEFT,-1,15)
-		x += 44
+		for token in plan.spawn.get(key,[]):
+			counts[token] = int(counts.get(token,0)) + 1
+	var detailed := not counts.is_empty() or not plan.special_effects.is_empty()
+	var top := 33 if detailed else 36
+	var side := 23 if detailed else 28
+	draw_texture_rect(ActionArt.ICONS.move,Rect2(71,top,side,side),false)
+	var amount := str(plan.move) if plan.direction >= 0 else "-%d" % plan.move
+	draw_string(TableStyle.name_font,Vector2(72+side,top+side-6),amount,HORIZONTAL_ALIGNMENT_LEFT,-1,17 if detailed else 20)
+	if plan.bam:
+		var box := Rect2(111,31,43,24) if detailed else Rect2(109,34,49,33)
+		draw_texture_rect(preload("res://assets/textures/tokens/bam.svg"),box,false)
+	if not plan.special_effects.is_empty():
+		var fs := TableStyle.fit(plan.name.to_upper(),TableStyle.name_font,14,80)
+		draw_string(TableStyle.name_font,Vector2(71,66),plan.name.to_upper(),HORIZONTAL_ALIGNMENT_CENTER,80,fs)
+	elif not counts.is_empty():
+		var x := 75 if counts.size() > 1 else 93
+		for token in counts:
+			draw_texture_rect(LocationView.TOKENS[token],Rect2(x,53,15,15),false)
+			draw_string(HudSkin.count_font,Vector2(x+17,66),"×%d" % counts[token],HORIZONTAL_ALIGNMENT_LEFT,-1,15)
+			x += 39
 
 
 func _make_custom_tooltip(for_text: String) -> Object:

@@ -1,5 +1,5 @@
 class_name ActionDock
-extends VBoxContainer
+extends Control
 ## Aktionspalette. Die erlaubten Ziele kommen ausschließlich aus der Engine.
 
 signal move_requested(on: bool, prefer_wild: bool)
@@ -10,60 +10,74 @@ var _buttons := {}
 var _choices: VBoxContainer
 var _group := ""
 var _state: Label
+var _accent: TextureRect
 var _rows: VBoxContainer
+var _head: Control
+var _flyout: Control
+var _connector: TextureRect
+var _icons := {}
 
 class PreviewButton extends Button:
 	func _make_custom_tooltip(for_text: String) -> Object:
 		return TableStyle.readable_tooltip(for_text)
 
 
+class ChoicePanel extends Control:
+	func _draw() -> void:
+		var skin := HudSkin.art("choices_panel")
+		# Keep the title band and the lower corners intact for one or many targets.
+		draw_texture_rect_region(skin,Rect2(0,0,256,32),Rect2(0,0,512,64))
+		draw_texture_rect_region(skin,Rect2(0,32,256,size.y-47),Rect2(0,64,512,158))
+		draw_texture_rect_region(skin,Rect2(0,size.y-15,256,15),Rect2(0,222,512,30))
+
+
 func build(controller: GameController) -> void:
 	game = controller
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", 10)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_head = Control.new()
+	_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_head)
 	_rows = VBoxContainer.new()
-	_rows.add_theme_constant_override("separation", 7)
+	_rows.position = Vector2(7,86)
+	_rows.add_theme_constant_override("separation",5)
+	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_rows)
+	_flyout = ChoicePanel.new()
+	add_child(_flyout)
+	_connector = HudSkin.picture(_flyout,HudSkin.art("connector"),Rect2(-16,37,19,34))
+	HudSkin.picture(_flyout,HudSkin.art("target"),Rect2(12,5,21,21))
+	HudSkin.label(_flyout,"ZIEL WÄHLEN",Rect2(40,2,155,25),17)
 	_choices = VBoxContainer.new()
-	_choices.add_theme_constant_override("separation", 5)
-	add_child(_choices)
+	_choices.position = Vector2(6,32)
+	_choices.add_theme_constant_override("separation",1)
+	_flyout.add_child(_choices)
+	_flyout.hide()
 
 
 func refresh() -> void:
-	for node in _rows.get_children():
-		_rows.remove_child(node)
-		node.queue_free()
 	clear_choices()
+	for parent in [_head,_rows]:
+		for child in parent.get_children():
+			parent.remove_child(child)
+			child.queue_free()
+	_icons.clear()
 	_buttons.clear()
 	var hero := game.active_hero()
 	visible = not game.is_busy() and game.phase != GameController.Phase.VILLAIN and hero != null
 	if not visible:
 		return
-	var header := PanelContainer.new()
-	header.add_theme_stylebox_override("panel",TableStyle.skin("blue",12))
-	header.custom_minimum_size = Vector2(231,82)
-	var current := HBoxContainer.new()
-	current.add_theme_constant_override("separation",8)
-	current.add_child(TableStyle.icon(TableStyle.portrait(hero.id),54))
-	var title := VBoxContainer.new()
-	title.add_theme_constant_override("separation",-2)
-	title.alignment = BoxContainer.ALIGNMENT_CENTER
-	var fs := TableStyle.fit(hero.name.to_upper(), TableStyle.display_font, 21, 148)
-	title.add_child(TableStyle.title(hero.name.to_upper(),fs))
-	_state = TableStyle.title("KARTE WÄHLEN",16,TableStyle.GOLD)
-	_state.add_theme_font_override("font",TableStyle.name_font)
-	title.add_child(_state)
-	current.add_child(title)
+	HudSkin.picture(_head,HudSkin.art("hero_ribbon"),Rect2(0,0,252,78))
+	_head.add_child(HudSkin.Portrait.new(hero.id,hero.id == "miles_morales"))
+	HudSkin.label(_head,hero.name.to_upper(),Rect2(87,9,150,33),24,HudSkin.PAPER,HudSkin.italic)
+	_state = HudSkin.label(_head,"KARTE WÄHLEN",Rect2(87,42,115,22),16,TableStyle.GOLD)
 	if game.crisis_tokens.has(hero):
-		var crisis := HBoxContainer.new()
-		crisis.add_child(TableStyle.icon(preload("res://assets/textures/tokens/crisis.svg"),22))
-		crisis.add_child(TableStyle.title(str(game.crisis_tokens[hero]),18,TableStyle.GOLD))
-		title.add_child(crisis)
-	header.add_child(current)
-	_rows.add_child(header)
+		HudSkin.picture(_head,preload("res://assets/textures/tokens/crisis.svg"),Rect2(198,42,20,20))
+		HudSkin.label(_head,str(game.crisis_tokens[hero]),Rect2(220,41,20,22),16,TableStyle.GOLD)
 	if game.phase != GameController.Phase.HERO_ACTIONS:
 		return
 	_state.text = "AKTIONEN"
+	_accent = HudSkin.mark(_head,Vector2(165,51),TableStyle.GOLD)
 	var actions := game.get_actions()
 	for sym in Sym.ALL:
 		var used := int(game.turn.spent.get(sym,0))
@@ -86,46 +100,31 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 	var btn := PreviewButton.new()
 	btn.name = sym
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.custom_minimum_size = Vector2(231,68)
+	btn.custom_minimum_size = Vector2(236,50)
+	HudSkin.button(btn,"action",18)
 	btn.disabled = used >= total or not legal
-	btn.mouse_default_cursor_shape = Control.CURSOR_ARROW if btn.disabled else Control.CURSOR_POINTING_HAND
-	var tint: Color = ActionArt.COLORS[sym]
-	for state in ["normal","hover","pressed","disabled","hover_pressed"]:
-		var bg := TableStyle.skin("navy" if state in ["normal","disabled"] else "blue",8)
-		btn.add_theme_stylebox_override(state,bg)
-	var badge := Panel.new()
-	badge.position = Vector2(12,8)
-	badge.size = Vector2(49,47)
-	badge.add_theme_stylebox_override("panel",TableStyle.panel(TableStyle.PAPER,0,6))
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(badge)
-	var icon := TableStyle.icon(ActionArt.ICONS[sym],47)
-	icon.position.x = 1
-	badge.add_child(icon)
-	var fs := TableStyle.fit(title.to_upper(),TableStyle.name_font,18,142)
-	var label := TableStyle.title(title.to_upper(),fs,tint)
-	label.add_theme_font_override("font",TableStyle.name_font)
-	label.position = Vector2(73,7)
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(label)
-	var value := "%d / %d" % [used,total]
-	var count := TableStyle.title(value if sym != "special" else ("BENUTZT" if used > 0 else "SPEZIAL"),18)
-	count.position = Vector2(73,30)
-	count.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	btn.add_child(count)
-	if sym != "special":
-		for i in mini(5,total):
-			var pip := ColorRect.new()
-			pip.color = tint if i >= used else Color("#38526c")
-			pip.size = Vector2(9,8)
-			pip.position = Vector2(199-12*i,39)
-			pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			btn.add_child(pip)
+	btn.toggle_mode = true
+	var highlight := sym + "_highlight" if sym in [Sym.MOVE,Sym.HEROIC] else "action_selected"
+	for key in ["pressed","hover_pressed"]:
+		btn.add_theme_stylebox_override(key,HudSkin.panel(highlight))
+	if btn.disabled:
+		btn.mouse_default_cursor_shape = Control.CURSOR_ARROW
+	var wedge := "muted" if btn.disabled else sym
+	HudSkin.picture(btn,HudSkin.art("wedge_"+wedge),Rect2(0,0,70,50))
+	var icon := HudSkin.picture(btn,HudSkin.art(sym+"_sticker"),Rect2(3,1,49,49))
+	icon.pivot_offset = icon.size*0.5
+	_icons[sym] = icon
+	var fg := Color("#adc2db") if btn.disabled else HudSkin.PAPER
+	HudSkin.label(btn,title.to_upper(),Rect2(69,8,109,32),20,fg,HudSkin.italic)
+	if btn.disabled:
+		icon.modulate.a = 0.56
+		HudSkin.picture(btn,HudSkin.art("check" if used >= total else "lock"),Rect2(197,12,24,24))
+	else:
+		var count := HudSkin.label(btn,"×%d" % (total-used),Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.tooltip_text = "%s · %d von %d verbraucht" % [title,used,total]
 	if not legal and used < total:
 		btn.tooltip_text += "\nAn diesem Ort gibt es kein passendes Ziel."
-	if btn.disabled:
-		btn.modulate = Color(0.72,0.80,0.91,0.8)
 	btn.pressed.connect(_press.bind(sym))
 	_rows.add_child(btn)
 	_buttons[sym] = btn
@@ -166,12 +165,26 @@ func _press(sym: String) -> void:
 
 func show_choices(actions: Array, group := "threat") -> void:
 	clear_choices()
+	if actions.is_empty():
+		return
 	_group = group
+	var row := 0
+	if _buttons.has(group):
+		var source: Button = _buttons[group]
+		row = source.get_index()
+		source.set_pressed_no_signal(true)
+	var anchor := 86 + 55*row
+	var height := 38 + 44*actions.size()
+	var top := mini(anchor-29,755-height)
+	_flyout.position = Vector2(262,maxi(0,top))
+	_flyout.size = Vector2(256,height)
+	_connector.position.y = anchor + 8 - _flyout.position.y
+	_connector.visible = _buttons.has(group)
+	_flyout.show()
 	for action in actions:
 		var b := PreviewButton.new()
-		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		b.icon = ActionArt.ICONS[ActionArt.action_symbol(action)]
-		b.add_theme_constant_override("icon_max_width",31)
+		b.custom_minimum_size = Vector2(244,43)
+		b.clip_text = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		match action.kind:
 			"move": b.text = "Ort wählen"
@@ -181,11 +194,30 @@ func show_choices(actions: Array, group := "threat") -> void:
 			"threat": b.text = game.locations[game.active_hero().location].threat.name
 			"clear_crisis": b.text = "Krise entfernen"
 		if action.kind in ["attack_thug","rescue"] and action.cost > 1:
-			b.text += "  ×%d" % action.cost
-		b.add_theme_font_size_override("font_size",TableStyle.fit(b.text,TableStyle.name_font,17,178))
+			b.text += "  (%d)" % action.cost
+		HudSkin.button(b,"choice",TableStyle.fit(b.text,HudSkin.heading,19,164),HudSkin.INK)
+		HudSkin.picture(b,HudSkin.art("go"),Rect2(215,12,12,19))
+		_target_icon(b,action,group)
 		b.tooltip_text = action.label
 		b.pressed.connect(_choose.bind(action))
 		_choices.add_child(b)
+
+
+func _target_icon(btn: Button, action: Dictionary, group: String) -> void:
+	var icon: Texture2D = ActionArt.ICONS[ActionArt.action_symbol(action)]
+	# For direct board choices and wildcards, keep the payment symbol visible.
+	if group in Sym.ACTIONS:
+		match action.kind:
+			"attack_thug": icon = LocationView.TOKENS[Sym.THUG]
+			"rescue": icon = LocationView.TOKENS[Sym.CIVILIAN]
+			"clear_crisis": icon = preload("res://assets/textures/tokens/crisis.svg")
+			"threat","attack_villain":
+				var portrait := HudSkin.Portrait.new(game.villain.id,true)
+				portrait.position = Vector2(8,4)
+				portrait.scale = Vector2.ONE * 0.445
+				btn.add_child(portrait)
+				return
+	HudSkin.picture(btn,icon,Rect2(9,6,31,31))
 
 
 func _choose(action: Dictionary) -> void:
@@ -199,6 +231,9 @@ func _choose(action: Dictionary) -> void:
 
 
 func clear_choices() -> void:
+	_flyout.hide()
+	for sym in _buttons:
+		_buttons[sym].set_pressed_no_signal(sym == Sym.MOVE and _moving)
 	_group = ""
 	for node in _choices.get_children():
 		_choices.remove_child(node)
@@ -210,10 +245,8 @@ func set_moving(on: bool) -> void:
 	clear_choices()
 	if _state and is_instance_valid(_state) and game.phase == GameController.Phase.HERO_ACTIONS:
 		_state.text = "ZIEL WÄHLEN" if on else "AKTIONEN"
-	if _buttons.has(Sym.MOVE):
-		var btn: Button = _buttons[Sym.MOVE]
-		btn.toggle_mode = true
-		btn.set_pressed_no_signal(on)
+		if is_instance_valid(_accent):
+			_accent.visible = not on
 
 
 var _preview: Array = []
@@ -229,8 +262,9 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(button) or button.disabled:
 			continue
 		var active: bool = sym in _preview or (sym == Sym.WILD and not _preview.is_empty())
-		var badge := button.get_child(0) as Control
+		var badge: TextureRect = _icons[sym]
 		if badge:
-			badge.pivot_offset = badge.size * 0.5
-			badge.scale = Vector2.ONE * (1.07 + 0.035 * sin(_preview_time * 8.0) if active else 1.0)
-			badge.modulate = Color(1.0,1.0,1.0,1.0)
+			if active:
+				badge.scale = Vector2.ONE * (1.07 + 0.035 * sin(_preview_time * 8.0))
+			elif badge.scale != Vector2.ONE:
+				badge.scale = Vector2.ONE

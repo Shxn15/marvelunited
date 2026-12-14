@@ -101,7 +101,7 @@ func prepare() -> void:
 		var e := events[i]
 		match e.kind:
 			"reveal":
-				hud._storyline_box.get_child(-1).hide()
+				hud.story_bar.set_revealing(true)
 			"plot":
 				_set_plot(e.from)
 			"crisis":
@@ -144,7 +144,7 @@ func _run() -> void:
 				var flip := create_tween()
 				flip.tween_property(plan,"deal",1.0,0.78)
 				await _play(flip)
-				hud._storyline_box.get_child(-1).show()
+				hud.story_bar.set_revealing(false)
 				await _delay(0.26)
 			"move":
 				await _move(e)
@@ -295,8 +295,7 @@ func _set_crisis(e: Dictionary, placed: bool) -> void:
 		tag.get_child(0).text = str(count) if count > 1 else ""
 	else:
 		var tile: LocationView = board.location_views[e.location]
-		tile._crisis.visible = count > 0
-		tile._crisis_count.text = str(count)
+		tile.set_crisis_count(count)
 		if game.villain.protected_by_location_crises:
 			_visible_crises += int(e.amount) if placed else -int(e.amount)
 			hud._plot.text = "KRISEN  ×%d" % _visible_crises

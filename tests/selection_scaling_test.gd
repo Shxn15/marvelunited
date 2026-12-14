@@ -170,14 +170,62 @@ func run() -> void:
 	assert(hand._cards.size() == 1 and hand._cards[0] != first_card)
 	assert(not hand._cards[0].interactive)
 	hand.free()
-	# In CI the generated strip must be small; editor fallback remains valid.
-	var strip_path := "res://assets/previews/strips/ant_man/cards/01.webp"
-	var strip := ActionArt.story_strip(cards[0])
-	assert(strip != null)
-	if ResourceLoader.exists(strip_path):
-		assert(strip.get_width() <= 384)
-		assert(not strip is AtlasTexture)
-	else:
-		assert(strip is AtlasTexture)
+	_check_storyline(hero)
 	print("SELECTION_SCALING_OK")
 	quit()
+
+
+func _check_storyline(hero: HeroState) -> void:
+	var game := GameController.new()
+	game.villain = VillainState.new()
+	game.villain.id = "ultron"
+	game.villain.name = "Ultron"
+	var host := Control.new()
+	host.size = Vector2(1920,1080)
+	root.add_child(host)
+	var bar := StorylineBar.new()
+	host.add_child(bar)
+	bar.build(game)
+	var summary := {"overview":"Test","plot":"","life":"4/4","master_count":"10/12"}
+	bar.refresh(summary)
+	assert(bar.cards.get_child_count() == 0 and bar._prev.disabled and bar._next.disabled)
+	# A missing card front must never prevent symbols or a portrait appearing.
+	for i in 300:
+		var paper := HeroCard.new()
+		paper.symbols = [Sym.MOVE,Sym.ATTACK]
+		game.storyline.append({"type":"hero","card":paper,"hero":hero})
+	bar.refresh(summary)
+	assert(bar.cards.get_child_count() == 6)
+	var last: StoryStrip = bar.cards.get_child(-1)
+	assert(last.number == 300 and last._latest and last._face != null)
+	assert(last.card.symbols == [Sym.MOVE,Sym.ATTACK] and last.actor_id == hero.id)
+	assert(last._tint == hero.color and last._frame == HudSkin.art("skin_hero"))
+	var preview := "res://assets/previews/%s.webp" % hero.id
+	if ResourceLoader.exists(preview):
+		assert(last._face.resource_path == preview and last._face.get_width() <= 256)
+	bar._prev.pressed.emit()
+	assert(bar.cards.get_child(0).number == 294 and not bar.cards.get_child(-1)._latest)
+	var old := bar.cards.get_child(0)
+	bar.refresh(summary)
+	assert(bar.cards.get_child(0) == old)
+	bar.page(-500)
+	assert(bar.cards.get_child(0).number == 1 and bar._prev.disabled)
+	bar._next.pressed.emit()
+	assert(bar.cards.get_child(0).number == 2)
+	host.size.x = 1600
+	assert(bar.cards.get_child_count() == 4)
+	for card in bar.cards.get_children():
+		assert(card.position.x >= 0 and card.position.x + card.size.x <= bar.cards.size.x)
+	game.storyline.append({"type":"villain","card":MasterPlanCard.new()})
+	bar.refresh(summary)
+	assert(bar.cards.get_child(-1).number == 301 and bar._deck.text == "10/12")
+	bar.set_revealing(true)
+	host.size.x = 1920
+	bar.page(-1)
+	assert(bar.cards.get_child(-1).number == 301 and not bar.cards.get_child(-1).visible)
+	bar.set_revealing(false)
+	assert(bar.cards.get_child(-1).visible and bar._next.disabled)
+	game.storyline.resize(2)
+	bar.refresh(summary)
+	assert(bar.cards.get_child_count() == 2 and bar.cards.get_child(0).number == 1)
+	host.free()
