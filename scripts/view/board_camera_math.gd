@@ -17,3 +17,18 @@ static func pan_offset(direction: Vector2, yaw: float, speed: float, delta: floa
 
 static func zoom_amount(distance: float, default_distance: float, minimum_distance: float) -> float:
 	return clampf(inverse_lerp(default_distance, minimum_distance, distance), 0.0, 1.0)
+
+
+static func ray_plane(origin: Vector3, direction: Vector3, height: float) -> Vector3:
+	if absf(direction.y) < 0.00001:
+		return Vector3(INF, height, INF)
+	var distance := (height - origin.y) / direction.y
+	if distance < 0.0:
+		return Vector3(INF, height, INF)
+	return origin + direction * distance
+
+
+static func orthographic_plane(pixel: Vector2, viewport_size: Vector2, camera_size: float, view: Transform3D, height: float) -> Vector3:
+	var shift := (pixel - viewport_size * 0.5) * camera_size / viewport_size.y
+	var origin := view * Vector3(shift.x, -shift.y, 0)
+	return origin + view.basis.z * ((height - origin.y) / view.basis.z.y)

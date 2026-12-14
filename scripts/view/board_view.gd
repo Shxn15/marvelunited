@@ -328,19 +328,8 @@ func _show_location(idx: int) -> void:
 ## der tatsächlichen Ebene des Markers bleibt auch bei flachen Winkeln exakt.
 func world_point(pixel: Vector2, height := 0.0) -> Vector3:
 	if calm_camera:
-		var ray_origin := camera.project_ray_origin(pixel)
-		var ray_direction := camera.project_ray_normal(pixel)
-		if absf(ray_direction.y) < 0.00001:
-			return Vector3(INF, height, INF)
-		var ray_distance := (height - ray_origin.y) / ray_direction.y
-		if ray_distance < 0.0:
-			return Vector3(INF, height, INF)
-		return ray_origin + ray_direction * ray_distance
-	var viewport_size := get_viewport().get_visible_rect().size
-	var shift := (pixel - viewport_size * 0.5) * camera.size / viewport_size.y
-	var view := camera.get_camera_transform()
-	var origin := view * Vector3(shift.x, -shift.y, 0)
-	return origin + view.basis.z * ((height - origin.y) / view.basis.z.y)
+		return CameraMath.ray_plane(camera.project_ray_origin(pixel), camera.project_ray_normal(pixel), height)
+	return CameraMath.orthographic_plane(pixel, get_viewport().get_visible_rect().size, camera.size, camera.get_camera_transform(), height)
 
 
 func _location_at(pixel: Vector2) -> int:

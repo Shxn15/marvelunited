@@ -1,7 +1,7 @@
 # Technical maintenance and release checklist
 
 ## Current cleanup
-The selection view delegates compact previews, layout, gallery page construction, location dialog construction and visibility persistence. Camera geometry, figure layout, movement/action costs, location filter predicates and master-plan placement planning are independent of UI/state orchestration. Larger playback, HUD and controller scripts remain candidates for further decomposition; prefer isolated changes backed by tests.
+The selection view delegates compact previews, layout, gallery page construction, location dialog construction and visibility persistence. Camera geometry (including board picking), figure layout, movement/action costs, location filter predicates and master-plan placement planning are independent of UI/state orchestration. Larger playback, HUD and controller scripts remain candidates for further decomposition; prefer isolated changes backed by tests.
 
 ## CI and game rules
 The Windows workflow imports Godot 4.3, generates previews, runs regression tests, and exports the executable. It also runs 200 seeded matches each with the default villain, Red Skull and Taskmaster (600 total). Inspect individual step logs for the success markers; do not infer success from a queued run. For other villains run `godot --headless --script res://tests/sim_test.gd -- red_skull` (or `taskmaster`) from the project root.
