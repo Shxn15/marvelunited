@@ -382,7 +382,7 @@ func _highlight() -> void:
 		lv.set_highlight(targets.has(i), i == _hover and (targets.is_empty() or targets.has(i)), targets.get(i,0))
 		lv.show_actions(game.locations[i], allowed if game.active_hero().location == i else [])
 
- 
+
 func _show_queued_attacks() -> void:
 	if game.active_hero() == null or game.phase != GameController.Phase.HERO_ACTIONS:
 		return
@@ -499,7 +499,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Other busy states still block input as before.
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.alt_pressed and game.active_hero() != null:
 			var slot := _marker_at(event.position)
-			if game.queue_rapid_attack(slot):
+			var accepted := game.queue_rapid_attack(slot)
+			if not accepted and slot < 0:
+				var tile: LocationView = location_views[game.active_hero().location]
+				if tile.visible:
+					var old_slot := tile.marker_at(world_point(event.position, LocationView.TOKEN_Y),true)
+					accepted = game.queue_rapid_attack_from_previous_slot(old_slot)
+			if accepted:
 				_show_queued_attacks()
 				get_viewport().set_input_as_handled()
 		return
