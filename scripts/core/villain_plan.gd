@@ -16,3 +16,14 @@ static func placements(card: MasterPlanCard, origin: int, count: int) -> Array[D
 			for i in tokens.count(token):
 				result.append({"location": location, "token": token, "key": key})
 	return result
+
+
+static func can_take_damage(villain_damageable: bool, villain: VillainState, locations: Array, crisis_tokens: Dictionary) -> bool:
+	if not villain_damageable:
+		return false
+	for loc in locations:
+		if villain.protected_by_location_crises and crisis_tokens.has(loc):
+			return false
+		if loc.has_passive("villain_invulnerable"):
+			return false
+	return true

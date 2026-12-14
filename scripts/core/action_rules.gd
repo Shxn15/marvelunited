@@ -17,3 +17,7 @@ static func move_targets(locations: Array, origin: int, budget: int) -> Dictiona
 
 static func person_cost(loc: LocationState, token: String) -> int:
 	return 2 if loc.has_passive("elite_thugs" if token == Sym.THUG else "explosive_trap") else 1
+
+
+static func remaining(turn: Dictionary, tokens: Dictionary, sym: String) -> int:
+	return int(turn.pool.get(sym, 0)) + int(tokens.get(sym, 0)) * (2 if turn.get("double_tokens", false) else 1)

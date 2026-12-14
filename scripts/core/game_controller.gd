@@ -274,14 +274,7 @@ func effective_villain_interval() -> int:
 
 
 func can_damage_villain() -> bool:
-	if not villain_damageable:
-		return false
-	for loc in locations:
-		if villain.protected_by_location_crises and crisis_tokens.has(loc):
-			return false
-		if loc.has_passive("villain_invulnerable"):
-			return false
-	return true
+	return VillainPlan.can_take_damage(villain_damageable, villain, locations, crisis_tokens)
 
 
 func previous_hero_entry(before_index: int) -> Dictionary:
@@ -548,7 +541,7 @@ func _play_card(index: int) -> void:
 func remaining(sym: String) -> int:
 	if phase != Phase.HERO_ACTIONS:
 		return 0
-	return int(turn.pool.get(sym, 0)) + int(active_hero().tokens.get(sym, 0)) * (2 if turn.get("double_tokens", false) else 1)
+	return ActionRules.remaining(turn, active_hero().tokens, sym)
 
 
 func _pool_has(sym: String) -> bool:

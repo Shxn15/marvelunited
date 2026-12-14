@@ -52,5 +52,22 @@ func _init() -> void:
 	assert(not LocationPoolView.matches_filter(entry, "central_park", "park", "Other", 1, 0, true))
 	assert(not LocationPoolView.matches_filter(entry, "central_park", "", "", 0, 2, true))
 	assert(LocationPoolView.matches_filter(entry, "central_park", "", "", 0, 2, false))
+	var villain := VillainState.new()
+	assert(not VillainPlan.can_take_damage(false, villain, locations, {}))
+	assert(VillainPlan.can_take_damage(true, villain, locations, {}))
+	villain.protected_by_location_crises = true
+	assert(not VillainPlan.can_take_damage(true, villain, locations, {locations[0]: 1}))
+	villain.protected_by_location_crises = false
+	assert(VillainPlan.can_take_damage(true, villain, locations, {locations[0]: 1}))
+	var threat := ThreatCard.from_dict({"passives": ["villain_invulnerable", "entangling_trap", "elite_thugs"]})
+	locations[0].threat = threat
+	assert(not VillainPlan.can_take_damage(true, villain, locations, {}))
+	assert(ActionRules.move_targets(locations, 0, 1).is_empty())
+	assert(ActionRules.move_targets(locations, 0, 2) == {5: 2, 1: 2})
+	assert(ActionRules.person_cost(locations[0], Sym.THUG) == 2)
+	threat.cleared = true
+	assert(VillainPlan.can_take_damage(true, villain, locations, {}))
+	assert(ActionRules.remaining({"pool": {Sym.ATTACK: 2}}, {Sym.ATTACK: 1}, Sym.ATTACK) == 3)
+	assert(ActionRules.remaining({"pool": {Sym.ATTACK: 2}, "double_tokens": true}, {Sym.ATTACK: 1}, Sym.ATTACK) == 4)
 	print("CLEANUP_MODULES_OK")
 	quit()
