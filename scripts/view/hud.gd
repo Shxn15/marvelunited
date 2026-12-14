@@ -230,6 +230,7 @@ func _build_storyline() -> void:
 	_camera_menu.add_check_item("Dynamische Kamera (experimentell)", 21)
 	_camera_menu.set_item_checked(_camera_menu.get_item_index(21), dynamic_camera)
 	_camera_menu.add_item("Soundeffekte …", 22)
+	_camera_menu.add_item("Eigene Schrift / Sounds · Ordner öffnen", 53)
 	_camera_menu.add_check_item("Comic-Animationen (statt klassisch)", 52)
 	_camera_menu.set_item_checked(_camera_menu.get_item_index(52), comic_animations)
 	_camera_menu.set_item_tooltip(_camera_menu.get_item_index(52), "Zeigt Treffer, Rettungen und Missionsabschlüsse mit Comic-Effekten.")
@@ -246,6 +247,10 @@ func _build_storyline() -> void:
 
 
 func _select_camera_mode(id: int) -> void:
+	if id == 53:
+		DirAccess.make_dir_recursive_absolute("user://custom_assets")
+		OS.shell_open(ProjectSettings.globalize_path("user://custom_assets"))
+		return
 	if id == 52:
 		comic_animations = not comic_animations
 		_camera_menu.set_item_checked(_camera_menu.get_item_index(52), comic_animations)
@@ -799,7 +804,6 @@ func refresh() -> void:
 func _refresh_villain() -> void:
 	var v := game.villain
 	_life.text = "%d/%d" % [v.health,v.max_health]
-	_master_count.text = "%d/%d" % [v.deck.size(),game.db.villains[v.id].get("cards", game.db.villains[v.id].get("masterplan", [])).size()]
 	# Count played masterplans as well; works with any deck schema.
 	var played := game.storyline.filter(func(e): return e.type == "villain").size()
 	_master_count.text = "%d/%d" % [v.deck.size(),v.deck.size()+played]

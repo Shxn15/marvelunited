@@ -6,6 +6,7 @@ extends Node3D
 signal threat_clicked(actions: Array)
 signal action_preview(symbols: Array)
 var _preview_symbols: Array = []
+var _preview_key := Vector3i(-1,-1,-1)
 signal move_mode_changed(on: bool)
 signal location_clicked(index: int)
 signal location_hovered(index: int)
@@ -419,6 +420,7 @@ func select_move(on: bool, prefer_wild := false) -> void:
 
 func _clear_hover() -> void:
 	_set_action_preview([])
+	_preview_key = Vector3i(-1,-1,-1)
 	_hover = -1
 	_hover_threat = false
 	location_unhovered.emit(-1)
@@ -463,16 +465,28 @@ func _preview_at(pos: Vector2) -> void:
 			var sym := ActionArt.action_symbol(a)
 			if not symbols.has(sym):
 				symbols.append(sym)
+	var preview_key := Vector3i(idx,slot,1 if _over_puck(pos,villain_puck) else 0)
+	if preview_key != _preview_key or symbols != _preview_symbols:
+		_preview_key = preview_key
+		_highlight()
+		if Sym.MOVE in symbols and idx >= 0 and not moving:
+			location_views[idx].set_highlight(true,true,int(game.move_targets().get(idx,0)))
+		if slot >= 0 and slot < tile._glows.size() and (Sym.ATTACK in symbols or Sym.HEROIC in symbols):
+			var glow: MeshInstance3D = tile._glows[slot]
+			if glow.visible:
+				glow.material_override.set_shader_parameter("tint",Color("#ffcf5b"))
+		elif Sym.ATTACK in symbols and _over_puck(pos,villain_puck):
+			location_views[game.villain.location].set_highlight(true,true)
 	_set_action_preview(symbols)
 
 
 func _hover_at(pos: Vector2) -> void:
-	_preview_at(pos)
 	var can_preview := not game.waiting and not moving and not _pressing and not _right_pressed and game.pending.is_empty()
 	var threat := _threat_at(pos) if can_preview else -1
 	var current := threat if threat >= 0 else _location_at(pos)
 	var is_threat := threat >= 0
 	if current == _hover and is_threat == _hover_threat:
+		_preview_at(pos)
 		return
 	_clear_hover()
 	_hover = current

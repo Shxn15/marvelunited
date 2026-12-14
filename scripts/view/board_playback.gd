@@ -170,6 +170,10 @@ func _run() -> void:
 			"damage":
 				if e.actor == game.villain:
 					_punch()
+				elif not skipping:
+					var session := ReleaseSessionService.lookup(self)
+					if session != null:
+						session.sound("hit")
 				_show(e.actor.name,LIFE,"%d Schaden" % e.amount,true,"SCHADEN")
 				await _pulse(e.actor.location,1.15)
 			"discard_tokens":

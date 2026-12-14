@@ -227,5 +227,6 @@ func _process(delta: float) -> void:
 		var active: bool = sym in _preview or (sym == Sym.WILD and not _preview.is_empty())
 		var badge := button.get_child(0) as Control
 		if badge:
-			badge.modulate = Color.WHITE * (1.0 + (0.18 + 0.12 * sin(_preview_time * 8.0)) if active else 1.0)
-			badge.modulate.a = 1.0
+			badge.pivot_offset = badge.size * 0.5
+			badge.scale = Vector2.ONE * (1.07 + 0.035 * sin(_preview_time * 8.0) if active else 1.0)
+			badge.modulate = Color(1.0,1.0,1.0,1.0)

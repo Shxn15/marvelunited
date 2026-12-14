@@ -42,6 +42,14 @@ func _init() -> void:
 		assert(restored.heroes[i].deck.size() == g.heroes[i].deck.size())
 		assert(restored.heroes[i].hand.size() == g.heroes[i].hand.size())
 		assert(restored.heroes[i].tokens == g.heroes[i].tokens)
+	assert(MatchHistory.summary([{"won":true},{"won":false}]) == "2 Partien · 1 Siege · 1 Niederlagen · 50 % Siegquote")
+	assert(g.rescued_total == restored.rescued_total and g.defeated_total == restored.defeated_total)
+	var before := g.defeated_total
+	g._record_defeat_thug(0,0)
+	assert(g.defeated_total == before+1)
+	var rescues := g.rescued_total
+	g._record_rescue_civilian(0,0)
+	assert(g.rescued_total == rescues+1)
 	g.abandon()
 	restored.abandon()
 	print("RELEASE_TEST_OK")

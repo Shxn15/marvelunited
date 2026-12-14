@@ -14,6 +14,10 @@ var _session: ReleaseSessionService
 
 
 func _ready() -> void:
+	if TableStyle._agency != null:
+		var global_theme := Theme.new()
+		global_theme.default_font = TableStyle.body_font
+		get_tree().root.theme = global_theme
 	_session = ReleaseSessionService.lookup(self)
 	if _session == null:
 		_session = ReleaseSessionService.new()

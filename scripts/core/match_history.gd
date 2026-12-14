@@ -57,16 +57,8 @@ static func show_dialog(parent: Node, db: ContentDB) -> void:
 		thugs += int(row.thugs)
 		rescued += int(row.rescued)
 	_add_tab(tabs,"Übersicht",summary(history)+"\n\nSpielzeit: "+duration(seconds)+"\nHandlanger besiegt: "+str(thugs)+"\nZivilisten gerettet: "+str(rescued))
-	var hero_lines := PackedStringArray()
-	var villain_lines := PackedStringArray()
-	for id in db.heroes:
-		var rows := history.filter(func(r): return id in r.heroes)
-		hero_lines.append(actor_name(db.heroes,id)+" — "+summary(rows))
-	for id in db.villains:
-		var rows := history.filter(func(r): return r.villain == id)
-		villain_lines.append(actor_name(db.villains,id)+" — "+summary(rows))
-	_add_tab(tabs,"Helden","\n".join(hero_lines))
-	_add_tab(tabs,"Schurken","\n".join(villain_lines))
+	_profile_tab(tabs,db,history,true)
+	_profile_tab(tabs,db,history,false)
 	var chronicle := PackedStringArray()
 	var reversed := history.duplicate()
 	reversed.reverse()
@@ -112,3 +104,44 @@ static func _add_tab(tabs: TabContainer, title: String, contents: String) -> voi
 	label.text = contents
 	label.add_theme_font_size_override("normal_font_size",20)
 	tabs.add_child(label)
+
+
+static func _profile_tab(tabs: TabContainer, db: ContentDB, history: Array, is_hero: bool) -> void:
+	var page := VBoxContainer.new()
+	page.name = "Helden" if is_hero else "Schurken"
+	tabs.add_child(page)
+	var actors: Dictionary = db.heroes if is_hero else db.villains
+	var ids := actors.keys()
+	ids.sort_custom(func(a,b): return actor_name(actors,a).nocasecmp_to(actor_name(actors,b)) < 0)
+	var select_actor := OptionButton.new()
+	page.add_child(select_actor)
+	for id in ids:
+		select_actor.add_item(actor_name(actors,id))
+	var body := RichTextLabel.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_font_size_override("normal_font_size",20)
+	page.add_child(body)
+	var refresh := func(index: int):
+		if index < 0 or index >= ids.size():
+			return
+		var id = ids[index]
+		var rows := history.filter(func(r): return id in r.heroes if is_hero else r.villain == id)
+		var lines := PackedStringArray([actor_name(actors,id),summary(rows),""])
+		if is_hero:
+			lines.append("Besiegte Schurken")
+			for villain in db.villains:
+				var wins := rows.filter(func(r): return r.won and r.villain == villain).size()
+				if wins > 0:
+					lines.append("%s · %d Siege" % [actor_name(db.villains,villain),wins])
+		else:
+			lines.append("Helden mit einem Sieg gegen diesen Schurken")
+			for hero in db.heroes:
+				var wins := rows.filter(func(r): return r.won and hero in r.heroes).size()
+				if wins > 0:
+					lines.append("%s · %d Siege" % [actor_name(db.heroes,hero),wins])
+		if lines.size() == 4:
+			lines.append("Noch keine Siege.")
+		body.text = "\n".join(lines)
+	select_actor.item_selected.connect(refresh)
+	if not ids.is_empty():
+		refresh.call(0)

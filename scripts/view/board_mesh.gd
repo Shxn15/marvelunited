@@ -80,7 +80,10 @@ static func label(parent: Node3D, title: String, pos: Vector3, height: float, wi
 	l.font = TableStyle.display_font
 	l.text = title
 	l.font_size = 82
-	l.pixel_size = minf(height / 82, width / maxf(1, TableStyle.display_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 82).x))
+	var longest := 1.0
+	for line in title.split("\n"):
+		longest = maxf(longest,TableStyle.display_font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,82).x)
+	l.pixel_size = minf(height / 82, width / longest)
 	l.rotation_degrees.x = -90
 	l.scale.y = 1.15
 	l.position = pos

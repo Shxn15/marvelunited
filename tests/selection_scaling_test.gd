@@ -21,6 +21,9 @@ func run() -> void:
 	var selection := preload("res://scripts/view/hero_selection.gd").new()
 	root.add_child(selection)
 	selection._catalog.settings_path = "user://roster_test_favorites.cfg"
+	selection.hero_visibility_path = "user://roster_test_visibility.cfg"
+	if FileAccess.file_exists(selection.hero_visibility_path):
+		DirAccess.remove_absolute(selection.hero_visibility_path)
 	if FileAccess.file_exists(selection._catalog.settings_path):
 		DirAccess.remove_absolute(selection._catalog.settings_path)
 	selection.setup(db, func(_ids): pass)
@@ -89,6 +92,16 @@ func run() -> void:
 	assert(selection._tiles.is_empty() and selection._hero_empty.visible)
 	selection._reset_hero_filters()
 	assert(selection._hero_ids.size() >= 300 and selection._tiles.size() <= 30)
+	selection._set_hero_visible(false,"iron_man")
+	assert(not selection._hero_ids.has("iron_man"))
+	var visibility := ConfigFile.new()
+	assert(visibility.load(selection.hero_visibility_path) == OK)
+	assert(visibility.get_value("heroes","hidden",[]).has("iron_man"))
+	selection._reset_hero_filters()
+	assert(not selection._hero_ids.has("iron_man"))
+	selection._set_hero_visible(true,"iron_man")
+	assert(selection._hero_ids.has("iron_man"))
+	DirAccess.remove_absolute(selection.hero_visibility_path)
 	selection._foe_search.text = "taskmaster"
 	selection._apply_foe_filters()
 	assert(selection._foe_ids == ["taskmaster"] and selection._villain == first_foe)

@@ -51,7 +51,7 @@ var _gallery_pending: Array[Dictionary] = []
 var _launching := false
 var _catalog := RosterCatalog.new()
 var _hidden_heroes: Array = []
-const HERO_VISIBILITY := "user://hero_visibility.cfg"
+var hero_visibility_path := "user://hero_visibility.cfg"
 var _hero_search: LineEdit
 var _foe_search: LineEdit
 var _team_filter: OptionButton
@@ -79,8 +79,10 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_excluded_locations = LocationPool.load_excluded(db)
 	_catalog.load_favorites()
 	var visibility := ConfigFile.new()
-	if visibility.load(HERO_VISIBILITY) == OK:
-		_hidden_heroes = visibility.get_value("heroes", "hidden", [])
+	if visibility.load(hero_visibility_path) == OK:
+		var saved_visibility = visibility.get_value("heroes", "hidden", [])
+		if saved_visibility is Array:
+			_hidden_heroes = saved_visibility
 	_start = start
 	layer = 50
 	var background := Backdrop.new()
@@ -134,7 +136,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_foe_search = _search_box(canvas,"Schurken suchen …",Rect2(210,518,245,35))
 	_foe_favorites = _button(canvas,"Favoriten",Rect2(463,518,164,35),"ice",16)
 	_foe_favorites.toggle_mode = true
-	_foe_status = _text(canvas,"",17,Rect2(649,514,655,42),Color("#e2f5ff"),TableStyle.body_font)
+	_foe_status = _text(canvas,"",17,Rect2(649,514,442,42),Color("#e2f5ff"),TableStyle.body_font)
 	_locations_button = _button(canvas,"ORTE",Rect2(1320,518,200,35),"ice",16)
 	_locations_button.tooltip_text = "Orte für den zufälligen Spielaufbau ein- und ausschalten"
 	_locations_button.pressed.connect(_open_location_pool)
@@ -826,14 +828,7 @@ func _manage_heroes() -> void:
 		check.button_pressed = not _hidden_heroes.has(id)
 		list.add_child(check)
 		checks.append(check)
-		check.toggled.connect(func(on: bool):
-			if on:
-				_hidden_heroes.erase(id)
-			elif not _hidden_heroes.has(id):
-				_hidden_heroes.append(id)
-				_selected.erase(id)
-			_save_hero_visibility()
-			_apply_hero_filters())
+		check.toggled.connect(_set_hero_visible.bind(str(id)))
 	all.pressed.connect(func():
 		_hidden_heroes.clear()
 		for check in checks:
@@ -847,8 +842,17 @@ func _manage_heroes() -> void:
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
 
+func _set_hero_visible(on: bool, id: String) -> void:
+	if on:
+		_hidden_heroes.erase(id)
+	elif not _hidden_heroes.has(id):
+		_hidden_heroes.append(id)
+		_selected.erase(id)
+	_save_hero_visibility()
+	_apply_hero_filters()
+
 func _save_hero_visibility() -> void:
 	var config := ConfigFile.new()
 	config.set_value("heroes","hidden",_hidden_heroes)
-	if config.save(HERO_VISIBILITY) != OK:
+	if config.save(hero_visibility_path) != OK:
 		push_warning("Heldenauswahl konnte nicht gespeichert werden.")

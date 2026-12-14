@@ -67,8 +67,9 @@ func _load_punches() -> void:
 			var path := "%s/punch_%d.mp3" % [base,i]
 			var clip: AudioStream
 			if FileAccess.file_exists(path):
-				clip = AudioStreamMP3.new()
-				clip.data = FileAccess.get_file_as_bytes(path)
+				var mp3 := AudioStreamMP3.new()
+				mp3.data = FileAccess.get_file_as_bytes(path)
+				clip = mp3
 			elif ResourceLoader.exists(path):
 				clip = load(path) as AudioStream
 			if clip != null:
