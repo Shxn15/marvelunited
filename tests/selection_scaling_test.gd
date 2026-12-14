@@ -4,6 +4,13 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	var layout := preload("res://scripts/view/selection_layout.gd")
+	assert(layout.hero_window(0.0, 1257.0, 300, 10.0, 111.0, 2, 1) == Vector2i(0, 27))
+	assert(layout.hero_window(20000.0, 1257.0, 300, 10.0, 111.0, 2, 1) == Vector2i(299, 299))
+	assert(layout.hero_window(0.0, 1257.0, 0, 10.0, 111.0, 2, 1) == Vector2i(-1, -1))
+	assert(layout.foe_window(0.0, 800.0, 100, 184.0) == Vector2i(0, 5))
+	assert(layout.foe_window(20000.0, 800.0, 100, 184.0) == Vector2i(99, 99))
+	assert(layout.foe_window(0.0, 800.0, 0, 184.0) == Vector2i(-1, -1))
 	var db := ContentDB.new()
 	db.load_all()
 	for i in 300:

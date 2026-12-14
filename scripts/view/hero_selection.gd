@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Auswahlreihenfolge = Zugreihenfolge. Alle Profile zeigen das echte Deck.
 
+const SelectionLayout := preload("res://scripts/view/selection_layout.gd")
 const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
 const Portrait := preload("res://scripts/view/portrait_button.gd")
 const Brand := preload("res://scripts/view/brand.gd")
@@ -109,55 +110,55 @@ func setup(db: ContentDB, start: Callable) -> void:
 	add_child(background)
 	background.setup()
 	background.theme = TableStyle.theme()
-	var canvas := _canvas(background)
-	_place(canvas, Brand.new(), Rect2(76,20,131,84))
-	_line(canvas,Rect2(231,31,2,63))
-	_text(canvas,"CHARAKTERAUSWAHL",49,Rect2(258,18,722,80))
-	_text(canvas,"TEAMGRÖSSE",21,Rect2(1096,33,160,50),TableStyle.PAPER,TableStyle.name_font)
+	var canvas := SelectionLayout.make_canvas(background)
+	SelectionLayout.place(canvas, Brand.new(), Rect2(76,20,131,84))
+	SelectionLayout.make_line(canvas,Rect2(231,31,2,63))
+	SelectionLayout.make_label(canvas,"CHARAKTERAUSWAHL",49,Rect2(258,18,722,80))
+	SelectionLayout.make_label(canvas,"TEAMGRÖSSE",21,Rect2(1096,33,160,50),TableStyle.PAPER,TableStyle.name_font)
 	var group := ButtonGroup.new()
 	for n in [2,3,4]:
-		var button := _button(canvas,str(n),Rect2(1241+98*(n-2),31,86,57))
+		var button := SelectionLayout.make_button(canvas,str(n),Rect2(1241+98*(n-2),31,86,57))
 		button.toggle_mode = true
 		button.button_group = group
 		button.button_pressed = n == _count
 		button.pressed.connect(_set_count.bind(n))
-	_rule(canvas,115)
-	_text(canvas,"HELDEN",24,Rect2(77,124,104,40))
-	_hero_search = _search_box(canvas,"Helden suchen …",Rect2(183,125,228,35))
-	_team_filter = _option(canvas,Rect2(419,125,210,35),"Alle Teams",_categories(true))
-	_pack_filter = _option(canvas,Rect2(637,125,190,35),"Alle Sets",_categories(false))
-	_sort_filter = _option(canvas,Rect2(835,125,145,35),"A–Z",["Z–A","Favoriten zuerst"])
-	_hero_favorites = _button(canvas,"Favoriten",Rect2(988,125,150,35),"ice",16)
+	SelectionLayout.draw_rule(canvas,115)
+	SelectionLayout.make_label(canvas,"HELDEN",24,Rect2(77,124,104,40))
+	_hero_search = SelectionLayout.make_search_box(canvas,"Helden suchen …",Rect2(183,125,228,35))
+	_team_filter = SelectionLayout.make_option(canvas,Rect2(419,125,210,35),"Alle Teams",_categories(true))
+	_pack_filter = SelectionLayout.make_option(canvas,Rect2(637,125,190,35),"Alle Sets",_categories(false))
+	_sort_filter = SelectionLayout.make_option(canvas,Rect2(835,125,145,35),"A–Z",["Z–A","Favoriten zuerst"])
+	_hero_favorites = SelectionLayout.make_button(canvas,"Favoriten",Rect2(988,125,150,35),"ice",16)
 	_hero_favorites.toggle_mode = true
-	var reset := _button(canvas,"Reset",Rect2(1146,125,92,35),"ice",16)
+	var reset := SelectionLayout.make_button(canvas,"Reset",Rect2(1146,125,92,35),"ice",16)
 	reset.pressed.connect(_reset_hero_filters)
-	var manage := _button(canvas,"HELDEN VERWALTEN",Rect2(1244,125,155,35),"ice",14)
+	var manage := SelectionLayout.make_button(canvas,"HELDEN VERWALTEN",Rect2(1244,125,155,35),"ice",14)
 	manage.pressed.connect(_manage_heroes)
-	_status = _text(canvas,"",14,Rect2(1404,124,116,40),Color("#e2f5ff"),TableStyle.body_font)
+	_status = SelectionLayout.make_label(canvas,"",14,Rect2(1404,124,116,40),Color("#e2f5ff"),TableStyle.body_font)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hero_ids = _catalog.sorted_ids(db.heroes,"hero","","","",false,0).filter(func(id): return not _hidden_heroes.has(id))
 	_hero_scroll = ScrollContainer.new()
 	_hero_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_place(canvas,_hero_scroll,Rect2(62,166,1257,337))
+	SelectionLayout.place(canvas,_hero_scroll,Rect2(62,166,1257,337))
 	_random = Portrait.new()
 	_random.setup("", "ZUFALL", Vector2(190,293), false)
 	_random.random_tile = true
-	_place(canvas,_random,Rect2(1330,181,190,293))
+	SelectionLayout.place(canvas,_random,Rect2(1330,181,190,293))
 	_random.pressed.connect(_choose_random)
 	_hero_content = Control.new()
 	_hero_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hero_content.custom_minimum_size = Vector2(maxf(0.0, ceili(float(_hero_ids.size()) / HERO_ROWS) * HERO_STEP - 6.0) + HERO_PADDING * 2.0, 315.0)
 	_hero_scroll.add_child(_hero_content)
-	_hero_empty = _text(canvas,"Keine passenden Helden",25,Rect2(85,270,1200,55))
+	_hero_empty = SelectionLayout.make_label(canvas,"Keine passenden Helden",25,Rect2(85,270,1200,55))
 	_hero_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hero_empty.visible = _hero_ids.is_empty()
-	_rule(canvas,506)
-	_text(canvas,"SCHURKE",24,Rect2(77,514,130,42))
-	_foe_search = _search_box(canvas,"Schurken suchen …",Rect2(210,518,245,35))
-	_foe_favorites = _button(canvas,"Favoriten",Rect2(463,518,164,35),"ice",16)
+	SelectionLayout.draw_rule(canvas,506)
+	SelectionLayout.make_label(canvas,"SCHURKE",24,Rect2(77,514,130,42))
+	_foe_search = SelectionLayout.make_search_box(canvas,"Schurken suchen …",Rect2(210,518,245,35))
+	_foe_favorites = SelectionLayout.make_button(canvas,"Favoriten",Rect2(463,518,164,35),"ice",16)
 	_foe_favorites.toggle_mode = true
-	_foe_status = _text(canvas,"",17,Rect2(649,514,310,42),Color("#e2f5ff"),TableStyle.body_font)
-	_locations_button = _button(canvas,"ORTE",Rect2(1320,518,200,35),"ice",16)
+	_foe_status = SelectionLayout.make_label(canvas,"",17,Rect2(649,514,310,42),Color("#e2f5ff"),TableStyle.body_font)
+	_locations_button = SelectionLayout.make_button(canvas,"ORTE",Rect2(1320,518,200,35),"ice",16)
 	_locations_button.tooltip_text = "Orte für den zufälligen Spielaufbau ein- und ausschalten"
 	_locations_button.pressed.connect(_open_location_pool)
 	_foe_ids = _catalog.sorted_ids(db.villains,"villain","","","",false,0)
@@ -167,40 +168,40 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_foe_scroll = ScrollContainer.new()
 	_foe_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_foe_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	_place(canvas,_foe_scroll,Rect2(77,567,550,258))
+	SelectionLayout.place(canvas,_foe_scroll,Rect2(77,567,550,258))
 	_foe_content = Control.new()
 	_foe_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_foe_content.custom_minimum_size = Vector2(maxf(0.0, _foe_ids.size()*FOE_STEP-22.0),248.0)
 	_foe_scroll.add_child(_foe_content)
-	_foe_empty = _text(canvas,"Keine passenden Schurken",19,Rect2(80,650,540,50))
+	_foe_empty = SelectionLayout.make_label(canvas,"Keine passenden Schurken",19,Rect2(80,650,540,50))
 	_foe_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_foe_empty.hide()
 
-	var gallery_button := _button(canvas,"GALERIE",Rect2(970,518,160,35),"ice",16)
+	var gallery_button := SelectionLayout.make_button(canvas,"GALERIE",Rect2(970,518,160,35),"ice",16)
 	gallery_button.pressed.connect(_open_hero_index)
-	var stats_button := _button(canvas,"STATISTIKEN",Rect2(1140,518,170,35),"ice",16)
+	var stats_button := SelectionLayout.make_button(canvas,"STATISTIKEN",Rect2(1140,518,170,35),"ice",16)
 	stats_button.pressed.connect(func(): MatchHistory.show_dialog(self,_db))
 	var info := Panel.new()
 	info.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
-	_place(canvas,info,Rect2(649,567,871,224))
-	_foe_name = _text(info,"",34,Rect2(32,12,484,50),TableStyle.NAVY)
-	_foe_health = _text(info,"",22,Rect2(551,16,282,45),Color("#a81334"),TableStyle.name_font)
+	SelectionLayout.place(canvas,info,Rect2(649,567,871,224))
+	_foe_name = SelectionLayout.make_label(info,"",34,Rect2(32,12,484,50),TableStyle.NAVY)
+	_foe_health = SelectionLayout.make_label(info,"",22,Rect2(551,16,282,45),Color("#a81334"),TableStyle.name_font)
 	_foe_health.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_line(info,Rect2(34,66,796,2),Color("#5382a64d"))
-	_foe_info = _text(info,"",19,Rect2(35,71,798,58),TableStyle.NAVY,TableStyle.body_font)
+	SelectionLayout.make_line(info,Rect2(34,66,796,2),Color("#5382a64d"))
+	_foe_info = SelectionLayout.make_label(info,"",19,Rect2(35,71,798,58),TableStyle.NAVY,TableStyle.body_font)
 	_foe_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_place(info,TableStyle.icon(preload("res://assets/textures/tokens/bam.svg"),72),Rect2(31,128,74,72))
-	_foe_bam = _text(info,"",18,Rect2(116,131,708,64),TableStyle.NAVY,TableStyle.body_font)
+	SelectionLayout.place(info,TableStyle.icon(preload("res://assets/textures/tokens/bam.svg"),72),Rect2(31,128,74,72))
+	_foe_bam = SelectionLayout.make_label(info,"",18,Rect2(116,131,708,64),TableStyle.NAVY,TableStyle.body_font)
 	_foe_bam.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text(canvas,"TEAM / ZUGFOLGE   •   Rechtsklick: Karten   •   Stern: Favorit",14,Rect2(79,827,630,21),Color.WHITE,TableStyle.body_font)
+	SelectionLayout.make_label(canvas,"TEAM / ZUGFOLGE   •   Rechtsklick: Karten   •   Stern: Favorit",14,Rect2(79,827,630,21),Color.WHITE,TableStyle.body_font)
 	_selected_strip = HBoxContainer.new()
 	_selected_strip.add_theme_constant_override("separation",4)
-	_place(canvas,_selected_strip,Rect2(79,851,630,31))
-	_play = _button(canvas,"SPIELEN    »",Rect2(1176,805,344,77),"ruby",31)
+	SelectionLayout.place(canvas,_selected_strip,Rect2(79,851,630,31))
+	_play = SelectionLayout.make_button(canvas,"SPIELEN    »",Rect2(1176,805,344,77),"ruby",31)
 	_play.pressed.connect(_launch)
-	_training = _button(canvas,"TRAININGSRAUM",Rect2(720,812,215,62),"ice",23)
+	_training = SelectionLayout.make_button(canvas,"TRAININGSRAUM",Rect2(720,812,215,62),"ice",23)
 	_training.pressed.connect(_launch_training)
-	var resume := _button(canvas,"FORTSETZEN",Rect2(945,812,211,62),"ice",23)
+	var resume := SelectionLayout.make_button(canvas,"FORTSETZEN",Rect2(945,812,211,62),"ice",23)
 	resume.disabled = _session == null or not _session.has_save()
 	resume.pressed.connect(func():
 		if not _gallery and not _launching and _session != null:
@@ -229,34 +230,6 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_refresh()
 
 
-func _search_box(parent: Control, hint: String, rect: Rect2) -> LineEdit:
-	var field := LineEdit.new()
-	field.placeholder_text = hint
-	field.clear_button_enabled = true
-	field.add_theme_font_override("font",TableStyle.body_font)
-	field.add_theme_font_size_override("font_size",16)
-	var bg := TableStyle.panel(Color("#102b50"),8,5)
-	bg.set_border_width_all(1)
-	bg.border_color = TableStyle.LILAC
-	field.add_theme_stylebox_override("normal",bg)
-	field.add_theme_color_override("font_color",Color.WHITE)
-	field.add_theme_color_override("font_placeholder_color",TableStyle.MUTED)
-	_place(parent,field,rect)
-	return field
-
-
-func _option(parent: Control, rect: Rect2, initial: String, items: Array) -> OptionButton:
-	var option := OptionButton.new()
-	option.add_item(initial)
-	for item in items:
-		option.add_item(str(item))
-	TableStyle.button_skin(option,"ice",16)
-	option.fit_to_longest_item = false
-	option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_place(parent,option,rect)
-	return option
-
-
 func _categories(by_team: bool) -> Array:
 	var result: Array = []
 	for actor in _db.heroes.values():
@@ -266,10 +239,6 @@ func _categories(by_team: bool) -> Array:
 				result.append(tag)
 	result.sort()
 	return result
-
-
-func _filter_value(option: OptionButton) -> String:
-	return "" if option.selected <= 0 else option.get_item_text(option.selected)
 
 
 func _clear_tiles(tiles: Dictionary,parent: Control) -> void:
@@ -283,7 +252,7 @@ func _clear_tiles(tiles: Dictionary,parent: Control) -> void:
 func _apply_hero_filters() -> void:
 	if _launching:
 		return
-	var ids := _catalog.sorted_ids(_db.heroes,"hero",_hero_search.text,_filter_value(_team_filter),_filter_value(_pack_filter),_hero_favorites.button_pressed,_sort_filter.selected).filter(func(id): return not _hidden_heroes.has(id))
+	var ids := _catalog.sorted_ids(_db.heroes,"hero",_hero_search.text,SelectionLayout.selected_filter_value(_team_filter),SelectionLayout.selected_filter_value(_pack_filter),_hero_favorites.button_pressed,_sort_filter.selected).filter(func(id): return not _hidden_heroes.has(id))
 	if ids != _hero_ids:
 		_hero_ids = ids
 		_clear_tiles(_tiles,_hero_content)
@@ -341,8 +310,9 @@ func _refresh_visible_heroes() -> void:
 		return
 	var left := float(_hero_scroll.scroll_horizontal)
 	var width := _hero_scroll.size.x
-	var first := clampi((floori((left - HERO_PADDING) / HERO_STEP) - HERO_BUFFER) * HERO_ROWS, 0, _hero_ids.size() - 1)
-	var last := clampi((ceili((left + width - HERO_PADDING) / HERO_STEP) + HERO_BUFFER + 1) * HERO_ROWS - 1, first, _hero_ids.size() - 1)
+	var window := SelectionLayout.hero_window(left, width, _hero_ids.size(), HERO_PADDING, HERO_STEP, HERO_ROWS, HERO_BUFFER)
+	var first := window.x
+	var last := window.y
 	if first == _hero_first and last == _hero_last:
 		return
 	_hero_first = first
@@ -381,8 +351,9 @@ func _refresh_visible_foes() -> void:
 		return
 	var left := float(_foe_scroll.scroll_horizontal)
 	var width := _foe_scroll.size.x
-	var first := clampi(floori(left/FOE_STEP)-1,0,_foe_ids.size()-1)
-	var last := clampi(ceili((left+width)/FOE_STEP),first,_foe_ids.size()-1)
+	var window := SelectionLayout.foe_window(left, width, _foe_ids.size(), FOE_STEP)
+	var first := window.x
+	var last := window.y
 	if first == _foe_first and last == _foe_last:
 		return
 	_foe_first = first
@@ -482,52 +453,6 @@ func _exit_tree() -> void:
 			_session.retire_texture_request(_hover_request_path)
 	_previews.clear()
 	_hover_request_path = ""
-
-
-func _canvas(parent: Control) -> Control:
-	var canvas := Control.new()
-	parent.add_child(canvas)
-	canvas.set_anchors_preset(Control.PRESET_CENTER)
-	canvas.offset_left = -800
-	canvas.offset_top = -450
-	canvas.offset_right = 800
-	canvas.offset_bottom = 450
-	return canvas
-
-
-func _place(parent: Control, child: Control, rect: Rect2) -> void:
-	parent.add_child(child)
-	child.position = rect.position
-	child.size = rect.size
-
-
-func _text(parent: Control, text: String, fs: int, rect: Rect2, tint := Color.WHITE, font: Font = null) -> Label:
-	var label := TableStyle.title(text,fs,tint)
-	if font:
-		label.add_theme_font_override("font",font)
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(parent,label,rect)
-	return label
-
-
-func _button(parent: Control, text: String, rect: Rect2, skin := "ice", fs := 23) -> Button:
-	var button := Button.new()
-	button.text = text
-	TableStyle.button_skin(button,skin,fs)
-	_place(parent,button,rect)
-	return button
-
-
-func _line(parent: Control, rect: Rect2, ink := Color("#ceecff55")) -> void:
-	var line := ColorRect.new()
-	line.color = ink
-	_place(parent,line,rect)
-
-
-func _rule(canvas: Control, y: int) -> void:
-	_line(canvas,Rect2(77,y,1444,2))
-	_line(canvas,Rect2(77,y-1,70,4),TableStyle.LILAC)
 
 
 func _set_count(n: int) -> void:
@@ -917,15 +842,15 @@ func _open_hero_index() -> void:
 	add_child(overlay)
 	overlay.setup(true)
 	overlay.theme = TableStyle.theme()
-	var canvas := _canvas(overlay)
-	var back := _button(canvas,"‹",Rect2(53,38,64,59),"blue",34)
+	var canvas := SelectionLayout.make_canvas(overlay)
+	var back := SelectionLayout.make_button(canvas,"‹",Rect2(53,38,64,59),"blue",34)
 	back.pressed.connect(_close_gallery)
-	_text(canvas,"HELDENGALERIE",40,Rect2(140,25,850,74),TableStyle.NAVY)
-	var search := _search_box(canvas,"Held suchen …",Rect2(1110,42,390,44))
-	_rule(canvas,117)
+	SelectionLayout.make_label(canvas,"HELDENGALERIE",40,Rect2(140,25,850,74),TableStyle.NAVY)
+	var search := SelectionLayout.make_search_box(canvas,"Held suchen …",Rect2(1110,42,390,44))
+	SelectionLayout.draw_rule(canvas,117)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_place(canvas,scroll,Rect2(74,140,1452,690))
+	SelectionLayout.place(canvas,scroll,Rect2(74,140,1452,690))
 	var grid := GridContainer.new()
 	grid.columns = 10
 	grid.add_theme_constant_override("h_separation",10)
@@ -961,21 +886,21 @@ func _open_gallery(id: String) -> void:
 	add_child(overlay)
 	overlay.setup(true)
 	overlay.theme = TableStyle.theme()
-	var canvas := _canvas(overlay)
-	var back := _button(canvas,"‹",Rect2(53,38,64,59),"blue",34)
+	var canvas := SelectionLayout.make_canvas(overlay)
+	var back := SelectionLayout.make_button(canvas,"‹",Rect2(53,38,64,59),"blue",34)
 	back.pressed.connect(_close_gallery)
 	back.grab_focus()
-	_place(canvas,Brand.new(),Rect2(140,25,118,78))
+	SelectionLayout.place(canvas,Brand.new(),Rect2(140,25,118,78))
 	var hero := _db.heroes.has(id)
 	var actor: Dictionary = _db.heroes[id] if hero else _db.villains[id]
-	_text(canvas,str(actor.name).to_upper(),40,Rect2(284,25,515,74),TableStyle.NAVY)
-	_rule(canvas,117)
+	SelectionLayout.make_label(canvas,str(actor.name).to_upper(),40,Rect2(284,25,515,74),TableStyle.NAVY)
+	SelectionLayout.draw_rule(canvas,117)
 	_page = Control.new()
-	_place(canvas,_page,Rect2(74,137,1452,702))
+	SelectionLayout.place(canvas,_page,Rect2(74,137,1452,702))
 	var tabs := ["PROFIL","KARTEN","AUSRÜSTUNG"] if hero else ["MASTERPLAN","GEFAHREN","DASHBOARD"]
 	var group := ButtonGroup.new()
 	for i in tabs.size():
-		var tab := _button(canvas,tabs[i],Rect2(807+244*i,37,235,60))
+		var tab := SelectionLayout.make_button(canvas,tabs[i],Rect2(807+244*i,37,235,60))
 		tab.toggle_mode = true
 		tab.button_group = group
 		tab.button_pressed = i == 0
@@ -1008,17 +933,17 @@ func _show_page(actor: Dictionary, tab: int, hero: bool) -> void:
 
 func _show_hero_profile(actor: Dictionary) -> void:
 	var portrait := TableStyle.icon(null,0)
-	_place(_page,portrait,Rect2(0,20,400,620))
+	SelectionLayout.place(_page,portrait,Rect2(0,20,400,620))
 	var id := str(actor.id)
 	var portrait_path := TableStyle.selection_portrait_path(id)
 	if not portrait_path.is_empty():
 		_gallery_pending.append({"view": portrait, "loader": _load_gallery_texture.bind(portrait_path)})
 	var panel := Panel.new()
 	panel.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
-	_place(_page,panel,Rect2(430,12,1000,670))
+	SelectionLayout.place(_page,panel,Rect2(430,12,1000,670))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_place(panel,scroll,Rect2(28,22,944,625))
+	SelectionLayout.place(panel,scroll,Rect2(28,22,944,625))
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation",14)
@@ -1068,7 +993,7 @@ func _insert_card(loader: Callable, rect: Rect2, hint: String) -> void:
 	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	view.mouse_filter = Control.MOUSE_FILTER_STOP
 	view.tooltip_text = hint
-	_place(_page,view,rect)
+	SelectionLayout.place(_page,view,rect)
 	_gallery_pending.append({"view": view, "loader": loader})
 
 
