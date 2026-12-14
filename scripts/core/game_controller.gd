@@ -57,6 +57,7 @@ var rapid_attack_slots: Array[int] = []
 var _rapid_attack_hero := -1
 var _rapid_attack_location := -1
 var _rapid_attack_window := false
+var _rapid_removed_slot := -1
 var waiting := false
 var _queue: Array = []
 var _staging: Array = []
@@ -661,7 +662,7 @@ func get_actions() -> Array:
 func perform(action: Dictionary) -> void:
 	if is_busy():
 		return
-	if action.get("kind") != "attack_thug":
+	if action.get("kind") != "attack_thug" or phase != Phase.HERO_ACTIONS or active_hero() == null:
 		_clear_rapid_attacks()
 	else:
 		_rapid_attack_hero = active_hero().index
@@ -671,12 +672,13 @@ func perform(action: Dictionary) -> void:
 	_exec_step(_do_action.bind(action))
 	process()
 
- 
+
 func _clear_rapid_attacks() -> void:
 	rapid_attack_slots.clear()
 	_rapid_attack_hero = -1
 	_rapid_attack_location = -1
 	_rapid_attack_window = false
+	_rapid_removed_slot = -1
 
 
 func can_queue_rapid_attack(slot: int) -> bool:
@@ -692,6 +694,13 @@ func can_queue_rapid_attack(slot: int) -> bool:
 		return false
 	var cost := _person_cost(loc, Sym.THUG)
 	return remaining(Sym.ATTACK) + remaining(Sym.WILD) >= cost * (rapid_attack_slots.size() + 1)
+
+
+func queue_rapid_attack_from_previous_slot(slot: int) -> bool:
+	# The previous marker row may have compacted since the player aimed.
+	if _rapid_removed_slot < 0 or slot <= _rapid_removed_slot:
+		return false
+	return queue_rapid_attack(slot - 1)
 
 
 func queue_rapid_attack(slot: int) -> bool:
@@ -754,6 +763,7 @@ func _do_action(a: Dictionary) -> void:
 					src += _pay(symbol, wild and step == 0)
 				log_msg("  %d × %s%s" % [cost, Sym.label(symbol), src])
 				if token == Sym.THUG:
+					_rapid_removed_slot = slot
 					if comic_animations:
 						cue({"kind":"thug_hit","location":h.location,"slot":slot,"hero":h.index})
 					_record_defeat_thug(h.location, slot)
