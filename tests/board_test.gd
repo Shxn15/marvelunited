@@ -17,6 +17,7 @@ func run() -> void:
 	var hud: Hud = main.hud
 	var game: GameController = main.game
 	assert(board.location_views.size() == 6)
+	await _check_continuous_motion(board)
 	_check_park(board)
 	_check_right_pan(board)
 	_check_threat_preview(board, hud, game)
@@ -227,3 +228,32 @@ func _check_threat_preview(board: BoardView, hud: Hud, game: GameController) -> 
 		assert(not hud._threat_preview.visible)
 		return
 	assert(false, "Expected at least one active threat")
+
+
+func _check_continuous_motion(board: BoardView) -> void:
+	var pawn: Puck = board.hero_pucks[0]
+	var start := pawn.position
+	var dest := start + Vector3(8.0, 0.0, 0.0)
+	pawn.move_to(dest)
+	var motion := pawn._tween
+	# A repeated sync must not replace the active movement.
+	pawn.move_to(dest)
+	assert(pawn._tween == motion)
+	for i in 4:
+		if pawn.is_moving():
+			motion.custom_step(0.09)
+		var before := pawn.position
+		pawn.move_to(dest)
+		assert(pawn._tween == motion and pawn.position.is_equal_approx(before))
+	while pawn.is_moving():
+		motion.custom_step(0.1)
+	assert(pawn.position.is_equal_approx(dest))
+	pawn.move_to(start)
+	var reverse := pawn._tween
+	reverse.custom_step(0.1)
+	var before := pawn.position
+	pawn.move_to(start + Vector3(0.0, 0.0, 4.0))
+	assert(pawn.position.is_equal_approx(before) and pawn._tween != reverse)
+	pawn.move_to(start, false)
+	assert(not pawn.is_moving() and pawn.position.is_equal_approx(start))
+	await process_frame

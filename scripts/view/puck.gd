@@ -18,6 +18,8 @@ var _model_root: Node3D = null   # Drehpunkt fuer K.O. / Blickrichtung
 var _model_meshes: Array = []
 var _ko_overlay := StandardMaterial3D.new()
 var _tween: Tween
+var _move_target := Vector3.ZERO
+var _has_move_target := false
 
 
 func configure(p_name: String, p_color: Color, model_path := "", texture_path := "") -> void:
@@ -168,14 +170,35 @@ func face_yaw(yaw: float) -> void:
 	rotation.y = yaw
 
 
+func is_moving() -> bool:
+	return _tween != null and _tween.is_valid() and _tween.is_running()
+
+
 func move_to(pos: Vector3, animate := true) -> void:
+	# Several changed signals can refer to the same destination. Never
+	# restart an in-flight animation just because the HUD was refreshed.
+	if animate and _has_move_target and _move_target.is_equal_approx(pos) and is_moving():
+		return
+	var was_moving := is_moving()
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	_tween = null
+	_move_target = pos
+	_has_move_target = true
 	if not animate or position.distance_to(pos) < 0.01:
 		position = pos
 		return
+	var origin := position
+	var planar_distance := Vector2(pos.x - origin.x, pos.z - origin.z).length()
+	var height := clampf(planar_distance * 0.14, 0.0, 0.85)
+	# If redirected while in the air, continue from the current pose
+	# without stacking another full jump on top of it.
+	if was_moving:
+		height = minf(height, 0.22)
+	var duration := clampf(0.18 + planar_distance * 0.033, 0.22, 0.58)
 	_tween = create_tween()
-	_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	var mid := (position + pos) * 0.5 + Vector3(0, 1.2, 0)
-	_tween.tween_property(self, "position", mid, 0.2)
-	_tween.tween_property(self, "position", pos, 0.2)
+	# One continuous curve: no stop at the apex, exact landing.
+	_tween.tween_method(func(t: float):
+		position = origin.lerp(pos, t) + Vector3.UP * (sin(PI * t) * height),
+		0.0, 1.0, duration).set_trans(Tween.TRANS_LINEAR)
+	_tween.tween_callback(func(): position = pos)

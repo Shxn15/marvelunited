@@ -60,7 +60,7 @@ func _sync_movement_speed() -> void:
 	# Die Figur hat Zeit für ihren Bogen, auch beim Umschalten mitten im Sprung.
 	for puck in board.hero_pucks + [board.villain_puck]:
 		if puck._tween and puck._tween.is_valid():
-			puck._tween.set_speed_scale(0.65 * _speed())
+			puck._tween.set_speed_scale(_speed())
 
 
 func _speed() -> float:
@@ -133,6 +133,9 @@ func _run() -> void:
 					_walking = true
 					_sync_movement_speed()
 					await _pulse(index,0.86 if step < e.steps-1 else 1.18)
+					# Wait for the actual landing, not only a fixed delay.
+					while _figures_moving():
+						await get_tree().process_frame
 					_walking = false
 				board._place_pucks(false)
 			"bam":
@@ -164,6 +167,13 @@ func _run() -> void:
 				await _advance_plot(e)
 	running = false
 	game.resume_presentation()
+
+
+func _figures_moving() -> bool:
+	for puck in board.hero_pucks + [board.villain_puck]:
+		if puck.is_moving():
+			return true
+	return false
 
 
 func _reading_time(message: String) -> float:

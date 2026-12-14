@@ -268,7 +268,8 @@ func reset_camera() -> void:
 	_pitch = PITCH_DEFAULT
 	_show_location(-1)
 	_figure_yaw = 0.0
-	_place_pucks(false)
+	for p in hero_pucks + [villain_puck]:
+		p.face_yaw(_figure_yaw)
 
 
 func inspect_location(idx: int) -> void:
@@ -430,6 +431,7 @@ func _hover_at(pos: Vector2) -> void:
 
 
 func _cancel() -> void:
+	var had_grab := _grab != null
 	_right_pressed = false
 	_right_dragged = false
 	_right_direction = Vector2.ZERO
@@ -438,7 +440,8 @@ func _cancel() -> void:
 	_grab = null
 	_clear_hover()
 	select_move(false)
-	_place_pucks(false)
+	if had_grab and not game.waiting:
+		_place_pucks(true)
 
 
 func _input(event: InputEvent) -> void:
