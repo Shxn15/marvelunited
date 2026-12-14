@@ -40,11 +40,8 @@ var _hero_scroll: ScrollContainer
 var _hero_content: Control
 var _hero_first := -1
 var _hero_last := -1
-const PREVIEW_CONCURRENCY := 6
-var _preview_queue: Array[Dictionary] = []
-var _preview_pending: Dictionary = {}
-var _preview_textures: Dictionary = {}
-var _preview_remaining := {"actor": 0, "location": 0}
+const MenuPreviewCache := preload("res://scripts/view/menu_preview_cache.gd")
+var _previews := MenuPreviewCache.new()
 var _location_previews_ready := false
 var _location_images: Dictionary = {}
 var _location_statuses: Dictionary = {}
@@ -365,7 +362,7 @@ func _refresh_visible_heroes() -> void:
 		var tile := Portrait.new()
 		tile.setup(id,_db.heroes[id].name,HERO_TILE,false)
 		if _portraits_reported:
-			tile.portrait = _preview_textures.get("actor:" + str(id)) as Texture2D
+			tile.portrait = _previews.texture("actor", str(id))
 		tile.chosen = _selected.has(id)
 		tile.order = _selected.find(id) + 1
 		tile.pressed.connect(_toggle.bind(id))
@@ -405,7 +402,7 @@ func _refresh_visible_foes() -> void:
 		var tile := Portrait.new()
 		tile.setup(id,_db.villains[id].name,FOE_TILE,false)
 		if _portraits_reported:
-			tile.portrait = _preview_textures.get("actor:" + str(id)) as Texture2D
+			tile.portrait = _previews.texture("actor", str(id))
 		tile.chosen = id == _villain
 		tile.pressed.connect(_choose_villain.bind(id))
 		tile.inspect.connect(_open_gallery.bind(id))
@@ -426,82 +423,38 @@ func _queue_menu_previews() -> void:
 		seen[id] = true
 		var path := TableStyle.selection_portrait_path(str(id))
 		if not path.is_empty():
-			_enqueue_preview("actor", str(id), path, path.begins_with("res://assets/previews/"))
+			_previews.enqueue("actor", str(id), path, path.begins_with("res://assets/previews/"))
 	for id in _db.locations:
 		var path := "res://assets/previews/locations/%s.webp" % id
 		var compact := ResourceLoader.exists(path)
 		if not compact:
 			path = str(_db.locations[id].get("texture", ""))
 		if not path.is_empty() and ResourceLoader.exists(path):
-			_enqueue_preview("location", str(id), path, compact)
-
-
-func _enqueue_preview(kind: String, id: String, path: String, compact: bool) -> void:
-	_preview_queue.append({"kind": kind, "key": kind + ":" + id, "path": path, "compact": compact})
-	_preview_remaining[kind] += 1
-
-
-func _complete_preview(job: Dictionary, texture: Texture2D) -> void:
-	if texture != null:
-		# In the editor, resize a fallback original and release the full-size reference.
-		if not job.compact:
-			var image := texture.get_image()
-			texture = null
-			if image != null and not image.is_empty():
-				if not image.is_compressed() or image.decompress() == OK:
-					var dimensions := Vector2(image.get_size())
-					var factor := minf(1.0, minf(320.0 / dimensions.x, 320.0 / dimensions.y))
-					if factor < 1.0:
-						image.resize(maxi(1, roundi(dimensions.x * factor)), maxi(1, roundi(dimensions.y * factor)), Image.INTERPOLATE_LANCZOS)
-					image.generate_mipmaps()
-					texture = ImageTexture.create_from_image(image)
-		if texture != null:
-			_preview_textures[job.key] = texture
-	_preview_remaining[job.kind] -= 1
+			_previews.enqueue("location", str(id), path, compact)
 
 
 func _pump_portraits() -> void:
-	for path in _preview_pending.keys():
-		var status := ResourceLoader.load_threaded_get_status(path)
-		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			continue
-		var texture: Texture2D = null
-		if status == ResourceLoader.THREAD_LOAD_LOADED:
-			texture = ResourceLoader.load_threaded_get(path) as Texture2D
-		_complete_preview(_preview_pending[path], texture)
-		_preview_pending.erase(path)
+	_previews.pump(_launching, _hover_request_path)
 	if _launching:
 		return
-	var budget := PREVIEW_CONCURRENCY
-	while not _preview_queue.is_empty() and _preview_pending.size() < PREVIEW_CONCURRENCY and budget > 0:
-		var job: Dictionary = _preview_queue.front()
-		var path: String = job.path
-		if _preview_pending.has(path) or path == _hover_request_path:
-			break
-		_preview_queue.pop_front()
-		budget -= 1
-		if ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
-			_preview_pending[path] = job
-		else:
-			_complete_preview(job, null)
-	if not _portraits_reported and _preview_remaining["actor"] == 0:
+	if not _portraits_reported and _previews.group_ready("actor"):
 		_portraits_reported = true
 		for id in _tiles:
-			_tiles[id].portrait = _preview_textures.get("actor:" + str(id))
+			_tiles[id].portrait = _previews.texture("actor", str(id))
 			_tiles[id].queue_redraw()
 		for id in _foes:
-			_foes[id].portrait = _preview_textures.get("actor:" + str(id))
+			_foes[id].portrait = _previews.texture("actor", str(id))
 			_foes[id].queue_redraw()
 		for id in _gallery_index_tiles:
-			_gallery_index_tiles[id].portrait = _preview_textures.get("actor:" + str(id))
+			_gallery_index_tiles[id].portrait = _previews.texture("actor", str(id))
 			_gallery_index_tiles[id].queue_redraw()
 		PerformanceTrace.record("menu_visible_portraits", Time.get_ticks_msec()-_menu_started_ms,
-			{"hero_tiles": _tiles.size(), "villain_tiles": _foes.size(), "cached_previews": _preview_textures.size()})
-	if not _location_previews_ready and _preview_remaining["location"] == 0:
+			{"hero_tiles": _tiles.size(), "villain_tiles": _foes.size(), "cached_previews": _previews.cached_count()})
+	if not _location_previews_ready and _previews.group_ready("location"):
 		_location_previews_ready = true
 		_publish_location_previews()
 		PerformanceTrace.record("menu_location_previews", Time.get_ticks_msec()-_menu_started_ms,
-			{"locations": _db.locations.size(), "cached_previews": _preview_textures.size()})
+			{"locations": _db.locations.size(), "cached_previews": _previews.cached_count()})
 
 
 func _process(_delta: float) -> void:
@@ -523,13 +476,11 @@ func _process(_delta: float) -> void:
 
 func _exit_tree() -> void:
 	if is_instance_valid(_session) and _session.is_inside_tree():
-		for path in _preview_pending:
+		for path in _previews.pending_paths():
 			_session.retire_texture_request(path)
 		if not _hover_request_path.is_empty():
 			_session.retire_texture_request(_hover_request_path)
-	_preview_pending.clear()
-	_preview_queue.clear()
-	_preview_textures.clear()
+	_previews.clear()
 	_hover_request_path = ""
 
 
@@ -807,7 +758,7 @@ func _open_location_pool() -> void:
 
 func _publish_location_previews() -> void:
 	for id in _location_images:
-		_location_images[id].texture = _preview_textures.get("location:" + str(id))
+		_location_images[id].texture = _previews.texture("location", str(id))
 
 
 func _filter_locations() -> void:
@@ -877,7 +828,7 @@ func _pump_location_hover() -> void:
 		_hover_deadline = 0
 		return
 	var path := str(_db.locations[_hover_id].get("texture", ""))
-	if _preview_pending.has(path):
+	if _previews.has_pending(path):
 		return
 	_hover_deadline = 0
 	if not path.is_empty() and ResourceLoader.exists(path):
@@ -984,7 +935,7 @@ func _open_hero_index() -> void:
 		var tile := Portrait.new()
 		tile.setup(str(id),str(_db.heroes[id].name),Vector2(132,180),false)
 		if _portraits_reported:
-			tile.portrait = _preview_textures.get("actor:" + str(id)) as Texture2D
+			tile.portrait = _previews.texture("actor", str(id))
 		grid.add_child(tile)
 		tile.pressed.connect(_open_index_profile.bind(str(id)))
 		_gallery_index_tiles[id] = tile
