@@ -138,6 +138,14 @@ jobs:
           run_test villains_test VILLAINS_TEST_OK
           run_test locations_test LOCATIONS_TEST_OK
           run_test sim_test SIM_TEST_OK
+          for villain in red_skull taskmaster; do
+            log="$RUNNER_TEMP/sim-${villain}.log"
+            timeout 120s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/sim_test.gd -- "$villain" 2>&1 | tee "$log"
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$log" || ! grep -Fq SIM_TEST_OK "$log"; then
+              echo "::error::Simulation failed: $villain"
+              exit 1
+            fi
+          done
 
       - name: Export Windows EXE
         shell: bash

@@ -14,6 +14,7 @@ signal threat_hovered(index: int)
 signal location_unhovered(index: int)
 
 const CameraMath := preload("res://scripts/view/board_camera_math.gd")
+const FigureLayout := preload("res://scripts/view/figure_layout.gd")
 const PUCK_SCENE := preload("res://scenes/puck.tscn")
 const RING_RADIUS := 9.4
 const PITCH_DEFAULT := 40.0
@@ -956,8 +957,7 @@ func _place_pucks(anim: bool, villain_at := -1) -> void:
 				group.append(figures[j])
 		for j in group.size():
 			var p: Puck = group[j]
-			var spacing := minf(1.64, 5.85 / group.size())
-			var offset := Vector3((j - (group.size()-1)*0.5)*spacing, 0.018, 0.72)
-			p.scale = Vector3.ONE * (spacing / 1.64)
+			var offset := FigureLayout.offset(j, group.size())
+			p.scale = FigureLayout.scale_for_count(group.size())
 			p.move_to(location_position(i) + offset, anim)
 			p.face_yaw(_figure_yaw)

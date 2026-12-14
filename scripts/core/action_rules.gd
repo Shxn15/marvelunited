@@ -1,0 +1,19 @@
+extends RefCounted
+## Pure movement and person-action costs; the controller owns the turn state.
+
+static func move_targets(locations: Array, origin: int, budget: int) -> Dictionary:
+	var targets := {}
+	for direction in [-1, 1]:
+		var index := origin
+		var cost := 0
+		for step in locations.size() - 1:
+			cost += 2 if locations[index].has_passive("entangling_trap") else 1
+			if cost > budget:
+				break
+			index = posmod(index + direction, locations.size())
+			targets[index] = mini(cost, int(targets.get(index, cost)))
+	return targets
+
+
+static func person_cost(loc: LocationState, token: String) -> int:
+	return 2 if loc.has_passive("elite_thugs" if token == Sym.THUG else "explosive_trap") else 1

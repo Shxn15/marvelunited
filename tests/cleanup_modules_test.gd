@@ -3,6 +3,9 @@ extends SceneTree
 const CameraMath := preload("res://scripts/view/board_camera_math.gd")
 const VillainPlan := preload("res://scripts/core/villain_plan.gd")
 const HeroVisibility := preload("res://scripts/view/hero_visibility.gd")
+const ActionRules := preload("res://scripts/core/action_rules.gd")
+const FigureLayout := preload("res://scripts/view/figure_layout.gd")
+const LocationPoolView := preload("res://scripts/view/location_pool_view.gd")
 
 func _init() -> void:
 	assert(CameraMath.limit_focus(Vector3(30, 5, -30), false, 0, 22) == Vector3(22, 0, -22))
@@ -33,5 +36,21 @@ func _init() -> void:
 	assert(HeroVisibility.save_hidden(path, ["iron_man"]))
 	assert(HeroVisibility.load_hidden(path) == ["iron_man"])
 	DirAccess.remove_absolute(path)
+	var locations: Array = []
+	for i in 6:
+		locations.append(LocationState.new())
+	assert(ActionRules.move_targets(locations, 0, 0).is_empty())
+	assert(ActionRules.move_targets(locations, 0, 1) == {5: 1, 1: 1})
+	assert(ActionRules.move_targets(locations, 0, 3) == {5: 1, 4: 2, 3: 3, 1: 1, 2: 2})
+	assert(ActionRules.person_cost(locations[0], Sym.THUG) == 1)
+	assert(FigureLayout.offset(0, 1).is_equal_approx(Vector3(0, 0.018, 0.72)))
+	assert(FigureLayout.offset(0, 2).is_equal_approx(Vector3(-0.82, 0.018, 0.72)))
+	assert(FigureLayout.offset(1, 2).is_equal_approx(Vector3(0.82, 0.018, 0.72)))
+	assert(FigureLayout.scale_for_count(5).x < 1.0)
+	var entry := {"name": "Central Park", "expansion": "Grundspiel"}
+	assert(LocationPoolView.matches_filter(entry, "central_park", "park", "", 0, 0, true))
+	assert(not LocationPoolView.matches_filter(entry, "central_park", "park", "Other", 1, 0, true))
+	assert(not LocationPoolView.matches_filter(entry, "central_park", "", "", 0, 2, true))
+	assert(LocationPoolView.matches_filter(entry, "central_park", "", "", 0, 2, false))
 	print("CLEANUP_MODULES_OK")
 	quit()

@@ -575,11 +575,8 @@ func _filter_locations() -> void:
 	var visible_count := 0
 	for id in _location_checks:
 		var entry: Dictionary = _db.locations[id]
-		var pack := str(entry.get("expansion", "Grundspiel"))
 		var enabled := not _excluded_locations.has(id)
-		var matches := (query.is_empty() or str(entry.get("name", id)).to_lower().contains(query) or pack.to_lower().contains(query))
-		matches = matches and (_location_expansion.selected == 0 or expansion == pack)
-		matches = matches and (_location_state_filter.selected == 0 or (_location_state_filter.selected == 1 and enabled) or (_location_state_filter.selected == 2 and not enabled))
+		var matches := LocationPoolView.matches_filter(entry, str(id), query, expansion, _location_expansion.selected, _location_state_filter.selected, enabled)
 		_location_checks[id].visible = matches
 		if matches:
 			visible_count += 1

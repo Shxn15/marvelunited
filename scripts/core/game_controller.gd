@@ -2,6 +2,7 @@ class_name GameController
 extends RefCounted
 
 const VillainPlan := preload("res://scripts/core/villain_plan.gd")
+const ActionRules := preload("res://scripts/core/action_rules.gd")
 ## Regel-Engine. Kennt keine Grafik - die View liest den Zustand und ruft
 ## perform(action) bzw. resolve_choice(i) auf. Aktionen sind einfache Dictionaries
 ## und damit spaeter direkt ueber das Netzwerk uebertragbar (Online-Modus).
@@ -556,20 +557,9 @@ func _pool_has(sym: String) -> bool:
 
 ## Jeder verlassene Ort zählt. Eine Falle kann die längere Route billiger machen.
 func move_targets() -> Dictionary:
-	var targets := {}
 	if is_busy() or phase != Phase.HERO_ACTIONS:
-		return targets
-	var budget := remaining(Sym.MOVE) + remaining(Sym.WILD)
-	for direction in [-1, 1]:
-		var index := active_hero().location
-		var cost := 0
-		for step in locations.size() - 1:
-			cost += 2 if locations[index].has_passive("entangling_trap") else 1
-			if cost > budget:
-				break
-			index = posmod(index + direction, locations.size())
-			targets[index] = mini(cost, int(targets.get(index, cost)))
-	return targets
+		return {}
+	return ActionRules.move_targets(locations, active_hero().location, remaining(Sym.MOVE) + remaining(Sym.WILD))
 
 
 func _can_clear_crisis(loc: LocationState, symbol: String) -> bool:
@@ -578,7 +568,7 @@ func _can_clear_crisis(loc: LocationState, symbol: String) -> bool:
 
 
 func _person_cost(loc: LocationState, token: String) -> int:
-	return 2 if loc.has_passive("elite_thugs" if token == Sym.THUG else "explosive_trap") else 1
+	return ActionRules.person_cost(loc, token)
 
 
 func _can_remove(loc: LocationState, token: String, sym: String) -> bool:

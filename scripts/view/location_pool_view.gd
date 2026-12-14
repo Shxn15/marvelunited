@@ -154,3 +154,12 @@ static func build(parent: Node, db: ContentDB, on_all: Callable, on_toggle: Call
 		"images": images,
 		"statuses": statuses,
 	}
+
+
+## Search/filter predicate, independent of dialog nodes.
+static func matches_filter(entry: Dictionary, id: String, query: String, expansion: String, expansion_index: int, state_index: int, enabled: bool) -> bool:
+	var pack := str(entry.get("expansion", "Grundspiel"))
+	var matches := (query.is_empty() or str(entry.get("name", id)).to_lower().contains(query) or pack.to_lower().contains(query))
+	matches = matches and (expansion_index == 0 or expansion == pack)
+	matches = matches and (state_index == 0 or (state_index == 1 and enabled) or (state_index == 2 and not enabled))
+	return matches
