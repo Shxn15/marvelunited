@@ -1,0 +1,52 @@
+{
+  "iron_man": {
+    "biography": "Tony Stark wurde bei einer Entführung schwer an der Brust verletzt. Anstatt für seine Entführer eine Bombe zu bauen, entwickelte der Industrielle eine Rüstung, die ihn am Leben hielt und seine Flucht ermöglichte. Seither setzt er sein Vermögen und seinen Erfindergeist als Iron Man zum Schutz der Welt ein.",
+    "strategy": "Iron Man ist vielseitig einsetzbar. Seine Rüstung ermöglicht es ihm, seine Kartenhand aufzufüllen. Mit der Kampfanalyse unterstützt er die Angriffe seiner Mitstreiter; die Ressourcen von Stark Industries helfen dem Team, schnell an andere Orte zu gelangen.",
+    "source": "https://cmon-united.fandom.com/wiki/Iron_Man"
+  },
+  "captain_marvel": {
+    "biography": "Carol Danvers war eine erfolgreiche Pilotin der US-Luftwaffe, als eine Begegnung mit einem Außerirdischen ihr außergewöhnliche Kräfte verlieh. Sie setzte diese zum Kampf gegen das Böse ein und übernahm nach Jahren im Dienst der Erde den Namen Captain Marvel.",
+    "strategy": "Captain Marvel verfügt über mächtige Kräfte und zahlreiche unterschiedliche Aktionen. Sie kann schnell zwischen Orten wechseln. Ihr Photonenstrahl ermöglicht ihr einen besonders starken Angriff auf einen benachbarten Ort.",
+    "source": "https://cmon-united.fandom.com/wiki/Captain_Marvel"
+  },
+  "hulk": {
+    "biography": "Der Wissenschaftler Bruce Banner verwandelte sich durch eine massive Dosis Gammastrahlung in den Hulk. Obwohl andere ihn häufig missverstehen und verfolgen, nutzt er seine gewaltige Stärke gegen das Böse.",
+    "strategy": "Hulk ist besonders auf Angriffe spezialisiert und kann in aufeinanderfolgenden Zügen Gegner ausschalten. Bei seiner größten Wut trifft sein Angriff jedoch alles an seinem Ort. Auch andere Helden können Schaden erleiden und Zivilisten vertrieben werden.",
+    "source": "https://cmon-united.fandom.com/wiki/Hulk"
+  },
+  "wasp": {
+    "biography": "Hope van Dyne kann fliegen und ihre Körpergröße stark verringern. Als Wasp kämpft sie zusammen mit ihrem Partner Scott Lang gegen das Böse.",
+    "strategy": "Wasp ist sehr beweglich und kann andere Helden aus Gefahrensituationen bringen oder Gegner überraschend angreifen. In ihrer besonders kleinen Gestalt bleibt ihre Angriffskraft erhalten, während sie selbst kaum zu treffen ist.",
+    "source": "https://cmon-united.fandom.com/wiki/Wasp"
+  },
+  "beta_ray_bill": {
+    "biography": "Beta Ray Bill gehört zu den letzten Überlebenden der Korbiniten und wurde zum Beschützer seines Volkes bestimmt. Bei einer Begegnung mit Thor erwies er sich als würdig, Mjölnir zu tragen. Odin schenkte ihm daraufhin einen eigenen magischen Hammer; seither kämpft er an der Seite Asgards.",
+    "strategy": "Der genetisch verstärkte Cyborg besitzt eine mit Thor vergleichbare Stärke. Sein Deck ist vielseitig, legt aber einen Schwerpunkt auf Angriffe. Mit Stormbreaker kann er Gegner treffen und zugleich eine Karte nachziehen.",
+    "source": "https://cmon-united.fandom.com/wiki/Beta_Ray_Bill"
+  },
+  "thor": {
+    "biography": "Thor, Odins Sohn und Erbe des Thrones von Asgard, wurde einst auf die Erde verbannt, um Demut zu lernen. Seitdem beschützt er seine Wahlheimat mit seinem magischen Hammer und der Macht des Sturms.",
+    "strategy": "Thor ist auf kraftvolle Angriffe ausgerichtet und besitzt zahlreiche Angriffsmöglichkeiten. Mit Mjölnir kann er einem einzelnen Gegner an seinem Ort drei Schadenspunkte zufügen.",
+    "source": "https://cmon-united.fandom.com/wiki/Thor"
+  },
+  "spider_man": {
+    "biography": "Der schüchterne Peter Parker erhielt durch den Biss einer radioaktiven Spinne seine besonderen Fähigkeiten. Nach dem Tod seines Onkels Ben erkannte er die Verantwortung, die mit seinen Kräften einhergeht. Als Spider-Man schützt er die Menschen New Yorks.",
+    "strategy": "Spider-Man ist ein vielseitiger Held, der sich mit seinen Netzen schnell fortbewegt. Seine Spezialfähigkeiten können mehrere Handlanger ausschalten und Heldentatmarker einbringen oder zahlreiche Zivilisten retten und einen späteren Angriff auf den Schurken vorbereiten.",
+    "source": "https://cmon-united.fandom.com/wiki/Spider-Man"
+  },
+  "miles_morales": {
+    "biography": "Miles stammt aus einer anderen Welt, in der Peter Parker sein Leben für die Stadt opferte. Ein Biss einer genetisch veränderten Spinne verlieh Miles ähnliche Kräfte. Er übernahm die Rolle Spider-Mans und die damit verbundene Verantwortung.",
+    "strategy": "Miles ist weniger beweglich als andere Spider-Helden. Er kann sich tarnen, um Angriffen zu entgehen, und nahe Gegner mit elektrischen Attacken neutralisieren. Seine Netze können außerdem den Zug des Schurken verzögern.",
+    "source": "https://cmon-united.fandom.com/wiki/Miles_Morales"
+  },
+  "ghost_spider": {
+    "biography": "In einem anderen Universum wurde Gwen Stacy statt Peter Parker von einer radioaktiven Spinne gebissen. Zunächst nutzte sie ihre Kräfte für Aufmerksamkeit. Nach Peters Tod bei einem Laborunfall erkannte sie ihre Verantwortung und beschützt seither als Ghost-Spider Unschuldige.",
+    "strategy": "Ghost-Spider ist stärker auf Heldentaten als auf direkten Kampf ausgerichtet. Dank ihrer Beweglichkeit kann sie Treffern entgehen und sämtliche Handlanger an einem Ort ausschalten. Mit ihren Netzen kann sie außerdem die Position von Gefahrenkarten vertauschen.",
+    "source": "https://cmon-united.fandom.com/wiki/Ghost-Spider"
+  },
+  "valkyrie": {
+    "biography": "Brunnhilde zählt zu den besten Kämpferinnen Asgards. Sie zieht häufig mit ihrem geflügelten Pferd Aragorn und dem magischen Schwert Dragonfang in die Schlacht. Einst führte sie die Valkyrior an, die gefallene Helden nach Walhall brachten. Sie war Mitglied der Avengers und Defenders.",
+    "strategy": "Valkyrie vereint Stärke mit hoher Beweglichkeit und eignet sich für schnelle Angriffe mit anschließendem Rückzug. Mit Raumschiff oder geflügeltem Pferd kann sie jeden Ort erreichen und dort zuschlagen.",
+    "source": "https://cmon-united.fandom.com/wiki/Valkyrie"
+  }
+}

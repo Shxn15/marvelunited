@@ -22,6 +22,10 @@ var _foe_health: Label
 var _foe_info: Label
 var _foe_bam: Label
 var _gallery: Control
+var _gallery_index := false
+var _gallery_from_index := false
+var _gallery_index_tiles: Dictionary = {}
+var _wiki_profiles: Dictionary = {}
 var _page: Control
 var _return_focus: Control
 
@@ -92,6 +96,9 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_session = ReleaseSessionService.lookup(self)
 	_menu_started_ms = Time.get_ticks_msec()
 	_db = db
+	var profile_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/hero_profiles.json"))
+	if profile_data is Dictionary:
+		_wiki_profiles = profile_data
 	_excluded_locations = LocationPool.load_excluded(db)
 	_catalog.load_favorites()
 	var visibility := ConfigFile.new()
@@ -152,7 +159,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_foe_search = _search_box(canvas,"Schurken suchen …",Rect2(210,518,245,35))
 	_foe_favorites = _button(canvas,"Favoriten",Rect2(463,518,164,35),"ice",16)
 	_foe_favorites.toggle_mode = true
-	_foe_status = _text(canvas,"",17,Rect2(649,514,442,42),Color("#e2f5ff"),TableStyle.body_font)
+	_foe_status = _text(canvas,"",17,Rect2(649,514,310,42),Color("#e2f5ff"),TableStyle.body_font)
 	_locations_button = _button(canvas,"ORTE",Rect2(1320,518,200,35),"ice",16)
 	_locations_button.tooltip_text = "Orte für den zufälligen Spielaufbau ein- und ausschalten"
 	_locations_button.pressed.connect(_open_location_pool)
@@ -172,7 +179,9 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_foe_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_foe_empty.hide()
 
-	var stats_button := _button(canvas,"STATISTIKEN",Rect2(1100,518,210,35),"ice",16)
+	var gallery_button := _button(canvas,"GALERIE",Rect2(970,518,160,35),"ice",16)
+	gallery_button.pressed.connect(_open_hero_index)
+	var stats_button := _button(canvas,"STATISTIKEN",Rect2(1140,518,170,35),"ice",16)
 	stats_button.pressed.connect(func(): MatchHistory.show_dialog(self,_db))
 	var info := Panel.new()
 	info.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
@@ -483,6 +492,9 @@ func _pump_portraits() -> void:
 		for id in _foes:
 			_foes[id].portrait = _preview_textures.get("actor:" + str(id))
 			_foes[id].queue_redraw()
+		for id in _gallery_index_tiles:
+			_gallery_index_tiles[id].portrait = _preview_textures.get("actor:" + str(id))
+			_gallery_index_tiles[id].queue_redraw()
 		PerformanceTrace.record("menu_visible_portraits", Time.get_ticks_msec()-_menu_started_ms,
 			{"hero_tiles": _tiles.size(), "villain_tiles": _foes.size(), "cached_previews": _preview_textures.size()})
 	if not _location_previews_ready and _preview_remaining["location"] == 0:
@@ -943,6 +955,51 @@ func _launch() -> void:
 		_start.call(chosen)
 
 
+func _open_hero_index() -> void:
+	if _gallery or _launching:
+		return
+	_gallery_index = true
+	_return_focus = get_viewport().gui_get_focus_owner()
+	get_child(0).hide()
+	var overlay := Backdrop.new()
+	_gallery = overlay
+	add_child(overlay)
+	overlay.setup(true)
+	overlay.theme = TableStyle.theme()
+	var canvas := _canvas(overlay)
+	var back := _button(canvas,"‹",Rect2(53,38,64,59),"blue",34)
+	back.pressed.connect(_close_gallery)
+	_text(canvas,"HELDENGALERIE",40,Rect2(140,25,850,74),TableStyle.NAVY)
+	var search := _search_box(canvas,"Held suchen …",Rect2(1110,42,390,44))
+	_rule(canvas,117)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_place(canvas,scroll,Rect2(74,140,1452,690))
+	var grid := GridContainer.new()
+	grid.columns = 10
+	grid.add_theme_constant_override("h_separation",10)
+	grid.add_theme_constant_override("v_separation",12)
+	scroll.add_child(grid)
+	for id in _catalog.sorted_ids(_db.heroes,"hero","","","",false,0):
+		var tile := Portrait.new()
+		tile.setup(str(id),str(_db.heroes[id].name),Vector2(132,180),false)
+		if _portraits_reported:
+			tile.portrait = _preview_textures.get("actor:" + str(id)) as Texture2D
+		grid.add_child(tile)
+		tile.pressed.connect(_open_index_profile.bind(str(id)))
+		_gallery_index_tiles[id] = tile
+	search.text_changed.connect(func(query: String):
+		for id in _gallery_index_tiles:
+			_gallery_index_tiles[id].visible = str(_db.heroes[id].name).to_lower().contains(query.strip_edges().to_lower()))
+	back.grab_focus()
+
+
+func _open_index_profile(id: String) -> void:
+	_close_gallery()
+	_gallery_from_index = true
+	_open_gallery(id)
+
+
 func _open_gallery(id: String) -> void:
 	if _gallery or _launching:
 		return
@@ -964,7 +1021,7 @@ func _open_gallery(id: String) -> void:
 	_rule(canvas,117)
 	_page = Control.new()
 	_place(canvas,_page,Rect2(74,137,1452,702))
-	var tabs := ["HELDENKARTEN"] if hero else ["MASTERPLAN","GEFAHREN","DASHBOARD"]
+	var tabs := ["PROFIL","KARTEN","AUSRÜSTUNG"] if hero else ["MASTERPLAN","GEFAHREN","DASHBOARD"]
 	var group := ButtonGroup.new()
 	for i in tabs.size():
 		var tab := _button(canvas,tabs[i],Rect2(807+244*i,37,235,60))
@@ -980,9 +1037,14 @@ func _show_page(actor: Dictionary, tab: int, hero: bool) -> void:
 	for child in _page.get_children():
 		_page.remove_child(child)
 		child.queue_free()
-	if tab == 2:
+	if hero and tab == 0:
+		_show_hero_profile(actor)
+		return
+	if hero and tab == 2:
+		return
+	if not hero and tab == 2:
 		_insert_card(_load_gallery_texture.bind(str(actor.dashboard)),Rect2(46,8,1360,640),actor.description)
-	elif tab == 1:
+	elif not hero and tab == 1:
 		for i in actor.threats.size():
 			var t: Dictionary = actor.threats[i]
 			_insert_card(_load_gallery_texture.bind(str(t.art)),Rect2((i%3)*490,floori(i/3.0)*360,470,335),t.name + "\n" + t.text)
@@ -991,6 +1053,48 @@ func _show_page(actor: Dictionary, tab: int, hero: bool) -> void:
 		for i in cards.size():
 			var card = cards[i]
 			_insert_card(ActionArt.front.bind(card),Rect2((i%6)*244,floori(i/6.0)*360,228,330),card.describe())
+
+
+func _show_hero_profile(actor: Dictionary) -> void:
+	var portrait := TableStyle.icon(null,0)
+	_place(_page,portrait,Rect2(0,20,400,620))
+	var id := str(actor.id)
+	var portrait_path := TableStyle.selection_portrait_path(id)
+	if not portrait_path.is_empty():
+		_gallery_pending.append({"view": portrait, "loader": _load_gallery_texture.bind(portrait_path)})
+	var panel := Panel.new()
+	panel.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
+	_place(_page,panel,Rect2(430,12,1000,670))
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_place(panel,scroll,Rect2(28,22,944,625))
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation",14)
+	scroll.add_child(column)
+	var profile: Dictionary = _wiki_profiles.get(id,{})
+	for field in ["biography","strategy"]:
+		var heading := TableStyle.title("BIOGRAFIE" if field == "biography" else "STRATEGIE",30,TableStyle.NAVY)
+		column.add_child(heading)
+		var body := Label.new()
+		body.text = str(profile.get(field,""))
+		body.custom_minimum_size.y = 88
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_theme_font_override("font",TableStyle.body_font)
+		body.add_theme_font_size_override("font_size",23)
+		body.add_theme_color_override("font_color",TableStyle.NAVY)
+		column.add_child(body)
+	var url := str(profile.get("source",""))
+	if not url.is_empty():
+		var source := LinkButton.new()
+		source.text = "Quelle: CMON United Wiki (Fandom) · deutsche Zusammenfassung"
+		source.add_theme_color_override("font_color",TableStyle.NAVY)
+		source.pressed.connect(func(): OS.shell_open(url))
+		column.add_child(source)
+		var credit := Label.new()
+		credit.text = "Wiki-Beiträge: CC BY-SA, soweit nicht anders angegeben."
+		credit.add_theme_color_override("font_color",TableStyle.NAVY)
+		column.add_child(credit)
 
 
 func _load_gallery_texture(path: String) -> Texture2D:
@@ -1018,6 +1122,10 @@ func _insert_card(loader: Callable, rect: Rect2, hint: String) -> void:
 
 
 func _close_gallery() -> void:
+	var return_to_index := _gallery_from_index and not _gallery_index
+	_gallery_from_index = false
+	_gallery_index = false
+	_gallery_index_tiles.clear()
 	_gallery_pending.clear()
 	_gallery.hide()
 	_gallery.queue_free()
@@ -1026,6 +1134,8 @@ func _close_gallery() -> void:
 	get_child(0).show()
 	if is_instance_valid(_return_focus):
 		_return_focus.grab_focus()
+	if return_to_index:
+		_open_hero_index()
 
 
 func _input(event: InputEvent) -> void:
