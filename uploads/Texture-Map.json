@@ -1,0 +1,3050 @@
+{
+  "unit": "px @ 1920x1080",
+  "rect": "[x, y, width, height]",
+  "nine_slice": "[left, top, right, bottom] (1x)",
+  "texture_scales": [
+    1,
+    4
+  ],
+  "reference_sizes": {
+    "hud": [
+      1920,
+      1080
+    ],
+    "card": [
+      171,
+      79
+    ],
+    "portrait": [
+      78,
+      78
+    ],
+    "action": [
+      236,
+      50
+    ],
+    "topbar_height": 105
+  },
+  "hero_colors": {
+    "peter": "#f42137",
+    "miles": "#354264",
+    "ultron": "#d11349"
+  },
+  "action_colors": {
+    "move": "#76d849",
+    "attack": "#ff3944",
+    "heroic": "#ffc62d",
+    "special": "#ad6cff",
+    "wild": "#30bcd0",
+    "muted": "#607892"
+  },
+  "topbar": {
+    "story": {
+      "card_size": [
+        171,
+        79
+      ],
+      "slots": 6,
+      "x": 296,
+      "y": 7.2,
+      "gap": 10,
+      "step": 181,
+      "start_on_last": true,
+      "prev": [
+        261,
+        24,
+        24,
+        47
+      ],
+      "next": [
+        1382,
+        24,
+        24,
+        47
+      ]
+    },
+    "logo": [
+      11,
+      8,
+      113,
+      73.07
+    ],
+    "villain": [
+      1433,
+      10,
+      74.72,
+      74.72
+    ],
+    "health": [
+      1514,
+      45,
+      29,
+      26.24
+    ],
+    "masterplan": [
+      1617,
+      39,
+      30,
+      33.6
+    ],
+    "log": [
+      1740,
+      23,
+      116,
+      51
+    ],
+    "gear": [
+      1864,
+      23,
+      51,
+      51
+    ]
+  },
+  "card_layout": {
+    "name": [
+      60,
+      9.3,
+      101,
+      12.7
+    ],
+    "name_special": [
+      62,
+      9.3,
+      78,
+      12.7
+    ],
+    "special": [
+      141.5,
+      4,
+      21.4,
+      21.4
+    ],
+    "number": [
+      4.5,
+      57.5,
+      37,
+      19
+    ],
+    "portrait_frame": [
+      2.2,
+      2.4,
+      59,
+      72
+    ],
+    "arrow": [
+      57.5,
+      29.3,
+      110,
+      43.2
+    ],
+    "icons": {
+      "1": [
+        [
+          91,
+          28.5,
+          43,
+          43
+        ]
+      ],
+      "2": [
+        [
+          74.05,
+          30.75,
+          38.5,
+          38.5
+        ],
+        [
+          112.45,
+          30.75,
+          38.5,
+          38.5
+        ]
+      ],
+      "3": [
+        [
+          74.5,
+          37,
+          26,
+          26
+        ],
+        [
+          99.5,
+          37,
+          26,
+          26
+        ],
+        [
+          124.5,
+          37,
+          26,
+          26
+        ]
+      ]
+    },
+    "villain": {
+      "move": [
+        71,
+        36,
+        28,
+        28
+      ],
+      "count": [
+        99,
+        42,
+        9,
+        15.8
+      ],
+      "bam": [
+        108,
+        34,
+        50,
+        33.33
+      ]
+    }
+  },
+  "actions": {
+    "origin": [
+      26,
+      129
+    ],
+    "hero": [
+      0,
+      0,
+      252,
+      78
+    ],
+    "action_first": [
+      7,
+      86,
+      236,
+      50
+    ],
+    "row_step": 55,
+    "icon": [
+      3,
+      0.8,
+      49,
+      49
+    ],
+    "title": [
+      69,
+      17.3,
+      107,
+      14.2
+    ],
+    "choice_anchor_x": 262,
+    "choice_anchor_y_relative_to_action": -29,
+    "choice_size": [
+      256,
+      126
+    ],
+    "end_turn_global": [
+      1669,
+      994,
+      222,
+      56
+    ]
+  },
+  "textures": {
+    "08_Symbole/move": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Symbol aus dem vorhandenen Spielmaterial"
+    },
+    "08_Symbole/move_sticker": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Freigestelltes Aktionssymbol mit heller Kontur für dunkle Flächen"
+    },
+    "08_Symbole/attack": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Symbol aus dem vorhandenen Spielmaterial"
+    },
+    "08_Symbole/attack_sticker": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Freigestelltes Aktionssymbol mit heller Kontur für dunkle Flächen"
+    },
+    "08_Symbole/heroic": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Symbol aus dem vorhandenen Spielmaterial"
+    },
+    "08_Symbole/heroic_sticker": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Freigestelltes Aktionssymbol mit heller Kontur für dunkle Flächen"
+    },
+    "08_Symbole/wild": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Symbol aus dem vorhandenen Spielmaterial"
+    },
+    "08_Symbole/wild_sticker": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Freigestelltes Aktionssymbol mit heller Kontur für dunkle Flächen"
+    },
+    "08_Symbole/special": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Symbol aus dem vorhandenen Spielmaterial"
+    },
+    "08_Symbole/special_sticker": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Freigestelltes Aktionssymbol mit heller Kontur für dunkle Flächen"
+    },
+    "08_Symbole/thug": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Symbol aus dem vorhandenen Spielmaterial"
+    },
+    "08_Symbole/civilian": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Symbol aus dem vorhandenen Spielmaterial"
+    },
+    "08_Symbole/crisis": {
+      "size": [
+        64,
+        64
+      ],
+      "hint": "Symbol aus dem vorhandenen Spielmaterial"
+    },
+    "08_Symbole/bam": {
+      "size": [
+        96,
+        64
+      ],
+      "hint": "Symbol aus dem vorhandenen Spielmaterial"
+    },
+    "01_Leiste/hud_rail": {
+      "size": [
+        1920,
+        105
+      ],
+      "nine_slice": [
+        252,
+        8,
+        508,
+        17
+      ],
+      "hint": "Bei anderen Breiten nur die Mitte der Leiste dehnen."
+    },
+    "01_Leiste/hud_divider": {
+      "size": [
+        16,
+        72
+      ]
+    },
+    "01_Leiste/history_prev_normal": {
+      "size": [
+        30,
+        56
+      ]
+    },
+    "01_Leiste/history_prev_hover": {
+      "size": [
+        30,
+        56
+      ]
+    },
+    "01_Leiste/history_prev_pressed": {
+      "size": [
+        30,
+        56
+      ]
+    },
+    "01_Leiste/history_prev_disabled": {
+      "size": [
+        30,
+        56
+      ]
+    },
+    "01_Leiste/history_next_normal": {
+      "size": [
+        30,
+        56
+      ]
+    },
+    "01_Leiste/history_next_hover": {
+      "size": [
+        30,
+        56
+      ]
+    },
+    "01_Leiste/history_next_pressed": {
+      "size": [
+        30,
+        56
+      ]
+    },
+    "01_Leiste/history_next_disabled": {
+      "size": [
+        30,
+        56
+      ]
+    },
+    "03_Portraets/story_frame_arctic": {
+      "size": [
+        59,
+        72
+      ]
+    },
+    "03_Portraets/portrait_frame_arctic": {
+      "size": [
+        78,
+        78
+      ]
+    },
+    "03_Portraets/story_frame_ruby": {
+      "size": [
+        59,
+        72
+      ]
+    },
+    "03_Portraets/portrait_frame_ruby": {
+      "size": [
+        78,
+        78
+      ]
+    },
+    "03_Portraets/story_frame_gold": {
+      "size": [
+        59,
+        72
+      ]
+    },
+    "03_Portraets/portrait_frame_gold": {
+      "size": [
+        78,
+        78
+      ]
+    },
+    "03_Portraets/story_frame_steel": {
+      "size": [
+        59,
+        72
+      ]
+    },
+    "03_Portraets/portrait_frame_steel": {
+      "size": [
+        78,
+        78
+      ]
+    },
+    "03_Portraets/story_mask": {
+      "size": [
+        59,
+        72
+      ],
+      "hint": "Alpha-Maske für das Miniaturporträt"
+    },
+    "03_Portraets/portrait_mask": {
+      "size": [
+        78,
+        78
+      ],
+      "hint": "Alpha-Maske für Held und Schurke"
+    },
+    "03_Portraets/story_frame_tint": {
+      "size": [
+        59,
+        72
+      ]
+    },
+    "03_Portraets/portrait_frame_tint": {
+      "size": [
+        78,
+        78
+      ]
+    },
+    "02_Storyline/card_ink": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_tint": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Nur diese Ebene mit der Farbe der Figur multiplizieren."
+    },
+    "02_Storyline/card_print": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_band": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_band_villain": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_rim": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_latest": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/latest_tab": {
+      "size": [
+        64,
+        10
+      ]
+    },
+    "02_Storyline/number_tag": {
+      "size": [
+        37,
+        19
+      ]
+    },
+    "02_Storyline/number_tag_latest": {
+      "size": [
+        37,
+        19
+      ]
+    },
+    "02_Storyline/arrow_lip": {
+      "size": [
+        119,
+        46
+      ]
+    },
+    "02_Storyline/arrow_paper": {
+      "size": [
+        119,
+        46
+      ]
+    },
+    "02_Storyline/arrow": {
+      "size": [
+        119,
+        46
+      ],
+      "hint": "Leerer Pfeil mit Goldkante und Papierfläche. Symbole separat auflegen."
+    },
+    "02_Storyline/arrow_ink": {
+      "size": [
+        119,
+        46
+      ]
+    },
+    "02_Storyline/arrow_villain": {
+      "size": [
+        119,
+        46
+      ]
+    },
+    "02_Storyline/card_empty": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "08_Symbole/settings": {
+      "size": [
+        48,
+        48
+      ]
+    },
+    "08_Symbole/settings_ink": {
+      "size": [
+        48,
+        48
+      ]
+    },
+    "08_Symbole/log": {
+      "size": [
+        48,
+        48
+      ]
+    },
+    "08_Symbole/list": {
+      "size": [
+        48,
+        48
+      ]
+    },
+    "08_Symbole/life": {
+      "size": [
+        42,
+        38
+      ]
+    },
+    "08_Symbole/masterplan": {
+      "size": [
+        50,
+        56
+      ]
+    },
+    "08_Symbole/check": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "08_Symbole/lock": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "08_Symbole/close": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "08_Symbole/plus": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "08_Symbole/minus": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "08_Symbole/continue": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "08_Symbole/continue_ink": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "08_Symbole/go": {
+      "size": [
+        16,
+        26
+      ]
+    },
+    "08_Symbole/go_light": {
+      "size": [
+        16,
+        26
+      ]
+    },
+    "08_Symbole/target": {
+      "size": [
+        48,
+        48
+      ]
+    },
+    "08_Symbole/deck": {
+      "size": [
+        40,
+        44
+      ]
+    },
+    "08_Symbole/back": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "08_Symbole/search": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "08_Symbole/pin": {
+      "size": [
+        32,
+        38
+      ]
+    },
+    "08_Symbole/info": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "08_Symbole/undo": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "08_Symbole/turn": {
+      "size": [
+        40,
+        40
+      ]
+    },
+    "05_Buttons/btn_primary_normal": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_primary_normal": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_primary_hover": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_primary_hover": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_primary_pressed": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_primary_pressed": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_primary_disabled": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_primary_disabled": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_primary_focus": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_primary_focus": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_paper_normal": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_paper_normal": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/log_normal": {
+      "size": [
+        116,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_paper_hover": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_paper_hover": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/log_hover": {
+      "size": [
+        116,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_paper_pressed": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_paper_pressed": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/log_pressed": {
+      "size": [
+        116,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_paper_disabled": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_paper_disabled": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/log_disabled": {
+      "size": [
+        116,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_paper_focus": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_paper_focus": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/log_focus": {
+      "size": [
+        116,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ocean_normal": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ocean_normal": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/settings_normal": {
+      "size": [
+        51,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ocean_hover": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ocean_hover": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/settings_hover": {
+      "size": [
+        51,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ocean_pressed": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ocean_pressed": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/settings_pressed": {
+      "size": [
+        51,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ocean_disabled": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ocean_disabled": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/settings_disabled": {
+      "size": [
+        51,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ocean_focus": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ocean_focus": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "01_Leiste/settings_focus": {
+      "size": [
+        51,
+        51
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ink_normal": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ink_normal": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ink_hover": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ink_hover": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ink_pressed": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ink_pressed": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ink_disabled": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ink_disabled": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_ink_focus": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/square_ink_focus": {
+      "size": [
+        54,
+        54
+      ],
+      "nine_slice": [
+        16,
+        16,
+        16,
+        19
+      ]
+    },
+    "05_Buttons/btn_gold_normal": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/btn_gold_hover": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/btn_gold_pressed": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/btn_gold_disabled": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "05_Buttons/btn_gold_focus": {
+      "size": [
+        222,
+        56
+      ],
+      "nine_slice": [
+        20,
+        18,
+        21,
+        21
+      ]
+    },
+    "04_Aktionen/hero_ribbon": {
+      "size": [
+        252,
+        78
+      ]
+    },
+    "04_Aktionen/hero_edge_tint": {
+      "size": [
+        252,
+        78
+      ]
+    },
+    "04_Aktionen/action_normal": {
+      "size": [
+        236,
+        50
+      ],
+      "nine_slice": [
+        70,
+        14,
+        55,
+        17
+      ]
+    },
+    "04_Aktionen/action_hover": {
+      "size": [
+        236,
+        50
+      ],
+      "nine_slice": [
+        70,
+        14,
+        55,
+        17
+      ]
+    },
+    "04_Aktionen/action_pressed": {
+      "size": [
+        236,
+        50
+      ],
+      "nine_slice": [
+        70,
+        14,
+        55,
+        17
+      ]
+    },
+    "04_Aktionen/action_disabled": {
+      "size": [
+        236,
+        50
+      ],
+      "nine_slice": [
+        70,
+        14,
+        55,
+        17
+      ]
+    },
+    "04_Aktionen/action_focus": {
+      "size": [
+        236,
+        50
+      ],
+      "nine_slice": [
+        70,
+        14,
+        55,
+        17
+      ]
+    },
+    "04_Aktionen/action_selected": {
+      "size": [
+        236,
+        50
+      ],
+      "nine_slice": [
+        70,
+        14,
+        55,
+        17
+      ]
+    },
+    "04_Aktionen/action_wedge_tint": {
+      "size": [
+        236,
+        50
+      ],
+      "hint": "Akzentfläche nach Aktion einfärben."
+    },
+    "04_Aktionen/action_wedge_print": {
+      "size": [
+        236,
+        50
+      ]
+    },
+    "04_Aktionen/wedge_move": {
+      "size": [
+        70,
+        50
+      ]
+    },
+    "04_Aktionen/wedge_attack": {
+      "size": [
+        70,
+        50
+      ]
+    },
+    "04_Aktionen/wedge_heroic": {
+      "size": [
+        70,
+        50
+      ]
+    },
+    "04_Aktionen/wedge_special": {
+      "size": [
+        70,
+        50
+      ]
+    },
+    "04_Aktionen/wedge_wild": {
+      "size": [
+        70,
+        50
+      ]
+    },
+    "04_Aktionen/wedge_muted": {
+      "size": [
+        70,
+        50
+      ]
+    },
+    "04_Aktionen/connector": {
+      "size": [
+        19,
+        34
+      ]
+    },
+    "04_Aktionen/choices_panel": {
+      "size": [
+        256,
+        126
+      ],
+      "nine_slice": [
+        22,
+        33,
+        50,
+        16
+      ]
+    },
+    "04_Aktionen/choice_normal": {
+      "size": [
+        244,
+        43
+      ],
+      "nine_slice": [
+        13,
+        10,
+        19,
+        10
+      ]
+    },
+    "04_Aktionen/choice_hover": {
+      "size": [
+        244,
+        43
+      ],
+      "nine_slice": [
+        13,
+        10,
+        19,
+        10
+      ]
+    },
+    "04_Aktionen/choice_pressed": {
+      "size": [
+        244,
+        43
+      ],
+      "nine_slice": [
+        13,
+        10,
+        19,
+        10
+      ]
+    },
+    "04_Aktionen/choice_disabled": {
+      "size": [
+        244,
+        43
+      ],
+      "nine_slice": [
+        13,
+        10,
+        19,
+        10
+      ]
+    },
+    "04_Aktionen/choice_focus": {
+      "size": [
+        244,
+        43
+      ],
+      "nine_slice": [
+        13,
+        10,
+        19,
+        10
+      ]
+    },
+    "04_Aktionen/slot_marker": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "04_Aktionen/choice_line": {
+      "size": [
+        12,
+        45
+      ]
+    },
+    "06_Fenster/window_dark": {
+      "size": [
+        500,
+        312
+      ],
+      "nine_slice": [
+        140,
+        63,
+        151,
+        80
+      ]
+    },
+    "06_Fenster/window_light": {
+      "size": [
+        500,
+        312
+      ],
+      "nine_slice": [
+        140,
+        63,
+        151,
+        80
+      ]
+    },
+    "06_Fenster/window_danger": {
+      "size": [
+        500,
+        312
+      ],
+      "nine_slice": [
+        140,
+        63,
+        151,
+        80
+      ]
+    },
+    "06_Fenster/panel_dark": {
+      "size": [
+        320,
+        148
+      ],
+      "nine_slice": [
+        66,
+        31,
+        82,
+        61
+      ]
+    },
+    "06_Fenster/panel_light": {
+      "size": [
+        320,
+        148
+      ],
+      "nine_slice": [
+        66,
+        31,
+        82,
+        61
+      ]
+    },
+    "06_Fenster/panel_clear": {
+      "size": [
+        320,
+        148
+      ],
+      "nine_slice": [
+        66,
+        31,
+        82,
+        61
+      ]
+    },
+    "06_Fenster/panel_well": {
+      "size": [
+        320,
+        148
+      ],
+      "nine_slice": [
+        66,
+        31,
+        82,
+        61
+      ]
+    },
+    "06_Fenster/tooltip_dark": {
+      "size": [
+        245,
+        65
+      ],
+      "nine_slice": [
+        63,
+        16,
+        54,
+        23
+      ]
+    },
+    "06_Fenster/tooltip_paper": {
+      "size": [
+        245,
+        65
+      ],
+      "nine_slice": [
+        63,
+        16,
+        54,
+        23
+      ]
+    },
+    "06_Fenster/tooltip_red": {
+      "size": [
+        245,
+        65
+      ],
+      "nine_slice": [
+        63,
+        16,
+        54,
+        23
+      ]
+    },
+    "06_Fenster/ribbon_paper": {
+      "size": [
+        253,
+        45
+      ],
+      "nine_slice": [
+        47,
+        6,
+        40,
+        6
+      ]
+    },
+    "06_Fenster/ribbon_blue": {
+      "size": [
+        253,
+        45
+      ],
+      "nine_slice": [
+        47,
+        6,
+        40,
+        6
+      ]
+    },
+    "06_Fenster/ribbon_red": {
+      "size": [
+        253,
+        45
+      ],
+      "nine_slice": [
+        47,
+        6,
+        40,
+        6
+      ]
+    },
+    "06_Fenster/ribbon_gold": {
+      "size": [
+        253,
+        45
+      ],
+      "nine_slice": [
+        47,
+        6,
+        40,
+        6
+      ]
+    },
+    "06_Fenster/divider": {
+      "size": [
+        240,
+        10
+      ],
+      "nine_slice": [
+        24,
+        3,
+        24,
+        3
+      ]
+    },
+    "06_Fenster/notch": {
+      "size": [
+        26,
+        18
+      ]
+    },
+    "06_Fenster/veil": {
+      "size": [
+        32,
+        32
+      ]
+    },
+    "07_Bedienung/scroll_thumb_v_normal": {
+      "size": [
+        18,
+        74
+      ],
+      "nine_slice": [
+        5,
+        9,
+        5,
+        9
+      ]
+    },
+    "07_Bedienung/scroll_thumb_h_normal": {
+      "size": [
+        74,
+        18
+      ],
+      "nine_slice": [
+        9,
+        5,
+        9,
+        5
+      ]
+    },
+    "07_Bedienung/scroll_grip_v_normal": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_grip_h_normal": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_up_normal": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_right_normal": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_down_normal": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_left_normal": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/slider_knob_normal": {
+      "size": [
+        26,
+        32
+      ]
+    },
+    "07_Bedienung/tab_normal": {
+      "size": [
+        147,
+        45
+      ],
+      "nine_slice": [
+        22,
+        18,
+        61,
+        8
+      ]
+    },
+    "07_Bedienung/check_off_normal": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_off_normal": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_off_normal": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/check_on_normal": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_on_normal": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_on_normal": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/scroll_thumb_v_hover": {
+      "size": [
+        18,
+        74
+      ],
+      "nine_slice": [
+        5,
+        9,
+        5,
+        9
+      ]
+    },
+    "07_Bedienung/scroll_thumb_h_hover": {
+      "size": [
+        74,
+        18
+      ],
+      "nine_slice": [
+        9,
+        5,
+        9,
+        5
+      ]
+    },
+    "07_Bedienung/scroll_grip_v_hover": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_grip_h_hover": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_up_hover": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_right_hover": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_down_hover": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_left_hover": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/slider_knob_hover": {
+      "size": [
+        26,
+        32
+      ]
+    },
+    "07_Bedienung/tab_hover": {
+      "size": [
+        147,
+        45
+      ],
+      "nine_slice": [
+        22,
+        18,
+        61,
+        8
+      ]
+    },
+    "07_Bedienung/check_off_hover": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_off_hover": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_off_hover": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/check_on_hover": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_on_hover": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_on_hover": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/scroll_thumb_v_pressed": {
+      "size": [
+        18,
+        74
+      ],
+      "nine_slice": [
+        5,
+        9,
+        5,
+        9
+      ]
+    },
+    "07_Bedienung/scroll_thumb_h_pressed": {
+      "size": [
+        74,
+        18
+      ],
+      "nine_slice": [
+        9,
+        5,
+        9,
+        5
+      ]
+    },
+    "07_Bedienung/scroll_grip_v_pressed": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_grip_h_pressed": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_up_pressed": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_right_pressed": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_down_pressed": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_left_pressed": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/slider_knob_pressed": {
+      "size": [
+        26,
+        32
+      ]
+    },
+    "07_Bedienung/tab_pressed": {
+      "size": [
+        147,
+        45
+      ],
+      "nine_slice": [
+        22,
+        18,
+        61,
+        8
+      ]
+    },
+    "07_Bedienung/check_off_pressed": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_off_pressed": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_off_pressed": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/check_on_pressed": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_on_pressed": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_on_pressed": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/scroll_thumb_v_disabled": {
+      "size": [
+        18,
+        74
+      ],
+      "nine_slice": [
+        5,
+        9,
+        5,
+        9
+      ]
+    },
+    "07_Bedienung/scroll_thumb_h_disabled": {
+      "size": [
+        74,
+        18
+      ],
+      "nine_slice": [
+        9,
+        5,
+        9,
+        5
+      ]
+    },
+    "07_Bedienung/scroll_grip_v_disabled": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_grip_h_disabled": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_up_disabled": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_right_disabled": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_down_disabled": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_left_disabled": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/slider_knob_disabled": {
+      "size": [
+        26,
+        32
+      ]
+    },
+    "07_Bedienung/tab_disabled": {
+      "size": [
+        147,
+        45
+      ],
+      "nine_slice": [
+        22,
+        18,
+        61,
+        8
+      ]
+    },
+    "07_Bedienung/check_off_disabled": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_off_disabled": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_off_disabled": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/check_on_disabled": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_on_disabled": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_on_disabled": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/scroll_thumb_v_focus": {
+      "size": [
+        18,
+        74
+      ],
+      "nine_slice": [
+        5,
+        9,
+        5,
+        9
+      ]
+    },
+    "07_Bedienung/scroll_thumb_h_focus": {
+      "size": [
+        74,
+        18
+      ],
+      "nine_slice": [
+        9,
+        5,
+        9,
+        5
+      ]
+    },
+    "07_Bedienung/scroll_grip_v_focus": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_grip_h_focus": {
+      "size": [
+        12,
+        12
+      ]
+    },
+    "07_Bedienung/scroll_up_focus": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_right_focus": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_down_focus": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/scroll_left_focus": {
+      "size": [
+        26,
+        26
+      ]
+    },
+    "07_Bedienung/slider_knob_focus": {
+      "size": [
+        26,
+        32
+      ]
+    },
+    "07_Bedienung/tab_focus": {
+      "size": [
+        147,
+        45
+      ],
+      "nine_slice": [
+        22,
+        18,
+        61,
+        8
+      ]
+    },
+    "07_Bedienung/check_off_focus": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_off_focus": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_off_focus": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/check_on_focus": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/switch_on_focus": {
+      "size": [
+        68,
+        34
+      ]
+    },
+    "07_Bedienung/radio_on_focus": {
+      "size": [
+        36,
+        36
+      ]
+    },
+    "07_Bedienung/scroll_track_v": {
+      "size": [
+        18,
+        200
+      ],
+      "nine_slice": [
+        5,
+        10,
+        5,
+        10
+      ]
+    },
+    "07_Bedienung/scroll_track_h": {
+      "size": [
+        200,
+        18
+      ],
+      "nine_slice": [
+        10,
+        5,
+        10,
+        5
+      ]
+    },
+    "07_Bedienung/slider_track": {
+      "size": [
+        244,
+        14
+      ],
+      "nine_slice": [
+        9,
+        4,
+        9,
+        4
+      ]
+    },
+    "07_Bedienung/slider_fill_sky": {
+      "size": [
+        120,
+        10
+      ],
+      "nine_slice": [
+        6,
+        3,
+        6,
+        3
+      ]
+    },
+    "07_Bedienung/meter_sky": {
+      "size": [
+        120,
+        20
+      ],
+      "nine_slice": [
+        10,
+        3,
+        50,
+        3
+      ]
+    },
+    "07_Bedienung/slider_fill_red": {
+      "size": [
+        120,
+        10
+      ],
+      "nine_slice": [
+        6,
+        3,
+        6,
+        3
+      ]
+    },
+    "07_Bedienung/meter_red": {
+      "size": [
+        120,
+        20
+      ],
+      "nine_slice": [
+        10,
+        3,
+        50,
+        3
+      ]
+    },
+    "07_Bedienung/slider_fill_gold": {
+      "size": [
+        120,
+        10
+      ],
+      "nine_slice": [
+        6,
+        3,
+        6,
+        3
+      ]
+    },
+    "07_Bedienung/meter_gold": {
+      "size": [
+        120,
+        20
+      ],
+      "nine_slice": [
+        10,
+        3,
+        50,
+        3
+      ]
+    },
+    "07_Bedienung/slider_fill_mint": {
+      "size": [
+        120,
+        10
+      ],
+      "nine_slice": [
+        6,
+        3,
+        6,
+        3
+      ]
+    },
+    "07_Bedienung/meter_mint": {
+      "size": [
+        120,
+        20
+      ],
+      "nine_slice": [
+        10,
+        3,
+        50,
+        3
+      ]
+    },
+    "07_Bedienung/slider_fill_tint": {
+      "size": [
+        120,
+        10
+      ],
+      "nine_slice": [
+        6,
+        3,
+        6,
+        3
+      ]
+    },
+    "07_Bedienung/meter_tint": {
+      "size": [
+        120,
+        20
+      ],
+      "nine_slice": [
+        10,
+        3,
+        50,
+        3
+      ]
+    },
+    "07_Bedienung/meter_track": {
+      "size": [
+        248,
+        26
+      ],
+      "nine_slice": [
+        12,
+        3,
+        12,
+        3
+      ]
+    },
+    "07_Bedienung/text_field": {
+      "size": [
+        290,
+        46
+      ],
+      "nine_slice": [
+        13,
+        14,
+        13,
+        14
+      ]
+    },
+    "07_Bedienung/text_field_focus": {
+      "size": [
+        290,
+        46
+      ],
+      "nine_slice": [
+        27,
+        14,
+        15,
+        14
+      ]
+    },
+    "07_Bedienung/tab_active": {
+      "size": [
+        147,
+        45
+      ],
+      "nine_slice": [
+        22,
+        18,
+        61,
+        8
+      ]
+    },
+    "09_Muster/dots_small_ink": {
+      "size": [
+        128,
+        128
+      ],
+      "hint": "Nahtlos kachelbar"
+    },
+    "09_Muster/dots_small_white": {
+      "size": [
+        128,
+        128
+      ],
+      "hint": "Nahtlos kachelbar"
+    },
+    "09_Muster/dots_medium_ink": {
+      "size": [
+        128,
+        128
+      ],
+      "hint": "Nahtlos kachelbar"
+    },
+    "09_Muster/dots_medium_white": {
+      "size": [
+        128,
+        128
+      ],
+      "hint": "Nahtlos kachelbar"
+    },
+    "09_Muster/dots_large_ink": {
+      "size": [
+        128,
+        128
+      ],
+      "hint": "Nahtlos kachelbar"
+    },
+    "09_Muster/dots_large_white": {
+      "size": [
+        128,
+        128
+      ],
+      "hint": "Nahtlos kachelbar"
+    },
+    "09_Muster/dots_fade_ink": {
+      "size": [
+        240,
+        120
+      ]
+    },
+    "09_Muster/dots_fade_white": {
+      "size": [
+        240,
+        120
+      ]
+    },
+    "09_Muster/gloss": {
+      "size": [
+        240,
+        120
+      ]
+    },
+    "09_Muster/mark": {
+      "size": [
+        40,
+        14
+      ]
+    },
+    "09_Muster/corner": {
+      "size": [
+        72,
+        72
+      ]
+    },
+    "09_Muster/speed_lines": {
+      "size": [
+        256,
+        96
+      ]
+    },
+    "01_Leiste/logo_plate": {
+      "size": [
+        150,
+        104
+      ],
+      "hint": "Leerer Winkel für das Logo."
+    },
+    "01_Leiste/deck_badge": {
+      "size": [
+        118,
+        72
+      ],
+      "hint": "Den Wert darunter separat setzen."
+    },
+    "01_Leiste/log_icon_normal": {
+      "size": [
+        116,
+        51
+      ]
+    },
+    "01_Leiste/gear_normal": {
+      "size": [
+        51,
+        51
+      ]
+    },
+    "01_Leiste/gear_hover": {
+      "size": [
+        51,
+        51
+      ]
+    },
+    "01_Leiste/log_icon_hover": {
+      "size": [
+        116,
+        51
+      ]
+    },
+    "01_Leiste/gear_pressed": {
+      "size": [
+        51,
+        51
+      ]
+    },
+    "01_Leiste/log_icon_pressed": {
+      "size": [
+        116,
+        51
+      ]
+    },
+    "01_Leiste/gear_disabled": {
+      "size": [
+        51,
+        51
+      ]
+    },
+    "01_Leiste/log_icon_disabled": {
+      "size": [
+        116,
+        51
+      ]
+    },
+    "01_Leiste/gear_focus": {
+      "size": [
+        51,
+        51
+      ]
+    },
+    "01_Leiste/log_icon_focus": {
+      "size": [
+        116,
+        51
+      ]
+    },
+    "02_Storyline/card_tech": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_tech_enemy": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/template_miles": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Sofort nutzbarer leerer Rahmen. Porträt dahinter, Symbole und Text davor."
+    },
+    "02_Storyline/template_peter": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Sofort nutzbarer leerer Rahmen. Porträt dahinter, Symbole und Text davor."
+    },
+    "02_Storyline/template_ultron": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Sofort nutzbarer leerer Rahmen. Porträt dahinter, Symbole und Text davor."
+    },
+    "02_Storyline/card_mask_full": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_arrow_full": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_avatar_full": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_number_full": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "04_Aktionen/hero_mask_full": {
+      "size": [
+        252,
+        78
+      ]
+    },
+    "04_Aktionen/hero_frame_full": {
+      "size": [
+        252,
+        78
+      ]
+    },
+    "01_Leiste/vital_slot": {
+      "size": [
+        172,
+        83
+      ]
+    },
+    "01_Leiste/health_line": {
+      "size": [
+        152,
+        6
+      ],
+      "nine_slice": [
+        8,
+        1,
+        8,
+        1
+      ]
+    },
+    "01_Leiste/master_line": {
+      "size": [
+        92,
+        6
+      ],
+      "nine_slice": [
+        8,
+        1,
+        8,
+        1
+      ]
+    },
+    "04_Aktionen/hero_ribbon_clean": {
+      "size": [
+        252,
+        78
+      ]
+    },
+    "04_Aktionen/action_count_tint": {
+      "size": [
+        236,
+        50
+      ]
+    },
+    "04_Aktionen/action_badge": {
+      "size": [
+        50,
+        50
+      ]
+    },
+    "04_Aktionen/choice_arrow": {
+      "size": [
+        244,
+        43
+      ]
+    },
+    "04_Aktionen/move_highlight": {
+      "size": [
+        236,
+        50
+      ]
+    },
+    "04_Aktionen/heroic_highlight": {
+      "size": [
+        236,
+        50
+      ]
+    },
+    "04_Aktionen/action_highlight_tint": {
+      "size": [
+        236,
+        50
+      ]
+    },
+    "04_Aktionen/action_highlight_print": {
+      "size": [
+        236,
+        50
+      ]
+    },
+    "02_Storyline/portrait_tint_full": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/icon_special_full": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_ink_inset": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_rim_focus": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/card_rim_hover": {
+      "size": [
+        171,
+        79
+      ]
+    },
+    "02_Storyline/slot_1": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Hilfsmaske für ein zentriertes Symbol."
+    },
+    "02_Storyline/slot_2": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Hilfsmaske für zwei Symbole."
+    },
+    "02_Storyline/slot_3": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Hilfsmaske für drei Symbole."
+    },
+    "02_Storyline/skin_tint": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Farbfläche mit transparentem Ausschnitt für das Porträt. Nur diese Ebene einfärben."
+    },
+    "02_Storyline/skin_hero": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Über skin_tint und das maskierte Porträt legen. Text und Symbole liegen darüber."
+    },
+    "02_Storyline/skin_hero_warm": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Über skin_tint und das maskierte Porträt legen. Text und Symbole liegen darüber."
+    },
+    "02_Storyline/skin_enemy": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Über skin_tint und das maskierte Porträt legen. Text und Symbole liegen darüber."
+    },
+    "02_Storyline/skin_hero_gold": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Über skin_tint und das maskierte Porträt legen. Text und Symbole liegen darüber."
+    },
+    "02_Storyline/skin_gold_edge": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Zusatz für die neueste Karte. Zahlen dunkel setzen."
+    },
+    "02_Storyline/skin_frame_color": {
+      "size": [
+        171,
+        79
+      ],
+      "hint": "Ohne Avatarrahmen. Den Rahmen portrait_tint_full mit eigener Akzentfarbe darüberlegen."
+    },
+    "04_Aktionen/hero_open_arctic": {
+      "size": [
+        252,
+        78
+      ],
+      "hint": "Leere Namensleiste mit transparentem Porträtfenster."
+    },
+    "04_Aktionen/hero_open_ruby": {
+      "size": [
+        252,
+        78
+      ],
+      "hint": "Leere Namensleiste mit transparentem Porträtfenster."
+    },
+    "04_Aktionen/hero_open_gold": {
+      "size": [
+        252,
+        78
+      ],
+      "hint": "Leere Namensleiste mit transparentem Porträtfenster."
+    },
+    "04_Aktionen/hero_open_steel": {
+      "size": [
+        252,
+        78
+      ],
+      "hint": "Leere Namensleiste mit transparentem Porträtfenster."
+    },
+    "04_Aktionen/hero_open_tint": {
+      "size": [
+        252,
+        78
+      ]
+    },
+    "01_Leiste/hud_rail_plain": {
+      "size": [
+        1920,
+        105
+      ],
+      "nine_slice": [
+        193,
+        8,
+        194,
+        26
+      ]
+    },
+    "01_Leiste/master_blank": {
+      "size": [
+        110,
+        73
+      ]
+    },
+    "01_Leiste/master_labeled": {
+      "size": [
+        110,
+        73
+      ]
+    },
+    "04_Aktionen/choices_panel_compact": {
+      "size": [
+        256,
+        94
+      ],
+      "hint": "Zwei Zeilen ohne Titel. Inhalt und Icons separat setzen."
+    },
+    "07_Bedienung/scroll_thumb_grip_v": {
+      "size": [
+        18,
+        74
+      ]
+    },
+    "07_Bedienung/scroll_thumb_grip_h": {
+      "size": [
+        74,
+        18
+      ]
+    }
+  }
+}

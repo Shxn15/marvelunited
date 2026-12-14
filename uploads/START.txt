@@ -1,0 +1,45 @@
+MARVEL UNITED   /   HUD-TEXTUREN
+
+Zum Ansehen
+Vorschau/Texturesheet.png zeigt die Leiste, beide Aktionszustände und die Standardelemente. Die drei Spielansichten gibt es unter Vorschau/Weiss und Vorschau/Transparent in 1920 × 1080 und 3840 × 2160.
+
+Zum Weitergestalten
+Vorlagen/HUD-Zielwahl.psd ist das vollständige Layout. Die unterste Ebene „Weiss“ kann ausgeblendet werden. Die fünf Detailvorlagen sind als PSD und SVG mit benannten Ebenen vorhanden. Texte in den Beispielen sind auf den jeweiligen Ebenen gerastert oder in Pfade umgewandelt. Eigene Inhalte einfach darüberlegen und die Beispieltexte ausblenden. Als Vorlage für Namen und Beschriftungen diente Agency FB Bold aus dem Spielprojekt.
+
+Für einzelne Texturen
+UI/PNG_1x enthält die Grafiken im Entwurfsmaß. UI/PNG_4x enthält die gleichen Grafiken in vierfacher Kantenlänge. UI/SVG enthält die Vektorversionen. Die drei Ordner sind Alternativen. Benutze pro Element nur eine davon. So bleiben die Dateimengen im Projekt klein.
+
+01_Leiste       Grundfläche, Blätterpfeile, Leben, Masterplan, Protokoll und Zahnrad
+02_Storyline    Leere Karten, Farbflächen, Druckraster, Pfeile, Nummern und Auswahl
+03_Portraets    Masken und vier Rahmenfarben für kleine und große Avatare
+04_Aktionen     Spielerleiste, Aktionszeilen, Auswahl und Verbindung zum Zielmenü
+05_Buttons      Fünf breite und vier quadratische Varianten in je fünf Zuständen
+06_Fenster      Fenster, Panels, Hinweise, Fähnchen und Trennlinien
+07_Bedienung    Scrollleisten, Regler, Schalter, Tabs, Felder, Options- und Kontrollkästchen
+08_Symbole      Aktionszeichen, Spielmarker und Bedienicons
+09_Muster       Kachelbare Punkte, auslaufende Raster, Glanz, Linien und Eckelemente
+
+Kartentemplate
+Die Abbildung Handbuch/Storyline-Ebenen.png zeigt die vier Schritte. Die unteren zwei Zeilen zeigen Varianten der gleichen Grafik. Alle Angaben gelten bei 1×. Die Positionen beginnen links oben. Eine Storyline-Karte misst 171 × 79 px und bleibt damit im Querformat der bisherigen Leiste.
+
+1   skin_tint in der Farbe des Helden einfärben. In Godot dafür nur die Modulationsfarbe der einzelnen TextureRect ändern. Den Alphakanal des PNG beibehalten.
+2   Das Porträt mit card_mask_full auf das linke Fenster begrenzen. Die Maske und die Karte sind deckungsgleich. In der Vorschau sind die Augen der Figur ungefähr im unteren Drittel des Fensters.
+3   skin_hero, skin_hero_warm, skin_hero_gold oder skin_enemy in Originalfarbe darüberlegen. Die Goldkante des Pfeils und die Papierfläche bleiben hell. skin_gold_edge markiert die neueste Karte. Auf dem goldenen Nummernschild eine dunkle Ziffer einsetzen.
+4   Name, Zugnummer und Symbole einzeln ergänzen. Ein Aktionssymbol steht bei (112,5 | 50), zwei stehen bei (93,3 | 50) und (131,7 | 50). Für drei liegen die Mittelpunkte bei 87,5, 112,5 und 137,5 auf derselben Höhe. Der Blitz für einen Spezialeffekt gehört auf das Namensband.
+
+Die fertigen Leerrahmen template_miles, template_peter und template_ultron haben bereits eine Farbe. Für diese Variante das Porträt hinter den Rahmen legen und Schrift und Symbole darüber. Bei eigener Gestaltung lassen sich card_ink, card_tint, card_print, card_band, card_rim, card_arrow_full, card_avatar_full und card_number_full einzeln kombinieren. Die Varianten mit _full haben alle die Maße der kompletten Karte. Die weiße Fläche einer Maske entspricht dem sichtbaren Teil.
+
+Verlauf und Status
+Die Leiste zeigt sechs ganze Karten mit jeweils 10 px Abstand. In der Vorschau „Rueckblick“ sind es 01 bis 06, in „Zielwahl“ 03 bis 08. Der goldene Rand bleibt an der neuesten Karte. Eine spätere Umsetzung im Spiel kann pro Schritt um eine Karte wechseln und bei schmalen Ansichten die Zahl ganzer Plätze reduzieren. Auf die Karte wird kein Originalstreifen aufgedruckt. Der Inhalt lässt sich aus den Symbolen zusammensetzen. Herz und 4/4 stehen für Leben, der violette Stapel mit 10/12 für die restlichen Masterplankarten.
+
+Aktionen
+Die Zahl hinter × zeigt die verbleibenden Einsätze. Ein Haken bedeutet aufgebraucht, ein Schloss bedeutet zurzeit kein gültiges Ziel. Die farbige Zeile markiert die gewählte Aktion. Bei mehreren Zielen öffnet sich die Auswahl direkt neben dieser Zeile. Die Symbole mit _sticker haben eine dünne helle Kontur für dunkle Flächen. Die Versionen ohne Kontur passen auf die weißen Pfeile.
+
+Skalierung
+Handbuch/Texture-Map.json enthält die Koordinaten und neungeteilten Randmaße. Die Reihenfolge für nine_slice ist links, oben, rechts, unten. Für die Texturen im Ordner PNG_4x die Quellränder mit vier multiplizieren. Die Karten selbst proportional skalieren. Bei einer Scrollleiste sitzt scroll_grip mittig auf dem dehnbaren scroll_thumb. Die Varianten scroll_thumb_grip sind für eine feste Größe zusammengesetzt.
+
+Anordnung der Aktionszeile
+Der Ursprung der Heldenanzeige liegt bei (26 | 129). Die erste Aktion beginnt relativ dazu bei (7 | 86), jede weitere 55 px tiefer. Eine Zeile ist 236 × 50 px groß. Das Zielmenü beginnt bei x = 262 relativ zum Ursprung und 29 px oberhalb der gewählten Zeile. Im Beispiel ist die zweite Zeile ausgewählt.
+
+Referenz
+Referenz enthält die drei bereitgestellten Porträts, das Projektlogo und fertig gesetzte Beispiele. Die bekannten Aktionszeichen, BAM und Spielmarker stammen aus dem vorhandenen Spielmaterial. Die Vorschau verwendet beispielhafte Kartenfolgen. Alle Ansichten sind statisch. Das Paket enthält ausschließlich Grafikdateien und Angaben zu deren Verwendung.
