@@ -75,5 +75,19 @@ func _init() -> void:
 	var view := Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0, 10, 0))
 	assert(CameraMath.orthographic_plane(Vector2(400, 300), Vector2(800, 600), 6, view, 0).is_equal_approx(Vector3.ZERO))
 	assert(CameraMath.orthographic_plane(Vector2(500, 300), Vector2(800, 600), 6, view, 0).is_equal_approx(Vector3.RIGHT))
+	var first := {"type": "hero", "id": "first"}
+	var second := {"type": "hero", "id": "second"}
+	var story := [first, {"type": "villain"}, second, {"type": "villain"}]
+	assert(ActionRules.previous_hero_entry(story, 0).is_empty())
+	assert(ActionRules.previous_hero_entry(story, 2) == first)
+	assert(ActionRules.previous_hero_entry(story, 4) == second)
+	var hero_a := HeroState.new()
+	var hero_b := HeroState.new()
+	hero_a.location = 2
+	hero_b.location = 3
+	assert(ActionRules.heroes_at([hero_a, hero_b], 2) == [hero_a])
+	assert(ActionRules.heroes_at([hero_a, hero_b], 0).is_empty())
+	hero_b.location = 2
+	assert(ActionRules.heroes_at([hero_a, hero_b], 2) == [hero_a, hero_b])
 	print("CLEANUP_MODULES_OK")
 	quit()

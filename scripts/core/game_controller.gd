@@ -278,18 +278,11 @@ func can_damage_villain() -> bool:
 
 
 func previous_hero_entry(before_index: int) -> Dictionary:
-	for i in range(before_index - 1, -1, -1):
-		if storyline[i]["type"] == "hero":
-			return storyline[i]
-	return {}
+	return ActionRules.previous_hero_entry(storyline, before_index)
 
 
 func heroes_at(loc_index: int) -> Array:
-	var r: Array = []
-	for h in heroes:
-		if h.location == loc_index:
-			r.append(h)
-	return r
+	return ActionRules.heroes_at(heroes, loc_index)
 
 
 # ================================================================== Protokoll / Spielende
