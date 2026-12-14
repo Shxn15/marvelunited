@@ -686,6 +686,7 @@ func _do_action(a: Dictionary) -> void:
 					src += _pay(symbol, wild and step == 0)
 				log_msg("  %d × %s%s" % [cost, Sym.label(symbol), src])
 				if token == Sym.THUG:
+					cue({"kind":"thug_hit","location":h.location,"slot":slot,"hero":h.index})
 					_record_defeat_thug(h.location, slot)
 				else:
 					_record_rescue_civilian(h.location, slot)
@@ -705,7 +706,14 @@ func _do_action(a: Dictionary) -> void:
 			var loc: LocationState = locations[h.location]
 			if loc.has_active_threat() and loc.threat.needs(s) and _pool_has(s):
 				var src := _pay(s, wild)
+				var stamp := int(loc.threat.progress[s])
+				for key in loc.threat.requirements:
+					if key == s:
+						break
+					stamp += int(loc.threat.requirements[key])
 				var done := loc.threat.contribute(s)
+				if not loc.threat.henchman and s == Sym.HEROIC:
+					cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp,"cleared":done})
 				log_msg("  %s%s auf \"%s\" (%s)." % [Sym.label(s), src, loc.threat.name, loc.threat.progress_text()])
 				if done:
 					_threat_cleared(loc)
