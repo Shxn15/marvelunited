@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Auswahlreihenfolge = Zugreihenfolge. Alle Profile zeigen das echte Deck.
 
+const GalleryPages := preload("res://scripts/view/gallery_pages.gd")
 const SelectionLayout := preload("res://scripts/view/selection_layout.gd")
 const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
 const Portrait := preload("res://scripts/view/portrait_button.gd")
@@ -909,68 +910,7 @@ func _open_gallery(id: String) -> void:
 
 
 func _show_page(actor: Dictionary, tab: int, hero: bool) -> void:
-	_gallery_pending.clear()
-	for child in _page.get_children():
-		_page.remove_child(child)
-		child.queue_free()
-	if hero and tab == 0:
-		_show_hero_profile(actor)
-		return
-	if hero and tab == 2:
-		return
-	if not hero and tab == 2:
-		_insert_card(_load_gallery_texture.bind(str(actor.dashboard)),Rect2(46,8,1360,640),actor.description)
-	elif not hero and tab == 1:
-		for i in actor.threats.size():
-			var t: Dictionary = actor.threats[i]
-			_insert_card(_load_gallery_texture.bind(str(t.art)),Rect2((i%3)*490,floori(i/3.0)*360,470,335),t.name + "\n" + t.text)
-	else:
-		var cards: Array = HeroState.from_dict(actor,0).deck.cards if hero else VillainState.from_dict(actor,_count).deck.cards
-		for i in cards.size():
-			var card = cards[i]
-			_insert_card(ActionArt.front.bind(card),Rect2((i%6)*244,floori(i/6.0)*360,228,330),card.describe())
-
-
-func _show_hero_profile(actor: Dictionary) -> void:
-	var portrait := TableStyle.icon(null,0)
-	SelectionLayout.place(_page,portrait,Rect2(0,20,400,620))
-	var id := str(actor.id)
-	var portrait_path := TableStyle.selection_portrait_path(id)
-	if not portrait_path.is_empty():
-		_gallery_pending.append({"view": portrait, "loader": _load_gallery_texture.bind(portrait_path)})
-	var panel := Panel.new()
-	panel.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
-	SelectionLayout.place(_page,panel,Rect2(430,12,1000,670))
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	SelectionLayout.place(panel,scroll,Rect2(28,22,944,625))
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation",14)
-	scroll.add_child(column)
-	var profile: Dictionary = _wiki_profiles.get(id,{})
-	for field in ["biography","strategy"]:
-		var heading := TableStyle.title("BIOGRAFIE" if field == "biography" else "STRATEGIE",30,TableStyle.NAVY)
-		column.add_child(heading)
-		var body := Label.new()
-		body.text = str(profile.get(field,""))
-		body.custom_minimum_size.y = 88
-		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		body.add_theme_font_override("font",TableStyle.body_font)
-		body.add_theme_font_size_override("font_size",23)
-		body.add_theme_color_override("font_color",TableStyle.NAVY)
-		column.add_child(body)
-	var url := str(profile.get("source",""))
-	if not url.is_empty():
-		var source := LinkButton.new()
-		source.text = "Quelle: CMON United Wiki (Fandom) · deutsche Zusammenfassung"
-		source.add_theme_color_override("font_color",TableStyle.NAVY)
-		source.pressed.connect(func(): OS.shell_open(url))
-		column.add_child(source)
-		var credit := Label.new()
-		credit.text = "Wiki-Beiträge: CC BY-SA, soweit nicht anders angegeben."
-		credit.add_theme_color_override("font_color",TableStyle.NAVY)
-		column.add_child(credit)
+	GalleryPages.show_page(_page, _gallery_pending, _wiki_profiles, _count, _load_gallery_texture, actor, tab, hero)
 
 
 func _load_gallery_texture(path: String) -> Texture2D:
@@ -986,15 +926,6 @@ func _pump_gallery() -> void:
 	var loader: Callable = job.loader
 	if is_instance_valid(view):
 		view.texture = loader.call()
-
-
-func _insert_card(loader: Callable, rect: Rect2, hint: String) -> void:
-	var view := TableStyle.icon(null,0)
-	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	view.mouse_filter = Control.MOUSE_FILTER_STOP
-	view.tooltip_text = hint
-	SelectionLayout.place(_page,view,rect)
-	_gallery_pending.append({"view": view, "loader": loader})
 
 
 func _close_gallery() -> void:
