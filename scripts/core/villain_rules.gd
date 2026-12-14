@@ -240,6 +240,11 @@ static func check_elimination(g, h: HeroState) -> void:
 static func finish_effects(g, h: HeroState) -> void:
 	if h.ko:
 		return
+	# Cover the card that was played, before a location can exchange it or
+	# remove a Crisis token. Its replacement never inherits these markers.
+	if g.villain.id == "baron_zemo":
+		cover_symbols(g, h, g.turn.get("entry", {}))
+		return
 	var loc: LocationState = g.locations[h.location]
 	if loc.has_passive("end_crisis"):
 		g.add_crisis(h)
@@ -248,7 +253,7 @@ static func finish_effects(g, h: HeroState) -> void:
 
 
 static func cover_symbols(g, h: HeroState, entry: Dictionary) -> void:
-	if g.villain.id != "baron_zemo" or not g.crisis_tokens.has(h) or entry.is_empty():
+	if not g.crisis_tokens.has(h) or entry.is_empty():
 		return
 	var symbols: Array = g.story_symbols(entry)
 	var options := []

@@ -123,6 +123,13 @@ static func _add_crisis(game, params: Dictionary, ctx: Dictionary) -> void:
 
 static func _crisis_targets(game) -> Array:
 	var targets := []
+	for i in game.storyline.size():
+		var entry: Dictionary = game.storyline[i]
+		var covered: Array = entry.get("covered", [])
+		for symbol in Sym.ALL:
+			if symbol in covered:
+				var label := "#%d · %s · %s" % [i+1, entry.hero.name, Sym.label(symbol)]
+				targets.append({"label":label, "value":{"entry":entry, "symbol":symbol}})
 	for loc in game.locations:
 		for slot in loc.marked_slots:
 			targets.append({"label": "%s · Zivilist %d" % [loc.name, slot + 1], "value": {"loc":loc,"slot":slot}})
@@ -143,6 +150,13 @@ static func _discard_for_crisis(game, _params: Dictionary, ctx: Dictionary) -> v
 		var remove := func(target):
 			var card: HeroCard = hero.hand.pop_at(i)
 			hero.deck.put_bottom(card)
+			if target is Dictionary and target.has("entry"):
+				var entry: Dictionary = target.entry
+				entry.covered.erase(target.symbol)
+				if entry.covered.is_empty():
+					entry.erase("covered")
+				game.log_msg("  %s ist wieder sichtbar." % Sym.label(target.symbol))
+				return
 			if target is Dictionary:
 				target.loc.marked_slots.erase(target.slot)
 				game.log_msg("  Krisenmarker von einem Zivilisten entfernt.")

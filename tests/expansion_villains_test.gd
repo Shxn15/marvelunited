@@ -19,6 +19,7 @@ func _init() -> void:
 	_modok()
 	_rhino()
 	_zemo()
+	_zemo_locations()
 	_carnage()
 	_killmonger()
 	_kang()
@@ -315,6 +316,30 @@ func _zemo() -> void:
 	g.resolve_choice(1)
 	assert(g.storyline[0].covered == [Sym.ATTACK, Sym.HEROIC])
 	assert(g.story_symbols(g.storyline[0]).is_empty() and g.crisis_tokens[g.heroes[0]] == 1)
+
+
+func _zemo_locations() -> void:
+	# Resolve Zemo before the final location effect. Swapping the just-played
+	# card must not transfer its Crisis token to the replacement.
+	_fixture("baron_zemo")
+	g.locations[0] = LocationState.from_dict(db.locations.stark_labs, 0)
+	var original: HeroCard = g.heroes[0].hand[0]
+	original.symbols = [Sym.ATTACK]
+	_actions({})
+	g.add_crisis(g.heroes[0])
+	g.perform({"kind":"end_turn","use_location":true})
+	_settle()
+	assert(original in g.heroes[0].hand and not g.crisis_tokens.has(g.heroes[0]))
+	assert(not g.storyline[0].has("covered"))
+	_fixture("baron_zemo")
+	g.locations[0] = LocationState.from_dict(db.locations.shield_hq, 0)
+	g.heroes[0].hand[0].symbols = [Sym.ATTACK,Sym.HEROIC]
+	_actions({})
+	g.add_crisis(g.heroes[0],2)
+	g.perform({"kind":"end_turn","use_location":true})
+	_settle()
+	assert(g.story_symbols(g.storyline[0]) == [Sym.ATTACK])
+	assert(g.storyline[0].covered == [Sym.HEROIC] and g.heroes[0].hand.size() == 2)
 
 
 func _carnage() -> void:

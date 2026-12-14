@@ -715,14 +715,6 @@ func _pay(sym: String, prefer_wild := false) -> String:
 
 func _finish_hero_turn(played: bool) -> void:
 	var h := active_hero()
-	if played and villain.id == "baron_zemo":
-		_add_steps([VillainRules.cover_symbols.bind(self, h, turn.get("entry", {})), _advance_hero.bind(played)])
-	else:
-		_advance_hero(played)
-
-
-func _advance_hero(played: bool) -> void:
-	var h := active_hero()
 	if played and turn.get("toony_web", false) and villain.in_play and h.location == villain.location:
 		skip_villain_move = true
 		log_msg("  Toony Web verhindert die nächste Schurkenbewegung.")
