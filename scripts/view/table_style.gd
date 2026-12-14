@@ -255,7 +255,7 @@ static func compact_button(button: BaseButton, gear: bool) -> void:
 		if state == "disabled":
 			box.modulate_color = Color(0.65,0.71,0.8,0.8)
 		button.add_theme_stylebox_override(state,box)
-		var prop := "font_color" if state == "normal" else "font_" + state + "_color"
+		var prop: String = "font_color" if state == "normal" else "font_" + str(state) + "_color"
 		button.add_theme_color_override(prop,Color.WHITE if dark else NAVY)
 	button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 
