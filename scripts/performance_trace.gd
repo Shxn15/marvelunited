@@ -15,6 +15,8 @@ static func record(stage: String, elapsed_ms: int, details: Dictionary = {}) -> 
 	row["static_memory_bytes"] = _available(Performance.MEMORY_STATIC)
 	row["video_memory_bytes"] = _available(Performance.RENDER_VIDEO_MEM_USED)
 	row["texture_memory_bytes"] = _available(Performance.RENDER_TEXTURE_MEM_USED)
+	row["fps"] = null if DisplayServer.get_name() == "headless" else _available(Performance.TIME_FPS)
+	row["process_time_ms"] = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	row["resource_count"] = int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
 	var line := JSON.stringify(row)
 	print("PERF ", line)

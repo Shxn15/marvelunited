@@ -13,6 +13,7 @@ signal location_hovered(index: int)
 signal threat_hovered(index: int)
 signal location_unhovered(index: int)
 
+const CameraMath := preload("res://scripts/view/board_camera_math.gd")
 const PUCK_SCENE := preload("res://scenes/puck.tscn")
 const RING_RADIUS := 9.4
 const PITCH_DEFAULT := 40.0
@@ -775,13 +776,7 @@ func _focus_calm_click(pixel: Vector2, idx: int) -> void:
 
 
 func _limit_focus(point: Vector3) -> Vector3:
-	if _park != null:
-		# Zoomed out, the entire location ring remains reachable. Zooming
-		# in opens up the outer edges of the cards for closer inspection.
-		var bounded := Vector3(clampf(point.x, -12.6, 12.6), 0.0, clampf(point.z, -11.4, 13.4))
-		return bounded.limit_length(10.2 + 5.0 * zoom_amount())
-	return Vector3(clampf(point.x,-CALM_PAN_LIMIT,CALM_PAN_LIMIT),0.0,
-		clampf(point.z,-CALM_PAN_LIMIT,CALM_PAN_LIMIT))
+	return CameraMath.limit_focus(point, _park != null, zoom_amount(), CALM_PAN_LIMIT)
 
 
 func _set_calm_focus(point: Vector3) -> void:
@@ -799,11 +794,8 @@ func _pan_calm(direction: Vector2, delta: float) -> void:
 		_calm_target = _limit_focus(_focus)
 		_manual_pan = true
 	_note_manual_camera()
-	var local := direction.limit_length(1.0)
-	var right := Vector3(cos(_yaw), 0, -sin(_yaw))
-	var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
 	var speed := CALM_PAN_SPEED * pan_multiplier * clampf(_distance / DIST_DEFAULT, 0.22, 1.2)
-	_set_calm_focus(_calm_target + (right * local.x + forward * local.y) * speed * delta)
+	_set_calm_focus(_calm_target + CameraMath.pan_offset(direction, _yaw, speed, delta))
 
 
 func _read_calm_pan(delta: float) -> void:
@@ -822,7 +814,7 @@ func _read_calm_pan(delta: float) -> void:
 
 ## Zoom-Anteil: 0 = ganz rausgezoomt (ganzes Brett), 1 = ganz nah am Helden.
 func zoom_amount() -> float:
-	return clampf(inverse_lerp(DIST_DEFAULT, DIST_MIN, _distance), 0.0, 1.0)
+	return CameraMath.zoom_amount(_distance, DIST_DEFAULT, DIST_MIN)
 
 
 func _process(delta: float) -> void:

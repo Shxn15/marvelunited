@@ -121,6 +121,24 @@ jobs:
           timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/release_test.gd 2>&1 | tee "$RUNNER_TEMP/release-test.log"
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/release-test.log" || ! grep -q 'RELEASE_TEST_OK' "$RUNNER_TEMP/release-test.log"; then exit 1; fi
 
+      - name: Verify cleanup modules and game rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_test() {
+            local script="$1" marker="$2"
+            local log="$RUNNER_TEMP/${script}.log"
+            timeout 120s godot --headless --path "$GITHUB_WORKSPACE" --script "res://tests/${script}.gd" 2>&1 | tee "$log"
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$log" || ! grep -Fq "$marker" "$log"; then
+              echo "::error::Test failed: $script"
+              exit 1
+            fi
+          }
+          run_test cleanup_modules_test CLEANUP_MODULES_OK
+          run_test villains_test VILLAINS_TEST_OK
+          run_test locations_test LOCATIONS_TEST_OK
+          run_test sim_test SIM_TEST_OK
+
       - name: Export Windows EXE
         shell: bash
         run: |

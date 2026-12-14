@@ -1,5 +1,7 @@
 class_name GameController
 extends RefCounted
+
+const VillainPlan := preload("res://scripts/core/villain_plan.gd")
 ## Regel-Engine. Kennt keine Grafik - die View liest den Zustand und ruft
 ## perform(action) bzw. resolve_choice(i) auf. Aktionen sind einfache Dictionaries
 ## und damit spaeter direkt ueber das Netzwerk uebertragbar (Online-Modus).
@@ -259,7 +261,7 @@ func active_hero() -> HeroState:
 
 func neighbors(i: int) -> Array:
 	var n := locations.size()
-	return [(i - 1 + n) % n, (i + 1) % n]
+	return [VillainPlan.wrap_location(i - 1, n), VillainPlan.wrap_location(i + 1, n)]
 
 
 func is_adjacent(a: int, b: int) -> bool:
@@ -360,7 +362,7 @@ func _villain_move(card: MasterPlanCard) -> void:
 		skip_villain_move = false
 		movement = 0
 		log_msg("  Toony Web verhindert die Schurkenbewegung.")
-	villain.location = ((villain.location + movement * card.direction) % n + n) % n
+	villain.location = VillainPlan.wrap_location(villain.location + movement * card.direction, n)
 	var loc: LocationState = locations[villain.location]
 	cue({"kind":"move","from":origin,"steps":movement,"direction":card.direction})
 	if movement > 0:
@@ -401,18 +403,9 @@ func _trigger_threat(loc: LocationState) -> void:
 
 
 func _villain_spawn(card: MasterPlanCard) -> void:
-	var n := locations.size()
-	var offsets := {"left": -1, "center": 0, "right": 1}
 	var steps := []
-	# Im Uhrzeigersinn: links-Nachbar, Schurkenort, rechts-Nachbar; jeweils erst Handlanger, dann Zivilisten.
-	for key in MasterPlanCard.SPAWN_KEYS:
-		var toks: Array = card.spawn.get(key, [])
-		if toks.is_empty():
-			continue
-		var li: int = (villain.location + int(offsets[key]) + n) % n
-		for t in [Sym.THUG, Sym.CIVILIAN]:
-			for i in toks.count(t):
-				steps.append(place_token.bind(li, t, key))
+	for placement in VillainPlan.placements(card, villain.location, locations.size()):
+		steps.append(place_token.bind(placement.location, placement.token, placement.key))
 	if paced and not steps.is_empty():
 		_collecting_placements = true
 		steps.append(_publish_placements)

@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Auswahlreihenfolge = Zugreihenfolge. Alle Profile zeigen das echte Deck.
 
+const HeroVisibility := preload("res://scripts/view/hero_visibility.gd")
 const LocationPoolView := preload("res://scripts/view/location_pool_view.gd")
 const GalleryPages := preload("res://scripts/view/gallery_pages.gd")
 const SelectionLayout := preload("res://scripts/view/selection_layout.gd")
@@ -101,11 +102,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 		_wiki_profiles = profile_data
 	_excluded_locations = LocationPool.load_excluded(db)
 	_catalog.load_favorites()
-	var visibility := ConfigFile.new()
-	if visibility.load(hero_visibility_path) == OK:
-		var saved_visibility = visibility.get_value("heroes", "hidden", [])
-		if saved_visibility is Array:
-			_hidden_heroes = saved_visibility
+	_hidden_heroes = HeroVisibility.load_hidden(hero_visibility_path)
 	_start = start
 	layer = 50
 	var background := Backdrop.new()
@@ -891,7 +888,5 @@ func _set_hero_visible(on: bool, id: String) -> void:
 	_apply_hero_filters()
 
 func _save_hero_visibility() -> void:
-	var config := ConfigFile.new()
-	config.set_value("heroes","hidden",_hidden_heroes)
-	if config.save(hero_visibility_path) != OK:
+	if not HeroVisibility.save_hidden(hero_visibility_path, _hidden_heroes):
 		push_warning("Heldenauswahl konnte nicht gespeichert werden.")
