@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - codex/miniaturen-orte-spielbrett
+      - codex/code-cleanup
   workflow_dispatch:
 
 permissions:
