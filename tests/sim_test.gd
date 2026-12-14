@@ -7,6 +7,8 @@ const MAX_STEPS := 3000
 
 
 func _init() -> void:
+	_test_rapid_attacks(true)
+	_test_rapid_attacks(false)
 	var db := ContentDB.new()
 	db.load_all()
 	# Optional einen anderen Schurken mit demselben Satz von 200 Seeds prüfen.
@@ -59,6 +61,36 @@ func _init() -> void:
 		print("  ", reasons[r], "x ", r)
 	print("SIM_TEST_OK")
 	quit(0)
+
+ 
+## Presentation waits must buffer legal attacks in either animation style.
+func _test_rapid_attacks(comic: bool) -> void:
+	var game := GameController.new()
+	var hero := HeroState.new()
+	var loc := LocationState.new()
+	loc.tokens = [Sym.THUG, Sym.THUG, Sym.THUG, Sym.THUG]
+	game.heroes = [hero]
+	game.locations = [loc]
+	game.phase = GameController.Phase.HERO_ACTIONS
+	game.turn = {"pool": {Sym.ATTACK: 2, Sym.WILD: 1}, "spent": {}, "pool_spent": {}}
+	game.missions = [{"counter": Sym.THUG, "slots": 6, "progress": 0, "complete": false}]
+	game.paced = true
+	game.comic_animations = comic
+	game.presentation.connect(func(_event: Dictionary): pass)
+	game.perform({"kind": "attack_thug", "slot": 0})
+	assert(game.waiting and loc.tokens.size() == 3)
+	assert(game.queue_rapid_attack(0))
+	assert(not game.queue_rapid_attack(0), "Duplicate queued target")
+	assert(game.queue_rapid_attack_from_previous_slot(3), "Click on compacted last slot")
+	assert(not game.queue_rapid_attack(1), "Cannot reserve more attacks than available")
+	game.resume_presentation()
+	assert(game.waiting and loc.tokens.size() == 2)
+	game.resume_presentation()
+	assert(game.waiting and loc.tokens.size() == 1)
+	game.resume_presentation()
+	assert(not game.waiting and game.rapid_attack_slots.is_empty())
+	assert(game.missions[0].progress == 3 and game.journal.size() == 3)
+	assert(game.remaining(Sym.ATTACK) + game.remaining(Sym.WILD) == 0)
 
 
 ## Einfacher Bot: bevorzugt Schurke > Bedrohung > Handlanger/Zivilisten > Spezial > sinnvolle Bewegung.
