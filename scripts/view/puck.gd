@@ -179,7 +179,6 @@ func move_to(pos: Vector3, animate := true) -> void:
 	# restart an in-flight animation just because the HUD was refreshed.
 	if animate and _has_move_target and _move_target.is_equal_approx(pos) and is_moving():
 		return
-	var was_moving := is_moving()
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_tween = null
@@ -188,17 +187,9 @@ func move_to(pos: Vector3, animate := true) -> void:
 	if not animate or position.distance_to(pos) < 0.01:
 		position = pos
 		return
-	var origin := position
-	var planar_distance := Vector2(pos.x - origin.x, pos.z - origin.z).length()
-	var height := clampf(planar_distance * 0.14, 0.0, 0.85)
-	# If redirected while in the air, continue from the current pose
-	# without stacking another full jump on top of it.
-	if was_moving:
-		height = minf(height, 0.22)
-	var duration := clampf(0.18 + planar_distance * 0.033, 0.22, 0.58)
+	var planar_distance := Vector2(pos.x - position.x, pos.z - position.z).length()
+	# A short, continuous swish across the board, no wind-up or jump.
+	var duration := clampf(0.12 + planar_distance * 0.018, 0.16, 0.34)
 	_tween = create_tween()
-	# One continuous curve: no stop at the apex, exact landing.
-	_tween.tween_method(func(t: float):
-		position = origin.lerp(pos, t) + Vector3.UP * (sin(PI * t) * height),
-		0.0, 1.0, duration).set_trans(Tween.TRANS_LINEAR)
+	_tween.tween_property(self, "position", pos, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_tween.tween_callback(func(): position = pos)

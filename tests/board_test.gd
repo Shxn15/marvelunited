@@ -195,17 +195,21 @@ func _check_right_pan(board: BoardView) -> void:
 		motion.position = down.position + Vector2(-120, 0)
 		motion.relative = Vector2(-120, 0)
 		board._unhandled_input(motion)
-		assert(board._right_dragged and board._right_direction.x < -0.99)
+		assert(board._right_dragged and board._calm_target.x > 0.0)
 		var yaw := board._yaw
 		var pitch := board._pitch
-		board._pan_calm(board._right_direction, 0.1)
-		var first := board._calm_target.x
-		board._pan_calm(board._right_direction, 0.1)
-		assert(first < 0.0 and board._calm_target.x < first)
+		var first := board._calm_target
+		board._process(0.1)
+		board._process(0.1)
+		assert(board._calm_target.is_equal_approx(first))
+		motion.position += Vector2(0, 80)
+		motion.relative = Vector2(0, 80)
+		board._unhandled_input(motion)
+		assert(board._calm_target.z < first.z)
 		assert(board._yaw == yaw and board._pitch == pitch)
 		down.pressed = false
 		board._unhandled_input(down)
-		assert(not board._right_pressed and board._right_direction == Vector2.ZERO)
+		assert(not board._right_pressed)
 		board.reset_camera()
 		board._process(0.5)
 

@@ -23,7 +23,7 @@ const PITCH_MIN := 15.0
 const PARK_PITCH_MIN := 28.0
 const PITCH_MAX := 85.0
 const DRAG_THRESHOLD := 6.0  # Pixel, ab denen ein Klick als Ziehen zaehlt
-const RIGHT_PAN_RADIUS := 90.0
+const MANUAL_CAMERA_GRACE_MS := 3000
 const ROTATE_SPEED := 0.008
 const PITCH_SPEED := 0.25
 const CALM_FOV := 25.0
@@ -49,7 +49,12 @@ var dynamic_camera := false
 var _right_pressed := false
 var _right_dragged := false
 var _right_origin := Vector2.ZERO
-var _right_direction := Vector2.ZERO
+var _right_last := Vector2.ZERO
+var _busy_camera_pressed := false
+var _busy_camera_dragged := false
+var _busy_camera_origin := Vector2.ZERO
+var _camera_override_until := 0
+var _was_waiting := false
 var _manual_pan := false
 var traffic_enabled := true
 
@@ -254,13 +259,14 @@ func set_camera_preferences(rotation: float, pan: float, dynamic: bool) -> void:
 
 
 func focus_event(index: int) -> void:
-	if not dynamic_camera or not calm_camera or _pressing or _right_pressed or _grab != null:
+	if not dynamic_camera or not calm_camera or _pressing or _right_pressed or _busy_camera_pressed or _grab != null or _manual_camera_recent():
 		return
 	if index >= 0 and index < location_views.size():
 		_set_calm_focus(location_position(index))
 
 
 func reset_camera() -> void:
+	_camera_override_until = 0
 	_manual_pan = false
 	_calm_target = Vector3.ZERO
 	_target_distance = DIST_DEFAULT
@@ -447,7 +453,8 @@ func _cancel() -> void:
 	var had_grab := _grab != null
 	_right_pressed = false
 	_right_dragged = false
-	_right_direction = Vector2.ZERO
+	_busy_camera_pressed = false
+	_busy_camera_dragged = false
 	_pressing = false
 	_dragged = false
 	_grab = null
@@ -466,7 +473,16 @@ func _input(event: InputEvent) -> void:
 		_release_over_gui.call_deferred()
 	if _right_pressed and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
 		_release_right_over_gui.call_deferred()
+	if _busy_camera_pressed and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_busy_camera_pressed = false
+		_busy_camera_dragged = false
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion:
+		if _busy_camera_pressed:
+			_update_busy_rotation(event)
+			get_viewport().set_input_as_handled()
+			return
 		if _right_pressed:
 			_update_right_pan(event.position)
 		if get_viewport().gui_get_hovered_control() != null and _hover >= 0:
@@ -476,7 +492,6 @@ func _input(event: InputEvent) -> void:
 
 func _release_right_over_gui() -> void:
 	_right_pressed = false
-	_right_direction = Vector2.ZERO
 
 
 func _release_over_gui() -> void:
@@ -486,7 +501,7 @@ func _release_over_gui() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and _initialized:
-		if _pressing or _right_pressed:
+		if _pressing or _right_pressed or _busy_camera_pressed:
 			_cancel()
 		_clear_hover()
 
@@ -494,7 +509,7 @@ func _notification(what: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _initialized:
 		return
-	if game.waiting:
+	if game.waiting and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		# A click is accepted immediately while the preceding attack animates.
 		# Other busy states still block input as before.
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.alt_pressed and game.active_hero() != null:
@@ -508,8 +523,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			if accepted:
 				_show_queued_attacks()
 				get_viewport().set_input_as_handled()
+				return
+		if event.pressed and not _right_pressed:
+			_busy_camera_pressed = true
+			_busy_camera_dragged = false
+			_busy_camera_origin = event.position
+			_clear_hover()
+		elif not event.pressed:
+			_busy_camera_pressed = false
+			_busy_camera_dragged = false
 		return
 	if event is InputEventKey and event.pressed:
+		if game.waiting and event.keycode != KEY_R:
+			return
 		if event.keycode == KEY_ESCAPE:
 			_cancel()
 			if _inspect != -1:
@@ -545,11 +571,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					_right_pressed = true
 					_right_dragged = false
 					_right_origin = pos
-					_right_direction = Vector2.ZERO
+					_right_last = pos
 				elif _right_pressed:
 					_release_right_over_gui()
 					# A short right click can inspect in classic mode, but never resets.
-					if not _right_dragged and not _pressing and not calm_camera:
+					if not game.waiting and not _right_dragged and not _pressing and not calm_camera:
 						var point := world_point(pos)
 						var idx := DASHBOARD if absf(point.x) <= 4.32 and point.z >= -2.6 and point.z <= 4.82 else _location_at(pos)
 						if idx != -1 and idx != _inspect:
@@ -558,10 +584,16 @@ func _unhandled_input(event: InputEvent) -> void:
 				if event.pressed and _grab == null:
 					var factor := 0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/0.88
 					_target_distance = clampf(_target_distance * factor, DIST_MIN, DIST_MAX)
+					_note_manual_camera()
 					_clear_hover()
 	elif event is InputEventMouseMotion:
 		if _right_pressed:
 			_update_right_pan(event.position)
+			return
+		if _busy_camera_pressed:
+			_update_busy_rotation(event)
+			return
+		if game.waiting:
 			return
 		_hover_at(event.position)
 		if not _pressing:
@@ -580,21 +612,51 @@ func _unhandled_input(event: InputEvent) -> void:
 				for p in hero_pucks + [villain_puck]:
 					p.face_yaw(_figure_yaw)
 			else:
-				_yaw -= event.relative.x * ROTATE_SPEED * rotation_multiplier
-				_pitch = clampf(_pitch + event.relative.y * PITCH_SPEED * rotation_multiplier, PITCH_MIN, PITCH_MAX)
+				_rotate_camera(event.relative)
 
 
-## Hold RMB like an analog stick: displacement from the press point sets
-## direction and speed, even when no further mouse-motion events arrive.
+## Direct grab-and-drag: the board follows the mouse, never a held velocity.
 func _update_right_pan(pos: Vector2) -> void:
-	var offset := pos - _right_origin
-	var distance := offset.length()
-	if distance <= DRAG_THRESHOLD:
-		_right_direction = Vector2.ZERO
+	if not _right_dragged:
+		if pos.distance_to(_right_origin) <= DRAG_THRESHOLD:
+			return
+		_right_dragged = true
+	if pos.is_equal_approx(_right_last):
 		return
-	_right_dragged = true
-	var strength := clampf((distance - DRAG_THRESHOLD) / (RIGHT_PAN_RADIUS - DRAG_THRESHOLD), 0.0, 1.0)
-	_right_direction = Vector2(offset.x, -offset.y).normalized() * strength
+	var before := world_point(_right_last)
+	var after := world_point(pos)
+	_right_last = pos
+	if not before.is_finite() or not after.is_finite():
+		return
+	_note_manual_camera()
+	_manual_pan = true
+	_set_calm_focus(_focus + (before - after) * pan_multiplier)
+	_focus = _calm_target
+	# Update the projection immediately so successive motion events share
+	# the same camera transform, even within a single rendered frame.
+	_process(0.0)
+
+
+func _note_manual_camera() -> void:
+	_camera_override_until = Time.get_ticks_msec() + MANUAL_CAMERA_GRACE_MS
+
+
+func _manual_camera_recent() -> bool:
+	return Time.get_ticks_msec() < _camera_override_until
+
+
+func _rotate_camera(relative: Vector2) -> void:
+	_note_manual_camera()
+	_yaw -= relative.x * ROTATE_SPEED * rotation_multiplier
+	_pitch = clampf(_pitch + relative.y * PITCH_SPEED * rotation_multiplier, PITCH_MIN, PITCH_MAX)
+
+
+func _update_busy_rotation(event: InputEventMouseMotion) -> void:
+	if not _busy_camera_dragged:
+		if event.position.distance_to(_busy_camera_origin) <= DRAG_THRESHOLD:
+			return
+		_busy_camera_dragged = true
+	_rotate_camera(event.relative)
 
 
 func _hold_pawn() -> void:
@@ -685,6 +747,7 @@ func _pan_calm(direction: Vector2, delta: float) -> void:
 	if not calm_camera and not _manual_pan:
 		_calm_target = _limit_focus(_focus)
 		_manual_pan = true
+	_note_manual_camera()
 	var local := direction.limit_length(1.0)
 	var right := Vector3(cos(_yaw), 0, -sin(_yaw))
 	var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
@@ -693,10 +756,9 @@ func _pan_calm(direction: Vector2, delta: float) -> void:
 
 
 func _read_calm_pan(delta: float) -> void:
-	if _grab != null or _pressing or game.waiting or not get_window().has_focus():
+	if _grab != null or _pressing or _busy_camera_pressed or not get_window().has_focus():
 		return
 	if _right_pressed:
-		_pan_calm(_right_direction, delta)
 		return
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit or focused is Slider:
@@ -813,7 +875,7 @@ func _apply_screen_offset() -> void:
 func sync(animate := true) -> void:
 	if game == null:
 		return
-	if _inspect != -1:
+	if _inspect != -1 and not _manual_camera_recent():
 		reset_camera()
 	for i in location_views.size():
 		location_views[i].refresh(game.locations[i], int(game.crisis_tokens.get(game.locations[i], 0)))
@@ -822,8 +884,9 @@ func sync(animate := true) -> void:
 	_grab = null
 	_clear_hover()
 	select_move(false)
-	if not calm_camera and game.waiting and zoom_amount() > 0.0:
+	if not calm_camera and game.waiting and not _was_waiting and not _manual_camera_recent() and zoom_amount() > 0.0:
 		_target_distance = DIST_DEFAULT
+	_was_waiting = game.waiting
 	if not game.waiting or not _initialized:
 		_place_pucks(animate and _initialized)
 	for h in game.heroes:

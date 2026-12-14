@@ -57,7 +57,7 @@ func _set_speed(value: bool) -> void:
 
 
 func _sync_movement_speed() -> void:
-	# Die Figur hat Zeit für ihren Bogen, auch beim Umschalten mitten im Sprung.
+	# Keep the same movement speed multiplier when toggling fast-forward.
 	for puck in board.hero_pucks + [board.villain_puck]:
 		if puck._tween and puck._tween.is_valid():
 			puck._tween.set_speed_scale(_speed())
@@ -268,10 +268,10 @@ func _transfer(e: Dictionary) -> void:
 	dest.material_override.albedo_color = Color.WHITE
 	if comic:
 		var original_y := card.position.y
-		_impact_fx(end,0.65,Color("#fff0d1"),false)
+		_impact_fx(end,1.35,Color("#fff0d1"),true)
 		var recoil := create_tween()
-		recoil.tween_property(card,"position:y",original_y-0.035,0.045)
-		recoil.tween_property(card,"position:y",original_y,0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		recoil.tween_property(card,"position:y",original_y-0.065,0.035).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		recoil.tween_property(card,"position:y",original_y,0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await _play(recoil)
 	if e.progress == e.total:
 		var rewards: Array = game.scenario.get("mission_rewards",[])
@@ -354,16 +354,13 @@ func _thug_hit(e: Dictionary) -> void:
 	var flyer := BoardMesh.plate(board,Vector3(side,0.09,side),board.to_local(start),
 		0.09,Color.WHITE,LocationView.TOKENS[Sym.THUG])
 	var approach := create_tween()
-	approach.tween_property(hero,"global_position",strike-direction*0.18,0.12).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	approach.tween_property(hero,"global_position",strike,0.055).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	approach.tween_interval(0.045)
+	approach.tween_property(hero,"global_position",strike,0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# Contact, launch and return follow in one tween: no frozen hit-stop.
+	approach.tween_callback(func(): _impact_fx(start+Vector3.UP*0.05,1.55,Color("#fff5d9"),true))
+	approach.tween_property(flyer,"global_position",start+Vector3.UP*7.0,0.17).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	approach.parallel().tween_property(flyer,"rotation:z",-0.65,0.17)
+	approach.parallel().tween_property(hero,"global_position",home,0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await _play(approach)
-	_impact_fx(start+Vector3.UP*0.05,1.55,Color("#fff5d9"),true)
-	var launch := create_tween().set_parallel(true)
-	launch.tween_property(flyer,"global_position",start+Vector3.UP*7.0,0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	launch.tween_property(flyer,"rotation:z",-0.65,0.19)
-	launch.tween_property(hero,"global_position",home,0.21).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await _play(launch)
 	flyer.queue_free()
 
 
