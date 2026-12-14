@@ -318,4 +318,4 @@ Die UI-Metadaten kommen optional aus `teams` (Array), `expansion` (String) und `
 
 ## Persönliche Schrift und Treffergeräusche
 
-Die Dateien können lokal in `user://custom_assets/` abgelegt werden (Windows: `%APPDATA%/Godot/app_userdata/Marvel United – Storyline Heroes/custom_assets/`). Beim nächsten Spielstart werden `AgencyFB-Bold.ttf` und `punch_1.mp3`, `punch_2.mp3`, `punch_3.mp3` geladen. Alternativ können lizenzierte Dateien im Projekt unter `assets/fonts/` bzw. `assets/audio/` liegen. Ohne persönliche Dateien bleiben die bisherigen Fonts und Effekte nutzbar. Gedruckte Kartenbilder bleiben unverändert.
+Agency FB Bold (`assets/fonts/AgencyFB-Bold.ttf`) und die drei Treffergeräusche (`assets/audio/punch_1.mp3` bis `punch_3.mp3`) sind standardmäßig im Spiel enthalten, auch im Windows-Export. Optional lassen sich die Dateien lokal in `user://custom_assets/` überschreiben (Windows: `%APPDATA%/Godot/app_userdata/Marvel United – Storyline Heroes/custom_assets/`). Gedruckte Kartenbilder bleiben unverändert.

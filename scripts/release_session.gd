@@ -62,16 +62,18 @@ func sound(key: String) -> void:
 	player.play()
 
 func _load_punches() -> void:
+	_punches.clear()
+	_last_punch = -1
 	for i in range(1,4):
 		for base in ["user://custom_assets","res://assets/audio"]:
 			var path := "%s/punch_%d.mp3" % [base,i]
 			var clip: AudioStream
-			if FileAccess.file_exists(path):
+			if base.begins_with("res://") and ResourceLoader.exists(path):
+				clip = load(path) as AudioStream
+			elif FileAccess.file_exists(path):
 				var mp3 := AudioStreamMP3.new()
 				mp3.data = FileAccess.get_file_as_bytes(path)
 				clip = mp3
-			elif ResourceLoader.exists(path):
-				clip = load(path) as AudioStream
 			if clip != null:
 				_punches.append(clip)
 				break

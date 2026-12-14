@@ -16,3 +16,7 @@ Nach dem Upload ChatGPT bitten, die Dateien zu sortieren. Heldenkarten gehören 
 Keine vorhandenen Assets ohne Prüfung überschreiben. Unklare Dateien in diesem Ordner lassen und melden. Erfolgreich zugeordnete Dateien können beim Sortieren aus diesem Ordner entfernt werden.
 
 Dieser Ordner ist eine manuell verarbeitete Inbox, kein automatischer Import in das Spiel.
+
+## Weitere Assets
+
+Location-Bilder werden nach `assets/textures/locations/` einsortiert und in `data/locations/` referenziert. Identische Upload-Kopien können nach Prüfung des Git-Blob-SHA entfernt werden. Schriftdateien und Treffergeräusche gehören nach `assets/fonts/` beziehungsweise `assets/audio/`. Bitte nur Dateien hochladen, für die die notwendigen Nutzungsrechte vorliegen.

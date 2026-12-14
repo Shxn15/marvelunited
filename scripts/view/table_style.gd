@@ -121,12 +121,12 @@ static func portrait(id: String) -> Texture2D:
 
 static func _custom_font() -> FontFile:
 	for path in ["user://custom_assets/AgencyFB-Bold.ttf","res://assets/fonts/AgencyFB-Bold.ttf"]:
+		if path.begins_with("res://") and ResourceLoader.exists(path):
+			return load(path) as FontFile
 		if FileAccess.file_exists(path):
 			var font := FontFile.new()
 			font.data = FileAccess.get_file_as_bytes(path)
 			return font
-		if ResourceLoader.exists(path):
-			return load(path) as FontFile
 	return null
 
 

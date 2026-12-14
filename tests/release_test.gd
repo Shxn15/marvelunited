@@ -52,5 +52,20 @@ func _init() -> void:
 	assert(g.rescued_total == rescues+1)
 	g.abandon()
 	restored.abandon()
+	assert(ResourceLoader.exists("res://assets/fonts/AgencyFB-Bold.ttf"))
+	assert(TableStyle._agency != null)
+	assert(TableStyle.display_font == TableStyle._agency and TableStyle.body_font == TableStyle._agency and TableStyle.name_font == TableStyle._agency)
+	var session := ReleaseSessionService.new()
+	session._load_punches()
+	assert(session._punches.size() == 3)
+	for clip in session._punches:
+		assert(clip is AudioStreamMP3 and clip.get_length() > 0.0)
+	for i in 12:
+		var previous := session._last_punch
+		session.punch()
+		assert(session._last_punch >= 0 and session._last_punch != previous)
+	session.free()
+	for location in db.locations.values():
+		assert(ResourceLoader.exists(str(location.texture)))
 	print("RELEASE_TEST_OK")
 	quit()
