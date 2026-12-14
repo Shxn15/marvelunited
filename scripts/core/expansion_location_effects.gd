@@ -27,7 +27,7 @@ static func _places(game, excluded := -1, needs_room := false) -> Array:
 static func _threats(game, needs_token := false) -> Array:
 	var result := []
 	for loc in game.locations:
-		if not loc.has_active_threat() or loc.threat.henchman:
+		if not loc.has_active_threat() or (needs_token and loc.threat.henchman):
 			continue
 		if needs_token and not Sym.ACTIONS.any(func(s): return loc.threat.needs(s)):
 			continue
@@ -85,8 +85,8 @@ static func _gain(game, hero: HeroState, symbol: String, amount := 1) -> void:
 static func _hand_options(hero: HeroState, optional := false) -> Array:
 	var result := []
 	for i in hero.hand.size():
-		var option := LocationEffects._card_option(hero.hand[i], i)
-		option.card_index = i
+		var card: HeroCard = hero.hand[i]
+		var option := {"label": card.name + " · " + Sym.list_text(card.symbols), "value": i, "details": card.describe(), "card_index": i}
 		result.append(option)
 	if optional:
 		result.append({"label": "Fertig / überspringen", "value": -1})
@@ -245,6 +245,9 @@ static func execute(game, p: Dictionary, ctx: Dictionary, op: String) -> void:
 		"move_thanos":
 			game.villain.location = here
 			game.log_msg("  Thanos bewegt sich nach %s." % game.locations[here].name)
+			var loc: LocationState = game.locations[here]
+			if loc.has_active_threat() and loc.threat.trigger == "villain_arrives":
+				game._add_steps([game._trigger_threat.bind(loc)])
 		"swap_two_story_cards":
 			var first := func(i: int):
 				var second := func(j: int):
