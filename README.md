@@ -1,6 +1,6 @@
 # Marvel United – Storyline Heroes
 
-Wählt zwei bis vier der 22 Helden und spielt am selben Rechner gegen einen von **18 Schurken**. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 57 Helden und spielt am selben Rechner gegen einen von **21 Schurken**. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
@@ -213,7 +213,7 @@ assets/fonts/            Open Sans, Barlow Condensed und Manrope samt Lizenzen
 
 **Neuer Held:** eine Datei `data/heroes/<id>.json` anlegen (`iron_man.json` als Vorlage) und die ID in `scenario.json` unter `heroes` eintragen. 2–4 Helden funktionieren, die Lebenspunkte des Schurken skalieren über `health`.
 
-**Neuer Schurke:** eine Datei `data/villains/<id>.json` anlegen. Der Wert `villain` in `scenario.json` bestimmt die Vorauswahl. Der Pfad in `dashboard` bestimmt die Karte in der Mitte. Das Feld `art` jeder Bedrohung bzw. Masterplan-Karte benennt die Vorderseite. Mit `overflow.clockwise` wird auf den nächsten freien Platz weitergeleitet. `full_board_loss` löst die Niederlage bei vollem Brett aus. Beide Optionen sind standardmäßig aus. Für eine Fortschrittsleiste bestimmt `plot.max` den Grenzwert. Unter `plot.track` geben `origin` und `first` die Mittelpunkte der Felder 0 und 1 in Bildpixeln an. `step` enthält den Abstand der Spalten und Zeilen, `columns` die Zahl der Felder je Zeile. Neue Sonderregeln brauchen eine passende Operation oder ein Passiv im Regelcode.
+**Neuer Schurke:** eine Datei `data/villains/<id>.json` anlegen. Der Wert `villain` in `scenario.json` bestimmt die Vorauswahl. Der Pfad in `dashboard` bestimmt die Karte in der Mitte. Das Feld `art` jeder Bedrohung bzw. Masterplan-Karte benennt die Vorderseite. Mit `overflow.clockwise` wird auf den nächsten freien Platz weitergeleitet. `full_board_loss` löst die Niederlage bei vollem Brett aus. Beide Optionen sind standardmäßig aus. Weitere Regelwerte stehen ebenfalls in den Daten: `overflow.per_token` (`always`, `civilian` oder `with_civilians`) löst den Überlauf für jeden fehlenden Platz statt einmal pro Ort aus, `overflow.only` beschränkt ihn auf eine Markerart. `ko_limit` und `crisis_limit` werden als `{"base": …, "per_hero": …}` angegeben. `invulnerable` macht den Schurken unverwundbar; die Helden gewinnen dann nach dem letzten Masterplan. `bam.threats_from_board_start` lässt BAM!-Bedrohungen am ersten Ort statt beim Schurken beginnen, `show_description: false` blendet die Dashboard-Beschreibung im HUD aus. Für eine Fortschrittsleiste bestimmt `plot.max` den Grenzwert. Unter `plot.track` geben `origin` und `first` die Mittelpunkte der Felder 0 und 1 in Bildpixeln an. `step` enthält den Abstand der Spalten und Zeilen, `columns` die Zahl der Felder je Zeile. Neue Sonderregeln brauchen eine passende Operation oder ein Passiv im Regelcode.
 
 **Neue Erweiterungen:** 36 Ortskarten aus Asgard, Black Panther, Spider-Verse, Infinity Gauntlet, Thanos und Guardians (44 insgesamt). Die goldenen Thanos-Karten sind eigene Varianten, Titan bewegt ausschließlich Thanos. Sanctum unterstützt Bedrohungsmarker; Power-Up-Karten sind erst mit dem entsprechenden Spielmodus verfügbar.
 
@@ -268,24 +268,12 @@ godot --headless --export-release "Windows Desktop" build/windows/StorylineHeroe
 ## Tests
 
 ```bash
-godot --headless --import
-godot --headless --script res://tests/locations_test.gd
-godot --headless --script res://tests/board_test.gd
-godot --headless --script res://tests/cards_test.gd
-godot --headless --script res://tests/interaction_test.gd
-godot --headless --script res://tests/ultron_test.gd
-godot --headless --script res://tests/new_heroes_test.gd
-godot --headless --script res://tests/villains_test.gd
-godot --headless --script res://tests/expansion_villains_test.gd
-godot --headless --script res://tests/expansion_villain_ui_test.gd
-godot --headless --script res://tests/villain_ui_test.gd
-godot --headless --script res://tests/master_plan_test.gd
-godot --headless --script res://tests/playback_test.gd
-godot --headless --script res://tests/mission_effects_test.gd
-godot --headless --script res://tests/sim_test.gd
-godot --headless --script res://tests/sim_test.gd -- red_skull
-godot --headless --script res://tests/sim_test.gd -- taskmaster
+godot --headless --editor --import      # einmalig nach dem Klonen bzw. nach neuen Assets
+tools/run_tests.sh                      # alle Testskripte und je 200 Bot-Partien gegen Red Skull und Taskmaster
+tools/run_tests.sh villains_test sim_test:taskmaster   # einzelne Tests, Argumente nach dem Doppelpunkt
 ```
+
+Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
 
 Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.
 
