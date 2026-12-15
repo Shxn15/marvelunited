@@ -39,46 +39,67 @@ func run() -> void:
 	await process_frame
 	assert(selection._hero_ids.size() >= 300)
 	assert(selection._foe_ids.size() >= 100)
-	assert(selection._foes.size() <= 6)
+	assert(selection._hero_page.visible and not selection._foe_page.visible)
+	assert(selection._next.disabled)
+	selection._show_foe_page()
+	assert(not selection._choosing_foe)
+	var initial_team: Array = selection._hero_ids.slice(0, 2)
+	for id in initial_team:
+		selection._toggle(id)
+	assert(not selection._next.disabled)
+	selection._next.pressed.emit()
+	await process_frame
+	assert(selection._choosing_foe and selection._foe_page.visible and not selection._hero_page.visible)
+	assert(selection._selected == initial_team)
+	assert(selection._foes.size() <= 84)
 	var first_foe: String = selection._foe_ids[0]
 	selection._choose_villain(first_foe)
-	selection._foe_scroll.scroll_horizontal = int(selection._foe_scroll.get_h_scroll_bar().max_value)
+	selection._foe_scroll.scroll_vertical = int(selection._foe_scroll.get_v_scroll_bar().max_value)
 	await process_frame
 	selection._refresh_visible_foes()
 	var last_foe: String = selection._foe_ids.back()
 	assert(selection._foes.has(last_foe))
 	assert(not selection._foes.has(first_foe))
-	assert(selection._foes.size() <= 6 and selection._villain == first_foe)
+	assert(selection._foes.size() <= 84 and selection._villain == first_foe)
 	selection._choose_villain(last_foe)
-	selection._foe_scroll.scroll_horizontal = 0
+	selection._foe_scroll.scroll_vertical = 0
 	await process_frame
 	selection._refresh_visible_foes()
 	assert(selection._villain == last_foe and selection._foes.has(first_foe))
 	selection._choose_villain(first_foe)
-	assert(selection._tiles.size() <= 30)
+	selection._back.pressed.emit()
+	await process_frame
+	assert(selection._hero_page.visible and not selection._foe_page.visible)
+	assert(selection._selected == initial_team and selection._villain == first_foe)
+	for id in initial_team:
+		selection._toggle(id)
+	assert(selection._next.disabled)
+	assert(selection._tiles.size() <= 96)
 	var first: String = selection._hero_ids[0]
 	selection._toggle(first)
 	assert(selection._tiles[first].chosen)
-	selection._hero_scroll.scroll_horizontal = int(selection._hero_scroll.get_h_scroll_bar().max_value)
+	selection._hero_scroll.scroll_vertical = int(selection._hero_scroll.get_v_scroll_bar().max_value)
 	await process_frame
 	selection._refresh_visible_heroes()
 	var last: String = selection._hero_ids.back()
 	assert(selection._tiles.has(last))
 	assert(not selection._tiles.has(first))
-	assert(selection._tiles.size() <= 30)
+	assert(selection._tiles.size() <= 96)
 	selection._toggle(last)
 	assert(selection._selected == [first,last])
-	selection._hero_scroll.scroll_horizontal = 0
+	selection._hero_scroll.scroll_vertical = 0
 	await process_frame
 	selection._refresh_visible_heroes()
 	assert(selection._tiles[first].chosen)
 	assert(selection._tiles[first].order == 1)
+	assert(selection._grid_position(12).y > selection._grid_position(0).y)
+	assert(selection._grid_position(11).x > selection._grid_position(0).x)
 	selection._choose_random()
 	assert(selection._selected.size() == 2 and selection._selected[0] != selection._selected[1])
 	var chosen: Array = selection._selected.duplicate()
 	selection._choose_random()
 	assert(selection._selected == chosen)
-	assert(selection._tiles.size() <= 30)
+	assert(selection._tiles.size() <= 96)
 	selection._hero_search.text = "tony stark"
 	selection._apply_hero_filters()
 	assert(selection._hero_ids == ["iron_man"])
@@ -98,7 +119,7 @@ func run() -> void:
 	selection._apply_hero_filters()
 	assert(selection._tiles.is_empty() and selection._hero_empty.visible)
 	selection._reset_hero_filters()
-	assert(selection._hero_ids.size() >= 300 and selection._tiles.size() <= 30)
+	assert(selection._hero_ids.size() >= 300 and selection._tiles.size() <= 96)
 	selection._set_hero_visible(false,"iron_man")
 	assert(not selection._hero_ids.has("iron_man"))
 	var visibility := ConfigFile.new()
