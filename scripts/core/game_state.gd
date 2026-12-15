@@ -1,0 +1,142 @@
+class_name GameState
+extends RefCounted
+## State of one match and read-only queries on it (heroes, locations, villain, storyline,
+## missions, crises, turn, pending choice, log). GameController (game_controller.gd)
+## runs the match on top of this: setup, step queue, turn sequence, cues and rule delegates.
+
+const VillainRules := preload("res://scripts/core/villain_rules.gd")
+const VillainPlan := preload("res://scripts/core/villain_plan.gd")
+const ActionRules := preload("res://scripts/core/action_rules.gd")
+
+signal presentation(event: Dictionary)
+signal changed
+signal turn_started(actor_id: String, actor_name: String)
+signal log_added(text: String)
+signal game_ended(won: bool, reason: String)
+signal villain_card_played(card: MasterPlanCard)
+
+enum Phase { SETUP, VILLAIN, HERO_PLAY, HERO_ACTIONS, GAME_OVER }
+
+var db: ContentDB
+var effects: EffectLibrary
+var rng := RandomNumberGenerator.new()
+var scenario: Dictionary = {}
+var heroes: Array = []      # HeroState, in Zugreihenfolge
+var locations: Array = []   # LocationState, Index steigt im Uhrzeigersinn
+var villain: VillainState
+var gauntlet := preload("res://scripts/core/gauntlet.gd").new()
+var storyline: Array = []   # {"type": "hero"/"villain", "card": ..., "hero": HeroState}
+var missions: Array = []    # {"id","name","counter","slots","progress","complete"}
+var missions_completed := 0
+var crisis_tokens: Dictionary = {}
+var villain_interval := 3
+var villain_delay := 0
+var skip_villain_move := false
+var skip_next_plan := false
+var plan_luck_hero: HeroState
+var next_spawn_guard: HeroState
+var plan_spawn_guard: HeroState
+var next_psionic_field := false
+var next_bam_cancel := false
+var plan_bam_cancel := false
+var plan_psionic_field := false
+var psionic_protected: Array = []
+var villain_damageable := false
+var hero_cards_since_villain := 0
+var current_hero := 0
+var phase: Phase = Phase.SETUP
+
+## Aktueller Heldenzug: {"hero", "card", "pool": {symbol: anzahl}, "special_used"}
+var turn: Dictionary = {}
+
+## Offene Entscheidung: {"kind","prompt","options":[{"label","value",...}],"callback","chooser"}
+var pending: Dictionary = {}
+var log_lines: Array = []
+var initial_seed := 0
+var journal: Array = []
+var game_over := false
+var rescued_total := 0
+var defeated_total := 0
+var elapsed_before_ms := 0
+var match_started_ms := 0
+
+
+func elapsed_ms() -> int:
+	return elapsed_before_ms + maxi(0,Time.get_ticks_msec()-match_started_ms)
+
+
+var won := false
+var game_over_reason := ""
+var paced := false
+var comic_animations := true
+var rapid_attack_slots: Array[int] = []
+var _rapid_attack_hero := -1
+var _rapid_attack_location := -1
+var _rapid_attack_window := false
+var _rapid_removed_slot := -1
+var waiting := false
+var _queue: Array = []
+var _staging: Array = []
+var _in_step := false
+var _processing := false
+var _collecting_placements := false
+var _placement_cues: Array[Dictionary] = []
+
+
+func _shuffle(arr: Array) -> void:
+	for i in range(arr.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = arr[i]
+		arr[i] = arr[j]
+		arr[j] = tmp
+
+
+func is_busy() -> bool:
+	return waiting or not pending.is_empty() or not _queue.is_empty() or game_over
+
+
+func active_hero() -> HeroState:
+	return heroes[current_hero] if current_hero < heroes.size() else null
+
+
+func neighbors(i: int) -> Array:
+	var n := locations.size()
+	return [VillainPlan.wrap_location(i - 1, n), VillainPlan.wrap_location(i + 1, n)]
+
+
+func is_adjacent(a: int, b: int) -> bool:
+	return neighbors(a).has(b)
+
+
+func effective_villain_interval() -> int:
+	return villain_interval + villain_delay
+
+
+func can_damage_villain() -> bool:
+	return VillainPlan.can_take_damage(villain_damageable, villain, locations, crisis_tokens) \
+		and (villain.health > 1 or not has_threat_rule("no_win"))
+
+
+func has_threat_rule(rule: String) -> bool:
+	return locations.any(func(l): return l.has_passive(rule))
+
+
+func can_hit_henchman(loc: LocationState) -> bool:
+	return loc.has_active_threat() and loc.threat.henchman and not has_threat_rule("protect_henchmen")
+
+
+func previous_hero_entry(before_index: int) -> Dictionary:
+	return ActionRules.previous_hero_entry(storyline, before_index)
+
+
+func heroes_at(loc_index: int) -> Array:
+	return ActionRules.heroes_at(heroes, loc_index)
+
+
+func log_msg(text: String) -> void:
+	log_lines.append(text)
+	log_added.emit(text)
+
+
+func training_mode() -> bool:
+	return bool(scenario.get("training", false))

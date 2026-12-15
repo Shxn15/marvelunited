@@ -5,238 +5,88 @@ extends Node3D
 ## and syncs it with the game on top of this.
 
 signal threat_clicked(actions: Array)
-
-
 signal action_preview(symbols: Array)
 
-
 var _preview_symbols: Array = []
-
-
 var _preview_key := Vector3i(-1,-1,-1)
 
-
 signal move_mode_changed(on: bool)
-
-
 signal location_clicked(index: int)
-
-
 signal location_hovered(index: int)
-
-
 signal threat_hovered(index: int)
-
-
 signal location_unhovered(index: int)
 
-
 const CameraMath := preload("res://scripts/view/board_camera_math.gd")
-
-
 const FigureLayout := preload("res://scripts/view/figure_layout.gd")
-
-
 const PUCK_SCENE := preload("res://scenes/puck.tscn")
-
-
 const RING_RADIUS := 9.4
-
-
 const PITCH_DEFAULT := 40.0
-
-
 const DASHBOARD := -2
-
-
 const DIST_MIN := 4.65
-
-
 const DIST_MAX := 24.0
-
-
 const DIST_DEFAULT := 21.0
-
-
 const PITCH_MIN := 15.0
-
-
 const PARK_PITCH_MIN := 28.0
-
-
 const PITCH_MAX := 85.0
-
-
 const DRAG_THRESHOLD := 6.0  # Pixel, ab denen ein Klick als Ziehen zaehlt
-
-
 const MANUAL_CAMERA_GRACE_MS := 3000
-
-
 const ROTATE_SPEED := 0.008
-
-
 const PITCH_SPEED := 0.25
-
-
 const CALM_FOV := 25.0
-
-
 const CALM_PAN_SPEED := 42.0
-
-
 const CALM_PAN_LIMIT := 22.0
-
 
 ## Bildschirmbereich, den die HUD verdeckt (in Pixeln) - das Brett wird im freien
 ## Bereich zentriert. Wird von main.gd aus der HUD gesetzt.
 var screen_margin_left := 0.0
-
-
 var screen_margin_right := 440.0
-
-
 var screen_margin_top := 110.0
-
-
 var screen_margin_bottom := 190.0
-
-
 var game: GameController
-
-
 var location_views: Array = []
-
-
 var hero_pucks: Array = []
-
-
 var _hero_ids: Array = []
-
-
 var villain_puck: Puck
-
-
 var camera: Camera3D
-
-
 var calm_camera := false
-
-
 var rotation_multiplier := 1.0
-
-
 var pan_multiplier := 1.0
-
-
 var dynamic_camera := false
-
-
 var _right_pressed := false
-
-
 var _right_dragged := false
-
-
 var _right_origin := Vector2.ZERO
-
-
 var _right_last := Vector2.ZERO
-
-
 var _busy_camera_pressed := false
-
-
 var _busy_camera_dragged := false
-
-
 var _busy_camera_origin := Vector2.ZERO
-
-
 var _camera_override_until := 0
-
-
 var _was_waiting := false
-
-
 var _manual_pan := false
-
-
 var traffic_enabled := true
-
-
 var _initialized := false
-
-
 var _yaw := 0.0
-
-
 var _pitch := PITCH_DEFAULT
-
-
 var _distance := DIST_DEFAULT
-
-
 var _target_distance := DIST_DEFAULT
-
-
 var _focus := Vector3.ZERO
-
-
 var _calm_target := Vector3.ZERO
-
-
 var _pressing := false
-
-
 var _dragged := false
-
-
 var _press_pos := Vector2.ZERO
-
-
 var moving := false
-
-
 var move_with_wild := false
-
-
 var _grab: Puck
-
-
 var _cursor := Vector2.ZERO
-
-
 var _hover := -1
-
-
 var _hover_threat := false
-
-
 var _core: MissionDashboard
-
-
 var _crisis: Array[Node3D] = []
-
-
 var _inspect := -1
-
-
 var _arrows: Array[MeshInstance3D] = []
-
-
 var _figure_yaw := 0.0
-
-
 var _park: Node3D
-
-
 var _table: MeshInstance3D
-
-
 var _world: WorldEnvironment
-
-
 var _classic: Environment
 
 

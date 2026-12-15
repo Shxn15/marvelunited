@@ -1,0 +1,175 @@
+class_name PlaybackStage
+extends Node
+## State of the villain-turn playback and its building blocks: tweens, title
+## cards, reading time, highlights, figure hops and falls, and text helpers.
+
+const BAM := preload("res://assets/textures/tokens/bam.svg")
+const LIFE := preload("res://assets/textures/tokens/life.svg")
+const CRISIS := preload("res://assets/textures/tokens/crisis.svg")
+const ACCENT := Color("#ff694c")
+const PlaybackText := preload("res://scripts/view/playback_text.gd")
+
+var board: BoardView
+var hud: Hud
+var game: GameController
+var events: Array[Dictionary] = []
+var running := false
+var villain_turn := false
+var plan: MasterPlanView
+var skipping := false
+var _panel: PanelContainer
+var _heading: Label
+var _icon: TextureRect
+var _caption: Label
+var _stage: Label
+var _slide: Tween
+var _visible_crises := 0
+
+
+func _delay(seconds: float) -> void:
+	var remaining := seconds
+	while remaining > 0.0 and not skipping:
+		await get_tree().process_frame
+		remaining -= get_process_delta_time()
+
+
+func _play(tween: Tween) -> void:
+	# Seek the current animation to its exact end, including landing callbacks.
+	# Killing it on Space would leave hidden markers or a half-turned card.
+	tween.pause()
+	while tween.is_valid():
+		if not skipping:
+			await get_tree().process_frame
+		if not tween.custom_step(60.0 if skipping else get_process_delta_time()):
+			break
+	tween.kill()
+
+
+func _hero_present(index: int) -> bool:
+	return game.heroes_at(index).any(func(h): return not h.ko)
+
+
+func _threat_text(e: Dictionary) -> String:
+	return PlaybackText.threat_text(game, e)
+
+
+func _figures_moving() -> bool:
+	for puck in board.hero_pucks + [board.villain_puck]:
+		if puck.is_moving():
+			return true
+	return false
+
+
+func _reading_time(message: String) -> float:
+	return PlaybackText.reading_time(message)
+
+
+func _set_crisis(e: Dictionary, placed: bool) -> void:
+	var count: int = e.total if placed else e.total-e.amount
+	if e.target is HeroState:
+		var tag := board._crisis[e.target.index]
+		tag.visible = count > 0
+		tag.get_child(0).text = str(count) if count > 1 else ""
+	else:
+		var tile: LocationView = board.location_views[e.location]
+		tile.set_crisis_count(count)
+		if game.villain.protected_by_location_crises:
+			_visible_crises += int(e.amount) if placed else -int(e.amount)
+			hud._plot.text = "KRISEN  ×%d" % _visible_crises
+
+
+func _set_plot(value: int) -> void:
+	var v := game.villain
+	board._core.set_plot(value)
+	hud._plot.text = "%s  %d/%d" % [v.plot_name.to_upper(),value,v.plot_max]
+
+
+func _pulse(index: int, duration: float) -> void:
+	board.focus_event(index)
+	_highlight_location(index,ACCENT)
+	await _delay(duration)
+	board.location_views[index].set_highlight(false)
+
+
+func _wave_text(wave: Array) -> String:
+	return PlaybackText.wave_text(game, wave)
+
+
+func _highlight_location(index: int, color: Color) -> void:
+	var tile: LocationView = board.location_views[index]
+	tile.set_highlight(true)
+	tile._outline.material_override.set_shader_parameter("tint",color)
+
+
+func _full(index: int) -> void:
+	if not skipping:
+		ComicImpact.play(hud._root,board.camera,board.location_position(index)+Vector3(0,0.65,-1.7),
+			ComicImpact.Kind.FULL,1.0,TableStyle.GOLD)
+
+
+func _hop(t: float, flyer: Node3D, start: Vector3, end: Vector3) -> void:
+	flyer.position = start.lerp(end,t)+Vector3.UP*(sin(PI*t)*2.1)
+	flyer.rotation.z = sin(PI*t)*0.27
+
+
+func _fall(t: float, slot: MeshInstance3D, home: float) -> void:
+	slot.show()
+	var turn := minf(1.0,t/0.72)
+	var bounce := maxf(0,(t-0.72)/0.28)
+	slot.position.y = home + 8.5*(1.0-turn*turn) + 0.19*sin(PI*bounce)
+	slot.rotation.z = (1.0-turn)*0.54
+	slot.scale = Vector3.ONE*(1.0+(1.0-turn)*0.48+0.12*sin(PI*bounce))
+
+
+func _show(title: String, texture: Texture2D, caption: String, slide := false, stage := "MISSION") -> void:
+	if plan and plan.visible:
+		plan.describe(title,caption)
+		return
+	if not _panel:
+		_panel = PanelContainer.new()
+		_panel.add_theme_stylebox_override("panel",TableStyle.skin("navy",18))
+		hud._root.add_child(_panel)
+		_panel.position = Vector2(18,Hud.TOP_H+24)
+		var column := VBoxContainer.new()
+		column.add_theme_constant_override("separation",9)
+		_panel.add_child(column)
+		column.minimum_size_changed.connect(_panel.reset_size.call_deferred)
+		_stage = TableStyle.title("",16,TableStyle.MUTED)
+		_stage.add_theme_font_override("font",TableStyle.name_font)
+		_heading = TableStyle.title("",23,TableStyle.GOLD)
+		_icon = TableStyle.icon(null,236)
+		_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_caption = TableStyle.title("",17)
+		_caption.add_theme_font_override("font", TableStyle.body_font)
+		for node in [_stage,_heading,_icon,_caption]:
+			column.add_child(node)
+			if node is Label:
+				node.custom_minimum_size.x = 236
+				node.size.x = 236
+				node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stage.text = stage.to_upper()
+	_heading.text = title.to_upper()
+	_caption.text = caption
+	_caption.visible = not caption.is_empty()
+	_icon.texture = texture
+	_icon.visible = texture != null
+	if texture:
+		var ratio := float(texture.get_height()) / texture.get_width()
+		_icon.custom_minimum_size.y = 90.0 if is_equal_approx(ratio,1.0) else minf(328,ratio*236)
+	_panel.reset_size()
+	_panel.show()
+	if _slide and _slide.is_valid():
+		_slide.kill()
+	_panel.position.x = 18
+	if slide:
+		_panel.position.x = -105
+		_slide = create_tween()
+		_slide.tween_property(_panel,"position:x",18,0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _punch() -> void:
+	if skipping:
+		return
+	var session := ReleaseSessionService.lookup(self)
+	if session != null:
+		session.punch()

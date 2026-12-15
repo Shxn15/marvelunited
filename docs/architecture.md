@@ -8,7 +8,8 @@ The binding rules for contributors (people, Codex, Claude) are in `AGENTS.md`.
 ```
 data/                    content as JSON: heroes, villains, locations, scenario, campaign
 scripts/core/            rules engine, no rendering
-  game_controller.gd     game state, setup, step queue, turn sequence, presentation cues
+  game_state.gd          state of a match and read-only queries
+  game_controller.gd     setup, step queue, turn sequence, cues, rule delegates (extends game_state.gd)
   villain_turn.gd        master plan, villain movement, BAM!, threats, placement, overflow
   hero_actions.gd        legal actions, costs and their resolution, location actions
   hero_damage.gd         damage, protection, bodyguards, discards, K.O.
@@ -31,14 +32,17 @@ scripts/view/            presentation: board, HUD, menus, animations
   hero_selection.gd      selection screen: build, pages, launch (extends hero_roster.gd)
   hero_roster.gd         rosters: filters, favorites, visibility, portrait grids, team
   selection_panels.gd    selection state, location pool dialog, hero index and gallery
+  board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
+  playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions
+  playback_stage.gd      playback state and building blocks: tweens, title cards, highlights
 scripts/main.gd          wires selection, match, HUD and board
 tests/                   headless regression tests, replay digests, test bot
 tools/                   run_tests.sh, check_code.py, menu preview generator
 ```
 
-Large view classes are layered by inheritance: each lower layer (`SelectionPanels`,
-`HeroRoster`, `HudDisplay`, `BoardControls`) holds state and helpers and never calls the
-layer above it; the top file builds the nodes and wires input. Keep view files under
+Large classes are layered by inheritance: each lower layer (`GameState`, `SelectionPanels`,
+`HeroRoster`, `HudDisplay`, `BoardControls`, `PlaybackStage`, `PlaybackEvents`) holds state
+and helpers and never calls the layer above it; the top file builds the nodes and wires input. Keep view files under
 about 600 lines by adding such a layer or a helper script instead of growing one file.
 
 The rule modules are static functions that receive the `GameController` as first

@@ -4,289 +4,105 @@ extends CanvasLayer
 ## with hover previews, the hero index and the card gallery pages.
 
 const HeroVisibility := preload("res://scripts/view/hero_visibility.gd")
-
-
 const LocationPoolView := preload("res://scripts/view/location_pool_view.gd")
-
-
 const GalleryPages := preload("res://scripts/view/gallery_pages.gd")
-
-
 const SelectionLayout := preload("res://scripts/view/selection_layout.gd")
-
-
 const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
-
-
 const Portrait := preload("res://scripts/view/portrait_button.gd")
-
-
 const Brand := preload("res://scripts/view/brand.gd")
-
-
 const LocationPool := preload("res://scripts/core/location_pool.gd")
-
-
 const Campaign := preload("res://scripts/core/gauntlet.gd")
 
-
 var _sizes := {}
-
-
 var _db: ContentDB
-
-
 var _start: Callable
-
-
 var _count := 2
-
-
 var _selected: Array = []
-
-
 var _villain := "ultron"
-
-
 var _tiles: Dictionary = {}
-
-
 var _foes: Dictionary = {}
-
-
 var _status: Label
-
-
 var _play: Button
-
-
 var _random: Button
-
-
 var _hero_page: Control
-
-
 var _foe_page: Control
-
-
 var _next: Button
-
-
 var _back: Button
-
-
 var _heading: Label
-
-
 var _choosing_foe := false
-
-
 var _training: Button
-
-
 var _session: ReleaseSessionService
-
-
 var _foe_name: Label
-
-
 var _foe_health: Label
-
-
 var _foe_info: Label
-
-
 var _foe_bam: Label
-
-
 var _gallery: Control
-
-
 var _gallery_index := false
-
-
 var _gallery_from_index := false
-
-
 var _gallery_index_tiles: Dictionary = {}
-
-
 var _wiki_profiles: Dictionary = {}
-
-
 var _page: Control
-
-
 var _return_focus: Control
 
-
 const HERO_TILE := Vector2(112,145)
-
-
 const HERO_STEP := 119.0
-
-
 const HERO_ROW_STEP := 152.0
-
-
 const HERO_COLS := 12
-
-
 const HERO_PADDING := 10.0
-
-
 const HERO_BUFFER := 1
 
-
 var _hero_ids: Array = []
-
-
 var _hero_scroll: ScrollContainer
-
-
 var _hero_content: Control
-
-
 var _hero_first := -1
-
-
 var _hero_last := -1
-
 
 const MenuPreviewCache := preload("res://scripts/view/menu_preview_cache.gd")
 
-
 var _previews := MenuPreviewCache.new()
-
-
 var _location_previews_ready := false
-
-
 var _location_images: Dictionary = {}
-
-
 var _location_statuses: Dictionary = {}
-
-
 var _location_search: LineEdit
-
-
 var _location_expansion: OptionButton
-
-
 var _location_state_filter: OptionButton
-
-
 var _location_preview: TextureRect
-
-
 var _location_preview_title: Label
-
-
 var _location_preview_text: Label
-
-
 var _location_empty: Label
-
-
 var _hover_id := ""
-
-
 var _hover_deadline := 0
-
-
 var _hover_request_path := ""
-
-
 var _hover_request_id := ""
-
-
 var _menu_started_ms := 0
-
-
 var _menu_reported := false
-
-
 var _portraits_reported := false
-
-
 var _foe_ids: Array = []
-
-
 var _foe_scroll: ScrollContainer
-
-
 var _foe_content: Control
-
-
 var _foe_first := -1
-
-
 var _foe_last := -1
-
-
 var _gallery_pending: Array[Dictionary] = []
-
-
 var _launching := false
-
-
 var _catalog := RosterCatalog.new()
-
-
 var _hidden_heroes: Array = []
-
-
 var hero_visibility_path := "user://hero_visibility.cfg"
-
-
 var _hero_search: LineEdit
-
-
 var _foe_search: LineEdit
-
-
 var _team_filter: OptionButton
-
-
 var _pack_filter: OptionButton
-
-
 var _sort_filter: OptionButton
-
-
 var _hero_favorites: Button
-
-
 var _foe_favorites: Button
-
-
 var _hero_empty: Label
-
-
 var _foe_empty: Label
-
-
 var _selected_strip: HBoxContainer
-
-
 var _foe_status: Label
-
-
 var _locations_button: Button
-
-
 var _location_dialog: AcceptDialog
-
-
 var _location_count_label: Label
-
-
 var _location_checks: Dictionary = {}
-
-
 var _excluded_locations: Array = []
-
 
 const FOE_TILE := HERO_TILE
 

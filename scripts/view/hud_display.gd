@@ -6,216 +6,86 @@ extends CanvasLayer
 
 const TrainingDialog := preload("res://scripts/view/training_dialog.gd")
 
-
 signal campaign_requested
-
-
 signal restart_requested
-
-
 signal menu_requested
-
-
 signal save_requested
-
-
 signal training_undo_requested
-
-
 signal camera_preferences_changed(rotation: float, pan: float, dynamic: bool)
 
-
 var rotation_multiplier := 1.0
-
-
 var pan_multiplier := 1.0
-
-
 var dynamic_camera := false
-
-
 var story_bar: StorylineBar
-
-
 var _chrome: Control
-
-
 var _session: ReleaseSessionService
 
-
 signal inspect_requested(index: int)
-
-
 signal camera_mode_changed(calm: bool)
 
-
 const CAMERA_SETTINGS_PATH := "user://camera_settings.cfg"
-
-
 const HudText := preload("res://scripts/view/hud_text.gd")
 
-
 signal park_changed(enabled: bool)
-
-
 signal traffic_changed(enabled: bool)
-
-
 signal animation_style_changed(comic: bool)
 
-
 var comic_animations := true
-
-
 var park_enabled := false
-
-
 var traffic_enabled := true
-
-
 var calm_camera := false
-
-
 var _camera_menu: PopupMenu
 
-
 const RIGHT_W := 428
-
-
 const TOP_H := 92
-
-
 const HAND_H := 320
-
-
 const LOG_W := 460
-
-
 const MISSION_ICONS := {
 	"civilian": LocationView.TOKENS[Sym.CIVILIAN], "thug": LocationView.TOKENS[Sym.THUG],
 	"threat": preload("res://assets/textures/tokens/threat.svg")
 }
-
-
 const MISSION_COLORS := {
 	"civilian": Color("#5fc6ff"), "thug": Color("#ff6767"), "threat": Color("#d989ef")
 }
 
-
 var game: GameController
-
-
 var dock: ActionDock
-
-
 var banner: TurnBanner
-
-
 var _right: PanelContainer
-
-
 var _summary: Button
-
-
 var _counts: Array[Label] = []
-
-
 var _settings_button: MenuButton
-
-
 var _plot: Label
-
-
 var _end_actions: VBoxContainer
-
-
 var _decision: PanelContainer
-
-
 var _hover_timer: Timer
-
-
 var hand_view: HandView
-
-
 var villain_deck: DeckTray
-
-
 var hero_decks: DeckTray
-
-
 var _root: Control
-
-
 var _log_panel: PanelContainer
-
-
 var _log: RichTextLabel
-
-
 var _log_button: Button
-
-
 var _villain_info: RichTextLabel
-
-
 var _health: HBoxContainer
-
-
 var _hp_label: Label
-
-
 var _missions_box: VBoxContainer
-
-
 var _missions_title: Label
-
-
 var _team: VBoxContainer
-
-
 var _turn_info: RichTextLabel
-
-
 var _prompt: Label
-
-
 var _actions_box: VBoxContainer
-
-
 var _tooltip: PanelContainer
-
-
 var _tooltip_text: RichTextLabel
-
-
 var gauntlet_view
-
-
 var _again: Button
-
-
 var _overlay: PanelContainer
-
-
 var _overlay_label: Label
-
-
 var _hover_index := -1
-
-
 var _hover_is_threat := false
-
-
 var _threat_preview: PanelContainer
-
-
 var _threat_preview_art: TextureRect
-
-
 var _threat_preview_title: Label
-
-
 var _threat_preview_details: Label
 
 
