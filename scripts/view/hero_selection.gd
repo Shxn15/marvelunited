@@ -20,7 +20,13 @@ var _tiles: Dictionary = {}
 var _foes: Dictionary = {}
 var _status: Label
 var _play: Button
-var _random: Portrait
+var _random: Button
+var _hero_page: Control
+var _foe_page: Control
+var _next: Button
+var _back: Button
+var _heading: Label
+var _choosing_foe := false
 var _training: Button
 var _session: ReleaseSessionService
 var _foe_name: Label
@@ -35,10 +41,10 @@ var _wiki_profiles: Dictionary = {}
 var _page: Control
 var _return_focus: Control
 
-const HERO_TILE := Vector2(105,145)
-const HERO_STEP := 111.0
+const HERO_TILE := Vector2(112,145)
+const HERO_STEP := 119.0
 const HERO_ROW_STEP := 152.0
-const HERO_ROWS := 2
+const HERO_COLS := 12
 const HERO_PADDING := 10.0
 const HERO_BUFFER := 1
 var _hero_ids: Array = []
@@ -91,8 +97,7 @@ var _location_dialog: AcceptDialog
 var _location_count_label: Label
 var _location_checks: Dictionary = {}
 var _excluded_locations: Array = []
-const FOE_STEP := 184.0
-const FOE_TILE := Vector2(162,248)
+const FOE_TILE := HERO_TILE
 
 
 func setup(db: ContentDB, start: Callable) -> void:
@@ -114,7 +119,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	var canvas := SelectionLayout.make_canvas(background)
 	SelectionLayout.place(canvas, Brand.new(), Rect2(76,20,131,84))
 	SelectionLayout.make_line(canvas,Rect2(231,31,2,63))
-	SelectionLayout.make_label(canvas,"CHARAKTERAUSWAHL",TableStyle.fit("CHARAKTERAUSWAHL",TableStyle.display_font,49,406),Rect2(258,18,406,80))
+	_heading = SelectionLayout.make_label(canvas,"1 / 2 · HELDEN",40,Rect2(258,18,406,80))
 	var campaign := SelectionLayout.make_button(canvas,"INFINITY GAUNTLET",Rect2(676,31,239,57),"blue",20)
 	campaign.tooltip_text = "Kampagne · Drei Infinity Battles und das Finale gegen Thanos"
 	campaign.pressed.connect(_open_gauntlet)
@@ -122,52 +127,54 @@ func setup(db: ContentDB, start: Callable) -> void:
 	options.pressed.connect(func():
 		if not _gallery and not _launching:
 			preload("res://scripts/view/game_options.gd").show_settings(self))
-	SelectionLayout.make_label(canvas,"TEAMGRÖSSE",21,Rect2(1096,33,160,50),TableStyle.PAPER,TableStyle.name_font)
+	_hero_page = Control.new()
+	_foe_page = Control.new()
+	for page in [_hero_page, _foe_page]:
+		page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		SelectionLayout.place(canvas, page, Rect2(0,0,1600,900))
+	_foe_page.hide()
+	SelectionLayout.make_label(_hero_page,"TEAMGRÖSSE",21,Rect2(1096,33,160,50),TableStyle.PAPER,TableStyle.name_font)
 	var group := ButtonGroup.new()
 	for n in [2,3,4]:
-		var button := SelectionLayout.make_button(canvas,str(n),Rect2(1241+98*(n-2),31,86,57))
+		var button := SelectionLayout.make_button(_hero_page,str(n),Rect2(1241+98*(n-2),31,86,57))
 		button.toggle_mode = true
 		button.button_group = group
 		_sizes[n] = button
 		button.button_pressed = n == _count
 		button.pressed.connect(_set_count.bind(n))
 	SelectionLayout.draw_rule(canvas,115)
-	SelectionLayout.make_label(canvas,"HELDEN",24,Rect2(77,124,104,40))
-	_hero_search = SelectionLayout.make_search_box(canvas,"Helden suchen …",Rect2(183,125,228,35))
-	_team_filter = SelectionLayout.make_option(canvas,Rect2(419,125,210,35),"Alle Teams",_categories(true))
-	_pack_filter = SelectionLayout.make_option(canvas,Rect2(637,125,190,35),"Alle Sets",_categories(false))
-	_sort_filter = SelectionLayout.make_option(canvas,Rect2(835,125,145,35),"A–Z",["Z–A","Favoriten zuerst"])
-	_hero_favorites = SelectionLayout.make_button(canvas,"Favoriten",Rect2(988,125,150,35),"ice",16)
+	SelectionLayout.make_label(_hero_page,"HELDEN",24,Rect2(77,124,104,40))
+	_hero_search = SelectionLayout.make_search_box(_hero_page,"Helden suchen …",Rect2(183,125,228,35))
+	_team_filter = SelectionLayout.make_option(_hero_page,Rect2(419,125,210,35),"Alle Teams",_categories(true))
+	_pack_filter = SelectionLayout.make_option(_hero_page,Rect2(637,125,190,35),"Alle Sets",_categories(false))
+	_sort_filter = SelectionLayout.make_option(_hero_page,Rect2(835,125,145,35),"A–Z",["Z–A","Favoriten zuerst"])
+	_hero_favorites = SelectionLayout.make_button(_hero_page,"Favoriten",Rect2(988,125,150,35),"ice",16)
 	_hero_favorites.toggle_mode = true
-	var reset := SelectionLayout.make_button(canvas,"Reset",Rect2(1146,125,92,35),"ice",16)
+	var reset := SelectionLayout.make_button(_hero_page,"Reset",Rect2(1146,125,92,35),"ice",16)
 	reset.pressed.connect(_reset_hero_filters)
-	var manage := SelectionLayout.make_button(canvas,"HELDEN VERWALTEN",Rect2(1244,125,155,35),"ice",14)
+	var manage := SelectionLayout.make_button(_hero_page,"HELDEN VERWALTEN",Rect2(1244,125,155,35),"ice",14)
 	manage.pressed.connect(_manage_heroes)
-	_status = SelectionLayout.make_label(canvas,"",14,Rect2(1404,124,116,40),Color("#e2f5ff"),TableStyle.body_font)
+	_status = SelectionLayout.make_label(_hero_page,"",14,Rect2(1404,124,116,40),Color("#e2f5ff"),TableStyle.body_font)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hero_ids = _catalog.sorted_ids(db.heroes,"hero","","","",false,0).filter(func(id): return not _hidden_heroes.has(id))
 	_hero_scroll = ScrollContainer.new()
-	_hero_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	SelectionLayout.place(canvas,_hero_scroll,Rect2(62,166,1257,337))
-	_random = Portrait.new()
-	_random.setup("", "ZUFALL", Vector2(190,293), false)
-	_random.random_tile = true
-	SelectionLayout.place(canvas,_random,Rect2(1330,181,190,293))
+	_hero_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SelectionLayout.place(_hero_page,_hero_scroll,Rect2(62,166,1458,630))
+	_random = SelectionLayout.make_button(_hero_page,"ZUFALL",Rect2(720,812,120,33),"ice",16)
 	_random.pressed.connect(_choose_random)
 	_hero_content = Control.new()
 	_hero_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hero_content.custom_minimum_size = Vector2(maxf(0.0, ceili(float(_hero_ids.size()) / HERO_ROWS) * HERO_STEP - 6.0) + HERO_PADDING * 2.0, 315.0)
+	_hero_content.custom_minimum_size = _grid_size(_hero_ids.size())
 	_hero_scroll.add_child(_hero_content)
-	_hero_empty = SelectionLayout.make_label(canvas,"Keine passenden Helden",25,Rect2(85,270,1200,55))
+	_hero_empty = SelectionLayout.make_label(_hero_page,"Keine passenden Helden",25,Rect2(85,400,1400,55))
 	_hero_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hero_empty.visible = _hero_ids.is_empty()
-	SelectionLayout.draw_rule(canvas,506)
-	SelectionLayout.make_label(canvas,"SCHURKE",24,Rect2(77,514,130,42))
-	_foe_search = SelectionLayout.make_search_box(canvas,"Schurken suchen …",Rect2(210,518,245,35))
-	_foe_favorites = SelectionLayout.make_button(canvas,"Favoriten",Rect2(463,518,164,35),"ice",16)
+	SelectionLayout.make_label(_foe_page,"SCHURKE",24,Rect2(77,124,130,40))
+	_foe_search = SelectionLayout.make_search_box(_foe_page,"Schurken suchen …",Rect2(210,125,245,35))
+	_foe_favorites = SelectionLayout.make_button(_foe_page,"Favoriten",Rect2(463,125,164,35),"ice",16)
 	_foe_favorites.toggle_mode = true
-	_foe_status = SelectionLayout.make_label(canvas,"",17,Rect2(649,514,310,42),Color("#e2f5ff"),TableStyle.body_font)
-	_locations_button = SelectionLayout.make_button(canvas,"ORTE",Rect2(1320,518,200,35),"ice",16)
+	_foe_status = SelectionLayout.make_label(_foe_page,"",17,Rect2(649,124,650,40),Color("#e2f5ff"),TableStyle.body_font)
+	_locations_button = SelectionLayout.make_button(_foe_page,"ORTE",Rect2(1320,125,200,35),"ice",16)
 	_locations_button.tooltip_text = "Orte für den zufälligen Spielaufbau ein- und ausschalten"
 	_locations_button.pressed.connect(_open_location_pool)
 	_foe_ids = _catalog.sorted_ids(db.villains,"villain","","","",false,0)
@@ -175,42 +182,46 @@ func setup(db: ContentDB, start: Callable) -> void:
 		_foe_ids.erase("ultron")
 		_foe_ids.push_front("ultron")
 	_foe_scroll = ScrollContainer.new()
-	_foe_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_foe_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	SelectionLayout.place(canvas,_foe_scroll,Rect2(77,567,550,258))
+	_foe_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_foe_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	SelectionLayout.place(_foe_page,_foe_scroll,Rect2(62,166,1458,470))
 	_foe_content = Control.new()
 	_foe_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_foe_content.custom_minimum_size = Vector2(maxf(0.0, _foe_ids.size()*FOE_STEP-22.0),248.0)
+	_foe_content.custom_minimum_size = _grid_size(_foe_ids.size())
 	_foe_scroll.add_child(_foe_content)
-	_foe_empty = SelectionLayout.make_label(canvas,"Keine passenden Schurken",19,Rect2(80,650,540,50))
+	_foe_empty = SelectionLayout.make_label(_foe_page,"Keine passenden Schurken",19,Rect2(85,365,1400,50))
 	_foe_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_foe_empty.hide()
 
-	var gallery_button := SelectionLayout.make_button(canvas,"GALERIE",Rect2(970,518,160,35),"ice",16)
+	var gallery_button := SelectionLayout.make_button(_hero_page,"GALERIE",Rect2(850,812,130,33),"ice",16)
 	gallery_button.pressed.connect(_open_hero_index)
-	var stats_button := SelectionLayout.make_button(canvas,"STATISTIKEN",Rect2(1140,518,170,35),"ice",16)
+	var stats_button := SelectionLayout.make_button(_hero_page,"STATISTIKEN",Rect2(990,812,166,33),"ice",16)
 	stats_button.pressed.connect(func(): MatchHistory.show_dialog(self,_db))
 	var info := Panel.new()
 	info.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
-	SelectionLayout.place(canvas,info,Rect2(649,567,871,224))
+	SelectionLayout.place(_foe_page,info,Rect2(77,644,1443,151))
 	_foe_name = SelectionLayout.make_label(info,"",34,Rect2(32,12,484,50),TableStyle.NAVY)
-	_foe_health = SelectionLayout.make_label(info,"",22,Rect2(551,16,282,45),Color("#a81334"),TableStyle.name_font)
+	_foe_health = SelectionLayout.make_label(info,"",22,Rect2(1115,12,292,45),Color("#a81334"),TableStyle.name_font)
 	_foe_health.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	SelectionLayout.make_line(info,Rect2(34,66,796,2),Color("#5382a64d"))
-	_foe_info = SelectionLayout.make_label(info,"",19,Rect2(35,71,798,58),TableStyle.NAVY,TableStyle.body_font)
+	SelectionLayout.make_line(info,Rect2(34,60,1375,2),Color("#5382a64d"))
+	_foe_info = SelectionLayout.make_label(info,"",19,Rect2(35,66,725,76),TableStyle.NAVY,TableStyle.body_font)
 	_foe_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	SelectionLayout.place(info,TableStyle.icon(preload("res://assets/textures/tokens/bam.svg"),72),Rect2(31,128,74,72))
-	_foe_bam = SelectionLayout.make_label(info,"",18,Rect2(116,131,708,64),TableStyle.NAVY,TableStyle.body_font)
+	SelectionLayout.place(info,TableStyle.icon(preload("res://assets/textures/tokens/bam.svg"),72),Rect2(783,72,65,65))
+	_foe_bam = SelectionLayout.make_label(info,"",18,Rect2(865,66,540,76),TableStyle.NAVY,TableStyle.body_font)
 	_foe_bam.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	SelectionLayout.make_label(canvas,"TEAM / ZUGFOLGE   •   Rechtsklick: Karten   •   Stern: Favorit",14,Rect2(79,827,630,21),Color.WHITE,TableStyle.body_font)
+	SelectionLayout.make_label(_hero_page,"TEAM / ZUGFOLGE   •   Rechtsklick: Karten   •   Stern: Favorit",14,Rect2(79,827,630,21),Color.WHITE,TableStyle.body_font)
 	_selected_strip = HBoxContainer.new()
 	_selected_strip.add_theme_constant_override("separation",4)
-	SelectionLayout.place(canvas,_selected_strip,Rect2(79,851,630,31))
-	_play = SelectionLayout.make_button(canvas,"SPIELEN    »",Rect2(1176,805,344,77),"ruby",31)
+	SelectionLayout.place(_hero_page,_selected_strip,Rect2(79,851,630,31))
+	_next = SelectionLayout.make_button(_hero_page,"WEITER    »",Rect2(1176,805,344,77),"ruby",31)
+	_next.pressed.connect(_show_foe_page)
+	_back = SelectionLayout.make_button(_foe_page,"«    ZURÜCK",Rect2(79,805,255,77),"ice",25)
+	_back.pressed.connect(_show_hero_page)
+	_play = SelectionLayout.make_button(_foe_page,"SPIELEN    »",Rect2(1176,805,344,77),"ruby",31)
 	_play.pressed.connect(_launch)
-	_training = SelectionLayout.make_button(canvas,"TRAININGSRAUM",Rect2(720,812,215,62),"ice",23)
+	_training = SelectionLayout.make_button(_foe_page,"TRAININGSRAUM",Rect2(720,812,215,62),"ice",23)
 	_training.pressed.connect(_launch_training)
-	var resume := SelectionLayout.make_button(canvas,"FORTSETZEN",Rect2(945,812,211,62),"ice",23)
+	var resume := SelectionLayout.make_button(_hero_page,"FORTSETZEN",Rect2(945,850,211,32),"ice",16)
 	resume.disabled = _session == null or not _session.has_save()
 	resume.pressed.connect(func():
 		if not _gallery and not _launching and _session != null:
@@ -292,8 +303,8 @@ func _apply_hero_filters() -> void:
 		_clear_tiles(_tiles,_hero_content)
 		_hero_first = -1
 		_hero_last = -1
-		_hero_scroll.scroll_horizontal = 0
-		_hero_content.custom_minimum_size.x = maxf(0.0,ceili(float(ids.size())/HERO_ROWS)*HERO_STEP-6.0)+HERO_PADDING*2.0
+		_hero_scroll.scroll_vertical = 0
+		_hero_content.custom_minimum_size = _grid_size(ids.size())
 		_refresh_visible_heroes()
 	_hero_empty.visible = ids.is_empty()
 	_refresh()
@@ -311,8 +322,8 @@ func _apply_foe_filters() -> void:
 		_clear_tiles(_foes,_foe_content)
 		_foe_first = -1
 		_foe_last = -1
-		_foe_scroll.scroll_horizontal = 0
-		_foe_content.custom_minimum_size.x = maxf(0.0,ids.size()*FOE_STEP-22.0)
+		_foe_scroll.scroll_vertical = 0
+		_foe_content.custom_minimum_size = _grid_size(ids.size())
 		_refresh_visible_foes()
 	_foe_empty.visible = ids.is_empty()
 	_refresh()
@@ -337,14 +348,49 @@ func _favorite(kind: String,id: String) -> void:
 		_apply_foe_filters()
 
 
-## Virtualize the scrolling strip. Its width represents the whole roster, but only
-## visible cells and neighbors exist as nodes; compact previews stay cached.
+## Both pages share one vertically virtualized portrait grid.
+func _grid_size(count: int) -> Vector2:
+	var rows := ceili(float(count) / HERO_COLS)
+	return Vector2(HERO_PADDING * 2.0 + (HERO_COLS - 1) * HERO_STEP + HERO_TILE.x, HERO_PADDING * 2.0 + maxf(0.0, rows * HERO_ROW_STEP - 7.0))
+
+
+func _grid_window(scroll: ScrollContainer, count: int) -> Vector2i:
+	return SelectionLayout.hero_window(float(scroll.scroll_vertical), scroll.size.y, count, HERO_PADDING, HERO_ROW_STEP, HERO_COLS, HERO_BUFFER)
+
+
+func _grid_position(index: int) -> Vector2:
+	return Vector2(HERO_PADDING + (index % HERO_COLS) * HERO_STEP, HERO_PADDING + floori(float(index) / HERO_COLS) * HERO_ROW_STEP)
+
+
+func _show_foe_page() -> void:
+	if _launching or _gallery or _selected.size() != _count:
+		return
+	_choosing_foe = true
+	_hero_page.hide()
+	_foe_page.show()
+	_heading.text = "2 / 2 · SCHURKEN"
+	_refresh_visible_foes()
+	_refresh()
+	_back.grab_focus()
+
+
+func _show_hero_page() -> void:
+	if _launching or _gallery:
+		return
+	_choosing_foe = false
+	_foe_page.hide()
+	_hero_page.show()
+	_heading.text = "1 / 2 · HELDEN"
+	_refresh_visible_heroes()
+	_refresh()
+	_next.grab_focus()
+
+
+## Only visible cells and a small neighbor buffer exist as nodes.
 func _refresh_visible_heroes() -> void:
 	if _hero_scroll == null or _hero_ids.is_empty():
 		return
-	var left := float(_hero_scroll.scroll_horizontal)
-	var width := _hero_scroll.size.x
-	var window := SelectionLayout.hero_window(left, width, _hero_ids.size(), HERO_PADDING, HERO_STEP, HERO_ROWS, HERO_BUFFER)
+	var window := _grid_window(_hero_scroll, _hero_ids.size())
 	var first := window.x
 	var last := window.y
 	if first == _hero_first and last == _hero_last:
@@ -375,7 +421,7 @@ func _refresh_visible_heroes() -> void:
 		tile.enable_favorite(_catalog.is_favorite("hero",id))
 		_hero_content.add_child(tile)
 		var index: int = wanted[id]
-		tile.position = Vector2(HERO_PADDING + floori(float(index) / HERO_ROWS) * HERO_STEP, HERO_PADDING + (index % HERO_ROWS) * HERO_ROW_STEP)
+		tile.position = _grid_position(index)
 		_tiles[id] = tile
 
 ## Same bounded window for villains. The chosen villain stays selected even
@@ -383,9 +429,7 @@ func _refresh_visible_heroes() -> void:
 func _refresh_visible_foes() -> void:
 	if _foe_scroll == null or _foe_ids.is_empty():
 		return
-	var left := float(_foe_scroll.scroll_horizontal)
-	var width := _foe_scroll.size.x
-	var window := SelectionLayout.foe_window(left, width, _foe_ids.size(), FOE_STEP)
+	var window := _grid_window(_foe_scroll, _foe_ids.size())
 	var first := window.x
 	var last := window.y
 	if first == _foe_first and last == _foe_last:
@@ -414,7 +458,7 @@ func _refresh_visible_foes() -> void:
 		tile.favorite_requested.connect(_favorite.bind("villain",id))
 		tile.enable_favorite(_catalog.is_favorite("villain",id))
 		_foe_content.add_child(tile)
-		tile.position = Vector2(float(wanted[id])*FOE_STEP,0)
+		tile.position = _grid_position(int(wanted[id]))
 		_foes[id] = tile
 
 
@@ -565,6 +609,7 @@ func _refresh() -> void:
 	_random.disabled = _selected.size() >= _count or _hero_ids.all(func(id): return _selected.has(id))
 	_random.tooltip_text = "Zufälliger Held aus den aktuellen Suchergebnissen"
 	var pool_ready := LocationPool.enabled_ids(_db, _excluded_locations).size() >= LocationPool.required_count(_db)
+	_next.disabled = _selected.size() != _count
 	_play.disabled = _selected.size() != _count or not pool_ready
 	_training.disabled = _play.disabled
 	_refresh_location_pool()
@@ -724,13 +769,13 @@ func _refresh_location_pool() -> void:
 
 
 func _launch_training() -> void:
-	if not _play.disabled and not _gallery and not _launching:
+	if _choosing_foe and not _play.disabled and not _gallery and not _launching:
 		_db.scenario["training"] = true
 		_launch()
 
 
 func _launch() -> void:
-	if not _play.disabled and not _gallery and not _launching:
+	if _choosing_foe and not _play.disabled and not _gallery and not _launching:
 		var pool := LocationPool.enabled_ids(_db, _excluded_locations)
 		if pool.size() < LocationPool.required_count(_db):
 			return
