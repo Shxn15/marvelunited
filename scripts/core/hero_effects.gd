@@ -72,6 +72,12 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("elongation", _elongation)
 	library.register("appearance_alteration", _appearance_alteration)
 	library.register("morphogenetics", _morphogenetics)
+	library.register("master_marksman", _master_marksman)
+	library.register("longshot", _longshot)
+	library.register("martial_artist", _martial_artist)
+	library.register("special_ops_training", _special_ops_training)
+	library.register("heavy_firepower", _heavy_firepower)
+	library.register("precision_shot", _precision_shot)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -1270,3 +1276,49 @@ static func _morph_swap(game, hero: HeroState, used_story: Array, used_hand: Arr
 			_morph_swap(game, hero, used_story, used_hand)
 		game.ask("Morphogenetics · Handkarte wählen", hands, choose_hand, hero, "option")
 	game.ask("Morphogenetics · Storyline-Karte wählen", stories, choose_story, hero, "option")
+
+static func _master_marksman(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	var sources := {}
+	var symbols: Array = _shared_symbols(game)
+	for symbol in Sym.ALL:
+		sources[symbol] = mini(symbols.count(symbol), int(game.turn.pool.get(symbol, 0)))
+	game.turn["marksman_sources"] = sources
+
+
+static func _longshot(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var opposite := posmod(hero.location + int(game.locations.size() / 2.0), game.locations.size())
+	_attack(game, hero, opposite, 2)
+
+
+static func _martial_artist(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	hero.martial_artist = true
+
+
+static func _special_ops_training(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := _destinations(game, hero)
+	options.append({"label":"Hier bleiben","value":hero.location})
+	var choose := func(index: int):
+		if index != hero.location:
+			game.move_hero(hero,index)
+		game._add_steps([_attack.bind(game,hero,index,2)])
+	game.ask("Special Ops Training · Zielort", options, choose, hero, "location")
+
+
+static func _heavy_firepower(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	for loc in game.locations:
+		options.append({"label":loc.name,"value":loc.index})
+	var choose := func(index: int):
+		var nearby: Array = game.neighbors(index)
+		game._add_steps([_attack.bind(game,hero,index,2),_attack.bind(game,hero,nearby[0],1),_attack.bind(game,hero,nearby[1],1)])
+	game.ask("Heavy Firepower · Zielort wählen", options, choose, hero, "location")
+
+
+static func _precision_shot(game, _p: Dictionary, ctx: Dictionary) -> void:
+	game.turn["precision_shot"] = true
+	var hero: HeroState = ctx.hero
+	_attack(game, hero, hero.location, 4, true)

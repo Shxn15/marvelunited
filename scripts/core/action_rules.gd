@@ -57,6 +57,8 @@ static func pay(turn: Dictionary, tokens: Dictionary, sym: String, prefer_wild :
 			source[key] -= 1
 			turn.spent[key] = int(turn.spent.get(key, 0)) + 1
 			if is_same(source, turn.pool):
+				if turn.has("marksman_sources"):
+					turn.marksman_sources[key] = maxi(0, int(turn.marksman_sources.get(key, 0)) - 1)
 				turn.pool_spent[key] = int(turn.pool_spent.get(key, 0)) + 1
 				return " (Joker)" if key == Sym.WILD else ""
 			var token_spent: Dictionary = turn.get("token_spent", {})

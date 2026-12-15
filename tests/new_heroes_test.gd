@@ -59,6 +59,7 @@ func run() -> void:
 	test_magic_heroes()
 	test_nebula()
 	test_remote_heroes()
+	test_marksman_heroes()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -778,4 +779,45 @@ func test_remote_heroes() -> void:
 	assert(g.locations[3].tokens.size() == 1)
 	g.perform({"kind":"attack_thug","location":1})
 	assert(g.locations[1].tokens.is_empty() and g.active_hero().location == 0)
+	g.abandon()
+
+func test_marksman_heroes() -> void:
+	for id in ["hawkeye", "punisher"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("hawkeye", 10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"marksman_convert","symbol":Sym.MOVE})
+	assert(g.turn.pool[Sym.ATTACK] == 2 and g.turn.pool[Sym.MOVE] == 0)
+	g.perform({"kind":"marksman_convert","symbol":Sym.ATTACK})
+	assert(g.turn.pool[Sym.ATTACK] == 2)
+	g.abandon()
+	g = fixture("hawkeye", 11)
+	g.locations[3].tokens = [Sym.THUG,Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.locations[3].tokens.is_empty())
+	g.abandon()
+	g = fixture("hawkeye", 12)
+	g.locations[0].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	var count := g.active_hero().hand.size()
+	g.damage_hero(g.active_hero(), 1)
+	g.process()
+	choose_value(g,"thug")
+	assert(g.locations[0].tokens.is_empty() and g.active_hero().hand.size() == count)
+	g.abandon()
+	g = fixture("punisher", 11)
+	g.locations[2].tokens = [Sym.THUG,Sym.THUG]
+	g.locations[1].tokens = [Sym.THUG]
+	g.locations[3].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g,2)
+	assert(g.locations[1].tokens.is_empty() and g.locations[2].tokens.is_empty() and g.locations[3].tokens.is_empty())
 	g.abandon()

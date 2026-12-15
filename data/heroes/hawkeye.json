@@ -1,0 +1,139 @@
+{
+  "id": "hawkeye",
+  "name": "Hawkeye",
+  "color": "#9662bb",
+  "model": "",
+  "texture": "",
+  "description": "Hawkeye",
+  "teams": [
+    "Avengers",
+    "S.H.I.E.L.D."
+  ],
+  "deck": [
+    {
+      "id": "hawkeye_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/01.webp"
+    },
+    {
+      "id": "hawkeye_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/02.webp"
+    },
+    {
+      "id": "hawkeye_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/03.webp"
+    },
+    {
+      "id": "hawkeye_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/04.webp"
+    },
+    {
+      "id": "hawkeye_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/05.webp"
+    },
+    {
+      "id": "hawkeye_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/06.webp"
+    },
+    {
+      "id": "hawkeye_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/07.webp"
+    },
+    {
+      "id": "hawkeye_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/08.webp"
+    },
+    {
+      "id": "hawkeye_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/09.webp"
+    },
+    {
+      "id": "hawkeye_10",
+      "name": "Master Marksman",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/10.webp",
+      "special": {
+        "text": "In diesem Zug darfst du jedes verfügbare Storyline-Symbol als zwei Angriffe nutzen.",
+        "effects": [
+          {
+            "op": "master_marksman"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hawkeye_11",
+      "name": "Longshot",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/11.webp",
+      "special": {
+        "text": "Führe zwei Angriffe am gegenüberliegenden Ort aus.",
+        "effects": [
+          {
+            "op": "longshot"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hawkeye_12",
+      "name": "Martial Artist",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/hawkeye/cards/12.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zugs darfst du Schaden auf Gegner an deinem Ort umleiten.",
+        "effects": [
+          {
+            "op": "martial_artist"
+          }
+        ]
+      }
+    }
+  ]
+}

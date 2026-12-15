@@ -675,6 +675,7 @@ func _start_hero_turn() -> void:
 	h.invulnerable = false
 	h.protect_last_card = false
 	h.bodyguard = false
+	h.martial_artist = false
 	log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
 	var tile: LocationState = locations[h.location]
 	if not h.ko and tile.has_active_threat() and tile.threat.trigger == "hero_starts" and villain.id == "ronan":
@@ -765,7 +766,7 @@ func _play_card(index: int) -> void:
 			pool[sym] -= 1
 			turn.pool_spent[sym] = int(turn.pool_spent.get(sym, 0)) + 1,h)
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
-	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster", "psionic_field", "orb_agamotto", "astral_projection", "empathic_manipulation", "elongation", "appearance_alteration"]:
+	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster", "psionic_field", "orb_agamotto", "astral_projection", "empathic_manipulation", "elongation", "appearance_alteration", "master_marksman", "martial_artist"]:
 		turn["special_used"] = true
 		log_msg("  Aktiver Spezialeffekt: " + card.special_text)
 		queue_effects(card.special_effects, {"hero":h,"location":h.location})
@@ -955,6 +956,9 @@ func get_actions() -> Array:
 				elif loc.threat.henchman:
 					lbl = "Angriff: Scherge \"%s\" %d Schaden" % [loc.threat.name, _hunter_multiplier(loc, "henchman")]
 				actions.append({"kind": "threat", "symbol": s, "cost":cost, "label": lbl})
+	for symbol in Sym.ALL:
+		if _can_convert_marksman(symbol):
+			actions.append({"kind":"marksman_convert","symbol":symbol,"label":"Master Marksman · Symbol in zwei Angriffe umwandeln"})
 	for symbol in [Sym.ATTACK, Sym.HEROIC, Sym.MOVE]:
 		if not _remote_action_options(symbol).is_empty():
 			actions.append({"kind":"remote_action", "symbol":symbol, "label":"Fernaktion · Ziel wählen"})
@@ -1063,6 +1067,15 @@ func _do_action(a: Dictionary) -> void:
 				for step in cost:
 					src += _pay(Sym.MOVE, wild)
 				move_hero(h, target, src)
+		"marksman_convert":
+			var symbol := str(a.get("symbol", ""))
+			if _can_convert_marksman(symbol):
+				turn.marksman_sources[symbol] -= 1
+				turn.pool[symbol] -= 1
+				turn.pool[Sym.ATTACK] += 2
+				turn.pool_spent[symbol] = int(turn.pool_spent.get(symbol, 0)) + 1
+				turn.spent[symbol] = int(turn.spent.get(symbol, 0)) + 1
+				log_msg("  Master Marksman · zwei Angriffe erhalten.")
 		"remote_action":
 			var symbol := str(a.get("symbol", ""))
 			var options := _remote_action_options(symbol)
@@ -1244,7 +1257,7 @@ func _threat_cleared(loc: LocationState) -> void:
 func damage_villain(amount: int) -> void:
 	if amount <= 0 or not VillainPlan.can_take_damage(true, villain, locations, crisis_tokens):
 		return
-	if not turn.get("armor_used", false) and (has_threat_rule("super_tough") or locations[villain.location].has_passive("masterful_fighter")):
+	if not turn.get("precision_shot", false) and not turn.get("armor_used", false) and (has_threat_rule("super_tough") or locations[villain.location].has_passive("masterful_fighter")):
 		turn["armor_used"] = true
 		amount -= 1
 		log_msg("  %s ignoriert den ersten Treffer." % villain.name)
@@ -1342,6 +1355,15 @@ func _apply_hero_damage(h: HeroState, amount: int) -> void:
 		log_msg("  Psionic Energy Field verhindert einen Schaden bei " + h.name + ".")
 		if amount <= 0:
 			return
+	if h.martial_artist and not HeroEffects._targets(self,h.location,1).is_empty():
+		_add_steps([_redirect_martial_damage.bind(h, amount)])
+		return
+	_deal_hero_damage(h, amount)
+
+
+func _deal_hero_damage(h: HeroState, amount: int) -> void:
+	if h.ko or h.invulnerable or amount <= 0:
+		return
 	if protects_last_card(h):
 		amount = mini(amount, maxi(0, h.hand.size() - 1))
 		if amount <= 0:
@@ -1543,3 +1565,24 @@ func _remote_action_options(symbol: String) -> Array:
 		if _action_reaches(index,symbol,"clear_crisis") and _can_clear_crisis(loc,symbol):
 			options.append({"label":loc.name + " · Krise entfernen","value":{"kind":"clear_crisis","symbol":symbol,"location":index}})
 	return options
+
+func _can_convert_marksman(symbol: String) -> bool:
+	return symbol in Sym.ALL and int(turn.get("marksman_sources", {}).get(symbol, 0)) > 0 and int(turn.get("pool", {}).get(symbol, 0)) > 0
+
+
+func _redirect_martial_damage(h: HeroState, amount: int) -> void:
+	if amount <= 0 or h.ko or h.invulnerable or game_over:
+		return
+	var options := HeroEffects._targets(self, h.location, 1)
+	if options.is_empty():
+		_deal_hero_damage(h, amount)
+		return
+	options.append({"label":"Schaden selbst erleiden","value":"self"})
+	var choose := func(kind: String):
+		if kind == "self":
+			_deal_hero_damage(h, 1)
+		else:
+			HeroEffects._hit(self, h.location, kind, 1)
+		if amount > 1:
+			_add_steps([_redirect_martial_damage.bind(h, amount - 1)])
+	ask("Martial Artist · Schaden umleiten", options, choose, h, "option")
