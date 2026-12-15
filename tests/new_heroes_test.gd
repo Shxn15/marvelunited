@@ -55,6 +55,7 @@ func run() -> void:
 	test_batch_two_initial()
 	test_batch_two_turn_effects()
 	test_plan_heroes()
+	test_protection_heroes()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -636,4 +637,43 @@ func test_plan_heroes() -> void:
 	g._play_plan()
 	assert(g.storyline.back().get("facedown", false))
 	assert(not g.skip_next_plan)
+	g.abandon()
+
+
+func test_protection_heroes() -> void:
+	for id in ["okoye", "mockingbird"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("okoye", 10)
+	g.perform({"kind":"play","index":0})
+	assert(g.active_hero().bodyguard)
+	var ally: HeroState = g.heroes[1]
+	var before := g.active_hero().hand.size()
+	var ally_before := ally.hand.size()
+	g.damage_hero(ally, 1)
+	g.process()
+	choose_value(g, g.active_hero())
+	if not g.pending.is_empty():
+		g.resolve_choice(0)
+	assert(g.active_hero().hand.size() == before - 1)
+	assert(ally.hand.size() == ally_before)
+	g.abandon()
+	g = fixture("mockingbird", 10)
+	g.perform({"kind":"play","index":0})
+	assert(g.next_spawn_guard == g.active_hero())
+	var plan := MasterPlanCard.new()
+	g._resolve_revealed_plan(plan)
+	assert(g.plan_spawn_guard == g.active_hero())
+	g.place_token(0, Sym.THUG)
+	g.place_token(0, Sym.CIVILIAN)
+	assert(g.locations[0].tokens.is_empty())
+	g.place_token(1, Sym.THUG)
+	assert(g.locations[1].tokens.size() == 1)
+	g._end_plan()
+	assert(g.plan_spawn_guard == null)
 	g.abandon()

@@ -56,6 +56,9 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("quantum_magic", _quantum_magic)
 	library.register("immortality", _immortality)
 	library.register("avatar_of_life", _avatar_of_life)
+	library.register("dora_milaje", _dora_milaje)
+	library.register("peek_own_deck", _peek_own_deck)
+	library.register("spymaster", _spymaster)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -1008,3 +1011,25 @@ static func _quantum_order(game, hero: HeroState, slots: Array, cards: Array) ->
 		game.villain.deck.cards[slot] = card
 		_quantum_order(game, hero, slots, cards)
 	game.ask("Quantum Magic · Nächste Karte festlegen", options, choose, hero, "option")
+
+
+static func _dora_milaje(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	hero.bodyguard = true
+	game.log_msg("  Dora Milaje ist bis zum nächsten Zug aktiv.")
+
+
+static func _spymaster(game, _p: Dictionary, ctx: Dictionary) -> void:
+	game.next_spawn_guard = ctx.hero
+	game.log_msg("  Spymaster schützt den Ort beim nächsten Masterplan.")
+
+
+static func _peek_own_deck(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	if hero.deck.cards.is_empty():
+		return
+	var card: HeroCard = hero.deck.cards[0]
+	var choose := func(bottom: bool):
+		if bottom and not hero.deck.cards.is_empty() and hero.deck.cards[0] == card:
+			hero.deck.put_bottom(hero.deck.draw())
+	game.ask("Accomplished Strategist · " + card.name, [{"label":"Oben lassen","value":false,"art":card.art},{"label":"Unter das Deck legen","value":true,"art":card.art}], choose, hero, "option")

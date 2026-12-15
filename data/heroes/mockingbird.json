@@ -1,0 +1,141 @@
+{
+  "id": "mockingbird",
+  "name": "Mockingbird",
+  "color": "#d6cb81",
+  "model": "",
+  "texture": "",
+  "description": "Mockingbird",
+  "teams": [
+    "Avengers",
+    "S.H.I.E.L.D."
+  ],
+  "deck": [
+    {
+      "id": "mockingbird_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/01.webp"
+    },
+    {
+      "id": "mockingbird_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/02.webp"
+    },
+    {
+      "id": "mockingbird_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/03.webp"
+    },
+    {
+      "id": "mockingbird_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/04.webp"
+    },
+    {
+      "id": "mockingbird_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/05.webp"
+    },
+    {
+      "id": "mockingbird_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/06.webp"
+    },
+    {
+      "id": "mockingbird_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/07.webp"
+    },
+    {
+      "id": "mockingbird_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/08.webp"
+    },
+    {
+      "id": "mockingbird_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/09.webp"
+    },
+    {
+      "id": "mockingbird_10",
+      "name": "Spymaster",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/10.webp",
+      "special": {
+        "text": "Der nächste gespielte Masterplan kann an deinem Ort keine Zivilisten oder Schergen hinzufügen.",
+        "effects": [
+          {
+            "op": "spymaster"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mockingbird_11",
+      "name": "Spymaster",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/11.webp",
+      "special": {
+        "text": "Der nächste gespielte Masterplan kann an deinem Ort keine Zivilisten oder Schergen hinzufügen.",
+        "effects": [
+          {
+            "op": "spymaster"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mockingbird_12",
+      "name": "Battle Staves",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/mockingbird/cards/12.webp",
+      "special": {
+        "text": "Besiege zwei Schergen an deinem Ort.",
+        "effects": [
+          {
+            "op": "defeat_thugs",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

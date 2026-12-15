@@ -1,0 +1,140 @@
+{
+  "id": "okoye",
+  "name": "Okoye",
+  "color": "#b93e37",
+  "model": "",
+  "texture": "",
+  "description": "Okoye",
+  "teams": [
+    "Wakanda"
+  ],
+  "deck": [
+    {
+      "id": "okoye_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/okoye/cards/01.webp"
+    },
+    {
+      "id": "okoye_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/okoye/cards/02.webp"
+    },
+    {
+      "id": "okoye_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/okoye/cards/03.webp"
+    },
+    {
+      "id": "okoye_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/okoye/cards/04.webp"
+    },
+    {
+      "id": "okoye_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/okoye/cards/05.webp"
+    },
+    {
+      "id": "okoye_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/okoye/cards/06.webp"
+    },
+    {
+      "id": "okoye_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/okoye/cards/07.webp"
+    },
+    {
+      "id": "okoye_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/okoye/cards/08.webp"
+    },
+    {
+      "id": "okoye_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/okoye/cards/09.webp"
+    },
+    {
+      "id": "okoye_10",
+      "name": "Dora Milaje",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/okoye/cards/10.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges darfst du Schaden übernehmen, den ein anderer Held an deinem Ort erleiden würde.",
+        "effects": [
+          {
+            "op": "dora_milaje"
+          }
+        ]
+      }
+    },
+    {
+      "id": "okoye_11",
+      "name": "Vibranium Spear",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/okoye/cards/11.webp",
+      "special": {
+        "text": "Führe zwei Angriffe an einem benachbarten Ort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "title": "Vibranium Spear"
+          }
+        ]
+      }
+    },
+    {
+      "id": "okoye_12",
+      "name": "Accomplished Strategist",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/okoye/cards/12.webp",
+      "special": {
+        "text": "Decke die oberste Karte deines Decks auf. Du darfst sie unter dein Deck legen.",
+        "effects": [
+          {
+            "op": "peek_own_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

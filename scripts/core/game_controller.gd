@@ -40,6 +40,8 @@ var villain_delay := 0
 var skip_villain_move := false
 var skip_next_plan := false
 var plan_luck_hero: HeroState
+var next_spawn_guard: HeroState
+var plan_spawn_guard: HeroState
 var villain_damageable := false
 var hero_cards_since_villain := 0
 var current_hero := 0
@@ -388,6 +390,7 @@ func blind_plan() -> void:
 	if card == null:
 		return
 	skip_next_plan = false
+	next_spawn_guard = null
 	storyline.append({"type":"villain", "card":card, "facedown":true})
 	log_msg("  Ein Masterplan wird verdeckt angelegt.")
 	cue({"kind":"notice", "title":villain.name, "message":"Ein zusätzlicher Masterplan wird verdeckt angelegt."})
@@ -419,6 +422,7 @@ func _play_plan() -> void:
 		return
 	if skip_next_plan:
 		skip_next_plan = false
+		next_spawn_guard = null
 		turn_started.emit(villain.id, villain.name)
 		storyline.append({"type":"villain", "card":card, "facedown":true})
 		log_msg("  Avatar of Life · Masterplan verdeckt, ohne Effekt.")
@@ -442,6 +446,8 @@ func _play_plan() -> void:
 
 
 func _resolve_revealed_plan(card: MasterPlanCard) -> void:
+	plan_spawn_guard = next_spawn_guard
+	next_spawn_guard = null
 	villain.resolving = true
 	turn_started.emit(villain.id, villain.name)
 	storyline.append({"type": "villain", "card": card})
@@ -462,6 +468,7 @@ func _resolve_revealed_plan(card: MasterPlanCard) -> void:
 
 
 func _end_plan() -> void:
+	plan_spawn_guard = null
 	villain.resolving = false
 	if villain.id == "dormammu" and not _has_normal_plans():
 		_win("Dormammus letzter Masterplan ist überstanden.")
@@ -551,8 +558,12 @@ func _villain_special(card: MasterPlanCard) -> void:
 	queue_effects(card.special_effects, {"location": villain.location})
 
 
+func _blocks_plan_spawn(loc_index: int, token: String) -> bool:
+	return plan_spawn_guard != null and plan_spawn_guard.location == loc_index and token in [Sym.THUG, Sym.CIVILIAN]
+
+
 func place_token(loc_index: int, token: String, spawn_key := "", overflowed: Dictionary = {}) -> void:
-	if game_over:
+	if game_over or _blocks_plan_spawn(loc_index, token):
 		return
 	var origin := loc_index
 	if villain.overflow_clockwise:
@@ -560,6 +571,8 @@ func place_token(loc_index: int, token: String, spawn_key := "", overflowed: Dic
 			if locations[loc_index].free_slots() > 0:
 				break
 			loc_index = (loc_index + 1) % locations.size()
+	if _blocks_plan_spawn(loc_index, token):
+		return
 	if origin != loc_index:
 		log_msg("  Überlauf in %s → %s." % [locations[origin].name, locations[loc_index].name])
 	var loc: LocationState = locations[loc_index]
@@ -644,6 +657,7 @@ func _start_hero_turn() -> void:
 	turn_started.emit(h.id, h.name)
 	h.invulnerable = false
 	h.protect_last_card = false
+	h.bodyguard = false
 	log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
 	var tile: LocationState = locations[h.location]
 	if not h.ko and tile.has_active_threat() and tile.threat.trigger == "hero_starts" and villain.id == "ronan":
@@ -734,7 +748,7 @@ func _play_card(index: int) -> void:
 			pool[sym] -= 1
 			turn.pool_spent[sym] = int(turn.pool_spent.get(sym, 0)) + 1,h)
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
-	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life"]:
+	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster"]:
 		turn["special_used"] = true
 		log_msg("  Aktiver Spezialeffekt: " + card.special_text)
 		queue_effects(card.special_effects, {"hero":h,"location":h.location})
@@ -1246,6 +1260,34 @@ func damage_hero(h: HeroState, amount: int) -> void:
 		return
 	if locations[h.location].has_passive("extra_damage"):
 		amount += 1
+	if not _bodyguards(h).is_empty():
+		_add_steps([_offer_bodyguard.bind(h, amount)])
+		return
+	_apply_hero_damage(h, amount)
+
+
+func _bodyguards(h: HeroState) -> Array:
+	return heroes.filter(func(other): return other != h and other.bodyguard and not other.ko and not other.eliminated and other.location == h.location)
+
+
+func _offer_bodyguard(h: HeroState, amount: int) -> void:
+	if h.ko or h.invulnerable:
+		return
+	var guards := _bodyguards(h)
+	if guards.is_empty():
+		_apply_hero_damage(h, amount)
+		return
+	var options := [{"label":h.name + " erleidet den Schaden", "value":h}]
+	for guard in guards:
+		options.append({"label":guard.name + " übernimmt den Schaden", "value":guard})
+	var choose := func(recipient: HeroState):
+		_apply_hero_damage(recipient, amount)
+	ask("Dora Milaje · Schaden übernehmen?", options, choose, guards[0], "option")
+
+
+func _apply_hero_damage(h: HeroState, amount: int) -> void:
+	if h.ko or h.invulnerable or amount <= 0:
+		return
 	if protects_last_card(h):
 		amount = mini(amount, maxi(0, h.hand.size() - 1))
 		if amount <= 0:
