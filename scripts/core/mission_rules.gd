@@ -1,0 +1,127 @@
+class_name MissionRules
+extends RefCounted
+## Results of hero actions: defeating thugs, rescuing civilians, clearing threats,
+## damaging the villain and the mission progress they feed.
+
+const VillainPlan := preload("res://scripts/core/villain_plan.gd")
+
+
+static func defeat_thug(g: GameController, loc_index: int) -> void:
+	var slot: int = g.locations[loc_index].tokens.find(Sym.THUG)
+	if g.locations[loc_index].remove_token(Sym.THUG):
+		if g.comic_animations:
+			g.cue({"kind":"thug_hit","location":loc_index,"slot":slot,"hero":-1})
+		_record_defeat_thug(g, loc_index, slot)
+
+
+static func _record_defeat_thug(g: GameController, loc_index: int, slot: int) -> void:
+	g.defeated_total += 1
+	g._update_hunter_slot(loc_index, slot)
+	if g.turn.get("thug_move_reward", false) and not g.villain.resolving and g.active_hero() != null:
+		g.active_hero().tokens[Sym.MOVE] += 1
+	if not g.comic_animations:
+		g.cue({"kind":"punch"})
+	g.log_msg("  Handlanger in %s besiegt." % g.locations[loc_index].name)
+	_mission_progress(g, Sym.THUG,loc_index,slot)
+
+
+static func rescue_civilian(g: GameController, loc_index: int) -> void:
+	var slot: int = g.locations[loc_index].tokens.find(Sym.CIVILIAN)
+	if g.locations[loc_index].remove_token(Sym.CIVILIAN):
+		_record_rescue_civilian(g, loc_index, slot)
+
+
+static func _record_rescue_civilian(g: GameController, loc_index: int, slot: int) -> void:
+	g.rescued_total += 1
+	g._update_hunter_slot(loc_index, slot)
+	if g.turn.get("rescue_move_reward", false) and not g.villain.resolving and g.active_hero() != null:
+		g.active_hero().tokens[Sym.MOVE] += 1
+	g.log_msg("  Zivilist in %s gerettet." % g.locations[loc_index].name)
+	# After the ninth rescue there is no longer a destination on the dashboard.
+	if not _mission_progress(g, Sym.CIVILIAN,loc_index,slot) and g.comic_animations:
+		g.cue({"kind":"rescue","location":loc_index,"slot":slot})
+
+
+## Both paid attacks and card effects pass through here. Snapshot each hit
+## before a multi-hit special can reduce the same henchman to zero.
+static func contribute_threat(g: GameController, loc: LocationState, symbol: String) -> bool:
+	if not loc.has_active_threat() or not loc.threat.needs(symbol) or (loc.threat.henchman and not g.can_hit_henchman(loc)):
+		return false
+	var done := loc.threat.contribute(symbol)
+	if not g.comic_animations and loc.threat.henchman and symbol == Sym.ATTACK:
+		g.cue({"kind":"punch"})
+	if g.comic_animations and loc.threat.henchman and symbol == Sym.ATTACK:
+		var hero := g.active_hero()
+		g.cue({"kind":"henchman_hit","location":loc.index,"health":loc.threat.remaining_health(),
+			"hero":hero.index if hero and hero.location == loc.index else -1,"cleared":done})
+	return done
+
+
+static func _threat_cleared(g: GameController, loc: LocationState) -> void:
+	g.crisis_tokens.erase(loc.threat)
+	if g.villain != null and not g.villain.cleared_threats.is_empty():
+		for data in g.db.villains[g.villain.id].threats:
+			if data.id == loc.threat.id:
+				g.villain.threat_deck.append(ThreatCard.from_dict(data))
+				if g.villain.cleared_threats == "shuffle_back":
+					g._shuffle(g.villain.threat_deck)
+				break
+	g.log_msg("  [color=#81c784]Bedrohung \"%s\" beseitigt! Ortseffekt von %s ist frei.[/color]" % [loc.threat.name, loc.name])
+	if g.gauntlet.needs("threat"):
+		g._add_steps([g.gauntlet.assign_threat.bind(g, loc.index)])
+	else:
+		_mission_progress(g, "threat",loc.index,-1)
+
+
+static func damage_villain(g: GameController, amount: int) -> void:
+	if amount <= 0 or not VillainPlan.can_take_damage(true, g.villain, g.locations, g.crisis_tokens):
+		return
+	if not g.turn.get("precision_shot", false) and not g.turn.get("armor_used", false) and (g.has_threat_rule("super_tough") or g.locations[g.villain.location].has_passive("masterful_fighter")):
+		g.turn["armor_used"] = true
+		amount -= 1
+		g.log_msg("  %s ignoriert den ersten Treffer." % g.villain.name)
+		if amount <= 0:
+			return
+	if g.has_threat_rule("no_win"):
+		amount = mini(amount, g.villain.health - 1)
+		if amount <= 0:
+			g.log_msg("  Diversion verhindert den letzten Treffer.")
+			return
+	g.cue({"kind":"damage","actor":g.villain,"amount":amount})
+	g.villain.health = maxi(0, g.villain.health - amount)
+	g.log_msg("  %s erleidet %d Schaden (%d/%d)." % [g.villain.name, amount, g.villain.health, g.villain.max_health])
+	if g.villain.health <= 0:
+		g._win("%s wurde besiegt!" % g.villain.name)
+	elif g.locations[g.villain.location].has_passive("trickster"):
+		g.queue_effects([{"op":"damage_heroes", "where":"here"}], {"location":g.villain.location})
+
+
+static func _mission_progress(g: GameController, counter: String, location: int, slot: int) -> bool:
+	if g.has_threat_rule("block_" + counter):
+		g.log_msg("  Kingpins Gefahr verhindert den Missionsfortschritt.")
+		return false
+	for m in g.missions:
+		if m["counter"] == counter and not m["complete"]:
+			m["progress"] += 1
+			g.cue({"kind":"transfer","token":counter,"location":location,"slot":slot,"progress":m.progress,"total":m.slots})
+			if m["progress"] >= m["slots"]:
+				m["complete"] = true
+				g.missions_completed += 1
+				g.log_msg("[color=#81c784][b]Mission erfuellt: %s![/b][/color]" % m["name"])
+				if g.missions_completed == 3 and g.gauntlet.enabled and not g.gauntlet.finale:
+					g.gauntlet.unlock(g, g.gauntlet.bonus)
+				var rewards: Array = g.scenario.get("mission_rewards", [])
+				var idx := g.missions_completed - 1
+				if idx == 1 and g.villain != null and g.villain.invulnerable:
+					g.log_msg("  Zweite Mission · %s verliert den obersten Masterplan." % g.villain.name)
+					for plan in g.villain.deck.cards:
+						if not g.gauntlet.marker(plan):
+							g.villain.deck.cards.erase(plan)
+							break
+					if not g._has_normal_plans():
+						g._win("Dormammus Masterpläne sind erschöpft.")
+				elif idx < rewards.size():
+					g.log_msg("  " + str(rewards[idx].get("text", "")))
+					g.queue_effects(rewards[idx].get("effects", []), {})
+			return true
+	return false
