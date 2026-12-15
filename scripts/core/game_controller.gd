@@ -38,6 +38,8 @@ var crisis_tokens: Dictionary = {}
 var villain_interval := 3
 var villain_delay := 0
 var skip_villain_move := false
+var skip_next_plan := false
+var plan_luck_hero: HeroState
 var villain_damageable := false
 var hero_cards_since_villain := 0
 var current_hero := 0
@@ -385,6 +387,7 @@ func blind_plan() -> void:
 	var card := _draw_plan()
 	if card == null:
 		return
+	skip_next_plan = false
 	storyline.append({"type":"villain", "card":card, "facedown":true})
 	log_msg("  Ein Masterplan wird verdeckt angelegt.")
 	cue({"kind":"notice", "title":villain.name, "message":"Ein zusätzlicher Masterplan wird verdeckt angelegt."})
@@ -414,6 +417,31 @@ func _play_plan() -> void:
 	var card := _draw_plan()
 	if card == null:
 		return
+	if skip_next_plan:
+		skip_next_plan = false
+		turn_started.emit(villain.id, villain.name)
+		storyline.append({"type":"villain", "card":card, "facedown":true})
+		log_msg("  Avatar of Life · Masterplan verdeckt, ohne Effekt.")
+		cue({"kind":"notice", "title":"Avatar of Life", "message":"Der Masterplan wird verdeckt gespielt."})
+		_add_steps([_end_plan])
+		return
+	if plan_luck_hero != null:
+		var chooser := plan_luck_hero
+		plan_luck_hero = null
+		var has_replacement: bool = villain.deck.cards.any(func(c): return not gauntlet.marker(c))
+		if has_replacement:
+			var choose := func(replace: bool):
+				if replace:
+					villain.deck.put_bottom(card)
+					_add_steps([_play_plan])
+				else:
+					_resolve_revealed_plan(card)
+			ask("Black Cat · " + card.describe(), [{"label":"Masterplan behalten","value":false,"art":card.art},{"label":"Unter das Deck legen und neu ziehen","value":true,"art":card.art}], choose, chooser, "masterplan")
+			return
+	_resolve_revealed_plan(card)
+
+
+func _resolve_revealed_plan(card: MasterPlanCard) -> void:
 	villain.resolving = true
 	turn_started.emit(villain.id, villain.name)
 	storyline.append({"type": "villain", "card": card})
@@ -706,7 +734,7 @@ func _play_card(index: int) -> void:
 			pool[sym] -= 1
 			turn.pool_spent[sym] = int(turn.pool_spent.get(sym, 0)) + 1,h)
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
-	if card.special_effects.size() == 1 and card.special_effects[0].get("op") == "turn_ability":
+	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life"]:
 		turn["special_used"] = true
 		log_msg("  Aktiver Spezialeffekt: " + card.special_text)
 		queue_effects(card.special_effects, {"hero":h,"location":h.location})
@@ -1218,10 +1246,10 @@ func damage_hero(h: HeroState, amount: int) -> void:
 		return
 	if locations[h.location].has_passive("extra_damage"):
 		amount += 1
-	if h.protect_last_card:
+	if protects_last_card(h):
 		amount = mini(amount, maxi(0, h.hand.size() - 1))
 		if amount <= 0:
-			log_msg("  Toony Essence schützt die letzte Handkarte.")
+			log_msg("  Die letzte Handkarte ist geschützt.")
 			return
 	if not h.hand.is_empty() and locations[h.location].has_passive("crisis_on_hit"):
 		add_crisis(h)
@@ -1233,8 +1261,19 @@ func damage_hero(h: HeroState, amount: int) -> void:
 	_add_steps(steps)
 
 
+func protects_last_card(h: HeroState) -> bool:
+	if h.protect_last_card:
+		return true
+	for entry in storyline:
+		if entry.get("type") == "hero" and entry.get("hero") == h and not entry.get("facedown", false):
+			var card: HeroCard = entry.card
+			if card.special_effects.any(func(effect): return effect.get("op") == "immortality"):
+				return true
+	return false
+
+
 func _discard_for_damage(h: HeroState) -> void:
-	if h.ko or h.hand.is_empty() or (h.protect_last_card and h.hand.size() == 1):
+	if h.ko or h.hand.is_empty() or (protects_last_card(h) and h.hand.size() == 1):
 		return
 	var options: Array = []
 	for i in h.hand.size():

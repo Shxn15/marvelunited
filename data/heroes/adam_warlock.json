@@ -1,0 +1,137 @@
+{
+  "id": "adam_warlock",
+  "name": "Adam Warlock",
+  "color": "#d5a333",
+  "model": "",
+  "texture": "",
+  "description": "Adam Warlock",
+  "teams": [
+    "Guardians of the Galaxy"
+  ],
+  "deck": [
+    {
+      "id": "adam_warlock_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/01.webp"
+    },
+    {
+      "id": "adam_warlock_02",
+      "name": "Bewegung + Bewegung",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/02.webp"
+    },
+    {
+      "id": "adam_warlock_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/03.webp"
+    },
+    {
+      "id": "adam_warlock_04",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/04.webp"
+    },
+    {
+      "id": "adam_warlock_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/05.webp"
+    },
+    {
+      "id": "adam_warlock_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/06.webp"
+    },
+    {
+      "id": "adam_warlock_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/07.webp"
+    },
+    {
+      "id": "adam_warlock_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/08.webp"
+    },
+    {
+      "id": "adam_warlock_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/09.webp"
+    },
+    {
+      "id": "adam_warlock_10",
+      "name": "Quantum Magic",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/10.webp",
+      "special": {
+        "text": "Sieh die obersten drei Masterplan-Karten an und lege sie in beliebiger Reihenfolge zurück.",
+        "effects": [
+          {
+            "op": "quantum_magic"
+          }
+        ]
+      }
+    },
+    {
+      "id": "adam_warlock_11",
+      "name": "Immortality",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/adam_warlock/cards/11.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, kannst du nicht gezwungen werden, deine letzte Handkarte abzuwerfen.",
+        "effects": [
+          {
+            "op": "immortality"
+          }
+        ]
+      }
+    },
+    {
+      "id": "adam_warlock_12",
+      "name": "Avatar of Life",
+      "symbols": [],
+      "art": "res://assets/heroes/adam_warlock/cards/12.webp",
+      "special": {
+        "text": "Die nächste Masterplan-Karte wird verdeckt und ohne Effekt gespielt.",
+        "effects": [
+          {
+            "op": "avatar_of_life"
+          }
+        ]
+      }
+    }
+  ]
+}

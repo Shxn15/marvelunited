@@ -51,6 +51,11 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("private_investigator", _private_investigator)
 	library.register("turn_ability", _turn_ability)
 	library.register("hunter_skills", _hunter_skills)
+	library.register("cat_instincts", _cat_instincts)
+	library.register("cat_luck", _cat_luck)
+	library.register("quantum_magic", _quantum_magic)
+	library.register("immortality", _immortality)
+	library.register("avatar_of_life", _avatar_of_life)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -949,3 +954,57 @@ static func _hunter_skills(game, _p: Dictionary, ctx: Dictionary) -> void:
 		game.turn["hunter_target"] = target
 		game.log_msg("  Hunter Skills · Angriffe gegen das gewählte Einzelziel werden verdoppelt.")
 	game.ask("Hunter Skills · Einzelziel auswählen", options, choose, ctx.hero, "option")
+
+static func _cat_instincts(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	game._add_steps([_cat_token.bind(game, hero), _cat_token.bind(game, hero)])
+
+
+static func _cat_token(game, hero: HeroState) -> void:
+	var options := []
+	for symbol in [Sym.MOVE, Sym.ATTACK, Sym.HEROIC]:
+		options.append({"label":Sym.label(symbol), "value":symbol})
+	var gain := func(symbol: String):
+		hero.tokens[symbol] += 1
+	game.ask("Cat Instincts · Marker auswählen", options, gain, hero, "option")
+
+
+static func _cat_luck(game, _p: Dictionary, ctx: Dictionary) -> void:
+	game.plan_luck_hero = ctx.hero
+
+
+static func _avatar_of_life(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	game.skip_next_plan = true
+
+
+static func _immortality(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	game.log_msg("  Immortality schützt die letzte Handkarte, solange die Karte offen ausliegt.")
+
+
+static func _quantum_magic(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var slots: Array = []
+	var cards: Array = []
+	for i in game.villain.deck.size():
+		var card: MasterPlanCard = game.villain.deck.cards[i]
+		if game.gauntlet.marker(card):
+			continue
+		slots.append(i)
+		cards.append(card)
+		if slots.size() == 3:
+			break
+	_quantum_order(game, ctx.hero, slots, cards)
+
+
+static func _quantum_order(game, hero: HeroState, slots: Array, cards: Array) -> void:
+	if slots.is_empty():
+		return
+	var options := []
+	for i in cards.size():
+		var card: MasterPlanCard = cards[i]
+		options.append({"label":card.describe(), "value":i, "art":card.art})
+	var choose := func(i: int):
+		var slot: int = slots.pop_front()
+		var card: MasterPlanCard = cards.pop_at(i)
+		game.villain.deck.cards[slot] = card
+		_quantum_order(game, hero, slots, cards)
+	game.ask("Quantum Magic · Nächste Karte festlegen", options, choose, hero, "option")

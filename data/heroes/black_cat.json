@@ -1,0 +1,160 @@
+{
+  "id": "black_cat",
+  "name": "Black Cat",
+  "color": "#67a9ad",
+  "model": "",
+  "texture": "",
+  "description": "Black Cat",
+  "teams": [
+    "Spider-Verse"
+  ],
+  "deck": [
+    {
+      "id": "black_cat_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/01.webp"
+    },
+    {
+      "id": "black_cat_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/02.webp"
+    },
+    {
+      "id": "black_cat_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/03.webp"
+    },
+    {
+      "id": "black_cat_04",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/04.webp"
+    },
+    {
+      "id": "black_cat_05",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/05.webp"
+    },
+    {
+      "id": "black_cat_06",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/06.webp"
+    },
+    {
+      "id": "black_cat_07",
+      "name": "Cat Instincts",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/07.webp",
+      "special": {
+        "text": "Erhalte zwei beliebige Marker aus Angriff, Heldentat oder Bewegung.",
+        "effects": [
+          {
+            "op": "cat_instincts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_cat_08",
+      "name": "Cat Instincts",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/08.webp",
+      "special": {
+        "text": "Erhalte zwei beliebige Marker aus Angriff, Heldentat oder Bewegung.",
+        "effects": [
+          {
+            "op": "cat_instincts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_cat_09",
+      "name": "Cat Luck",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/09.webp",
+      "special": {
+        "text": "Wenn die nächste Masterplan-Karte aufgedeckt wird, darfst du sie unter das Deck legen und stattdessen eine andere ziehen.",
+        "effects": [
+          {
+            "op": "cat_luck"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_cat_10",
+      "name": "Cat Luck",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/10.webp",
+      "special": {
+        "text": "Wenn die nächste Masterplan-Karte aufgedeckt wird, darfst du sie unter das Deck legen und stattdessen eine andere ziehen.",
+        "effects": [
+          {
+            "op": "cat_luck"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_cat_11",
+      "name": "Cat Claws",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/11.webp",
+      "special": {
+        "text": "Wenn die nächste Masterplan-Karte aufgedeckt wird, darfst du sie unter das Deck legen und stattdessen eine andere ziehen.",
+        "effects": [
+          {
+            "op": "cat_luck"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_cat_12",
+      "name": "Cat Claws",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_cat/cards/12.webp",
+      "special": {
+        "text": "Wenn die nächste Masterplan-Karte aufgedeckt wird, darfst du sie unter das Deck legen und stattdessen eine andere ziehen.",
+        "effects": [
+          {
+            "op": "cat_luck"
+          }
+        ]
+      }
+    }
+  ]
+}

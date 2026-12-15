@@ -54,6 +54,7 @@ func run() -> void:
 	test_last_three()
 	test_batch_two_initial()
 	test_batch_two_turn_effects()
+	test_plan_heroes()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -598,4 +599,41 @@ func test_batch_two_turn_effects() -> void:
 	choose_value(g, {"kind":"villain"})
 	g.perform({"kind":"attack_villain"})
 	assert(g.villain.health == health - 2)
+	g.abandon()
+
+func test_plan_heroes() -> void:
+	for id in ["black_cat", "adam_warlock"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("black_cat", 7)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, Sym.MOVE)
+	choose_value(g, Sym.HEROIC)
+	assert(g.active_hero().tokens[Sym.MOVE] == 1)
+	assert(g.active_hero().tokens[Sym.HEROIC] == 1)
+	g.abandon()
+	g = fixture("black_cat", 9)
+	g.perform({"kind":"play","index":0})
+	assert(g.plan_luck_hero == g.active_hero())
+	g.abandon()
+	g = fixture("adam_warlock", 11)
+	g.perform({"kind":"play","index":0})
+	assert(g.protects_last_card(g.active_hero()))
+	g.storyline.back()["facedown"] = true
+	assert(not g.protects_last_card(g.active_hero()))
+	g.abandon()
+	g = fixture("adam_warlock", 12)
+	g.perform({"kind":"play","index":0})
+	var plan := MasterPlanCard.new()
+	plan.name = "Verdeckt"
+	g.villain.deck.cards = [plan]
+	g._play_plan()
+	assert(g.storyline.back().get("facedown", false))
+	assert(not g.skip_next_plan)
 	g.abandon()
