@@ -61,6 +61,7 @@ func run() -> void:
 	test_remote_heroes()
 	test_marksman_heroes()
 	test_director_duck()
+	test_moon_spider()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -851,4 +852,45 @@ func test_director_duck() -> void:
 	g.active_hero().tokens[Sym.WILD] = 2
 	assert(not g._pool_has(Sym.ATTACK))
 	assert(not g.get_actions().any(func(a): return a.kind == "attack_thug" or a.kind == "attack_villain"))
+	g.abandon()
+
+func test_moon_spider() -> void:
+	for id in ["moon_knight", "spider_man_2099"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("moon_knight",10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.turn.pool[Sym.WILD] == 1)
+	g.abandon()
+	g = fixture("moon_knight",11)
+	g.perform({"kind":"play","index":0})
+	var count := g.active_hero().hand.size()
+	g.damage_hero(g.active_hero(),2)
+	g.process()
+	choose_value(g,3)
+	assert(g.active_hero().location == 3 and g.active_hero().hand.size() == count)
+	g.abandon()
+	g = fixture("moon_knight",12)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.active_hero().hand.size() == 3)
+	g.abandon()
+	g = fixture("spider_man_2099",10)
+	g.locations[3].tokens = [Sym.CIVILIAN]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.locations[3].tokens.is_empty() and g.active_hero().location == 0)
+	g.abandon()
+	g = fixture("spider_man_2099",11)
+	g.perform({"kind":"play","index":0})
+	count = g.active_hero().hand.size()
+	g.damage_hero(g.active_hero(),2)
+	g.process()
+	assert(g.active_hero().hand.size() == count)
 	g.abandon()

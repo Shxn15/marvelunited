@@ -81,6 +81,12 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("director_of_shield", _director_of_shield)
 	library.register("neutron_disintegrator", _neutron_disintegrator)
 	library.register("nice_duck", _nice_duck)
+	library.register("khonshu_power", _khonshu_power)
+	library.register("moon_knight_suit", _moon_knight_suit)
+	library.register("reshuffle_hand", _reshuffle_hand)
+	library.register("lyla_assistance", _lyla_assistance)
+	library.register("enhanced_senses", _enhanced_senses)
+	library.register("claws_2099", _claws_2099)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -1402,3 +1408,46 @@ static func _nice_duck(game, _p: Dictionary, ctx: Dictionary) -> void:
 	if game.villain.location == hero.location and game.can_damage_villain():
 		steps.append(_hit.bind(game,hero.location,"villain",2))
 	game._add_steps(steps)
+
+static func _khonshu_power(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var count := 0
+	for entry in game.storyline:
+		if entry.get("hero") == hero and not entry.get("facedown", false) and entry.card.has_special():
+			count += 1
+	_bonus_actions(game,{"tokens":{Sym.WILD:count}},ctx)
+
+
+static func _moon_knight_suit(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	hero.moon_knight_suit = true
+
+
+static func _reshuffle_hand(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	hero.deck.cards.append_array(hero.hand)
+	hero.hand.clear()
+	hero.deck.shuffle(game.rng)
+	hero.draw_cards(3)
+
+
+static func _lyla_assistance(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	for loc in game.locations:
+		if not _heroic_targets(game,hero,loc,1).is_empty():
+			options.append({"label":loc.name,"value":loc.index})
+	var choose := func(index: int):
+		_heroic_at(game,hero,index,1)
+	game.ask("LYLA Assistance · Zielort wählen",options,choose,hero,"location")
+
+
+static func _enhanced_senses(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	hero.invulnerable = true
+
+
+static func _claws_2099(game, _p: Dictionary, ctx: Dictionary) -> void:
+	game.turn["precision_shot"] = true
+	var hero: HeroState = ctx.hero
+	_attack(game,hero,hero.location,2,true)

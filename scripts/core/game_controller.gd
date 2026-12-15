@@ -676,6 +676,7 @@ func _start_hero_turn() -> void:
 	h.protect_last_card = false
 	h.bodyguard = false
 	h.martial_artist = false
+	h.moon_knight_suit = false
 	log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
 	var tile: LocationState = locations[h.location]
 	if not h.ko and tile.has_active_threat() and tile.threat.trigger == "hero_starts" and villain.id == "ronan":
@@ -766,7 +767,7 @@ func _play_card(index: int) -> void:
 			pool[sym] -= 1
 			turn.pool_spent[sym] = int(turn.pool_spent.get(sym, 0)) + 1,h)
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
-	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster", "psionic_field", "orb_agamotto", "astral_projection", "empathic_manipulation", "elongation", "appearance_alteration", "master_marksman", "martial_artist"]:
+	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster", "psionic_field", "orb_agamotto", "astral_projection", "empathic_manipulation", "elongation", "appearance_alteration", "master_marksman", "martial_artist", "moon_knight_suit", "enhanced_senses"]:
 		turn["special_used"] = true
 		log_msg("  Aktiver Spezialeffekt: " + card.special_text)
 		queue_effects(card.special_effects, {"hero":h,"location":h.location})
@@ -1365,6 +1366,9 @@ func _apply_hero_damage(h: HeroState, amount: int) -> void:
 		log_msg("  Psionic Energy Field verhindert einen Schaden bei " + h.name + ".")
 		if amount <= 0:
 			return
+	if h.moon_knight_suit:
+		_add_steps([_moon_suit_evade.bind(h)])
+		return
 	if h.martial_artist and not HeroEffects._targets(self,h.location,1).is_empty():
 		_add_steps([_redirect_martial_damage.bind(h, amount)])
 		return
@@ -1596,3 +1600,15 @@ func _redirect_martial_damage(h: HeroState, amount: int) -> void:
 		if amount > 1:
 			_add_steps([_redirect_martial_damage.bind(h, amount - 1)])
 	ask("Martial Artist · Schaden umleiten", options, choose, h, "option")
+
+func _moon_suit_evade(h: HeroState) -> void:
+	if h.ko or h.eliminated or game_over:
+		return
+	var options := []
+	for loc in locations:
+		if loc.index != h.location:
+			options.append({"label":loc.name,"value":loc.index})
+	var choose := func(index: int):
+		move_hero(h,index)
+		log_msg("  Moon Knight’s Suit verhindert den Schaden.")
+	ask("Moon Knight’s Suit · Ausweichort wählen", options, choose, h, "location")

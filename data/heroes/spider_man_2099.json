@@ -1,0 +1,139 @@
+{
+  "id": "spider_man_2099",
+  "name": "Spider-Man 2099",
+  "color": "#d33a43",
+  "model": "",
+  "texture": "",
+  "description": "Spider-Man 2099",
+  "teams": [
+    "Spider-Verse"
+  ],
+  "deck": [
+    {
+      "id": "spider_man_2099_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/01.webp"
+    },
+    {
+      "id": "spider_man_2099_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/02.webp"
+    },
+    {
+      "id": "spider_man_2099_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/03.webp"
+    },
+    {
+      "id": "spider_man_2099_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/04.webp"
+    },
+    {
+      "id": "spider_man_2099_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/05.webp"
+    },
+    {
+      "id": "spider_man_2099_06",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/06.webp"
+    },
+    {
+      "id": "spider_man_2099_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/07.webp"
+    },
+    {
+      "id": "spider_man_2099_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/08.webp"
+    },
+    {
+      "id": "spider_man_2099_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/09.webp"
+    },
+    {
+      "id": "spider_man_2099_10",
+      "name": "LYLA Assistance",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/10.webp",
+      "special": {
+        "text": "Führe eine Heldentat an einem beliebigen Ort aus.",
+        "effects": [
+          {
+            "op": "lyla_assistance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_2099_11",
+      "name": "Enhanced Senses",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/11.webp",
+      "special": {
+        "text": "Du kannst bis zum Beginn deines nächsten Zugs keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "enhanced_senses"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_2099_12",
+      "name": "Claws",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_2099/cards/12.webp",
+      "special": {
+        "text": "Führe zwei Angriffe gegen einen einzelnen Gegner aus. Dein Schaden kann in diesem Zug nicht reduziert werden.",
+        "effects": [
+          {
+            "op": "claws_2099"
+          }
+        ]
+      }
+    }
+  ]
+}

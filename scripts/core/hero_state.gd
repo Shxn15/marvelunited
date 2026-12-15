@@ -19,6 +19,7 @@ var invulnerable := false
 var protect_last_card := false
 var bodyguard := false
 var martial_artist := false
+var moon_knight_suit := false
 var tokens := {Sym.MOVE: 0, Sym.ATTACK: 0, Sym.HEROIC: 0, Sym.WILD: 0}
 
 
