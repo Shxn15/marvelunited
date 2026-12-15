@@ -10,6 +10,16 @@ const FigureLayout := preload("res://scripts/view/figure_layout.gd")
 const LocationPoolView := preload("res://scripts/view/location_pool_view.gd")
 
 func _init() -> void:
+	var display := preload("res://scripts/view/display_preferences.gd")
+	assert(display.resolutions(Vector2i(1920,1080), Vector2i(1600,900), false).has(Vector2i(1920,1080)))
+	assert(not display.resolutions(Vector2i(1920,1080), Vector2i(1600,900), false).has(Vector2i(2560,1440)))
+	assert(display.resolutions(Vector2i(2560,1440), Vector2i.ZERO, true).has(Vector2i.ZERO))
+	assert(is_equal_approx(display.render_scale(Vector2i(1920,1080), Vector2i(2560,1440)), 0.75))
+	assert(display.render_scale(Vector2i.ZERO, Vector2i(2560,1440)) == 1.0)
+	var display_path := "user://module_test_display.cfg"
+	assert(display.save_preferences(true, Vector2i(1920,1080), display_path) == OK)
+	assert(display.load_preferences(display_path) == {"fullscreen": true, "resolution": Vector2i(1920,1080)})
+	DirAccess.remove_absolute(display_path)
 	assert(CameraMath.limit_focus(Vector3(30, 5, -30), false, 0, 22) == Vector3(22, 0, -22))
 	assert(is_equal_approx(CameraMath.limit_focus(Vector3(30, 5, 30), true, 0, 22).length(), 10.2))
 	assert(is_equal_approx(CameraMath.limit_focus(Vector3(30, 5, 30), true, 1, 22).length(), 15.2))

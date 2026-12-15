@@ -26,10 +26,6 @@ var park_enabled := false
 var traffic_enabled := true
 var calm_camera := false
 var _camera_menu: PopupMenu
-var _music_dialog: AcceptDialog
-var _music_slider: HSlider
-var _music_percent: Label
-var _music_track: Label
 
 const RIGHT_W := 428
 const TOP_H := 92
@@ -165,14 +161,13 @@ func _build_storyline() -> void:
 	_camera_menu.add_check_item("Manhattan · Autos fahren", 51)
 	_camera_menu.set_item_checked(_camera_menu.get_item_index(51), traffic_enabled)
 	_camera_menu.add_separator()
-	_camera_menu.add_item("Musiklautstärke …", 10)
+	_camera_menu.add_item("Anzeige & Audio …", 10)
 	_camera_menu.add_item("Musikordner öffnen", 11)
 	_camera_menu.add_item("Nächster Song", 12)
 	_camera_menu.add_separator()
 	_camera_menu.add_item("Kameraempfindlichkeit …", 20)
 	_camera_menu.add_check_item("Dynamische Kamera (experimentell)", 21)
 	_camera_menu.set_item_checked(_camera_menu.get_item_index(21), dynamic_camera)
-	_camera_menu.add_item("Soundeffekte …", 22)
 	_camera_menu.add_item("Eigene Schrift / Sounds · Ordner öffnen", 53)
 	_camera_menu.add_check_item("Comic-Animationen (statt klassisch)", 52)
 	_camera_menu.set_item_checked(_camera_menu.get_item_index(52), comic_animations)
@@ -240,9 +235,6 @@ func _select_camera_mode(id: int) -> void:
 			_camera_menu.set_item_checked(_camera_menu.get_item_index(21), dynamic_camera)
 			_save_camera_preferences()
 			return
-		22:
-			_sound_slider()
-			return
 		30:
 			save_requested.emit()
 			return
@@ -253,7 +245,7 @@ func _select_camera_mode(id: int) -> void:
 			_confirm_leave("Partie aufgeben und zur Charakterauswahl zurückkehren?", func(): menu_requested.emit())
 			return
 	if id == 10:
-		_show_music_settings()
+		preload("res://scripts/view/game_options.gd").show_settings(self)
 		return
 	if id == 11:
 		_open_music_folder()
@@ -274,75 +266,10 @@ func _select_camera_mode(id: int) -> void:
 	camera_mode_changed.emit(calm_camera)
 
 
-func _show_music_settings() -> void:
-	var music = get_node_or_null("/root/MusicManager")
-	if music == null:
-		return
-	if _music_dialog == null:
-		_music_dialog = AcceptDialog.new()
-		HudSkin.dialog(_music_dialog)
-		_music_dialog.title = "Hintergrundmusik"
-		_music_dialog.exclusive = true
-		_music_dialog.get_ok_button().text = "Schließen"
-		_root.add_child(_music_dialog)
-		var content := VBoxContainer.new()
-		content.custom_minimum_size = Vector2(360, 0)
-		content.add_theme_constant_override("separation", 12)
-		_music_dialog.add_child(content)
-		var row := HBoxContainer.new()
-		content.add_child(row)
-		var label := Label.new()
-		label.text = "Musiklautstärke"
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
-		_music_percent = Label.new()
-		row.add_child(_music_percent)
-		_music_slider = HSlider.new()
-		HudSkin.slider(_music_slider)
-		_music_slider.min_value = 0
-		_music_slider.max_value = 100
-		_music_slider.step = 1
-		_music_slider.value_changed.connect(_change_music_volume)
-		content.add_child(_music_slider)
-		_music_track = Label.new()
-		_music_track.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_music_track.custom_minimum_size.x = 360
-		content.add_child(_music_track)
-		var skip := Button.new()
-		HudSkin.button(skip,"btn_paper",16,HudSkin.INK)
-		skip.custom_minimum_size.y = 36
-		skip.text = "Nächster Song  ›"
-		skip.pressed.connect(_skip_music)
-		content.add_child(skip)
-		music.track_changed.connect(_refresh_music_track)
-		var folder := Button.new()
-		HudSkin.button(folder,"btn_paper",16,HudSkin.INK)
-		folder.custom_minimum_size.y = 36
-		folder.text = "Musikordner der aktuellen Map öffnen"
-		folder.pressed.connect(_open_music_folder)
-		content.add_child(folder)
-	_music_slider.set_value_no_signal(music.music_volume)
-	_music_percent.text = "%d%%" % roundi(music.music_volume)
-	_refresh_music_track(music.current_track_name())
-	_music_dialog.popup_centered()
-
-
-func _refresh_music_track(track_name: String) -> void:
-	if is_instance_valid(_music_track):
-		_music_track.text = "Läuft gerade: " + track_name if not track_name.is_empty() else "Keine Musikdatei gefunden"
-
-
 func _skip_music() -> void:
 	var music = get_node_or_null("/root/MusicManager")
 	if music != null:
 		music.skip_track()
-
-
-func _change_music_volume(value: float) -> void:
-	var music = get_node_or_null("/root/MusicManager")
-	if music != null:
-		music.set_music_volume(value)
-	_music_percent.text = "%d%%" % roundi(value)
 
 
 func _open_music_folder() -> void:
@@ -417,20 +344,6 @@ func _camera_sliders() -> void:
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
 
-
-func _sound_slider() -> void:
-	if _session == null:
-		return
-	var dialog := AcceptDialog.new()
-	HudSkin.dialog(dialog)
-	dialog.title = "Soundeffekte"
-	add_child(dialog)
-	var box := VBoxContainer.new()
-	dialog.add_child(box)
-	_add_preference(box, "Lautstärke (0–1)", _session.sound_volume, 0.0, 1.0, _session.set_sound_volume)
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered()
 
 
 func _build_controls() -> void:

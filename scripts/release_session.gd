@@ -37,6 +37,7 @@ func _ready() -> void:
 		sound_volume = clampf(float(config.get_value("audio", "effects", 0.35)), 0.0, 1.0)
 	if DisplayServer.get_name() == "headless":
 		return
+	preload("res://scripts/view/display_preferences.gd").restore(get_tree().root)
 	for i in 4:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
@@ -50,7 +51,12 @@ func set_sound_volume(value: float) -> void:
 	sound_volume = clampf(value, 0.0, 1.0)
 	var config := ConfigFile.new()
 	config.set_value("audio", "effects", sound_volume)
-	config.save(AUDIO_CONFIG)
+	if config.save(AUDIO_CONFIG) != OK:
+		push_warning("Soundeffektlautstärke konnte nicht gespeichert werden.")
+	for player in _players:
+		player.volume_db = -80.0 if sound_volume <= 0.0 else linear_to_db(sound_volume) - 8.0
+		if sound_volume <= 0.0:
+			player.stop()
 	sound("click")
 
 func sound(key: String) -> void:

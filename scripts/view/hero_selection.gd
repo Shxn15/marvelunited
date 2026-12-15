@@ -112,7 +112,11 @@ func setup(db: ContentDB, start: Callable) -> void:
 	var canvas := SelectionLayout.make_canvas(background)
 	SelectionLayout.place(canvas, Brand.new(), Rect2(76,20,131,84))
 	SelectionLayout.make_line(canvas,Rect2(231,31,2,63))
-	SelectionLayout.make_label(canvas,"CHARAKTERAUSWAHL",49,Rect2(258,18,722,80))
+	SelectionLayout.make_label(canvas,"CHARAKTERAUSWAHL",49,Rect2(258,18,650,80))
+	var options := SelectionLayout.make_button(canvas,"OPTIONEN",Rect2(925,31,155,57),"ice",19)
+	options.pressed.connect(func():
+		if not _gallery and not _launching:
+			preload("res://scripts/view/game_options.gd").show_settings(self))
 	SelectionLayout.make_label(canvas,"TEAMGRÖSSE",21,Rect2(1096,33,160,50),TableStyle.PAPER,TableStyle.name_font)
 	var group := ButtonGroup.new()
 	for n in [2,3,4]:
