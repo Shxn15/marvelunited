@@ -1,0 +1,138 @@
+{
+  "id": "yondu",
+  "name": "Yondu",
+  "color": "#49abd1",
+  "model": "",
+  "texture": "",
+  "description": "Yondu",
+  "teams": [
+    "Guardians of the Galaxy"
+  ],
+  "deck": [
+    {
+      "id": "yondu_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/yondu/cards/01.webp"
+    },
+    {
+      "id": "yondu_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/yondu/cards/02.webp"
+    },
+    {
+      "id": "yondu_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/yondu/cards/03.webp"
+    },
+    {
+      "id": "yondu_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/yondu/cards/04.webp"
+    },
+    {
+      "id": "yondu_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/yondu/cards/05.webp"
+    },
+    {
+      "id": "yondu_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/yondu/cards/06.webp"
+    },
+    {
+      "id": "yondu_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/yondu/cards/07.webp"
+    },
+    {
+      "id": "yondu_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/yondu/cards/08.webp"
+    },
+    {
+      "id": "yondu_09",
+      "name": "Turncoat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/yondu/cards/09.webp",
+      "special": {
+        "text": "Du darfst alle Zivilisten und Handlanger an deinem Ort gegeneinander austauschen.",
+        "effects": [
+          {
+            "op": "turncoat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yondu_10",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/yondu/cards/10.webp"
+    },
+    {
+      "id": "yondu_11",
+      "name": "Yaka Arrow Flurry",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/yondu/cards/11.webp",
+      "special": {
+        "text": "Verteile drei Angriffe auf deinen und die benachbarten Orte.",
+        "effects": [
+          {
+            "op": "split_nearby_attack",
+            "amount": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "yondu_12",
+      "name": "Yaka Arrow Whirlwind",
+      "symbols": [],
+      "art": "res://assets/heroes/yondu/cards/12.webp",
+      "special": {
+        "text": "Besiege ab deinem Ort im Uhrzeigersinn je einen Handlanger pro Ort, bis ein Ort ohne Handlanger erreicht wird.",
+        "effects": [
+          {
+            "op": "yaka_whirlwind"
+          }
+        ]
+      }
+    }
+  ]
+}

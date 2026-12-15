@@ -1,0 +1,140 @@
+{
+  "id": "elektra",
+  "name": "Elektra",
+  "color": "#d83430",
+  "model": "",
+  "texture": "",
+  "description": "Elektra",
+  "teams": [
+    "Defenders"
+  ],
+  "deck": [
+    {
+      "id": "elektra_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/elektra/cards/01.webp"
+    },
+    {
+      "id": "elektra_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/elektra/cards/02.webp"
+    },
+    {
+      "id": "elektra_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/elektra/cards/03.webp"
+    },
+    {
+      "id": "elektra_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/elektra/cards/04.webp"
+    },
+    {
+      "id": "elektra_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/elektra/cards/05.webp"
+    },
+    {
+      "id": "elektra_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/elektra/cards/06.webp"
+    },
+    {
+      "id": "elektra_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/elektra/cards/07.webp"
+    },
+    {
+      "id": "elektra_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/elektra/cards/08.webp"
+    },
+    {
+      "id": "elektra_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/elektra/cards/09.webp"
+    },
+    {
+      "id": "elektra_10",
+      "name": "Master Assassin",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/elektra/cards/10.webp",
+      "special": {
+        "text": "Erhalte zwei zusätzliche Angriffsaktionen.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "elektra_11",
+      "name": "Ninja Training",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/elektra/cards/11.webp",
+      "special": {
+        "text": "Erhalte zwei zusätzliche Angriffsaktionen oder verhindere allen Schaden bis zum Beginn deines nächsten Zuges.",
+        "effects": [
+          {
+            "op": "ninja_training"
+          }
+        ]
+      }
+    },
+    {
+      "id": "elektra_12",
+      "name": "Sai",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/elektra/cards/12.webp",
+      "special": {
+        "text": "Führe je einen Angriff an beiden Nachbarorten aus.",
+        "effects": [
+          {
+            "op": "sai"
+          }
+        ]
+      }
+    }
+  ]
+}

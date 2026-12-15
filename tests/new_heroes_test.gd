@@ -51,6 +51,7 @@ func run() -> void:
 	test_batch()
 	test_venom_hero()
 	test_uploaded_heroes()
+	test_last_three()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -398,4 +399,80 @@ func test_uploaded_heroes() -> void:
 	g.perform({"kind":"play","index":0})
 	g.perform({"kind":"special"})
 	assert(g.active_hero().location == 0 and g.locations[1].tokens.is_empty())
+	g.abandon()
+
+
+func test_last_three() -> void:
+	for id in ["vision", "elektra", "yondu"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			assert(ActionArt.front(card) != null, card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("vision", 10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.active_hero().invulnerable)
+	g.abandon()
+	g = fixture("vision", 11)
+	g.locations[1].tokens = [Sym.THUG,Sym.THUG,Sym.CIVILIAN,Sym.CIVILIAN]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.active_hero().tokens[Sym.WILD] == 1)
+	g.abandon()
+	g = fixture("vision", 12)
+	var previous := HeroCard.from_dict({"id":"prior_attack","symbols":["attack","attack"]}, "iron_man")
+	g.storyline.append({"type":"hero","hero":g.heroes[1],"card":previous})
+	g.villain.location = 0
+	var health := g.villain.health
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.villain.health == health - 2)
+	g.abandon()
+	g = fixture("elektra", 10)
+	g.perform({"kind":"play","index":0})
+	var before := g.remaining(Sym.ATTACK)
+	g.perform({"kind":"special"})
+	assert(g.remaining(Sym.ATTACK) == before + 2)
+	g.abandon()
+	g = fixture("elektra", 11)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, true)
+	assert(g.active_hero().invulnerable)
+	g.abandon()
+	g = fixture("elektra", 12)
+	g.villain.location = 3
+	g.locations[1].tokens = [Sym.THUG]
+	g.locations[5].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.locations[1].tokens.is_empty() and g.locations[5].tokens.is_empty())
+	g.abandon()
+	g = fixture("yondu", 9)
+	g.locations[0].tokens = [Sym.THUG,Sym.CIVILIAN,Sym.CIVILIAN]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, true)
+	assert(g.locations[0].tokens == [Sym.CIVILIAN,Sym.THUG,Sym.THUG])
+	g.abandon()
+	g = fixture("yondu", 11)
+	g.villain.location = 3
+	g.locations[0].tokens = [Sym.THUG,Sym.THUG]
+	g.locations[1].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, {"location":1,"kind":"thug"})
+	assert(g.locations[0].tokens.is_empty() and g.locations[1].tokens.is_empty())
+	g.abandon()
+	g = fixture("yondu", 12)
+	g.locations[0].tokens = [Sym.THUG,Sym.THUG]
+	g.locations[1].tokens = [Sym.THUG]
+	g.locations[3].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.locations[0].tokens.size() == 1 and g.locations[1].tokens.is_empty() and g.locations[3].tokens.size() == 1)
 	g.abandon()

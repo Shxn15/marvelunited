@@ -33,6 +33,12 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("double_previous_attack", _double_previous_attack)
 	library.register("transformation", _transformation)
 	library.register("adjacent_heroic", _adjacent_heroic)
+	library.register("evolving_intellect", _evolving_intellect)
+	library.register("solar_gem_blast", _solar_gem_blast)
+	library.register("ninja_training", _ninja_training)
+	library.register("sai", _sai)
+	library.register("turncoat", _turncoat)
+	library.register("yaka_whirlwind", _yaka_whirlwind)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -516,7 +522,7 @@ static func _draw_to_hand_size(game, p: Dictionary, ctx: Dictionary) -> void:
 static func _revenge(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	for offset in range(1, game.locations.size() + 1):
-		var i := (hero.location + offset) % game.locations.size()
+		var i: int = (hero.location + offset) % game.locations.size()
 		var loc: LocationState = game.locations[i]
 		if loc.count(Sym.THUG) > 0 or (loc.has_active_threat() and loc.threat.henchman) or (game.villain.in_play and game.villain.location == i):
 			if i != hero.location:
@@ -555,7 +561,7 @@ static func _split_attack_step(game, hero: HeroState, indices: Array, amount: in
 			_hit(game, i, kind, spent)
 		if amount > spent:
 			game._add_steps([_split_attack_step.bind(game, hero, indices, amount - spent)])
-	game.ask("Chi Augmentation · Angriffsziel", options, hit, hero, "option")
+	game.ask("Spezialangriff · Angriffsziel", options, hit, hero, "option")
 
 
 static func _double_previous_attack(game, _p: Dictionary, ctx: Dictionary) -> void:
@@ -645,3 +651,91 @@ static func _heroic_at(game, hero: HeroState, i: int, amount: int) -> void:
 		if amount > spent:
 			game._add_steps([_heroic_at.bind(game, hero, i, amount - spent)])
 	game.ask("I Am the Help · Heldentat in " + loc.name, options, act, hero, "option")
+
+
+static func _evolving_intellect(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var amount := 0
+	for loc in game.locations:
+		if loc.free_slots() <= 0:
+			amount += 1
+	hero.tokens[Sym.WILD] += amount
+	game.log_msg("  Vision erhält %d Joker-Marker." % amount)
+
+
+static func _solar_amount(game) -> int:
+	var amount := 0
+	var seen := 0
+	for i in range(game.storyline.size() - 1, -1, -1):
+		var entry: Dictionary = game.storyline[i]
+		if entry.get("type") != "hero":
+			continue
+		var symbols: Array = game.story_symbols(entry)
+		amount += symbols.count(Sym.ATTACK)
+		seen += 1
+		if seen == 4:
+			break
+	return amount
+
+
+static func _solar_gem_blast(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var amount := _solar_amount(game)
+	if amount <= 0:
+		return
+	var targets := _targets(game, hero.location, amount)
+	game.ask("Solar Gem Blast · Einzelziel", targets, func(kind: String): _hit(game, hero.location, kind, amount), hero, "option")
+
+
+static func _ninja_training(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var choose := func(protect: bool):
+		if protect:
+			hero.invulnerable = true
+			game.log_msg("  Elektra ist bis zu ihrem nächsten Zug unverwundbar.")
+		else:
+			_bonus_actions(game, {"tokens":{Sym.ATTACK:2}}, ctx)
+	game.ask("Ninja Training", [{"label":"Zwei zusätzliche Angriffe","value":false},{"label":"Unverwundbar werden","value":true}], choose, hero, "option")
+
+
+static func _sai(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var steps := []
+	for i in game.neighbors(hero.location):
+		steps.append(_attack.bind(game, hero, i, 1))
+	game._add_steps(steps)
+
+
+static func _turncoat(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var loc: LocationState = game.locations[hero.location]
+	var swap := func(yes: bool):
+		if not yes:
+			return
+		for i in loc.tokens.size():
+			match loc.tokens[i]:
+				Sym.THUG:
+					loc.tokens[i] = Sym.CIVILIAN
+				Sym.CIVILIAN:
+					loc.tokens[i] = Sym.THUG
+		loc.convert_civilians()
+		game.log_msg("  Yondu tauscht Zivilisten und Handlanger an seinem Ort.")
+	game.ask("Turncoat", [{"label":"Alle austauschen","value":true},{"label":"Nicht austauschen","value":false}], swap, hero, "option")
+
+
+static func _yaka_whirlwind(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	_whirlwind_step(game, hero.location)
+
+
+static func _whirlwind_step(game, i: int) -> void:
+	if game.game_over or game.locations.is_empty():
+		return
+	var loc: LocationState = game.locations[i]
+	var before := loc.count(Sym.THUG)
+	if before <= 0:
+		return
+	game.defeat_thug(i)
+	if loc.count(Sym.THUG) < before:
+		var next: int = (i + 1) % game.locations.size()
+		game._add_steps([_whirlwind_step.bind(game, next)])

@@ -1,0 +1,136 @@
+{
+  "id": "vision",
+  "name": "Vision",
+  "color": "#d64268",
+  "model": "",
+  "texture": "",
+  "description": "Vision",
+  "teams": [
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "vision_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/vision/cards/01.webp"
+    },
+    {
+      "id": "vision_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/vision/cards/02.webp"
+    },
+    {
+      "id": "vision_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/vision/cards/03.webp"
+    },
+    {
+      "id": "vision_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/vision/cards/04.webp"
+    },
+    {
+      "id": "vision_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/vision/cards/05.webp"
+    },
+    {
+      "id": "vision_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/vision/cards/06.webp"
+    },
+    {
+      "id": "vision_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/vision/cards/07.webp"
+    },
+    {
+      "id": "vision_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/vision/cards/08.webp"
+    },
+    {
+      "id": "vision_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/vision/cards/09.webp"
+    },
+    {
+      "id": "vision_10",
+      "name": "Intangibility",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/vision/cards/10.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges erleidest du keinen Schaden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vision_11",
+      "name": "Evolving Intellect",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/vision/cards/11.webp",
+      "special": {
+        "text": "Erhalte einen Joker-Marker für jeden Ort ohne freie Zivilisten-/Handlangerplätze.",
+        "effects": [
+          {
+            "op": "evolving_intellect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vision_12",
+      "name": "Solar Gem Blast",
+      "symbols": [],
+      "art": "res://assets/heroes/vision/cards/12.webp",
+      "special": {
+        "text": "Füge einem Gegner an deinem Ort Schaden in Höhe der Angriffssymbole auf den letzten vier Heldenkarten zu.",
+        "effects": [
+          {
+            "op": "solar_gem_blast"
+          }
+        ]
+      }
+    }
+  ]
+}
