@@ -1,0 +1,140 @@
+{
+  "id": "nick_fury",
+  "name": "Nick Fury",
+  "color": "#5d6876",
+  "model": "",
+  "texture": "",
+  "description": "Nick Fury",
+  "teams": [
+    "S.H.I.E.L.D."
+  ],
+  "deck": [
+    {
+      "id": "nick_fury_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/01.webp"
+    },
+    {
+      "id": "nick_fury_02",
+      "name": "Bewegung + Bewegung",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/02.webp"
+    },
+    {
+      "id": "nick_fury_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/03.webp"
+    },
+    {
+      "id": "nick_fury_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/04.webp"
+    },
+    {
+      "id": "nick_fury_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/05.webp"
+    },
+    {
+      "id": "nick_fury_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/06.webp"
+    },
+    {
+      "id": "nick_fury_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/07.webp"
+    },
+    {
+      "id": "nick_fury_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/08.webp"
+    },
+    {
+      "id": "nick_fury_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/09.webp"
+    },
+    {
+      "id": "nick_fury_10",
+      "name": "Director of S.H.I.E.L.D.",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/10.webp",
+      "special": {
+        "text": "Ein Held deiner Wahl führt sofort zwei Bewegungen aus.",
+        "effects": [
+          {
+            "op": "director_of_shield",
+            "symbol": "move"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nick_fury_11",
+      "name": "Director of S.H.I.E.L.D.",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/11.webp",
+      "special": {
+        "text": "Ein Held deiner Wahl führt sofort zwei Heldentaten aus.",
+        "effects": [
+          {
+            "op": "director_of_shield",
+            "symbol": "heroic"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nick_fury_12",
+      "name": "Director of S.H.I.E.L.D.",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nick_fury/cards/12.webp",
+      "special": {
+        "text": "Ein Held deiner Wahl führt sofort zwei Angriffe aus.",
+        "effects": [
+          {
+            "op": "director_of_shield",
+            "symbol": "attack"
+          }
+        ]
+      }
+    }
+  ]
+}

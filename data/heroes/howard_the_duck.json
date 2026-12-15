@@ -1,0 +1,130 @@
+{
+  "id": "howard_the_duck",
+  "name": "Howard the Duck",
+  "color": "#d48c35",
+  "model": "",
+  "texture": "",
+  "description": "Howard the Duck",
+  "teams": [],
+  "deck": [
+    {
+      "id": "howard_the_duck_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/howard_the_duck/cards/01.webp"
+    },
+    {
+      "id": "howard_the_duck_02",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/howard_the_duck/cards/02.webp"
+    },
+    {
+      "id": "howard_the_duck_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/howard_the_duck/cards/03.webp"
+    },
+    {
+      "id": "howard_the_duck_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/howard_the_duck/cards/04.webp"
+    },
+    {
+      "id": "howard_the_duck_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/howard_the_duck/cards/05.webp"
+    },
+    {
+      "id": "howard_the_duck_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/howard_the_duck/cards/06.webp"
+    },
+    {
+      "id": "howard_the_duck_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/howard_the_duck/cards/07.webp"
+    },
+    {
+      "id": "howard_the_duck_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/howard_the_duck/cards/08.webp"
+    },
+    {
+      "id": "howard_the_duck_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/howard_the_duck/cards/09.webp"
+    },
+    {
+      "id": "howard_the_duck_10",
+      "name": "Big Freaking Gun",
+      "symbols": [],
+      "art": "res://assets/heroes/howard_the_duck/cards/10.webp",
+      "special": {
+        "text": "Führe zwei Angriffe an einem beliebigen Ort aus.",
+        "effects": [
+          {
+            "op": "anywhere_attack",
+            "amount": 2,
+            "title": "Big Freaking Gun"
+          }
+        ]
+      }
+    },
+    {
+      "id": "howard_the_duck_11",
+      "name": "Neutron Disintegrator",
+      "symbols": [],
+      "art": "res://assets/heroes/howard_the_duck/cards/11.webp",
+      "special": {
+        "text": "Füge einem Schurken oder Schergen an deinem Ort Schaden zu, bis er ein Leben hat. Du kannst in diesem Zug keine Angriffssymbole einsetzen.",
+        "effects": [
+          {
+            "op": "neutron_disintegrator"
+          }
+        ]
+      }
+    },
+    {
+      "id": "howard_the_duck_12",
+      "name": "No More Mister Nice Duck!",
+      "symbols": [],
+      "art": "res://assets/heroes/howard_the_duck/cards/12.webp",
+      "special": {
+        "text": "Füge jedem Gegner an deinem Ort zwei Schaden zu.",
+        "effects": [
+          {
+            "op": "nice_duck"
+          }
+        ]
+      }
+    }
+  ]
+}

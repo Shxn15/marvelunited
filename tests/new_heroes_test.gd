@@ -60,6 +60,7 @@ func run() -> void:
 	test_nebula()
 	test_remote_heroes()
 	test_marksman_heroes()
+	test_director_duck()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -820,4 +821,34 @@ func test_marksman_heroes() -> void:
 	g.perform({"kind":"special"})
 	choose_value(g,2)
 	assert(g.locations[1].tokens.is_empty() and g.locations[2].tokens.is_empty() and g.locations[3].tokens.is_empty())
+	g.abandon()
+
+func test_director_duck() -> void:
+	for id in ["nick_fury", "howard_the_duck"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("nick_fury",12)
+	var ally: HeroState = g.heroes[1]
+	ally.location = 2
+	g.locations[2].tokens = [Sym.THUG,Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g,ally)
+	assert(g.locations[2].tokens.is_empty())
+	g.abandon()
+	g = fixture("howard_the_duck",11)
+	g.villain.location = 0
+	g.villain.health = 5
+	g.locations[0].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.villain.health == 1 and g.turn.no_attack_actions)
+	g.active_hero().tokens[Sym.WILD] = 2
+	assert(not g._pool_has(Sym.ATTACK))
+	assert(not g.get_actions().any(func(a): return a.kind == "attack_thug" or a.kind == "attack_villain"))
 	g.abandon()

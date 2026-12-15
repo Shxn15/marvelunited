@@ -78,6 +78,9 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("special_ops_training", _special_ops_training)
 	library.register("heavy_firepower", _heavy_firepower)
 	library.register("precision_shot", _precision_shot)
+	library.register("director_of_shield", _director_of_shield)
+	library.register("neutron_disintegrator", _neutron_disintegrator)
+	library.register("nice_duck", _nice_duck)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -115,6 +118,11 @@ static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 						has_target = true
 				if not has_target:
 					return "An keinem Nachbarort gibt es ein angreifbares Ziel."
+			"neutron_disintegrator":
+				if game.turn.get("attack_action_used", false):
+					return "Diese Fähigkeit muss vor allen Angriffen benutzt werden."
+				if _neutron_targets(game,hero).is_empty():
+					return "Kein angreifbarer Schurke oder Scherge mit mehr als einem Leben am Ort."
 			"quantum_leap":
 				var has_card := false
 				for i in range(game.storyline.size() - 1):
@@ -540,7 +548,7 @@ static func _anywhere_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 	if options.is_empty() and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
 		hit.call(hero.location)
 	else:
-		game.ask("Toony Weapon · Zielort wählen", options, hit, hero, "location")
+		game.ask(str(p.get("title","Toony Weapon")) + " · Zielort wählen", options, hit, hero, "location")
 
 
 static func _draw_to_hand_size(game, p: Dictionary, ctx: Dictionary) -> void:
@@ -1322,3 +1330,75 @@ static func _precision_shot(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.turn["precision_shot"] = true
 	var hero: HeroState = ctx.hero
 	_attack(game, hero, hero.location, 4, true)
+
+static func _director_of_shield(game, p: Dictionary, ctx: Dictionary) -> void:
+	var symbol := str(p.get("symbol", Sym.MOVE))
+	var options := []
+	for hero in game.heroes:
+		if not hero.ko and not hero.eliminated:
+			options.append({"label":hero.name,"value":hero})
+	var choose := func(hero: HeroState):
+		match symbol:
+			Sym.MOVE:
+				var targets := [{"label":"Nicht bewegen","value":hero.location}]
+				var reachable := {}
+				for direction in [-1,1]:
+					var index := hero.location
+					var cost := 0
+					for step in range(2):
+						cost += 2 if game.locations[index].has_passive("entangling_trap") else 1
+						if cost > 2:
+							break
+						index = posmod(index+direction, game.locations.size())
+						reachable[index] = true
+				for index in reachable:
+					targets.append({"label":game.locations[index].name,"value":index})
+				var move := func(index: int):
+					if index != hero.location:
+						game.move_hero(hero,index)
+				game.ask("Director of S.H.I.E.L.D. · Zielort", targets, move, hero, "location")
+			Sym.HEROIC:
+				_heroic_at(game,hero,hero.location,2)
+			Sym.ATTACK:
+				_attack(game,hero,hero.location,2)
+	game.ask("Director of S.H.I.E.L.D. · Held wählen", options, choose, ctx.hero, "hero")
+
+
+static func _neutron_targets(game, hero: HeroState) -> Array:
+	var loc: LocationState = game.locations[hero.location]
+	var options := []
+	if game.villain.location == hero.location and game.can_damage_villain() and game.villain.health > 1:
+		options.append({"label":game.villain.name,"value":"villain"})
+	if game.can_hit_henchman(loc) and loc.threat.remaining_health() > 1:
+		options.append({"label":loc.threat.name,"value":"henchman"})
+	return options
+
+
+static func _neutron_disintegrator(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var loc: LocationState = game.locations[hero.location]
+	var choose := func(kind: String):
+		game.turn["no_attack_actions"] = true
+		if kind == "villain":
+			var damage: int = game.villain.health - 1
+			game.damage_villain(damage)
+			# Armor may prevent a point; the printed effect continues to one health.
+			if game.villain.health > 1 and game.can_damage_villain():
+				game.damage_villain(game.villain.health - 1)
+		else:
+			_hit(game,hero.location,kind,loc.threat.remaining_health()-1)
+	game.ask("Neutron Disintegrator · Gegner wählen", _neutron_targets(game,hero), choose, hero, "option")
+
+
+static func _nice_duck(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var loc: LocationState = game.locations[hero.location]
+	var steps := []
+	if game._person_cost(loc,Sym.THUG) <= 2:
+		for i in loc.count(Sym.THUG):
+			steps.append(_hit.bind(game,hero.location,"thug",2))
+	if game.can_hit_henchman(loc):
+		steps.append(_hit.bind(game,hero.location,"henchman",2))
+	if game.villain.location == hero.location and game.can_damage_villain():
+		steps.append(_hit.bind(game,hero.location,"villain",2))
+	game._add_steps(steps)

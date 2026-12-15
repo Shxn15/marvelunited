@@ -781,6 +781,8 @@ func remaining(sym: String) -> int:
 
 
 func _pool_has(sym: String) -> bool:
+	if sym == Sym.ATTACK and turn.get("no_attack_actions", false):
+		return false
 	return remaining(sym) + remaining(Sym.WILD) > 0
 
 
@@ -811,6 +813,8 @@ func _can_free_hostage(h: HeroState) -> bool:
 
 
 func _threat_cost(loc: LocationState, sym: String) -> int:
+	if sym == Sym.ATTACK and turn.get("no_attack_actions", false):
+		return 0
 	if not loc.has_active_threat() or sym not in Sym.ACTIONS:
 		return 0
 	if loc.threat.henchman:
@@ -831,6 +835,8 @@ func _person_cost(loc: LocationState, token: String) -> int:
 
 
 func _can_remove(loc: LocationState, token: String, sym: String, slot: int = -1) -> bool:
+	if sym == Sym.ATTACK and turn.get("no_attack_actions", false):
+		return false
 	if slot < 0:
 		slot = _preferred_person_slot(loc, token)
 	return slot >= 0 and slot < loc.tokens.size() and loc.tokens[slot] == token and remaining(sym) + remaining(Sym.WILD) >= _paid_person_cost(loc, token, slot)
@@ -881,6 +887,8 @@ func _update_hunter_slot(loc_index: int, slot: int) -> void:
 
 ## Kartensymbol vor Joker, erst danach gespeicherte Aktionsmarker verbrauchen.
 func _pay(sym: String, prefer_wild := false) -> String:
+	if sym == Sym.ATTACK:
+		turn["attack_action_used"] = true
 	return ActionRules.pay(turn, active_hero().tokens, sym, prefer_wild)
 
 
@@ -1057,6 +1065,8 @@ func _do_action(a: Dictionary) -> void:
 		"power_up":
 			var symbol := str(a.get("symbol", ""))
 			if symbol in Sym.ACTIONS and gauntlet.needs(symbol) and _pool_has(symbol):
+				if symbol == Sym.ATTACK:
+					turn["attack_action_used"] = true
 				ActionRules.pay(turn, h.tokens, symbol, wild, true)
 				gauntlet.contribute(self, symbol)
 		"move":
