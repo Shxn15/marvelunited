@@ -15,7 +15,7 @@ Nach dem Upload ChatGPT bitten, die Dateien zu sortieren. Heldenkarten gehören 
 
 Keine vorhandenen Assets ohne Prüfung überschreiben. Unklare Dateien in diesem Ordner lassen und melden. Erfolgreich zugeordnete Dateien können beim Sortieren aus diesem Ordner entfernt werden.
 
-Dieser Ordner ist eine manuell verarbeitete Inbox, kein automatischer Import in das Spiel.
+Dieser Ordner ist eine manuell verarbeitete Inbox, kein automatischer Import in das Spiel. Die Datei `.gdignore` sorgt dafür, dass Godot ihn beim Import überspringt. Was im Spiel erscheinen soll, muss deshalb nach `assets/` einsortiert werden.
 
 ## Weitere Assets
 
