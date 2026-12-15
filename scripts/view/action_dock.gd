@@ -68,7 +68,7 @@ func refresh() -> void:
 	if not visible:
 		return
 	HudSkin.picture(_head,HudSkin.art("hero_ribbon"),Rect2(0,0,252,78))
-	_head.add_child(HudSkin.Portrait.new(hero.id,hero.id == "miles_morales"))
+	_head.add_child(HudSkin.Portrait.new(hero.id,hero.warm_frame))
 	HudSkin.label(_head,hero.name.to_upper(),Rect2(87,9,150,33),24,HudSkin.PAPER,HudSkin.italic)
 	_state = HudSkin.label(_head,"KARTE WÄHLEN",Rect2(87,42,115,22),16,TableStyle.GOLD)
 	if game.crisis_tokens.has(hero):

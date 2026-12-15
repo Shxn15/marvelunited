@@ -17,18 +17,10 @@ static func villain_summary(game: GameController) -> Dictionary:
 		plot = "KRISEN  ×%d" % crises
 	elif v.ko_limit > 0:
 		plot = "K.O.  %d/%d" % [v.ko_count,v.ko_limit]
-	elif v.id == "kingpin":
-		plot = "PLÄNE  %d/6" % v.plans.count(0)
-	elif v.id == "green_goblin":
-		plot = "GEFAHR  %d/6" % game.locations.filter(func(l): return l.has_active_threat()).size()
-	elif v.id == "killmonger":
-		plot = "ORTE  %d/4" % game.locations.filter(func(l): return l.blocked_slots >= 3).size()
-	elif v.id == "venom":
-		plot = "LIMIT  %d" % v.crisis_limit
-	elif v.id == "modok":
-		plot = "OFFEN  %d" % game.storyline.filter(func(e): return e.type == "hero" and not e.get("facedown",false)).size()
-	elif not v.in_play:
-		plot = "ABWESEND"
+	else:
+		plot = v.behaviour.hud_counter(game)
+		if plot.is_empty() and not v.in_play:
+			plot = "ABWESEND"
 	var hp_label := "LEBEN   %d / %d" % [v.health, v.max_health]
 	var s := ""
 	if v.invulnerable:
@@ -36,7 +28,7 @@ static func villain_summary(game: GameController) -> Dictionary:
 		hp_label = "UNVERWUNDBAR"
 		s = "Übersteht den letzten Masterplan."
 	elif not v.in_play:
-		s = "Auf dem Dashboard" if v.id == "hela" else "Außerhalb des Spiels"
+		s = "Auf dem Dashboard" if v.absent_on_dashboard else "Außerhalb des Spiels"
 	elif v.hostages:
 		s = "Entführte schützen Green Goblin · %d" % v.hostages
 	elif game.can_damage_villain():

@@ -11,6 +11,8 @@ const SCALE := 1600.0 / 1920.0
 const BASE := "res://assets/gui/hud/"
 const ACCENTS := {"miles_morales": Color("#354264"), "spider_man": Color("#f42137")}
 # Horizontal centre and width of the face crop, as fractions of the source width.
+## Portrait width inside the frame (small, large) where the art needs more room.
+const SPANS := {"ultron": Vector2(59.0, 73.0)}
 const CROP := {
 	"miles_morales": Vector2(0.405, 0.81), "spider_man": Vector2(0.62, 0.94),
 	"ultron": Vector2(0.52, 0.87), "black_panther": Vector2(0.62, 0.89),
@@ -127,9 +129,8 @@ static func face(canvas: CanvasItem, id: String, image: Texture2D, offset: Vecto
 	var uv := PackedVector2Array()
 	var crop: Vector2 = CROP.get(id,Vector2(0.5,1.0))
 	var origin := Vector2(29.5,3.7) if mini else Vector2(39,5)
-	var span := 54.0 if mini else 66.0
-	if id == "ultron":
-		span = 59.0 if mini else 73.0
+	var spans: Vector2 = SPANS.get(id, Vector2(54.0, 66.0))
+	var span := spans.x if mini else spans.y
 	var dims := image.get_size() if image != null else Vector2.ONE
 	for point: Vector2 in (MINI if mini else LARGE):
 		shape.append(point + offset)

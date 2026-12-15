@@ -12,6 +12,7 @@
     "4": 11
   },
   "bam": {
+    "visual": "thugs",
     "threats_from_board_start": true,
     "text": "Lege 3 Handlanger an Ultrons Ort. Jeder Held dort erleidet 1 Schaden.",
     "effects": [

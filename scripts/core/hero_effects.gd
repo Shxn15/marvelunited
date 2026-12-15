@@ -130,6 +130,8 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 				if _neutron_targets(game,hero).is_empty():
 					return "Kein angreifbarer Schurke oder Scherge mit mehr als einem Leben am Ort."
 			"quantum_leap":
+				if not game.turn.spent.is_empty():
+					return "Quantum Leap muss vor dem Verbrauch von Aktionssymbolen gespielt werden."
 				var has_card := false
 				for i in range(game.storyline.size() - 1):
 					if game.storyline[i].get("hero") == hero and not game.storyline[i].get("facedown", false):
@@ -630,7 +632,7 @@ static func _transformation(game: GameController, _p: Dictionary, ctx: Dictionar
 	for entry in game.storyline:
 		if entry.get("type") == "hero" and not entry.get("facedown", false):
 			var card: HeroCard = entry.card
-			if card.owner_id == "she_hulk" and card.name == "Transformation":
+			if card.name == "Transformation":
 				amount += 1
 	_bonus_actions(game, {"tokens":{Sym.ATTACK:amount}}, ctx)
 

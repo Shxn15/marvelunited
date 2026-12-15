@@ -329,7 +329,7 @@ func _show_location(idx: int) -> void:
 
 func _villain_visible(idx: int) -> bool:
 	if not game.villain.in_play:
-		return game.villain.id == "hela" and idx == -1
+		return game.villain.absent_on_dashboard and idx == -1
 	return idx == -1 or game.villain.location == idx
 
 
@@ -937,7 +937,7 @@ func sync(animate := true) -> void:
 		location_views[i].refresh(game.locations[i], int(game.crisis_tokens.get(game.locations[i], 0)))
 	_core.refresh(game)
 	villain_puck.visible = _villain_visible(_inspect)
-	if not game.villain.in_play and game.villain.id == "hela":
+	if not game.villain.in_play and game.villain.absent_on_dashboard:
 		villain_puck.move_to(_core.position + Vector3(-2.37,0.09,-1.62),false)
 	_pressing = false
 	_grab = null

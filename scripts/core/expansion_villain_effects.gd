@@ -127,8 +127,8 @@ static func _place_threat(g: GameController, origin: int, passive := "") -> void
 		v.threat_deck.erase(t)
 		loc.threat = t
 		g.log_msg("  %s erscheint in %s." % [t.name, loc.name])
-		if v.id == "green_goblin" and g.locations.all(func(l): return l.has_active_threat()):
-			g._lose("Green Goblin bedroht alle Orte.")
+		if v.all_threatened_loss and g.locations.all(func(l): return l.has_active_threat()):
+			g._lose("%s bedroht alle Orte." % v.name)
 		elif t.trigger == "placed":
 			g._add_steps([g._trigger_threat.bind(loc)])
 		else:

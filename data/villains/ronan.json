@@ -6,6 +6,7 @@
   "back": "res://assets/textures/ronan/back.webp",
   "description": "Jedes K.O. gibt einen K.O.-Marker. Bei vier Markern verliert die Gruppe.",
   "ko_limit": {"base": 4},
+  "threats_before_draw": true,
   "health": {
     "2": 5,
     "3": 9,

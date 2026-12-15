@@ -13,20 +13,21 @@ var origin: Vector3
 var kind: Kind
 var radius: float
 var accent: Color
-var villain_id := ""
+## BAM! burst detail from the villain data (bam.visual): "thugs", "fear" or "crisis".
+var bam_visual := ""
 var show_damage := false
 var elapsed := 0.0
 var duration := 0.55
 
 
-static func play(hud: Control, cam: Camera3D, at: Vector3, type: Kind, reach: float, tint: Color, actor := "") -> ComicImpact:
+static func play(hud: Control, cam: Camera3D, at: Vector3, type: Kind, reach: float, tint: Color, visual := "") -> ComicImpact:
 	var fx := ComicImpact.new()
 	fx.camera = cam
 	fx.origin = at
 	fx.kind = type
 	fx.radius = reach
 	fx.accent = tint
-	fx.villain_id = actor
+	fx.bam_visual = visual
 	fx.duration = [0.56,0.42,0.25,1.05,0.78][type]
 	fx.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hud.add_child(fx)
@@ -156,17 +157,17 @@ func _bam(c: Vector2, r: float, t: float) -> void:
 	if reveal <= 0.0:
 		return
 	var pos := at + Vector2(0, size*0.42)
-	match villain_id:
-		"ultron":
+	match bam_visual:
+		"thugs":
 			for i in 3:
 				var spread := smoothstep(0.12+i*0.065,0.37+i*0.065,t)
 				var side := size*0.28*spread
 				var offset := Vector2(i-1,0)*size*spread*0.32
 				draw_texture_rect(LocationView.TOKENS[Sym.THUG],Rect2(pos+offset-Vector2.ONE*side/2,Vector2.ONE*side),false)
-		"red_skull":
+		"fear":
 			var fs := maxi(1,int(25*reveal))
 			draw_string_outline(TableStyle.display_font,pos-Vector2(94,0),"FURCHT +2",HORIZONTAL_ALIGNMENT_CENTER,188,fs,7,INK)
 			draw_string(TableStyle.display_font,pos-Vector2(94,0),"FURCHT +2",HORIZONTAL_ALIGNMENT_CENTER,188,fs,Color("#ffaf81"))
-		"taskmaster":
+		"crisis":
 			var side := size*0.45*reveal
 			draw_texture_rect(CRISIS,Rect2(pos-Vector2.ONE*side/2,Vector2.ONE*side),false)

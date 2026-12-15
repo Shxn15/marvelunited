@@ -71,7 +71,7 @@ static func available(game: GameController, loc: LocationState, hero: HeroState,
 		"wild_per_hero":
 			return not _other_heroes(game, hero, true).is_empty()
 		"move_thanos":
-			return game.villain.id == "thanos" and game.villain.location != loc.index
+			return game.villain.id == str(effect.get("villain", "")) and game.villain.location != loc.index
 		"swap_two_story_cards":
 			return _story_options(game).size() >= 2
 	return true

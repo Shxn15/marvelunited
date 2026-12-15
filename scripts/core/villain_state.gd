@@ -21,6 +21,21 @@ var invulnerable := false
 var bam_threats_from_board_start := false
 ## Append the dashboard description to the HUD summary and tooltips.
 var show_description := true
+## Presentation of the BAM! burst: "thugs", "fear", "crisis" or empty.
+var bam_visual := ""
+## "hero_starts" threats ambush before the hero draws instead of after.
+var threats_before_draw := false
+## How a hero with crisis tokens plays: "random" card (one crisis is removed) or
+## "face_down" (all of the hero's crises are removed); empty = normally.
+var hero_crisis_play := ""
+## Cleared threats return to the threat deck: "shuffle_back" or "return_to_bottom".
+var cleared_threats := ""
+## The heroes lose when every location shows an active threat.
+var all_threatened_loss := false
+## While off the board the villain waits on the dashboard (shown there).
+var absent_on_dashboard := false
+## Villain-specific rules that need code (scripts/core/villains/<id>.gd).
+var behaviour := VillainBehaviour.new()
 var description := ""
 var location := 0
 var health := 10
@@ -69,6 +84,7 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.bam_text = str(bam.get("text", ""))
 	v.bam_effects = bam.get("effects", []).duplicate(true)
 	v.bam_threats_from_board_start = bam.get("threats_from_board_start", false)
+	v.bam_visual = str(bam.get("visual", ""))
 	var overflow: Dictionary = d.get("overflow", {})
 	v.overflow_clockwise = overflow.get("clockwise", false)
 	v.overflow_text = str(overflow.get("text", ""))
@@ -77,6 +93,12 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.overflow_only = str(overflow.get("only", ""))
 	v.invulnerable = d.get("invulnerable", false)
 	v.show_description = d.get("show_description", true)
+	v.threats_before_draw = d.get("threats_before_draw", false)
+	v.hero_crisis_play = str(d.get("hero_crisis_play", ""))
+	v.cleared_threats = str(d.get("cleared_threats", ""))
+	v.all_threatened_loss = d.get("all_threatened_loss", false)
+	v.absent_on_dashboard = d.get("absent_on_dashboard", false)
+	v.behaviour = VillainBehaviour.for_villain(v.id)
 	var plot: Dictionary = d.get("plot", {})
 	v.plot_name = str(plot.get("name", ""))
 	v.plot_text = str(plot.get("text", ""))

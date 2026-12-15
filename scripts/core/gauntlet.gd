@@ -2,7 +2,9 @@ extends RefCounted
 ## State for one game. Only checkpoint() crosses the boundary between games.
 ## The original scenario stays immutable so replay starts before any draws.
 
+## The campaign's cast: Thanos's children first (any order), Thanos in the finale.
 const CHILDREN := ["black_dwarf", "ebony_maw", "proxima_midnight"]
+const FINAL_OPPONENT := "thanos"
 const REGULAR := "Gauntlet"
 const GOLD := "Gauntlet Thanos"
 const SAVE := "user://infinity_campaign.cfg"
@@ -32,10 +34,10 @@ static func locations(db: ContentDB, final_game: bool) -> Array:
 static func candidates(db: ContentDB, state: Dictionary) -> Array:
 	var previous: Array = state.get("opponents", [])
 	if previous.size() == 3:
-		return ["thanos"]
+		return [FINAL_OPPONENT]
 	var result := []
 	for id in CHILDREN + db.villains.keys():
-		if db.villains.has(id) and id != "thanos" and not previous.has(id) and not result.has(id):
+		if db.villains.has(id) and id != FINAL_OPPONENT and not previous.has(id) and not result.has(id):
 			result.append(id)
 	return result
 
@@ -43,7 +45,7 @@ static func candidates(db: ContentDB, state: Dictionary) -> Array:
 static func configure(db: ContentDB, state: Dictionary, opponent: String, pool: Array = []) -> bool:
 	if not candidates(db, state).has(opponent) or state.get("stones", []).size() >= 6:
 		return false
-	var final_game := opponent == "thanos"
+	var final_game := opponent == FINAL_OPPONENT
 	var chosen := locations(db, final_game)
 	if not final_game and not pool.is_empty():
 		chosen = []

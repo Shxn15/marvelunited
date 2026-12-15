@@ -547,7 +547,8 @@
       "text": "Thanos an diesen Ort versetzen.",
       "effects": [
         {
-          "op": "move_thanos"
+          "op": "move_thanos",
+          "villain": "thanos"
         }
       ]
     }

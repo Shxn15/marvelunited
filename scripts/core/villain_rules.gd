@@ -12,31 +12,7 @@ static func setup(g: GameController, threats: Array, start: int) -> void:
 				cards.erase(card)
 				cards.push_front(card)
 				break
-	match v.id:
-		"kingpin":
-			v.plans = [1, 2, 3, 4, 5, 6]
-			g._shuffle(v.plans)
-			for loc in g.locations:
-				loc.plan_number = v.plans[loc.index]
-				loc.convert_civilians()
-		"green_goblin":
-			v.threat_deck = threats.duplicate()
-			for loc in g.locations:
-				loc.threat = null
-		"dormammu":
-			# The shuffled order already samples Ritual cards without replacement.
-			var rituals := cards.filter(func(c): return c.name == "Ritual")
-			for i in 4 - g.heroes.size():
-				cards.erase(rituals[i])
-		"hela":
-			v.in_play = false
-		"modok":
-			var here: LocationState = g.locations[start]
-			if here.has_passive("face_down"):
-				var dest: LocationState = g.locations[(start + 1) % g.locations.size()]
-				var swap := here.threat
-				here.threat = dest.threat
-				dest.threat = swap
+	v.behaviour.setup(g, threats, start)
 	if not v.setup_text.is_empty():
 		g.log_msg("  " + v.setup_text)
 
@@ -69,7 +45,7 @@ static func choose_place(g: GameController, indices: Array, prompt: String, call
 	g.ask(prompt, options, callback, null, "location")
 
 
-static func _most_cards(g: GameController, callback: Callable) -> void:
+static func most_cards(g: GameController, callback: Callable) -> void:
 	var n := -1
 	var targets := []
 	for h in g.heroes:
@@ -82,14 +58,6 @@ static func _most_cards(g: GameController, callback: Callable) -> void:
 			targets.append(h.location)
 	if not targets.is_empty():
 		choose_place(g, targets, "Hela · Wer hat die meisten Handkarten?", callback)
-
-
-static func enter_hela(g: GameController) -> void:
-	_most_cards(g, func(index: int):
-		g.villain.in_play = true
-		g.villain.location = index
-		g.log_msg("  Hela betritt " + g.locations[index].name + ".")
-		g._add_steps([g.trigger_bam.bind(false)]))
 
 
 static func _time_master(g: GameController, card: MasterPlanCard) -> void:
@@ -136,7 +104,7 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 			g.skip_villain_move = false
 			g._arrive(start, 0, direction, "Toony Web hält Hela auf.")
 			return
-		_most_cards(g, func(index: int):
+		most_cards(g, func(index: int):
 			v.in_play = true
 			g._arrive(index, 0, direction, card.movement_text))
 		return
@@ -212,34 +180,8 @@ static func on_ko(g: GameController, h: HeroState) -> void:
 		if v.ko_count >= v.ko_limit:
 			g._lose("Die Gruppe hat %d K.O.-Marker." % v.ko_limit)
 			return
-	match v.id:
-		"bullseye": return
-		"thanos":
-			g.gauntlet.eliminate(g, h)
-			return
-		"kingpin", "kang", "venom", "black_dwarf":
-			g.request_plan()
-			return
-		"loki":
-			g.blind_plan()
-			return
-		"rhino":
-			g.add_crisis(h)
-			return
-		"dormammu":
-			g.advance_plot(g.heroes.size())
-			return
-		"carnage":
-			g.advance_plot(1)
-			if g.game_over:
-				return
-		"hela":
-			if g.heroes.all(func(hero): return hero.ko):
-				g._lose("Alle Helden sind gleichzeitig K.O.")
-				return
-			if not v.in_play:
-				g._add_steps([enter_hela.bind(g)])
-				return
+	if v.behaviour.on_knock_out(g, h):
+		return
 	g.trigger_bam(false)
 
 
@@ -257,34 +199,13 @@ static func check_elimination(g: GameController, h: HeroState) -> void:
 static func finish_effects(g: GameController, h: HeroState) -> void:
 	if h.ko:
 		return
-	# Cover the card that was played, before a location can exchange it or
-	# remove a Crisis token. Its replacement never inherits these markers.
-	if g.villain.id == "baron_zemo":
-		cover_symbols(g, h, g.turn.get("entry", {}))
+	if g.villain.behaviour.replaces_end_of_turn(g, h):
 		return
 	var loc: LocationState = g.locations[h.location]
 	if loc.has_passive("end_crisis"):
 		g.add_crisis(h)
 	if loc.has_passive("end_damage") or (loc.count(Sym.THUG) > 0 and g.has_threat_rule("time_army")):
 		g.damage_hero(h, 1)
-
-
-static func cover_symbols(g: GameController, h: HeroState, entry: Dictionary) -> void:
-	if not g.crisis_tokens.has(h) or entry.is_empty():
-		return
-	var symbols: Array = g.story_symbols(entry)
-	var options := []
-	for s in symbols:
-		if not options.any(func(opt): return opt.value == s):
-			options.append({"label": Sym.label(s), "value": s})
-	var cover := func(sym: String):
-		g.remove_crisis(h)
-		if not entry.has("covered"):
-			entry.covered = []
-		entry.covered.append(sym)
-		g.log_msg("  Krise verdeckt " + Sym.label(sym) + ".")
-		cover_symbols(g, h, entry)
-	g.ask("Zemo · Welches Symbol wird verdeckt?", options, cover, h)
 
 
 static func flip_heroes(g: GameController, count: int) -> void:
@@ -296,17 +217,4 @@ static func flip_heroes(g: GameController, count: int) -> void:
 			entry.erase("covered")
 			count -= 1
 			g.log_msg("  M.O.D.O.K. dreht eine Karte von %s um." % entry.hero.name)
-	check_storyline(g)
-
-
-static func check_storyline(g: GameController) -> void:
-	if g.villain.id != "modok":
-		return
-	var any := false
-	for entry in g.storyline:
-		if entry.type == "hero":
-			if not entry.get("facedown", false):
-				return
-			any = true
-	if any:
-		g._lose("Alle Heldenkarten in der Storyline sind verdeckt.")
+	g.villain.behaviour.on_storyline_flipped(g)

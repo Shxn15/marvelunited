@@ -4,15 +4,23 @@
 1. Typed boundaries: every GDScript function declares a type for each parameter and
    a return type (lambdas excluded). Use `Variant` where a value really is dynamic.
 2. Every tests/*_test.gd script is registered in tools/run_tests.sh, so CI runs it.
+3. No special cases for single characters: engine and view code never compares a value
+   with a hero or villain id (==, !=, `in [...]`, `match`). Villain mechanics belong in
+   scripts/core/villains/<id>.gd, numbers and switches in the character's JSON.
 
 Usage: python3 tools/check_code.py   (exit code 1 lists every violation)
 """
+import json
 from pathlib import Path
 import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIRS = ["scripts", "maps", "assets"]
+CHARACTER_RULES_DIR = "scripts/core/villains"
+COMPARE = re.compile(r'(?:==|!=)\s*"(\w+)"|"(\w+)"\s*(?:==|!=)')
+IN_LIST = re.compile(r'\bin\s+\[([^\]]*)\]')
+MATCH = re.compile(r'^(\s*)match\s+(.+):\s*$')
 FUNC = re.compile(r"^\s*(?:static\s+)?func\s+(\w+)\s*\((.*?)\)\s*(->\s*[\w\[\]\.]+)?\s*:", re.M)
 
 
@@ -33,6 +41,45 @@ def untyped_signatures() -> list[str]:
     return problems
 
 
+def character_ids() -> set[str]:
+    ids = set()
+    for folder in ("heroes", "villains"):
+        for path in (ROOT / "data" / folder).glob("*.json"):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for item in data if isinstance(data, list) else [data]:
+                ids.add(str(item.get("id", "")))
+    return ids - {""}
+
+
+def character_special_cases() -> list[str]:
+    ids = character_ids()
+    problems = []
+    for folder in SOURCE_DIRS[:2]:
+        for path in sorted((ROOT / folder).rglob("*.gd")):
+            if path.relative_to(ROOT).as_posix().startswith(CHARACTER_RULES_DIR + "/"):
+                continue
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for number, line in enumerate(lines, 1):
+                code = line.split("#")[0]
+                found = [a or b for a, b in COMPARE.findall(code)]
+                for items in IN_LIST.findall(code):
+                    found += re.findall(r'"(\w+)"', items)
+                for name in sorted(set(found) & ids):
+                    problems.append(f"{path.relative_to(ROOT)}:{number}: special case for character '{name}'")
+                match = MATCH.match(line)
+                if match:
+                    depth = len(match.group(1))
+                    for case in lines[number:number + 120]:
+                        if case.strip() and len(case) - len(case.lstrip()) <= depth:
+                            break
+                        pattern = re.match(r'^\s*((?:"\w+"\s*,?\s*)+):', case)
+                        names = set(re.findall(r'"(\w+)"', pattern.group(1))) & ids if pattern else set()
+                        if names:
+                            problems.append(f"{path.relative_to(ROOT)}:{number}: match on character id {sorted(names)}")
+                            break
+    return problems
+
+
 def unregistered_tests() -> list[str]:
     runner = (ROOT / "tools" / "run_tests.sh").read_text(encoding="utf-8")
     registered = set(re.findall(r"\[(\w+)\]=", runner))
@@ -41,7 +88,7 @@ def unregistered_tests() -> list[str]:
 
 
 def main() -> int:
-    problems = untyped_signatures() + unregistered_tests()
+    problems = untyped_signatures() + unregistered_tests() + character_special_cases()
     for problem in problems:
         print(problem)
     if problems:

@@ -23,7 +23,7 @@ func setup(entry: Dictionary, villain: VillainState, index: int, last: bool) -> 
 	actor_id = actor.id
 	_face = HudSkin.portrait(actor_id)
 	_tint = Color("#d11349") if enemy else HudSkin.ACCENTS.get(actor_id,actor.color)
-	_frame = HudSkin.art("skin_enemy" if enemy else ("skin_hero_warm" if actor_id == "miles_morales" else "skin_hero"))
+	_frame = HudSkin.art("skin_enemy" if enemy else ("skin_hero_warm" if actor.warm_frame else "skin_hero"))
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	size = CARD

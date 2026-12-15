@@ -92,7 +92,7 @@ func _draw() -> void:
 	var dx := (entrance-1.0+exit)*size.x
 	var k := minf(size.x/1536.0,size.y/860.0)
 	var accent: Color = ACCENTS.get(_actor, TableStyle.GOLD)
-	var hostile := _actor == "ultron" or ResourceLoader.exists("res://assets/textures/%s/dashboard.webp" % _actor)
+	var hostile := ResourceLoader.exists("res://assets/textures/%s/dashboard.webp" % _actor)
 	var paper := Color("#ffd059") if not hostile else Color("#ff4846")
 	draw_rect(Rect2(Vector2.ZERO,size),Color(0.01,0.03,0.08,0.47 * (entrance-exit)))
 	var center := size*Vector2(0.5,0.47)+Vector2(dx,0)

@@ -5,6 +5,8 @@
   "dashboard": "res://assets/textures/hela/dashboard.webp",
   "back": "res://assets/textures/hela/back.webp",
   "description": "Fenris Wolf schützt Hela. Sind alle Helden gleichzeitig K.O., verliert ihr.",
+  "cleared_threats": "return_to_bottom",
+  "absent_on_dashboard": true,
   "health": {
     "2": 4,
     "3": 7,

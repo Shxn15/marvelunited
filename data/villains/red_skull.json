@@ -33,6 +33,7 @@
     }
   },
   "bam": {
+    "visual": "fear",
     "threats_from_board_start": true,
     "text": "Jeder Held an Red Skulls Ort erleidet 1 Schaden. Die Furcht steigt um 2.",
     "effects": [

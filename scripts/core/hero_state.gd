@@ -9,6 +9,8 @@ var color := Color("#3a7bff")
 var model := ""    # optionaler Pfad zu einer 3D-Szene (ersetzt den Puck)
 var texture := ""  # optionale Textur fuer den Puck
 var description := ""
+## Warm (ruby) portrait frame instead of the default arctic one (data: portrait_frame).
+var warm_frame := false
 var deck: Deck
 var hand: Array = []  # HeroCard
 var location := 0
@@ -32,6 +34,7 @@ static func from_dict(d: Dictionary, p_index: int) -> HeroState:
 	h.model = str(d.get("model", ""))
 	h.texture = str(d.get("texture", ""))
 	h.description = str(d.get("description", ""))
+	h.warm_frame = str(d.get("portrait_frame", "")) == "warm"
 	var cards: Array = []
 	for entry in d.get("deck", []):
 		for i in int(entry.get("count", 1)):

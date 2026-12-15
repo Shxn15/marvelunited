@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/rhino/dashboard.webp",
   "back": "res://assets/textures/rhino/back.webp",
   "description": "K.O. gibt statt BAM! eine Krise. Mit Krisen die nächste Karte verdeckt spielen und alle eigenen Krisen ablegen.",
+  "hero_crisis_play": "face_down",
   "health": {
     "2": 5,
     "3": 8,

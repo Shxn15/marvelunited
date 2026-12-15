@@ -613,9 +613,8 @@ func place_token(loc_index: int, token: String, spawn_key := "", overflowed: Dic
 
 
 func add_crisis(target: Variant, amount := 1) -> void:
-	if target is LocationState and villain.id == "killmonger":
-		amount = mini(amount, target.free_slots())
-		target.blocked_slots += amount
+	if target is LocationState:
+		amount = villain.behaviour.location_crisis_amount(self, target, amount)
 	if target != null and amount > 0:
 		crisis_tokens[target] = int(crisis_tokens.get(target, 0)) + amount
 		log_msg("  %s erhält %d Krisenmarker." % [target.name, amount])
@@ -624,11 +623,8 @@ func add_crisis(target: Variant, amount := 1) -> void:
 				"location":target.index if target is LocationState else target.location})
 		if target is HeroState:
 			VillainRules.check_elimination(self, target)
-		elif target is LocationState and villain.id == "kang":
-			target.end_blocked = true
-		elif target is LocationState and villain.id == "killmonger":
-			if locations.filter(func(l): return l.blocked_slots >= 3).size() >= 4:
-				_lose("Killmonger kontrolliert vier Orte mit je mindestens drei Krisen.")
+		elif target is LocationState:
+			villain.behaviour.on_location_crisis(self, target)
 
 
 func remove_crisis(target: Variant) -> void:
@@ -678,7 +674,7 @@ func _start_hero_turn() -> void:
 	h.moon_knight_suit = false
 	log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
 	var tile: LocationState = locations[h.location]
-	if not h.ko and tile.has_active_threat() and tile.threat.trigger == "hero_starts" and villain.id == "ronan":
+	if not h.ko and tile.has_active_threat() and tile.threat.trigger == "hero_starts" and villain.threats_before_draw:
 		_add_steps([_trigger_threat.bind(tile), _after_ambush])
 	else:
 		_draw_for_turn()
@@ -712,9 +708,9 @@ func _draw_for_turn() -> void:
 	phase = Phase.HERO_PLAY
 	var loc: LocationState = locations[h.location]
 	turn["no_sharing"] = loc.has_passive("no_sharing")
-	if gauntlet.random_cards or (villain.id == "ebony_maw" and crisis_tokens.has(h)):
+	if gauntlet.random_cards or (villain.hero_crisis_play == "random" and crisis_tokens.has(h)):
 		_add_steps([_random_card])
-	if villain.id != "ronan" and loc.has_active_threat() and loc.threat.trigger == "hero_starts":
+	if not villain.threats_before_draw and loc.has_active_threat() and loc.threat.trigger == "hero_starts":
 		_add_steps([_trigger_threat.bind(loc)])
 
 
@@ -724,7 +720,7 @@ func _random_card() -> void:
 		return
 	log_msg("  %s spielt eine zufällige Heldenkarte." % h.name)
 	_play_card(rng.randi_range(0, h.hand.size()-1))
-	if villain.id == "ebony_maw":
+	if villain.hero_crisis_play == "random":
 		remove_crisis(h)
 
 
@@ -732,9 +728,9 @@ func _play_card(index: int) -> void:
 	var h := active_hero()
 	var card: HeroCard = h.hand.pop_at(index)
 	var entry := {"type":"hero", "card":card, "hero":h}
-	if locations[h.location].has_passive("face_down") or (villain.id == "rhino" and crisis_tokens.has(h)):
+	if locations[h.location].has_passive("face_down") or (villain.hero_crisis_play == "face_down" and crisis_tokens.has(h)):
 		entry.facedown = true
-		if villain.id == "rhino":
+		if villain.hero_crisis_play == "face_down":
 			crisis_tokens.erase(h)
 	storyline.append(entry)
 	var pool := {Sym.MOVE: 0, Sym.ATTACK: 0, Sym.HEROIC: 0, Sym.WILD: 0}
@@ -755,7 +751,7 @@ func _play_card(index: int) -> void:
 	if entry.get("facedown", false):
 		turn.special_used = true
 		log_msg("  %s spielt verdeckt.%s" % [h.name, shared])
-		VillainRules.check_storyline(self)
+		villain.behaviour.on_storyline_flipped(self)
 		return
 	if locations[h.location].has_passive("ignore_symbol"):
 		var options := []
@@ -916,8 +912,6 @@ func special_unavailable_reason() -> String:
 	if phase != Phase.HERO_ACTIONS or turn.is_empty() or turn.get("special_used", true):
 		return "Keine ungenutzte Spezialfähigkeit."
 	var card: HeroCard = turn.card
-	if card.id == "ant_man_12" and not turn.spent.is_empty():
-		return "Quantum Leap muss vor dem Verbrauch von Aktionssymbolen gespielt werden."
 	return HeroEffects.unavailable_reason(self, card, active_hero())
 
 
@@ -1250,11 +1244,11 @@ func contribute_threat(loc: LocationState, symbol: String) -> bool:
 
 func _threat_cleared(loc: LocationState) -> void:
 	crisis_tokens.erase(loc.threat)
-	if villain != null and villain.id in ["green_goblin", "hela"]:
+	if villain != null and not villain.cleared_threats.is_empty():
 		for data in db.villains[villain.id].threats:
 			if data.id == loc.threat.id:
 				villain.threat_deck.append(ThreatCard.from_dict(data))
-				if villain.id == "green_goblin":
+				if villain.cleared_threats == "shuffle_back":
 					_shuffle(villain.threat_deck)
 				break
 	log_msg("  [color=#81c784]Bedrohung \"%s\" beseitigt! Ortseffekt von %s ist frei.[/color]" % [loc.threat.name, loc.name])
@@ -1514,9 +1508,7 @@ func _do_training(command: Dictionary) -> void:
 			if phase == Phase.HERO_ACTIONS and not turn.is_empty() and turn.card.has_special():
 				turn.special_used = false
 		"bam":
-			if villain.id == "hela" and not villain.in_play:
-				VillainRules.enter_hela(self)
-			else:
+			if villain.in_play or not villain.behaviour.bam_while_absent(self):
 				trigger_bam(true)
 	log_msg("[color=#9edbff]Training: %s · %s[/color]" % [kind, loc.name])
 

@@ -50,8 +50,10 @@ func build(game: GameController) -> void:
 	if v.invulnerable:
 		life.hide()
 		health.hide()
-	if v.id in ["kingpin","green_goblin"]:
-		var art: Texture2D = load(game.db.villains[v.id].plan_tokens[0]) if v.id == "kingpin" else TOKENS[Sym.CIVILIAN]
+	var counter := v.behaviour.dashboard_counter(game)
+	if not counter.is_empty():
+		var token: String = counter.token
+		var art: Texture2D = TOKENS[token] if TOKENS.has(token) else load(token)
 		scenario_token = BoardMesh.decal(self,Vector2.ONE*0.68,Vector3(-2.10,0.10,-0.43),art)
 		scenario_count = BoardMesh.label(scenario_token,"",Vector3(0.42,0.05,0.1),0.38,0.74,Color.WHITE)
 		scenario_count.outline_size = 18
@@ -95,7 +97,7 @@ func _build_mission(m: Dictionary) -> void:
 func refresh(game: GameController) -> void:
 	health.text = str(game.villain.health)
 	if scenario_token:
-		var count := game.villain.hostages if game.villain.id == "green_goblin" else game.villain.plans.count(0)
+		var count := int(game.villain.behaviour.dashboard_counter(game).get("count", 0))
 		scenario_token.visible = count > 0
 		scenario_count.text = "×%d" % count
 	set_plot(game.villain.plot_value)

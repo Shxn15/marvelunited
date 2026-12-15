@@ -5,6 +5,7 @@
   "expansion": "The Infinity Gauntlet",
   "dashboard": "res://assets/textures/ebony_maw/dashboard.webp",
   "back": "res://assets/textures/ebony_maw/back.webp",
+  "hero_crisis_play": "random",
   "health": {
     "2": 4,
     "3": 7,

@@ -251,7 +251,7 @@ func _bam(e: Dictionary) -> void:
 	await _delay(0.62)
 	if not skipping:
 		ComicImpact.play(hud._root,board.camera,board.villain_puck.global_position+Vector3.UP*0.85,
-			ComicImpact.Kind.BAM,1.95,game.villain.color,game.villain.id)
+			ComicImpact.Kind.BAM,1.95,game.villain.color,game.villain.bam_visual)
 	await _pulse(index,maxf(1.15,_reading_time(message)-0.62))
 
 

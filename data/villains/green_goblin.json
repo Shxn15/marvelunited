@@ -5,6 +5,8 @@
   "dashboard": "res://assets/textures/green_goblin/dashboard.webp",
   "back": "res://assets/textures/green_goblin/back.webp",
   "description": "Verliert bei sechs aktiven Gefahren. Entführte schützen Goblin. An seinem Ort kostet die Rettung je zwei Heldentaten. Beseitigte Gefahren wieder einmischen.",
+  "cleared_threats": "shuffle_back",
+  "all_threatened_loss": true,
   "health": {
     "2": 5,
     "3": 7,

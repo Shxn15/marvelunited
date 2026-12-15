@@ -14,6 +14,7 @@
   },
   "protected_by_location_crises": true,
   "bam": {
+    "visual": "crisis",
     "threats_from_board_start": true,
     "text": "Jeder Held an Taskmasters Ort erleidet 1 Schaden. Lege dort 1 Krise ab.",
     "effects": [
