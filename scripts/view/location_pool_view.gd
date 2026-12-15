@@ -1,13 +1,14 @@
 extends RefCounted
 ## Builds the location-pool dialog. Selection owns persistence and texture requests.
 
+const SelectionLayout := preload("res://scripts/view/selection_layout.gd")
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 
 static func build(parent: Node, db: ContentDB, on_all: Callable, on_toggle: Callable, on_hover: Callable, on_leave: Callable, on_filter: Callable, on_close: Callable) -> Dictionary:
 	var dialog := AcceptDialog.new()
 	dialog.title = "ORTE · ZUFALLSPOOL"
 	dialog.ok_button_text = "Fertig"
-	dialog.theme = TableStyle.theme()
+	SelectionLayout.style_dialog(dialog)
 	parent.add_child(dialog)
 	var column := VBoxContainer.new()
 	column.custom_minimum_size = Vector2(1180, 610)
@@ -36,16 +37,18 @@ static func build(parent: Node, db: ContentDB, on_all: Callable, on_toggle: Call
 	expansions.sort()
 	for pack in expansions:
 		expansion.add_item(str(pack))
+	SelectionLayout.style_option(expansion)
 	bar.add_child(expansion)
 	var state_filter := OptionButton.new()
 	for label in ["Alle Orte", "Aktiv", "Inaktiv"]:
 		state_filter.add_item(label)
+	SelectionLayout.style_option(state_filter)
 	bar.add_child(state_filter)
 	var count_label := Label.new()
 	bar.add_child(count_label)
 	var all_button := Button.new()
 	all_button.text = "Alle aktivieren"
-	TableStyle.button_skin(all_button, "ice", 16)
+	SelectionLayout.style_button(all_button,"ice",16)
 	bar.add_child(all_button)
 	all_button.pressed.connect(on_all)
 	var body := HBoxContainer.new()
@@ -59,7 +62,7 @@ static func build(parent: Node, db: ContentDB, on_all: Callable, on_toggle: Call
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.y = 490
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SelectionLayout.style_scroll(scroll)
 	left.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -99,7 +102,7 @@ static func build(parent: Node, db: ContentDB, on_all: Callable, on_toggle: Call
 		check.custom_minimum_size = Vector2(174, 162)
 		check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		check.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		TableStyle.button_skin(check, "ice", 16)
+		SelectionLayout.style_button(check,"ice",16)
 		grid.add_child(check)
 		var tile := VBoxContainer.new()
 		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE

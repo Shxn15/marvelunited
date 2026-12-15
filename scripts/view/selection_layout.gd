@@ -22,11 +22,42 @@ static func make_option(parent: Control, rect: Rect2, initial: String, items: Ar
 	option.add_item(initial)
 	for item in items:
 		option.add_item(str(item))
-	TableStyle.button_skin(option,"ice",16)
+	style_option(option,16)
 	option.fit_to_longest_item = false
 	option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	place(parent,option,rect)
 	return option
+
+
+static func style_button(button: Button, skin: String, fs: int) -> void:
+	var primary := skin != "ice"
+	HudSkin.button(button,"btn_primary" if primary else "btn_paper",fs,HudSkin.PAPER if primary else HudSkin.INK)
+	var focus := TableStyle.panel(Color.TRANSPARENT,0,4)
+	focus.border_color = TableStyle.GOLD
+	focus.set_border_width_all(2)
+	button.add_theme_stylebox_override("focus",focus)
+
+
+static func style_option(option: OptionButton, fs := 16) -> void:
+	style_button(option,"ice",fs)
+	HudSkin.menu(option.get_popup())
+
+
+static func style_scroll(scroll: ScrollContainer) -> void:
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	HudSkin.scrollbar(scroll.get_v_scroll_bar())
+
+
+static func style_dialog(dialog: AcceptDialog) -> void:
+	dialog.theme = TableStyle.theme()
+	HudSkin.dialog(dialog)
+
+
+static func style_check(check: CheckButton) -> void:
+	check.add_theme_icon_override("checked",HudSkin.art("check_on_normal"))
+	check.add_theme_icon_override("unchecked",HudSkin.art("check_off_normal"))
+	check.add_theme_icon_override("checked_disabled",HudSkin.art("check_on_normal"))
+	check.add_theme_icon_override("unchecked_disabled",HudSkin.art("check_off_normal"))
 
 
 static func selected_filter_value(option: OptionButton) -> String:
@@ -63,7 +94,7 @@ static func make_label(parent: Control, text: String, fs: int, rect: Rect2, tint
 static func make_button(parent: Control, text: String, rect: Rect2, skin := "ice", fs := 23) -> Button:
 	var button := Button.new()
 	button.text = text
-	TableStyle.button_skin(button,skin,fs)
+	style_button(button,skin,fs)
 	place(parent,button,rect)
 	return button
 

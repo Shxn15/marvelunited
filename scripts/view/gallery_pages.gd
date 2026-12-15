@@ -44,10 +44,10 @@ static func show_hero_profile(page: Control, pending: Array[Dictionary], profile
 	if not portrait_path.is_empty():
 		pending.append({"view": portrait, "loader": load_texture.bind(portrait_path)})
 	var panel := Panel.new()
-	panel.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
+	panel.add_theme_stylebox_override("panel",HudSkin.panel("panel_dark"))
 	SelectionLayout.place(page,panel,Rect2(430,12,1000,670))
 	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SelectionLayout.style_scroll(scroll)
 	SelectionLayout.place(panel,scroll,Rect2(28,22,944,625))
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -55,7 +55,7 @@ static func show_hero_profile(page: Control, pending: Array[Dictionary], profile
 	scroll.add_child(column)
 	var profile: Dictionary = profiles.get(id,{})
 	for field in ["biography","strategy"]:
-		var heading := TableStyle.title("BIOGRAFIE" if field == "biography" else "STRATEGIE",30,TableStyle.NAVY)
+		var heading := TableStyle.title("BIOGRAFIE" if field == "biography" else "STRATEGIE",30,HudSkin.PAPER)
 		column.add_child(heading)
 		var body := Label.new()
 		body.text = str(profile.get(field,""))
@@ -63,18 +63,18 @@ static func show_hero_profile(page: Control, pending: Array[Dictionary], profile
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		body.add_theme_font_override("font",TableStyle.body_font)
 		body.add_theme_font_size_override("font_size",23)
-		body.add_theme_color_override("font_color",TableStyle.NAVY)
+		body.add_theme_color_override("font_color",HudSkin.PAPER)
 		column.add_child(body)
 	var url := str(profile.get("source",""))
 	if not url.is_empty():
 		var source := LinkButton.new()
 		source.text = "Quelle: CMON United Wiki (Fandom) · deutsche Zusammenfassung"
-		source.add_theme_color_override("font_color",TableStyle.NAVY)
+		source.add_theme_color_override("font_color",HudSkin.PAPER)
 		source.pressed.connect(func(): OS.shell_open(url))
 		column.add_child(source)
 		var credit := Label.new()
 		credit.text = "Wiki-Beiträge: CC BY-SA, soweit nicht anders angegeben."
-		credit.add_theme_color_override("font_color",TableStyle.NAVY)
+		credit.add_theme_color_override("font_color",HudSkin.PAPER)
 		column.add_child(credit)
 
 

@@ -158,7 +158,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hero_ids = _catalog.sorted_ids(db.heroes,"hero","","","",false,0).filter(func(id): return not _hidden_heroes.has(id))
 	_hero_scroll = ScrollContainer.new()
-	_hero_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SelectionLayout.style_scroll(_hero_scroll)
 	SelectionLayout.place(_hero_page,_hero_scroll,Rect2(62,166,1458,630))
 	_random = SelectionLayout.make_button(_hero_page,"ZUFALL",Rect2(720,812,120,33),"ice",16)
 	_random.pressed.connect(_choose_random)
@@ -182,7 +182,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 		_foe_ids.erase("ultron")
 		_foe_ids.push_front("ultron")
 	_foe_scroll = ScrollContainer.new()
-	_foe_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SelectionLayout.style_scroll(_foe_scroll)
 	_foe_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	SelectionLayout.place(_foe_page,_foe_scroll,Rect2(62,166,1458,470))
 	_foe_content = Control.new()
@@ -198,16 +198,16 @@ func setup(db: ContentDB, start: Callable) -> void:
 	var stats_button := SelectionLayout.make_button(_hero_page,"STATISTIKEN",Rect2(990,812,166,33),"ice",16)
 	stats_button.pressed.connect(func(): MatchHistory.show_dialog(self,_db))
 	var info := Panel.new()
-	info.add_theme_stylebox_override("panel",TableStyle.skin("ice"))
+	info.add_theme_stylebox_override("panel",HudSkin.panel("panel_dark"))
 	SelectionLayout.place(_foe_page,info,Rect2(77,644,1443,151))
-	_foe_name = SelectionLayout.make_label(info,"",34,Rect2(32,12,484,50),TableStyle.NAVY)
-	_foe_health = SelectionLayout.make_label(info,"",22,Rect2(1115,12,292,45),Color("#a81334"),TableStyle.name_font)
+	_foe_name = SelectionLayout.make_label(info,"",34,Rect2(32,12,484,50),HudSkin.PAPER)
+	_foe_health = SelectionLayout.make_label(info,"",22,Rect2(1115,12,292,45),Color("#ffadba"),TableStyle.name_font)
 	_foe_health.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	SelectionLayout.make_line(info,Rect2(34,60,1375,2),Color("#5382a64d"))
-	_foe_info = SelectionLayout.make_label(info,"",19,Rect2(35,66,725,76),TableStyle.NAVY,TableStyle.body_font)
+	_foe_info = SelectionLayout.make_label(info,"",19,Rect2(35,66,725,76),HudSkin.PAPER,TableStyle.body_font)
 	_foe_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	SelectionLayout.place(info,TableStyle.icon(preload("res://assets/textures/tokens/bam.svg"),72),Rect2(783,72,65,65))
-	_foe_bam = SelectionLayout.make_label(info,"",18,Rect2(865,66,540,76),TableStyle.NAVY,TableStyle.body_font)
+	_foe_bam = SelectionLayout.make_label(info,"",18,Rect2(865,66,540,76),HudSkin.PAPER,TableStyle.body_font)
 	_foe_bam.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	SelectionLayout.make_label(_hero_page,"TEAM / ZUGFOLGE   •   Rechtsklick: Karten   •   Stern: Favorit",14,Rect2(79,827,630,21),Color.WHITE,TableStyle.body_font)
 	_selected_strip = HBoxContainer.new()
@@ -231,6 +231,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_villain = str(db.scenario.villain)
 	if _session != null and not _session.resume_error.is_empty():
 		var dialog := AcceptDialog.new()
+		SelectionLayout.style_dialog(dialog)
 		dialog.title = "Spielstand"
 		dialog.dialog_text = _session.resume_error
 		_session.resume_error = ""
@@ -592,7 +593,7 @@ func _refresh() -> void:
 		var chip := Button.new()
 		chip.text = "%d. %s ×" % [i+1,_db.heroes[id].name]
 		chip.tooltip_text = "Aus Team entfernen"
-		TableStyle.button_skin(chip,"ice",13)
+		SelectionLayout.style_button(chip,"ice",13)
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		chip.pressed.connect(_toggle.bind(id))
@@ -811,7 +812,7 @@ func _open_hero_index() -> void:
 	var search := SelectionLayout.make_search_box(canvas,"Held suchen …",Rect2(1110,42,390,44))
 	SelectionLayout.draw_rule(canvas,117)
 	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	SelectionLayout.style_scroll(scroll)
 	SelectionLayout.place(canvas,scroll,Rect2(74,140,1452,690))
 	var grid := GridContainer.new()
 	grid.columns = 10
@@ -920,7 +921,7 @@ func _manage_heroes() -> void:
 		return
 	var dialog := AcceptDialog.new()
 	dialog.title = "HELDEN VERWALTEN"
-	dialog.theme = TableStyle.theme()
+	SelectionLayout.style_dialog(dialog)
 	dialog.ok_button_text = "Fertig"
 	add_child(dialog)
 	var column := VBoxContainer.new()
@@ -934,8 +935,10 @@ func _manage_heroes() -> void:
 	column.add_child(search)
 	var all := Button.new()
 	all.text = "Alle einblenden"
+	SelectionLayout.style_button(all,"ice",16)
 	column.add_child(all)
 	var scroll := ScrollContainer.new()
+	SelectionLayout.style_scroll(scroll)
 	scroll.custom_minimum_size = Vector2(0,380)
 	column.add_child(scroll)
 	var list := VBoxContainer.new()
@@ -944,6 +947,7 @@ func _manage_heroes() -> void:
 	var checks: Array[CheckButton] = []
 	for id in _catalog.sorted_ids(_db.heroes,"hero","","","",false,0):
 		var check := CheckButton.new()
+		SelectionLayout.style_check(check)
 		check.text = str(_db.heroes[id].name)
 		check.button_pressed = not _hidden_heroes.has(id)
 		list.add_child(check)
