@@ -1,0 +1,140 @@
+{
+  "id": "mantis",
+  "name": "Mantis",
+  "color": "#479656",
+  "model": "",
+  "texture": "",
+  "description": "Mantis",
+  "teams": [
+    "Guardians of the Galaxy"
+  ],
+  "deck": [
+    {
+      "id": "mantis_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/mantis/cards/01.webp"
+    },
+    {
+      "id": "mantis_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mantis/cards/02.webp"
+    },
+    {
+      "id": "mantis_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mantis/cards/03.webp"
+    },
+    {
+      "id": "mantis_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mantis/cards/04.webp"
+    },
+    {
+      "id": "mantis_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mantis/cards/05.webp"
+    },
+    {
+      "id": "mantis_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/mantis/cards/06.webp"
+    },
+    {
+      "id": "mantis_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mantis/cards/07.webp"
+    },
+    {
+      "id": "mantis_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mantis/cards/08.webp"
+    },
+    {
+      "id": "mantis_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/mantis/cards/09.webp"
+    },
+    {
+      "id": "mantis_10",
+      "name": "Astral Projection",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mantis/cards/10.webp",
+      "special": {
+        "text": "In diesem Zug darfst du jede Aktion ausführen, als wärst du an einem anderen Ort.",
+        "effects": [
+          {
+            "op": "astral_projection"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mantis_11",
+      "name": "Psychic Healing",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mantis/cards/11.webp",
+      "special": {
+        "text": "Ein anderer Held zieht zwei Karten.",
+        "effects": [
+          {
+            "op": "draw",
+            "target": "choose_other",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "mantis_12",
+      "name": "Emphatic Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mantis/cards/12.webp",
+      "special": {
+        "text": "Verhindere das BAM! auf der nächsten Masterplan-Karte.",
+        "effects": [
+          {
+            "op": "empathic_manipulation"
+          }
+        ]
+      }
+    }
+  ]
+}

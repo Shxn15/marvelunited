@@ -58,6 +58,7 @@ func run() -> void:
 	test_protection_heroes()
 	test_magic_heroes()
 	test_nebula()
+	test_remote_heroes()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -752,4 +753,29 @@ func test_nebula() -> void:
 	assert(g.storyline.back().card == hand_card)
 	assert(g.turn.card == hand_card)
 	assert(g.villain.deck.cards == [replacement])
+	g.abandon()
+
+func test_remote_heroes() -> void:
+	for id in ["mantis", "ms_marvel"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("mantis", 10)
+	g.locations[3].tokens = [Sym.CIVILIAN]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"rescue","location":3})
+	assert(g.locations[3].tokens.is_empty() and g.active_hero().location == 0)
+	g.abandon()
+	g = fixture("ms_marvel", 10)
+	g.locations[1].tokens = [Sym.THUG]
+	g.locations[3].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"attack_thug","location":3})
+	assert(g.locations[3].tokens.size() == 1)
+	g.perform({"kind":"attack_thug","location":1})
+	assert(g.locations[1].tokens.is_empty() and g.active_hero().location == 0)
 	g.abandon()

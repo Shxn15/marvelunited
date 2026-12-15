@@ -43,6 +43,8 @@ var plan_luck_hero: HeroState
 var next_spawn_guard: HeroState
 var plan_spawn_guard: HeroState
 var next_psionic_field := false
+var next_bam_cancel := false
+var plan_bam_cancel := false
 var plan_psionic_field := false
 var psionic_protected: Array = []
 var villain_damageable := false
@@ -395,6 +397,7 @@ func blind_plan() -> void:
 	skip_next_plan = false
 	next_spawn_guard = null
 	next_psionic_field = false
+	next_bam_cancel = false
 	storyline.append({"type":"villain", "card":card, "facedown":true})
 	log_msg("  Ein Masterplan wird verdeckt angelegt.")
 	cue({"kind":"notice", "title":villain.name, "message":"Ein zusätzlicher Masterplan wird verdeckt angelegt."})
@@ -428,6 +431,7 @@ func _play_plan() -> void:
 		skip_next_plan = false
 		next_spawn_guard = null
 		next_psionic_field = false
+		next_bam_cancel = false
 		turn_started.emit(villain.id, villain.name)
 		storyline.append({"type":"villain", "card":card, "facedown":true})
 		log_msg("  Avatar of Life · Masterplan verdeckt, ohne Effekt.")
@@ -455,6 +459,8 @@ func _resolve_revealed_plan(card: MasterPlanCard) -> void:
 	next_spawn_guard = null
 	plan_psionic_field = next_psionic_field
 	next_psionic_field = false
+	plan_bam_cancel = next_bam_cancel
+	next_bam_cancel = false
 	psionic_protected.clear()
 	villain.resolving = true
 	turn_started.emit(villain.id, villain.name)
@@ -478,6 +484,7 @@ func _resolve_revealed_plan(card: MasterPlanCard) -> void:
 func _end_plan() -> void:
 	plan_spawn_guard = null
 	plan_psionic_field = false
+	plan_bam_cancel = false
 	psionic_protected.clear()
 	villain.resolving = false
 	if villain.id == "dormammu" and not _has_normal_plans():
@@ -511,7 +518,7 @@ func _arrive(destination: int, distance: int, direction: int, message: String) -
 
 
 func _villain_bam(card: MasterPlanCard) -> void:
-	if card.bam:
+	if card.bam and not plan_bam_cancel:
 		trigger_bam(true)
 
 
@@ -758,7 +765,7 @@ func _play_card(index: int) -> void:
 			pool[sym] -= 1
 			turn.pool_spent[sym] = int(turn.pool_spent.get(sym, 0)) + 1,h)
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
-	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster", "psionic_field", "orb_agamotto"]:
+	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster", "psionic_field", "orb_agamotto", "astral_projection", "empathic_manipulation", "elongation", "appearance_alteration"]:
 		turn["special_used"] = true
 		log_msg("  Aktiver Spezialeffekt: " + card.special_text)
 		queue_effects(card.special_effects, {"hero":h,"location":h.location})
@@ -780,7 +787,16 @@ func _pool_has(sym: String) -> bool:
 func move_targets() -> Dictionary:
 	if is_busy() or phase != Phase.HERO_ACTIONS:
 		return {}
-	var targets := ActionRules.move_targets(locations, active_hero().location, remaining(Sym.MOVE) + remaining(Sym.WILD))
+	var budget := remaining(Sym.MOVE) + remaining(Sym.WILD)
+	var targets := ActionRules.move_targets(locations, active_hero().location, budget)
+	if turn.get("astral_projection", false):
+		for loc in locations:
+			if loc.index == active_hero().location:
+				continue
+			for origin in neighbors(loc.index):
+				var cost := 2 if locations[origin].has_passive("entangling_trap") else 1
+				if cost <= budget:
+					targets[loc.index] = mini(cost, int(targets.get(loc.index, cost)))
 	# Entry and passenger effects resolve after each individual move.
 	if turn.get("speed_rescue", false) or turn.get("speed_fight", false) or turn.get("speed_passengers", false) or turn.get("radar_sense", false):
 		for i in targets.keys():
@@ -939,6 +955,9 @@ func get_actions() -> Array:
 				elif loc.threat.henchman:
 					lbl = "Angriff: Scherge \"%s\" %d Schaden" % [loc.threat.name, _hunter_multiplier(loc, "henchman")]
 				actions.append({"kind": "threat", "symbol": s, "cost":cost, "label": lbl})
+	for symbol in [Sym.ATTACK, Sym.HEROIC, Sym.MOVE]:
+		if not _remote_action_options(symbol).is_empty():
+			actions.append({"kind":"remote_action", "symbol":symbol, "label":"Fernaktion · Ziel wählen"})
 	if special_unavailable_reason().is_empty():
 		actions.append({"kind": "special", "label": "Spezial · " + turn["card"].special_text})
 	if LocationEffects.available(self, loc, h):
@@ -1044,8 +1063,19 @@ func _do_action(a: Dictionary) -> void:
 				for step in cost:
 					src += _pay(Sym.MOVE, wild)
 				move_hero(h, target, src)
+		"remote_action":
+			var symbol := str(a.get("symbol", ""))
+			var options := _remote_action_options(symbol)
+			var choose := func(action: Dictionary):
+				action.use_wild = wild
+				_do_action(action)
+			ask("Fernaktion · Ziel wählen", options, choose, h, "option")
 		"attack_thug", "rescue":
-			var loc: LocationState = locations[h.location]
+			var target := int(a.get("location", h.location))
+			var token_symbol := Sym.ATTACK if a.kind == "attack_thug" else Sym.HEROIC
+			if not _action_reaches(target, token_symbol, a.kind):
+				return
+			var loc: LocationState = locations[target]
 			var token := Sym.THUG if a.kind == "attack_thug" else Sym.CIVILIAN
 			var symbol := Sym.ATTACK if token == Sym.THUG else Sym.HEROIC
 			var slot := int(a.get("slot", _preferred_person_slot(loc, token)))
@@ -1058,30 +1088,38 @@ func _do_action(a: Dictionary) -> void:
 				if token == Sym.THUG:
 					_rapid_removed_slot = slot
 					if comic_animations:
-						cue({"kind":"thug_hit","location":h.location,"slot":slot,"hero":h.index})
-					_record_defeat_thug(h.location, slot)
+						cue({"kind":"thug_hit","location":target,"slot":slot,"hero":h.index})
+					_record_defeat_thug(target, slot)
 				else:
-					_record_rescue_civilian(h.location, slot)
+					_record_rescue_civilian(target, slot)
 		"free_hostage":
-			if _can_free_hostage(h):
+			var target := int(a.get("location", h.location))
+			if _action_reaches(target, Sym.HEROIC, a.kind) and villain.hostages > 0 and villain.location == target and remaining(Sym.HEROIC) + remaining(Sym.WILD) >= 2:
 				_pay(Sym.HEROIC, wild)
 				_pay(Sym.HEROIC)
 				villain.hostages -= 1
-				_record_rescue_civilian(h.location, -1)
+				_record_rescue_civilian(target, -1)
 		"clear_crisis":
-			var loc: LocationState = locations[h.location]
+			var target := int(a.get("location", h.location))
 			var symbol := str(a.get("symbol", ""))
+			if not _action_reaches(target, symbol, a.kind):
+				return
+			var loc: LocationState = locations[target]
 			if _can_clear_crisis(loc, symbol):
 				var source := _pay(symbol, wild)
 				remove_crisis(loc)
 				log_msg("  %s%s entfernt 1 Krise in %s." % [Sym.label(symbol), source, loc.name])
 		"attack_villain":
-			if _pool_has(Sym.ATTACK) and villain.location == h.location and can_damage_villain():
+			var target := int(a.get("location", h.location))
+			if _pool_has(Sym.ATTACK) and villain.location == target and _action_reaches(target, Sym.ATTACK, a.kind) and can_damage_villain():
 				log_msg("  Angriff%s:" % _pay(Sym.ATTACK, wild))
-				damage_villain(_hunter_multiplier(locations[h.location], "villain"))
+				damage_villain(_hunter_multiplier(locations[target], "villain"))
 		"threat":
 			var s := str(a["symbol"])
-			var loc: LocationState = locations[h.location]
+			var target := int(a.get("location", h.location))
+			if not _action_reaches(target, s, a.kind):
+				return
+			var loc: LocationState = locations[target]
 			var cost := _threat_cost(loc, s)
 			if cost > 0 and remaining(s) + remaining(Sym.WILD) >= cost:
 				var src := _pay(s, wild)
@@ -1466,3 +1504,42 @@ func revealed_top_plan() -> MasterPlanCard:
 				if not gauntlet.marker(plan):
 					return plan
 	return null
+
+func _action_reaches(target: int, symbol: String, kind: String) -> bool:
+	var h := active_hero()
+	if target < 0 or target >= locations.size():
+		return false
+	if target == h.location or turn.get("astral_projection", false):
+		return true
+	if not turn.get("elongation", false) or symbol != Sym.ATTACK or not is_adjacent(h.location, target):
+		return false
+	return kind in ["attack_thug", "attack_villain"] or (kind == "threat" and locations[target].has_active_threat() and locations[target].threat.henchman)
+
+
+func _remote_action_options(symbol: String) -> Array:
+	var options := []
+	if not turn.get("astral_projection", false) and not turn.get("elongation", false):
+		return options
+	var h := active_hero()
+	var budget := remaining(symbol) + remaining(Sym.WILD)
+	if budget <= 0:
+		return options
+	for loc in locations:
+		var index: int = loc.index
+		if index == h.location:
+			continue
+		var token := Sym.THUG if symbol == Sym.ATTACK else Sym.CIVILIAN
+		var kind := "attack_thug" if symbol == Sym.ATTACK else "rescue"
+		if symbol in [Sym.ATTACK, Sym.HEROIC] and _action_reaches(index, symbol, kind) and _can_remove(loc, token, symbol):
+			options.append({"label":loc.name + " · " + Sym.label(token), "value":{"kind":kind,"location":index}})
+		if symbol == Sym.ATTACK and _action_reaches(index,symbol,"attack_villain") and villain.location == index and can_damage_villain():
+			options.append({"label":loc.name + " · " + villain.name,"value":{"kind":"attack_villain","location":index}})
+		if symbol == Sym.HEROIC and _action_reaches(index,symbol,"free_hostage") and villain.location == index and villain.hostages > 0 and budget >= 2:
+			options.append({"label":loc.name + " · Entführten retten","value":{"kind":"free_hostage","location":index}})
+		if _action_reaches(index,symbol,"threat"):
+			var cost := _threat_cost(loc, symbol)
+			if cost > 0 and budget >= cost:
+				options.append({"label":loc.name + " · " + loc.threat.name,"value":{"kind":"threat","symbol":symbol,"location":index}})
+		if _action_reaches(index,symbol,"clear_crisis") and _can_clear_crisis(loc,symbol):
+			options.append({"label":loc.name + " · Krise entfernen","value":{"kind":"clear_crisis","symbol":symbol,"location":index}})
+	return options

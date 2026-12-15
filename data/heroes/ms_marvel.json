@@ -1,0 +1,139 @@
+{
+  "id": "ms_marvel",
+  "name": "Ms. Marvel",
+  "color": "#e5b72d",
+  "model": "",
+  "texture": "",
+  "description": "Ms. Marvel",
+  "teams": [
+    "Avengers",
+    "Champions"
+  ],
+  "deck": [
+    {
+      "id": "ms_marvel_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/01.webp"
+    },
+    {
+      "id": "ms_marvel_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/02.webp"
+    },
+    {
+      "id": "ms_marvel_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/03.webp"
+    },
+    {
+      "id": "ms_marvel_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/04.webp"
+    },
+    {
+      "id": "ms_marvel_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/05.webp"
+    },
+    {
+      "id": "ms_marvel_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/06.webp"
+    },
+    {
+      "id": "ms_marvel_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/07.webp"
+    },
+    {
+      "id": "ms_marvel_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/08.webp"
+    },
+    {
+      "id": "ms_marvel_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/09.webp"
+    },
+    {
+      "id": "ms_marvel_10",
+      "name": "Elongation",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/10.webp",
+      "special": {
+        "text": "Deine Angriffe dürfen in diesem Zug auch Gegner an Nachbarorten treffen.",
+        "effects": [
+          {
+            "op": "elongation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ms_marvel_11",
+      "name": "Morphogenetics",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/11.webp",
+      "special": {
+        "text": "Tausche beliebig viele Handkarten mit eigenen offenen Karten in der Storyline.",
+        "effects": [
+          {
+            "op": "morphogenetics"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ms_marvel_12",
+      "name": "Appearance Alteration",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/ms_marvel/cards/12.webp",
+      "special": {
+        "text": "Alle Aktionssymbole gelten in diesem Zug als Joker.",
+        "effects": [
+          {
+            "op": "appearance_alteration"
+          }
+        ]
+      }
+    }
+  ]
+}

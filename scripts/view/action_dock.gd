@@ -189,6 +189,7 @@ func show_choices(actions: Array, group := "threat") -> void:
 		match action.kind:
 			"move": b.text = "Ort wählen"
 			"power_up": b.text = "Power-up laden"
+			"remote_action": b.text = "Fernaktion · Ziel wählen"
 			"rescue": b.text = "Zivilist retten"
 			"free_hostage": b.text = "Entführten retten"
 			"attack_thug": b.text = "Handlanger besiegen"

@@ -67,6 +67,11 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("orb_agamotto", _orb_agamotto)
 	library.register("electroshock_batons", _electroshock_batons)
 	library.register("image_projection", _image_projection)
+	library.register("astral_projection", _astral_projection)
+	library.register("empathic_manipulation", _empathic_manipulation)
+	library.register("elongation", _elongation)
+	library.register("appearance_alteration", _appearance_alteration)
+	library.register("morphogenetics", _morphogenetics)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -1209,3 +1214,59 @@ static func _remove_top_real_plan(game) -> void:
 			game.villain.deck.cards.remove_at(i)
 			game.log_msg("  Image Projection · Ein Masterplan wird aus dem Spiel entfernt.")
 			return
+
+static func _astral_projection(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	game.turn["astral_projection"] = true
+
+
+static func _empathic_manipulation(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	game.next_bam_cancel = true
+
+
+static func _elongation(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	game.turn["elongation"] = true
+
+
+static func _appearance_alteration(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	for symbol in Sym.ACTIONS:
+		game.turn.pool[Sym.WILD] += int(game.turn.pool.get(symbol, 0))
+		game.turn.pool[symbol] = 0
+
+
+static func _morphogenetics(game, _p: Dictionary, ctx: Dictionary) -> void:
+	_morph_swap(game, ctx.hero, [], [])
+
+
+static func _morph_swap(game, hero: HeroState, used_story: Array, used_hand: Array) -> void:
+	var stories := [{"label":"Fertig","value":-1}]
+	for i in game.storyline.size():
+		var entry: Dictionary = game.storyline[i]
+		if i not in used_story and entry.get("hero") == hero and not entry.get("facedown", false):
+			stories.append({"label":"#%d · %s" % [i+1,entry.card.name],"value":i})
+	var hands := [{"label":"Fertig","value":-1}]
+	for i in hero.hand.size():
+		if i not in used_hand:
+			hands.append({"label":hero.hand[i].name + " · " + Sym.list_text(hero.hand[i].symbols),"value":i,"card_index":i})
+	if stories.size() <= 1 or hands.size() <= 1:
+		return
+	var choose_story := func(story_index: int):
+		if story_index < 0:
+			return
+		var choose_hand := func(hand_index: int):
+			if hand_index < 0:
+				return
+			var before: Array = _shared_symbols(game)
+			var entry: Dictionary = game.storyline[story_index]
+			var old: HeroCard = entry.card
+			entry.card = hero.hand[hand_index]
+			hero.hand[hand_index] = old
+			if is_same(entry, game.turn.get("entry", {})):
+				game.turn.card = entry.card
+			var after: Array = _shared_symbols(game)
+			for symbol in Sym.ALL:
+				game.turn.pool[symbol] = maxi(0, int(game.turn.pool.get(symbol, 0)) + after.count(symbol) - before.count(symbol))
+			used_story.append(story_index)
+			used_hand.append(hand_index)
+			_morph_swap(game, hero, used_story, used_hand)
+		game.ask("Morphogenetics · Handkarte wählen", hands, choose_hand, hero, "option")
+	game.ask("Morphogenetics · Storyline-Karte wählen", stories, choose_story, hero, "option")
