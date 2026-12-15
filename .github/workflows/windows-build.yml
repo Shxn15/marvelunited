@@ -3,18 +3,25 @@ name: Windows Build
 on:
   push:
     branches:
-      - codex/miniaturen-orte-spielbrett
+      - codex/code-cleanup
+  pull_request:
+    branches:
       - codex/code-cleanup
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A newer push to the same branch replaces a build that is still running.
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   windows:
     name: Marvel United - Windows x64
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     env:
       GODOT_VERSION: '4.3-stable'
       GODOT_TEMPLATE_VERSION: '4.3.stable'
@@ -60,93 +67,20 @@ jobs:
             exit 1
           fi
 
-      - name: Verify virtualized character selection
+      - name: Run all regression tests
         shell: bash
-        run: |
-          set -euo pipefail
-          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/selection_scaling_test.gd 2>&1 | tee "$RUNNER_TEMP/selection-test.log"
-          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/selection-test.log" || ! grep -q 'SELECTION_SCALING_OK' "$RUNNER_TEMP/selection-test.log"; then
-            echo "::error::Selection scaling test failed"
-            exit 1
-          fi
+        env:
+          LOG_DIR: ${{ runner.temp }}/test-logs
+        run: tools/run_tests.sh
 
-      - name: Verify match resource scope
-        shell: bash
-        run: |
-          set -euo pipefail
-          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/resource_scope_test.gd 2>&1 | tee "$RUNNER_TEMP/resource-scope.log"
-          # Godot 4.3's dummy renderer can emit this exact two-line diagnostic
-          # while freeing meshes in a headless 3D scene. Keep the raw log and
-          # reject every other error, plus any failed/missing test marker.
-          python3 - "$RUNNER_TEMP/resource-scope.log" <<'PY'
-          import sys
-          from pathlib import Path
-          lines = Path(sys.argv[1]).read_text().splitlines()
-          errors = []
-          ignored = 0
-          i = 0
-          while i < len(lines):
-              line = lines[i]
-              if (line.strip() == 'ERROR: Parameter "m" is null.'
-                      and i + 1 < len(lines)
-                      and lines[i + 1].strip() == 'at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:120)'):
-                  ignored += 1
-                  i += 2
-                  continue
-              if "SCRIPT ERROR:" in line or "Parse Error:" in line or line.lstrip().startswith("ERROR:"):
-                  errors.append(line)
-              i += 1
-          print(f"Known headless dummy-renderer diagnostics: {ignored}")
-          if errors or "RESOURCE_SCOPE_OK" not in lines:
-              print("\n".join(errors), file=sys.stderr)
-              sys.exit(1)
-          PY
-
-      - name: Verify hero assets and special abilities
-        shell: bash
-        run: |
-          set -euo pipefail
-          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/new_heroes_test.gd 2>&1 | tee "$RUNNER_TEMP/hero-tests.log"
-          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/hero-tests.log" || ! grep -q 'NEW_HEROES_TEST_OK' "$RUNNER_TEMP/hero-tests.log"; then
-            echo "::error::Hero asset or ability test failed"
-            exit 1
-          fi
-
-      - name: Verify threat lifecycle and training replay
-        shell: bash
-        run: |
-          set -euo pipefail
-          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/ultron_test.gd 2>&1 | tee "$RUNNER_TEMP/ultron-test.log"
-          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/ultron-test.log" || ! grep -q 'ULTRON_TEST_OK' "$RUNNER_TEMP/ultron-test.log"; then exit 1; fi
-          timeout 90s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/release_test.gd 2>&1 | tee "$RUNNER_TEMP/release-test.log"
-          if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$RUNNER_TEMP/release-test.log" || ! grep -q 'RELEASE_TEST_OK' "$RUNNER_TEMP/release-test.log"; then exit 1; fi
-
-      - name: Verify cleanup modules and game rules
-        shell: bash
-        run: |
-          set -euo pipefail
-          run_test() {
-            local script="$1" marker="$2"
-            local log="$RUNNER_TEMP/${script}.log"
-            timeout 120s godot --headless --path "$GITHUB_WORKSPACE" --script "res://tests/${script}.gd" 2>&1 | tee "$log"
-            if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$log" || ! grep -Fq "$marker" "$log"; then
-              echo "::error::Test failed: $script"
-              exit 1
-            fi
-          }
-          run_test cleanup_modules_test CLEANUP_MODULES_OK
-          run_test villains_test VILLAINS_TEST_OK
-          run_test expansion_villains_test EXPANSION_VILLAINS_OK
-          run_test locations_test LOCATIONS_TEST_OK
-          run_test sim_test SIM_TEST_OK
-          for villain in red_skull taskmaster; do
-            log="$RUNNER_TEMP/sim-${villain}.log"
-            timeout 120s godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/sim_test.gd -- "$villain" 2>&1 | tee "$log"
-            if grep -Eq 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$log" || ! grep -Fq SIM_TEST_OK "$log"; then
-              echo "::error::Simulation failed: $villain"
-              exit 1
-            fi
-          done
+      - name: Upload test logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: ${{ runner.temp }}/test-logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Export Windows EXE
         shell: bash

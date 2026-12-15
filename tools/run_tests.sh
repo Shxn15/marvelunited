@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Runs the headless Godot regression tests and checks each success marker.
+# The project must have been imported once (godot --headless --editor --import).
+#
+# Usage:   tools/run_tests.sh [test ...]      e.g. tools/run_tests.sh sim_test board_test
+#          A test name may carry user arguments after a colon: sim_test:red_skull
+# Env:     GODOT    Godot 4.3 executable (default: godot)
+#          LOG_DIR  folder for one log per test (default: build/test-logs)
+set -uo pipefail
+cd "$(dirname "$0")/.."
+GODOT="${GODOT:-godot}"
+LOG_DIR="${LOG_DIR:-build/test-logs}"
+mkdir -p "$LOG_DIR"
+
+# Every test script and the line it prints after all its assertions ran.
+declare -A MARKERS=(
+  [board_test]=BOARD_TEST_OK
+  [cards_test]=CARDS_TEST_OK
+  [cleanup_modules_test]=CLEANUP_MODULES_OK
+  [expansion_villain_ui_test]=EXPANSION_VILLAIN_UI_OK
+  [expansion_villains_test]=EXPANSION_VILLAINS_OK
+  [gauntlet_test]=GAUNTLET_OK
+  [gauntlet_ui_test]=GAUNTLET_UI_OK
+  [interaction_test]=INTERACTION_TEST_OK
+  [locations_test]=LOCATIONS_TEST_OK
+  [master_plan_test]=MASTER_PLAN_TEST_OK
+  [mission_effects_test]=MISSION_EFFECTS_OK
+  [new_heroes_test]=NEW_HEROES_TEST_OK
+  [playback_test]=PLAYBACK_TEST_OK
+  [release_test]=RELEASE_TEST_OK
+  [resource_scope_test]=RESOURCE_SCOPE_OK
+  [selection_scaling_test]=SELECTION_SCALING_OK
+  [sim_test]=SIM_TEST_OK
+  [ultron_test]=ULTRON_TEST_OK
+  [villain_ui_test]=VILLAIN_UI_TEST_OK
+  [villains_test]=VILLAINS_TEST_OK
+)
+# Default run: every test, plus 200 seeded bot games each for Red Skull and Taskmaster.
+DEFAULT=($(printf '%s\n' "${!MARKERS[@]}" | sort) sim_test:red_skull sim_test:taskmaster)
+TESTS=("$@")
+[ ${#TESTS[@]} -eq 0 ] && TESTS=("${DEFAULT[@]}")
+
+failed=()
+for entry in "${TESTS[@]}"; do
+  name="${entry%%:*}"
+  args=()
+  [ "$entry" != "$name" ] && IFS=',' read -r -a args <<< "${entry#*:}"
+  marker="${MARKERS[$name]:-}"
+  if [ -z "$marker" ] || [ ! -f "tests/$name.gd" ]; then
+    echo "Unknown test: $name"; failed+=("$entry"); continue
+  fi
+  log="$LOG_DIR/${entry//:/-}.log"
+  start=$SECONDS
+  if [ ${#args[@]} -gt 0 ]; then
+    timeout 300s "$GODOT" --headless --path . --script "res://tests/$name.gd" -- "${args[@]}" > "$log" 2>&1
+  else
+    timeout 300s "$GODOT" --headless --path . --script "res://tests/$name.gd" > "$log" 2>&1
+  fi
+  code=$?
+  # Godot 4.3's dummy renderer prints this two-line diagnostic while freeing meshes in
+  # headless 3D scenes. Ignore exactly that pair; any other error fails the test.
+  errors=$(python3 - "$log" <<'PY'
+import sys
+lines = open(sys.argv[1], encoding="utf-8", errors="replace").read().splitlines()
+found, i = [], 0
+while i < len(lines):
+    line = lines[i].strip()
+    if (line == 'ERROR: Parameter "m" is null.' and i + 1 < len(lines)
+            and "mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h" in lines[i + 1]):
+        i += 2
+        continue
+    if "SCRIPT ERROR:" in line or "Parse Error:" in line or line.startswith("ERROR:"):
+        found.append(line)
+    i += 1
+print("\n".join(found))
+PY
+)
+  if [ $code -eq 0 ] && [ -z "$errors" ] && grep -Fq "$marker" "$log"; then
+    printf 'PASS  %-32s %4ss\n' "$entry" "$((SECONDS - start))"
+  else
+    printf 'FAIL  %-32s %4ss  (exit %s, log: %s)\n' "$entry" "$((SECONDS - start))" "$code" "$log"
+    [ -n "$errors" ] && printf '%s\n' "$errors" | head -n 5 | sed 's/^/      /'
+    failed+=("$entry")
+  fi
+done
+
+if [ ${#failed[@]} -gt 0 ]; then
+  echo "Failed: ${failed[*]}"
+  exit 1
+fi
+echo "All ${#TESTS[@]} test runs passed."
