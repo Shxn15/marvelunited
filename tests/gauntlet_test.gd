@@ -14,6 +14,7 @@ func _init() -> void:
 	original = db.scenario.duplicate(true)
 	_setup_and_markers()
 	_progress()
+	_specials()
 	_finale()
 	_opponents()
 	_replays()
@@ -128,6 +129,30 @@ func _progress() -> void:
 	assert(g.gauntlet.filled.is_empty())
 	g._lose("Test")
 	assert(g.gauntlet.mask() == 63 and not g.gauntlet.can_continue())
+	g.abandon()
+
+
+func _specials() -> void:
+	var g := _game("proxima_midnight")
+	g.gauntlet.challenge = g.gauntlet.powers[1]
+	g.gauntlet.bonus = g.gauntlet.powers[0]
+	g.perform({"kind":"play","index":0})
+	for loc in g.locations:
+		loc.tokens.clear()
+		loc.threat = null
+	HeroEffects._remote_attack(g, {"amount":2}, {"hero":g.active_hero()})
+	g.process()
+	assert(g.gauntlet.filled == [Sym.ATTACK,Sym.ATTACK])
+	# A partner's portion of a joint attack never pays for a power-up.
+	HeroEffects._attack(g, g.heroes[1], 0, 1)
+	assert(g.gauntlet.filled.size() == 2)
+	g.villain.plot_value = 11
+	var here: LocationState = g.locations[g.active_hero().location]
+	here.tokens = [Sym.CIVILIAN, Sym.CIVILIAN]
+	g.queue_effects([{"op":"hunting_spear"}], {"location":here.index})
+	g.process()
+	g.resolve_choice(0)
+	assert(g.game_over and g._queue.is_empty() and g._staging.is_empty())
 	g.abandon()
 
 

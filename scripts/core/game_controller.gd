@@ -210,7 +210,9 @@ func _exec_step(step: Callable) -> void:
 	_in_step = false
 	if not game_over and not _staging.is_empty():
 		_queue = _staging + _queue
-		_staging = []
+	# A terminal choice can have staged more effects in the same step.
+	# Drop their bound references even if the remaining queue was cancelled.
+	_staging = []
 
 
 func process() -> void:

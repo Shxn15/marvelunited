@@ -80,7 +80,7 @@ func setup(g) -> void:
 		for id in stones:
 			deck.put_bottom(MasterPlanCard.from_dict(gems[id]))
 		deck.shuffle(g.rng)
-		g.log_msg("Finale · Thanos hat %d Steine. Ihr habt %d Power-ups." % [stones.size(), unlocked.size()])
+		g.log_msg("Finale · Steine bei Thanos: %d. Freigeschaltete Power-ups: %d." % [stones.size(), unlocked.size()])
 		return
 	g._shuffle(available)
 	deck_stones = available.slice(0, 3)
@@ -172,6 +172,10 @@ static func load_point(path := SAVE) -> Dictionary:
 
 func needs(symbol: String) -> bool:
 	return not challenge.is_empty() and challenge.cost.count(symbol) > filled.count(symbol)
+
+
+func can_spend_special(g, hero: HeroState, symbol: String) -> bool:
+	return needs(symbol) and hero == g.active_hero() and g.phase == g.Phase.HERO_ACTIONS
 
 
 func actions(g) -> Array:

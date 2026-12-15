@@ -58,7 +58,7 @@ func setup(content: ContentDB, progress: Dictionary, selected: Array, regular: A
 	opponent = Layout.make_option(frame, Rect2(309,167,388,55), names.pop_front(), names)
 	opponent.disabled = finale
 	opponent.item_selected.connect(_select)
-	Layout.make_label(frame, "%d / 6 STEINE   ·   %d POWER-UPS" % [state.get("stones", []).size(),state.get("unlocked", []).size()], 20, Rect2(724,170,290,48), TableStyle.GOLD, TableStyle.name_font)
+	Layout.make_label(frame, "STEINE  %d / 6   ·   POWER-UPS  %d" % [state.get("stones", []).size(),state.get("unlocked", []).size()], 20, Rect2(724,170,290,48), TableStyle.GOLD, TableStyle.name_font)
 	details = _paragraph(frame, "", Rect2(311,231,676,82), 19)
 	var note := "Ihr könnt in jeder Partie das Team wechseln. Schaltet Power-ups über Aktionen und alle drei Missionen frei. Verliert ihr, gehen alle Steine dieses Stapels an Thanos. Mit sechs Steinen gewinnt er sofort."
 	if finale:

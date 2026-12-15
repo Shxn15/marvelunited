@@ -30,6 +30,8 @@ static func register_into(library: EffectLibrary) -> void:
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
+		if effect.get("op") in ["local_attack","great_power","anywhere_attack","remote_attack"] and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+			continue
 		match str(effect.get("op", "")):
 			"give_other_wild", "give_other_token", "move_other_adjacent":
 				if not game.heroes.any(func(h): return h != hero and not h.ko):
@@ -113,10 +115,21 @@ static func _attack(game, hero: HeroState, loc_index: int, amount: int, single: 
 	if amount <= 0 or game.game_over:
 		return
 	var targets := _targets(game, loc_index, amount)
+	# Only actual attack symbols of the active hero can be diverted.
+	# Damage, rescues, and another hero's part of a joint attack are distinct.
+	if game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+		targets.append({"label":"Power-up laden · Spezialangriff", "value":"power_up"})
 	if targets.is_empty():
 		game.log_msg("Spezialangriff: kein weiteres angreifbares Ziel.")
 		return
 	var hit := func(kind: String):
+		if kind == "power_up":
+			var count := amount if single else 1
+			for i in count:
+				game.gauntlet.contribute(game, Sym.ATTACK)
+			if amount > count:
+				game._add_steps([_attack.bind(game, hero, loc_index, amount-count, false, reward)])
+			return
 		var spent := amount if single else 1
 		if kind == "thug" and not single:
 			spent = game._person_cost(game.locations[loc_index], Sym.THUG)
@@ -137,7 +150,10 @@ static func _remote_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 			options.append({"label":game.locations[i].name,"value":i})
 	var hit := func(i: int):
 		_attack(game, hero, i, int(p.amount))
-	game.ask("Photon Blast · Nachbarort wählen", options, hit, hero, "location")
+	if options.is_empty() and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+		hit.call(game.neighbors(hero.location)[0])
+	else:
+		game.ask("Photon Blast · Nachbarort wählen", options, hit, hero, "location")
 
 static func _hulk_smash(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
@@ -162,9 +178,14 @@ static func _grow(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var options := []
 	for i in game.neighbors(h.location):
 		options.append({"label":game.locations[i].name,"value":i})
+	if game.gauntlet.can_spend_special(game, h, Sym.MOVE):
+		options.append({"label":"Bewegung fürs Power-up ausgeben", "value":-1})
 	var move := func(i: int):
-		game.move_hero(h,i)
-		_attack(game,h,i,3,true)
+		if i == -1:
+			game.gauntlet.contribute(game, Sym.MOVE)
+		else:
+			game.move_hero(h,i)
+		game._add_steps([_attack.bind(game,h,h.location,3,true)])
 	game.ask("Grow · Bewege dich und greife an",options,move,h,"location")
 
 static func _destinations(game, hero: HeroState) -> Array:
@@ -374,7 +395,7 @@ static func _defeat_all_thugs(game, _p: Dictionary, ctx: Dictionary) -> void:
 static func _kronan_fighter(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
-	if not _targets(game, hero.location, 2).is_empty():
+	if not _targets(game, hero.location, 2).is_empty() or game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
 		options.append({"label":"Zwei Angriffe hier","value":false})
 	for i in game.neighbors(hero.location):
 		if not _targets(game, i, 1).is_empty():
@@ -465,4 +486,7 @@ static func _anywhere_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 			options.append({"label":loc.name,"value":loc.index})
 	var hit := func(i: int):
 		_attack(game, hero, i, amount)
-	game.ask("Toony Weapon · Zielort wählen", options, hit, hero, "location")
+	if options.is_empty() and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+		hit.call(hero.location)
+	else:
+		game.ask("Toony Weapon · Zielort wählen", options, hit, hero, "location")

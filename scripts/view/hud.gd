@@ -698,7 +698,7 @@ func refresh() -> void:
 			var heading := "PARTIE GEWONNEN" if game.won else "PARTIE VERLOREN"
 			if not run.can_continue():
 				heading = "KAMPAGNE GEWONNEN" if game.won else "KAMPAGNE VERLOREN"
-			_overlay_label.text = "%s\n%s\n%d / 6 Steine   ·   %d Power-ups" % [heading, game.game_over_reason, run.stones.size(), run.unlocked.size()]
+			_overlay_label.text = "%s\n%s\nSteine  %d / 6   ·   Power-ups  %d" % [heading, game.game_over_reason, run.stones.size(), run.unlocked.size()]
 			_again.text = "NÄCHSTE PARTIE   »" if run.can_continue() else "NEUE KAMPAGNE   »"
 
 
