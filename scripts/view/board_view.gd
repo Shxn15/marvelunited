@@ -459,7 +459,7 @@ func _preview_at(pos: Vector2) -> void:
 		match a.kind:
 			"move": match_target = idx == int(a.to) and (moving or slot < 0 and not _hover_threat)
 			"rescue": match_target = slot >= 0 and game.locations[hero.location].tokens[slot] == Sym.CIVILIAN
-			"attack_thug": match_target = slot >= 0 and game.locations[hero.location].tokens[slot] == Sym.THUG
+			"attack_thug": match_target = slot >= 0 and game._can_remove(game.locations[hero.location], Sym.THUG, Sym.ATTACK, slot)
 			"attack_villain": match_target = _over_puck(pos, villain_puck)
 			"threat": match_target = idx == hero.location and tile.over_threat(point)
 			"clear_crisis": match_target = idx == hero.location and tile.over_crisis(point)
@@ -745,6 +745,8 @@ func _release(pos: Vector2) -> void:
 		var kind := "rescue" if loc.tokens[slot] == Sym.CIVILIAN else "attack_thug"
 		for action in game.get_actions():
 			if action.kind == kind:
+				if kind == "attack_thug" and not game._can_remove(loc, Sym.THUG, Sym.ATTACK, slot):
+					continue
 				action.slot = slot
 				game.perform(action)
 				return

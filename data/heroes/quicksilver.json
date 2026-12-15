@@ -1,0 +1,145 @@
+{
+  "id": "quicksilver",
+  "name": "Quicksilver",
+  "color": "#61aebc",
+  "model": "",
+  "texture": "",
+  "description": "Quicksilver",
+  "teams": [
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "quicksilver_01",
+      "name": "Bewegung + Bewegung",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/01.webp"
+    },
+    {
+      "id": "quicksilver_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/02.webp"
+    },
+    {
+      "id": "quicksilver_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/03.webp"
+    },
+    {
+      "id": "quicksilver_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/04.webp"
+    },
+    {
+      "id": "quicksilver_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/05.webp"
+    },
+    {
+      "id": "quicksilver_06",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/06.webp"
+    },
+    {
+      "id": "quicksilver_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/07.webp"
+    },
+    {
+      "id": "quicksilver_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/08.webp"
+    },
+    {
+      "id": "quicksilver_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/09.webp"
+    },
+    {
+      "id": "quicksilver_10",
+      "name": "Run to the Rescue",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/10.webp",
+      "special": {
+        "text": "Du darfst an jedem Ort, den du in diesem Zug betrittst, einen Zivilisten retten.",
+        "effects": [
+          {
+            "op": "turn_ability",
+            "flag": "speed_rescue"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quicksilver_11",
+      "name": "Speed Fighting",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/11.webp",
+      "special": {
+        "text": "Du darfst an jedem Ort, den du in diesem Zug betrittst, einen Handlanger besiegen.",
+        "effects": [
+          {
+            "op": "turn_ability",
+            "flag": "speed_fight"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quicksilver_12",
+      "name": "Superhuman Speed",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/quicksilver/cards/12.webp",
+      "special": {
+        "text": "Du darfst andere Helden bei deinen Bewegungen in diesem Zug mitnehmen.",
+        "effects": [
+          {
+            "op": "turn_ability",
+            "flag": "speed_passengers"
+          }
+        ]
+      }
+    }
+  ]
+}

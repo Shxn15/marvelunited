@@ -706,6 +706,10 @@ func _play_card(index: int) -> void:
 			pool[sym] -= 1
 			turn.pool_spent[sym] = int(turn.pool_spent.get(sym, 0)) + 1,h)
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
+	if card.special_effects.size() == 1 and card.special_effects[0].get("op") == "turn_ability":
+		turn["special_used"] = true
+		log_msg("  Aktiver Spezialeffekt: " + card.special_text)
+		queue_effects(card.special_effects, {"hero":h,"location":h.location})
 
 
 ## Joker bleiben ein gemeinsamer Vorrat. Sie zählen bei der Reichweite mit,
@@ -724,7 +728,13 @@ func _pool_has(sym: String) -> bool:
 func move_targets() -> Dictionary:
 	if is_busy() or phase != Phase.HERO_ACTIONS:
 		return {}
-	return ActionRules.move_targets(locations, active_hero().location, remaining(Sym.MOVE) + remaining(Sym.WILD))
+	var targets := ActionRules.move_targets(locations, active_hero().location, remaining(Sym.MOVE) + remaining(Sym.WILD))
+	# Entry and passenger effects resolve after each individual move.
+	if turn.get("speed_rescue", false) or turn.get("speed_fight", false) or turn.get("speed_passengers", false) or turn.get("radar_sense", false):
+		for i in targets.keys():
+			if not is_adjacent(active_hero().location, i):
+				targets.erase(i)
+	return targets
 
 
 func _can_free_hostage(h: HeroState) -> bool:
@@ -751,8 +761,53 @@ func _person_cost(loc: LocationState, token: String) -> int:
 	return ActionRules.person_cost(loc, token)
 
 
-func _can_remove(loc: LocationState, token: String, sym: String) -> bool:
-	return loc.count(token) > 0 and remaining(sym) + remaining(Sym.WILD) >= _person_cost(loc, token)
+func _can_remove(loc: LocationState, token: String, sym: String, slot: int = -1) -> bool:
+	if slot < 0:
+		slot = _preferred_person_slot(loc, token)
+	return slot >= 0 and slot < loc.tokens.size() and loc.tokens[slot] == token and remaining(sym) + remaining(Sym.WILD) >= _paid_person_cost(loc, token, slot)
+
+
+func _preferred_person_slot(loc: LocationState, token: String) -> int:
+	var target: Dictionary = turn.get("hunter_target", {})
+	if token == Sym.THUG and target.get("kind") == "thug" and target.get("location") == loc.index:
+		var slot := int(target.get("slot", -1))
+		if slot >= 0 and slot < loc.tokens.size() and loc.tokens[slot] == token:
+			return slot
+	return loc.tokens.find(token)
+
+
+func _hunter_multiplier(loc: LocationState, kind: String, slot: int = -1) -> int:
+	var target: Dictionary = turn.get("hunter_target", {})
+	if target.get("kind") != kind:
+		return 1
+	match kind:
+		"villain":
+			return 2
+		"henchman":
+			if loc.threat != null and target.get("location") == loc.index and target.get("id") == loc.threat.id:
+				return 2
+		"thug":
+			if target.get("location") == loc.index and target.get("slot") == slot:
+				return 2
+	return 1
+
+
+func _paid_person_cost(loc: LocationState, token: String, slot: int) -> int:
+	var cost := _person_cost(loc, token)
+	if token == Sym.THUG and _hunter_multiplier(loc, "thug", slot) == 2:
+		return ceili(cost / 2.0)
+	return cost
+
+
+func _update_hunter_slot(loc_index: int, slot: int) -> void:
+	var target: Dictionary = turn.get("hunter_target", {})
+	if slot < 0 or target.get("kind") != "thug" or target.get("location") != loc_index:
+		return
+	var chosen := int(target.get("slot", -1))
+	if chosen == slot:
+		turn["hunter_target"] = {}
+	elif chosen > slot:
+		target["slot"] = chosen - 1
 
 
 ## Kartensymbol vor Joker, erst danach gespeicherte Aktionsmarker verbrauchen.
@@ -811,9 +866,10 @@ func get_actions() -> Array:
 		actions.append({"kind": "move", "to": n, "cost": targets[n], "label": "Nach %s" % locations[n].name})
 	if _pool_has(Sym.ATTACK):
 		if _can_remove(loc, Sym.THUG, Sym.ATTACK):
-			actions.append({"kind":"attack_thug", "cost":_person_cost(loc, Sym.THUG), "label":"Angriff · Handlanger besiegen"})
+			var slot := _preferred_person_slot(loc, Sym.THUG)
+			actions.append({"kind":"attack_thug", "slot":slot, "cost":_paid_person_cost(loc, Sym.THUG, slot), "label":"Angriff · Handlanger besiegen"})
 		if villain.location == h.location and can_damage_villain():
-			actions.append({"kind": "attack_villain", "label": "Angriff: %s 1 Schaden" % villain.name})
+			actions.append({"kind": "attack_villain", "label": "Angriff: %s %d Schaden" % [villain.name, _hunter_multiplier(loc, "villain")]})
 	if _can_remove(loc, Sym.CIVILIAN, Sym.HEROIC):
 		actions.append({"kind":"rescue", "cost":_person_cost(loc, Sym.CIVILIAN), "label":"Heldentat · Zivilist retten"})
 	if _can_free_hostage(h):
@@ -829,7 +885,7 @@ func get_actions() -> Array:
 				if loc.threat.henchman and s == Sym.HEROIC:
 					lbl = "%s mit %d Heldentaten besiegen" % [loc.threat.name, cost]
 				elif loc.threat.henchman:
-					lbl = "Angriff: Scherge \"%s\" 1 Schaden" % loc.threat.name
+					lbl = "Angriff: Scherge \"%s\" %d Schaden" % [loc.threat.name, _hunter_multiplier(loc, "henchman")]
 				actions.append({"kind": "threat", "symbol": s, "cost":cost, "label": lbl})
 	if special_unavailable_reason().is_empty():
 		actions.append({"kind": "special", "label": "Spezial · " + turn["card"].special_text})
@@ -862,7 +918,7 @@ func _clear_rapid_attacks() -> void:
 
 
 func can_queue_rapid_attack(slot: int) -> bool:
-	if not waiting or not _rapid_attack_window or game_over or not pending.is_empty() or not _queue.is_empty():
+	if not waiting or not _rapid_attack_window or game_over or not pending.is_empty() or not _queue.is_empty() or not turn.get("hunter_target", {}).is_empty():
 		return false
 	if phase != Phase.HERO_ACTIONS or active_hero() == null:
 		return false
@@ -940,9 +996,9 @@ func _do_action(a: Dictionary) -> void:
 			var loc: LocationState = locations[h.location]
 			var token := Sym.THUG if a.kind == "attack_thug" else Sym.CIVILIAN
 			var symbol := Sym.ATTACK if token == Sym.THUG else Sym.HEROIC
-			var slot := int(a.get("slot", loc.tokens.find(token)))
-			if slot >= 0 and _can_remove(loc, token, symbol) and loc.remove_token(token, slot):
-				var cost := _person_cost(loc, token)
+			var slot := int(a.get("slot", _preferred_person_slot(loc, token)))
+			var cost := _paid_person_cost(loc, token, slot)
+			if slot >= 0 and _can_remove(loc, token, symbol, slot) and loc.remove_token(token, slot):
 				var src := ""
 				for step in cost:
 					src += _pay(symbol, wild and step == 0)
@@ -970,7 +1026,7 @@ func _do_action(a: Dictionary) -> void:
 		"attack_villain":
 			if _pool_has(Sym.ATTACK) and villain.location == h.location and can_damage_villain():
 				log_msg("  Angriff%s:" % _pay(Sym.ATTACK, wild))
-				damage_villain(1)
+				damage_villain(_hunter_multiplier(locations[h.location], "villain"))
 		"threat":
 			var s := str(a["symbol"])
 			var loc: LocationState = locations[h.location]
@@ -988,7 +1044,10 @@ func _do_action(a: Dictionary) -> void:
 					if key == s:
 						break
 					stamp += int(loc.threat.requirements[key])
+				var multiplier := _hunter_multiplier(loc, "henchman") if loc.threat.henchman and s == Sym.ATTACK else 1
 				var done := contribute_threat(loc, s)
+				if multiplier == 2 and not done:
+					done = contribute_threat(loc, s)
 				if comic_animations and not loc.threat.henchman:
 					cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp,"cleared":done,"symbol":s})
 				log_msg("  %s%s auf \"%s\" (%s)." % [Sym.label(s), src, loc.threat.name, loc.threat.progress_text()])
@@ -1019,8 +1078,10 @@ func _use_location(loc: LocationState, h: HeroState) -> void:
 # ================================================================== Regel-Grundoperationen
 
 func move_hero(h: HeroState, to: int, note := "") -> void:
+	var origin := h.location
 	h.location = to
 	log_msg("  %s bewegt sich nach %s%s." % [h.name, locations[to].name, note])
+	HeroEffects.on_hero_moved(self, h, origin, to)
 
 
 func defeat_thug(loc_index: int) -> void:
@@ -1033,6 +1094,9 @@ func defeat_thug(loc_index: int) -> void:
 
 func _record_defeat_thug(loc_index: int, slot: int) -> void:
 	defeated_total += 1
+	_update_hunter_slot(loc_index, slot)
+	if turn.get("thug_move_reward", false) and not villain.resolving and active_hero() != null:
+		active_hero().tokens[Sym.MOVE] += 1
 	if not comic_animations:
 		cue({"kind":"punch"})
 	log_msg("  Handlanger in %s besiegt." % locations[loc_index].name)
@@ -1047,6 +1111,9 @@ func rescue_civilian(loc_index: int) -> void:
 
 func _record_rescue_civilian(loc_index: int, slot: int) -> void:
 	rescued_total += 1
+	_update_hunter_slot(loc_index, slot)
+	if turn.get("rescue_move_reward", false) and not villain.resolving and active_hero() != null:
+		active_hero().tokens[Sym.MOVE] += 1
 	log_msg("  Zivilist in %s gerettet." % locations[loc_index].name)
 	# After the ninth rescue there is no longer a destination on the dashboard.
 	if not _mission_progress(Sym.CIVILIAN,loc_index,slot) and comic_animations:

@@ -49,6 +49,8 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("common_sense", _common_sense)
 	library.register("expert_detective", _expert_detective)
 	library.register("private_investigator", _private_investigator)
+	library.register("turn_ability", _turn_ability)
+	library.register("hunter_skills", _hunter_skills)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -660,7 +662,7 @@ static func _heroic_at(game, hero: HeroState, i: int, amount: int) -> void:
 				game.gauntlet.contribute(game, Sym.HEROIC)
 		if amount > spent:
 			game._add_steps([_heroic_at.bind(game, hero, i, amount - spent)])
-	game.ask("I Am the Help · Heldentat in " + loc.name, options, act, hero, "option")
+	game.ask("Spezialeffekt · Heldentat in " + loc.name, options, act, hero, "option")
 
 
 static func _evolving_intellect(game, _p: Dictionary, ctx: Dictionary) -> void:
@@ -872,3 +874,78 @@ static func _private_investigator(game, _p: Dictionary, ctx: Dictionary) -> void
 	var options := _destinations(game, hero)
 	options.append({"label":"Hier bleiben","value":hero.location})
 	game.ask("Private Investigator · Zielort", options, func(i: int): game.move_hero(hero, i), hero, "location")
+
+
+## Continuous card effects are applied when the card enters the Storyline.
+static func _turn_ability(game, p: Dictionary, _ctx: Dictionary) -> void:
+	var flag := str(p.get("flag", ""))
+	if flag in ["speed_rescue","speed_fight","speed_passengers","radar_sense","rescue_move_reward","thug_move_reward"]:
+		game.turn[flag] = true
+		game.turn["entered_locations"] = []
+
+
+static func on_hero_moved(game, hero: HeroState, origin: int, destination: int) -> void:
+	if game.phase != game.Phase.HERO_ACTIONS or hero != game.active_hero() or origin == destination:
+		return
+	if game.turn.get("speed_passengers", false):
+		var others: Array = game.heroes.filter(func(h): return h != hero and not h.eliminated and h.location == origin)
+		game._add_steps([_speed_passengers.bind(game, hero, others, destination)])
+	var visited: Array = game.turn.get("entered_locations", [])
+	if destination in visited:
+		return
+	if game.turn.get("radar_sense", false):
+		visited.append(destination)
+		game.turn["entered_locations"] = visited
+		game._add_steps([_radar_reward.bind(game, hero)])
+	elif game.turn.get("speed_rescue", false) or game.turn.get("speed_fight", false):
+		var token := Sym.CIVILIAN if game.turn.get("speed_rescue", false) else Sym.THUG
+		if game.locations[destination].count(token) > 0:
+			visited.append(destination)
+			game.turn["entered_locations"] = visited
+			game._add_steps([_speed_reward.bind(game, hero, destination, token)])
+
+
+static func _radar_reward(game, hero: HeroState) -> void:
+	var gain := func(symbol: String):
+		hero.tokens[symbol] += 1
+		game.log_msg("  Radar Sense · " + Sym.label(symbol) + "-Marker erhalten.")
+	game.ask("Radar Sense · Marker wählen", [{"label":"Heldentat","value":Sym.HEROIC},{"label":"Angriff","value":Sym.ATTACK}], gain, hero, "option")
+
+
+static func _speed_reward(game, hero: HeroState, destination: int, token: String) -> void:
+	var rescue := token == Sym.CIVILIAN
+	var verb := "Zivilist retten" if rescue else "Handlanger besiegen"
+	var choose := func(yes: bool):
+		if yes:
+			if rescue:
+				game.rescue_civilian(destination)
+			else:
+				game.defeat_thug(destination)
+	game.ask("Quicksilver · " + game.locations[destination].name, [{"label":verb,"value":true},{"label":"Überspringen","value":false}], choose, hero, "option")
+
+
+static func _speed_passengers(game, hero: HeroState, others: Array, destination: int) -> void:
+	if others.is_empty():
+		return
+	var passenger: HeroState = others.pop_front()
+	var take := func(yes: bool):
+		if yes:
+			game.move_hero(passenger, destination)
+		_speed_passengers(game, hero, others, destination)
+	game.ask("Superhuman Speed · %s mitnehmen?" % passenger.name, [{"label":"Mitnehmen","value":true},{"label":"Hier lassen","value":false}], take, hero, "option")
+
+
+static func _hunter_skills(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var options := [{"label":"Kein Ziel auswählen","value":{}}]
+	if game.villain.in_play:
+		options.append({"label":game.villain.name,"value":{"kind":"villain"}})
+	for loc in game.locations:
+		if loc.has_active_threat() and loc.threat.henchman:
+			options.append({"label":loc.name + " · " + loc.threat.name,"value":{"kind":"henchman","location":loc.index,"id":loc.threat.id}})
+		for slot in loc.tokens.size():
+			if loc.tokens[slot] == Sym.THUG:
+				options.append({"label":"%s · Handlanger %d" % [loc.name, slot + 1],"value":{"kind":"thug","location":loc.index,"slot":slot}})
+	var choose := func(target: Dictionary):
+		game.turn["hunter_target"] = target
+		game.log_msg("  Hunter Skills · Angriffe gegen das gewählte Einzelziel werden verdoppelt.")
+	game.ask("Hunter Skills · Einzelziel auswählen", options, choose, ctx.hero, "option")

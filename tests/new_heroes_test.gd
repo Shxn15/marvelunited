@@ -53,6 +53,7 @@ func run() -> void:
 	test_uploaded_heroes()
 	test_last_three()
 	test_batch_two_initial()
+	test_batch_two_turn_effects()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -534,4 +535,67 @@ func test_batch_two_initial() -> void:
 	g.perform({"kind":"play","index":0})
 	g.perform({"kind":"special"})
 	assert(g.active_hero().tokens[Sym.WILD] == 2 and g.villain.deck.cards[0] == first)
+	g.abandon()
+
+
+func test_batch_two_turn_effects() -> void:
+	for id in ["quicksilver","daredevil","blade"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			assert(ActionArt.front(card) != null, card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("quicksilver", 10)
+	g.locations[1].tokens = [Sym.CIVILIAN,Sym.CIVILIAN]
+	g.perform({"kind":"play","index":0})
+	assert(g.turn.get("speed_rescue",false))
+	assert(not g.move_targets().has(2))
+	g.perform({"kind":"move","to":1})
+	choose_value(g, true)
+	assert(g.locations[1].tokens.size() == 1)
+	g.perform({"kind":"move","to":0})
+	assert(g.active_hero().location == 0)
+	g.abandon()
+	g = fixture("quicksilver", 11)
+	g.locations[1].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"move","to":1})
+	choose_value(g, true)
+	assert(g.locations[1].tokens.is_empty())
+	g.abandon()
+	g = fixture("quicksilver", 12)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"move","to":1})
+	choose_value(g, true)
+	assert(g.heroes[1].location == 1)
+	g.abandon()
+	g = fixture("daredevil", 10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"move","to":1})
+	choose_value(g, Sym.ATTACK)
+	assert(g.active_hero().tokens[Sym.ATTACK] == 1)
+	g.abandon()
+	g = fixture("daredevil", 11)
+	g.locations[0].tokens = [Sym.CIVILIAN]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"rescue"})
+	assert(g.active_hero().tokens[Sym.MOVE] == 1)
+	g.abandon()
+	g = fixture("daredevil", 12)
+	g.locations[0].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"attack_thug"})
+	assert(g.active_hero().tokens[Sym.MOVE] == 1)
+	g.abandon()
+	g = fixture("blade", 11)
+	g.villain.location = 0
+	var health := g.villain.health
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, {"kind":"villain"})
+	g.perform({"kind":"attack_villain"})
+	assert(g.villain.health == health - 2)
 	g.abandon()

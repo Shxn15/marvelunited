@@ -1,0 +1,140 @@
+{
+  "id": "blade",
+  "name": "Blade",
+  "color": "#34474d",
+  "model": "",
+  "texture": "",
+  "description": "Blade",
+  "teams": [
+    "Midnight Sons"
+  ],
+  "deck": [
+    {
+      "id": "blade_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/blade/cards/01.webp"
+    },
+    {
+      "id": "blade_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/blade/cards/02.webp"
+    },
+    {
+      "id": "blade_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/blade/cards/03.webp"
+    },
+    {
+      "id": "blade_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/blade/cards/04.webp"
+    },
+    {
+      "id": "blade_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/blade/cards/05.webp"
+    },
+    {
+      "id": "blade_06",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/blade/cards/06.webp"
+    },
+    {
+      "id": "blade_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/blade/cards/07.webp"
+    },
+    {
+      "id": "blade_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/blade/cards/08.webp"
+    },
+    {
+      "id": "blade_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/blade/cards/09.webp"
+    },
+    {
+      "id": "blade_10",
+      "name": "Bloodbath",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/blade/cards/10.webp",
+      "special": {
+        "text": "Besiege alle Handlanger an deinem Ort.",
+        "effects": [
+          {
+            "op": "defeat_all_thugs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blade_11",
+      "name": "Hunter Skills",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/blade/cards/11.webp",
+      "special": {
+        "text": "Verdopple in diesem Zug alle Angriffssymbole, die du gegen einen ausgewählten einzelnen Gegner einsetzt.",
+        "effects": [
+          {
+            "op": "hunter_skills"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blade_12",
+      "name": "Vampiric Healing",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/blade/cards/12.webp",
+      "special": {
+        "text": "Ziehe eine Karte.",
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ]
+}

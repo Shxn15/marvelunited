@@ -1,0 +1,141 @@
+{
+  "id": "daredevil",
+  "name": "Daredevil",
+  "color": "#c42b37",
+  "model": "",
+  "texture": "",
+  "description": "Daredevil",
+  "teams": [
+    "Defenders"
+  ],
+  "deck": [
+    {
+      "id": "daredevil_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/01.webp"
+    },
+    {
+      "id": "daredevil_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/02.webp"
+    },
+    {
+      "id": "daredevil_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/03.webp"
+    },
+    {
+      "id": "daredevil_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/04.webp"
+    },
+    {
+      "id": "daredevil_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/05.webp"
+    },
+    {
+      "id": "daredevil_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/06.webp"
+    },
+    {
+      "id": "daredevil_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/07.webp"
+    },
+    {
+      "id": "daredevil_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/08.webp"
+    },
+    {
+      "id": "daredevil_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/09.webp"
+    },
+    {
+      "id": "daredevil_10",
+      "name": "Radar Sense",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/10.webp",
+      "special": {
+        "text": "Erhalte für jeden Ort, den du in diesem Zug betrittst, einen Heldentat- oder Angriffsmarker.",
+        "effects": [
+          {
+            "op": "turn_ability",
+            "flag": "radar_sense"
+          }
+        ]
+      }
+    },
+    {
+      "id": "daredevil_11",
+      "name": "The Man Without Fear",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/11.webp",
+      "special": {
+        "text": "Erhalte für jeden in diesem Zug geretteten Zivilisten einen Bewegungsmarker.",
+        "effects": [
+          {
+            "op": "turn_ability",
+            "flag": "rescue_move_reward"
+          }
+        ]
+      }
+    },
+    {
+      "id": "daredevil_12",
+      "name": "Blind Justice",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/daredevil/cards/12.webp",
+      "special": {
+        "text": "Erhalte für jeden in diesem Zug besiegten Handlanger einen Bewegungsmarker.",
+        "effects": [
+          {
+            "op": "turn_ability",
+            "flag": "thug_move_reward"
+          }
+        ]
+      }
+    }
+  ]
+}
