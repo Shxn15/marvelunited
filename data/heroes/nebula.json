@@ -1,0 +1,139 @@
+{
+  "id": "nebula",
+  "name": "Nebula",
+  "color": "#7362b0",
+  "model": "",
+  "texture": "",
+  "description": "Nebula",
+  "teams": [
+    "Guardians of the Galaxy"
+  ],
+  "deck": [
+    {
+      "id": "nebula_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/nebula/cards/01.webp"
+    },
+    {
+      "id": "nebula_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/nebula/cards/02.webp"
+    },
+    {
+      "id": "nebula_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/nebula/cards/03.webp"
+    },
+    {
+      "id": "nebula_04",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/nebula/cards/04.webp"
+    },
+    {
+      "id": "nebula_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/nebula/cards/05.webp"
+    },
+    {
+      "id": "nebula_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/nebula/cards/06.webp"
+    },
+    {
+      "id": "nebula_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/nebula/cards/07.webp"
+    },
+    {
+      "id": "nebula_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nebula/cards/08.webp"
+    },
+    {
+      "id": "nebula_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/nebula/cards/09.webp"
+    },
+    {
+      "id": "nebula_10",
+      "name": "Regeneration Implant",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/nebula/cards/10.webp",
+      "special": {
+        "text": "Du darfst Karten ziehen, bis du drei auf der Hand hast.",
+        "effects": [
+          {
+            "op": "draw_to_hand_size",
+            "limit": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "nebula_11",
+      "name": "Electroshock Batons",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/nebula/cards/11.webp",
+      "special": {
+        "text": "Führe je einen Angriff an beiden Nachbarorten aus.",
+        "effects": [
+          {
+            "op": "electroshock_batons"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nebula_12",
+      "name": "Image Projection",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nebula/cards/12.webp",
+      "special": {
+        "text": "Jeder Held darf eine Handkarte mit einer eigenen Storyline-Karte tauschen. Entferne die oberste Masterplan-Karte aus dem Spiel.",
+        "effects": [
+          {
+            "op": "image_projection"
+          }
+        ]
+      }
+    }
+  ]
+}

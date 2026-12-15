@@ -57,6 +57,7 @@ func run() -> void:
 	test_plan_heroes()
 	test_protection_heroes()
 	test_magic_heroes()
+	test_nebula()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -713,4 +714,42 @@ func test_magic_heroes() -> void:
 	assert(hero.hand.size() == before and hero in g.psionic_protected)
 	g._end_plan()
 	assert(not g.plan_psionic_field and g.psionic_protected.is_empty())
+	g.abandon()
+
+func test_nebula() -> void:
+	var hero := HeroState.from_dict(db.heroes["nebula"], 0)
+	assert(hero.deck.size() == 12)
+	assert(TableStyle.portrait(hero.id) != null)
+	for card in hero.deck.cards:
+		assert(ResourceLoader.exists(card.art), card.id)
+		for effect in card.special_effects:
+			assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("nebula", 10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 1)
+	assert(g.active_hero().hand.size() == 3)
+	g.abandon()
+	g = fixture("nebula", 11)
+	g.locations[1].tokens = [Sym.THUG]
+	g.locations[5].tokens = [Sym.THUG]
+	g.villain.location = 3
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.locations[1].tokens.is_empty() and g.locations[5].tokens.is_empty())
+	g.abandon()
+	g = fixture("nebula", 12)
+	var plan := MasterPlanCard.new()
+	var replacement := MasterPlanCard.new()
+	g.villain.deck.cards = [plan,replacement]
+	g.perform({"kind":"play","index":0})
+	var original: HeroCard = g.turn.card
+	var hand_card: HeroCard = g.active_hero().hand[0]
+	g.perform({"kind":"special"})
+	choose_value(g, 0)
+	choose_value(g, 0)
+	assert(g.active_hero().hand[0] == original)
+	assert(g.storyline.back().card == hand_card)
+	assert(g.turn.card == hand_card)
+	assert(g.villain.deck.cards == [replacement])
 	g.abandon()

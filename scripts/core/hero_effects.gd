@@ -65,6 +65,8 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("cloak_levitation", _cloak_levitation)
 	library.register("eye_agamotto", _eye_agamotto)
 	library.register("orb_agamotto", _orb_agamotto)
+	library.register("electroshock_batons", _electroshock_batons)
+	library.register("image_projection", _image_projection)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -1052,25 +1054,65 @@ static func _chaos_magic(game, _p: Dictionary, ctx: Dictionary) -> void:
 			continue
 		if game.storyline.any(func(entry): return entry.get("hero") == other and not entry.get("facedown", false)):
 			options.append({"label":other.name,"value":other})
-	var choose_hero := func(other: HeroState):
-		var hands := []
-		for i in other.hand.size():
-			hands.append({"label":other.hand[i].name + " · " + Sym.list_text(other.hand[i].symbols),"value":i,"card_index":i})
-		var choose_hand := func(hand_index: int):
-			var stories := []
-			for i in game.storyline.size():
-				var entry: Dictionary = game.storyline[i]
-				if entry.get("hero") == other and not entry.get("facedown", false):
-					stories.append({"label":"#%d · %s" % [i+1,entry.card.name],"value":i})
-			var swap := func(story_index: int):
-				var entry: Dictionary = game.storyline[story_index]
-				var prior: HeroCard = entry.card
-				entry.card = other.hand[hand_index]
-				other.hand[hand_index] = prior
-				game.log_msg("  Chaos Magic · %s tauscht eine Handkarte mit der Storyline." % other.name)
-			game.ask("Chaos Magic · Storyline-Karte wählen", stories, swap, other, "storyline")
-		game.ask("Chaos Magic · Handkarte wählen", hands, choose_hand, other, "option")
+	options.append({"label":"Kein Tausch","value":null})
+	var choose_hero := func(other):
+		if other != null:
+			_swap_hand_story(game, other, "Chaos Magic", false)
 	game.ask("Chaos Magic · Anderen Helden wählen", options, choose_hero, hero, "hero")
+
+
+# Count only symbols supplied by the two current Storyline entries. A swap
+# changes those symbols, not tokens or other bonuses already in the pool.
+static func _shared_symbols(game) -> Array:
+	if game.turn.is_empty() or not game.turn.has("entry"):
+		return []
+	var index: int = game.storyline.find(game.turn.entry)
+	if index < 0:
+		return []
+	var symbols: Array = game.story_symbols(game.turn.entry)
+	if not game.turn.get("no_sharing", false):
+		symbols.append_array(game.story_symbols(game.previous_hero_entry(index)))
+	return symbols
+
+
+static func _swap_hand_story(game, hero: HeroState, title: String, allow_facedown: bool) -> void:
+	if hero.ko or hero.eliminated or hero.hand.is_empty():
+		return
+	var stories := []
+	for i in game.storyline.size():
+		var entry: Dictionary = game.storyline[i]
+		if entry.get("hero") == hero and (allow_facedown or not entry.get("facedown", false)):
+			var label: String = "Verdeckte Karte" if entry.get("facedown", false) else entry.card.name
+			stories.append({"label":"#%d · %s" % [i+1,label],"value":i})
+	if stories.is_empty():
+		return
+	stories.append({"label":"Nicht tauschen","value":-1})
+	var choose_story := func(story_index: int):
+		if story_index < 0:
+			return
+		var hands := []
+		for i in hero.hand.size():
+			var card: HeroCard = hero.hand[i]
+			hands.append({"label":card.name + " · " + Sym.list_text(card.symbols),"value":i,"card_index":i})
+		hands.append({"label":"Nicht tauschen","value":-1})
+		var choose_hand := func(hand_index: int):
+			if hand_index < 0:
+				return
+			var before: Array = _shared_symbols(game)
+			var entry: Dictionary = game.storyline[story_index]
+			var old: HeroCard = entry.card
+			entry.card = hero.hand[hand_index]
+			hero.hand[hand_index] = old
+			if is_same(entry, game.turn.get("entry", {})):
+				game.turn.card = entry.card
+			var after: Array = _shared_symbols(game)
+			if game.turn.has("pool"):
+				for symbol in Sym.ALL:
+					var delta: int = after.count(symbol) - before.count(symbol)
+					game.turn.pool[symbol] = maxi(0, int(game.turn.pool.get(symbol, 0)) + delta)
+			game.log_msg("  %s · %s tauscht eine Handkarte mit der Storyline." % [title,hero.name])
+		game.ask(title + " · Handkarte wählen", hands, choose_hand, hero, "option")
+	game.ask(title + " · Storyline-Karte wählen", stories, choose_story, hero, "option")
 
 
 # Shuffle only real plans; Infinity Stone marker positions stay fixed.
@@ -1142,3 +1184,28 @@ static func _eye_agamotto(game, _p: Dictionary, ctx: Dictionary) -> void:
 
 static func _orb_agamotto(game, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.log_msg("  Orb of Agamotto deckt den obersten Masterplan auf, solange diese Karte offen ausliegt.")
+
+static func _electroshock_batons(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var steps := []
+	for i in game.neighbors(hero.location):
+		steps.append(_attack.bind(game, hero, i, 1))
+	game._add_steps(steps)
+
+
+static func _image_projection(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	var steps := []
+	for hero in game.heroes:
+		steps.append(_swap_hand_story.bind(game, hero, "Image Projection", true))
+	steps.append(_remove_top_real_plan.bind(game))
+	game._add_steps(steps)
+
+
+static func _remove_top_real_plan(game) -> void:
+	for i in game.villain.deck.size():
+		var card: MasterPlanCard = game.villain.deck.cards[i]
+		if not game.gauntlet.marker(card):
+			# Do not reveal a previously hidden card when it is removed.
+			game.villain.deck.cards.remove_at(i)
+			game.log_msg("  Image Projection · Ein Masterplan wird aus dem Spiel entfernt.")
+			return
