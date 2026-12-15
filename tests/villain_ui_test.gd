@@ -60,9 +60,15 @@ func run() -> void:
 	preload("res://tests/base_match.gd").select(menu)
 	await process_frame
 	await process_frame
-	assert(menu._play.disabled and menu._foe_ids.size() >= 18 and menu._foes.size() <= 6)
+	assert(menu._play.disabled and menu._foe_ids.size() >= 18 and menu._foes.size() <= 84)
+	assert(menu._hero_page.visible and not menu._foe_page.visible and menu._next.disabled)
 	_click(menu._tiles.iron_man)
 	_click(menu._tiles.black_widow)
+	# Two-step selection: the villain page follows the hero page.
+	assert(not menu._next.disabled)
+	_click(menu._next)
+	await process_frame
+	assert(menu._choosing_foe and menu._foe_page.visible and not menu._hero_page.visible)
 	menu._foe_search.text = "Red Skull"
 	menu._apply_foe_filters()
 	await process_frame
@@ -181,6 +187,7 @@ func _taskmaster() -> void:
 	preload("res://tests/base_match.gd").select(menu)
 	menu._toggle("iron_man")
 	menu._toggle("black_widow")
+	menu._show_foe_page()
 	menu._choose_villain("taskmaster")
 	scene.animate_turns = false
 	scene.setup_seed = 16
