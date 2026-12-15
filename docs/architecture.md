@@ -24,10 +24,22 @@ scripts/core/            rules engine, no rendering
   *_effects.gd           villain, location and Gauntlet effect ops
   *_state.gd, *_card.gd  data models built from the JSON
 scripts/view/            presentation: board, HUD, menus, animations
+  hud.gd                 builds the HUD widgets, settings menus (extends hud_display.gd)
+  hud_display.gd         HUD state and refresh: villain, missions, turn, actions, hand, hover
+  board_view.gd          3D scene, input dispatch, sync with the game (extends board_controls.gd)
+  board_controls.gd      camera, picking, hover previews, highlights
+  hero_selection.gd      selection screen: build, pages, launch (extends hero_roster.gd)
+  hero_roster.gd         rosters: filters, favorites, visibility, portrait grids, team
+  selection_panels.gd    selection state, location pool dialog, hero index and gallery
 scripts/main.gd          wires selection, match, HUD and board
 tests/                   headless regression tests, replay digests, test bot
 tools/                   run_tests.sh, check_code.py, menu preview generator
 ```
+
+Large view classes are layered by inheritance: each lower layer (`SelectionPanels`,
+`HeroRoster`, `HudDisplay`, `BoardControls`) holds state and helpers and never calls the
+layer above it; the top file builds the nodes and wires input. Keep view files under
+about 600 lines by adding such a layer or a helper script instead of growing one file.
 
 The rule modules are static functions that receive the `GameController` as first
 argument. The controller keeps short delegates with the original names, so its public
