@@ -49,6 +49,7 @@ func run() -> void:
 		for n in range(10, 13):
 			test_special(id, n)
 	test_batch()
+	test_venom_hero()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -305,4 +306,37 @@ func test_batch() -> void:
 	g.perform({"kind":"play","index":0})
 	g.perform({"kind":"special"})
 	assert(g.active_hero().tokens[Sym.ATTACK] == 2)
+	g.abandon()
+
+
+func test_venom_hero() -> void:
+	assert(db.villains.has("venom") and db.heroes.has("venom_hero"))
+	var h := HeroState.from_dict(db.heroes["venom_hero"], 0)
+	assert(h.deck.size() == 12)
+	assert(TableStyle.portrait(h.id) != null)
+	for card in h.deck.cards:
+		assert(ResourceLoader.exists(card.art), card.id)
+		assert(ActionArt.front(card) != null, card.id)
+		for effect in card.special_effects:
+			assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("venom_hero", 10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 1)
+	assert(g.active_hero().hand.size() == 3)
+	g.abandon()
+	g = fixture("venom_hero", 11)
+	g.perform({"kind":"play","index":0})
+	var move_before := g.remaining(Sym.MOVE)
+	var attack_before := g.remaining(Sym.ATTACK)
+	g.perform({"kind":"special"})
+	assert(g.remaining(Sym.MOVE) == move_before + 1)
+	assert(g.remaining(Sym.ATTACK) == attack_before + 1)
+	g.abandon()
+	g = fixture("venom_hero", 12)
+	g.locations[3].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 3)
+	assert(g.active_hero().location == 3 and g.locations[3].tokens.is_empty())
 	g.abandon()

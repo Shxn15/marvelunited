@@ -27,6 +27,7 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("toony_web", _toony_web)
 	library.register("toony_essence", _toony_essence)
 	library.register("anywhere_attack", _anywhere_attack)
+	library.register("draw_to_hand_size", _draw_to_hand_size)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -195,14 +196,14 @@ static func _destinations(game, hero: HeroState) -> Array:
 			options.append({"label":loc.name,"value":loc.index})
 	return options
 
-static func _energy(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _energy(game, p: Dictionary, ctx: Dictionary) -> void:
 	var h: HeroState = ctx.hero
 	var options := _destinations(game,h)
 	options.append({"label":"Hier bleiben","value":h.location})
 	var move := func(i: int):
 		game.move_hero(h,i)
 		_attack(game,h,i,1)
-	game.ask("Energy Projection · Ziel wählen",options,move,h,"location")
+	game.ask(str(p.get("title", "Energy Projection")) + " · Ziel wählen",options,move,h,"location")
 
 static func _wings(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var h: HeroState = ctx.hero
@@ -490,3 +491,17 @@ static func _anywhere_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 		hit.call(hero.location)
 	else:
 		game.ask("Toony Weapon · Zielort wählen", options, hit, hero, "location")
+
+
+static func _draw_to_hand_size(game, p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var limit := mini(maxi(0, int(p.get("limit", 3)) - hero.hand.size()), hero.deck.size())
+	if limit == 0:
+		return
+	var options := []
+	for n in range(limit + 1):
+		options.append({"label":"%d Karte(n) ziehen" % n,"value":n})
+	var draw := func(n: int):
+		var drawn := hero.draw_cards(n)
+		game.log_msg("  %s zieht %d Karte(n)." % [hero.name, drawn])
+	game.ask("Regeneration · Karten ziehen?", options, draw, hero, "option")

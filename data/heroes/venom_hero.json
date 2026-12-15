@@ -1,0 +1,148 @@
+{
+  "id": "venom_hero",
+  "name": "Venom",
+  "color": "#263c4b",
+  "model": "",
+  "texture": "",
+  "description": "Venom",
+  "aliases": [
+    "Eddie Brock"
+  ],
+  "teams": [
+    "Spider-Verse"
+  ],
+  "deck": [
+    {
+      "id": "venom_hero_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/01.webp"
+    },
+    {
+      "id": "venom_hero_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/02.webp"
+    },
+    {
+      "id": "venom_hero_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/03.webp"
+    },
+    {
+      "id": "venom_hero_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/04.webp"
+    },
+    {
+      "id": "venom_hero_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/05.webp"
+    },
+    {
+      "id": "venom_hero_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/06.webp"
+    },
+    {
+      "id": "venom_hero_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/07.webp"
+    },
+    {
+      "id": "venom_hero_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/08.webp"
+    },
+    {
+      "id": "venom_hero_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/09.webp"
+    },
+    {
+      "id": "venom_hero_10",
+      "name": "Regeneration",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/10.webp",
+      "special": {
+        "text": "Du darfst Karten ziehen, bis du 3 auf der Hand hast.",
+        "effects": [
+          {
+            "op": "draw_to_hand_size",
+            "limit": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "venom_hero_11",
+      "name": "Symbiote Enhancement",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/11.webp",
+      "special": {
+        "text": "Eine zusätzliche Bewegung und ein zusätzlicher Angriff.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "move": 1,
+              "attack": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "venom_hero_12",
+      "name": "Tracking",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/venom_hero/cards/12.webp",
+      "special": {
+        "text": "Du darfst dich zu einem beliebigen Ort bewegen und dort angreifen.",
+        "effects": [
+          {
+            "op": "energy_projection",
+            "title": "Tracking"
+          }
+        ]
+      }
+    }
+  ]
+}
