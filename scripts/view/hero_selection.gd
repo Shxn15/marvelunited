@@ -9,6 +9,8 @@ const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
 const Portrait := preload("res://scripts/view/portrait_button.gd")
 const Brand := preload("res://scripts/view/brand.gd")
 const LocationPool := preload("res://scripts/core/location_pool.gd")
+const Campaign := preload("res://scripts/core/gauntlet.gd")
+var _sizes := {}
 var _db: ContentDB
 var _start: Callable
 var _count := 2
@@ -112,7 +114,10 @@ func setup(db: ContentDB, start: Callable) -> void:
 	var canvas := SelectionLayout.make_canvas(background)
 	SelectionLayout.place(canvas, Brand.new(), Rect2(76,20,131,84))
 	SelectionLayout.make_line(canvas,Rect2(231,31,2,63))
-	SelectionLayout.make_label(canvas,"CHARAKTERAUSWAHL",49,Rect2(258,18,650,80))
+	SelectionLayout.make_label(canvas,"CHARAKTERAUSWAHL",TableStyle.fit("CHARAKTERAUSWAHL",TableStyle.display_font,49,406),Rect2(258,18,406,80))
+	var campaign := SelectionLayout.make_button(canvas,"INFINITY GAUNTLET",Rect2(676,31,239,57),"blue",20)
+	campaign.tooltip_text = "Kampagne · Drei Infinity Battles und das Finale gegen Thanos"
+	campaign.pressed.connect(_open_gauntlet)
 	var options := SelectionLayout.make_button(canvas,"OPTIONEN",Rect2(925,31,155,57),"ice",19)
 	options.pressed.connect(func():
 		if not _gallery and not _launching:
@@ -123,6 +128,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 		var button := SelectionLayout.make_button(canvas,str(n),Rect2(1241+98*(n-2),31,86,57))
 		button.toggle_mode = true
 		button.button_group = group
+		_sizes[n] = button
 		button.button_pressed = n == _count
 		button.pressed.connect(_set_count.bind(n))
 	SelectionLayout.draw_rule(canvas,115)
@@ -231,6 +237,31 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_refresh_visible_foes()
 	_queue_menu_previews()
 	_refresh()
+	if _session and _session.open_gauntlet:
+		_session.open_gauntlet = false
+		_open_gauntlet.call_deferred()
+
+
+func _open_gauntlet() -> void:
+	if _gallery or _launching:
+		return
+	var state := Campaign.load_point()
+	if _session and not _session.next_gauntlet.is_empty():
+		state = _session.next_gauntlet.duplicate(true)
+	if _selected.is_empty() and not state.is_empty():
+		var team: Array = state.team.filter(func(id): return _db.heroes.has(id))
+		if _sizes.has(team.size()):
+			_selected = team.duplicate()
+			_sizes[team.size()].button_pressed = true
+			_set_count(team.size())
+	var modal := preload("res://scripts/view/gauntlet_menu.gd").new()
+	add_child(modal)
+	var choose := func(ids: Array):
+		_launching = true
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_start.call(ids)
+	modal.setup(_db, state, _selected if _selected.size() == _count else [], LocationPool.enabled_ids(_db, _excluded_locations), choose)
 
 
 func _categories(by_team: bool) -> Array:
@@ -488,7 +519,7 @@ func _choose_random() -> void:
 
 
 func _choose_villain(id: String) -> void:
-	if _launching:
+	if _launching or _db.villains[id].get("campaign_only", false):
 		return
 	if _session != null:
 		_session.sound("click")
@@ -508,7 +539,7 @@ func _refresh() -> void:
 		_foes[id].set_favorite(_catalog.is_favorite("villain",id))
 		_foes[id].queue_redraw()
 	_status.text = "%d/%d · %d/%d" % [_hero_ids.size(),_db.heroes.size(),_selected.size(),_count]
-	_foe_status.text = "%d / %d Schurken  •  Gewählt: %s" % [_foe_ids.size(),_db.villains.size(),_db.villains[_villain].name]
+	_foe_status.text = "%d / %d Schurken  •  Gewählt: %s" % [_foe_ids.size(),_db.villains.values().filter(func(v): return not v.get("campaign_only", false)).size(),_db.villains[_villain].name]
 	for child in _selected_strip.get_children():
 		_selected_strip.remove_child(child)
 		child.queue_free()
@@ -675,9 +706,9 @@ func _refresh_location_pool() -> void:
 	var count := LocationPool.enabled_ids(_db, _excluded_locations).size()
 	var required := LocationPool.required_count(_db)
 	if is_instance_valid(_locations_button):
-		_locations_button.text = "ORTE  %d/%d" % [count, _db.locations.size()]
+		_locations_button.text = "ORTE  %d/%d" % [count, LocationPool.enabled_ids(_db, []).size()]
 	if is_instance_valid(_location_count_label):
-		_location_count_label.text = "%d von %d aktiv" % [count, _db.locations.size()]
+		_location_count_label.text = "%d von %d aktiv" % [count, LocationPool.enabled_ids(_db, []).size()]
 	for id in _location_checks:
 		var check: Button = _location_checks[id]
 		var enabled := not _excluded_locations.has(id)

@@ -1,0 +1,214 @@
+{
+  "stones": [
+    {
+      "id": "stone_mind",
+      "name": "Gedankenstein",
+      "socket": 4,
+      "art": "res://assets/textures/gauntlet/stone_mind.webp",
+      "movement": "stone",
+      "movement_text": "Infinity-Stein",
+      "special": {
+        "text": "Ab jetzt spielen Helden ihre Karten zufällig.",
+        "effects": [
+          {
+            "op": "infinity_stone",
+            "stone": "mind"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stone_power",
+      "name": "Machtstein",
+      "socket": 3,
+      "art": "res://assets/textures/gauntlet/stone_power.webp",
+      "movement": "stone",
+      "movement_text": "Infinity-Stein",
+      "special": {
+        "text": "Jeder Held erleidet 1 Schaden.",
+        "effects": [
+          {
+            "op": "infinity_stone",
+            "stone": "power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stone_reality",
+      "name": "Realitätsstein",
+      "socket": 1,
+      "art": "res://assets/textures/gauntlet/stone_reality.webp",
+      "movement": "stone",
+      "movement_text": "Infinity-Stein",
+      "special": {
+        "text": "Alle abgeschlossenen Missionen kommen wieder ins Spiel.",
+        "effects": [
+          {
+            "op": "infinity_stone",
+            "stone": "reality"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stone_soul",
+      "name": "Seelenstein",
+      "socket": 0,
+      "art": "res://assets/textures/gauntlet/stone_soul.webp",
+      "movement": "stone",
+      "movement_text": "Infinity-Stein",
+      "special": {
+        "text": "Thanos erhält 6 Leben, auch über seinen Startwert hinaus.",
+        "effects": [
+          {
+            "op": "infinity_stone",
+            "stone": "soul"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stone_space",
+      "name": "Raumstein",
+      "socket": 2,
+      "art": "res://assets/textures/gauntlet/stone_space.webp",
+      "movement": "stone",
+      "movement_text": "Infinity-Stein",
+      "special": {
+        "text": "Ab jetzt ignoriert jeder Held pro Zug 1 Bewegung.",
+        "effects": [
+          {
+            "op": "infinity_stone",
+            "stone": "space"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stone_time",
+      "name": "Zeitstein",
+      "socket": 5,
+      "art": "res://assets/textures/gauntlet/stone_time.webp",
+      "movement": "stone",
+      "movement_text": "Infinity-Stein",
+      "special": {
+        "text": "Spiele nacheinander zwei weitere Masterpläne.",
+        "effects": [
+          {
+            "op": "infinity_stone",
+            "stone": "time"
+          }
+        ]
+      }
+    }
+  ],
+  "powers": [
+    {
+      "id": 1,
+      "requires": [
+        "move",
+        "move"
+      ],
+      "gain": "heroic",
+      "cost": [
+        "heroic",
+        "heroic",
+        "heroic",
+        "heroic"
+      ],
+      "art": ""
+    },
+    {
+      "id": 2,
+      "requires": [
+        "move",
+        "move"
+      ],
+      "gain": "attack",
+      "cost": [
+        "attack",
+        "attack",
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/textures/gauntlet/power_2.webp"
+    },
+    {
+      "id": 3,
+      "requires": [
+        "heroic",
+        "heroic"
+      ],
+      "gain": "move",
+      "cost": [
+        "move",
+        "move",
+        "move",
+        "move"
+      ],
+      "art": "res://assets/textures/gauntlet/power_3.webp"
+    },
+    {
+      "id": 4,
+      "requires": [
+        "heroic",
+        "heroic"
+      ],
+      "gain": "attack",
+      "cost": [
+        "attack",
+        "attack",
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/textures/gauntlet/power_4.webp"
+    },
+    {
+      "id": 5,
+      "requires": [
+        "attack",
+        "attack"
+      ],
+      "gain": "move",
+      "cost": [
+        "move",
+        "move",
+        "move",
+        "move"
+      ],
+      "art": "res://assets/textures/gauntlet/power_5.webp"
+    },
+    {
+      "id": 6,
+      "requires": [
+        "attack",
+        "attack"
+      ],
+      "gain": "heroic",
+      "cost": [
+        "heroic",
+        "heroic",
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/textures/gauntlet/power_6.webp"
+    },
+    {
+      "id": 7,
+      "requires": [
+        "attack",
+        "move",
+        "heroic"
+      ],
+      "gain": "wild",
+      "cost": [
+        "attack",
+        "heroic",
+        "move",
+        "threat"
+      ],
+      "art": "res://assets/textures/gauntlet/power_7.webp"
+    }
+  ]
+}

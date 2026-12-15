@@ -20,6 +20,7 @@ func _plan(number: int) -> MasterPlanCard:
 
 func _init() -> void:
 	db.load_all()
+	db.scenario["location_pool"] = preload("res://tests/base_match.gd").LOCATIONS.duplicate()
 	var data: Dictionary = db.villains.ultron
 	assert(ResourceLoader.exists(data.dashboard) and ResourceLoader.exists(data.threat_back))
 	for count in [2,3,4]:

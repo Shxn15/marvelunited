@@ -16,6 +16,8 @@ static func move_targets(locations: Array, origin: int, budget: int) -> Dictiona
 
 
 static func person_cost(loc: LocationState, token: String) -> int:
+	if token == Sym.THUG and loc.has_passive("chitauri"):
+		return 3
 	return 2 if loc.has_passive("elite_thugs" if token == Sym.THUG else "explosive_trap") else 1
 
 
@@ -39,11 +41,16 @@ static func heroes_at(heroes: Array, loc_index: int) -> Array:
 
 
 ## Consume symbols in exactly the existing card/joker/marker order.
-static func pay(turn: Dictionary, tokens: Dictionary, sym: String, prefer_wild := false) -> String:
+static func pay(turn: Dictionary, tokens: Dictionary, sym: String, prefer_wild := false, exact_first := false) -> String:
 	# Über das Joker-Menü kann ein Spieler ein konkretes Symbol aufheben.
 	if prefer_wild and remaining(turn, tokens, Sym.WILD) > 0:
 		sym = Sym.WILD
-	for source in [turn.pool, tokens]:
+	# A matching marker can be paid into a Power-up while keeping the
+	# printed joker. Explicit joker clicks still take priority.
+	var order := [turn.pool, tokens]
+	if exact_first and int(turn.pool.get(sym, 0)) == 0 and int(tokens.get(sym, 0)) > 0:
+		order.reverse()
+	for source in order:
 		for key in [sym, Sym.WILD]:
 			if int(source.get(key, 0)) <= 0:
 				continue

@@ -44,6 +44,8 @@ static func normalize(value: String) -> String:
 
 func matches(kind: String,actor: Dictionary,query: String,team: String,pack: String,only_favorites: bool) -> bool:
 	var id := str(actor.get("id",""))
+	if kind == "villain" and actor.get("campaign_only", false):
+		return false
 	if only_favorites and not is_favorite(kind,id):
 		return false
 	if not team.is_empty() and not team in teams(actor):

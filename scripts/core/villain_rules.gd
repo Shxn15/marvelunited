@@ -148,6 +148,20 @@ static func move(g, card: MasterPlanCard) -> void:
 		g._arrive(start, 0, direction, "Toony Web verhindert die Bewegung.")
 		return
 	match card.movement:
+		"most_heroes":
+			var largest := 0
+			for loc in g.locations:
+				largest = maxi(largest, present(g, loc.index).size())
+			distance = next_location(g, start, func(loc): return present(g, loc.index).size() == largest)
+		"hunt":
+			var maximum := most_civilians(g)
+			var options := []
+			for loc in g.locations:
+				if loc.count(Sym.CIVILIAN) == maximum:
+					options.append(loc.index)
+			choose_place(g, options, "Hunting Spear · Ort mit den meisten Zivilisten", func(index: int):
+				g._arrive(index, 0, 1, card.movement_text))
+			return
 		"plan":
 			var number: int = v.plans.filter(func(x): return x > 0).min()
 			var dest := v.plans.find(number)
@@ -200,7 +214,10 @@ static func on_ko(g, h: HeroState) -> void:
 			return
 	match v.id:
 		"bullseye": return
-		"kingpin", "kang", "venom":
+		"thanos":
+			g.gauntlet.eliminate(g, h)
+			return
+		"kingpin", "kang", "venom", "black_dwarf":
 			g.request_plan()
 			return
 		"loki":

@@ -29,6 +29,7 @@ var scenario: Dictionary = {}
 var heroes: Array = []      # HeroState, in Zugreihenfolge
 var locations: Array = []   # LocationState, Index steigt im Uhrzeigersinn
 var villain: VillainState
+var gauntlet := preload("res://scripts/core/gauntlet.gd").new()
 var storyline: Array = []   # {"type": "hero"/"villain", "card": ..., "hero": HeroState}
 var missions: Array = []    # {"id","name","counter","slots","progress","complete"}
 var missions_completed := 0
@@ -98,7 +99,7 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	# 1) Orte zufaellig waehlen und Startmarker platzieren
 	var pool: Array = scenario.get("location_pool", []).duplicate()
 	if pool.is_empty():
-		pool = db.locations.keys()
+		pool = preload("res://scripts/core/location_pool.gd").enabled_ids(db, [])
 	_shuffle(pool)
 	var count := mini(int(scenario.get("location_count", 6)), pool.size())
 	for i in count:
@@ -146,6 +147,7 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 		})
 
 	VillainRules.setup(self, threats, start_loc)
+	gauntlet.setup(self)
 	var start_name: String = locations[villain.location].name if villain.in_play else "der Brettmitte"
 	log_msg("[b]Spielaufbau abgeschlossen.[/b] %s startet in %s." % [villain.name, start_name])
 
@@ -326,6 +328,7 @@ func _lose(reason: String) -> void:
 		return
 	game_over = true
 	won = false
+	reason = gauntlet.finish(self, false, reason)
 	game_over_reason = reason
 	phase = Phase.GAME_OVER
 	_queue.clear()
@@ -362,7 +365,21 @@ func _draw_plan() -> MasterPlanCard:
 	return card
 
 
+func _claim_marker(retry: Callable) -> bool:
+	if not gauntlet.next_marker(villain.deck):
+		return false
+	var marker: MasterPlanCard = villain.deck.draw()
+	gauntlet.take(self, marker.id)
+	if gauntlet.stones.size() >= 6:
+		_lose("Alle sechs Infinity-Steine sind in Thanos’ Hand.")
+	else:
+		_add_steps([retry])
+	return true
+
+
 func blind_plan() -> void:
+	if _claim_marker(blind_plan):
+		return
 	var card := _draw_plan()
 	if card == null:
 		return
@@ -390,6 +407,8 @@ func _restore_turn(previous: Phase) -> void:
 
 func _play_plan() -> void:
 	phase = Phase.VILLAIN
+	if _claim_marker(_play_plan):
+		return
 	var card := _draw_plan()
 	if card == null:
 		return
@@ -414,7 +433,7 @@ func _play_plan() -> void:
 
 func _end_plan() -> void:
 	villain.resolving = false
-	if villain.id == "dormammu" and villain.deck.is_empty():
+	if villain.id == "dormammu" and not _has_normal_plans():
 		_win("Dormammus letzter Masterplan ist überstanden.")
 	elif villain.extra_plans > 0:
 		villain.extra_plans -= 1
@@ -422,7 +441,9 @@ func _end_plan() -> void:
 
 
 func _villain_move(card: MasterPlanCard) -> void:
-	VillainRules.move(self, card)
+	# A stone has no movement icon, including no "move zero" arrival.
+	if card.movement != "stone":
+		VillainRules.move(self, card)
 
 
 func _arrive(destination: int, distance: int, direction: int, message: String) -> void:
@@ -519,13 +540,17 @@ func place_token(loc_index: int, token: String, spawn_key := "", overflowed: Dic
 		if villain.full_board_loss and locations.all(func(l): return l.free_slots() == 0):
 			_lose("Alle Orte sind vollständig belegt.")
 	else:
-		var per_token := villain.id in ["red_skull", "taskmaster", "ronan", "dormammu"]
+		var per_token := (villain.id == "proxima_midnight" and token == Sym.CIVILIAN) or (villain.id == "thanos" and loc.count(Sym.CIVILIAN) > 0)
+		if villain.id == "thanos" and token != Sym.THUG:
+			return
+		per_token = per_token or villain.id in ["red_skull", "taskmaster", "ronan", "dormammu"]
 		if not per_token and overflowed.has(loc_index):
 			return
-		overflowed[loc_index] = true
+		if not per_token:
+			overflowed[loc_index] = true
 		log_msg("  [color=#ffab40]Überlauf in %s![/color] %s" % [loc.name, villain.overflow_text])
 		cue({"kind":"overflow", "location":loc_index, "token":token, "message":villain.overflow_text, "spawn_key":spawn_key, "origin":origin})
-		queue_effects(villain.overflow_effects, {"location": loc_index})
+		queue_effects(villain.overflow_effects, {"location": loc_index, "token":token})
 
 
 func add_crisis(target, amount := 1) -> void:
@@ -572,6 +597,9 @@ func advance_plot(amount: int) -> void:
 # ================================================================== Heldenzug
 
 func _start_hero_turn() -> void:
+	if gauntlet.finale and active_hero().eliminated:
+		gauntlet.reinforce(self)
+		return
 	while active_hero().eliminated:
 		current_hero = (current_hero + 1) % heroes.size()
 	var h := active_hero()
@@ -621,8 +649,21 @@ func _draw_for_turn() -> void:
 	turn["drawn_cards"] = h.hand.filter(func(card): return not hand_before_draw.has(card))
 	phase = Phase.HERO_PLAY
 	var loc: LocationState = locations[h.location]
+	turn["no_sharing"] = loc.has_passive("no_sharing")
+	if gauntlet.random_cards or (villain.id == "ebony_maw" and crisis_tokens.has(h)):
+		_add_steps([_random_card])
 	if villain.id != "ronan" and loc.has_active_threat() and loc.threat.trigger == "hero_starts":
 		_add_steps([_trigger_threat.bind(loc)])
+
+
+func _random_card() -> void:
+	var h := active_hero()
+	if h.ko or h.hand.is_empty():
+		return
+	log_msg("  %s spielt eine zufällige Heldenkarte." % h.name)
+	_play_card(rng.randi_range(0, h.hand.size()-1))
+	if villain.id == "ebony_maw":
+		remove_crisis(h)
 
 
 func _play_card(index: int) -> void:
@@ -639,12 +680,16 @@ func _play_card(index: int) -> void:
 		pool[s] = int(pool.get(s, 0)) + 1
 	var prev := previous_hero_entry(storyline.size() - 1)
 	var shared := ""
-	if not prev.is_empty() and not prev.get("facedown", false):
+	var no_sharing := bool(turn.get("no_sharing", false))
+	if not no_sharing and not prev.is_empty() and not prev.get("facedown", false):
 		for s in story_symbols(prev):
 			pool[s] = int(pool.get(s, 0)) + 1
 		shared = " + Symbole von \"%s\" (%s)" % [prev["card"].name, Sym.list_text(story_symbols(prev))]
 	turn = {"hero": h, "card": card, "entry": entry, "pool": pool, "spent": {}, "pool_spent": {}, "special_used": not card.has_special()}
+	turn["no_sharing"] = no_sharing
 	phase = Phase.HERO_ACTIONS
+	if gauntlet.finale:
+		gauntlet.activate(self, pool)
 	if entry.get("facedown", false):
 		turn.special_used = true
 		log_msg("  %s spielt verdeckt.%s" % [h.name, shared])
@@ -758,6 +803,7 @@ func get_actions() -> Array:
 	if phase != Phase.HERO_ACTIONS:
 		return actions
 
+	actions.append_array(gauntlet.actions(self))
 	var targets := move_targets()
 	for n in targets:
 		actions.append({"kind": "move", "to": n, "cost": targets[n], "label": "Nach %s" % locations[n].name})
@@ -875,6 +921,11 @@ func _do_action(a: Dictionary) -> void:
 		"play":
 			if phase == Phase.HERO_PLAY and int(a.index) >= 0 and int(a.index) < h.hand.size():
 				_play_card(int(a["index"]))
+		"power_up":
+			var symbol := str(a.get("symbol", ""))
+			if symbol in Sym.ACTIONS and gauntlet.needs(symbol) and _pool_has(symbol):
+				ActionRules.pay(turn, h.tokens, symbol, wild, true)
+				gauntlet.contribute(self, symbol)
 		"move":
 			var target := int(a.get("to", -1))
 			var cost := int(move_targets().get(target, 0))
@@ -1025,12 +1076,21 @@ func _threat_cleared(loc: LocationState) -> void:
 					_shuffle(villain.threat_deck)
 				break
 	log_msg("  [color=#81c784]Bedrohung \"%s\" beseitigt! Ortseffekt von %s ist frei.[/color]" % [loc.threat.name, loc.name])
-	_mission_progress("threat",loc.index,-1)
+	if gauntlet.needs("threat"):
+		_add_steps([gauntlet.assign_threat.bind(self, loc.index)])
+	else:
+		_mission_progress("threat",loc.index,-1)
 
 
 func damage_villain(amount: int) -> void:
 	if amount <= 0 or not VillainPlan.can_take_damage(true, villain, locations, crisis_tokens):
 		return
+	if not turn.get("armor_used", false) and (has_threat_rule("super_tough") or locations[villain.location].has_passive("masterful_fighter")):
+		turn["armor_used"] = true
+		amount -= 1
+		log_msg("  %s ignoriert den ersten Treffer." % villain.name)
+		if amount <= 0:
+			return
 	if has_threat_rule("no_win"):
 		amount = mini(amount, villain.health - 1)
 		if amount <= 0:
@@ -1045,6 +1105,10 @@ func damage_villain(amount: int) -> void:
 		queue_effects([{"op":"damage_heroes", "where":"here"}], {"location":villain.location})
 
 
+func _has_normal_plans() -> bool:
+	return villain.deck.cards.any(func(c): return not gauntlet.marker(c))
+
+
 func _mission_progress(counter: String, location: int, slot: int) -> bool:
 	if has_threat_rule("block_" + counter):
 		log_msg("  Kingpins Gefahr verhindert den Missionsfortschritt.")
@@ -1057,12 +1121,17 @@ func _mission_progress(counter: String, location: int, slot: int) -> bool:
 				m["complete"] = true
 				missions_completed += 1
 				log_msg("[color=#81c784][b]Mission erfuellt: %s![/b][/color]" % m["name"])
+				if missions_completed == 3 and gauntlet.enabled and not gauntlet.finale:
+					gauntlet.unlock(self, gauntlet.bonus)
 				var rewards: Array = scenario.get("mission_rewards", [])
 				var idx := missions_completed - 1
 				if idx == 1 and villain != null and villain.id == "dormammu":
 					log_msg("  Zweite Mission · Dormammu verliert den obersten Masterplan.")
-					villain.deck.draw()
-					if villain.deck.is_empty():
+					for plan in villain.deck.cards:
+						if not gauntlet.marker(plan):
+							villain.deck.cards.erase(plan)
+							break
+					if not _has_normal_plans():
 						_win("Dormammus Masterpläne sind erschöpft.")
 				elif idx < rewards.size():
 					log_msg("  " + str(rewards[idx].get("text", "")))

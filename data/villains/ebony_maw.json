@@ -1,0 +1,352 @@
+{
+  "id": "ebony_maw",
+  "name": "Ebony Maw",
+  "color": "#e6c690",
+  "expansion": "The Infinity Gauntlet",
+  "dashboard": "res://assets/textures/ebony_maw/dashboard.webp",
+  "back": "res://assets/textures/ebony_maw/back.webp",
+  "health": {
+    "2": 4,
+    "3": 7,
+    "4": 10
+  },
+  "description": "Mit Krisenmarker spielst du deine Heldenkarte zufällig und legst danach eine Krise ab.",
+  "bam": {
+    "text": "Jeder Held hier erleidet 1 Schaden und erhält 1 Krise.",
+    "effects": [
+      {
+        "op": "maw_crisis"
+      },
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held am überfüllten Ort erhält 1 Krise.",
+    "effects": [
+      {
+        "op": "maw_crisis"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "ebony_maw_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/ebony_maw/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_2",
+      "name": "Genius Intellect",
+      "art": "res://assets/textures/ebony_maw/2.webp",
+      "move": 0,
+      "bam": false,
+      "special": {
+        "text": "Je Krisenmarker auf Helden sofort einen weiteren Masterplan spielen.",
+        "effects": [
+          {
+            "op": "genius_intellect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_3",
+      "name": "Genius Intellect",
+      "art": "res://assets/textures/ebony_maw/3.webp",
+      "move": 0,
+      "bam": false,
+      "special": {
+        "text": "Je Krisenmarker auf Helden sofort einen weiteren Masterplan spielen.",
+        "effects": [
+          {
+            "op": "genius_intellect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_4",
+      "name": "Masterplan 4",
+      "art": "res://assets/textures/ebony_maw/4.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/ebony_maw/5.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/ebony_maw/6.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/ebony_maw/7.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/ebony_maw/8.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_9",
+      "name": "Masterplan 9",
+      "art": "res://assets/textures/ebony_maw/9.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_10",
+      "name": "Masterplan 10",
+      "art": "res://assets/textures/ebony_maw/10.webp",
+      "move": 5,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_11",
+      "name": "Manipulation",
+      "art": "res://assets/textures/ebony_maw/11.webp",
+      "move": 0,
+      "bam": false,
+      "movement": "most_heroes",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Helden.",
+      "special": {
+        "text": "Jeder Held an Ebony Maws Ort erhält 1 Krise.",
+        "effects": [
+          {
+            "op": "maw_crisis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ebony_maw_12",
+      "name": "Manipulation",
+      "art": "res://assets/textures/ebony_maw/12.webp",
+      "move": 0,
+      "bam": false,
+      "movement": "most_heroes",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Helden.",
+      "special": {
+        "text": "Jeder Held an Ebony Maws Ort erhält 1 Krise.",
+        "effects": [
+          {
+            "op": "maw_crisis"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "name": "Debilitating Torture",
+      "text": "Wer seinen Zug hier beginnt, erhält keine Aktionen der vorherigen Heldenkarte.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "no_sharing"
+      ],
+      "id": "ebony_maw_threat_1",
+      "art": "res://assets/textures/ebony_maw/threat_1.webp"
+    },
+    {
+      "name": "Persuasion",
+      "text": "Jeder Held hier erhält 1 Krise. Ist niemand hier, nach diesem Masterplan einen weiteren spielen.",
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "persuasion"
+        }
+      ],
+      "id": "ebony_maw_threat_2",
+      "art": "res://assets/textures/ebony_maw/threat_2.webp"
+    },
+    {
+      "name": "Telekinesis",
+      "text": "Jeder Held hier und an beiden Nachbarorten erleidet 1 Schaden.",
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here_and_adjacent",
+          "amount": 1
+        }
+      ],
+      "id": "ebony_maw_threat_3",
+      "art": "res://assets/textures/ebony_maw/threat_3.webp"
+    },
+    {
+      "name": "Debilitating Torture",
+      "text": "Wer seinen Zug hier beginnt, erhält keine Aktionen der vorherigen Heldenkarte.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "no_sharing"
+      ],
+      "id": "ebony_maw_threat_4",
+      "art": "res://assets/textures/ebony_maw/threat_4.webp"
+    },
+    {
+      "name": "Persuasion",
+      "text": "Jeder Held hier erhält 1 Krise. Ist niemand hier, nach diesem Masterplan einen weiteren spielen.",
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "persuasion"
+        }
+      ],
+      "id": "ebony_maw_threat_5",
+      "art": "res://assets/textures/ebony_maw/threat_5.webp"
+    },
+    {
+      "name": "Telekinesis",
+      "text": "Jeder Held hier und an beiden Nachbarorten erleidet 1 Schaden.",
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here_and_adjacent",
+          "amount": 1
+        }
+      ],
+      "id": "ebony_maw_threat_6",
+      "art": "res://assets/textures/ebony_maw/threat_6.webp"
+    }
+  ]
+}

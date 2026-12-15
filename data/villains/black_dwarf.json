@@ -1,0 +1,331 @@
+{
+  "id": "black_dwarf",
+  "name": "Black Dwarf",
+  "color": "#40c7b2",
+  "expansion": "The Infinity Gauntlet",
+  "dashboard": "res://assets/textures/black_dwarf/dashboard.webp",
+  "back": "res://assets/textures/black_dwarf/back.webp",
+  "health": {
+    "2": 6,
+    "3": 9,
+    "4": 12
+  },
+  "description": "Bei K.O. spielt Black Dwarf einen zusätzlichen Masterplan anstelle von BAM!",
+  "bam": {
+    "text": "Jeder Held hier erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      },
+      {
+        "op": "chain_hammer"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held am überfüllten Ort erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "black_dwarf_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/black_dwarf/1.webp",
+      "move": 0,
+      "bam": true
+    },
+    {
+      "id": "black_dwarf_2",
+      "name": "Axe Swing",
+      "art": "res://assets/textures/black_dwarf/2.webp",
+      "move": 0,
+      "bam": false,
+      "special": {
+        "text": "Jeder Held hier und an beiden Nachbarorten erleidet 1 Schaden.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "here_and_adjacent",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_3",
+      "name": "Axe Swing",
+      "art": "res://assets/textures/black_dwarf/3.webp",
+      "move": 0,
+      "bam": false,
+      "special": {
+        "text": "Jeder Held hier und an beiden Nachbarorten erleidet 1 Schaden.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "here_and_adjacent",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_4",
+      "name": "Masterplan 4",
+      "art": "res://assets/textures/black_dwarf/4.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/black_dwarf/5.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/black_dwarf/6.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/black_dwarf/7.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/black_dwarf/8.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_9",
+      "name": "Healing Factor",
+      "art": "res://assets/textures/black_dwarf/9.webp",
+      "move": 3,
+      "bam": false,
+      "special": {
+        "text": "Bis zu 3 Leben heilen. Bei vollem Leben stattdessen 1 Schaden für jeden Helden hier.",
+        "effects": [
+          {
+            "op": "healing_factor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_10",
+      "name": "Healing Factor",
+      "art": "res://assets/textures/black_dwarf/10.webp",
+      "move": 3,
+      "bam": false,
+      "special": {
+        "text": "Bis zu 3 Leben heilen. Bei vollem Leben stattdessen 1 Schaden für jeden Helden hier.",
+        "effects": [
+          {
+            "op": "healing_factor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_11",
+      "name": "Masterplan 11",
+      "art": "res://assets/textures/black_dwarf/11.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "black_dwarf_12",
+      "name": "Masterplan 12",
+      "art": "res://assets/textures/black_dwarf/12.webp",
+      "move": 5,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "name": "Chain Hammer",
+      "text": "Solange mindestens ein Chain Hammer im Spiel ist, fügt BAM! auch allen Helden an Nachbarorten 1 Schaden zu.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "chain_hammer"
+      ],
+      "id": "black_dwarf_threat_1",
+      "art": "res://assets/textures/black_dwarf/threat_1.webp"
+    },
+    {
+      "name": "Charge",
+      "text": "Jeder Held hier erleidet 1 Schaden.",
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ],
+      "id": "black_dwarf_threat_2",
+      "art": "res://assets/textures/black_dwarf/threat_2.webp"
+    },
+    {
+      "name": "Super Tough",
+      "text": "Solange mindestens ein Super Tough im Spiel ist, ignoriert Black Dwarf 1 Schaden pro Zug.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "super_tough"
+      ],
+      "id": "black_dwarf_threat_3",
+      "art": "res://assets/textures/black_dwarf/threat_3.webp"
+    },
+    {
+      "name": "Chain Hammer",
+      "text": "Solange mindestens ein Chain Hammer im Spiel ist, fügt BAM! auch allen Helden an Nachbarorten 1 Schaden zu.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "chain_hammer"
+      ],
+      "id": "black_dwarf_threat_4",
+      "art": "res://assets/textures/black_dwarf/threat_4.webp"
+    },
+    {
+      "name": "Charge",
+      "text": "Jeder Held hier erleidet 1 Schaden.",
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ],
+      "id": "black_dwarf_threat_5",
+      "art": "res://assets/textures/black_dwarf/threat_5.webp"
+    },
+    {
+      "name": "Super Tough",
+      "text": "Solange mindestens ein Super Tough im Spiel ist, ignoriert Black Dwarf 1 Schaden pro Zug.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "super_tough"
+      ],
+      "id": "black_dwarf_threat_6",
+      "art": "res://assets/textures/black_dwarf/threat_6.webp"
+    }
+  ]
+}

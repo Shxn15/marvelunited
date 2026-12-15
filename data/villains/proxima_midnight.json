@@ -1,0 +1,359 @@
+{
+  "id": "proxima_midnight",
+  "name": "Proxima Midnight",
+  "color": "#568ccb",
+  "expansion": "The Infinity Gauntlet",
+  "dashboard": "res://assets/textures/proxima_midnight/dashboard.webp",
+  "back": "res://assets/textures/proxima_midnight/back.webp",
+  "health": {
+    "2": 4,
+    "3": 7,
+    "4": 10
+  },
+  "description": "Bei 12 auf der Slaughter-Leiste verliert ihr.",
+  "bam": {
+    "text": "Jeder Held hier erleidet 1 Schaden. Alle Zivilisten hier ablegen. Leiste um 1 plus Anzahl abgelegter Zivilisten erhöhen.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      },
+      {
+        "op": "slaughter"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Bei Handlangern 1 Schaden für jeden Helden bei Proxima. Für jeden fehlenden Zivilisten die Leiste um 1 erhöhen.",
+    "effects": [
+      {
+        "op": "proxima_overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "proxima_midnight_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/proxima_midnight/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_2",
+      "name": "Cleansing",
+      "art": "res://assets/textures/proxima_midnight/2.webp",
+      "move": 0,
+      "bam": false,
+      "special": {
+        "text": "Alle Zivilisten an beiden Nachbarorten ablegen und die Leiste je um 1 erhöhen. Helden vor Ort dürfen je 1 Schaden nehmen, um einen Zivilisten zu behalten.",
+        "effects": [
+          {
+            "op": "cleansing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_3",
+      "name": "Cleansing",
+      "art": "res://assets/textures/proxima_midnight/3.webp",
+      "move": 0,
+      "bam": false,
+      "special": {
+        "text": "Alle Zivilisten an beiden Nachbarorten ablegen und die Leiste je um 1 erhöhen. Helden vor Ort dürfen je 1 Schaden nehmen, um einen Zivilisten zu behalten.",
+        "effects": [
+          {
+            "op": "cleansing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_4",
+      "name": "Masterplan 4",
+      "art": "res://assets/textures/proxima_midnight/4.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/proxima_midnight/5.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/proxima_midnight/6.webp",
+      "move": 2,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/proxima_midnight/7.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/proxima_midnight/8.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_9",
+      "name": "Masterplan 9",
+      "art": "res://assets/textures/proxima_midnight/9.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_10",
+      "name": "Masterplan 10",
+      "art": "res://assets/textures/proxima_midnight/10.webp",
+      "move": 5,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_11",
+      "name": "Hunting Spear",
+      "art": "res://assets/textures/proxima_midnight/11.webp",
+      "move": 0,
+      "bam": false,
+      "movement": "hunt",
+      "movement_text": "Zum Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "Alle Zivilisten hier ablegen und die Leiste je um 1 erhöhen. Helden vor Ort dürfen je 1 Schaden nehmen, um einen Zivilisten zu behalten.",
+        "effects": [
+          {
+            "op": "hunting_spear"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proxima_midnight_12",
+      "name": "Hunting Spear",
+      "art": "res://assets/textures/proxima_midnight/12.webp",
+      "move": 0,
+      "bam": false,
+      "movement": "hunt",
+      "movement_text": "Zum Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "Alle Zivilisten hier ablegen und die Leiste je um 1 erhöhen. Helden vor Ort dürfen je 1 Schaden nehmen, um einen Zivilisten zu behalten.",
+        "effects": [
+          {
+            "op": "hunting_spear"
+          }
+        ]
+      }
+    }
+  ],
+  "plot": {
+    "name": "Slaughter",
+    "max": 12,
+    "text": "Bei 12 verliert ihr.",
+    "track": {
+      "origin": [
+        338,
+        313
+      ],
+      "first": [
+        234,
+        394
+      ],
+      "columns": 12,
+      "step": [
+        63.3,
+        0
+      ]
+    }
+  },
+  "threats": [
+    {
+      "name": "Masterful Fighter",
+      "text": "Proxima Midnight ignoriert hier den ersten Angriff pro Zug.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "masterful_fighter"
+      ],
+      "id": "proxima_midnight_threat_1",
+      "art": "res://assets/textures/proxima_midnight/threat_1.webp"
+    },
+    {
+      "name": "Prisoner Camp",
+      "text": "Hier kostet jede Rettung eine zusätzliche Heldentat.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "explosive_trap"
+      ],
+      "id": "proxima_midnight_threat_2",
+      "art": "res://assets/textures/proxima_midnight/threat_2.webp"
+    },
+    {
+      "name": "Tactical Support",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "extra_damage"
+      ],
+      "id": "proxima_midnight_threat_3",
+      "art": "res://assets/textures/proxima_midnight/threat_3.webp"
+    },
+    {
+      "name": "Masterful Fighter",
+      "text": "Proxima Midnight ignoriert hier den ersten Angriff pro Zug.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "masterful_fighter"
+      ],
+      "id": "proxima_midnight_threat_4",
+      "art": "res://assets/textures/proxima_midnight/threat_4.webp"
+    },
+    {
+      "name": "Prisoner Camp",
+      "text": "Hier kostet jede Rettung eine zusätzliche Heldentat.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "explosive_trap"
+      ],
+      "id": "proxima_midnight_threat_5",
+      "art": "res://assets/textures/proxima_midnight/threat_5.webp"
+    },
+    {
+      "name": "Tactical Support",
+      "text": "Helden erleiden hier bei jedem Treffer 1 zusätzlichen Schaden.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "extra_damage"
+      ],
+      "id": "proxima_midnight_threat_6",
+      "art": "res://assets/textures/proxima_midnight/threat_6.webp"
+    }
+  ]
+}

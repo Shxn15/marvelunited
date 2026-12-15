@@ -31,6 +31,9 @@ func build(game: GameController) -> void:
 	var frame := BoardMesh.plate(self,Vector3(8.64,0.14,6.04),Vector3(0,-0.13,0),0.50,
 		Color.WHITE,preload("res://assets/textures/dashboard/frame.svg"))
 	frame.get_surface_override_material(0).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	if game.gauntlet.enabled:
+		var tint := Color("#ffcd78") if game.gauntlet.finale else Color("#aeaeb9")
+		frame.get_surface_override_material(0).albedo_color = tint
 	var v := game.villain
 	if not v.dashboard.is_empty() and ResourceLoader.exists(v.dashboard):
 		insert = BoardMesh.plate(self,Vector3(INSERT_SIZE.x,0.08,INSERT_SIZE.y),Vector3(0,-0.01,-1.47),

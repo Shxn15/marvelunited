@@ -65,7 +65,9 @@ func take(plan: MasterPlanCard, villain: VillainState, deck: DeckTray) -> void:
 	_height = roundf(WIDTH / _front.get_size().aspect()) if _front else 365.0
 	size = Vector2(WIDTH,_height)
 	caption.position = Vector2(11,_height + 44)
-	stages = ["move"]
+	stages.clear()
+	if card.movement != "stone":
+		stages.append("move")
 	if card.bam:
 		stages.append("bam")
 	if not card.spawn.get("center",[]).is_empty():

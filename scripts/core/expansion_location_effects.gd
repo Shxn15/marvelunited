@@ -65,7 +65,7 @@ static func available(game, loc: LocationState, hero: HeroState, effect: Diction
 		"trade_token_two":
 			return hero.total_tokens() > 0
 		"free_threat_token":
-			return (not effect.get("discard", false) or not hero.hand.is_empty()) and not _threats(game, true).is_empty()
+			return (not effect.get("discard", false) or not hero.hand.is_empty()) and (not _threats(game, true).is_empty() or (not effect.get("discard", false) and Sym.ACTIONS.any(game.gauntlet.needs)))
 		"sacrifice_for_threat":
 			return not _other_heroes(game, hero, true).is_empty() and not _threats(game).is_empty()
 		"wild_per_hero":
@@ -163,7 +163,21 @@ static func _trade(game, hero: HeroState, draw: bool) -> void:
 	game.ask("Welchen Aktionsmarker abgeben?", options, choose, hero, "token")
 
 
-static func _contribute(game, hero: HeroState) -> void:
+static func _contribute(game, hero: HeroState, allow_power := false) -> void:
+	if allow_power:
+		var targets := []
+		if not _threats(game, true).is_empty():
+			targets.append({"label":"Bedrohung", "value":""})
+		for symbol in Sym.ACTIONS:
+			if game.gauntlet.needs(symbol):
+				targets.append({"label":"Power-up · "+Sym.label(symbol), "value":symbol})
+		if targets.any(func(o): return o.value != ""):
+			game.ask("Sanctum Sanctorum · Wohin mit dem Marker?", targets, func(sym: String):
+				if sym.is_empty():
+					_contribute(game, hero)
+				else:
+					game.gauntlet.contribute(game, sym))
+			return
 	var pick_location := func(i: int):
 		var loc: LocationState = game.locations[i]
 		var options := []
@@ -222,7 +236,7 @@ static func execute(game, p: Dictionary, ctx: Dictionary, op: String) -> void:
 					_contribute(game, hero)
 				game.ask("Welche Handkarte ablegen?", _hand_options(hero), discard, hero, "hand")
 			else:
-				_contribute(game, hero)
+				_contribute(game, hero, true)
 		"sacrifice_for_threat":
 			var choose_hero := func(other: HeroState):
 				var clear := func(i: int):

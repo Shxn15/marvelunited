@@ -37,6 +37,9 @@ func _ready() -> void:
 		db.scenario.villain = _session.restart_villain
 		db.scenario["training"] = _session.restart_training
 		db.scenario["location_pool"] = _session.restart_location_pool.duplicate()
+		if _session.restart_campaign.has("gauntlet"):
+			db.scenario["gauntlet"] = _session.restart_campaign.gauntlet.duplicate(true)
+		_session.restart_campaign.clear()
 		_session.restart_location_pool.clear()
 		_session.restart_ids.clear()
 		_start_game(ids, db)
@@ -106,6 +109,10 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	if not restore:
 		game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
 	game.game_ended.connect(func(won: bool, _reason: String):
+		if game.gauntlet.enabled:
+			_session.next_gauntlet = game.gauntlet.checkpoint(game)
+			if not game.gauntlet.save_point(_session.next_gauntlet):
+				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
 		if animate_turns and not game.training_mode():
 			MatchHistory.record(game,won))
 	board.setup(game)
@@ -138,6 +145,9 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	board.move_mode_changed.connect(hud.dock.set_moving)
 	board.threat_clicked.connect(hud.dock.show_choices)
 	hud.inspect_requested.connect(board.inspect_location)
+	hud.campaign_requested.connect(func():
+		_session.open_gauntlet = true
+		get_tree().reload_current_scene.call_deferred())
 	hud.restart_requested.connect(_restart_same)
 	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
 	hud.save_requested.connect(_save_game)
@@ -187,6 +197,10 @@ func _exit_tree() -> void:
 
 
 func _restart_same() -> void:
+	if game.gauntlet.enabled:
+		if game.game_over:
+			return
+		_session.restart_campaign = {"gauntlet":game.scenario.gauntlet.duplicate(true)}
 	_session.restart_ids = game.scenario.heroes.duplicate()
 	_session.restart_villain = game.villain.id
 	_session.restart_training = game.training_mode()

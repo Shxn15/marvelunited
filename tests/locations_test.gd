@@ -174,7 +174,8 @@ func _pick(kind: String, value) -> void:
 func _check_pool() -> void:
 	var catalog := preload("res://scripts/core/location_pool.gd")
 	var excluded: Array = []
-	var keys := db.locations.keys()
+	var keys := catalog.enabled_ids(db, [])
+	assert(keys.size() == db.locations.size() - 6)
 	for i in range(keys.size() - 6):
 		assert(catalog.set_enabled(db, excluded, keys[i], false))
 	var pool: Array = catalog.enabled_ids(db, excluded)

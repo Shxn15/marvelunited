@@ -87,7 +87,7 @@ func refresh() -> void:
 			_add_button(sym, Sym.label(sym), used, total, not matches.is_empty())
 			for action in matches:
 				if action.kind in ["attack_thug","rescue"] and action.cost > 1:
-					_buttons[sym].tooltip_text += "\n%s kostet 2 Symbole." % ("Kampf" if action.kind == "attack_thug" else "Rettung")
+					_buttons[sym].tooltip_text += "\n%s kostet %d Symbole." % [("Kampf" if action.kind == "attack_thug" else "Rettung"),action.cost]
 	var card: HeroCard = game.turn.card
 	if card.has_special() and not game.turn.get("entry", {}).get("facedown", false):
 		var reason := game.special_unavailable_reason()
@@ -157,7 +157,7 @@ func _press(sym: String) -> void:
 		available = available.filter(func(a): return a.kind != "move")
 		if not available.is_empty():
 			show_choices(available, sym)
-	elif available.size() == 1 and sym != Sym.WILD and available[0].get("cost",1) == 1:
+	elif available.size() == 1 and available[0].kind != "power_up" and sym != Sym.WILD and available[0].get("cost",1) == 1:
 		_choose(available.front())
 	else:
 		show_choices(available, sym)
@@ -188,6 +188,7 @@ func show_choices(actions: Array, group := "threat") -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		match action.kind:
 			"move": b.text = "Ort wählen"
+			"power_up": b.text = "Power-up laden"
 			"rescue": b.text = "Zivilist retten"
 			"free_hostage": b.text = "Entführten retten"
 			"attack_thug": b.text = "Handlanger besiegen"

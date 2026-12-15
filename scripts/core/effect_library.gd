@@ -40,6 +40,7 @@ func _init() -> void:
 	register("set_villain_interval", _set_villain_interval)
 	register("set_villain_damageable", _set_villain_damageable)
 	register("log", _log_effect)
+	preload("res://scripts/core/gauntlet_effects.gd").register_into(self)
 	LocationEffects.register_into(self)
 	HeroEffects.register_into(self)
 	VillainEffects.register_into(self)
@@ -249,10 +250,22 @@ func _interrogate(game, _params: Dictionary, ctx: Dictionary) -> void:
 	if deck.is_empty():
 		game.log_msg("Das Masterplan-Deck ist leer.")
 		return
-	var card: MasterPlanCard = deck.cards.front()
+	# In the early battles stones are fixed progress markers, never peek targets.
+	var index := 0
+	while index < deck.size() and game.gauntlet.marker(deck.cards[index]):
+		index += 1
+	if index >= deck.size():
+		return
+	var card: MasterPlanCard = deck.cards[index]
 	var choose := func(bottom: bool):
 		if bottom:
-			deck.put_bottom(deck.draw())
+			# Rotate only real cards so no marker changes its slot.
+			var dest := index
+			for i in range(index+1, deck.size()):
+				if not game.gauntlet.marker(deck.cards[i]):
+					deck.cards[dest] = deck.cards[i]
+					dest = i
+			deck.cards[dest] = card
 		game.log_msg("Verhör · %s bleibt oben." % card.name if not bottom else "Verhör · %s liegt jetzt unten." % card.name)
 	game.ask("Verhör · " + card.describe(), [
 		{"label": "Oben lassen", "value": false},

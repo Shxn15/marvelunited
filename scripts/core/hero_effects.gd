@@ -225,11 +225,18 @@ static func _quantum(game, _p: Dictionary, ctx: Dictionary) -> void:
 		for sym in game.story_symbols(previous):
 			pool[sym] += 1
 		var prev: Dictionary = game.previous_hero_entry(last)
-		if not prev.is_empty():
+		if not game.turn.get("no_sharing", false) and not prev.is_empty():
 			for sym in game.story_symbols(prev):
 				pool[sym] += 1
 		for sym in game.turn.pool_spent:
 			pool[sym] = maxi(0,pool[sym]-int(game.turn.pool_spent[sym]))
+		if game.gauntlet.finale:
+			for power in game.gauntlet.powers:
+				if game.gauntlet.triggered.has(int(power.id)):
+					pool[power.gain] += 1
+			if game.gauntlet.ignore_move and pool[Sym.MOVE] > 0:
+				pool[Sym.MOVE] -= 1
+				game.turn["space_applied"] = true
 		game.turn.pool = pool
 		game.turn.special_used = not replacement.has_special()
 	game.ask("Quantum Leap · Eigene Storyline-Karte wählen",options,swap,h,"storyline")
@@ -239,6 +246,9 @@ static func _bonus_actions(game, p: Dictionary, _ctx: Dictionary) -> void:
 	var tokens: Dictionary = p.get("tokens", {})
 	for key in tokens:
 		game.turn.pool[key] = int(game.turn.pool.get(key, 0)) + int(tokens[key])
+	if game.gauntlet.ignore_move and not game.turn.get("space_applied", false) and game.turn.pool[Sym.MOVE] > 0:
+		game.turn.pool[Sym.MOVE] -= 1
+		game.turn["space_applied"] = true
 	game.log_msg("  Zusätzliche Aktionen: " + Sym.dict_text(tokens))
 
 

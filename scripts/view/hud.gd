@@ -2,6 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Storyline, Kartenhand und Tableau. Alle Entscheidungen laufen über das Spiel.
 
+signal campaign_requested
 signal restart_requested
 signal menu_requested
 signal save_requested
@@ -68,6 +69,8 @@ var _prompt: Label
 var _actions_box: VBoxContainer
 var _tooltip: PanelContainer
 var _tooltip_text: RichTextLabel
+var gauntlet_view
+var _again: Button
 var _overlay: PanelContainer
 var _overlay_label: Label
 var _hover_index := -1
@@ -112,6 +115,10 @@ func setup() -> void:
 	hero_decks.setup(game,false)
 	hero_decks.expansion_changed.connect(_align_end_actions)
 	_align_end_actions()
+	if game.gauntlet.enabled:
+		gauntlet_view = preload("res://scripts/view/gauntlet_hud.gd").new()
+		_root.add_child(gauntlet_view)
+		gauntlet_view.build(game)
 	_build_right_panel()
 	_build_log()
 	_build_tooltip()
@@ -126,7 +133,7 @@ func setup() -> void:
 
 
 func screen_margins() -> Dictionary:
-	return {"left": 135.0, "right": 108.0, "top": float(TOP_H), "bottom": HandView.VISIBLE_HEIGHT+12.0}
+	return {"left": 135.0, "right": 196.0 if gauntlet_view else 108.0, "top": float(TOP_H), "bottom": HandView.VISIBLE_HEIGHT+12.0}
 
 
 func _fit_chrome() -> void:
@@ -630,9 +637,14 @@ func _build_overlay() -> void:
 	_overlay_label.add_theme_font_size_override("font_size", 26)
 	ov.add_child(_overlay_label)
 	var again := Button.new()
+	_again = again
 	again.text = "NEUES SPIEL   »"
 	TableStyle.button_skin(again,"ruby",22)
-	again.pressed.connect(func(): restart_requested.emit())
+	again.pressed.connect(func():
+		if game.gauntlet.enabled:
+			campaign_requested.emit()
+		else:
+			restart_requested.emit())
 	ov.add_child(again)
 	var menu := Button.new()
 	menu.text = "HAUPTMENÜ"
@@ -664,6 +676,8 @@ func _rich(parent: Control) -> RichTextLabel:
 func refresh() -> void:
 	if game == null:
 		return
+	if gauntlet_view:
+		gauntlet_view.refresh()
 	villain_deck.queue_redraw()
 	hero_decks.queue_redraw()
 	_log.text = "\n".join(game.log_lines)
@@ -679,6 +693,13 @@ func refresh() -> void:
 	if _overlay.visible:
 		banner.finish()
 		_overlay_label.text = ("SIEG!\n" if game.won else "NIEDERLAGE\n") + game.game_over_reason
+		if game.gauntlet.enabled:
+			var run := game.gauntlet
+			var heading := "PARTIE GEWONNEN" if game.won else "PARTIE VERLOREN"
+			if not run.can_continue():
+				heading = "KAMPAGNE GEWONNEN" if game.won else "KAMPAGNE VERLOREN"
+			_overlay_label.text = "%s\n%s\n%d / 6 Steine   ·   %d Power-ups" % [heading, game.game_over_reason, run.stones.size(), run.unlocked.size()]
+			_again.text = "NÄCHSTE PARTIE   »" if run.can_continue() else "NEUE KAMPAGNE   »"
 
 
 func _refresh_villain() -> void:

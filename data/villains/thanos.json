@@ -1,0 +1,336 @@
+{
+  "id": "thanos",
+  "name": "Thanos",
+  "color": "#ecac44",
+  "expansion": "The Infinity Gauntlet",
+  "dashboard": "res://assets/textures/thanos/dashboard.webp",
+  "back": "res://assets/textures/thanos/back.webp",
+  "health": {
+    "2": 7,
+    "3": 10,
+    "4": 14
+  },
+  "description": "Beim K.O. scheidet der Held aus. Beim letzten zulässigen K.O. endet die Kampagne.",
+  "bam": {
+    "text": "Jeder Held hier erleidet 2 Schaden, jeder Held an den Nachbarorten 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 2
+      },
+      {
+        "op": "damage_heroes",
+        "where": "adjacent",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Je fehlendem Handlanger den ersten Zivilisten umwandeln. Fehlt ein Zivilist, einen zusätzlichen Masterplan spielen.",
+    "effects": [
+      {
+        "op": "thanos_overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "thanos_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/thanos/1.webp",
+      "move": 0,
+      "bam": true
+    },
+    {
+      "id": "thanos_2",
+      "name": "Masterplan 2",
+      "art": "res://assets/textures/thanos/2.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "thanos_3",
+      "name": "Masterplan 3",
+      "art": "res://assets/textures/thanos/3.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "thanos_4",
+      "name": "Thanos’ Mercy",
+      "art": "res://assets/textures/thanos/4.webp",
+      "move": 1,
+      "bam": true,
+      "special": {
+        "text": "Hier und an beiden Nachbarorten jeweils 1 Zivilisten ablegen.",
+        "effects": [
+          {
+            "op": "thanos_mercy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thanos_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/thanos/5.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "thanos_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/thanos/6.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "thanos_7",
+      "name": "Thanos’ Mercy",
+      "art": "res://assets/textures/thanos/7.webp",
+      "move": 2,
+      "bam": true,
+      "special": {
+        "text": "Hier und an beiden Nachbarorten jeweils 1 Zivilisten ablegen.",
+        "effects": [
+          {
+            "op": "thanos_mercy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thanos_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/thanos/8.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "thanos_9",
+      "name": "Mad Titan",
+      "art": "res://assets/textures/thanos/9.webp",
+      "move": 3,
+      "bam": false,
+      "special": {
+        "text": "Bis zu 5 Leben heilen und jedem Helden hier 1 Schaden zufügen.",
+        "effects": [
+          {
+            "op": "mad_titan"
+          },
+          {
+            "op": "damage_heroes",
+            "where": "here",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "thanos_10",
+      "name": "Masterplan 10",
+      "art": "res://assets/textures/thanos/10.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "thanos_11",
+      "name": "Mad Titan",
+      "art": "res://assets/textures/thanos/11.webp",
+      "move": 4,
+      "bam": false,
+      "special": {
+        "text": "Bis zu 5 Leben heilen und jedem Helden hier 1 Schaden zufügen.",
+        "effects": [
+          {
+            "op": "mad_titan"
+          },
+          {
+            "op": "damage_heroes",
+            "where": "here",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "thanos_12",
+      "name": "Masterplan 12",
+      "art": "res://assets/textures/thanos/12.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    }
+  ],
+  "campaign_only": true,
+  "threats": [
+    {
+      "name": "Chitauri",
+      "text": "Jeder Handlanger hier benötigt 3 Schaden.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "chitauri"
+      ],
+      "id": "thanos_threat_1",
+      "art": "res://assets/textures/thanos/threat_1.webp"
+    },
+    {
+      "name": "Chitauri",
+      "text": "Jeder Handlanger hier benötigt 3 Schaden.",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "chitauri"
+      ],
+      "id": "thanos_threat_2",
+      "art": "res://assets/textures/thanos/threat_2.webp"
+    },
+    {
+      "name": "Black Dwarf",
+      "text": "Jeder Held hier erleidet 1 Schaden.",
+      "trigger": "bam",
+      "henchman": true,
+      "health": 6,
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ],
+      "id": "thanos_threat_3",
+      "art": "res://assets/textures/thanos/threat_3.webp"
+    },
+    {
+      "name": "Corvus Glaive",
+      "text": "2 Handlanger hier platzieren.",
+      "trigger": "villain_arrives",
+      "henchman": true,
+      "health": 5,
+      "effects": [
+        {
+          "op": "spawn",
+          "amount": 2
+        }
+      ],
+      "id": "thanos_threat_4",
+      "art": "res://assets/textures/thanos/threat_4.webp"
+    },
+    {
+      "name": "Ebony Maw",
+      "text": "Nach diesem Masterplan sofort einen weiteren spielen.",
+      "trigger": "villain_arrives",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "maw_plan"
+        }
+      ],
+      "id": "thanos_threat_5",
+      "art": "res://assets/textures/thanos/threat_5.webp"
+    },
+    {
+      "name": "Proxima Midnight",
+      "text": "Alle Zivilisten hier ablegen. Ist keiner hier, erleidet ein Held eurer Wahl 1 Schaden.",
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "proxima_minion"
+        }
+      ],
+      "id": "thanos_threat_6",
+      "art": "res://assets/textures/thanos/threat_6.webp"
+    }
+  ]
+}

@@ -28,6 +28,8 @@ static func build(parent: Node, db: ContentDB, on_all: Callable, on_toggle: Call
 	expansion.add_item("Alle Sets")
 	var expansions: Array = []
 	for entry in db.locations.values():
+		if entry.get("expansion") == "Gauntlet Thanos":
+			continue
 		var pack := str(entry.get("expansion", "Grundspiel"))
 		if not expansions.has(pack):
 			expansions.append(pack)
@@ -85,7 +87,7 @@ static func build(parent: Node, db: ContentDB, on_all: Callable, on_toggle: Call
 	var preview_text := Label.new()
 	preview_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(preview_text)
-	var ids := db.locations.keys()
+	var ids := LocationPool.enabled_ids(db, [])
 	ids.sort_custom(func(a, b): return str(db.locations[a].get("name", a)).nocasecmp_to(str(db.locations[b].get("name", b))) < 0)
 	var checks: Dictionary = {}
 	var images: Dictionary = {}

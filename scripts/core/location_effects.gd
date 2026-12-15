@@ -40,7 +40,7 @@ static func available(game, loc: LocationState, hero: HeroState) -> bool:
 			if effect.get("where", "here") == "here":
 				return loc.count(Sym.CIVILIAN) > 0
 		"interrogate":
-			return not game.villain.deck.is_empty()
+			return game._has_normal_plans()
 	if effect.get("op", "") in Expansion.OPS:
 		return Expansion.available(game, loc, hero, effect)
 	return true

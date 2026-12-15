@@ -146,6 +146,14 @@ func _run() -> void:
 				await _play(flip)
 				hud.story_bar.set_revealing(false)
 				await _delay(0.26)
+			"stone":
+				if plan:
+					plan.clear()
+				if _panel:
+					_panel.hide()
+				hud.gauntlet_view.show_stone(e, not skipping)
+				await _delay(1.65)
+				hud.gauntlet_view.finish_stone(e.mask)
 			"notice":
 				_show(e.title,null,e.message,true,"SONDERREGEL")
 				await _delay(_reading_time(e.message))

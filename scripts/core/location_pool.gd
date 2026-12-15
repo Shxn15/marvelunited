@@ -12,13 +12,13 @@ static func required_count(db: ContentDB) -> int:
 static func enabled_ids(db: ContentDB, excluded: Array) -> Array:
 	var result: Array = []
 	for id in db.locations:
-		if not excluded.has(id):
+		if db.locations[id].get("expansion") != "Gauntlet Thanos" and not excluded.has(id):
 			result.append(id)
 	return result
 
 
 static func set_enabled(db: ContentDB, excluded: Array, id: String, enabled: bool) -> bool:
-	if not db.locations.has(id):
+	if not db.locations.has(id) or db.locations[id].get("expansion") == "Gauntlet Thanos":
 		return false
 	if enabled:
 		if not excluded.has(id):

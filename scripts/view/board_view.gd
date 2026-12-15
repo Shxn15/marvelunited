@@ -45,6 +45,7 @@ var screen_margin_bottom := 190.0
 var game: GameController
 var location_views: Array = []
 var hero_pucks: Array = []
+var _hero_ids: Array = []
 var villain_puck: Puck
 var camera: Camera3D
 var calm_camera := false
@@ -104,6 +105,7 @@ func setup(p_game: GameController) -> void:
 		add_child(p)
 		p.configure(h.name, h.color, h.model, h.texture)
 		hero_pucks.append(p)
+		_hero_ids.append(h.id)
 		var marker := BoardMesh.decal(p,Vector2(0.62,0.62),Vector3(-0.54,0.22,0.38),
 			preload("res://assets/textures/tokens/crisis.svg"))
 		var count := BoardMesh.label(marker, "", Vector3(0.33,0.02,0.1),0.38,0.38,Color.WHITE)
@@ -919,6 +921,16 @@ func sync(animate := true) -> void:
 		return
 	if _inspect != -1 and not _manual_camera_recent():
 		reset_camera()
+	for h in game.heroes:
+		if _hero_ids[h.index] != h.id:
+			var old: Puck = hero_pucks[h.index]
+			var replacement: Puck = PUCK_SCENE.instantiate()
+			add_child(replacement)
+			replacement.configure(h.name, h.color, h.model, h.texture)
+			_crisis[h.index].reparent(replacement, false)
+			hero_pucks[h.index] = replacement
+			_hero_ids[h.index] = h.id
+			old.queue_free()
 	for i in location_views.size():
 		location_views[i].refresh(game.locations[i], int(game.crisis_tokens.get(game.locations[i], 0)))
 	_core.refresh(game)

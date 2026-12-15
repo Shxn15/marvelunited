@@ -10,6 +10,7 @@ const INK := Color("#071222")
 const TRIM := Color("#91b3d2")
 var expanded := true
 var covers: Array[Texture2D] = []
+var _cover_ids := []
 var slots: Array[Control] = []
 var toggle: Button
 var _actors: Array
@@ -42,6 +43,7 @@ func setup(game: GameController, hostile: bool) -> void:
 			back = game.db.villains[actor.id].get("back","")
 		var cover: Texture2D = load(back) if not back.is_empty() and ResourceLoader.exists(back) else TableStyle.hud_portrait(actor.id)
 		covers.append(cover)
+		_cover_ids.append(actor.id)
 		var hit := Control.new()
 		hit.size = CARD + Vector2(0,7)
 		hit.mouse_entered.connect(_hover.bind(i))
@@ -148,7 +150,17 @@ func _draw() -> void:
 			var paper := Rect2(box.position + Vector2(0,layer * 2.7),CARD)
 			draw_rect(paper,INK)
 			draw_rect(paper.grow(-1),TRIM)
-		draw_back(self,box,covers[i],tint,actor.name)
+		if _hostile and _game.gauntlet.stone_on_top(actor.deck):
+			draw_rect(box, Color("#281c48"))
+			draw_rect(box, TableStyle.GOLD, false, 2)
+			var center := box.get_center()
+			draw_colored_polygon(PackedVector2Array([center+Vector2(0,-29),center+Vector2(16,-9),center+Vector2(0,12),center+Vector2(-16,-9)]), TableStyle.GOLD)
+			draw_string(TableStyle.name_font,box.position+Vector2(0,83),"STEIN",HORIZONTAL_ALIGNMENT_CENTER,CARD.x,16,TableStyle.GOLD)
+		else:
+			if actor.id != _cover_ids[i]:
+				_cover_ids[i] = actor.id
+				covers[i] = TableStyle.hud_portrait(actor.id)
+			draw_back(self,box,covers[i],tint,actor.name)
 	if _hovered >= 0:
 		var label := count_text(_hovered)
 		var w := ceilf(TableStyle.body_font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+24
