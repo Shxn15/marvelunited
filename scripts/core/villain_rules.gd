@@ -17,6 +17,35 @@ static func setup(g: GameController, threats: Array, start: int) -> void:
 		g.log_msg("  " + v.setup_text)
 
 
+static func add_crisis(g: GameController, target: Variant, amount := 1) -> void:
+	if target is LocationState:
+		target = g.villain.behaviour.crisis_target(g, target)
+		amount = g.villain.behaviour.location_crisis_amount(g, target, amount)
+	if target != null and amount > 0:
+		g.crisis_tokens[target] = int(g.crisis_tokens.get(target, 0)) + amount
+		g.log_msg("  %s erhält %d Krisenmarker." % [target.name, amount])
+		if target is LocationState or target is HeroState:
+			g.cue({"kind":"crisis", "title":target.name, "amount":amount, "target":target, "total":g.crisis_tokens[target],
+				"location":target.index if target is LocationState else target.location})
+		if target is HeroState:
+			check_elimination(g, target)
+		elif target is LocationState:
+			g.villain.behaviour.on_location_crisis(g, target)
+
+
+static func remove_crisis(g: GameController, target: Variant) -> void:
+	if target is LocationState:
+		target.blocked_slots = maxi(0, target.blocked_slots - 1)
+		if int(g.crisis_tokens.get(target, 0)) <= 1:
+			target.end_blocked = false
+	if int(g.crisis_tokens.get(target, 0)) > 1:
+		g.crisis_tokens[target] -= 1
+	else:
+		g.crisis_tokens.erase(target)
+	if target is LocationState:
+		g.villain.behaviour.on_crisis_removed(g, target)
+
+
 static func present(g: GameController, index: int) -> Array:
 	return g.heroes_at(index).filter(func(h): return not h.ko and not h.eliminated)
 
@@ -166,6 +195,8 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 						choose_place(g, choices, "Overthrow · Gleich weit entfernte Orte", func(index: int):
 							g._arrive(index, distance, 1 if index == choices[0] else -1, card.movement_text))
 						return
+		"threat":
+			distance = next_location(g, start, func(loc): return loc.has_active_threat())
 		"illusion":
 			distance = next_location(g, start, func(loc): return loc.has_passive("illusion"))
 	g._arrive(posmod(start + distance * direction, n), distance, direction, card.movement_text)

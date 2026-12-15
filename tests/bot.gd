@@ -12,9 +12,9 @@ static func choose(game: GameController, actions: Array, rng: RandomNumberGenera
 			"play":
 				var c: HeroCard = game.active_hero().hand[a["index"]]
 				score += c.symbols.size() * 2 + (1 if c.has_special() else 0)
-			"attack_villain":
+			"attack_villain", "six_attack":
 				score += 100
-			"clear_crisis", "free_hostage":
+			"weak_spot", "reveal_threat", "clear_crisis", "free_hostage":
 				score += 80
 			"threat":
 				score += 60
@@ -25,6 +25,8 @@ static func choose(game: GameController, actions: Array, rng: RandomNumberGenera
 			"move":
 				var l: LocationState = game.locations[a["to"]]
 				score += 10 + l.tokens.size() * 3 + (8 if l.has_active_threat() else 0)
+				if game.six and l.occupied:
+					score += 62
 				if game.can_damage_villain():
 					var n := game.locations.size()
 					var d_now: int = absi(game.active_hero().location - game.villain.location)

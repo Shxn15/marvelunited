@@ -1,0 +1,351 @@
+{
+  "id": "mysterio",
+  "name": "Mysterio",
+  "color": "#e55da4",
+  "expansion": "Return of the Sinister Six",
+  "dashboard": "res://assets/textures/mysterio/dashboard.webp",
+  "back": "res://assets/textures/mysterio/back.webp",
+  "description": "Gib eine beliebige Aktion vor Ort aus, um eine Bedrohung aufzudecken. Zwei Missionen und eine offene Broken Illusion machen Mysterio verwundbar.",
+  "health": {
+    "2": 3,
+    "3": 6,
+    "4": 8
+  },
+  "bam": {
+    "text": "Alle Zivilisten und Handlanger tauschen die Rollen. Dann hier 1 Zivilist einsetzen.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "swap"
+      },
+      {
+        "op": "spawn",
+        "token": "civilian"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Einen weiteren Masterplan verdeckt an die Storyline anlegen.",
+    "effects": [
+      {
+        "op": "blind_plan"
+      }
+    ]
+  },
+  "setup_text": "Alle Bedrohungen werden verdeckt ausgelegt.",
+  "master_plan": [
+    {
+      "id": "mysterio_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/mysterio/1.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mysterio_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/mysterio/2.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mysterio_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/mysterio/3.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "mysterio_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/mysterio/4.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mysterio_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/mysterio/5.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "mysterio_6",
+      "name": "Masterplan 6",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/mysterio/6.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mysterio_7",
+      "name": "Holographic Technology",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/mysterio/7.webp",
+      "special": {
+        "text": "Marker von allen verbliebenen Bedrohungen ablegen. Ab hier im Uhrzeigersinn neu mischen und verdeckt auslegen.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "shuffle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mysterio_8",
+      "name": "Holographic Technology",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/mysterio/8.webp",
+      "special": {
+        "text": "Marker von allen verbliebenen Bedrohungen ablegen. Ab hier im Uhrzeigersinn neu mischen und verdeckt auslegen.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "shuffle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mysterio_9",
+      "name": "Masterplan 9",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/mysterio/9.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "mysterio_10",
+      "name": "Masterplan 10",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/mysterio/10.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mysterio_11",
+      "name": "Fake Heroics",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/mysterio/11.webp",
+      "movement": "most_civilians",
+      "movement_text": "Zum nächsten Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "Alle Personen hier ablegen. Einen weiteren Masterplan verdeckt anlegen.",
+        "effects": [
+          {
+            "op": "discard_people"
+          },
+          {
+            "op": "blind_plan"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mysterio_12",
+      "name": "Fake Heroics",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/mysterio/12.webp",
+      "movement": "most_civilians",
+      "movement_text": "Zum nächsten Ort mit den meisten Zivilisten.",
+      "special": {
+        "text": "Alle Personen hier ablegen. Einen weiteren Masterplan verdeckt anlegen.",
+        "effects": [
+          {
+            "op": "discard_people"
+          },
+          {
+            "op": "blind_plan"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "mysterio_threat_1",
+      "name": "Battle Drones",
+      "art": "res://assets/textures/mysterio/threat_1.webp",
+      "text": "Der aufdeckende Held erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_active"
+        }
+      ],
+      "requirements": {
+        "attack": 3
+      },
+      "trigger": "reveal"
+    },
+    {
+      "id": "mysterio_threat_2",
+      "name": "Broken Illusion",
+      "art": "res://assets/textures/mysterio/threat_2.webp",
+      "text": "Nach zwei Missionen ist Mysterio jetzt angreifbar.",
+      "effects": [],
+      "requirements": {},
+      "passives": [
+        "broken_illusion"
+      ]
+    },
+    {
+      "id": "mysterio_threat_3",
+      "name": "Smoke and Mirrors",
+      "art": "res://assets/textures/mysterio/threat_3.webp",
+      "text": "Beim Aufdecken hier einen Handlanger einsetzen.",
+      "effects": [
+        {
+          "op": "spawn",
+          "token": "thug"
+        }
+      ],
+      "trigger": "reveal"
+    },
+    {
+      "id": "mysterio_threat_4",
+      "name": "Battle Drones",
+      "art": "res://assets/textures/mysterio/threat_4.webp",
+      "text": "Der aufdeckende Held erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_active"
+        }
+      ],
+      "requirements": {
+        "attack": 3
+      },
+      "trigger": "reveal"
+    },
+    {
+      "id": "mysterio_threat_5",
+      "name": "Broken Illusion",
+      "art": "res://assets/textures/mysterio/threat_5.webp",
+      "text": "Nach zwei Missionen ist Mysterio jetzt angreifbar.",
+      "effects": [],
+      "requirements": {},
+      "passives": [
+        "broken_illusion"
+      ]
+    },
+    {
+      "id": "mysterio_threat_6",
+      "name": "Smoke and Mirrors",
+      "art": "res://assets/textures/mysterio/threat_6.webp",
+      "text": "Beim Aufdecken hier einen Handlanger einsetzen.",
+      "effects": [
+        {
+          "op": "spawn",
+          "token": "thug"
+        }
+      ],
+      "trigger": "reveal"
+    }
+  ],
+  "dashboard_back": "res://assets/textures/mysterio/dashboard_back.webp"
+}

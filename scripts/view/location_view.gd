@@ -23,6 +23,7 @@ const FREE_TEXT := {
 var index := 0
 var threat_card: MeshInstance3D
 var _displayed_threat: ThreatCard
+var _hidden_card: MeshInstance3D
 var _stamps: Array[MeshInstance3D] = []
 var _life: Label3D
 var _threat_glow: MeshInstance3D
@@ -163,6 +164,13 @@ func _refresh_special_tokens(loc: LocationState) -> void:
 
 func refresh(loc: LocationState, crises := 0) -> void:
 	_refresh_special_tokens(loc)
+	if loc.hidden_threat and not _hidden_card:
+		_hidden_card = BoardMesh.plate(self, Vector3(THREAT_SIZE.x,0.068,THREAT_SIZE.y),
+			Vector3(0,0.049,THREAT_Z),0.075,Color.WHITE,load("res://assets/gui/hud/panel_dark.png"))
+		BoardMesh.label(_hidden_card, "?", Vector3(0,0.06,-0.46), 1.36, 1.5, Color("#f895d5"))
+		BoardMesh.label(_hidden_card, "1 AKTION ZUM AUFDECKEN", Vector3(0,0.06,0.73), 0.38, 3.64, Color.WHITE)
+	if _hidden_card:
+		_hidden_card.visible = loc.hidden_threat != null
 	if loc.threat != _displayed_threat:
 		if is_instance_valid(threat_card):
 			threat_card.hide()
@@ -184,8 +192,8 @@ func refresh(loc: LocationState, crises := 0) -> void:
 	var active := loc.has_active_threat()
 	if threat_card:
 		threat_card.visible = active
-	_icon.visible = active
-	_check.visible = not active and not loc.end_blocked
+	_icon.visible = active or loc.hidden_threat != null
+	_check.visible = not active and not loc.end_blocked and not loc.occupied and not loc.hidden_threat
 	set_crisis_count(crises)
 	if not active:
 		return

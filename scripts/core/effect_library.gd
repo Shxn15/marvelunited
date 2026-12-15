@@ -24,6 +24,7 @@ var _ops: Dictionary = {}
 
 
 func _init() -> void:
+	register("villain_rule", _villain_rule)
 	register("damage_heroes", _damage_heroes)
 	register("advance_plot", _advance_plot)
 	register("spawn", _spawn)
@@ -47,6 +48,10 @@ func _init() -> void:
 	preload("res://scripts/core/expansion_villain_effects.gd").register_into(self)
 
 
+func _villain_rule(game: GameController, params: Dictionary, ctx: Dictionary) -> void:
+	game.villain.behaviour.effect(game, params.rule, ctx)
+
+
 func register(op: String, fn: Callable) -> void:
 	_ops[op] = fn
 
@@ -56,6 +61,11 @@ func has_op(op: String) -> bool:
 
 
 func execute(game: GameController, effect: Dictionary, ctx: Dictionary) -> void:
+	if ctx.has("tile"):
+		# A nested K.O. BAM! can destroy a tile before a later step resolves.
+		if ctx.tile not in game.locations:
+			return
+		ctx.location = ctx.tile.index
 	var source: ThreatCard = ctx.get("threat")
 	if source != null and not source.is_active():
 		return

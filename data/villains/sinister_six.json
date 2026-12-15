@@ -1,0 +1,412 @@
+{
+  "id": "sinister_six",
+  "name": "Sinister Six",
+  "color": "#92ce3f",
+  "expansion": "Return of the Sinister Six",
+  "campaign_only": true,
+  "mode": "six",
+  "dashboard": "res://assets/textures/sinister_six/dashboard.webp",
+  "back": "res://assets/textures/sinister_six/back.tres",
+  "health": {
+    "default": 6
+  },
+  "description": "Deckt bei jedem Schurken vor Ort alle drei Symbole ab. Erst dann könnt ihr ihn angreifen. Besiegt alle sechs!",
+  "setup_text": "Keine Missionen. Besetzte Orte sind gesperrt. Nach je zwei Heldenzügen folgt ein Masterplan.",
+  "bam": {
+    "text": "Die ersten zwei aktiven Gegner ziehen und lösen ihr BAM! aus. Der erste bringt einen Handlanger, der zweite einen Zivilisten.",
+    "effects": []
+  },
+  "overflow": {
+    "text": "Einen weiteren Masterplan verdeckt an die Storyline anlegen.",
+    "effects": [
+      {
+        "op": "blind_plan"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "sinister_six_1",
+      "name": "Return of the Sinister Six",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/1.webp",
+      "order": [
+        "doctor_octopus",
+        "mysterio",
+        "kraven",
+        "sandman",
+        "electro",
+        "vulture"
+      ],
+      "activate_all": true,
+      "special": {
+        "text": "Alle verbliebenen Schurken im Uhrzeigersinn ab Doctor Octopus aktivieren.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_2",
+      "name": "Sinister Six · 2",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/2.webp",
+      "order": [
+        "doctor_octopus",
+        "sandman",
+        "vulture",
+        "mysterio",
+        "kraven",
+        "electro"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_3",
+      "name": "Sinister Six · 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/3.webp",
+      "order": [
+        "sandman",
+        "vulture",
+        "mysterio",
+        "electro",
+        "doctor_octopus",
+        "kraven"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_4",
+      "name": "Sinister Six · 4",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/4.webp",
+      "order": [
+        "doctor_octopus",
+        "electro",
+        "mysterio",
+        "kraven",
+        "sandman",
+        "vulture"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_5",
+      "name": "Sinister Six · 5",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/5.webp",
+      "order": [
+        "mysterio",
+        "sandman",
+        "kraven",
+        "doctor_octopus",
+        "vulture",
+        "electro"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_6",
+      "name": "Sinister Six · 6",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/6.webp",
+      "order": [
+        "sandman",
+        "kraven",
+        "electro",
+        "mysterio",
+        "vulture",
+        "doctor_octopus"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_7",
+      "name": "Sinister Six · 7",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/7.webp",
+      "order": [
+        "kraven",
+        "vulture",
+        "mysterio",
+        "electro",
+        "doctor_octopus",
+        "sandman"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_8",
+      "name": "Sinister Six · 8",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/8.webp",
+      "order": [
+        "mysterio",
+        "electro",
+        "vulture",
+        "kraven",
+        "sandman",
+        "doctor_octopus"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_9",
+      "name": "Sinister Six · 9",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/9.webp",
+      "order": [
+        "sandman",
+        "electro",
+        "doctor_octopus",
+        "kraven",
+        "mysterio",
+        "vulture"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_10",
+      "name": "Sinister Six · 10",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/10.webp",
+      "order": [
+        "doctor_octopus",
+        "mysterio",
+        "sandman",
+        "kraven",
+        "electro",
+        "vulture"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_11",
+      "name": "Sinister Six · 11",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/11.webp",
+      "order": [
+        "mysterio",
+        "vulture",
+        "doctor_octopus",
+        "electro",
+        "kraven",
+        "sandman"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_12",
+      "name": "Sinister Six · 12",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/12.webp",
+      "order": [
+        "doctor_octopus",
+        "vulture",
+        "sandman",
+        "electro",
+        "mysterio",
+        "kraven"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_13",
+      "name": "Sinister Six · 13",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/13.webp",
+      "order": [
+        "kraven",
+        "electro",
+        "doctor_octopus",
+        "sandman",
+        "vulture",
+        "mysterio"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_14",
+      "name": "Sinister Six · 14",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/14.webp",
+      "order": [
+        "doctor_octopus",
+        "kraven",
+        "electro",
+        "sandman",
+        "vulture",
+        "mysterio"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_15",
+      "name": "Sinister Six · 15",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/15.webp",
+      "order": [
+        "mysterio",
+        "kraven",
+        "electro",
+        "sandman",
+        "doctor_octopus",
+        "vulture"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    },
+    {
+      "id": "sinister_six_16",
+      "name": "Sinister Six · 16",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/sinister_six/16.webp",
+      "order": [
+        "electro",
+        "vulture",
+        "sandman",
+        "kraven",
+        "mysterio",
+        "doctor_octopus"
+      ],
+      "activate_all": false,
+      "special": {
+        "text": "Die ersten beiden unbesiegten Schurken aktivieren. Erst Handlanger, dann Zivilist.",
+        "effects": []
+      }
+    }
+  ],
+  "threats": [],
+  "members": [
+    {
+      "id": "doctor_octopus",
+      "symbols": [
+        "attack",
+        "move",
+        "heroic"
+      ],
+      "weak_art": "res://assets/textures/doctor_octopus/weak_spot.webp",
+      "bam": "Hier 1 Krise platzieren. Alle Helden an Orten mit Krisen erleiden je 1 Schaden."
+    },
+    {
+      "id": "mysterio",
+      "symbols": [
+        "attack",
+        "heroic",
+        "heroic"
+      ],
+      "weak_art": "res://assets/textures/mysterio/weak_spot.webp",
+      "bam": "Jeder Held hier erhält 1 Krise. Mit Krise spielt er zufällig und legt 1 Krise ab."
+    },
+    {
+      "id": "kraven",
+      "symbols": [
+        "attack",
+        "heroic",
+        "heroic"
+      ],
+      "weak_art": "res://assets/textures/kraven/weak_spot.webp",
+      "bam": "Der erste einzelne Held im Uhrzeigersinn erleidet 2 Schaden. Sonst hier 2 Zivilisten einsetzen."
+    },
+    {
+      "id": "sandman",
+      "symbols": [
+        "attack",
+        "heroic",
+        "move"
+      ],
+      "weak_art": "res://assets/textures/sandman/weak_spot.webp",
+      "bam": "Sandman erhält 1 Leben, auch über den Startwert hinaus. Jeder Held hier erleidet 1 Schaden."
+    },
+    {
+      "id": "electro",
+      "symbols": [
+        "attack",
+        "heroic",
+        "move"
+      ],
+      "weak_art": "res://assets/textures/electro/weak_spot.webp",
+      "bam": "Jeder Held an beiden Nachbarorten erleidet 1 Schaden."
+    },
+    {
+      "id": "vulture",
+      "symbols": [
+        "heroic",
+        "move",
+        "move"
+      ],
+      "weak_art": "res://assets/textures/vulture/weak_spot.webp",
+      "bam": "Alle Personen hier aufs Dashboard legen. Sie schützen Vulture beim nächsten Treffer für den ganzen Zug."
+    }
+  ]
+}

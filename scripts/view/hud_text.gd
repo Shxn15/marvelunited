@@ -53,6 +53,12 @@ static func villain_summary(game: GameController) -> Dictionary:
 		s += "\n" + v.description
 		overview += "\n" + plot + "\n" + v.description
 		tooltip += "\n" + v.description
+	if game.six:
+		plot = ""
+		hp_label = "VERBLEIBENDE SCHURKEN   %d / 6" % v.health
+		s = v.description + "\n" + v.setup_text + "\nK.O. oder Überlauf legt einen Masterplan verdeckt ab."
+		tooltip = s
+		overview = s
 	var revealed := game.revealed_top_plan()
 	if revealed != null:
 		var plan_text := "\nORB OF AGAMOTTO · " + revealed.describe()
@@ -93,6 +99,9 @@ static func location_text(game: GameController, i: int) -> String:
 			here.append(h.name)
 	if game.villain.in_play and game.villain.location == i:
 		here.append(game.villain.name)
+	if game.six:
+		for m in game.six.at(i):
+			here.append("%s (%d LP)" % [m.name, m.health])
 	if not here.is_empty():
 		s += "Anwesend: %s\n" % ", ".join(here)
 	if loc.has_active_threat():
@@ -100,6 +109,10 @@ static func location_text(game: GameController, i: int) -> String:
 		s += "[color=#ffab40][b]%s: %s[/b][/color] (%s)\n" % ["Scherge" if t.henchman else "Bedrohung", t.name, t.progress_text()]
 		s += "%s: %s\n" % [t.trigger_text(), t.text]
 		s += "[color=#b2c4d8]Nach Beseitigung der Bedrohung zum Zugende: %s[/color]" % loc.end_of_turn_text
+	elif loc.occupied:
+		s += "Schurken blockieren den Zugende-Effekt."
+	elif loc.hidden_threat:
+		s += "Verdeckte Gefahr · Gib hier 1 beliebige Aktion aus, um sie aufzudecken."
 	elif loc.end_blocked:
 		s += "Eine Krise sperrt den Zugende-Effekt."
 	else:

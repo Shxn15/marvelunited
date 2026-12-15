@@ -28,9 +28,18 @@ func setup(p_game: GameController) -> void:
 		var count := BoardMesh.label(marker, "", Vector3(0.33,0.02,0.1),0.38,0.38,Color.WHITE)
 		count.outline_size = 24
 		_crisis.append(marker)
+	if game.six:
+		for m in game.six.members.values():
+			var pawn: Puck = PUCK_SCENE.instantiate()
+			add_child(pawn)
+			pawn.configure(m.name, m.color)
+			six_pucks[m.id] = pawn
 	villain_puck = PUCK_SCENE.instantiate()
 	add_child(villain_puck)
-	villain_puck.configure(game.villain.name, game.villain.color, game.villain.model, game.villain.texture)
+	if not game.six:
+		villain_puck.configure(game.villain.name, game.villain.color, game.villain.model, game.villain.texture)
+	else:
+		villain_puck.hide()
 
 
 func set_park(enabled: bool) -> void:
@@ -339,7 +348,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_hold_pawn()
 			elif event.alt_pressed:
 				_figure_yaw += event.relative.x * ROTATE_SPEED
-				for p in hero_pucks + [villain_puck]:
+				for p in hero_pucks + [villain_puck] + six_pucks.values():
 					p.face_yaw(_figure_yaw)
 			else:
 				_rotate_camera(event.relative)
@@ -400,6 +409,12 @@ func _release(pos: Vector2) -> void:
 				game.perform(action)
 				return
 		return
+	for id in six_pucks:
+		if _over_puck(pos, six_pucks[id]):
+			var choices := game.get_actions().filter(func(a): return a.get("id") == id)
+			if not choices.is_empty():
+				threat_clicked.emit(choices)
+				return
 	if _over_puck(pos,villain_puck):
 		for action in game.get_actions():
 			if action.kind == "attack_villain":
@@ -409,6 +424,8 @@ func _release(pos: Vector2) -> void:
 		var tile: LocationView = location_views[idx]
 		var point := world_point(pos, 0.09)
 		var kind := "clear_crisis" if tile.over_crisis(point) else "threat" if tile.over_threat(point) else ""
+		if kind == "threat" and loc.hidden_threat:
+			kind = "reveal_threat"
 		var actions := game.get_actions().filter(func(a): return a.kind == kind)
 		if not actions.is_empty():
 			threat_clicked.emit(actions)
@@ -480,6 +497,8 @@ func _process(delta: float) -> void:
 func sync(animate := true) -> void:
 	if game == null:
 		return
+	if location_views.size() != game.locations.size():
+		_rebuild_ring()
 	if _inspect != -1 and not _manual_camera_recent():
 		reset_camera()
 	for h in game.heroes:
@@ -523,6 +542,8 @@ func sync(animate := true) -> void:
 
 
 func _place_pucks(anim: bool, villain_at := -1) -> void:
+	if game.six:
+		_core.place(self, anim)
 	var figures := hero_pucks + [villain_puck]
 	var actors := game.heroes + [game.villain]
 	for i in location_views.size():
@@ -539,3 +560,28 @@ func _place_pucks(anim: bool, villain_at := -1) -> void:
 			p.scale = FigureLayout.scale_for_count(group.size())
 			p.move_to(location_position(i) + offset, anim)
 			p.face_yaw(_figure_yaw)
+
+
+func _rebuild_ring() -> void:
+	_clear_hover()
+	_inspect = -1
+	for lv in location_views:
+		lv.hide()
+		lv.queue_free()
+	location_views.clear()
+	while _arrows.size() > game.locations.size():
+		var arrow: MeshInstance3D = _arrows.pop_back()
+		arrow.hide()
+		arrow.queue_free()
+	for loc in game.locations:
+		var lv := LocationView.new()
+		add_child(lv)
+		lv.position = location_position(loc.index)
+		lv.build(loc)
+		location_views.append(lv)
+		var a: float = TAU * loc.index / game.locations.size()
+		var p := ring_point(a, _park != null)
+		_arrows[loc.index].position = Vector3(p.x,-0.23,p.y)
+		_arrows[loc.index].rotation.y = -a
+	_show_location(-1)
+	_place_pucks(true)

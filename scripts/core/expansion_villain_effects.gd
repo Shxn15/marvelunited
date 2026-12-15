@@ -6,7 +6,7 @@ const OPS := [
 	"chameleon", "crisis_any", "crisis_here", "discard_civilian", "discard_people",
 	"discord", "draw_threat", "flip_hero", "glaive", "goblin_bam", "goblin_formula",
 	"hela_overflow", "hit_active", "hit_any", "hit_one", "hit_one_twice", "infect_all",
-	"infect_one", "kang_bam", "kidnap", "kraven", "location_crisis", "loki_heal",
+	"infect_one", "kang_bam", "kidnap", "kraven_henchman", "location_crisis", "loki_heal",
 	"lose_overflow", "modok_bam", "nearest_crisis", "necro_hit", "overthrow", "peril",
 	"printed_bam", "replace_person", "revive_fenris", "rhino_bam", "ritual", "smuggling",
 	"sorcery", "split_two", "spot", "technopathy", "transferral", "venom_bam"
@@ -265,7 +265,7 @@ static func execute(g: GameController, _params: Dictionary, ctx: Dictionary, op:
 				v.hostages += 1
 				g.log_msg("  Green Goblin hält %d Zivilisten fest." % v.hostages)
 		"draw_threat": _place_threat(g, i)
-		"kraven": _kraven(g, loc)
+		"kraven_henchman": _kraven(g, loc)
 		"split_two": _split_two(g, here)
 		"necro_hit": _choose(g, here, 2 if loc.count(Sym.THUG) > 0 else 1)
 		"revive_fenris":

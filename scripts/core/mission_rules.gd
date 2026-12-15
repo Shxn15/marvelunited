@@ -74,8 +74,16 @@ static func _threat_cleared(g: GameController, loc: LocationState) -> void:
 
 
 static func damage_villain(g: GameController, amount: int) -> void:
-	if amount <= 0 or not VillainPlan.can_take_damage(true, g.villain, g.locations, g.crisis_tokens):
+	if amount <= 0 or g.villain.behaviour.blocks_damage(g) or not VillainPlan.can_take_damage(true, g.villain, g.locations, g.crisis_tokens):
 		return
+	var tile: LocationState = g.locations[g.villain.location]
+	if tile.has_passive("decoys") and not g.turn.get("precision_shot", false):
+		amount -= 1
+		g.log_msg("  Decoys verhindert 1 Schaden.")
+		if amount <= 0:
+			return
+	if tile.has_passive("wings"):
+		amount = 1
 	if not g.turn.get("precision_shot", false) and not g.turn.get("armor_used", false) and (g.has_threat_rule("super_tough") or g.locations[g.villain.location].has_passive("masterful_fighter")):
 		g.turn["armor_used"] = true
 		amount -= 1
@@ -89,9 +97,13 @@ static func damage_villain(g: GameController, amount: int) -> void:
 			return
 	g.cue({"kind":"damage","actor":g.villain,"amount":amount})
 	g.villain.health = maxi(0, g.villain.health - amount)
+	if g.villain.plot_health:
+		g.villain.plot_value = g.villain.health
 	g.log_msg("  %s erleidet %d Schaden (%d/%d)." % [g.villain.name, amount, g.villain.health, g.villain.max_health])
 	if g.villain.health <= 0:
 		g._win("%s wurde besiegt!" % g.villain.name)
+	elif tile.has_passive("wings"):
+		g._add_steps([g._arrive.bind((tile.index + g.locations.size()/2) % g.locations.size(), 0, 1, "Electromagnetic Wings")])
 	elif g.locations[g.villain.location].has_passive("trickster"):
 		g.queue_effects([{"op":"damage_heroes", "where":"here"}], {"location":g.villain.location})
 

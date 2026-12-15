@@ -46,6 +46,7 @@ var bam_effects: Array = []
 var overflow_text := ""
 var overflow_effects: Array = []
 ## Optionale Schurkenplan-Leiste ("Villainous Plot"). plot_max <= 0 = keine Leiste.
+var plot_health := false
 var plot_name := ""
 var plot_text := ""
 var plot_value := 0
@@ -100,6 +101,7 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.absent_on_dashboard = d.get("absent_on_dashboard", false)
 	v.behaviour = VillainBehaviour.for_villain(v.id)
 	var plot: Dictionary = d.get("plot", {})
+	v.plot_health = plot.get("health", false)
 	v.plot_name = str(plot.get("name", ""))
 	v.plot_text = str(plot.get("text", ""))
 	v.plot_max = int(plot.get("max", 0))

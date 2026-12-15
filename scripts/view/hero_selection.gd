@@ -35,6 +35,13 @@ func setup(db: ContentDB, start: Callable) -> void:
 		page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		SelectionLayout.place(canvas, page, Rect2(0,0,1600,900))
 	_foe_page.hide()
+	var six := SelectionLayout.make_button(_foe_page, "SINISTER SIX", Rect2(1110,31,296,57),"ruby",23)
+	six.name = "SinisterSix"
+	six.tooltip_text = "Alle sechs Gegner gleichzeitig · 16 Masterpläne und sechs Schwachstellen"
+	six.pressed.connect(func():
+		if not _gallery and not _launching:
+			_villain = "sinister_six"
+			_refresh())
 	SelectionLayout.make_label(_hero_page,"TEAMGRÖSSE",21,Rect2(1096,33,160,50),TableStyle.PAPER,TableStyle.name_font)
 	var group := ButtonGroup.new()
 	for n in [2,3,4]:

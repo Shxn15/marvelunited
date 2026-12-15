@@ -1,0 +1,324 @@
+{
+  "id": "sandman",
+  "name": "Sandman",
+  "color": "#7bc64c",
+  "expansion": "Return of the Sinister Six",
+  "dashboard": "res://assets/textures/sandman/dashboard.webp",
+  "back": "res://assets/textures/sandman/back.webp",
+  "description": "Ein K.O. löst einen weiteren Masterplan aus. Sobald Sandman 20 Leben erreicht, verliert ihr.",
+  "health": {
+    "2": 4,
+    "3": 6,
+    "4": 8
+  },
+  "bam": {
+    "text": "Sandman erhält 2 Leben. Alle Helden hier erleiden 1 Schaden.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "regenerate"
+      },
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Sandman erhält 2 Leben.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "regenerate"
+      }
+    ]
+  },
+  "plot": {
+    "name": "Leben",
+    "health": true,
+    "max": 20,
+    "text": "Sandman erreicht 20 Leben."
+  },
+  "master_plan": [
+    {
+      "id": "sandman_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/sandman/1.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sandman_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/sandman/2.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sandman_3",
+      "name": "Masterplan 3",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/sandman/3.webp"
+    },
+    {
+      "id": "sandman_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": false,
+      "art": "res://assets/textures/sandman/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sandman_5",
+      "name": "Masterplan 5",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/sandman/5.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sandman_6",
+      "name": "Masterplan 6",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/sandman/6.webp"
+    },
+    {
+      "id": "sandman_7",
+      "name": "Masterplan 7",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/sandman/7.webp"
+    },
+    {
+      "id": "sandman_8",
+      "name": "Masterplan 8",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/sandman/8.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sandman_9",
+      "name": "Better",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/sandman/9.webp",
+      "movement": "empty",
+      "movement_text": "Zum nächsten Ort ohne Helden.",
+      "special": {
+        "text": "Alle Helden an beiden Nachbarorten erleiden 1 Schaden.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "adjacent",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "sandman_10",
+      "name": "Faster",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/sandman/10.webp",
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "special": {
+        "text": "Ein Held hier erleidet 1 Schaden pro Held vor Ort.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "faster"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sandman_11",
+      "name": "Harder",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/sandman/11.webp",
+      "special": {
+        "text": "Solange Sandstorm im Spiel ist, kann Sandman keinen Schaden mehr nehmen.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "harder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sandman_12",
+      "name": "Stronger",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/sandman/12.webp",
+      "movement": "threat",
+      "movement_text": "Zum nächsten Ort mit einer Bedrohung.",
+      "special": {
+        "text": "Alle Aktionsmarker der hiesigen Bedrohung ablegen. Jeder Held hier erleidet pro Marker 1 Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "stronger"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "sandman_threat_1",
+      "name": "Quicksand",
+      "art": "res://assets/textures/sandman/threat_1.webp",
+      "text": "Das Verlassen dieses Orts kostet 2 Bewegungen.",
+      "effects": [],
+      "passives": [
+        "entangling_trap"
+      ]
+    },
+    {
+      "id": "sandman_threat_2",
+      "name": "Quicksand",
+      "art": "res://assets/textures/sandman/threat_2.webp",
+      "text": "Das Verlassen dieses Orts kostet 2 Bewegungen.",
+      "effects": [],
+      "passives": [
+        "entangling_trap"
+      ]
+    },
+    {
+      "id": "sandman_threat_3",
+      "name": "Doctor Octopus",
+      "art": "res://assets/textures/sandman/threat_3.webp",
+      "text": "Ein Held hier erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_one"
+        }
+      ],
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam"
+    },
+    {
+      "id": "sandman_threat_4",
+      "name": "Sandstorm",
+      "art": "res://assets/textures/sandman/threat_4.webp",
+      "text": "Liegt Harder in der Storyline, schützt diese Karte Sandman.",
+      "effects": [],
+      "requirements": {
+        "move": 3
+      },
+      "passives": [
+        "sandstorm"
+      ]
+    },
+    {
+      "id": "sandman_threat_5",
+      "name": "Sandstorm",
+      "art": "res://assets/textures/sandman/threat_5.webp",
+      "text": "Liegt Harder in der Storyline, schützt diese Karte Sandman.",
+      "effects": [],
+      "requirements": {
+        "move": 3
+      },
+      "passives": [
+        "sandstorm"
+      ]
+    },
+    {
+      "id": "sandman_threat_6",
+      "name": "Electro",
+      "art": "res://assets/textures/sandman/threat_6.webp",
+      "text": "Alle Helden hier erleiden 1 Schaden. Ist niemand hier, trifft es die Helden an beiden Nachbarorten.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1,
+          "if_none": [
+            {
+              "op": "damage_heroes",
+              "where": "adjacent",
+              "amount": 1
+            }
+          ]
+        }
+      ],
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam"
+    }
+  ]
+}

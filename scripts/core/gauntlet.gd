@@ -37,7 +37,7 @@ static func candidates(db: ContentDB, state: Dictionary) -> Array:
 		return [FINAL_OPPONENT]
 	var result := []
 	for id in CHILDREN + db.villains.keys():
-		if db.villains.has(id) and id != FINAL_OPPONENT and not previous.has(id) and not result.has(id):
+		if db.villains.has(id) and not db.villains[id].has("mode") and id != FINAL_OPPONENT and not previous.has(id) and not result.has(id):
 			result.append(id)
 	return result
 

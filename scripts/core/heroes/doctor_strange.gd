@@ -49,7 +49,7 @@ static func _cloak_levitation(game: GameController, _p: Dictionary, ctx: Diction
 	var hero: HeroState = ctx.hero
 	var options := [{"label":"Eine Bewegung","value":false}]
 	for i in game.neighbors(hero.location):
-		if not HeroEffects._targets(game, i, 1).is_empty() or game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+		if not HeroEffects._targets(game, i, 1).is_empty() or HeroEffects.can_redirect_attack(game, hero):
 			options.append({"label":"Ein Angriff am Nachbarort","value":true})
 			break
 	var choose := func(attack: bool):

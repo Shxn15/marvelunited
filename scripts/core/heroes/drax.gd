@@ -13,7 +13,7 @@ static func _revenge(game: GameController, _p: Dictionary, ctx: Dictionary) -> v
 	for offset in range(1, game.locations.size() + 1):
 		var i: int = (hero.location + offset) % game.locations.size()
 		var loc: LocationState = game.locations[i]
-		if loc.count(Sym.THUG) > 0 or (loc.has_active_threat() and loc.threat.henchman) or (game.villain.in_play and game.villain.location == i):
+		if loc.count(Sym.THUG) > 0 or (loc.has_active_threat() and loc.threat.henchman) or game.villain_at(i):
 			if i != hero.location:
 				game.move_hero(hero, i)
 			HeroEffects._attack(game, hero, i, 1)

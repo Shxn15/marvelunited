@@ -320,7 +320,7 @@
       "text": "Zum nächsten freien Ort mit Helden ziehen, dann dort jedem 1 Schaden zufügen.",
       "effects": [
         {
-          "op": "kraven"
+          "op": "kraven_henchman"
         }
       ],
       "trigger": "bam",

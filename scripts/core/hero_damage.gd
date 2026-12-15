@@ -13,7 +13,8 @@ static func damage_hero(g: GameController, h: HeroState, amount: int) -> void:
 	if h.invulnerable:
 		g.log_msg("  %s ist unverwundbar." % h.name)
 		return
-	if g.locations[h.location].has_passive("extra_damage"):
+	var loc: LocationState = g.locations[h.location]
+	if loc.has_passive("extra_damage") or (loc.has_passive("traps") and loc.tokens.is_empty()):
 		amount += 1
 	if not _bodyguards(g, h).is_empty():
 		g._add_steps([g._offer_bodyguard.bind(h, amount)])

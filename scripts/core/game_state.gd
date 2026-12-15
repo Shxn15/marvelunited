@@ -24,6 +24,7 @@ var scenario: Dictionary = {}
 var heroes: Array = []      # HeroState, in Zugreihenfolge
 var locations: Array = []   # LocationState, Index steigt im Uhrzeigersinn
 var villain: VillainState
+var six: SixEncounter
 var gauntlet := preload("res://scripts/core/gauntlet.gd").new()
 var storyline: Array = []   # {"type": "hero"/"villain", "card": ..., "hero": HeroState}
 var missions: Array = []    # {"id","name","counter","slots","progress","complete"}
@@ -112,7 +113,13 @@ func effective_villain_interval() -> int:
 	return villain_interval + villain_delay
 
 
+func villain_at(index: int) -> bool:
+	return not six.at(index).is_empty() if six else villain.in_play and villain.location == index
+
+
 func can_damage_villain() -> bool:
+	if villain.behaviour.blocks_damage(self):
+		return false
 	return VillainPlan.can_take_damage(villain_damageable, villain, locations, crisis_tokens) \
 		and (villain.health > 1 or not has_threat_rule("no_win"))
 

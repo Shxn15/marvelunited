@@ -41,6 +41,10 @@ func setup() -> void:
 		gauntlet_view = preload("res://scripts/view/gauntlet_hud.gd").new()
 		_root.add_child(gauntlet_view)
 		gauntlet_view.build(game)
+	if game.six:
+		six_view = preload("res://scripts/view/six_tracker.gd").new()
+		_root.add_child(six_view)
+		six_view.build(game,dock)
 	_build_right_panel()
 	_build_log()
 	_build_tooltip()
@@ -511,7 +515,7 @@ func _process(_delta: float) -> void:
 	if _tooltip != null and _tooltip.visible:
 		var vp := _root.get_viewport_rect().size
 		var pos := _root.get_viewport().get_mouse_position() + Vector2(18, 18)
-		if pos.x + _tooltip.size.x > vp.x:
+		if pos.x + _tooltip.size.x > vp.x - (291 if six_view else 0):
 			pos.x -= _tooltip.size.x + 36
 		pos.x = clampf(pos.x,8,maxf(8,vp.x-_tooltip.size.x-8))
 		pos.y = clampf(pos.y,8,maxf(8,vp.y-_tooltip.size.y-8))
@@ -523,7 +527,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if not is_instance_valid(_settings_button) or game == null:
 		return
-	if _camera_menu.visible:
+	if six_view and (six_view.inspect.button_pressed or six_view.help.button_pressed):
+		six_view.inspect.button_pressed = false
+		six_view.help.button_pressed = false
+	elif _camera_menu.visible:
 		_camera_menu.hide()
 	elif not game.pending.is_empty() or dock._moving:
 		return

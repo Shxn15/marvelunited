@@ -116,6 +116,9 @@ static func _resolve_revealed_plan(g: GameController, card: MasterPlanCard) -> v
 	g.log_msg("[color=#ff8a80][b]Schurkenzug:[/b] %s spielt \"%s\".[/color]" % [g.villain.name, card.name])
 	g.villain_card_played.emit(card)
 	g.cue({"kind":"reveal","card":card})
+	if g.six:
+		g.six.plan(g, card)
+		return
 	g._add_steps([
 		g._villain_move.bind(card),
 		g._villain_bam.bind(card),
@@ -181,12 +184,12 @@ static func trigger_bam(g: GameController, include_threats: bool) -> void:
 
 
 static func _trigger_threat(g: GameController, loc: LocationState) -> void:
-	if not loc.has_active_threat():
+	if loc not in g.locations or not loc.has_active_threat():
 		return
 	var t := loc.threat
 	g.cue({"kind":"effect","title":t.name,"location":loc.index,"message":t.text,"art":t.art,"trigger":t.trigger})
 	var context := {"location": loc.index, "threat": t}
-	if t.trigger == "hero_starts":
+	if t.trigger in ["hero_starts", "reveal"]:
 		context.hero = g.active_hero()
 	g.queue_effects(t.effects, context)
 
@@ -197,11 +200,19 @@ static func _villain_spawn(g: GameController, card: MasterPlanCard) -> void:
 	var steps := []
 	var overflowed := {}
 	for placement in VillainPlan.placements(card, g.villain.location, g.locations.size()):
-		steps.append(g.place_token.bind(placement.location, placement.token, placement.key, overflowed))
-	if g.paced and not steps.is_empty():
+		if g.villain.behaviour.changes_ring():
+			steps.append(_place_at.bind(g, g.locations[placement.location], placement, overflowed))
+		else:
+			steps.append(g.place_token.bind(placement.location, placement.token, placement.key, overflowed))
+	if g.paced and not steps.is_empty() and not g.villain.behaviour.changes_ring():
 		g._collecting_placements = true
 		steps.append(g._publish_placements)
 	g._add_steps(steps)
+
+
+static func _place_at(g: GameController, loc: LocationState, placement: Dictionary, overflowed: Dictionary) -> void:
+	if loc in g.locations:
+		g.place_token(loc.index, placement.token, placement.key, overflowed)
 
 
 static func _publish_placements(g: GameController) -> void:
@@ -247,10 +258,11 @@ static func place_token(g: GameController, loc_index: int, token: String, spawn_
 		if not g.villain.overflow_only.is_empty() and token != g.villain.overflow_only:
 			return
 		var per_token := g.villain.overflow_counts_each_token(token, loc)
-		if not per_token and overflowed.has(loc_index):
+		var key: Variant = loc if g.villain.behaviour.changes_ring() else loc_index
+		if not per_token and overflowed.has(key):
 			return
 		if not per_token:
-			overflowed[loc_index] = true
+			overflowed[key] = true
 		g.log_msg("  [color=#ffab40]Überlauf in %s![/color] %s" % [loc.name, g.villain.overflow_text])
 		g.cue({"kind":"overflow", "location":loc_index, "token":token, "message":g.villain.overflow_text, "spawn_key":spawn_key, "origin":origin})
 		g.queue_effects(g.villain.overflow_effects, {"location": loc_index, "token":token})

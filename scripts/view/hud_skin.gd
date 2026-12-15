@@ -121,7 +121,7 @@ static func label(parent: Control, text: String, box: Rect2, fs: int, color: Col
 
 static func portrait(id: String) -> Texture2D:
 	var path := TableStyle.selection_portrait_path(id)
-	return load(path) as Texture2D if not path.is_empty() else TableStyle.hud_portrait(id)
+	return load(path) as Texture2D if not path.is_empty() and not path.ends_with(".tres") else TableStyle.hud_portrait(id)
 
 
 static func face(canvas: CanvasItem, id: String, image: Texture2D, offset: Vector2, mini := false) -> void:

@@ -1,0 +1,330 @@
+{
+  "id": "electro",
+  "name": "Electro",
+  "color": "#ffc143",
+  "expansion": "Return of the Sinister Six",
+  "dashboard": "res://assets/textures/electro/dashboard.webp",
+  "back": "res://assets/textures/electro/back.webp",
+  "description": "Krisen blockieren Ortseffekte und springen zum nächsten freien Ort. Ein K.O. legt dort eine Krise ab. Sind alle Orte betroffen, verliert ihr.",
+  "health": {
+    "2": 3,
+    "3": 6,
+    "4": 9
+  },
+  "bam": {
+    "text": "Je 1 Schaden gegenüber von Electro und an beiden Nachbarorten des gegenüberliegenden Orts.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "arc"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Ein Krisenmarker an diesem Ort.",
+    "effects": [
+      {
+        "op": "location_crisis"
+      }
+    ]
+  },
+  "plot": {
+    "name": "Orte mit Krisen",
+    "max": 6,
+    "text": "Kein Ort darf als letzter eine Krise erhalten."
+  },
+  "master_plan": [
+    {
+      "id": "electro_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/electro/1.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "electro_2",
+      "name": "Blackout",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/electro/2.webp",
+      "special": {
+        "text": "Hier 1 Krise platzieren.",
+        "effects": [
+          {
+            "op": "location_crisis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "electro_3",
+      "name": "Blackout",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/electro/3.webp",
+      "special": {
+        "text": "Hier 1 Krise platzieren.",
+        "effects": [
+          {
+            "op": "location_crisis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "electro_4",
+      "name": "Masterplan 4",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/electro/4.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "electro_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/electro/5.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "electro_6",
+      "name": "Masterplan 6",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/electro/6.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "electro_7",
+      "name": "Dematerialize",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/electro/7.webp",
+      "special": {
+        "text": "Electro ist geschützt, bis jeder Held nach dieser Karte eine Karte gespielt hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "dematerialize"
+          }
+        ]
+      }
+    },
+    {
+      "id": "electro_8",
+      "name": "Dematerialize",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/electro/8.webp",
+      "special": {
+        "text": "Electro ist geschützt, bis jeder Held nach dieser Karte eine Karte gespielt hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "dematerialize"
+          }
+        ]
+      }
+    },
+    {
+      "id": "electro_9",
+      "name": "Masterplan 9",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/electro/9.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "electro_10",
+      "name": "Masterplan 10",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/electro/10.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "electro_11",
+      "name": "Masterplan 11",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/electro/11.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "electro_12",
+      "name": "Masterplan 12",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/electro/12.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "thug",
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "electro_threat_1",
+      "name": "High Voltage",
+      "art": "res://assets/textures/electro/threat_1.webp",
+      "text": "Helden erleiden hier jeweils 1 zusätzlichen Schaden.",
+      "effects": [],
+      "passives": [
+        "extra_damage"
+      ]
+    },
+    {
+      "id": "electro_threat_2",
+      "name": "Overpowered",
+      "art": "res://assets/textures/electro/threat_2.webp",
+      "text": "Nach dieser Karte einen weiteren Masterplan ausführen.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "extra_plan"
+        }
+      ],
+      "trigger": "villain_arrives"
+    },
+    {
+      "id": "electro_threat_3",
+      "name": "Recharge",
+      "art": "res://assets/textures/electro/threat_3.webp",
+      "text": "Electro erhält 3 Leben, auch über seinen Startwert hinaus.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "recharge"
+        }
+      ],
+      "trigger": "villain_arrives"
+    },
+    {
+      "id": "electro_threat_4",
+      "name": "High Voltage",
+      "art": "res://assets/textures/electro/threat_4.webp",
+      "text": "Helden erleiden hier jeweils 1 zusätzlichen Schaden.",
+      "effects": [],
+      "passives": [
+        "extra_damage"
+      ]
+    },
+    {
+      "id": "electro_threat_5",
+      "name": "Overpowered",
+      "art": "res://assets/textures/electro/threat_5.webp",
+      "text": "Nach dieser Karte einen weiteren Masterplan ausführen.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "extra_plan"
+        }
+      ],
+      "trigger": "villain_arrives"
+    },
+    {
+      "id": "electro_threat_6",
+      "name": "Recharge",
+      "art": "res://assets/textures/electro/threat_6.webp",
+      "text": "Electro erhält 3 Leben, auch über seinen Startwert hinaus.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "recharge"
+        }
+      ],
+      "trigger": "villain_arrives"
+    }
+  ]
+}

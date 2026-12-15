@@ -54,7 +54,7 @@ func _threat_text(e: Dictionary) -> String:
 
 
 func _figures_moving() -> bool:
-	for puck in board.hero_pucks + [board.villain_puck]:
+	for puck in board.hero_pucks + [board.villain_puck] + board.six_pucks.values():
 		if puck.is_moving():
 			return true
 	return false

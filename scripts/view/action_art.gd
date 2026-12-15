@@ -48,6 +48,6 @@ static func action_symbol(action: Dictionary) -> String:
 		"move": return Sym.MOVE
 		"attack_thug", "attack_villain": return Sym.ATTACK
 		"rescue", "free_hostage": return Sym.HEROIC
-		"threat", "clear_crisis", "power_up", "remote_action", "marksman_convert": return action.symbol
+		"threat", "weak_spot", "six_attack", "reveal_threat", "clear_crisis", "power_up", "remote_action", "marksman_convert": return action.symbol
 		"special": return "special"
 	return ""

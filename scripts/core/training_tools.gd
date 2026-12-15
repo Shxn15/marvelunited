@@ -17,6 +17,23 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 	var hero: HeroState = g.heroes[idx]
 	var loc: LocationState = g.locations[pos]
 	var kind := str(command.get("kind", ""))
+	if g.six and kind in ["move_villain", "health_up", "health_down", "unlock_villain", "bam"]:
+		var options := []
+		for m in g.six.members.values():
+			if m.health > 0:
+				options.append({"label":m.name, "value":m.id})
+		var select := func(id: String):
+			var m: SixEncounter.Member = g.six.members[id]
+			match kind:
+				"move_villain":
+					m.location = pos
+					g.six.update_locations(g)
+				"health_up": m.health += 1
+				"health_down": m.health = maxi(1, m.health-1)
+				"unlock_villain": m.covered.fill(true)
+				"bam": g.six._bam(g, m, {})
+		g.ask("Training · Schurken wählen", options, select)
+		return
 	match kind:
 		"hero":
 			g.current_hero = idx
@@ -72,8 +89,10 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 			if n >= 0 and n < definitions.size():
 				if loc.threat != null:
 					g.crisis_tokens.erase(loc.threat)
+				loc.hidden_threat = null
 				loc.threat = ThreatCard.from_dict(definitions[n])
 		"clear_threat":
+			loc.hidden_threat = null
 			if loc.threat != null:
 				g.crisis_tokens.erase(loc.threat)
 				loc.threat.cleared = true

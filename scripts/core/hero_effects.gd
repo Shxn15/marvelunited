@@ -64,7 +64,7 @@ static func register_into(library: EffectLibrary) -> void:
 
 static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
-		if effect.get("op") in ["local_attack","great_power","anywhere_attack","remote_attack"] and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+		if effect.get("op") in ["local_attack","great_power","anywhere_attack","remote_attack"] and can_redirect_attack(game, hero):
 			continue
 		match str(effect.get("op", "")):
 			"give_other_wild", "give_other_token", "move_other_adjacent":
@@ -74,7 +74,7 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 				if game.locations.filter(func(l): return l.has_active_threat()).size() < 2:
 					return "Es sind weniger als zwei Bedrohungen im Spiel."
 			"delay_villain":
-				if not game.villain.in_play or hero.location != game.villain.location:
+				if not game.villain_at(hero.location):
 					return "Du musst am Ort des Schurken sein."
 			"defeat_all_thugs":
 				if game.locations[hero.location].count(Sym.THUG) == 0:
@@ -122,12 +122,20 @@ static func _targets(game: GameController, loc_index: int, damage: int) -> Array
 		options.append({"label":"Handlanger","value":"thug"})
 	if game.can_hit_henchman(loc):
 		options.append({"label":loc.threat.name,"value":"henchman"})
+	if game.six:
+		for m in game.six.at(loc_index, true):
+			options.append({"label":m.name,"value":"six/" + m.id})
 	if game.villain.location == loc_index and game.can_damage_villain():
 		options.append({"label":game.villain.name,"value":"villain"})
 	return options
 
 static func _hit(game: GameController, loc_index: int, kind: String, amount: int) -> void:
 	var loc: LocationState = game.locations[loc_index]
+	if kind.begins_with("six/") and game.six:
+		var id := kind.get_slice("/", 1)
+		if game.six.members[id].location == loc_index:
+			game.six.hit(game, id, amount)
+		return
 	match kind:
 		"thug":
 			if amount >= game._person_cost(loc, Sym.THUG):
@@ -142,10 +150,16 @@ static func _hit(game: GameController, loc_index: int, kind: String, amount: int
 			if game.can_damage_villain():
 				game.damage_villain(amount)
 
+static func can_redirect_attack(game: GameController, hero: HeroState) -> bool:
+	return game.gauntlet.can_spend_special(game, hero, Sym.ATTACK) or (game.six != null and not game.six.special_options(game, hero, Sym.ATTACK).is_empty())
+
+
 static func _attack(game: GameController, hero: HeroState, loc_index: int, amount: int, single: bool = false, reward: String = "") -> void:
 	if amount <= 0 or game.game_over:
 		return
 	var targets := _targets(game, loc_index, amount)
+	if game.six:
+		targets.append_array(game.six.special_options(game, hero, Sym.ATTACK))
 	# Only actual attack symbols of the active hero can be diverted.
 	# Damage, rescues, and another hero's part of a joint attack are distinct.
 	if game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
@@ -154,6 +168,11 @@ static func _attack(game: GameController, hero: HeroState, loc_index: int, amoun
 		game.log_msg("Spezialangriff: kein weiteres angreifbares Ziel.")
 		return
 	var hit := func(kind: String):
+		if kind.begins_with("weak/"):
+			game.six.contribute(game, kind.get_slice("/", 1), Sym.ATTACK)
+			if amount > 1:
+				game._add_steps([_attack.bind(game, hero, loc_index, amount-1, single, reward)])
+			return
 		if kind == "power_up":
 			var count := amount if single else 1
 			for i in count:
@@ -181,7 +200,7 @@ static func _remote_attack(game: GameController, p: Dictionary, ctx: Dictionary)
 			options.append({"label":game.locations[i].name,"value":i})
 	var hit := func(i: int):
 		_attack(game, hero, i, int(p.amount), bool(p.get("single", false)))
-	if options.is_empty() and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+	if options.is_empty() and can_redirect_attack(game, hero):
 		hit.call(game.neighbors(hero.location)[0])
 	else:
 		game.ask(str(p.get("title", "Photon Blast")) + " · Nachbarort wählen", options, hit, hero, "location")
@@ -245,7 +264,7 @@ static func _anywhere_attack(game: GameController, p: Dictionary, ctx: Dictionar
 			options.append({"label":loc.name,"value":loc.index})
 	var hit := func(i: int):
 		_attack(game, hero, i, amount)
-	if options.is_empty() and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+	if options.is_empty() and can_redirect_attack(game, hero):
 		hit.call(hero.location)
 	else:
 		game.ask(str(p.get("title","Toony Weapon")) + " · Zielort wählen", options, hit, hero, "location")
@@ -281,13 +300,18 @@ static func _split_attack_step(game: GameController, hero: HeroState, indices: A
 			options.append({"label":game.locations[i].name + " · " + str(target.label),"value":{"location":i,"kind":target.value}})
 	if game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
 		options.append({"label":"Power-up laden · Spezialangriff","value":{"location":hero.location,"kind":"power_up"}})
+	if game.six:
+		for opt in game.six.special_options(game, hero, Sym.ATTACK):
+			options.append({"label":opt.label,"value":{"location":hero.location,"kind":opt.value}})
 	if options.is_empty():
 		return
 	var hit := func(choice: Dictionary):
 		var i := int(choice.location)
 		var kind := str(choice.kind)
 		var spent := 1
-		if kind == "power_up":
+		if kind.begins_with("weak/"):
+			game.six.contribute(game, kind.get_slice("/", 1), Sym.ATTACK)
+		elif kind == "power_up":
 			game.gauntlet.contribute(game, Sym.ATTACK)
 		else:
 			if kind == "thug":
@@ -312,6 +336,8 @@ static func _heroic_targets(game: GameController, hero: HeroState, loc: Location
 		options.append({"label":"Geisel befreien","value":"hostage"})
 	if game.villain.protected_by_location_crises and loc.tokens.is_empty() and game.crisis_tokens.has(loc):
 		options.append({"label":"Krise beseitigen","value":"crisis"})
+	if game.six:
+		options.append_array(game.six.special_options(game, hero, Sym.HEROIC))
 	if game.gauntlet.can_spend_special(game, hero, Sym.HEROIC):
 		options.append({"label":"Power-up laden","value":"power_up"})
 	return options
@@ -324,6 +350,8 @@ static func _heroic_at(game: GameController, hero: HeroState, i: int, amount: in
 	var options := _heroic_targets(game, hero, loc, amount)
 	var act := func(kind: String):
 		var spent := 1
+		if kind.begins_with("weak/"):
+			game.six.contribute(game, kind.get_slice("/", 1), Sym.HEROIC)
 		match kind:
 			"rescue":
 				spent = game._person_cost(loc, Sym.CIVILIAN)
@@ -364,12 +392,16 @@ static func _one_move(game: GameController, hero: HeroState) -> void:
 			options.append({"label":game.locations[i].name,"value":i})
 	if game.gauntlet.can_spend_special(game, hero, Sym.MOVE):
 		options.append({"label":"Power-up laden","value":-2})
-	var choose := func(i: int):
-		if i >= 0:
+	if game.six:
+		options.append_array(game.six.special_options(game, hero, Sym.MOVE))
+	var choose := func(i: Variant):
+		if i is String:
+			game.six.contribute(game, i.get_slice("/", 1), Sym.MOVE)
+		elif i >= 0:
 			game.move_hero(hero, i)
 		elif i == -2:
 			game.gauntlet.contribute(game, Sym.MOVE)
-	game.ask("Strafing Run · Bewegung", options, choose, hero, "location")
+	game.ask("Strafing Run · Bewegung", options, choose, hero, "option" if game.six else "location")
 
 
 static func _reveal_top_plan(game: GameController, title: String) -> MasterPlanCard:
@@ -501,6 +533,10 @@ static func _swap_hand_story(game: GameController, hero: HeroState, title: Strin
 static func _neutron_targets(game: GameController, hero: HeroState) -> Array:
 	var loc: LocationState = game.locations[hero.location]
 	var options := []
+	if game.six:
+		for m in game.six.at(hero.location, true):
+			if m.health > 1:
+				options.append({"label":m.name,"value":"six/" + m.id})
 	if game.villain.location == hero.location and game.can_damage_villain() and game.villain.health > 1:
 		options.append({"label":game.villain.name,"value":"villain"})
 	if game.can_hit_henchman(loc) and loc.threat.remaining_health() > 1:

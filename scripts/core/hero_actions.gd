@@ -152,6 +152,12 @@ static func get_actions(g: GameController) -> Array:
 		return actions
 
 	actions.append_array(g.gauntlet.actions(g))
+	if g.six:
+		actions.append_array(g.six.actions(g, h.location))
+	if loc.hidden_threat:
+		for s in Sym.ACTIONS:
+			if _pool_has(g, s):
+				actions.append({"kind":"reveal_threat","symbol":s,"label":"Gefahr aufdecken · " + Sym.label(s)})
 	var targets := move_targets(g)
 	for n in targets:
 		actions.append({"kind": "move", "to": n, "cost": targets[n], "label": "Nach %s" % g.locations[n].name})
@@ -201,6 +207,32 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 		"play":
 			if g.phase == GameController.Phase.HERO_PLAY and int(a.index) >= 0 and int(a.index) < h.hand.size():
 				g._play_card(int(a["index"]))
+		"reveal_threat":
+			var loc: LocationState = g.locations[h.location]
+			var s := str(a.get("symbol", ""))
+			if loc.hidden_threat and s in Sym.ACTIONS and _pool_has(g, s):
+				_pay(g, s, wild)
+				loc.threat = loc.hidden_threat
+				loc.hidden_threat = null
+				g.log_msg("  %s deckt %s auf." % [h.name, loc.threat.name])
+				g._trigger_threat(loc)
+		"weak_spot", "six_attack":
+			if not g.six:
+				return
+			var id := str(a.get("id", ""))
+			var m: SixEncounter.Member = g.six.members.get(id)
+			var s := str(a.get("symbol", ""))
+			if not m or m.health <= 0 or s not in Sym.ACTIONS or not _pool_has(g, s):
+				return
+			if a.kind == "weak_spot" and h.location == m.location and m.needs(s) >= 0:
+				if s == Sym.ATTACK:
+					g.turn.attack_action_used = true
+				ActionRules.pay(g.turn, h.tokens, s, wild, true)
+				g.six.contribute(g, id, s)
+			elif a.kind == "six_attack" and s == Sym.ATTACK and m.vulnerable() and _action_reaches(g, m.location, s, "attack_villain"):
+				_pay(g, s, wild)
+				var marked: Dictionary = g.turn.get("hunter_target", {})
+				g.six.hit(g, id, 2 if marked.get("kind") == "six/" + id else 1)
 		"power_up":
 			var symbol := str(a.get("symbol", ""))
 			if symbol in Sym.ACTIONS and g.gauntlet.needs(symbol) and _pool_has(g, symbol):
@@ -361,6 +393,9 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 		var kind := "attack_thug" if symbol == Sym.ATTACK else "rescue"
 		if symbol in [Sym.ATTACK, Sym.HEROIC] and _action_reaches(g, index, symbol, kind) and _can_remove(g, loc, token, symbol):
 			options.append({"label":loc.name + " · " + Sym.label(token), "value":{"kind":kind,"location":index}})
+		if g.six and symbol == Sym.ATTACK and _action_reaches(g, index, symbol, "attack_villain"):
+			for a in g.six.actions(g, index, true):
+				options.append({"label":loc.name + " · " + a.label,"value":a})
 		if symbol == Sym.ATTACK and _action_reaches(g, index,symbol,"attack_villain") and g.villain.location == index and g.can_damage_villain():
 			options.append({"label":loc.name + " · " + g.villain.name,"value":{"kind":"attack_villain","location":index}})
 		if symbol == Sym.HEROIC and _action_reaches(g, index,symbol,"free_hostage") and g.villain.location == index and g.villain.hostages > 0 and budget >= 2:

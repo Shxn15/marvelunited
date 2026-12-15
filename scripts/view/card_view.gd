@@ -15,6 +15,8 @@ var base_position := Vector2.ZERO
 var base_rotation := 0.0
 var hovering := false
 var _tween: Tween
+var _shine: ColorRect
+var _pass: Tween
 var _front: Texture2D
 var _strip: Texture2D
 var _fallback_portrait: Texture2D
@@ -22,6 +24,8 @@ var _hint := ""
 var _expanded := 0.0:
 	set(value):
 		_expanded = value
+		if _shine:
+			_shine.size.y = lerpf(REST_HEIGHT, CARD_SIZE.y, value) - 2*BORDER
 		queue_redraw()
 
 
@@ -118,8 +122,30 @@ func apply_base(animate: bool) -> void:
 	_animate_to(base_position, base_rotation, 1.0, animate)
 
 
+func _glint() -> void:
+	if not _shine:
+		_shine = ColorRect.new()
+		_shine.name = "ComicFoil"
+		_shine.mouse_filter = MOUSE_FILTER_IGNORE
+		_shine.position = Vector2.ONE * BORDER
+		var foil := ShaderMaterial.new()
+		foil.shader = preload("res://scripts/view/hand_foil.gdshader")
+		foil.set_shader_parameter("accent", hero_color)
+		_shine.material = foil
+		add_child(_shine)
+	_shine.size = Vector2(CARD_SIZE.x, lerpf(REST_HEIGHT, CARD_SIZE.y, _expanded)) - Vector2.ONE * 2*BORDER
+	if _pass:
+		_pass.kill()
+	_shine.material.set_shader_parameter("sweep", 0.0)
+	_shine.show()
+	_pass = create_tween().set_loops()
+	_pass.tween_property(_shine.material, "shader_parameter/sweep", 1.0, 0.81).from(0.0)
+	_pass.tween_interval(2.35)
+
+
 func _on_enter() -> void:
 	hovering = true
+	_glint()
 	z_index = 50
 	var lift := base_position.y - 7
 	_animate_to(base_position - Vector2(0,lift), 0.0, 1.12, true)
@@ -127,6 +153,9 @@ func _on_enter() -> void:
 
 func _on_exit() -> void:
 	hovering = false
+	if _pass:
+		_pass.kill()
+		_shine.hide()
 	z_index = 0
 	apply_base(true)
 

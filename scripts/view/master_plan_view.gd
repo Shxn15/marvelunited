@@ -66,9 +66,11 @@ func take(plan: MasterPlanCard, villain: VillainState, deck: DeckTray) -> void:
 	size = Vector2(WIDTH,_height)
 	caption.position = Vector2(11,_height + 44)
 	stages.clear()
-	if card.movement != "stone":
+	if not card.order.is_empty():
+		stages.append_array(["move","bam"] if card.activate_all else ["move","bam","add"])
+	elif card.movement != "stone":
 		stages.append("move")
-	if card.bam:
+	if card.bam and card.order.is_empty():
 		stages.append("bam")
 	if not card.spawn.get("center",[]).is_empty():
 		stages.append("center")
@@ -112,6 +114,23 @@ func focus(key: String, heading: String, message: String) -> void:
 			if not card.spawn.get("right",[]).is_empty():
 				_regions.append(PackedVector2Array(RIGHT))
 	describe(heading,message)
+
+
+func six_focus(key: String, title: String, message: String, row: int) -> void:
+	active = key
+	_age = 0.0
+	_regions.clear()
+	var area: Rect2
+	if key == "move":
+		var stride := 22.0 if card.activate_all else 37.0
+		area = Rect2(11,37+stride*row,87,stride-1)
+		_regions.append(_arrow())
+	elif key == "bam":
+		area = Rect2(103,117,73,43)
+	else:
+		area = Rect2(108,164+46*row,61,44)
+	_regions.append(PackedVector2Array([area.position,Vector2(area.end.x,area.position.y),area.end,Vector2(area.position.x,area.end.y)]))
+	describe(title,message)
 
 
 func describe(heading: String, message: String) -> void:

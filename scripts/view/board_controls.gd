@@ -47,6 +47,7 @@ var location_views: Array = []
 var hero_pucks: Array = []
 var _hero_ids: Array = []
 var villain_puck: Puck
+var six_pucks := {}
 var camera: Camera3D
 var calm_camera := false
 var rotation_multiplier := 1.0
@@ -108,7 +109,10 @@ func _light(angles: Vector3, color: Color, energy: float, shadows: bool) -> void
 
 
 func _build_core() -> void:
-	_core = MissionDashboard.new()
+	if game.six:
+		_core = load("res://scripts/view/six_dashboard.gd").new()
+	else:
+		_core = MissionDashboard.new()
 	_core.position.z = 0.53
 	add_child(_core)
 	_core.build(game)
@@ -129,7 +133,7 @@ func reset_camera() -> void:
 	_pitch = PITCH_DEFAULT
 	_show_location(-1)
 	_figure_yaw = 0.0
-	for p in hero_pucks + [villain_puck]:
+	for p in hero_pucks + [villain_puck] + six_pucks.values():
 		p.face_yaw(_figure_yaw)
 
 
@@ -144,6 +148,9 @@ func _show_location(idx: int) -> void:
 	for hero in game.heroes:
 		hero_pucks[hero.index].visible = not hero.eliminated and (idx == -1 or hero.location == idx)
 	villain_puck.visible = _villain_visible(idx)
+	for id in six_pucks:
+		var m: SixEncounter.Member = game.six.members[id]
+		six_pucks[id].visible = idx == -1 or (m.location == idx if m.health > 0 else idx == DASHBOARD)
 
 
 func _villain_visible(idx: int) -> bool:
@@ -199,7 +206,7 @@ func _highlight() -> void:
 	var allowed := []
 	if not moving:
 		for action in game.get_actions():
-			if action.kind in ["threat", "clear_crisis"]:
+			if action.kind in ["threat", "clear_crisis","reveal_threat"]:
 				allowed.append(action.kind)
 			if action.kind == "rescue":
 				allowed.append(Sym.CIVILIAN)
@@ -278,7 +285,8 @@ func _preview_at(pos: Vector2) -> void:
 			"rescue": match_target = slot >= 0 and game.locations[hero.location].tokens[slot] == Sym.CIVILIAN
 			"attack_thug": match_target = slot >= 0 and game._can_remove(game.locations[hero.location], Sym.THUG, Sym.ATTACK, slot)
 			"attack_villain": match_target = _over_puck(pos, villain_puck)
-			"threat": match_target = idx == hero.location and tile.over_threat(point)
+			"weak_spot", "six_attack": match_target = _over_puck(pos, six_pucks[a.id])
+			"threat", "reveal_threat": match_target = idx == hero.location and tile.over_threat(point)
 			"clear_crisis": match_target = idx == hero.location and tile.over_crisis(point)
 		if match_target:
 			var sym := ActionArt.action_symbol(a)

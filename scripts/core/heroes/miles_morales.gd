@@ -9,6 +9,6 @@ static func register_into(library: EffectLibrary) -> void:
 
 static func _delay_villain(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
-	if game.villain.in_play and hero.location == game.villain.location:
+	if game.villain_at(hero.location):
 		game.villain_delay += 1
 		game.log_msg("  Der nächste Schurkenzug wird um eine Heldenkarte verzögert.")

@@ -1,0 +1,337 @@
+{
+  "id": "vulture",
+  "name": "Vulture",
+  "color": "#95cf38",
+  "expansion": "Return of the Sinister Six",
+  "dashboard": "res://assets/textures/vulture/dashboard.webp",
+  "back": "res://assets/textures/vulture/back.tres",
+  "description": "Vulture gewinnt mit 9, 7 oder 5 Beutemarkern bei 2, 3 oder 4 Helden.",
+  "health": {
+    "2": 3,
+    "3": 6,
+    "4": 8
+  },
+  "bam": {
+    "text": "1 Beute hier stehlen, dann alle Helden an den gegenüberliegenden Ort versetzen. Ein Held hier kann beides mit 2 Schaden verhindern.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "swoop"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "1 Beute von diesem Ort stehlen.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "steal"
+      }
+    ]
+  },
+  "plot": {
+    "name": "Beute",
+    "max": 9,
+    "text": "Vulture hat genug Beute gestohlen."
+  },
+  "setup_text": "Jeder Ort startet mit 3 Beutemarkern.",
+  "loot_limit": {
+    "2": 9,
+    "3": 7,
+    "4": 5
+  },
+  "master_plan": [
+    {
+      "id": "vulture_1",
+      "name": "Masterplan 1",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/vulture/1.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "vulture_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/vulture/2.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "vulture_3",
+      "name": "Masterplan 3",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/vulture/3.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "vulture_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/vulture/4.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "vulture_5",
+      "name": "Heist Plan",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/vulture/5.webp",
+      "special": {
+        "text": "Ab dem zweiten offenen Heist Plan von jedem Ort ohne Helden 1 Beute stehlen.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "heist"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vulture_6",
+      "name": "Heist Plan",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/vulture/6.webp",
+      "special": {
+        "text": "Ab dem zweiten offenen Heist Plan von jedem Ort ohne Helden 1 Beute stehlen.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "heist"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vulture_7",
+      "name": "Heist Plan",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/vulture/7.webp",
+      "special": {
+        "text": "Ab dem zweiten offenen Heist Plan von jedem Ort ohne Helden 1 Beute stehlen.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "heist"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vulture_8",
+      "name": "Heist Plan",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/vulture/8.webp",
+      "special": {
+        "text": "Ab dem zweiten offenen Heist Plan von jedem Ort ohne Helden 1 Beute stehlen.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "heist"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vulture_9",
+      "name": "Masterplan 9",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/vulture/9.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "vulture_10",
+      "name": "Masterplan 10",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/vulture/10.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "vulture_11",
+      "name": "Masterplan 11",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/vulture/11.webp"
+    },
+    {
+      "id": "vulture_12",
+      "name": "Masterplan 12",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/vulture/12.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "thug",
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "vulture_threat_1",
+      "name": "Electromagnetic Wings",
+      "art": "res://assets/textures/vulture/threat_1.webp",
+      "text": "Vulture erleidet hier höchstens 1 Schaden und fliegt sofort an den gegenüberliegenden Ort.",
+      "effects": [],
+      "passives": [
+        "wings"
+      ]
+    },
+    {
+      "id": "vulture_threat_2",
+      "name": "Electromagnetic Wings",
+      "art": "res://assets/textures/vulture/threat_2.webp",
+      "text": "Vulture erleidet hier höchstens 1 Schaden und fliegt sofort an den gegenüberliegenden Ort.",
+      "effects": [],
+      "passives": [
+        "wings"
+      ]
+    },
+    {
+      "id": "vulture_threat_3",
+      "name": "Kraven",
+      "art": "res://assets/textures/vulture/threat_3.webp",
+      "text": "Ein Held hier erleidet 2 Schaden.",
+      "effects": [
+        {
+          "op": "hit_one_twice"
+        }
+      ],
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam"
+    },
+    {
+      "id": "vulture_threat_4",
+      "name": "Grenade Bombing",
+      "art": "res://assets/textures/vulture/threat_4.webp",
+      "text": "Alle Helden hier erleiden 2 Schaden.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 2
+        }
+      ],
+      "trigger": "villain_arrives"
+    },
+    {
+      "id": "vulture_threat_5",
+      "name": "Grenade Bombing",
+      "art": "res://assets/textures/vulture/threat_5.webp",
+      "text": "Alle Helden hier erleiden 2 Schaden.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 2
+        }
+      ],
+      "trigger": "villain_arrives"
+    },
+    {
+      "id": "vulture_threat_6",
+      "name": "Sandman",
+      "art": "res://assets/textures/vulture/threat_6.webp",
+      "text": "Jeder Held hier erleidet 1 Schaden. Ist niemand hier, stiehlt Vulture 1 Beute.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1,
+          "if_none": [
+            {
+              "op": "villain_rule",
+              "rule": "steal"
+            }
+          ]
+        }
+      ],
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam"
+    }
+  ],
+  "dashboard_back": "res://assets/textures/vulture/dashboard_back.webp"
+}

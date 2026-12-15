@@ -10,7 +10,7 @@ static func register_into(library: EffectLibrary) -> void:
 static func _kronan_fighter(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
-	if not HeroEffects._targets(game, hero.location, 2).is_empty() or game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+	if not HeroEffects._targets(game, hero.location, 2).is_empty() or HeroEffects.can_redirect_attack(game, hero):
 		options.append({"label":"Zwei Angriffe hier","value":false})
 	for i in game.neighbors(hero.location):
 		if not HeroEffects._targets(game, i, 1).is_empty():

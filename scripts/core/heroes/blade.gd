@@ -9,6 +9,10 @@ static func register_into(library: EffectLibrary) -> void:
 
 static func _hunter_skills(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var options := [{"label":"Kein Ziel auswählen","value":{}}]
+	if game.six:
+		for m in game.six.members.values():
+			if m.health > 0:
+				options.append({"label":m.name,"value":{"kind":"six/" + m.id}})
 	if game.villain.in_play:
 		options.append({"label":game.villain.name,"value":{"kind":"villain"}})
 	for loc in game.locations:

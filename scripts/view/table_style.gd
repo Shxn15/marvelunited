@@ -98,6 +98,7 @@ static func selection_portrait_path(id: String) -> String:
 		"res://assets/heroes/%s/portrait.jpg" % id,
 		"res://assets/heroes/%s/portrait.jpeg" % id,
 		"res://assets/textures/%s/back.webp" % id,
+		"res://assets/textures/%s/back.tres" % id,
 		"res://assets/textures/turns/%s.webp" % id,
 		"res://assets/textures/portraits/%s.png" % id]
 	for path in paths:
@@ -119,6 +120,10 @@ static func portrait(id: String) -> Texture2D:
 	var back := "res://assets/textures/%s/back.webp" % id
 	if ResourceLoader.exists(back):
 		return load(back) as Texture2D
+	var region := "res://assets/textures/%s/back.tres" % id
+	if ResourceLoader.exists(region):
+		var atlas: AtlasTexture = load(region)
+		return ImageTexture.create_from_image(atlas.get_image())
 	return hero_texture(id, "portrait.webp")
 
 

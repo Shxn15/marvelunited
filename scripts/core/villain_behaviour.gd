@@ -64,3 +64,24 @@ func hud_counter(_g: GameController) -> String:
 ## Token counted on the 3D dashboard: {"token": Sym id or texture path, "count": int}.
 func dashboard_counter(_g: GameController) -> Dictionary:
 	return {}
+
+
+## Local dashboard/card operation with data-provided key.
+func effect(_g: GameController, _key: String, _ctx: Dictionary) -> void:
+	pass
+
+
+func blocks_damage(_g: GameController) -> bool:
+	return false
+
+
+func on_crisis_removed(_g: GameController, _loc: LocationState) -> void:
+	pass
+
+
+func crisis_target(_g: GameController, loc: LocationState) -> LocationState:
+	return loc
+
+
+func changes_ring() -> bool:
+	return false

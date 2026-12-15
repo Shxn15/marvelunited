@@ -1,0 +1,366 @@
+{
+  "id": "doctor_octopus",
+  "name": "Doctor Octopus",
+  "color": "#ff9e38",
+  "expansion": "Return of the Sinister Six",
+  "dashboard": "res://assets/textures/doctor_octopus/dashboard.webp",
+  "back": "res://assets/textures/doctor_octopus/back.webp",
+  "description": "Drei Krisen zerstören einen Ort. Die beiden Nachbarorte rücken zusammen. Nach vier zerstörten Orten verliert ihr.",
+  "health": {
+    "2": 3,
+    "3": 6,
+    "4": 8
+  },
+  "bam": {
+    "text": "Allen Helden hier 1 Schaden zufügen. Dann hier 1 Krise platzieren.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      },
+      {
+        "op": "location_crisis"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Ein Krisenmarker an diesem Ort.",
+    "effects": [
+      {
+        "op": "location_crisis"
+      }
+    ]
+  },
+  "plot": {
+    "name": "Zerstörte Orte",
+    "max": 4,
+    "text": "Vier zerstörte Orte bedeuten die Niederlage."
+  },
+  "aliases": [
+    "Doc Ock",
+    "Otto Octavius"
+  ],
+  "master_plan": [
+    {
+      "id": "doctor_octopus_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/doctor_octopus/1.webp"
+    },
+    {
+      "id": "doctor_octopus_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/doctor_octopus/2.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/doctor_octopus/3.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/doctor_octopus/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/doctor_octopus/5.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_6",
+      "name": "Masterplan 6",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/doctor_octopus/6.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_7",
+      "name": "Master Planner",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/doctor_octopus/7.webp",
+      "special": {
+        "text": "Alle Helden an Orten mit Krisen erleiden 1 Schaden. Dann hier 1 Krise platzieren.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "crisis_damage"
+          },
+          {
+            "op": "location_crisis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_8",
+      "name": "Master Planner",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/doctor_octopus/8.webp",
+      "special": {
+        "text": "Alle Helden an Orten mit Krisen erleiden 1 Schaden. Dann hier 1 Krise platzieren.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "crisis_damage"
+          },
+          {
+            "op": "location_crisis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_9",
+      "name": "Masterplan 9",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/doctor_octopus/9.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_10",
+      "name": "Masterplan 10",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/doctor_octopus/10.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_11",
+      "name": "Tentacles Grasp",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/doctor_octopus/11.webp",
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "special": {
+        "text": "Alle Helden um einen Ort näher zu Doctor Octopus ziehen. Dann BAM!",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "pull"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_octopus_12",
+      "name": "Tentacles Grasp",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/doctor_octopus/12.webp",
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "special": {
+        "text": "Alle Helden um einen Ort näher zu Doctor Octopus ziehen. Dann BAM!",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "pull"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "doctor_octopus_threat_1",
+      "name": "Endanger Civilians",
+      "art": "res://assets/textures/doctor_octopus/threat_1.webp",
+      "text": "Jede Rettung hier kostet eine zusätzliche Heldentat.",
+      "effects": [],
+      "passives": [
+        "explosive_trap"
+      ]
+    },
+    {
+      "id": "doctor_octopus_threat_2",
+      "name": "Endanger Civilians",
+      "art": "res://assets/textures/doctor_octopus/threat_2.webp",
+      "text": "Jede Rettung hier kostet eine zusätzliche Heldentat.",
+      "effects": [],
+      "passives": [
+        "explosive_trap"
+      ]
+    },
+    {
+      "id": "doctor_octopus_threat_3",
+      "name": "Endanger Civilians",
+      "art": "res://assets/textures/doctor_octopus/threat_3.webp",
+      "text": "Jede Rettung hier kostet eine zusätzliche Heldentat.",
+      "effects": [],
+      "passives": [
+        "explosive_trap"
+      ]
+    },
+    {
+      "id": "doctor_octopus_threat_4",
+      "name": "Mysterio",
+      "art": "res://assets/textures/doctor_octopus/threat_4.webp",
+      "text": "Ein Held hier erleidet 1 Schaden. Hier je 1 Zivilist und Handlanger einsetzen.",
+      "effects": [
+        {
+          "op": "hit_one"
+        },
+        {
+          "op": "spawn",
+          "token": "civilian"
+        },
+        {
+          "op": "spawn",
+          "token": "thug"
+        }
+      ],
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam"
+    },
+    {
+      "id": "doctor_octopus_threat_5",
+      "name": "Sandman",
+      "art": "res://assets/textures/doctor_octopus/threat_5.webp",
+      "text": "Sandman erhält 1 Leben. Jeder Held hier erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "hench_heal"
+        },
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ],
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam"
+    },
+    {
+      "id": "doctor_octopus_threat_6",
+      "name": "Vulture",
+      "art": "res://assets/textures/doctor_octopus/threat_6.webp",
+      "text": "Ein Held hier erleidet 1 Schaden. Dann zum nächsten Ort ohne Bedrohung weiterziehen.",
+      "effects": [
+        {
+          "op": "hit_one"
+        },
+        {
+          "op": "villain_rule",
+          "rule": "fly"
+        }
+      ],
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam"
+    }
+  ]
+}

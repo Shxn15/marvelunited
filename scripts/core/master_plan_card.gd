@@ -10,6 +10,8 @@ var name := ""
 var movement := ""
 var movement_text := ""
 var move := 0
+var order: Array = []
+var activate_all := false
 var direction := 1  # 1 = im Uhrzeigersinn, -1 = gegen den Uhrzeigersinn
 var bam := false
 ## {"left": ["thug", "civilian"], "center": [...], "right": [...]}
@@ -27,6 +29,8 @@ static func from_dict(d: Dictionary) -> MasterPlanCard:
 	c.movement = str(d.get("movement", ""))
 	c.movement_text = str(d.get("movement_text", ""))
 	c.move = int(d.get("move", 0))
+	c.order = d.get("order", []).duplicate()
+	c.activate_all = d.get("activate_all", false)
 	c.direction = int(d.get("direction", 1))
 	c.bam = bool(d.get("bam", false))
 	c.spawn = d.get("spawn", {}).duplicate(true)

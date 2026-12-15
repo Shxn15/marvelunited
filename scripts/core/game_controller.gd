@@ -162,6 +162,9 @@ func process() -> void:
 
 func queue_effects(list: Array, ctx: Dictionary) -> void:
 	var steps: Array = []
+	if villain and villain.behaviour.changes_ring() and ctx.has("location"):
+		ctx = ctx.duplicate()
+		ctx.tile = locations[ctx.location]
 	for e in list:
 		steps.append(effects.execute.bind(self, e, ctx))
 	_add_steps(steps)
@@ -294,29 +297,11 @@ func place_token(loc_index: int, token: String, spawn_key := "", overflowed: Dic
 
 
 func add_crisis(target: Variant, amount := 1) -> void:
-	if target is LocationState:
-		amount = villain.behaviour.location_crisis_amount(self, target, amount)
-	if target != null and amount > 0:
-		crisis_tokens[target] = int(crisis_tokens.get(target, 0)) + amount
-		log_msg("  %s erhält %d Krisenmarker." % [target.name, amount])
-		if target is LocationState or target is HeroState:
-			cue({"kind":"crisis", "title":target.name, "amount":amount, "target":target, "total":crisis_tokens[target],
-				"location":target.index if target is LocationState else target.location})
-		if target is HeroState:
-			VillainRules.check_elimination(self, target)
-		elif target is LocationState:
-			villain.behaviour.on_location_crisis(self, target)
+	VillainRules.add_crisis(self, target, amount)
 
 
 func remove_crisis(target: Variant) -> void:
-	if target is LocationState:
-		target.blocked_slots = maxi(0, target.blocked_slots - 1)
-		if int(crisis_tokens.get(target, 0)) <= 1:
-			target.end_blocked = false
-	if int(crisis_tokens.get(target, 0)) > 1:
-		crisis_tokens[target] -= 1
-	else:
-		crisis_tokens.erase(target)
+	VillainRules.remove_crisis(self, target)
 
 
 func advance_plot(amount: int) -> void:
@@ -324,6 +309,8 @@ func advance_plot(amount: int) -> void:
 
 
 func _start_hero_turn() -> void:
+	if six:
+		six.protected_this_turn = false
 	if gauntlet.finale and active_hero().eliminated:
 		gauntlet.reinforce(self)
 		return
@@ -470,8 +457,13 @@ func _update_hunter_slot(loc_index: int, slot: int) -> void:
 
 func _finish_hero_turn(played: bool) -> void:
 	var h := active_hero()
-	if played and turn.get("toony_web", false) and villain.in_play and h.location == villain.location:
-		skip_villain_move = true
+	if six:
+		six.protected_this_turn = false
+	if played and turn.get("toony_web", false) and villain_at(h.location):
+		if six:
+			six.prevent_move(self,h)
+		else:
+			skip_villain_move = true
 		log_msg("  Toony Web verhindert die nächste Schurkenbewegung.")
 	# Wer seine letzte Karte gespielt hat, fuehrt den Zug komplett aus und ist dann K.O.
 	if played and h.hand.is_empty() and not h.ko:

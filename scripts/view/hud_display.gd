@@ -77,6 +77,7 @@ var _prompt: Label
 var _actions_box: VBoxContainer
 var _tooltip: PanelContainer
 var _tooltip_text: RichTextLabel
+var six_view
 var gauntlet_view
 var _again: Button
 var _overlay: PanelContainer
@@ -90,7 +91,7 @@ var _threat_preview_details: Label
 
 
 func screen_margins() -> Dictionary:
-	return {"left": 135.0, "right": 196.0 if gauntlet_view else 108.0, "top": float(TOP_H), "bottom": HandView.VISIBLE_HEIGHT+12.0}
+	return {"left": 135.0, "right": 290.0 if six_view else 196.0 if gauntlet_view else 108.0, "top": float(TOP_H), "bottom": HandView.VISIBLE_HEIGHT+12.0}
 
 
 func _fit_chrome() -> void:
@@ -177,6 +178,8 @@ func _rich(parent: Control) -> RichTextLabel:
 func refresh() -> void:
 	if game == null:
 		return
+	if six_view:
+		six_view.refresh()
 	if gauntlet_view:
 		gauntlet_view.refresh()
 	villain_deck.queue_redraw()
@@ -213,6 +216,9 @@ func _refresh_villain() -> void:
 
 
 func _refresh_missions() -> void:
+	if game.six:
+		_missions_title.text = "SCHWACHSTELLEN"
+		return
 	_missions_title.text = "MISSIONEN    %d / %d" % [game.missions_completed, game.missions.size()]
 	_clear(_missions_box)
 	for i in game.missions.size():

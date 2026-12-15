@@ -1,5 +1,6 @@
 class_name BoardPlayback
 extends PlaybackEvents
+const SixPlayback := preload("res://scripts/view/six_playback.gd")
 ## A step is one part of the print together with its consequences. Only
 ## resume the controller after all visible results have reached their targets.
 
@@ -75,6 +76,9 @@ func prepare() -> void:
 					tile._icon.show()
 					tile._check.hide()
 					tile._life.text = str(int(e.health) + 1)
+			"weak_spot":
+				board._core.cards[e.id].show()
+				board._core.slots[e.id][e.slot].hide()
 			"heroic_drop":
 				var tile: LocationView = board.location_views[e.location]
 				if is_instance_valid(tile.threat_card) and int(e.stamp) < tile._stamps.size():
@@ -117,6 +121,8 @@ func _run() -> void:
 			"notice":
 				_show(e.title,null,e.message,true,"SONDERREGEL")
 				await _delay(_reading_time(e.message))
+			"six_move","six_bam","weak_spot","six_defeat":
+				await SixPlayback.play(self,e)
 			"move":
 				await _move(e)
 			"bam":
@@ -140,7 +146,12 @@ func _run() -> void:
 			"punch":
 				_punch()
 			"damage":
-				if e.actor == game.villain:
+				if e.actor is SixEncounter.Member:
+					_punch()
+					if e.comic and not skipping:
+						var pos: Vector3 = board.six_pucks[e.actor.id].global_position
+						ComicImpact.play(hud._root,board.camera,pos+Vector3.UP*0.74,ComicImpact.Kind.STRIKE,1.1,e.actor.color)
+				elif e.actor == game.villain:
 					_punch()
 				elif not skipping:
 					var session := ReleaseSessionService.lookup(self)

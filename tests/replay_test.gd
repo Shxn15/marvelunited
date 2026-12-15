@@ -54,6 +54,9 @@ func _play_all() -> PackedStringArray:
 	heroes.sort()
 	var villains: Array = db.villains.keys()
 	villains.sort()
+	# Keep seeds, teams and replay digests of the existing roster stable.
+	var additions := villains.filter(func(id): return db.villains[id].get("expansion") == "Return of the Sinister Six")
+	villains = villains.filter(func(id): return id not in additions) + additions
 	var lines: PackedStringArray = []
 	var hero_cursor := 0
 	for villain_index in villains.size():
@@ -72,8 +75,12 @@ func _play_all() -> PackedStringArray:
 	# Gauntlet campaign: a first match against every candidate, then the finale.
 	var campaign: Array = []
 	for villain_id in Campaign.candidates(db, {}):
-		campaign.append([{}, villain_id])
+		if villain_id not in additions:
+			campaign.append([{}, villain_id])
 	campaign.append([CAMPAIGN_FINAL, "thanos"])
+	for villain_id in Campaign.candidates(db, {}):
+		if villain_id in additions:
+			campaign.append([{}, villain_id])
 	for k in campaign.size():
 		var entry: Array = campaign[k]
 		for s in 3:

@@ -7,6 +7,11 @@ extends PlaybackStage
 
 func _move(e: Dictionary) -> void:
 	skipping = false
+	if not plan or not plan.visible:
+		board._place_pucks(true)
+		_show(game.villain.name,null,e.get("message","Bewegung"),true,"BEWEGUNG")
+		await _pulse(game.villain.location,0.8)
+		return
 	var index := int(e.from)
 	var dest: String = game.locations[game.villain.location].name
 	var who := game.villain.name
@@ -170,6 +175,9 @@ func _printed_placements() -> void:
 
 
 func _placement(e: Dictionary) -> void:
+	if game.six and plan and plan.visible and not plan.card.activate_all and game.six.acting != "":
+		var section := 0 if e.token == Sym.THUG else 1
+		plan.six_focus("add","Verstärkung",Sym.label(e.token),section)
 	if e.kind == "overflow":
 		_show("Überlauf",LocationView.TOKENS[e.token],
 			"%s ist voll. %s" % [game.locations[e.location].name,e.message],false,"Überlauf")

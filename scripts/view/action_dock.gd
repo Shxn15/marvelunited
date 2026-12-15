@@ -8,6 +8,7 @@ var game: GameController
 var _moving := false
 var _buttons := {}
 var _choices: VBoxContainer
+var _scroll: ScrollContainer
 var _group := ""
 var _state: Label
 var _accent: TextureRect
@@ -51,7 +52,15 @@ func build(controller: GameController) -> void:
 	_choices = VBoxContainer.new()
 	_choices.position = Vector2(6,32)
 	_choices.add_theme_constant_override("separation",1)
-	_flyout.add_child(_choices)
+	if game.six:
+		# Six co-located figures can offer more symbols than fit on screen.
+		_scroll = ScrollContainer.new()
+		_scroll.position = _choices.position
+		_flyout.add_child(_scroll)
+		preload("res://scripts/view/selection_layout.gd").style_scroll(_scroll)
+		_scroll.add_child(_choices)
+	else:
+		_flyout.add_child(_choices)
 	_flyout.hide()
 
 
@@ -157,7 +166,7 @@ func _press(sym: String) -> void:
 		available = available.filter(func(a): return a.kind != "move")
 		if not available.is_empty():
 			show_choices(available, sym)
-	elif available.size() == 1 and available[0].kind != "power_up" and sym != Sym.WILD and available[0].get("cost",1) == 1:
+	elif available.size() == 1 and available[0].kind not in ["power_up","weak_spot","reveal_threat"] and sym != Sym.WILD and available[0].get("cost",1) == 1:
 		_choose(available.front())
 	else:
 		show_choices(available, sym)
@@ -174,7 +183,11 @@ func show_choices(actions: Array, group := "threat") -> void:
 		row = source.get_index()
 		source.set_pressed_no_signal(true)
 	var anchor := 86 + 55*row
-	var height := 38 + 44*actions.size()
+	var row_count := mini(11,actions.size()) if _scroll else actions.size()
+	var height := 38 + 44*row_count
+	if _scroll:
+		_scroll.size = Vector2(260,44*row_count)
+		_scroll.scroll_vertical = 0
 	var top := mini(anchor-29,755-height)
 	_flyout.position = Vector2(262,maxi(0,top))
 	_flyout.size = Vector2(256,height)
@@ -188,6 +201,9 @@ func show_choices(actions: Array, group := "threat") -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		match action.kind:
 			"move": b.text = "Ort wählen"
+			"weak_spot": b.text = "Schwachstelle · " + game.six.members[action.id].name
+			"six_attack": b.text = action.label
+			"reveal_threat": b.text = "Gefahr aufdecken"
 			"power_up": b.text = "Power-up laden"
 			"remote_action": b.text = "Fernaktion · Ziel wählen"
 			"marksman_convert": b.text = "2 Angriffe erhalten"
@@ -215,8 +231,8 @@ func _target_icon(btn: Button, action: Dictionary, group: String) -> void:
 			"attack_thug": icon = LocationView.TOKENS[Sym.THUG]
 			"rescue", "free_hostage": icon = LocationView.TOKENS[Sym.CIVILIAN]
 			"clear_crisis": icon = preload("res://assets/textures/tokens/crisis.svg")
-			"threat","attack_villain":
-				var portrait := HudSkin.Portrait.new(game.villain.id,true)
+			"threat","attack_villain","six_attack","weak_spot":
+				var portrait := HudSkin.Portrait.new(action.get("id",game.villain.id),true)
 				portrait.position = Vector2(8,4)
 				portrait.scale = Vector2.ONE * 0.445
 				btn.add_child(portrait)

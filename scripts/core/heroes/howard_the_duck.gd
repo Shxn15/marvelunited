@@ -13,7 +13,10 @@ static func _neutron_disintegrator(game: GameController, _p: Dictionary, ctx: Di
 	var loc: LocationState = game.locations[hero.location]
 	var choose := func(kind: String):
 		game.turn["no_attack_actions"] = true
-		if kind == "villain":
+		if kind.begins_with("six/"):
+			var id := kind.get_slice("/", 1)
+			game.six.hit(game, id, game.six.members[id].health - 1)
+		elif kind == "villain":
 			var damage: int = game.villain.health - 1
 			game.damage_villain(damage)
 			# Armor may prevent a point; the printed effect continues to one health.
@@ -33,6 +36,9 @@ static func _nice_duck(game: GameController, _p: Dictionary, ctx: Dictionary) ->
 			steps.append(HeroEffects._hit.bind(game,hero.location,"thug",2))
 	if game.can_hit_henchman(loc):
 		steps.append(HeroEffects._hit.bind(game,hero.location,"henchman",2))
+	if game.six:
+		for m in game.six.at(hero.location, true):
+			steps.append(game.six.hit.bind(game, m.id, 2))
 	if game.villain.location == hero.location and game.can_damage_villain():
 		steps.append(HeroEffects._hit.bind(game,hero.location,"villain",2))
 	game._add_steps(steps)

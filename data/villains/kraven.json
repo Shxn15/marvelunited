@@ -1,0 +1,325 @@
+{
+  "id": "kraven",
+  "name": "Kraven",
+  "color": "#e89736",
+  "expansion": "Return of the Sinister Six",
+  "dashboard": "res://assets/textures/kraven/dashboard.webp",
+  "back": "res://assets/textures/kraven/back.webp",
+  "description": "Ein K.O. löst einen weiteren Masterplan aus. Sind alle Helden gleichzeitig K.O., verliert ihr.",
+  "health": {
+    "2": 4,
+    "3": 7,
+    "4": 10
+  },
+  "bam": {
+    "text": "Je 1 Schaden hier. Zusätzlich erleidet ein Held mit Krisen 1 Schaden pro eigenem Krisenmarker.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      },
+      {
+        "op": "villain_rule",
+        "rule": "hunt"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Ein Held eurer Wahl erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "hit_any"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "kraven_1",
+      "name": "Masterplan 1",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/kraven/1.webp"
+    },
+    {
+      "id": "kraven_2",
+      "name": "Masterplan 2",
+      "move": 1,
+      "bam": false,
+      "art": "res://assets/textures/kraven/2.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kraven_3",
+      "name": "Masterplan 3",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/kraven/3.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "kraven_4",
+      "name": "Masterplan 4",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/kraven/4.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kraven_5",
+      "name": "Masterplan 5",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/kraven/5.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "kraven_6",
+      "name": "Masterplan 6",
+      "move": 3,
+      "bam": false,
+      "art": "res://assets/textures/kraven/6.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kraven_7",
+      "name": "Masterplan 7",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/kraven/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "kraven_8",
+      "name": "Masterplan 8",
+      "move": 5,
+      "bam": false,
+      "art": "res://assets/textures/kraven/8.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "kraven_9",
+      "name": "Obstinate Hunt",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kraven/9.webp",
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "special": {
+        "text": "Ein Held hier erhält 1 Krise. Dann BAM!",
+        "effects": [
+          {
+            "op": "crisis_here"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kraven_10",
+      "name": "Obstinate Hunt",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kraven/10.webp",
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "special": {
+        "text": "Ein Held hier erhält 1 Krise. Dann BAM!",
+        "effects": [
+          {
+            "op": "crisis_here"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kraven_11",
+      "name": "Obstinate Hunt",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kraven/11.webp",
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "special": {
+        "text": "Ein Held hier erhält 1 Krise. Dann BAM!",
+        "effects": [
+          {
+            "op": "crisis_here"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "kraven_12",
+      "name": "Obstinate Hunt",
+      "move": 0,
+      "bam": false,
+      "art": "res://assets/textures/kraven/12.webp",
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "special": {
+        "text": "Ein Held hier erhält 1 Krise. Dann BAM!",
+        "effects": [
+          {
+            "op": "crisis_here"
+          },
+          {
+            "op": "printed_bam"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "kraven_threat_1",
+      "name": "Decoys",
+      "art": "res://assets/textures/kraven/threat_1.webp",
+      "text": "Kraven ignoriert bei jedem Treffer hier den ersten Schadenspunkt.",
+      "effects": [],
+      "passives": [
+        "decoys"
+      ]
+    },
+    {
+      "id": "kraven_threat_2",
+      "name": "Decoys",
+      "art": "res://assets/textures/kraven/threat_2.webp",
+      "text": "Kraven ignoriert bei jedem Treffer hier den ersten Schadenspunkt.",
+      "effects": [],
+      "passives": [
+        "decoys"
+      ]
+    },
+    {
+      "id": "kraven_threat_3",
+      "name": "Decoys",
+      "art": "res://assets/textures/kraven/threat_3.webp",
+      "text": "Kraven ignoriert bei jedem Treffer hier den ersten Schadenspunkt.",
+      "effects": [],
+      "passives": [
+        "decoys"
+      ]
+    },
+    {
+      "id": "kraven_threat_4",
+      "name": "Traps",
+      "art": "res://assets/textures/kraven/threat_4.webp",
+      "text": "Ohne Zivilisten und Handlanger erleiden Helden hier 1 zusätzlichen Schaden.",
+      "effects": [],
+      "passives": [
+        "traps"
+      ]
+    },
+    {
+      "id": "kraven_threat_5",
+      "name": "Traps",
+      "art": "res://assets/textures/kraven/threat_5.webp",
+      "text": "Ohne Zivilisten und Handlanger erleiden Helden hier 1 zusätzlichen Schaden.",
+      "effects": [],
+      "passives": [
+        "traps"
+      ]
+    },
+    {
+      "id": "kraven_threat_6",
+      "name": "Traps",
+      "art": "res://assets/textures/kraven/threat_6.webp",
+      "text": "Ohne Zivilisten und Handlanger erleiden Helden hier 1 zusätzlichen Schaden.",
+      "effects": [],
+      "passives": [
+        "traps"
+      ]
+    }
+  ]
+}

@@ -34,10 +34,10 @@ static func attach(hud: Control, cam: Camera3D) -> MissionEffects:
 	return fx
 
 
-func complete(mission: Node3D) -> Tween:
+func complete(mission: Node3D, size: Vector3 = MissionDashboard.CARD_SIZE) -> Tween:
 	card = mission
 	_home = card.transform
-	var corners := BoardMesh.plate_border(MissionDashboard.CARD_SIZE,MissionDashboard.CARD_CUT)
+	var corners := BoardMesh.plate_border(size,MissionDashboard.CARD_CUT)
 	# Cut the closed path at the middle of the padlock. Measure actual edge
 	# lengths so the spark crosses a chamfer just as fast as a long side.
 	_rim.append((corners[0]+corners[1])*0.5)

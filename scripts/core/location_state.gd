@@ -13,6 +13,8 @@ var plan_number := 0
 var marked_slots: Array[int] = []
 var blocked_slots := 0
 var end_blocked := false
+var occupied := false
+var hidden_threat: ThreatCard
 var end_of_turn_text := ""
 var end_of_turn_effects: Array = []
 var texture := ""
@@ -72,7 +74,7 @@ func has_passive(p: String) -> bool:
 
 ## Der Zugende-Effekt ist nur nutzbar, wenn keine aktive Bedrohung ihn verdeckt.
 func end_of_turn_available() -> bool:
-	return not end_blocked and not has_active_threat() and not end_of_turn_effects.is_empty()
+	return not occupied and hidden_threat == null and not end_blocked and not has_active_threat() and not end_of_turn_effects.is_empty()
 
 
 func convert_civilians() -> void:
