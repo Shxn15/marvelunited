@@ -1,0 +1,139 @@
+{
+  "id": "jessica_jones",
+  "name": "Jessica Jones",
+  "color": "#55676b",
+  "model": "",
+  "texture": "",
+  "description": "Jessica Jones",
+  "teams": [
+    "Defenders"
+  ],
+  "deck": [
+    {
+      "id": "jessica_jones_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/01.webp"
+    },
+    {
+      "id": "jessica_jones_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/02.webp"
+    },
+    {
+      "id": "jessica_jones_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/03.webp"
+    },
+    {
+      "id": "jessica_jones_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/04.webp"
+    },
+    {
+      "id": "jessica_jones_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/05.webp"
+    },
+    {
+      "id": "jessica_jones_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/06.webp"
+    },
+    {
+      "id": "jessica_jones_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/07.webp"
+    },
+    {
+      "id": "jessica_jones_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/08.webp"
+    },
+    {
+      "id": "jessica_jones_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/09.webp"
+    },
+    {
+      "id": "jessica_jones_10",
+      "name": "Expert Detective",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/10.webp",
+      "special": {
+        "text": "Decke die oberste Masterplan-Karte auf. Erhalte Joker-Marker entsprechend der aufgedruckten Bewegungszahl.",
+        "effects": [
+          {
+            "op": "expert_detective"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jessica_jones_11",
+      "name": "Psionic Protection",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/11.webp",
+      "special": {
+        "text": "Du darfst Karten ziehen, bis du drei auf der Hand hast.",
+        "effects": [
+          {
+            "op": "draw_to_hand_size",
+            "limit": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "jessica_jones_12",
+      "name": "Private Investigator",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/jessica_jones/cards/12.webp",
+      "special": {
+        "text": "Decke die oberste Masterplan-Karte auf. Du darfst dich zu einem beliebigen Ort bewegen.",
+        "effects": [
+          {
+            "op": "private_investigator"
+          }
+        ]
+      }
+    }
+  ]
+}

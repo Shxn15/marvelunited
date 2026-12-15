@@ -39,6 +39,16 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("sai", _sai)
 	library.register("turncoat", _turncoat)
 	library.register("yaka_whirlwind", _yaka_whirlwind)
+	library.register("hand_strength", _hand_strength)
+	library.register("attack_each_thug", _attack_each_thug)
+	library.register("supernatural_awareness", _supernatural_awareness)
+	library.register("strafing_run", _strafing_run)
+	library.register("poison_blast", _poison_blast)
+	library.register("squirrel_army", _squirrel_army)
+	library.register("night_vision", _night_vision)
+	library.register("common_sense", _common_sense)
+	library.register("expert_detective", _expert_detective)
+	library.register("private_investigator", _private_investigator)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -165,7 +175,7 @@ static func _remote_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 	if options.is_empty() and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
 		hit.call(game.neighbors(hero.location)[0])
 	else:
-		game.ask("Photon Blast · Nachbarort wählen", options, hit, hero, "location")
+		game.ask(str(p.get("title", "Photon Blast")) + " · Nachbarort wählen", options, hit, hero, "location")
 
 static func _hulk_smash(game, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
@@ -739,3 +749,126 @@ static func _whirlwind_step(game, i: int) -> void:
 	if loc.count(Sym.THUG) < before:
 		var next: int = (i + 1) % game.locations.size()
 		game._add_steps([_whirlwind_step.bind(game, next)])
+
+
+static func _hand_strength(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	_bonus_actions(game, {"tokens":{Sym.ATTACK:hero.hand.size()}}, ctx)
+
+
+static func _attack_each_thug(game, p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var loc: LocationState = game.locations[hero.location]
+	var amount := int(p.get("amount", 2))
+	if game._person_cost(loc, Sym.THUG) > amount:
+		return
+	var steps := []
+	for i in loc.count(Sym.THUG):
+		steps.append(game.defeat_thug.bind(loc.index))
+	game._add_steps(steps)
+
+
+static func _supernatural_awareness(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	game._add_steps([
+		_attack.bind(game, hero, hero.location, 1),
+		_heroic_at.bind(game, hero, hero.location, 1),
+		_draw_one.bind(game, hero)
+	])
+
+
+static func _draw_one(game, hero: HeroState) -> void:
+	var drawn := hero.draw_cards(1)
+	game.log_msg("  %s zieht %d Karte(n)." % [hero.name, drawn])
+
+
+static func _strafing_run(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	game._add_steps([_attack.bind(game, hero, hero.location, 2), _one_move.bind(game, hero)])
+
+
+static func _one_move(game, hero: HeroState) -> void:
+	var options := [{"label":"Nicht bewegen","value":-1}]
+	if not game.locations[hero.location].has_passive("entangling_trap"):
+		for i in game.neighbors(hero.location):
+			options.append({"label":game.locations[i].name,"value":i})
+	if game.gauntlet.can_spend_special(game, hero, Sym.MOVE):
+		options.append({"label":"Power-up laden","value":-2})
+	var choose := func(i: int):
+		if i >= 0:
+			game.move_hero(hero, i)
+		elif i == -2:
+			game.gauntlet.contribute(game, Sym.MOVE)
+	game.ask("Strafing Run · Bewegung", options, choose, hero, "location")
+
+
+static func _poison_blast(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var choose := func(delay: bool):
+		if delay:
+			game.villain_delay += 1
+			game.log_msg("  Der nächste Schurkenzug wird um eine Heldenkarte verzögert.")
+		else:
+			_bonus_actions(game, {"tokens":{Sym.ATTACK:2}}, ctx)
+	game.ask("Poison Blast", [{"label":"Zwei zusätzliche Angriffe","value":false},{"label":"Schurkenzug verzögern","value":true}], choose, ctx.hero, "option")
+
+
+static func _squirrel_army(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var steps := []
+	for loc in game.locations:
+		steps.append(_single_damage_at.bind(game, hero, loc.index))
+	game._add_steps(steps)
+
+
+static func _single_damage_at(game, hero: HeroState, index: int) -> void:
+	var targets := _targets(game, index, 1)
+	game.ask("Squirrel Army · " + game.locations[index].name, targets, func(kind: String): _hit(game, index, kind, 1), hero, "option")
+
+
+static func _reveal_top_plan(game, title: String) -> MasterPlanCard:
+	if game.villain.deck.is_empty():
+		game.log_msg("  Keine Masterplan-Karte im Deck.")
+		return null
+	var card: MasterPlanCard = game.villain.deck.cards[0]
+	game.log_msg("  %s · %s" % [title, card.describe()])
+	game.cue({"kind":"effect","title":title,"location":game.villain.location,"message":card.describe(),"art":card.art,"trigger":"special"})
+	return card
+
+
+static func _night_vision(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var card := _reveal_top_plan(game, "Night Vision")
+	if card == null or card.movement == "stone":
+		return
+	var choose := func(bottom: bool):
+		if bottom and not game.villain.deck.is_empty() and game.villain.deck.cards[0] == card:
+			game.villain.deck.put_bottom(game.villain.deck.draw())
+	game.ask("Night Vision · " + card.describe(), [{"label":"Oben lassen","value":false},{"label":"Unter das Deck legen","value":true}], choose, ctx.hero, "option")
+
+
+static func _common_sense(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var count := 0
+	for entry in game.storyline:
+		if entry.get("type") == "hero" and entry.get("hero") == hero and not entry.get("facedown", false):
+			var card: HeroCard = entry.card
+			if card.has_special():
+				count += 1
+	if game.villain.in_play and count > game.villain.health:
+		game._win("Squirrel Girl gewinnt durch Common Sense.")
+	else:
+		game.log_msg("  Common Sense: %d Spezialkarten, %d Schurken-LP." % [count, game.villain.health])
+
+
+static func _expert_detective(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var card := _reveal_top_plan(game, "Expert Detective")
+	if card != null and card.movement != "stone":
+		var hero: HeroState = ctx.hero
+		hero.tokens[Sym.WILD] += maxi(0, card.move)
+
+
+static func _private_investigator(game, _p: Dictionary, ctx: Dictionary) -> void:
+	_reveal_top_plan(game, "Private Investigator")
+	var hero: HeroState = ctx.hero
+	var options := _destinations(game, hero)
+	options.append({"label":"Hier bleiben","value":hero.location})
+	game.ask("Private Investigator · Zielort", options, func(i: int): game.move_hero(hero, i), hero, "location")

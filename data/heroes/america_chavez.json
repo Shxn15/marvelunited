@@ -1,0 +1,145 @@
+{
+  "id": "america_chavez",
+  "name": "America Chavez",
+  "color": "#3c78bb",
+  "model": "",
+  "texture": "",
+  "description": "America Chavez",
+  "teams": [
+    "Young Avengers"
+  ],
+  "deck": [
+    {
+      "id": "america_chavez_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/01.webp"
+    },
+    {
+      "id": "america_chavez_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/02.webp"
+    },
+    {
+      "id": "america_chavez_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/03.webp"
+    },
+    {
+      "id": "america_chavez_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/04.webp"
+    },
+    {
+      "id": "america_chavez_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/05.webp"
+    },
+    {
+      "id": "america_chavez_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/06.webp"
+    },
+    {
+      "id": "america_chavez_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/07.webp"
+    },
+    {
+      "id": "america_chavez_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/08.webp"
+    },
+    {
+      "id": "america_chavez_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/09.webp"
+    },
+    {
+      "id": "america_chavez_10",
+      "name": "Star Portal",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/10.webp",
+      "special": {
+        "text": "Zwei zusätzliche Jokeraktionen.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "wild": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "america_chavez_11",
+      "name": "Invulnerability",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/11.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges erleidest du keinen Schaden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "america_chavez_12",
+      "name": "Energy Infusion",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/america_chavez/cards/12.webp",
+      "special": {
+        "text": "Zwei zusätzliche Angriffsaktionen.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 2
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

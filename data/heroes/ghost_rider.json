@@ -1,0 +1,141 @@
+{
+  "id": "ghost_rider",
+  "name": "Ghost Rider",
+  "color": "#f07832",
+  "model": "",
+  "texture": "",
+  "description": "Ghost Rider",
+  "teams": [
+    "Midnight Sons"
+  ],
+  "deck": [
+    {
+      "id": "ghost_rider_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/01.webp"
+    },
+    {
+      "id": "ghost_rider_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/02.webp"
+    },
+    {
+      "id": "ghost_rider_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/03.webp"
+    },
+    {
+      "id": "ghost_rider_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/04.webp"
+    },
+    {
+      "id": "ghost_rider_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/05.webp"
+    },
+    {
+      "id": "ghost_rider_06",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/06.webp"
+    },
+    {
+      "id": "ghost_rider_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/07.webp"
+    },
+    {
+      "id": "ghost_rider_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/08.webp"
+    },
+    {
+      "id": "ghost_rider_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/09.webp"
+    },
+    {
+      "id": "ghost_rider_10",
+      "name": "Hellfire Manipulation",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/10.webp",
+      "special": {
+        "text": "Füge einem einzelnen Gegner an deinem Ort drei Angriffe zu.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 3,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ghost_rider_11",
+      "name": "Mystical Chain",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/11.webp",
+      "special": {
+        "text": "Füge jedem Handlanger an deinem Ort zwei Angriffe zu.",
+        "effects": [
+          {
+            "op": "attack_each_thug",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "ghost_rider_12",
+      "name": "Supernatural Awareness",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/ghost_rider/cards/12.webp",
+      "special": {
+        "text": "Führe einen Angriff und eine Heldentat aus. Ziehe danach eine Karte.",
+        "effects": [
+          {
+            "op": "supernatural_awareness"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "id": "spider_woman",
+  "name": "Spider-Woman",
+  "color": "#d32f3d",
+  "model": "",
+  "texture": "",
+  "description": "Spider-Woman",
+  "teams": [
+    "Spider-Verse",
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "spider_woman_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/01.webp"
+    },
+    {
+      "id": "spider_woman_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/02.webp"
+    },
+    {
+      "id": "spider_woman_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/03.webp"
+    },
+    {
+      "id": "spider_woman_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/04.webp"
+    },
+    {
+      "id": "spider_woman_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/05.webp"
+    },
+    {
+      "id": "spider_woman_06",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/06.webp"
+    },
+    {
+      "id": "spider_woman_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/07.webp"
+    },
+    {
+      "id": "spider_woman_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/08.webp"
+    },
+    {
+      "id": "spider_woman_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/09.webp"
+    },
+    {
+      "id": "spider_woman_10",
+      "name": "Super Resistance",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/10.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges erleidest du keinen Schaden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_woman_11",
+      "name": "Poison Blast",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/11.webp",
+      "special": {
+        "text": "Wähle zwei zusätzliche Angriffe oder verzögere den nächsten Schurkenzug um eine Heldenkarte.",
+        "effects": [
+          {
+            "op": "poison_blast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_woman_12",
+      "name": "Poison Blast",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_woman/cards/12.webp",
+      "special": {
+        "text": "Wähle zwei zusätzliche Angriffe oder verzögere den nächsten Schurkenzug um eine Heldenkarte.",
+        "effects": [
+          {
+            "op": "poison_blast"
+          }
+        ]
+      }
+    }
+  ]
+}

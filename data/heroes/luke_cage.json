@@ -1,0 +1,144 @@
+{
+  "id": "luke_cage",
+  "name": "Luke Cage",
+  "color": "#e4ae40",
+  "model": "",
+  "texture": "",
+  "description": "Luke Cage",
+  "teams": [
+    "Defenders",
+    "Heroes for Hire"
+  ],
+  "deck": [
+    {
+      "id": "luke_cage_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/01.webp"
+    },
+    {
+      "id": "luke_cage_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/02.webp"
+    },
+    {
+      "id": "luke_cage_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/03.webp"
+    },
+    {
+      "id": "luke_cage_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/04.webp"
+    },
+    {
+      "id": "luke_cage_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/05.webp"
+    },
+    {
+      "id": "luke_cage_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/06.webp"
+    },
+    {
+      "id": "luke_cage_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/07.webp"
+    },
+    {
+      "id": "luke_cage_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/08.webp"
+    },
+    {
+      "id": "luke_cage_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/09.webp"
+    },
+    {
+      "id": "luke_cage_10",
+      "name": "Superhuman Strength",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/10.webp",
+      "special": {
+        "text": "In diesem Zug erhältst du so viele zusätzliche Angriffe, wie du Karten auf der Hand hast.",
+        "effects": [
+          {
+            "op": "hand_strength"
+          }
+        ]
+      }
+    },
+    {
+      "id": "luke_cage_11",
+      "name": "Nigh-Invulnerability",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/11.webp",
+      "special": {
+        "text": "Ziehe eine Karte. Bis zum Beginn deines nächsten Zuges erleidest du keinen Schaden.",
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 1
+          },
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "luke_cage_12",
+      "name": "Regenerative Healing Factor",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/luke_cage/cards/12.webp",
+      "special": {
+        "text": "Ziehe zwei Karten.",
+        "effects": [
+          {
+            "op": "draw",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

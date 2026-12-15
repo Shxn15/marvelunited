@@ -1,0 +1,143 @@
+{
+  "id": "war_machine",
+  "name": "War Machine",
+  "color": "#59626c",
+  "model": "",
+  "texture": "",
+  "description": "War Machine",
+  "teams": [
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "war_machine_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/01.webp"
+    },
+    {
+      "id": "war_machine_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/02.webp"
+    },
+    {
+      "id": "war_machine_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/03.webp"
+    },
+    {
+      "id": "war_machine_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/04.webp"
+    },
+    {
+      "id": "war_machine_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/05.webp"
+    },
+    {
+      "id": "war_machine_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/06.webp"
+    },
+    {
+      "id": "war_machine_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/07.webp"
+    },
+    {
+      "id": "war_machine_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/08.webp"
+    },
+    {
+      "id": "war_machine_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/09.webp"
+    },
+    {
+      "id": "war_machine_10",
+      "name": "Beam Weapon",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/10.webp",
+      "special": {
+        "text": "Führe einen Angriff an einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 1,
+            "title": "Beam Weapon"
+          }
+        ]
+      }
+    },
+    {
+      "id": "war_machine_11",
+      "name": "Rocket Launcher",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/11.webp",
+      "special": {
+        "text": "Führe zwei Angriffe an einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "title": "Rocket Launcher"
+          }
+        ]
+      }
+    },
+    {
+      "id": "war_machine_12",
+      "name": "Strafing Run",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/war_machine/cards/12.webp",
+      "special": {
+        "text": "Führe zwei Angriffe aus, danach eine Bewegung.",
+        "effects": [
+          {
+            "op": "strafing_run"
+          }
+        ]
+      }
+    }
+  ]
+}

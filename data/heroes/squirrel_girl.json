@@ -1,0 +1,135 @@
+{
+  "id": "squirrel_girl",
+  "name": "Squirrel Girl",
+  "color": "#e87832",
+  "model": "",
+  "texture": "",
+  "description": "Squirrel Girl",
+  "teams": [
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "squirrel_girl_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/01.webp"
+    },
+    {
+      "id": "squirrel_girl_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/02.webp"
+    },
+    {
+      "id": "squirrel_girl_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/03.webp"
+    },
+    {
+      "id": "squirrel_girl_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/04.webp"
+    },
+    {
+      "id": "squirrel_girl_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/05.webp"
+    },
+    {
+      "id": "squirrel_girl_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/06.webp"
+    },
+    {
+      "id": "squirrel_girl_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/07.webp"
+    },
+    {
+      "id": "squirrel_girl_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/08.webp"
+    },
+    {
+      "id": "squirrel_girl_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/09.webp"
+    },
+    {
+      "id": "squirrel_girl_10",
+      "name": "Squirrel Army",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/10.webp",
+      "special": {
+        "text": "Füge an jedem Ort einem einzelnen Gegner einen Schaden zu.",
+        "effects": [
+          {
+            "op": "squirrel_army"
+          }
+        ]
+      }
+    },
+    {
+      "id": "squirrel_girl_11",
+      "name": "Night Vision",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/squirrel_girl/cards/11.webp",
+      "special": {
+        "text": "Decke die oberste Masterplan-Karte auf. Du darfst sie unter das Deck legen.",
+        "effects": [
+          {
+            "op": "night_vision"
+          }
+        ]
+      }
+    },
+    {
+      "id": "squirrel_girl_12",
+      "name": "Common Sense",
+      "symbols": [],
+      "art": "res://assets/heroes/squirrel_girl/cards/12.webp",
+      "special": {
+        "text": "Wenn du mehr eigene Spezialeffektkarten in der Storyline hast als der Schurke Lebenspunkte, gewinnen die Helden.",
+        "effects": [
+          {
+            "op": "common_sense"
+          }
+        ]
+      }
+    }
+  ]
+}
