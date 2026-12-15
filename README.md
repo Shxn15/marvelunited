@@ -157,6 +157,8 @@ Die Sonderregeln auf den Karten und Dashboards haben Vorrang.
 
 ## Projektstruktur
 
+Einen Überblick über Aufbau, Regelmodule und Prüfungen gibt [docs/architecture.md](docs/architecture.md).
+
 ```
 data/                    <- ALLE Spielinhalte als JSON (ohne Code erweiterbar)
   heroes/*.json          Helden + 12-Karten-Decks
@@ -164,9 +166,18 @@ data/                    <- ALLE Spielinhalte als JSON (ohne Code erweiterbar)
   locations/*.json       Orte (eine Datei kann ein Array enthalten)
   scenario.json          Welche Helden/Schurke, Missionen, Belohnungen, Startwerte
 scripts/core/            <- Regel-Engine, komplett ohne Grafik
-  game_controller.gd     Spielablauf, Aktionen, Schritt-Warteschlange
+  game_controller.gd     Spielzustand, Aufbau, Schritt-Warteschlange, Zugfolge
+  villain_turn.gd        Schurkenzug: Masterplan, Bewegung, BAM!, Bedrohungen, Überlauf
+  hero_actions.gd        Aktionen des aktiven Helden, Kosten und Auflösung
+  hero_damage.gd         Schaden, Schutz, Abwerfen und K.O.
+  mission_rules.gd       Handlanger, Zivilisten, Bedrohungen, Schurkenschaden, Missionen
+  villain_rules.gd       gemeinsame Schurkenregeln (Aufbau, Bewegungsarten, K.O.-Grenzen)
+  villain_behaviour.gd   Einstiegspunkte für Schurken-Sonderregeln
+  villains/<id>.gd       Sonderregeln einzelner Schurken
+  hero_effects.gd        gemeinsame Heldenfähigkeiten und Hilfsfunktionen
+  heroes/<id>.gd         Spezialfähigkeiten einzelner Helden
   effect_library.gd      Registry aller Effekt-Operationen ("op")
-  villain_effects.gd     Sonderregeln von Red Skull und Taskmaster
+  villain_effects.gd     Effekt-Operationen der Schurken (auch expansion_villain_effects.gd)
   location_effects.gd    Ortsaktionen und Folgeentscheidungen
   content_db.gd          Lädt die JSON-Daten
   *_state.gd, *_card.gd  Datenmodelle
@@ -202,6 +213,7 @@ tests/master_plan_test.gd Kartenbereiche, Decks, Markerwellen und Überläufe
 tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
 tests/mission_effects_test.gd Schergentreffer, Rettungen und grüner Kartenrand
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
+tests/replay_test.gd     1.386 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
 assets/heroes/<id>/      Karten, Porträt, Zugbild und optionales Modell je Held
 assets/models/           Weitere Modelle (z. B. Ultron)
