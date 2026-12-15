@@ -1,0 +1,141 @@
+{
+  "id": "nova",
+  "name": "Nova",
+  "color": "#264b98",
+  "model": "",
+  "texture": "",
+  "description": "Nova",
+  "teams": [
+    "Champions"
+  ],
+  "deck": [
+    {
+      "id": "nova_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/nova/cards/01.webp"
+    },
+    {
+      "id": "nova_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/nova/cards/02.webp"
+    },
+    {
+      "id": "nova_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/nova/cards/03.webp"
+    },
+    {
+      "id": "nova_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/nova/cards/04.webp"
+    },
+    {
+      "id": "nova_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/nova/cards/05.webp"
+    },
+    {
+      "id": "nova_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/nova/cards/06.webp"
+    },
+    {
+      "id": "nova_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/nova/cards/07.webp"
+    },
+    {
+      "id": "nova_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nova/cards/08.webp"
+    },
+    {
+      "id": "nova_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/nova/cards/09.webp"
+    },
+    {
+      "id": "nova_10",
+      "name": "I Am the Help",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nova/cards/10.webp",
+      "special": {
+        "text": "Führe zwei Heldentaten an einem benachbarten Ort aus.",
+        "effects": [
+          {
+            "op": "adjacent_heroic",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "nova_11",
+      "name": "I Am the Help",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nova/cards/11.webp",
+      "special": {
+        "text": "Führe zwei Heldentaten an einem benachbarten Ort aus.",
+        "effects": [
+          {
+            "op": "adjacent_heroic",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "nova_12",
+      "name": "I Am the Help",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/nova/cards/12.webp",
+      "special": {
+        "text": "Führe zwei Heldentaten an einem benachbarten Ort aus.",
+        "effects": [
+          {
+            "op": "adjacent_heroic",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

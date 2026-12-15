@@ -1,0 +1,141 @@
+{
+  "id": "iron_fist",
+  "name": "Iron Fist",
+  "color": "#488d4f",
+  "model": "",
+  "texture": "",
+  "description": "Iron Fist",
+  "teams": [
+    "Defenders"
+  ],
+  "deck": [
+    {
+      "id": "iron_fist_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/01.webp"
+    },
+    {
+      "id": "iron_fist_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/02.webp"
+    },
+    {
+      "id": "iron_fist_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/03.webp"
+    },
+    {
+      "id": "iron_fist_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/04.webp"
+    },
+    {
+      "id": "iron_fist_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/05.webp"
+    },
+    {
+      "id": "iron_fist_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/06.webp"
+    },
+    {
+      "id": "iron_fist_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/07.webp"
+    },
+    {
+      "id": "iron_fist_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/08.webp"
+    },
+    {
+      "id": "iron_fist_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/09.webp"
+    },
+    {
+      "id": "iron_fist_10",
+      "name": "Chi Augmentation",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/10.webp",
+      "special": {
+        "text": "Verteile zwei Angriffe beliebig auf deinen Ort und die Nachbarorte.",
+        "effects": [
+          {
+            "op": "split_nearby_attack",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "iron_fist_11",
+      "name": "Chi Augmentation",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/11.webp",
+      "special": {
+        "text": "Verteile zwei Angriffe beliebig auf deinen Ort und die Nachbarorte.",
+        "effects": [
+          {
+            "op": "split_nearby_attack",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "iron_fist_12",
+      "name": "Chi Augmentation",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iron_fist/cards/12.webp",
+      "special": {
+        "text": "Verteile zwei Angriffe beliebig auf deinen Ort und die Nachbarorte.",
+        "effects": [
+          {
+            "op": "split_nearby_attack",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

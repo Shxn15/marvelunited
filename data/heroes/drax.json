@@ -1,0 +1,138 @@
+{
+  "id": "drax",
+  "name": "Drax",
+  "color": "#839d86",
+  "model": "",
+  "texture": "",
+  "description": "Drax",
+  "teams": [
+    "Guardians of the Galaxy"
+  ],
+  "deck": [
+    {
+      "id": "drax_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/drax/cards/01.webp"
+    },
+    {
+      "id": "drax_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/drax/cards/02.webp"
+    },
+    {
+      "id": "drax_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/drax/cards/03.webp"
+    },
+    {
+      "id": "drax_04",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/drax/cards/04.webp"
+    },
+    {
+      "id": "drax_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/drax/cards/05.webp"
+    },
+    {
+      "id": "drax_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/drax/cards/06.webp"
+    },
+    {
+      "id": "drax_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/drax/cards/07.webp"
+    },
+    {
+      "id": "drax_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/drax/cards/08.webp"
+    },
+    {
+      "id": "drax_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/drax/cards/09.webp"
+    },
+    {
+      "id": "drax_10",
+      "name": "Revenge",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/drax/cards/10.webp",
+      "special": {
+        "text": "Bewege dich zum nächsten Ort im Uhrzeigersinn, an dem sich Gegner befinden, und greife dort an.",
+        "effects": [
+          {
+            "op": "revenge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drax_11",
+      "name": "Revenge",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/drax/cards/11.webp",
+      "special": {
+        "text": "Bewege dich zum nächsten Ort im Uhrzeigersinn, an dem sich Gegner befinden, und greife dort an.",
+        "effects": [
+          {
+            "op": "revenge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drax_12",
+      "name": "Revenge",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/drax/cards/12.webp",
+      "special": {
+        "text": "Bewege dich zum nächsten Ort im Uhrzeigersinn, an dem sich Gegner befinden, und greife dort an.",
+        "effects": [
+          {
+            "op": "revenge"
+          }
+        ]
+      }
+    }
+  ]
+}

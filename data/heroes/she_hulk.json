@@ -1,0 +1,146 @@
+{
+  "id": "she_hulk",
+  "name": "She-Hulk",
+  "color": "#83b84e",
+  "model": "",
+  "texture": "",
+  "description": "She-Hulk",
+  "teams": [
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "she_hulk_01",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/01.webp"
+    },
+    {
+      "id": "she_hulk_02",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/02.webp"
+    },
+    {
+      "id": "she_hulk_03",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/03.webp"
+    },
+    {
+      "id": "she_hulk_04",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/04.webp"
+    },
+    {
+      "id": "she_hulk_05",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/05.webp"
+    },
+    {
+      "id": "she_hulk_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/06.webp"
+    },
+    {
+      "id": "she_hulk_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/07.webp"
+    },
+    {
+      "id": "she_hulk_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/08.webp"
+    },
+    {
+      "id": "she_hulk_09",
+      "name": "Transformation",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/09.webp",
+      "special": {
+        "text": "Ein Angriff plus ein weiterer Angriff für jede Transformation-Karte in der Storyline (einschließlich dieser).",
+        "effects": [
+          {
+            "op": "transformation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "she_hulk_10",
+      "name": "Transformation",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/10.webp",
+      "special": {
+        "text": "Ein Angriff plus ein weiterer Angriff für jede Transformation-Karte in der Storyline (einschließlich dieser).",
+        "effects": [
+          {
+            "op": "transformation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "she_hulk_11",
+      "name": "Transformation",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/11.webp",
+      "special": {
+        "text": "Ein Angriff plus ein weiterer Angriff für jede Transformation-Karte in der Storyline (einschließlich dieser).",
+        "effects": [
+          {
+            "op": "transformation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "she_hulk_12",
+      "name": "Transformation",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/she_hulk/cards/12.webp",
+      "special": {
+        "text": "Ein Angriff plus ein weiterer Angriff für jede Transformation-Karte in der Storyline (einschließlich dieser).",
+        "effects": [
+          {
+            "op": "transformation"
+          }
+        ]
+      }
+    }
+  ]
+}

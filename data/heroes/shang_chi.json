@@ -1,0 +1,141 @@
+{
+  "id": "shang_chi",
+  "name": "Shang-Chi",
+  "color": "#ca5037",
+  "model": "",
+  "texture": "",
+  "description": "Shang-Chi",
+  "teams": [
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "shang_chi_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/01.webp"
+    },
+    {
+      "id": "shang_chi_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/02.webp"
+    },
+    {
+      "id": "shang_chi_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/03.webp"
+    },
+    {
+      "id": "shang_chi_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/04.webp"
+    },
+    {
+      "id": "shang_chi_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/05.webp"
+    },
+    {
+      "id": "shang_chi_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/06.webp"
+    },
+    {
+      "id": "shang_chi_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/07.webp"
+    },
+    {
+      "id": "shang_chi_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/08.webp"
+    },
+    {
+      "id": "shang_chi_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/09.webp"
+    },
+    {
+      "id": "shang_chi_10",
+      "name": "Master Martial Artist",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/10.webp",
+      "special": {
+        "text": "Verdopple jedes Angriffssymbol auf der vorherigen Heldenkarte in der Storyline.",
+        "effects": [
+          {
+            "op": "double_previous_attack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shang_chi_11",
+      "name": "Master Martial Artist",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/11.webp",
+      "special": {
+        "text": "Verdopple jedes Angriffssymbol auf der vorherigen Heldenkarte in der Storyline.",
+        "effects": [
+          {
+            "op": "double_previous_attack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shang_chi_12",
+      "name": "Master Martial Artist",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/shang_chi/cards/12.webp",
+      "special": {
+        "text": "Verdopple jedes Angriffssymbol auf der vorherigen Heldenkarte in der Storyline.",
+        "effects": [
+          {
+            "op": "double_previous_attack"
+          }
+        ]
+      }
+    }
+  ]
+}

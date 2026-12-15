@@ -1,0 +1,141 @@
+{
+  "id": "falcon",
+  "name": "Falcon",
+  "color": "#c94839",
+  "model": "",
+  "texture": "",
+  "description": "Falcon",
+  "teams": [
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "falcon_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/falcon/cards/01.webp"
+    },
+    {
+      "id": "falcon_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/falcon/cards/02.webp"
+    },
+    {
+      "id": "falcon_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/falcon/cards/03.webp"
+    },
+    {
+      "id": "falcon_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/falcon/cards/04.webp"
+    },
+    {
+      "id": "falcon_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/falcon/cards/05.webp"
+    },
+    {
+      "id": "falcon_06",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/falcon/cards/06.webp"
+    },
+    {
+      "id": "falcon_07",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/falcon/cards/07.webp"
+    },
+    {
+      "id": "falcon_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/falcon/cards/08.webp"
+    },
+    {
+      "id": "falcon_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/falcon/cards/09.webp"
+    },
+    {
+      "id": "falcon_10",
+      "name": "Air Strike",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/falcon/cards/10.webp",
+      "special": {
+        "text": "Bewege dich zu einem beliebigen Ort und greife dort an.",
+        "effects": [
+          {
+            "op": "energy_projection",
+            "title": "Air Strike"
+          }
+        ]
+      }
+    },
+    {
+      "id": "falcon_11",
+      "name": "Air Strike",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/falcon/cards/11.webp",
+      "special": {
+        "text": "Bewege dich zu einem beliebigen Ort und greife dort an.",
+        "effects": [
+          {
+            "op": "energy_projection",
+            "title": "Air Strike"
+          }
+        ]
+      }
+    },
+    {
+      "id": "falcon_12",
+      "name": "Air Strike",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/falcon/cards/12.webp",
+      "special": {
+        "text": "Bewege dich zu einem beliebigen Ort und greife dort an.",
+        "effects": [
+          {
+            "op": "energy_projection",
+            "title": "Air Strike"
+          }
+        ]
+      }
+    }
+  ]
+}

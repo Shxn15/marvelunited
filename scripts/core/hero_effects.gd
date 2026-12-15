@@ -28,6 +28,11 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("toony_essence", _toony_essence)
 	library.register("anywhere_attack", _anywhere_attack)
 	library.register("draw_to_hand_size", _draw_to_hand_size)
+	library.register("revenge", _revenge)
+	library.register("split_nearby_attack", _split_nearby_attack)
+	library.register("double_previous_attack", _double_previous_attack)
+	library.register("transformation", _transformation)
+	library.register("adjacent_heroic", _adjacent_heroic)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -505,3 +510,138 @@ static func _draw_to_hand_size(game, p: Dictionary, ctx: Dictionary) -> void:
 		var drawn := hero.draw_cards(n)
 		game.log_msg("  %s zieht %d Karte(n)." % [hero.name, drawn])
 	game.ask("Regeneration · Karten ziehen?", options, draw, hero, "option")
+
+
+## Drax: select the next location with an enemy, not the next attackable enemy.
+static func _revenge(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	for offset in range(1, game.locations.size() + 1):
+		var i := (hero.location + offset) % game.locations.size()
+		var loc: LocationState = game.locations[i]
+		if loc.count(Sym.THUG) > 0 or (loc.has_active_threat() and loc.threat.henchman) or (game.villain.in_play and game.villain.location == i):
+			if i != hero.location:
+				game.move_hero(hero, i)
+			_attack(game, hero, i, 1)
+			return
+
+
+## Iron Fist: each attack can choose a fresh target in the allowed area.
+static func _split_nearby_attack(game, p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var indices: Array = [hero.location] + game.neighbors(hero.location)
+	_split_attack_step(game, hero, indices, int(p.get("amount", 2)))
+
+
+static func _split_attack_step(game, hero: HeroState, indices: Array, amount: int) -> void:
+	if amount <= 0 or game.game_over:
+		return
+	var options := []
+	for i in indices:
+		for target in _targets(game, i, amount):
+			options.append({"label":game.locations[i].name + " · " + str(target.label),"value":{"location":i,"kind":target.value}})
+	if game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+		options.append({"label":"Power-up laden · Spezialangriff","value":{"location":hero.location,"kind":"power_up"}})
+	if options.is_empty():
+		return
+	var hit := func(choice: Dictionary):
+		var i := int(choice.location)
+		var kind := str(choice.kind)
+		var spent := 1
+		if kind == "power_up":
+			game.gauntlet.contribute(game, Sym.ATTACK)
+		else:
+			if kind == "thug":
+				spent = game._person_cost(game.locations[i], Sym.THUG)
+			_hit(game, i, kind, spent)
+		if amount > spent:
+			game._add_steps([_split_attack_step.bind(game, hero, indices, amount - spent)])
+	game.ask("Chi Augmentation · Angriffsziel", options, hit, hero, "option")
+
+
+static func _double_previous_attack(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var previous: Dictionary = game.previous_hero_entry(game.storyline.size() - 1)
+	var symbols: Array = game.story_symbols(previous)
+	var extra := symbols.count(Sym.ATTACK)
+	if extra > 0:
+		_bonus_actions(game, {"tokens":{Sym.ATTACK:extra}}, ctx)
+
+
+static func _transformation(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var amount := 1
+	for entry in game.storyline:
+		if entry.get("type") == "hero" and not entry.get("facedown", false):
+			var card: HeroCard = entry.card
+			if card.owner_id == "she_hulk" and card.name == "Transformation":
+				amount += 1
+	_bonus_actions(game, {"tokens":{Sym.ATTACK:amount}}, ctx)
+
+
+## Nova: choose one neighbor, then resolve up to two heroic symbols there.
+## Use the same costs and threat/mission operations as ordinary heroic actions.
+static func _heroic_targets(game, hero: HeroState, loc: LocationState, amount: int) -> Array:
+	var options := []
+	var cost: int = game._person_cost(loc, Sym.CIVILIAN)
+	if loc.count(Sym.CIVILIAN) > 0 and cost <= amount:
+		options.append({"label":"Zivilist retten","value":"rescue"})
+	cost = game._threat_cost(loc, Sym.HEROIC)
+	if cost > 0 and cost <= amount:
+		options.append({"label":loc.threat.name,"value":"threat"})
+	if game.villain.hostages > 0 and game.villain.location == loc.index and amount >= 2:
+		options.append({"label":"Geisel befreien","value":"hostage"})
+	if game.villain.protected_by_location_crises and loc.tokens.is_empty() and game.crisis_tokens.has(loc):
+		options.append({"label":"Krise beseitigen","value":"crisis"})
+	if game.gauntlet.can_spend_special(game, hero, Sym.HEROIC):
+		options.append({"label":"Power-up laden","value":"power_up"})
+	return options
+
+
+static func _adjacent_heroic(game, p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var amount := int(p.get("amount", 2))
+	var options := []
+	for i in game.neighbors(hero.location):
+		if not _heroic_targets(game, hero, game.locations[i], amount).is_empty():
+			options.append({"label":game.locations[i].name,"value":i})
+	var choose := func(i: int):
+		_heroic_at(game, hero, i, amount)
+	game.ask("I Am the Help · Nachbarort", options, choose, hero, "location")
+
+
+static func _heroic_at(game, hero: HeroState, i: int, amount: int) -> void:
+	if amount <= 0 or game.game_over:
+		return
+	var loc: LocationState = game.locations[i]
+	var options := _heroic_targets(game, hero, loc, amount)
+	var act := func(kind: String):
+		var spent := 1
+		match kind:
+			"rescue":
+				spent = game._person_cost(loc, Sym.CIVILIAN)
+				game.rescue_civilian(i)
+			"threat":
+				spent = game._threat_cost(loc, Sym.HEROIC)
+				if loc.threat.henchman:
+					loc.threat.cleared = true
+					game._threat_cleared(loc)
+				else:
+					var stamp := int(loc.threat.progress[Sym.HEROIC])
+					for key in loc.threat.requirements:
+						if key == Sym.HEROIC:
+							break
+						stamp += int(loc.threat.requirements[key])
+					var done: bool = game.contribute_threat(loc, Sym.HEROIC)
+					if game.comic_animations:
+						game.cue({"kind":"heroic_drop","location":i,"stamp":stamp,"cleared":done,"symbol":Sym.HEROIC})
+					if done:
+						game._threat_cleared(loc)
+			"hostage":
+				spent = 2
+				game.villain.hostages -= 1
+				game._record_rescue_civilian(i, -1)
+			"crisis":
+				game.remove_crisis(loc)
+			"power_up":
+				game.gauntlet.contribute(game, Sym.HEROIC)
+		if amount > spent:
+			game._add_steps([_heroic_at.bind(game, hero, i, amount - spent)])
+	game.ask("I Am the Help · Heldentat in " + loc.name, options, act, hero, "option")

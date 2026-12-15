@@ -50,6 +50,7 @@ func run() -> void:
 			test_special(id, n)
 	test_batch()
 	test_venom_hero()
+	test_uploaded_heroes()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -339,4 +340,62 @@ func test_venom_hero() -> void:
 	g.perform({"kind":"special"})
 	choose_value(g, 3)
 	assert(g.active_hero().location == 3 and g.locations[3].tokens.is_empty())
+	g.abandon()
+
+
+func test_uploaded_heroes() -> void:
+	for id in ["drax", "falcon", "iron_fist", "shang_chi", "she_hulk", "nova"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			assert(ActionArt.front(card) != null, card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("drax", 10)
+	g.locations[2].tokens = [Sym.THUG]
+	g.locations[3].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.active_hero().location == 2 and g.locations[2].tokens.is_empty())
+	assert(g.locations[3].tokens.size() == 1)
+	g.abandon()
+	g = fixture("falcon", 10)
+	g.locations[3].tokens = [Sym.THUG]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 3)
+	assert(g.active_hero().location == 3 and g.locations[3].tokens.is_empty())
+	g.abandon()
+	g = fixture("iron_fist", 10)
+	g.locations[0].tokens = [Sym.THUG]
+	g.locations[1].tokens = [Sym.THUG]
+	g.villain.location = 3
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, {"location":0,"kind":"thug"})
+	assert(g.locations[0].tokens.is_empty() and g.locations[1].tokens.is_empty())
+	g.abandon()
+	g = fixture("shang_chi", 10)
+	var previous := HeroCard.from_dict({"id":"prior_attack","symbols":["attack","attack"]}, "iron_man")
+	g.storyline.append({"type":"hero","hero":g.heroes[1],"card":previous})
+	g.perform({"kind":"play","index":0})
+	var before := g.remaining(Sym.ATTACK)
+	g.perform({"kind":"special"})
+	assert(g.remaining(Sym.ATTACK) == before + 2)
+	g.abandon()
+	g = fixture("she_hulk", 10)
+	previous = HeroCard.from_dict(db.heroes["she_hulk"].deck[8], "she_hulk")
+	g.storyline.append({"type":"hero","hero":g.active_hero(),"card":previous})
+	g.perform({"kind":"play","index":0})
+	before = g.remaining(Sym.ATTACK)
+	g.perform({"kind":"special"})
+	assert(g.remaining(Sym.ATTACK) == before + 3)
+	g.abandon()
+	g = fixture("nova", 10)
+	g.locations[1].tokens = [Sym.CIVILIAN,Sym.CIVILIAN]
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	assert(g.active_hero().location == 0 and g.locations[1].tokens.is_empty())
 	g.abandon()
