@@ -59,7 +59,7 @@ static func configure(db: ContentDB, state: Dictionary, opponent: String, pool: 
 	return true
 
 
-func setup(g) -> void:
+func setup(g: GameController) -> void:
 	if not g.scenario.has("gauntlet"):
 		return
 	enabled = true
@@ -116,7 +116,7 @@ func next_marker(deck: Deck) -> bool:
 	return not finale and stone_on_top(deck)
 
 
-func take(g, id: String) -> void:
+func take(g: GameController, id: String) -> void:
 	if stones.has(id):
 		return
 	stones.append(id)
@@ -125,7 +125,7 @@ func take(g, id: String) -> void:
 	g.cue({"kind":"stone", "mask":mask(), "title":gem.name, "art":gem.art, "count":stones.size()})
 
 
-func finish(g, won: bool, reason: String) -> String:
+func finish(g: GameController, won: bool, reason: String) -> String:
 	if not enabled or finale:
 		return reason
 	if not won:
@@ -140,7 +140,7 @@ func can_continue() -> bool:
 	return enabled and not finale and stones.size() < 6
 
 
-func checkpoint(g) -> Dictionary:
+func checkpoint(g: GameController) -> Dictionary:
 	if not g.game_over or not can_continue():
 		return {}
 	return {"opponents": opponents + [g.villain.id], "stones": stones.duplicate(),
@@ -174,11 +174,11 @@ func needs(symbol: String) -> bool:
 	return not challenge.is_empty() and challenge.cost.count(symbol) > filled.count(symbol)
 
 
-func can_spend_special(g, hero: HeroState, symbol: String) -> bool:
+func can_spend_special(g: GameController, hero: HeroState, symbol: String) -> bool:
 	return needs(symbol) and hero == g.active_hero() and g.phase == g.Phase.HERO_ACTIONS
 
 
-func actions(g) -> Array:
+func actions(g: GameController) -> Array:
 	var result := []
 	for s in Sym.ACTIONS:
 		if needs(s) and g._pool_has(s):
@@ -186,7 +186,7 @@ func actions(g) -> Array:
 	return result
 
 
-func contribute(g, symbol: String) -> void:
+func contribute(g: GameController, symbol: String) -> void:
 	if not needs(symbol):
 		return
 	filled.append(symbol)
@@ -195,7 +195,7 @@ func contribute(g, symbol: String) -> void:
 		unlock(g, challenge)
 
 
-func unlock(g, card: Dictionary) -> void:
+func unlock(g: GameController, card: Dictionary) -> void:
 	if card.is_empty() or unlocked.has(int(card.id)):
 		return
 	unlocked.append(int(card.id))
@@ -204,7 +204,7 @@ func unlock(g, card: Dictionary) -> void:
 	g.cue({"kind":"notice", "title":"Power-up fürs Finale", "message":message})
 
 
-func assign_threat(g, index: int) -> void:
+func assign_threat(g: GameController, index: int) -> void:
 	var choose := func(use_power: bool):
 		if use_power:
 			contribute(g, "threat")
@@ -217,7 +217,7 @@ func assign_threat(g, index: int) -> void:
 		contribute(g, "threat")
 
 
-func activate(g, pool: Dictionary) -> void:
+func activate(g: GameController, pool: Dictionary) -> void:
 	# Freeze printed symbols before granting anything. Joker, markers, and
 	# bonuses cannot satisfy requirements. Nothing is consumed here.
 	triggered.clear()
@@ -235,7 +235,7 @@ func activate(g, pool: Dictionary) -> void:
 		g.turn["space_applied"] = true
 
 
-func play_stone(g, id: String) -> void:
+func play_stone(g: GameController, id: String) -> void:
 	match id:
 		"mind": random_cards = true
 		"space": ignore_move = true
@@ -254,7 +254,7 @@ func play_stone(g, id: String) -> void:
 			g.villain_damageable = false
 
 
-func eliminate(g, h: HeroState) -> void:
+func eliminate(g: GameController, h: HeroState) -> void:
 	h.eliminated = true
 	fallen.append(h.id)
 	g.crisis_tokens.erase(h)
@@ -263,7 +263,7 @@ func eliminate(g, h: HeroState) -> void:
 		g._lose("Thanos hat %d Helden ausgeschaltet." % fallen.size())
 
 
-func reinforce(g) -> void:
+func reinforce(g: GameController) -> void:
 	var choices := []
 	for id in g.db.heroes:
 		if not fallen.has(id) and not g.heroes.any(func(h): return h.id == id):

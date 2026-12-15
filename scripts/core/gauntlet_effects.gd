@@ -12,7 +12,7 @@ static func register_into(library: EffectLibrary) -> void:
 		library.register(op, execute)
 
 
-static func execute(g, p: Dictionary, ctx: Dictionary) -> void:
+static func execute(g: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var v: VillainState = g.villain
 	var here := int(ctx.get("location", v.location))
 	var loc: LocationState = g.locations[here]
@@ -74,7 +74,7 @@ static func execute(g, p: Dictionary, ctx: Dictionary) -> void:
 			g.gauntlet.play_stone(g, p.stone)
 
 
-static func _discard(g, loc: LocationState, limit := 99) -> int:
+static func _discard(g: GameController, loc: LocationState, limit := 99) -> int:
 	var count := 0
 	while count < limit and loc.remove_token(Sym.CIVILIAN):
 		count += 1
@@ -84,7 +84,7 @@ static func _discard(g, loc: LocationState, limit := 99) -> int:
 	return count
 
 
-static func _protect(g, loc: LocationState, remaining: int) -> void:
+static func _protect(g: GameController, loc: LocationState, remaining: int) -> void:
 	if remaining <= 0 or loc.count(Sym.CIVILIAN) == 0:
 		return
 	var options := [{"label":"Zivilisten ablegen · Leiste +1", "value":null}]

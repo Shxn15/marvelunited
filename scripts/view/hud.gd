@@ -490,7 +490,7 @@ func _build_right_panel() -> void:
 	_turn_info = _rich(rv)
 
 
-func _portrait(actor, width: int) -> TextureRect:
+func _portrait(actor: Variant, width: int) -> TextureRect:
 	var portrait := TableStyle.icon(TableStyle.hud_portrait(actor.id),width)
 	portrait.mouse_filter = Control.MOUSE_FILTER_STOP
 	portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

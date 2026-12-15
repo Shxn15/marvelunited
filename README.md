@@ -273,7 +273,7 @@ tools/run_tests.sh                      # alle Testskripte und je 200 Bot-Partie
 tools/run_tests.sh villains_test sim_test:taskmaster   # einzelne Tests, Argumente nach dem Doppelpunkt
 ```
 
-Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
+Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 1.386 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
 
 Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.
 

@@ -39,7 +39,7 @@ func _load_dir(path: String) -> Dictionary:
 	return result
 
 
-func _load_json(path: String):
+func _load_json(path: String) -> Variant:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		push_error("ContentDB: Datei nicht lesbar: " + path)

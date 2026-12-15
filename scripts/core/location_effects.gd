@@ -17,7 +17,7 @@ static func register_into(library: EffectLibrary) -> void:
 	Expansion.register_into(library)
 
 
-static func available(game, loc: LocationState, hero: HeroState) -> bool:
+static func available(game: GameController, loc: LocationState, hero: HeroState) -> bool:
 	if not loc.end_of_turn_available():
 		return false
 	if loc.end_of_turn_effects.size() != 1:
@@ -46,7 +46,7 @@ static func available(game, loc: LocationState, hero: HeroState) -> bool:
 	return true
 
 
-static func _draw_to(game, params: Dictionary, ctx: Dictionary) -> void:
+static func _draw_to(game: GameController, params: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var drawn := hero.draw_cards(maxi(0, int(params.amount) - hero.hand.size()))
 	game.log_msg("  %s zieht %d Karte(n)." % [hero.name, drawn])
@@ -59,7 +59,7 @@ static func _card_option(card: HeroCard, index: int) -> Dictionary:
 	return {"value": index, "label": label, "details": card.describe()}
 
 
-static func _choose_hand(game, hero: HeroState, prompt: String, on_pick: Callable) -> void:
+static func _choose_hand(game: GameController, hero: HeroState, prompt: String, on_pick: Callable) -> void:
 	var options := []
 	for i in hero.hand.size():
 		var option := _card_option(hero.hand[i], i)
@@ -68,7 +68,7 @@ static func _choose_hand(game, hero: HeroState, prompt: String, on_pick: Callabl
 	game.ask(prompt, options, on_pick, hero, "hand")
 
 
-static func _search_deck(game, _params: Dictionary, ctx: Dictionary) -> void:
+static func _search_deck(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	for i in hero.deck.size():
@@ -81,7 +81,7 @@ static func _search_deck(game, _params: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Welche Karte soll ganz oben liegen?", options, select, hero, "deck")
 
 
-static func _own_cards(game, hero: HeroState) -> Array:
+static func _own_cards(game: GameController, hero: HeroState) -> Array:
 	var result := []
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
@@ -92,7 +92,7 @@ static func _own_cards(game, hero: HeroState) -> Array:
 	return result
 
 
-static func _swap_storyline(game, _params: Dictionary, ctx: Dictionary) -> void:
+static func _swap_storyline(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var targets := _own_cards(game, hero)
 	if targets.is_empty():
@@ -109,7 +109,7 @@ static func _swap_storyline(game, _params: Dictionary, ctx: Dictionary) -> void:
 	_choose_hand(game, hero, "Wähle die Handkarte für den Tausch.", pick_hand)
 
 
-static func _add_crisis(game, params: Dictionary, ctx: Dictionary) -> void:
+static func _add_crisis(game: GameController, params: Dictionary, ctx: Dictionary) -> void:
 	var count := int(params.get("amount", 1))
 	var key := str(params.get("target", "location"))
 	if key == "location":
@@ -121,7 +121,7 @@ static func _add_crisis(game, params: Dictionary, ctx: Dictionary) -> void:
 		game.add_crisis(ctx[key], count)
 
 
-static func _crisis_targets(game) -> Array:
+static func _crisis_targets(game: GameController) -> Array:
 	var targets := []
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
@@ -141,7 +141,7 @@ static func _crisis_targets(game) -> Array:
 	return targets
 
 
-static func _discard_for_crisis(game, _params: Dictionary, ctx: Dictionary) -> void:
+static func _discard_for_crisis(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var targets := _crisis_targets(game)
 	if targets.is_empty():
@@ -167,7 +167,7 @@ static func _discard_for_crisis(game, _params: Dictionary, ctx: Dictionary) -> v
 	_choose_hand(game, hero, "Welche Handkarte legst du unter dein Deck?", pay)
 
 
-static func _discard_thug(game, _params: Dictionary, ctx: Dictionary) -> void:
+static func _discard_thug(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var targets := []
 	for loc in game.locations:
 		if loc.count(Sym.THUG) > 0:
@@ -179,7 +179,7 @@ static func _discard_thug(game, _params: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Wo entfernst du 1 Handlanger?", targets, discard, ctx.hero, "location")
 
 
-static func _destinations(game, source: LocationState) -> Array:
+static func _destinations(game: GameController, source: LocationState) -> Array:
 	var result := []
 	for loc in game.locations:
 		if loc != source and loc.free_slots() > 0:
@@ -187,7 +187,7 @@ static func _destinations(game, source: LocationState) -> Array:
 	return result
 
 
-static func _relocate_tokens(game, params: Dictionary, ctx: Dictionary) -> void:
+static func _relocate_tokens(game: GameController, params: Dictionary, ctx: Dictionary) -> void:
 	var remaining := int(params.amount)
 	var origin: LocationState = game.locations[ctx.location]
 	var destinations := _destinations(game, origin)

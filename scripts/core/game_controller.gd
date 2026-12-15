@@ -254,7 +254,7 @@ func queue_effects(list: Array, ctx: Dictionary) -> void:
 
 ## Fordert eine Entscheidung an. callback(value) wird nach resolve_choice aufgerufen.
 ## Bei genau einer Option wird automatisch gewaehlt.
-func ask(prompt: String, options: Array, callback: Callable, chooser = null, kind := "option") -> void:
+func ask(prompt: String, options: Array, callback: Callable, chooser: HeroState = null, kind := "option") -> void:
 	if options.is_empty():
 		return
 	if options.size() == 1:
@@ -612,7 +612,7 @@ func place_token(loc_index: int, token: String, spawn_key := "", overflowed: Dic
 		queue_effects(villain.overflow_effects, {"location": loc_index, "token":token})
 
 
-func add_crisis(target, amount := 1) -> void:
+func add_crisis(target: Variant, amount := 1) -> void:
 	if target is LocationState and villain.id == "killmonger":
 		amount = mini(amount, target.free_slots())
 		target.blocked_slots += amount
@@ -631,7 +631,7 @@ func add_crisis(target, amount := 1) -> void:
 				_lose("Killmonger kontrolliert vier Orte mit je mindestens drei Krisen.")
 
 
-func remove_crisis(target) -> void:
+func remove_crisis(target: Variant) -> void:
 	if target is LocationState:
 		target.blocked_slots = maxi(0, target.blocked_slots - 1)
 		if int(crisis_tokens.get(target, 0)) <= 1:

@@ -8,7 +8,7 @@ static func register_into(library: EffectLibrary) -> void:
 		library.register(op, execute.bind(op))
 
 
-static func _other_heroes(game, hero: HeroState, only_here := false) -> Array:
+static func _other_heroes(game: GameController, hero: HeroState, only_here := false) -> Array:
 	var result := []
 	for h in game.heroes:
 		if h != hero and not h.ko and (not only_here or h.location == hero.location):
@@ -16,7 +16,7 @@ static func _other_heroes(game, hero: HeroState, only_here := false) -> Array:
 	return result
 
 
-static func _places(game, excluded := -1, needs_room := false) -> Array:
+static func _places(game: GameController, excluded := -1, needs_room := false) -> Array:
 	var result := []
 	for loc in game.locations:
 		if loc.index != excluded and (not needs_room or loc.free_slots() > 0):
@@ -24,7 +24,7 @@ static func _places(game, excluded := -1, needs_room := false) -> Array:
 	return result
 
 
-static func _threats(game, needs_token := false) -> Array:
+static func _threats(game: GameController, needs_token := false) -> Array:
 	var result := []
 	for loc in game.locations:
 		if not loc.has_active_threat() or (needs_token and loc.threat.henchman):
@@ -35,7 +35,7 @@ static func _threats(game, needs_token := false) -> Array:
 	return result
 
 
-static func _story_options(game, except := -1) -> Array:
+static func _story_options(game: GameController, except := -1) -> Array:
 	var result := []
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
@@ -44,7 +44,7 @@ static func _story_options(game, except := -1) -> Array:
 	return result
 
 
-static func available(game, loc: LocationState, hero: HeroState, effect: Dictionary) -> bool:
+static func available(game: GameController, loc: LocationState, hero: HeroState, effect: Dictionary) -> bool:
 	match str(effect.get("op", "")):
 		"gather_heroes":
 			return _other_heroes(game, hero).any(func(o): return o.value.location != loc.index)
@@ -77,7 +77,7 @@ static func available(game, loc: LocationState, hero: HeroState, effect: Diction
 	return true
 
 
-static func _gain(game, hero: HeroState, symbol: String, amount := 1) -> void:
+static func _gain(game: GameController, hero: HeroState, symbol: String, amount := 1) -> void:
 	hero.tokens[symbol] = int(hero.tokens.get(symbol, 0)) + amount
 	game.log_msg("  %s erhält %d × %s." % [hero.name, amount, Sym.label(symbol)])
 
@@ -93,13 +93,13 @@ static func _hand_options(hero: HeroState, optional := false) -> Array:
 	return result
 
 
-static func _discard(game, hero: HeroState, index: int) -> void:
+static func _discard(game: GameController, hero: HeroState, index: int) -> void:
 	var card: HeroCard = hero.hand.pop_at(index)
 	hero.deck.put_bottom(card)
 	game.log_msg("  %s legt „%s“ unter das Deck." % [hero.name, card.name])
 
 
-static func _cycle(game, hero: HeroState, count: int) -> void:
+static func _cycle(game: GameController, hero: HeroState, count: int) -> void:
 	if hero.hand.is_empty():
 		hero.draw_cards(count)
 		return
@@ -112,7 +112,7 @@ static func _cycle(game, hero: HeroState, count: int) -> void:
 	game.ask("Valhalla · Handkarte ablegen oder fertig", _hand_options(hero, true), choose, hero, "option")
 
 
-static func _gather(game, hero: HeroState, here: int) -> void:
+static func _gather(game: GameController, hero: HeroState, here: int) -> void:
 	var options := _other_heroes(game, hero).filter(func(o): return o.value.location != here)
 	if options.is_empty():
 		return
@@ -124,7 +124,7 @@ static func _gather(game, hero: HeroState, here: int) -> void:
 	game.ask("Welchen Helden hierher versetzen?", options, choose, hero, "hero")
 
 
-static func _add_people(game, hero: HeroState, target: int, remaining: int) -> void:
+static func _add_people(game: GameController, hero: HeroState, target: int, remaining: int) -> void:
 	if remaining <= 0 or game.game_over or game.locations[target].free_slots() <= 0:
 		return
 	var choose := func(token: String):
@@ -136,7 +136,7 @@ static func _add_people(game, hero: HeroState, target: int, remaining: int) -> v
 	game.ask("Welchen Marker hinzufügen?", [{"label":"Zivilist","value":Sym.CIVILIAN},{"label":"Handlanger","value":Sym.THUG},{"label":"Fertig","value":""}], choose, hero, "token")
 
 
-static func _choose_gain(game, hero: HeroState, remaining: int) -> void:
+static func _choose_gain(game: GameController, hero: HeroState, remaining: int) -> void:
 	if remaining <= 0:
 		return
 	var options := []
@@ -148,7 +148,7 @@ static func _choose_gain(game, hero: HeroState, remaining: int) -> void:
 	game.ask("Welchen Aktionsmarker erhalten?", options, choose, hero, "token")
 
 
-static func _trade(game, hero: HeroState, draw: bool) -> void:
+static func _trade(game: GameController, hero: HeroState, draw: bool) -> void:
 	var options := []
 	for s in Sym.ALL:
 		if int(hero.tokens.get(s, 0)) > 0:
@@ -163,7 +163,7 @@ static func _trade(game, hero: HeroState, draw: bool) -> void:
 	game.ask("Welchen Aktionsmarker abgeben?", options, choose, hero, "token")
 
 
-static func _contribute(game, hero: HeroState, allow_power := false) -> void:
+static func _contribute(game: GameController, hero: HeroState, allow_power := false) -> void:
 	if allow_power:
 		var targets := []
 		if not _threats(game, true).is_empty():
@@ -193,7 +193,7 @@ static func _contribute(game, hero: HeroState, allow_power := false) -> void:
 	game.ask("Auf welche Bedrohung?", _threats(game, true), pick_location, hero, "location")
 
 
-static func execute(game, p: Dictionary, ctx: Dictionary, op: String) -> void:
+static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: String) -> void:
 	var hero: HeroState = ctx.hero
 	var here: int = ctx.location
 	if not available(game, game.locations[here], hero, p):

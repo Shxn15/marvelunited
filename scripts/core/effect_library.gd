@@ -55,7 +55,7 @@ func has_op(op: String) -> bool:
 	return _ops.has(op)
 
 
-func execute(game, effect: Dictionary, ctx: Dictionary) -> void:
+func execute(game: GameController, effect: Dictionary, ctx: Dictionary) -> void:
 	var source: ThreatCard = ctx.get("threat")
 	if source != null and not source.is_active():
 		return
@@ -68,7 +68,7 @@ func execute(game, effect: Dictionary, ctx: Dictionary) -> void:
 
 # ------------------------------------------------------------------ Helfer
 
-func resolve_locations(game, where: String, ctx: Dictionary) -> Array:
+func resolve_locations(game: GameController, where: String, ctx: Dictionary) -> Array:
 	var here := int(ctx.get("location", game.villain.location))
 	match where:
 		"here":
@@ -90,7 +90,7 @@ func resolve_locations(game, where: String, ctx: Dictionary) -> Array:
 
 ## Fuehrt fn(loc_index) entweder direkt aus oder laesst den Spieler einen Ort waehlen.
 ## filter(loc_index) -> bool beschraenkt die Auswahl (z.B. nur Orte mit Handlangern).
-func _with_location(game, where: String, ctx: Dictionary, prompt: String, filter: Callable, fn: Callable) -> void:
+func _with_location(game: GameController, where: String, ctx: Dictionary, prompt: String, filter: Callable, fn: Callable) -> void:
 	var here := int(ctx.get("location", game.villain.location))
 	var candidates: Array = []
 	match where:
@@ -112,7 +112,7 @@ func _with_location(game, where: String, ctx: Dictionary, prompt: String, filter
 	game.ask(prompt, options, fn, ctx.get("hero", null), "location")
 
 
-func _target_heroes(game, where: String, ctx: Dictionary) -> Array:
+func _target_heroes(game: GameController, where: String, ctx: Dictionary) -> Array:
 	var locs := resolve_locations(game, where, ctx)
 	var result: Array = []
 	for h in game.heroes:
@@ -123,7 +123,7 @@ func _target_heroes(game, where: String, ctx: Dictionary) -> Array:
 
 # ------------------------------------------------------------------ Operationen
 
-func _damage_heroes(game, p: Dictionary, ctx: Dictionary) -> void:
+func _damage_heroes(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var targets := _target_heroes(game, str(p.get("where", "villain")), ctx)
 	if targets.is_empty():
 		game.log_msg("  Kein Held betroffen.")
@@ -137,11 +137,11 @@ func _damage_heroes(game, p: Dictionary, ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-func _advance_plot(game, p: Dictionary, _ctx: Dictionary) -> void:
+func _advance_plot(game: GameController, p: Dictionary, _ctx: Dictionary) -> void:
 	game.advance_plot(int(p.get("amount", 1)))
 
 
-func _spawn(game, p: Dictionary, ctx: Dictionary) -> void:
+func _spawn(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var token := str(p.get("token", Sym.THUG))
 	var steps := []
 	var overflowed := {}
@@ -151,7 +151,7 @@ func _spawn(game, p: Dictionary, ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-func _defeat_thugs(game, p: Dictionary, ctx: Dictionary) -> void:
+func _defeat_thugs(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var amount := int(p.get("amount", 1))
 	var has_thug := func(l): return game.locations[l].count(Sym.THUG) > 0
 	var act := func(l):
@@ -160,7 +160,7 @@ func _defeat_thugs(game, p: Dictionary, ctx: Dictionary) -> void:
 	_with_location(game, str(p.get("where", "here")), ctx, "Wo besiegst du einen Handlanger?", has_thug, act)
 
 
-func _rescue_civilians(game, p: Dictionary, ctx: Dictionary) -> void:
+func _rescue_civilians(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var amount := int(p.get("amount", 1))
 	var has_civ := func(l): return game.locations[l].count(Sym.CIVILIAN) > 0
 	var act := func(l):
@@ -169,7 +169,7 @@ func _rescue_civilians(game, p: Dictionary, ctx: Dictionary) -> void:
 	_with_location(game, str(p.get("where", "here")), ctx, "Wo rettest du einen Zivilisten?", has_civ, act)
 
 
-func _gain_tokens(game, p: Dictionary, ctx: Dictionary) -> void:
+func _gain_tokens(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var toks: Dictionary = p.get("tokens", {})
 	var give := func(h):
 		for k in toks.keys():
@@ -188,7 +188,7 @@ func _gain_tokens(game, p: Dictionary, ctx: Dictionary) -> void:
 				give.call(ctx["hero"])
 
 
-func _draw(game, p: Dictionary, ctx: Dictionary) -> void:
+func _draw(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var amount := int(p.get("amount", 1))
 	var do_draw := func(h):
 		var n: int = h.draw_cards(amount)
@@ -211,7 +211,7 @@ func _draw(game, p: Dictionary, ctx: Dictionary) -> void:
 				do_draw.call(ctx["hero"])
 
 
-func _move_hero(game, p: Dictionary, ctx: Dictionary) -> void:
+func _move_hero(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var h = ctx.get("hero", null)
 	if h == null:
 		return
@@ -221,19 +221,19 @@ func _move_hero(game, p: Dictionary, ctx: Dictionary) -> void:
 	_with_location(game, where, {"location": h.location, "hero": h}, "Wohin soll %s sich bewegen?" % h.name, not_here, act)
 
 
-func _invulnerable(game, _p: Dictionary, ctx: Dictionary) -> void:
+func _invulnerable(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var h = ctx.get("hero", null)
 	if h != null:
 		h.invulnerable = true
 		game.log_msg("  %s kann bis zum naechsten Zug keinen Schaden erleiden." % h.name)
 
 
-func _set_villain_interval(game, p: Dictionary, _ctx: Dictionary) -> void:
+func _set_villain_interval(game: GameController, p: Dictionary, _ctx: Dictionary) -> void:
 	game.villain_interval = int(p.get("value", 2))
 	game.log_msg("  Der Schurke steht unter Druck: Masterplan-Karte nach je %d Heldenkarten." % game.villain_interval)
 
 
-func _set_villain_damageable(game, _p: Dictionary, _ctx: Dictionary) -> void:
+func _set_villain_damageable(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.villain_damageable = true
 	if game.can_damage_villain():
 		game.log_msg("  %s kann jetzt Schaden erleiden!" % game.villain.name)
@@ -241,11 +241,11 @@ func _set_villain_damageable(game, _p: Dictionary, _ctx: Dictionary) -> void:
 		game.log_msg("  Zwei Missionen erfüllt. %s ist noch geschützt." % game.villain.name)
 
 
-func _log_effect(game, p: Dictionary, _ctx: Dictionary) -> void:
+func _log_effect(game: GameController, p: Dictionary, _ctx: Dictionary) -> void:
 	game.log_msg("  " + str(p.get("text", "")))
 
 
-func _interrogate(game, _params: Dictionary, ctx: Dictionary) -> void:
+func _interrogate(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var deck: Deck = game.villain.deck
 	if deck.is_empty():
 		game.log_msg("Das Masterplan-Deck ist leer.")
@@ -273,7 +273,7 @@ func _interrogate(game, _params: Dictionary, ctx: Dictionary) -> void:
 	], choose, ctx.hero, "masterplan")
 
 
-func _ray(game, _params: Dictionary, _ctx: Dictionary) -> void:
+func _ray(game: GameController, _params: Dictionary, _ctx: Dictionary) -> void:
 	for hero in game.heroes:
 		var damage := int(game.crisis_tokens.get(hero,0))
 		if damage > 0:
@@ -281,7 +281,7 @@ func _ray(game, _params: Dictionary, _ctx: Dictionary) -> void:
 	game._add_steps([_choose_crisis.bind(game)])
 
 
-func _choose_crisis(game) -> void:
+func _choose_crisis(game: GameController) -> void:
 	var options := []
 	for hero in game.heroes:
 		if not hero.ko:
@@ -289,7 +289,7 @@ func _choose_crisis(game) -> void:
 	game.ask("Encephalo-Ray · Wer erhält einen Krisenmarker?", options, game.add_crisis, null, "hero")
 
 
-func _mesmerize(game, _params: Dictionary, _ctx: Dictionary) -> void:
+func _mesmerize(game: GameController, _params: Dictionary, _ctx: Dictionary) -> void:
 	for hero in game.heroes:
 		if not hero.ko and hero.location in resolve_locations(game,"villain_and_adjacent",_ctx):
 			game.add_crisis(hero)
@@ -298,7 +298,7 @@ func _mesmerize(game, _params: Dictionary, _ctx: Dictionary) -> void:
 			game.place_token(loc.index,Sym.THUG)
 
 
-func _clone(game, _params: Dictionary, ctx: Dictionary) -> void:
+func _clone(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var heroes: Array = game.heroes_at(ctx.location).filter(func(h): return not h.ko)
 	if heroes.is_empty():
 		game.place_token(ctx.location,Sym.THUG)

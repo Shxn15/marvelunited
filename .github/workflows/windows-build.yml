@@ -31,6 +31,10 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check code rules
+        shell: bash
+        run: python3 tools/check_code.py
+
       - name: Install Godot and matching Windows export template
         shell: bash
         run: |

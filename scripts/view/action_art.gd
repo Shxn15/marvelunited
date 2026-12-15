@@ -16,7 +16,7 @@ const COLORS := {
 }
 
 
-static func front(card) -> Texture2D:
+static func front(card: Variant) -> Texture2D:
 	if card.art.begins_with("res://assets/heroes/"):
 		var path: String = card.art.trim_prefix("res://assets/heroes/")
 		var parts := path.split("/", true, 1)
@@ -38,7 +38,7 @@ static func crop(texture: Texture2D, top: float, height: float) -> AtlasTexture:
 	return atlas
 
 
-static func strip(card) -> Texture2D:
+static func strip(card: Variant) -> Texture2D:
 	var texture := front(card)
 	return crop(texture, 0.79, 0.21) if texture else null
 

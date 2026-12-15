@@ -88,7 +88,7 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("enhanced_senses", _enhanced_senses)
 	library.register("claws_2099", _claws_2099)
 
-static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
+static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
 		if effect.get("op") in ["local_attack","great_power","anywhere_attack","remote_attack"] and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
 			continue
@@ -139,7 +139,7 @@ static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	return ""
 
 
-static func _give_other_wild(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _give_other_wild(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var options := []
 	for h in game.heroes:
 		if h != ctx.hero and not h.ko:
@@ -149,7 +149,7 @@ static func _give_other_wild(game, _p: Dictionary, ctx: Dictionary) -> void:
 		game.log_msg("%s erhält einen Joker-Marker." % h.name)
 	game.ask("Leadership · Wer erhält einen Joker?", options, give, ctx.hero, "hero")
 
-static func _targets(game, loc_index: int, damage: int) -> Array:
+static func _targets(game: GameController, loc_index: int, damage: int) -> Array:
 	var loc: LocationState = game.locations[loc_index]
 	var options := []
 	if loc.count(Sym.THUG) > 0 and damage >= game._person_cost(loc, Sym.THUG):
@@ -160,7 +160,7 @@ static func _targets(game, loc_index: int, damage: int) -> Array:
 		options.append({"label":game.villain.name,"value":"villain"})
 	return options
 
-static func _hit(game, loc_index: int, kind: String, amount: int) -> void:
+static func _hit(game: GameController, loc_index: int, kind: String, amount: int) -> void:
 	var loc: LocationState = game.locations[loc_index]
 	match kind:
 		"thug":
@@ -176,7 +176,7 @@ static func _hit(game, loc_index: int, kind: String, amount: int) -> void:
 			if game.can_damage_villain():
 				game.damage_villain(amount)
 
-static func _attack(game, hero: HeroState, loc_index: int, amount: int, single: bool = false, reward: String = "") -> void:
+static func _attack(game: GameController, hero: HeroState, loc_index: int, amount: int, single: bool = false, reward: String = "") -> void:
 	if amount <= 0 or game.game_over:
 		return
 	var targets := _targets(game, loc_index, amount)
@@ -207,7 +207,7 @@ static func _attack(game, hero: HeroState, loc_index: int, amount: int, single: 
 			game._add_steps([_attack.bind(game, hero, loc_index, amount - spent, false, reward)])
 	game.ask("Spezialangriff · %s" % game.locations[loc_index].name, targets, hit, hero, "option")
 
-static func _remote_attack(game, p: Dictionary, ctx: Dictionary) -> void:
+static func _remote_attack(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	for i in game.neighbors(hero.location):
@@ -220,7 +220,7 @@ static func _remote_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 	else:
 		game.ask(str(p.get("title", "Photon Blast")) + " · Nachbarort wählen", options, hit, hero, "location")
 
-static func _hulk_smash(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _hulk_smash(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var i := hero.location
 	var loc: LocationState = game.locations[i]
@@ -238,7 +238,7 @@ static func _hulk_smash(game, _p: Dictionary, ctx: Dictionary) -> void:
 		steps.append(_hit.bind(game,i,"villain",1))
 	game._add_steps(steps)
 
-static func _grow(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _grow(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var h: HeroState = ctx.hero
 	var options := []
 	for i in game.neighbors(h.location):
@@ -253,14 +253,14 @@ static func _grow(game, _p: Dictionary, ctx: Dictionary) -> void:
 		game._add_steps([_attack.bind(game,h,h.location,3,true)])
 	game.ask("Grow · Bewege dich und greife an",options,move,h,"location")
 
-static func _destinations(game, hero: HeroState) -> Array:
+static func _destinations(game: GameController, hero: HeroState) -> Array:
 	var options := []
 	for loc in game.locations:
 		if loc.index != hero.location:
 			options.append({"label":loc.name,"value":loc.index})
 	return options
 
-static func _energy(game, p: Dictionary, ctx: Dictionary) -> void:
+static func _energy(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var h: HeroState = ctx.hero
 	var options := _destinations(game,h)
 	options.append({"label":"Hier bleiben","value":h.location})
@@ -269,7 +269,7 @@ static func _energy(game, p: Dictionary, ctx: Dictionary) -> void:
 		_attack(game,h,i,1)
 	game.ask(str(p.get("title", "Energy Projection")) + " · Ziel wählen",options,move,h,"location")
 
-static func _wings(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _wings(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var h: HeroState = ctx.hero
 	var origin := h.location
 	var options := _destinations(game,h)
@@ -282,7 +282,7 @@ static func _wings(game, _p: Dictionary, ctx: Dictionary) -> void:
 		_wings_passengers(game,h,others,i)
 	game.ask("Wings · Ziel wählen",options,move,h,"location")
 
-static func _wings_passengers(game, hero: HeroState, others: Array, destination: int) -> void:
+static func _wings_passengers(game: GameController, hero: HeroState, others: Array, destination: int) -> void:
 	if others.is_empty():
 		return
 	var passenger: HeroState = others.pop_front()
@@ -292,7 +292,7 @@ static func _wings_passengers(game, hero: HeroState, others: Array, destination:
 		_wings_passengers(game,hero,others,destination)
 	game.ask("Wings · %s mitnehmen?" % passenger.name,[{"label":"Mitnehmen","value":true},{"label":"Hier lassen","value":false}],take,hero,"option")
 
-static func _quantum(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _quantum(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var h: HeroState = ctx.hero
 	var last: int = game.storyline.size()-1
 	var options := []
@@ -328,7 +328,7 @@ static func _quantum(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Quantum Leap · Eigene Storyline-Karte wählen",options,swap,h,"storyline")
 
 ## Bonus symbols belong to the current turn, not to the printed storyline strip.
-static func _bonus_actions(game, p: Dictionary, _ctx: Dictionary) -> void:
+static func _bonus_actions(game: GameController, p: Dictionary, _ctx: Dictionary) -> void:
 	var tokens: Dictionary = p.get("tokens", {})
 	for key in tokens:
 		game.turn.pool[key] = int(game.turn.pool.get(key, 0)) + int(tokens[key])
@@ -338,7 +338,7 @@ static func _bonus_actions(game, p: Dictionary, _ctx: Dictionary) -> void:
 	game.log_msg("  Zusätzliche Aktionen: " + Sym.dict_text(tokens))
 
 
-static func _other_options(game, hero: HeroState) -> Array:
+static func _other_options(game: GameController, hero: HeroState) -> Array:
 	var options := []
 	for other in game.heroes:
 		if other != hero and not other.ko:
@@ -346,7 +346,7 @@ static func _other_options(game, hero: HeroState) -> Array:
 	return options
 
 
-static func _move_other_adjacent(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _move_other_adjacent(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var choose := func(other: HeroState):
 		var options := []
@@ -356,7 +356,7 @@ static func _move_other_adjacent(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("I Am Groot? · Anderen Helden wählen", _other_options(game, hero), choose, hero, "hero")
 
 
-static func _joint_attack(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _joint_attack(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := _other_options(game, hero)
 	if options.is_empty():
@@ -367,7 +367,7 @@ static func _joint_attack(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("I Am Groot! · Mitstreiter wählen", options, choose, hero, "hero")
 
 
-static func _rocket_tinker(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _rocket_tinker(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var choose := func(double_use: bool):
 		if double_use:
@@ -379,7 +379,7 @@ static func _rocket_tinker(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Master Tinkerer", [{"label":"Joker-Marker erhalten","value":false},{"label":"Aktionsmarker zweimal nutzen","value":true}], choose, hero, "option")
 
 
-static func _rocket_senses(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _rocket_senses(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var choose := func(convert: bool):
 		if convert:
@@ -390,7 +390,7 @@ static func _rocket_senses(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Raccoon Senses", [{"label":"Joker-Marker erhalten","value":false},{"label":"Aktionsmarker umwandeln","value":true}], choose, hero, "option")
 
 
-static func _convert_rocket_tokens(game, hero: HeroState) -> void:
+static func _convert_rocket_tokens(game: GameController, hero: HeroState) -> void:
 	var options := [{"label":"Fertig","value":""}]
 	for sym in Sym.ACTIONS:
 		if int(hero.tokens.get(sym, 0)) > 0:
@@ -404,7 +404,7 @@ static func _convert_rocket_tokens(game, hero: HeroState) -> void:
 		_convert_rocket_tokens(game, hero)
 	game.ask("Raccoon Senses · Marker wählen", options, convert, hero, "option")
 
-static func _gamora_token_bonus(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _gamora_token_bonus(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	if game.turn.get("gamora_bonus", false):
 		return
 	game.turn["gamora_bonus"] = true
@@ -413,7 +413,7 @@ static func _gamora_token_bonus(game, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.log_msg("  Gamora erhält für verbrauchte Angriffs- und Joker-Marker zusätzliche Angriffsaktionen.")
 
 
-static func _give_other_token(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _give_other_token(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	for sym in Sym.ACTIONS:
@@ -426,11 +426,11 @@ static func _give_other_token(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Problem Solver · Markertyp wählen", options, choose_symbol, hero, "option")
 
 
-static func _local_attack(game, p: Dictionary, ctx: Dictionary) -> void:
+static func _local_attack(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	_attack(game, hero, hero.location, int(p.get("amount", 1)), bool(p.get("single", false)))
 
-static func _swap_threats(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _swap_threats(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	for loc in game.locations:
@@ -449,7 +449,7 @@ static func _swap_threats(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Webweaver · Erste Bedrohung", options, first, hero, "location")
 
 
-static func _defeat_all_thugs(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _defeat_all_thugs(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var steps := []
 	for i in game.locations[hero.location].count(Sym.THUG):
@@ -457,7 +457,7 @@ static func _defeat_all_thugs(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-static func _kronan_fighter(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _kronan_fighter(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	if not _targets(game, hero.location, 2).is_empty() or game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
@@ -477,7 +477,7 @@ static func _kronan_fighter(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Kronan Fighter", options, choose, hero, "option")
 
 
-static func _young_genius(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _young_genius(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	for other in game.heroes:
@@ -499,18 +499,18 @@ static func _young_genius(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Young Genius · Empfänger wählen", options, give, hero, "hero")
 
 
-static func _delay_villain(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _delay_villain(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	if game.villain.in_play and hero.location == game.villain.location:
 		game.villain_delay += 1
 		game.log_msg("  Der nächste Schurkenzug wird um eine Heldenkarte verzögert.")
 
-static func _great_power(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _great_power(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	_attack(game, hero, hero.location, 3, false, Sym.HEROIC)
 
 
-static func _great_responsibility(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _great_responsibility(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	var limit := mini(3, game.locations[hero.location].count(Sym.CIVILIAN))
@@ -524,25 +524,25 @@ static func _great_responsibility(game, _p: Dictionary, ctx: Dictionary) -> void
 	game.ask("Great Responsibility", options, rescue, hero, "option")
 
 
-static func _rescue_reward(game, hero: HeroState, location: int) -> void:
+static func _rescue_reward(game: GameController, hero: HeroState, location: int) -> void:
 	if game.locations[location].count(Sym.CIVILIAN) > 0:
 		game.rescue_civilian(location)
 		hero.tokens[Sym.ATTACK] += 1
 		game.log_msg("  %s erhält einen Angriffsmarker." % hero.name)
 
 
-static func _toony_web(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _toony_web(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.turn["toony_web"] = true
 	game.log_msg("  Toony Web ist für das Zugende vorbereitet.")
 
 
-static func _toony_essence(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _toony_essence(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	hero.protect_last_card = true
 	game.log_msg("  %s kann seine letzte Handkarte nicht durch Zwang verlieren." % hero.name)
 
 
-static func _anywhere_attack(game, p: Dictionary, ctx: Dictionary) -> void:
+static func _anywhere_attack(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var amount := int(p.get("amount", 1))
 	var options := []
@@ -557,7 +557,7 @@ static func _anywhere_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 		game.ask(str(p.get("title","Toony Weapon")) + " · Zielort wählen", options, hit, hero, "location")
 
 
-static func _draw_to_hand_size(game, p: Dictionary, ctx: Dictionary) -> void:
+static func _draw_to_hand_size(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var limit := mini(maxi(0, int(p.get("limit", 3)) - hero.hand.size()), hero.deck.size())
 	if limit == 0:
@@ -572,7 +572,7 @@ static func _draw_to_hand_size(game, p: Dictionary, ctx: Dictionary) -> void:
 
 
 ## Drax: select the next location with an enemy, not the next attackable enemy.
-static func _revenge(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _revenge(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	for offset in range(1, game.locations.size() + 1):
 		var i: int = (hero.location + offset) % game.locations.size()
@@ -585,13 +585,13 @@ static func _revenge(game, _p: Dictionary, ctx: Dictionary) -> void:
 
 
 ## Iron Fist: each attack can choose a fresh target in the allowed area.
-static func _split_nearby_attack(game, p: Dictionary, ctx: Dictionary) -> void:
+static func _split_nearby_attack(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var indices: Array = [hero.location] + game.neighbors(hero.location)
 	_split_attack_step(game, hero, indices, int(p.get("amount", 2)))
 
 
-static func _split_attack_step(game, hero: HeroState, indices: Array, amount: int) -> void:
+static func _split_attack_step(game: GameController, hero: HeroState, indices: Array, amount: int) -> void:
 	if amount <= 0 or game.game_over:
 		return
 	var options := []
@@ -617,7 +617,7 @@ static func _split_attack_step(game, hero: HeroState, indices: Array, amount: in
 	game.ask("Spezialangriff · Angriffsziel", options, hit, hero, "option")
 
 
-static func _double_previous_attack(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _double_previous_attack(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var previous: Dictionary = game.previous_hero_entry(game.storyline.size() - 1)
 	var symbols: Array = game.story_symbols(previous)
 	var extra := symbols.count(Sym.ATTACK)
@@ -625,7 +625,7 @@ static func _double_previous_attack(game, _p: Dictionary, ctx: Dictionary) -> vo
 		_bonus_actions(game, {"tokens":{Sym.ATTACK:extra}}, ctx)
 
 
-static func _transformation(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _transformation(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var amount := 1
 	for entry in game.storyline:
 		if entry.get("type") == "hero" and not entry.get("facedown", false):
@@ -637,7 +637,7 @@ static func _transformation(game, _p: Dictionary, ctx: Dictionary) -> void:
 
 ## Nova: choose one neighbor, then resolve up to two heroic symbols there.
 ## Use the same costs and threat/mission operations as ordinary heroic actions.
-static func _heroic_targets(game, hero: HeroState, loc: LocationState, amount: int) -> Array:
+static func _heroic_targets(game: GameController, hero: HeroState, loc: LocationState, amount: int) -> Array:
 	var options := []
 	var cost: int = game._person_cost(loc, Sym.CIVILIAN)
 	if loc.count(Sym.CIVILIAN) > 0 and cost <= amount:
@@ -654,7 +654,7 @@ static func _heroic_targets(game, hero: HeroState, loc: LocationState, amount: i
 	return options
 
 
-static func _adjacent_heroic(game, p: Dictionary, ctx: Dictionary) -> void:
+static func _adjacent_heroic(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var amount := int(p.get("amount", 2))
 	var options := []
@@ -666,7 +666,7 @@ static func _adjacent_heroic(game, p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("I Am the Help · Nachbarort", options, choose, hero, "location")
 
 
-static func _heroic_at(game, hero: HeroState, i: int, amount: int) -> void:
+static func _heroic_at(game: GameController, hero: HeroState, i: int, amount: int) -> void:
 	if amount <= 0 or game.game_over:
 		return
 	var loc: LocationState = game.locations[i]
@@ -706,7 +706,7 @@ static func _heroic_at(game, hero: HeroState, i: int, amount: int) -> void:
 	game.ask("Spezialeffekt · Heldentat in " + loc.name, options, act, hero, "option")
 
 
-static func _evolving_intellect(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _evolving_intellect(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var amount := 0
 	for loc in game.locations:
@@ -716,7 +716,7 @@ static func _evolving_intellect(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.log_msg("  Vision erhält %d Joker-Marker." % amount)
 
 
-static func _solar_amount(game) -> int:
+static func _solar_amount(game: GameController) -> int:
 	var amount := 0
 	var seen := 0
 	for i in range(game.storyline.size() - 1, -1, -1):
@@ -731,7 +731,7 @@ static func _solar_amount(game) -> int:
 	return amount
 
 
-static func _solar_gem_blast(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _solar_gem_blast(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var amount := _solar_amount(game)
 	if amount <= 0:
@@ -740,7 +740,7 @@ static func _solar_gem_blast(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Solar Gem Blast · Einzelziel", targets, func(kind: String): _hit(game, hero.location, kind, amount), hero, "option")
 
 
-static func _ninja_training(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _ninja_training(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var choose := func(protect: bool):
 		if protect:
@@ -751,7 +751,7 @@ static func _ninja_training(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Ninja Training", [{"label":"Zwei zusätzliche Angriffe","value":false},{"label":"Unverwundbar werden","value":true}], choose, hero, "option")
 
 
-static func _sai(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _sai(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var steps := []
 	for i in game.neighbors(hero.location):
@@ -759,7 +759,7 @@ static func _sai(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-static func _turncoat(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _turncoat(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var loc: LocationState = game.locations[hero.location]
 	var swap := func(yes: bool):
@@ -776,12 +776,12 @@ static func _turncoat(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Turncoat", [{"label":"Alle austauschen","value":true},{"label":"Nicht austauschen","value":false}], swap, hero, "option")
 
 
-static func _yaka_whirlwind(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _yaka_whirlwind(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	_whirlwind_step(game, hero.location)
 
 
-static func _whirlwind_step(game, i: int) -> void:
+static func _whirlwind_step(game: GameController, i: int) -> void:
 	if game.game_over or game.locations.is_empty():
 		return
 	var loc: LocationState = game.locations[i]
@@ -794,12 +794,12 @@ static func _whirlwind_step(game, i: int) -> void:
 		game._add_steps([_whirlwind_step.bind(game, next)])
 
 
-static func _hand_strength(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _hand_strength(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	_bonus_actions(game, {"tokens":{Sym.ATTACK:hero.hand.size()}}, ctx)
 
 
-static func _attack_each_thug(game, p: Dictionary, ctx: Dictionary) -> void:
+static func _attack_each_thug(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var loc: LocationState = game.locations[hero.location]
 	var amount := int(p.get("amount", 2))
@@ -811,7 +811,7 @@ static func _attack_each_thug(game, p: Dictionary, ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-static func _supernatural_awareness(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _supernatural_awareness(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	game._add_steps([
 		_attack.bind(game, hero, hero.location, 1),
@@ -820,17 +820,17 @@ static func _supernatural_awareness(game, _p: Dictionary, ctx: Dictionary) -> vo
 	])
 
 
-static func _draw_one(game, hero: HeroState) -> void:
+static func _draw_one(game: GameController, hero: HeroState) -> void:
 	var drawn := hero.draw_cards(1)
 	game.log_msg("  %s zieht %d Karte(n)." % [hero.name, drawn])
 
 
-static func _strafing_run(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _strafing_run(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	game._add_steps([_attack.bind(game, hero, hero.location, 2), _one_move.bind(game, hero)])
 
 
-static func _one_move(game, hero: HeroState) -> void:
+static func _one_move(game: GameController, hero: HeroState) -> void:
 	var options := [{"label":"Nicht bewegen","value":-1}]
 	if not game.locations[hero.location].has_passive("entangling_trap"):
 		for i in game.neighbors(hero.location):
@@ -845,7 +845,7 @@ static func _one_move(game, hero: HeroState) -> void:
 	game.ask("Strafing Run · Bewegung", options, choose, hero, "location")
 
 
-static func _poison_blast(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _poison_blast(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var choose := func(delay: bool):
 		if delay:
 			game.villain_delay += 1
@@ -855,7 +855,7 @@ static func _poison_blast(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Poison Blast", [{"label":"Zwei zusätzliche Angriffe","value":false},{"label":"Schurkenzug verzögern","value":true}], choose, ctx.hero, "option")
 
 
-static func _squirrel_army(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _squirrel_army(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var steps := []
 	for loc in game.locations:
@@ -863,12 +863,12 @@ static func _squirrel_army(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-static func _single_damage_at(game, hero: HeroState, index: int) -> void:
+static func _single_damage_at(game: GameController, hero: HeroState, index: int) -> void:
 	var targets := _targets(game, index, 1)
 	game.ask("Squirrel Army · " + game.locations[index].name, targets, func(kind: String): _hit(game, index, kind, 1), hero, "option")
 
 
-static func _reveal_top_plan(game, title: String) -> MasterPlanCard:
+static func _reveal_top_plan(game: GameController, title: String) -> MasterPlanCard:
 	if game.villain.deck.is_empty():
 		game.log_msg("  Keine Masterplan-Karte im Deck.")
 		return null
@@ -878,7 +878,7 @@ static func _reveal_top_plan(game, title: String) -> MasterPlanCard:
 	return card
 
 
-static func _night_vision(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _night_vision(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var card := _reveal_top_plan(game, "Night Vision")
 	if card == null or card.movement == "stone":
 		return
@@ -888,7 +888,7 @@ static func _night_vision(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Night Vision · " + card.describe(), [{"label":"Oben lassen","value":false},{"label":"Unter das Deck legen","value":true}], choose, ctx.hero, "option")
 
 
-static func _common_sense(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _common_sense(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var count := 0
 	for entry in game.storyline:
@@ -902,14 +902,14 @@ static func _common_sense(game, _p: Dictionary, ctx: Dictionary) -> void:
 		game.log_msg("  Common Sense: %d Spezialkarten, %d Schurken-LP." % [count, game.villain.health])
 
 
-static func _expert_detective(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _expert_detective(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var card := _reveal_top_plan(game, "Expert Detective")
 	if card != null and card.movement != "stone":
 		var hero: HeroState = ctx.hero
 		hero.tokens[Sym.WILD] += maxi(0, card.move)
 
 
-static func _private_investigator(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _private_investigator(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	_reveal_top_plan(game, "Private Investigator")
 	var hero: HeroState = ctx.hero
 	var options := _destinations(game, hero)
@@ -918,14 +918,14 @@ static func _private_investigator(game, _p: Dictionary, ctx: Dictionary) -> void
 
 
 ## Continuous card effects are applied when the card enters the Storyline.
-static func _turn_ability(game, p: Dictionary, _ctx: Dictionary) -> void:
+static func _turn_ability(game: GameController, p: Dictionary, _ctx: Dictionary) -> void:
 	var flag := str(p.get("flag", ""))
 	if flag in ["speed_rescue","speed_fight","speed_passengers","radar_sense","rescue_move_reward","thug_move_reward"]:
 		game.turn[flag] = true
 		game.turn["entered_locations"] = []
 
 
-static func on_hero_moved(game, hero: HeroState, origin: int, destination: int) -> void:
+static func on_hero_moved(game: GameController, hero: HeroState, origin: int, destination: int) -> void:
 	if game.phase != game.Phase.HERO_ACTIONS or hero != game.active_hero() or origin == destination:
 		return
 	if game.turn.get("speed_passengers", false):
@@ -946,14 +946,14 @@ static func on_hero_moved(game, hero: HeroState, origin: int, destination: int) 
 			game._add_steps([_speed_reward.bind(game, hero, destination, token)])
 
 
-static func _radar_reward(game, hero: HeroState) -> void:
+static func _radar_reward(game: GameController, hero: HeroState) -> void:
 	var gain := func(symbol: String):
 		hero.tokens[symbol] += 1
 		game.log_msg("  Radar Sense · " + Sym.label(symbol) + "-Marker erhalten.")
 	game.ask("Radar Sense · Marker wählen", [{"label":"Heldentat","value":Sym.HEROIC},{"label":"Angriff","value":Sym.ATTACK}], gain, hero, "option")
 
 
-static func _speed_reward(game, hero: HeroState, destination: int, token: String) -> void:
+static func _speed_reward(game: GameController, hero: HeroState, destination: int, token: String) -> void:
 	var rescue := token == Sym.CIVILIAN
 	var verb := "Zivilist retten" if rescue else "Handlanger besiegen"
 	var choose := func(yes: bool):
@@ -965,7 +965,7 @@ static func _speed_reward(game, hero: HeroState, destination: int, token: String
 	game.ask("Quicksilver · " + game.locations[destination].name, [{"label":verb,"value":true},{"label":"Überspringen","value":false}], choose, hero, "option")
 
 
-static func _speed_passengers(game, hero: HeroState, others: Array, destination: int) -> void:
+static func _speed_passengers(game: GameController, hero: HeroState, others: Array, destination: int) -> void:
 	if others.is_empty():
 		return
 	var passenger: HeroState = others.pop_front()
@@ -976,7 +976,7 @@ static func _speed_passengers(game, hero: HeroState, others: Array, destination:
 	game.ask("Superhuman Speed · %s mitnehmen?" % passenger.name, [{"label":"Mitnehmen","value":true},{"label":"Hier lassen","value":false}], take, hero, "option")
 
 
-static func _hunter_skills(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _hunter_skills(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var options := [{"label":"Kein Ziel auswählen","value":{}}]
 	if game.villain.in_play:
 		options.append({"label":game.villain.name,"value":{"kind":"villain"}})
@@ -991,12 +991,12 @@ static func _hunter_skills(game, _p: Dictionary, ctx: Dictionary) -> void:
 		game.log_msg("  Hunter Skills · Angriffe gegen das gewählte Einzelziel werden verdoppelt.")
 	game.ask("Hunter Skills · Einzelziel auswählen", options, choose, ctx.hero, "option")
 
-static func _cat_instincts(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _cat_instincts(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	game._add_steps([_cat_token.bind(game, hero), _cat_token.bind(game, hero)])
 
 
-static func _cat_token(game, hero: HeroState) -> void:
+static func _cat_token(game: GameController, hero: HeroState) -> void:
 	var options := []
 	for symbol in [Sym.MOVE, Sym.ATTACK, Sym.HEROIC]:
 		options.append({"label":Sym.label(symbol), "value":symbol})
@@ -1005,19 +1005,19 @@ static func _cat_token(game, hero: HeroState) -> void:
 	game.ask("Cat Instincts · Marker auswählen", options, gain, hero, "option")
 
 
-static func _cat_luck(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _cat_luck(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	game.plan_luck_hero = ctx.hero
 
 
-static func _avatar_of_life(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _avatar_of_life(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.skip_next_plan = true
 
 
-static func _immortality(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _immortality(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.log_msg("  Immortality schützt die letzte Handkarte, solange die Karte offen ausliegt.")
 
 
-static func _quantum_magic(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _quantum_magic(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var slots: Array = []
 	var cards: Array = []
 	for i in game.villain.deck.size():
@@ -1031,7 +1031,7 @@ static func _quantum_magic(game, _p: Dictionary, ctx: Dictionary) -> void:
 	_quantum_order(game, ctx.hero, slots, cards)
 
 
-static func _quantum_order(game, hero: HeroState, slots: Array, cards: Array) -> void:
+static func _quantum_order(game: GameController, hero: HeroState, slots: Array, cards: Array) -> void:
 	if slots.is_empty():
 		return
 	var options := []
@@ -1046,18 +1046,18 @@ static func _quantum_order(game, hero: HeroState, slots: Array, cards: Array) ->
 	game.ask("Quantum Magic · Nächste Karte festlegen", options, choose, hero, "option")
 
 
-static func _dora_milaje(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _dora_milaje(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	hero.bodyguard = true
 	game.log_msg("  Dora Milaje ist bis zum nächsten Zug aktiv.")
 
 
-static func _spymaster(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _spymaster(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	game.next_spawn_guard = ctx.hero
 	game.log_msg("  Spymaster schützt den Ort beim nächsten Masterplan.")
 
 
-static func _peek_own_deck(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _peek_own_deck(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	if hero.deck.cards.is_empty():
 		return
@@ -1067,11 +1067,11 @@ static func _peek_own_deck(game, _p: Dictionary, ctx: Dictionary) -> void:
 			hero.deck.put_bottom(hero.deck.draw())
 	game.ask("Accomplished Strategist · " + card.name, [{"label":"Oben lassen","value":false,"art":card.art},{"label":"Unter das Deck legen","value":true,"art":card.art}], choose, hero, "option")
 
-static func _psionic_field(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _psionic_field(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.next_psionic_field = true
 
 
-static func _chaos_magic(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _chaos_magic(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	for other in game.heroes:
@@ -1088,7 +1088,7 @@ static func _chaos_magic(game, _p: Dictionary, ctx: Dictionary) -> void:
 
 # Count only symbols supplied by the two current Storyline entries. A swap
 # changes those symbols, not tokens or other bonuses already in the pool.
-static func _shared_symbols(game) -> Array:
+static func _shared_symbols(game: GameController) -> Array:
 	if game.turn.is_empty() or not game.turn.has("entry"):
 		return []
 	var index: int = game.storyline.find(game.turn.entry)
@@ -1100,7 +1100,7 @@ static func _shared_symbols(game) -> Array:
 	return symbols
 
 
-static func _swap_hand_story(game, hero: HeroState, title: String, allow_facedown: bool) -> void:
+static func _swap_hand_story(game: GameController, hero: HeroState, title: String, allow_facedown: bool) -> void:
 	if hero.ko or hero.eliminated or hero.hand.is_empty():
 		return
 	var stories := []
@@ -1141,7 +1141,7 @@ static func _swap_hand_story(game, hero: HeroState, title: String, allow_facedow
 
 
 # Shuffle only real plans; Infinity Stone marker positions stay fixed.
-static func _shuffle_plans(game) -> void:
+static func _shuffle_plans(game: GameController) -> void:
 	var slots: Array = []
 	var cards: Array = []
 	for i in game.villain.deck.size():
@@ -1154,7 +1154,7 @@ static func _shuffle_plans(game) -> void:
 		game.villain.deck.cards[slots[i]] = shuffled.cards[i]
 
 
-static func _book_vishanti(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _book_vishanti(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var options := [{"label":"Nicht entfernen","value":-1}]
 	for i in game.villain.deck.size():
 		var card: MasterPlanCard = game.villain.deck.cards[i]
@@ -1176,7 +1176,7 @@ static func _book_vishanti(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Book of Vishanti · Masterplan entfernen", options, choose, ctx.hero, "option")
 
 
-static func _cloak_levitation(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _cloak_levitation(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := [{"label":"Eine Bewegung","value":false}]
 	for i in game.neighbors(hero.location):
@@ -1191,7 +1191,7 @@ static func _cloak_levitation(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Cloak of Levitation", options, choose, hero, "option")
 
 
-static func _eye_agamotto(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _eye_agamotto(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var options := [{"label":"Keine Karte zurücklegen","value":-1}]
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
@@ -1207,10 +1207,10 @@ static func _eye_agamotto(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Eye of Agamotto · Masterplan aus der Storyline wählen", options, choose, ctx.hero, "storyline")
 
 
-static func _orb_agamotto(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _orb_agamotto(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.log_msg("  Orb of Agamotto deckt den obersten Masterplan auf, solange diese Karte offen ausliegt.")
 
-static func _electroshock_batons(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _electroshock_batons(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var steps := []
 	for i in game.neighbors(hero.location):
@@ -1218,7 +1218,7 @@ static func _electroshock_batons(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-static func _image_projection(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _image_projection(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	var steps := []
 	for hero in game.heroes:
 		steps.append(_swap_hand_story.bind(game, hero, "Image Projection", true))
@@ -1226,7 +1226,7 @@ static func _image_projection(game, _p: Dictionary, _ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-static func _remove_top_real_plan(game) -> void:
+static func _remove_top_real_plan(game: GameController) -> void:
 	for i in game.villain.deck.size():
 		var card: MasterPlanCard = game.villain.deck.cards[i]
 		if not game.gauntlet.marker(card):
@@ -1235,29 +1235,29 @@ static func _remove_top_real_plan(game) -> void:
 			game.log_msg("  Image Projection · Ein Masterplan wird aus dem Spiel entfernt.")
 			return
 
-static func _astral_projection(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _astral_projection(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.turn["astral_projection"] = true
 
 
-static func _empathic_manipulation(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _empathic_manipulation(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.next_bam_cancel = true
 
 
-static func _elongation(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _elongation(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.turn["elongation"] = true
 
 
-static func _appearance_alteration(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _appearance_alteration(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	for symbol in Sym.ACTIONS:
 		game.turn.pool[Sym.WILD] += int(game.turn.pool.get(symbol, 0))
 		game.turn.pool[symbol] = 0
 
 
-static func _morphogenetics(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _morphogenetics(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	_morph_swap(game, ctx.hero, [], [])
 
 
-static func _morph_swap(game, hero: HeroState, used_story: Array, used_hand: Array) -> void:
+static func _morph_swap(game: GameController, hero: HeroState, used_story: Array, used_hand: Array) -> void:
 	var stories := [{"label":"Fertig","value":-1}]
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
@@ -1291,7 +1291,7 @@ static func _morph_swap(game, hero: HeroState, used_story: Array, used_hand: Arr
 		game.ask("Morphogenetics · Handkarte wählen", hands, choose_hand, hero, "option")
 	game.ask("Morphogenetics · Storyline-Karte wählen", stories, choose_story, hero, "option")
 
-static func _master_marksman(game, _p: Dictionary, _ctx: Dictionary) -> void:
+static func _master_marksman(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	var sources := {}
 	var symbols: Array = _shared_symbols(game)
 	for symbol in Sym.ALL:
@@ -1299,18 +1299,18 @@ static func _master_marksman(game, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.turn["marksman_sources"] = sources
 
 
-static func _longshot(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _longshot(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var opposite := posmod(hero.location + int(game.locations.size() / 2.0), game.locations.size())
 	_attack(game, hero, opposite, 2)
 
 
-static func _martial_artist(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _martial_artist(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	hero.martial_artist = true
 
 
-static func _special_ops_training(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _special_ops_training(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := _destinations(game, hero)
 	options.append({"label":"Hier bleiben","value":hero.location})
@@ -1321,7 +1321,7 @@ static func _special_ops_training(game, _p: Dictionary, ctx: Dictionary) -> void
 	game.ask("Special Ops Training · Zielort", options, choose, hero, "location")
 
 
-static func _heavy_firepower(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _heavy_firepower(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	for loc in game.locations:
@@ -1332,12 +1332,12 @@ static func _heavy_firepower(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Heavy Firepower · Zielort wählen", options, choose, hero, "location")
 
 
-static func _precision_shot(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _precision_shot(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	game.turn["precision_shot"] = true
 	var hero: HeroState = ctx.hero
 	_attack(game, hero, hero.location, 4, true)
 
-static func _director_of_shield(game, p: Dictionary, ctx: Dictionary) -> void:
+static func _director_of_shield(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var symbol := str(p.get("symbol", Sym.MOVE))
 	var options := []
 	for hero in game.heroes:
@@ -1370,7 +1370,7 @@ static func _director_of_shield(game, p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Director of S.H.I.E.L.D. · Held wählen", options, choose, ctx.hero, "hero")
 
 
-static func _neutron_targets(game, hero: HeroState) -> Array:
+static func _neutron_targets(game: GameController, hero: HeroState) -> Array:
 	var loc: LocationState = game.locations[hero.location]
 	var options := []
 	if game.villain.location == hero.location and game.can_damage_villain() and game.villain.health > 1:
@@ -1380,7 +1380,7 @@ static func _neutron_targets(game, hero: HeroState) -> Array:
 	return options
 
 
-static func _neutron_disintegrator(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _neutron_disintegrator(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var loc: LocationState = game.locations[hero.location]
 	var choose := func(kind: String):
@@ -1396,7 +1396,7 @@ static func _neutron_disintegrator(game, _p: Dictionary, ctx: Dictionary) -> voi
 	game.ask("Neutron Disintegrator · Gegner wählen", _neutron_targets(game,hero), choose, hero, "option")
 
 
-static func _nice_duck(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _nice_duck(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var loc: LocationState = game.locations[hero.location]
 	var steps := []
@@ -1409,7 +1409,7 @@ static func _nice_duck(game, _p: Dictionary, ctx: Dictionary) -> void:
 		steps.append(_hit.bind(game,hero.location,"villain",2))
 	game._add_steps(steps)
 
-static func _khonshu_power(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _khonshu_power(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var count := 0
 	for entry in game.storyline:
@@ -1418,12 +1418,12 @@ static func _khonshu_power(game, _p: Dictionary, ctx: Dictionary) -> void:
 	_bonus_actions(game,{"tokens":{Sym.WILD:count}},ctx)
 
 
-static func _moon_knight_suit(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _moon_knight_suit(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	hero.moon_knight_suit = true
 
 
-static func _reshuffle_hand(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _reshuffle_hand(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	hero.deck.cards.append_array(hero.hand)
 	hero.hand.clear()
@@ -1431,7 +1431,7 @@ static func _reshuffle_hand(game, _p: Dictionary, ctx: Dictionary) -> void:
 	hero.draw_cards(3)
 
 
-static func _lyla_assistance(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _lyla_assistance(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
 	for loc in game.locations:
@@ -1442,12 +1442,12 @@ static func _lyla_assistance(game, _p: Dictionary, ctx: Dictionary) -> void:
 	game.ask("LYLA Assistance · Zielort wählen",options,choose,hero,"location")
 
 
-static func _enhanced_senses(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _enhanced_senses(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	hero.invulnerable = true
 
 
-static func _claws_2099(game, _p: Dictionary, ctx: Dictionary) -> void:
+static func _claws_2099(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	game.turn["precision_shot"] = true
 	var hero: HeroState = ctx.hero
 	_attack(game,hero,hero.location,2,true)

@@ -13,12 +13,12 @@ const OPS := [
 ]
 
 
-static func register_into(library) -> void:
+static func register_into(library: EffectLibrary) -> void:
 	for op in OPS:
 		library.register(op, execute.bind(op))
 
 
-static func _choose(g, targets: Array, amount: int, crisis := false) -> void:
+static func _choose(g: GameController, targets: Array, amount: int, crisis := false) -> void:
 	if amount <= 0:
 		return
 	var prompt := "Wer erhält eine Krise?" if crisis else "Wer erleidet %d Schaden?" % amount
@@ -34,7 +34,7 @@ static func _choose(g, targets: Array, amount: int, crisis := false) -> void:
 	g.ask(prompt, choices, apply, null, "hero")
 
 
-static func _nearest_crisis(g, index: int) -> void:
+static func _nearest_crisis(g: GameController, index: int) -> void:
 	for i in g.locations.size():
 		var targets := Rules.present(g, (index + i) % g.locations.size())
 		if not targets.is_empty():
@@ -42,14 +42,14 @@ static func _nearest_crisis(g, index: int) -> void:
 			return
 
 
-static func _damage(g, targets: Array, amount: int) -> void:
+static func _damage(g: GameController, targets: Array, amount: int) -> void:
 	var steps := []
 	for h in targets:
 		steps.append(g.damage_hero.bind(h, amount))
 	g._add_steps(steps)
 
 
-static func _split_two(g, targets: Array) -> void:
+static func _split_two(g: GameController, targets: Array) -> void:
 	var choices := []
 	for i in targets.size():
 		for j in range(i, targets.size()):
@@ -63,7 +63,7 @@ static func _split_two(g, targets: Array) -> void:
 	g.ask("Lizard · 2 Schaden verteilen", choices, split)
 
 
-static func _discard(g, loc: LocationState, token: String, all := false) -> int:
+static func _discard(g: GameController, loc: LocationState, token: String, all := false) -> int:
 	var n := 0
 	while loc.remove_token(token):
 		n += 1
@@ -76,7 +76,7 @@ static func _discard(g, loc: LocationState, token: String, all := false) -> int:
 	return n
 
 
-static func _rhino(g, targets: Array) -> void:
+static func _rhino(g: GameController, targets: Array) -> void:
 	var distance: int = g.villain.steps_moved
 	if distance == 0:
 		return
@@ -88,12 +88,12 @@ static func _rhino(g, targets: Array) -> void:
 	g._add_steps(steps)
 
 
-static func _push_if_damaged(g, h: HeroState, before: int) -> void:
+static func _push_if_damaged(g: GameController, h: HeroState, before: int) -> void:
 	if h.hand.size() < before:
 		g.move_hero(h, (h.location + 1) % g.locations.size())
 
 
-static func _venom(g, targets: Array) -> void:
+static func _venom(g: GameController, targets: Array) -> void:
 	var steps := []
 	for h in targets:
 		steps.append(g.damage_hero.bind(h, 2 if g.crisis_tokens.has(h) else 1))
@@ -102,12 +102,12 @@ static func _venom(g, targets: Array) -> void:
 	g._add_steps(steps)
 
 
-static func _give_if_present(g, h: HeroState) -> void:
+static func _give_if_present(g: GameController, h: HeroState) -> void:
 	if not h.ko:
 		g.add_crisis(h)
 
 
-static func _kang(g) -> void:
+static func _kang(g: GameController) -> void:
 	if not g.villain.in_play:
 		g.queue_effects([{"op":"spawn", "where":"all"}], {})
 	else:
@@ -115,7 +115,7 @@ static func _kang(g) -> void:
 			{"location":g.villain.location})
 
 
-static func _place_threat(g, origin: int, passive := "") -> void:
+static func _place_threat(g: GameController, origin: int, passive := "") -> void:
 	var v: VillainState = g.villain
 	var distance := Rules.next_location(g, origin, func(l): return not l.has_active_threat())
 	if distance == 0:
@@ -136,7 +136,7 @@ static func _place_threat(g, origin: int, passive := "") -> void:
 		return
 
 
-static func _hela_overflow(g, index: int) -> void:
+static func _hela_overflow(g: GameController, index: int) -> void:
 	for loc in g.locations:
 		if loc.has_passive("fenris"):
 			loc.threat.requirements[Sym.ATTACK] += 1
@@ -145,7 +145,7 @@ static func _hela_overflow(g, index: int) -> void:
 	_place_threat(g, index, "necroswords")
 
 
-static func _kraven(g, loc: LocationState) -> void:
+static func _kraven(g: GameController, loc: LocationState) -> void:
 	var candidate := func(l): return not l.has_active_threat() and not Rules.present(g, l.index).is_empty()
 	var distance := Rules.next_location(g, loc.index, candidate)
 	var dest: LocationState = g.locations[(loc.index + distance) % g.locations.size()]
@@ -164,7 +164,7 @@ static func _infect(loc: LocationState, all: bool) -> void:
 				break
 
 
-static func _carnage_overflow(g, origin: int) -> void:
+static func _carnage_overflow(g: GameController, origin: int) -> void:
 	var maximum := Rules.most_civilians(g)
 	if maximum == 0:
 		return
@@ -177,14 +177,14 @@ static func _carnage_overflow(g, origin: int) -> void:
 	g.advance_plot(count)
 
 
-static func _replace(g, loc: LocationState, free_first := false) -> void:
+static func _replace(g: GameController, loc: LocationState, free_first := false) -> void:
 	if free_first and loc.free_slots() > 0:
 		g.add_crisis(loc)
 	elif not loc.tokens.is_empty() and loc.remove_token(loc.tokens.front(), 0):
 		g.add_crisis(loc)
 
 
-static func _story_count(g, op: String, before_current: bool) -> int:
+static func _story_count(g: GameController, op: String, before_current: bool) -> int:
 	var count := 0
 	for i in g.storyline.size() - int(before_current):
 		var entry: Dictionary = g.storyline[i]
@@ -195,7 +195,7 @@ static func _story_count(g, op: String, before_current: bool) -> int:
 	return count
 
 
-static func _symbols(g, symbol: String) -> int:
+static func _symbols(g: GameController, symbol: String) -> int:
 	var index: int = g.storyline.size()
 	var count := 0
 	for i in 2:
@@ -207,7 +207,7 @@ static func _symbols(g, symbol: String) -> int:
 	return count
 
 
-static func _technopathy(g) -> void:
+static func _technopathy(g: GameController) -> void:
 	if not g.heroes.any(func(h): return not h.ko and h.total_tokens() > 0):
 		Rules.flip_heroes(g, 2)
 		return
@@ -223,7 +223,7 @@ static func _technopathy(g) -> void:
 		{"label":"2 Heldenkarten umdrehen","value":true}], decide)
 
 
-static func execute(g, _params: Dictionary, ctx: Dictionary, op: String) -> void:
+static func execute(g: GameController, _params: Dictionary, ctx: Dictionary, op: String) -> void:
 	var v: VillainState = g.villain
 	var i := int(ctx.get("location", v.location))
 	var loc: LocationState = g.locations[i]

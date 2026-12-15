@@ -1,0 +1,148 @@
+extends SceneTree
+## Replay regression test: plays deterministic bot games and compares one digest per game
+## with tests/replay_expected.txt. A digest covers the full log, every bot choice, every
+## presentation cue (paced games) and the final state, so any change to rules, log text,
+## cue order or setup shows up here.
+##
+## Check:   godot --headless --path . --script res://tests/replay_test.gd
+## Record:  godot --headless --path . --script res://tests/replay_test.gd -- --record
+## Record only after an intended change of rules, texts or cues, and say so in the commit.
+
+const Bot := preload("res://tests/bot.gd")
+const Campaign := preload("res://scripts/core/gauntlet.gd")
+const EXPECTED := "res://tests/replay_expected.txt"
+const SEEDS := 30
+const MAX_STEPS := 4000
+const CAMPAIGN_FINAL := {"opponents": ["black_dwarf", "ebony_maw", "proxima_midnight"],
+	"stones": ["stone_mind", "stone_power", "stone_reality", "stone_space", "stone_soul"],
+	"unlocked": [1, 2, 3, 4, 7]}
+
+var _events: PackedStringArray = []
+
+
+func _init() -> void:
+	var lines := _play_all()
+	if OS.get_cmdline_user_args().has("--record"):
+		var file := FileAccess.open(EXPECTED, FileAccess.WRITE)
+		file.store_string("\n".join(lines) + "\n")
+		file.close()
+		print("REPLAY_RECORDED · %d games" % lines.size())
+		quit(0)
+		return
+	var expected := FileAccess.get_file_as_string(EXPECTED).strip_edges().split("\n")
+	var mismatches := 0
+	for i in maxi(lines.size(), expected.size()):
+		var got := lines[i] if i < lines.size() else "<missing>"
+		var want := expected[i] if i < expected.size() else "<missing>"
+		if got != want:
+			mismatches += 1
+			if mismatches <= 10:
+				printerr("Replay differs: expected '%s', got '%s'" % [want, got])
+	if mismatches > 0:
+		printerr("REPLAY_TEST_FAILED · %d of %d games differ" % [mismatches, expected.size()])
+		quit(1)
+		return
+	print("REPLAY_TEST_OK · %d games identical" % lines.size())
+	quit(0)
+
+
+func _play_all() -> PackedStringArray:
+	var db := ContentDB.new()
+	db.load_all()
+	var original: Dictionary = db.scenario.duplicate(true)
+	var heroes: Array = db.heroes.keys()
+	heroes.sort()
+	var villains: Array = db.villains.keys()
+	villains.sort()
+	var lines: PackedStringArray = []
+	var hero_cursor := 0
+	for villain_index in villains.size():
+		var villain_id: String = villains[villain_index]
+		for s in SEEDS:
+			var team: Array = []
+			for i in 2 + s % 3:
+				team.append(heroes[(hero_cursor + i * 7) % heroes.size()])
+			hero_cursor += 1
+			for paced in [false, true]:
+				db.scenario = original.duplicate(true)
+				db.scenario.villain = villain_id
+				db.scenario.heroes = team
+				var label := "%s/%d/%s" % [villain_id, s, "paced" if paced else "rules"]
+				lines.append(_play(db, 1000 + s * 31 + villain_index, paced, label))
+	# Gauntlet campaign: a first match against every candidate, then the finale.
+	var campaign: Array = []
+	for villain_id in Campaign.candidates(db, {}):
+		campaign.append([{}, villain_id])
+	campaign.append([CAMPAIGN_FINAL, "thanos"])
+	for k in campaign.size():
+		var entry: Array = campaign[k]
+		for s in 3:
+			db.scenario = original.duplicate(true)
+			var team: Array = [heroes[(k * 5) % heroes.size()], heroes[(k * 5 + 11) % heroes.size()],
+				heroes[(k * 5 + 23) % heroes.size()]]
+			db.scenario.heroes = team.slice(0, 2 + s % 2)
+			var label := "gauntlet/%s/%d" % [entry[1], s]
+			if not Campaign.configure(db, entry[0], entry[1]):
+				lines.append(label + " not configurable")
+				continue
+			lines.append(_play(db, 7000 + k * 13 + s, s == 1, label))
+	return lines
+
+
+func _play(db: ContentDB, seed_value: int, paced: bool, label: String) -> String:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value * 7919
+	var game := GameController.new()
+	_events.clear()
+	if paced:
+		game.paced = true
+		game.presentation.connect(func(event: Dictionary) -> void: _events.append(_serialize(event)))
+	game.setup(db, seed_value)
+	var steps := 0
+	var trail: PackedStringArray = []
+	while not game.game_over and steps < MAX_STEPS:
+		steps += 1
+		if game.waiting:
+			game.resume_presentation()
+			continue
+		if not game.pending.is_empty():
+			var pick := rng.randi_range(0, game.pending["options"].size() - 1)
+			trail.append("c%d" % pick)
+			game.resolve_choice(pick)
+			continue
+		var actions := game.get_actions()
+		if actions.is_empty():
+			trail.append("no actions")
+			break
+		var action := Bot.choose(game, actions, rng)
+		trail.append(_serialize(action))
+		game.perform(action)
+	var state: Array = [game.game_over, game.won, game.game_over_reason, game.storyline.size(),
+		game.villain.health, game.missions_completed, game.rescued_total, game.defeated_total]
+	for hero in game.heroes:
+		state.append([hero.id, hero.location, hero.hand.size(), hero.ko])
+	for loc in game.locations:
+		state.append([loc.id, loc.tokens, loc.has_active_threat()])
+	var blob := "\n".join(game.log_lines) + "|" + "\n".join(trail) + "|" + "\n".join(_events) + "|" + _serialize(state)
+	return "%s %s steps=%d won=%s" % [label, blob.md5_text().left(16), steps, game.won]
+
+
+func _serialize(value: Variant) -> String:
+	if value is Dictionary:
+		var keys: Array = value.keys()
+		keys.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a) < str(b))
+		var parts: PackedStringArray = []
+		for key in keys:
+			parts.append(str(key) + ":" + _serialize(value[key]))
+		return "{" + ",".join(parts) + "}"
+	if value is Array:
+		var parts: PackedStringArray = []
+		for item in value:
+			parts.append(_serialize(item))
+		return "[" + ",".join(parts) + "]"
+	if value is Callable:
+		return "<callable %s>" % value.get_method()
+	if value is Object:
+		var object: Object = value
+		return "<%s:%s:%s:%s>" % [object.get_class(), object.get("id"), object.get("index"), object.get("name")]
+	return str(value)

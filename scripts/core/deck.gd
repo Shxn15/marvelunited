@@ -18,13 +18,13 @@ func shuffle(rng: RandomNumberGenerator) -> void:
 		cards[j] = tmp
 
 
-func draw():
+func draw() -> Variant:
 	if cards.is_empty():
 		return null
 	return cards.pop_front()
 
 
-func put_bottom(card) -> void:
+func put_bottom(card: Variant) -> void:
 	cards.push_back(card)
 
 

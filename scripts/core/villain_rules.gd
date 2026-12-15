@@ -2,7 +2,7 @@ extends RefCounted
 ## Rules shared between setup, the master plan queue and the players' turns.
 ## Keep the last board index as an anchor while Hela or Kang is off the board.
 
-static func setup(g, threats: Array, start: int) -> void:
+static func setup(g: GameController, threats: Array, start: int) -> void:
 	var v: VillainState = g.villain
 	v.hero_start = start
 	var cards := v.deck.cards
@@ -41,11 +41,11 @@ static func setup(g, threats: Array, start: int) -> void:
 		g.log_msg("  " + v.setup_text)
 
 
-static func present(g, index: int) -> Array:
+static func present(g: GameController, index: int) -> Array:
 	return g.heroes_at(index).filter(func(h): return not h.ko and not h.eliminated)
 
 
-static func next_location(g, start: int, predicate: Callable, direction := 1) -> int:
+static func next_location(g: GameController, start: int, predicate: Callable, direction := 1) -> int:
 	# Return distance, so a charge ending at its origin is a full lap.
 	for distance in range(1, g.locations.size() + 1):
 		var index := posmod(start + direction * distance, g.locations.size())
@@ -54,14 +54,14 @@ static func next_location(g, start: int, predicate: Callable, direction := 1) ->
 	return 0
 
 
-static func most_civilians(g) -> int:
+static func most_civilians(g: GameController) -> int:
 	var count := 0
 	for loc in g.locations:
 		count = maxi(count, loc.count(Sym.CIVILIAN))
 	return count
 
 
-static func choose_place(g, indices: Array, prompt: String, callback: Callable) -> void:
+static func choose_place(g: GameController, indices: Array, prompt: String, callback: Callable) -> void:
 	var options := []
 	for i in indices:
 		if not options.any(func(o): return o.value == i):
@@ -69,7 +69,7 @@ static func choose_place(g, indices: Array, prompt: String, callback: Callable) 
 	g.ask(prompt, options, callback, null, "location")
 
 
-static func _most_cards(g, callback: Callable) -> void:
+static func _most_cards(g: GameController, callback: Callable) -> void:
 	var n := -1
 	var targets := []
 	for h in g.heroes:
@@ -84,7 +84,7 @@ static func _most_cards(g, callback: Callable) -> void:
 		choose_place(g, targets, "Hela · Wer hat die meisten Handkarten?", callback)
 
 
-static func enter_hela(g) -> void:
+static func enter_hela(g: GameController) -> void:
 	_most_cards(g, func(index: int):
 		g.villain.in_play = true
 		g.villain.location = index
@@ -92,7 +92,7 @@ static func enter_hela(g) -> void:
 		g._add_steps([g.trigger_bam.bind(false)]))
 
 
-static func _time_master(g, card: MasterPlanCard) -> void:
+static func _time_master(g: GameController, card: MasterPlanCard) -> void:
 	var v: VillainState = g.villain
 	if v.in_play:
 		v.in_play = false
@@ -118,7 +118,7 @@ static func _time_master(g, card: MasterPlanCard) -> void:
 	choose_place(g, targets, "Kang · Ort mit den meisten Helden wählen", enter)
 
 
-static func move(g, card: MasterPlanCard) -> void:
+static func move(g: GameController, card: MasterPlanCard) -> void:
 	var v: VillainState = g.villain
 	var start := v.location
 	var distance := card.move
@@ -203,7 +203,7 @@ static func move(g, card: MasterPlanCard) -> void:
 	g._arrive(posmod(start + distance * direction, n), distance, direction, card.movement_text)
 
 
-static func on_ko(g, h: HeroState) -> void:
+static func on_ko(g: GameController, h: HeroState) -> void:
 	var v: VillainState = g.villain
 	if v.ko_limit > 0:
 		h.ko_tokens += 1
@@ -243,7 +243,7 @@ static func on_ko(g, h: HeroState) -> void:
 	g.trigger_bam(false)
 
 
-static func check_elimination(g, h: HeroState) -> void:
+static func check_elimination(g: GameController, h: HeroState) -> void:
 	var limit: int = g.villain.crisis_limit
 	if h.eliminated or limit == 0 or int(g.crisis_tokens.get(h, 0)) < limit:
 		return
@@ -254,7 +254,7 @@ static func check_elimination(g, h: HeroState) -> void:
 		g._lose("Venom hat alle Helden ausgeschaltet.")
 
 
-static func finish_effects(g, h: HeroState) -> void:
+static func finish_effects(g: GameController, h: HeroState) -> void:
 	if h.ko:
 		return
 	# Cover the card that was played, before a location can exchange it or
@@ -269,7 +269,7 @@ static func finish_effects(g, h: HeroState) -> void:
 		g.damage_hero(h, 1)
 
 
-static func cover_symbols(g, h: HeroState, entry: Dictionary) -> void:
+static func cover_symbols(g: GameController, h: HeroState, entry: Dictionary) -> void:
 	if not g.crisis_tokens.has(h) or entry.is_empty():
 		return
 	var symbols: Array = g.story_symbols(entry)
@@ -287,7 +287,7 @@ static func cover_symbols(g, h: HeroState, entry: Dictionary) -> void:
 	g.ask("Zemo · Welches Symbol wird verdeckt?", options, cover, h)
 
 
-static func flip_heroes(g, count: int) -> void:
+static func flip_heroes(g: GameController, count: int) -> void:
 	for entry in g.storyline:
 		if count <= 0:
 			break
@@ -299,7 +299,7 @@ static func flip_heroes(g, count: int) -> void:
 	check_storyline(g)
 
 
-static func check_storyline(g) -> void:
+static func check_storyline(g: GameController) -> void:
 	if g.villain.id != "modok":
 		return
 	var any := false

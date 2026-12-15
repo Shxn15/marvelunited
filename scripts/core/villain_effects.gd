@@ -13,11 +13,11 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("dark_schemes", _dark_schemes)
 
 
-static func _present(game, index: int) -> Array:
+static func _present(game: GameController, index: int) -> Array:
 	return game.heroes_at(index).filter(func(h): return not h.ko)
 
 
-static func _discard(game, loc: LocationState, civilians_only: bool) -> void:
+static func _discard(game: GameController, loc: LocationState, civilians_only: bool) -> void:
 	var count := loc.count(Sym.CIVILIAN) if civilians_only else loc.tokens.size()
 	if count == 0:
 		return
@@ -31,7 +31,7 @@ static func _discard(game, loc: LocationState, civilians_only: bool) -> void:
 	game.cue({"kind":"discard_tokens", "location":loc.index, "message":message})
 
 
-static func _hail_hydra(game, _params: Dictionary, _ctx: Dictionary) -> void:
+static func _hail_hydra(game: GameController, _params: Dictionary, _ctx: Dictionary) -> void:
 	var steps := []
 	var fear := 0
 	var targets := []
@@ -47,14 +47,14 @@ static func _hail_hydra(game, _params: Dictionary, _ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-static func _insurgency(game, _params: Dictionary, _ctx: Dictionary) -> void:
+static func _insurgency(game: GameController, _params: Dictionary, _ctx: Dictionary) -> void:
 	var count := 0
 	for hero in game.heroes:
 		count += int(game.crisis_tokens.get(hero, 0))
 	game.advance_plot(count)
 
 
-static func _brainwashing(game, _params: Dictionary, ctx: Dictionary) -> void:
+static func _brainwashing(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var steps := []
 	for index in [ctx.location] + game.neighbors(ctx.location):
 		for h in _present(game, index):
@@ -62,14 +62,14 @@ static func _brainwashing(game, _params: Dictionary, ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-static func _subversion(game, _params: Dictionary, ctx: Dictionary) -> void:
+static func _subversion(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var loc: LocationState = game.locations[ctx.location]
 	var count := loc.tokens.size()
 	_discard(game, loc, false)
 	game._add_steps([game.advance_plot.bind(count)])
 
 
-static func _henchman(game, params: Dictionary, ctx: Dictionary) -> void:
+static func _henchman(game: GameController, params: Dictionary, ctx: Dictionary) -> void:
 	var targets := _present(game, ctx.location)
 	if targets.is_empty():
 		return
@@ -90,7 +90,7 @@ static func _henchman(game, params: Dictionary, ctx: Dictionary) -> void:
 	game.ask("%s in %s · Schaden verhindern?" % [ctx.threat.name, game.locations[ctx.location].name], options, resolve)
 
 
-static func _copycat(game, params: Dictionary, ctx: Dictionary) -> void:
+static func _copycat(game: GameController, params: Dictionary, ctx: Dictionary) -> void:
 	# Nur die gedruckten Symbole der letzten zwei Heldenkarten zählen.
 	var count := 0
 	var remaining := 2
@@ -108,6 +108,6 @@ static func _copycat(game, params: Dictionary, ctx: Dictionary) -> void:
 	game._add_steps(steps)
 
 
-static func _dark_schemes(game, _params: Dictionary, ctx: Dictionary) -> void:
+static func _dark_schemes(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	if _present(game, ctx.location).is_empty():
 		game.add_crisis(game.locations[ctx.location])

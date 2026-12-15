@@ -28,6 +28,7 @@ declare -A MARKERS=(
   [new_heroes_test]=NEW_HEROES_TEST_OK
   [playback_test]=PLAYBACK_TEST_OK
   [release_test]=RELEASE_TEST_OK
+  [replay_test]=REPLAY_TEST_OK
   [resource_scope_test]=RESOURCE_SCOPE_OK
   [selection_scaling_test]=SELECTION_SCALING_OK
   [sim_test]=SIM_TEST_OK

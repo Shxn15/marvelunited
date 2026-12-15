@@ -2,6 +2,7 @@ extends SceneTree
 ## Headless-Test: spielt viele Partien mit zufaelligen Entscheidungen durch.
 ## Aufruf: godot --headless --script res://tests/sim_test.gd
 
+const Bot := preload("res://tests/bot.gd")
 const GAMES := 200
 const MAX_STEPS := 3000
 
@@ -42,7 +43,7 @@ func _init() -> void:
 				continue
 			var actions := game.get_actions()
 			assert(not actions.is_empty(), "Keine Aktionen verfuegbar (Partie %d)" % g)
-			game.perform(_greedy(game, actions, rng))
+			game.perform(Bot.choose(game, actions, rng))
 		assert(game.game_over, "Partie %d endet nicht (Schritte: %d)" % [g, steps])
 		total_turns += game.storyline.size()
 		if game.won:
@@ -91,45 +92,6 @@ func _test_rapid_attacks(comic: bool) -> void:
 	assert(not game.waiting and game.rapid_attack_slots.is_empty())
 	assert(game.missions[0].progress == 3 and game.journal.size() == 3)
 	assert(game.remaining(Sym.ATTACK) + game.remaining(Sym.WILD) == 0)
-
-
-## Einfacher Bot: bevorzugt Schurke > Bedrohung > Handlanger/Zivilisten > Spezial > sinnvolle Bewegung.
-func _greedy(game: GameController, actions: Array, rng: RandomNumberGenerator) -> Dictionary:
-	var best: Dictionary = actions[0]
-	var best_score := -1000.0
-	for a in actions:
-		var score := rng.randf()
-		match a["kind"]:
-			"play":
-				var c: HeroCard = game.active_hero().hand[a["index"]]
-				score += c.symbols.size() * 2 + (1 if c.has_special() else 0)
-			"attack_villain":
-				score += 100
-			"clear_crisis", "free_hostage":
-				score += 80
-			"threat":
-				score += 60
-			"attack_thug", "rescue":
-				score += 50
-			"special":
-				score += 40
-			"move":
-				var l: LocationState = game.locations[a["to"]]
-				score += 10 + l.tokens.size() * 3 + (8 if l.has_active_threat() else 0)
-				if game.can_damage_villain():
-					var n := game.locations.size()
-					var d_now: int = absi(game.active_hero().location - game.villain.location)
-					var d_new: int = absi(int(a["to"]) - game.villain.location)
-					d_now = mini(d_now, n - d_now)
-					d_new = mini(d_new, n - d_new)
-					if d_new < d_now:
-						score += 70
-			"end_turn":
-				score += 5 if a["use_location"] else 0
-		if score > best_score:
-			best_score = score
-			best = a
-	return best
 
 
 func _check_invariants(game: GameController) -> void:
