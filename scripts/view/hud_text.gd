@@ -31,7 +31,7 @@ static func villain_summary(game: GameController) -> Dictionary:
 		plot = "ABWESEND"
 	var hp_label := "LEBEN   %d / %d" % [v.health, v.max_health]
 	var s := ""
-	if v.id == "dormammu":
+	if v.invulnerable:
 		life = "∞"
 		hp_label = "UNVERWUNDBAR"
 		s = "Übersteht den letzten Masterplan."
@@ -57,7 +57,7 @@ static func villain_summary(game: GameController) -> Dictionary:
 	if v.protected_by_location_crises:
 		s += "\n[color=#82d6ff][b]KRISEN[/b][/color]   " + v.description
 	var overview := "%s\nMasterplan: %d Karten\nNächster Schurkenzug: %d / %d\nBAM!: %s\nÜberlauf: %s" % [v.name, v.deck.size(), game.hero_cards_since_villain, game.effective_villain_interval(), v.bam_text, v.overflow_text]
-	if v.id not in ["ultron","red_skull","taskmaster"]:
+	if v.show_description:
 		s += "\n" + v.description
 		overview += "\n" + plot + "\n" + v.description
 		tooltip += "\n" + v.description

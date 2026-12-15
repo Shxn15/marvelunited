@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/ronan/dashboard.webp",
   "back": "res://assets/textures/ronan/back.webp",
   "description": "Jedes K.O. gibt einen K.O.-Marker. Bei vier Markern verliert die Gruppe.",
+  "ko_limit": {"base": 4},
   "health": {
     "2": 5,
     "3": 9,
@@ -19,6 +20,7 @@
     ]
   },
   "overflow": {
+    "per_token": "always",
     "text": "Für jeden fehlenden Platz 1 Schaden einem beliebigen Helden zuweisen.",
     "effects": [
       {

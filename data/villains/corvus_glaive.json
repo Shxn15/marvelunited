@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/corvus_glaive/dashboard.webp",
   "back": "res://assets/textures/corvus_glaive/back.webp",
   "description": "Jedes K.O. gibt einen K.O.-Marker. Bei so vielen Markern wie Helden verliert ihr.",
+  "ko_limit": {"per_hero": 1},
   "health": {
     "2": 5,
     "3": 8,

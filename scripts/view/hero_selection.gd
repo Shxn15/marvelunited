@@ -603,7 +603,7 @@ func _refresh() -> void:
 	_foe_info.text = v.description
 	_foe_bam.text = v.bam.text
 	_foe_health.text = "%d LP  /  %d HELDEN" % [v.health[str(_count)],_count]
-	if v.id == "dormammu":
+	if v.get("invulnerable", false):
 		_foe_health.text = "%d MASTERPLÄNE" % (8 + _count)
 	_foe_info.add_theme_font_size_override("font_size", 16 if v.description.length() > 137 else 19)
 	_foe_info.tooltip_text = v.description + "\n" + str(v.get("setup_text", ""))

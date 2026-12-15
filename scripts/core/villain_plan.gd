@@ -19,7 +19,7 @@ static func placements(card: MasterPlanCard, origin: int, count: int) -> Array[D
 
 
 static func can_take_damage(villain_damageable: bool, villain: VillainState, locations: Array, crisis_tokens: Dictionary) -> bool:
-	if not villain_damageable or not villain.in_play or villain.id == "dormammu" or villain.hostages > 0:
+	if not villain_damageable or not villain.in_play or villain.invulnerable or villain.hostages > 0:
 		return false
 	for loc in locations:
 		if villain.protected_by_location_crises and crisis_tokens.has(loc):

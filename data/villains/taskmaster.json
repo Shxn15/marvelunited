@@ -6,6 +6,7 @@
   "back": "res://assets/textures/taskmaster/back.webp",
   "threat_back": "res://assets/textures/taskmaster/threat_back.webp",
   "description": "Jede Krise an einem Ort schützt Taskmaster. An leeren Orten entfernt eine Heldentat oder ein Angriff je eine Krise.",
+  "show_description": false,
   "health": {
     "2": 2,
     "3": 4,
@@ -13,6 +14,7 @@
   },
   "protected_by_location_crises": true,
   "bam": {
+    "threats_from_board_start": true,
     "text": "Jeder Held an Taskmasters Ort erleidet 1 Schaden. Lege dort 1 Krise ab.",
     "effects": [
       {
@@ -27,6 +29,7 @@
     ]
   },
   "overflow": {
+    "per_token": "always",
     "text": "Lege für jeden nicht platzierten Marker 1 Krise an diesen Ort.",
     "effects": [
       {

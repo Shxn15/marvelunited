@@ -6,6 +6,7 @@
   "back": "res://assets/textures/red_skull/back.webp",
   "threat_back": "res://assets/textures/red_skull/threat_back.webp",
   "description": "Bei 20 Furcht verlieren die Helden. Überlauf und HYDRA treiben die Leiste voran.",
+  "show_description": false,
   "health": {
     "2": 4,
     "3": 8,
@@ -32,6 +33,7 @@
     }
   },
   "bam": {
+    "threats_from_board_start": true,
     "text": "Jeder Held an Red Skulls Ort erleidet 1 Schaden. Die Furcht steigt um 2.",
     "effects": [
       {
@@ -46,6 +48,7 @@
     ]
   },
   "overflow": {
+    "per_token": "always",
     "text": "Die Furcht steigt für jeden nicht platzierten Marker um 1.",
     "effects": [
       {

@@ -27,6 +27,8 @@
     ]
   },
   "overflow": {
+    "only": "thug",
+    "per_token": "with_civilians",
     "text": "Je fehlendem Handlanger den ersten Zivilisten umwandeln. Fehlt ein Zivilist, einen zusätzlichen Masterplan spielen.",
     "effects": [
       {

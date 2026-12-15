@@ -9,7 +9,18 @@ var model := ""
 var texture := ""
 var dashboard := ""
 var overflow_clockwise := false
+## Overflow effect once per missing slot instead of once per location and plan:
+## "always", "civilian" (only for civilians) or "with_civilians" (location still holds one).
+var overflow_per_token := ""
+## Only this token type triggers the overflow effect (empty = every token).
+var overflow_only := ""
 var full_board_loss := false
+## Cannot take damage; the heroes win by surviving the last normal master plan.
+var invulnerable := false
+## BAM! threats resolve clockwise from the first location instead of the villain's.
+var bam_threats_from_board_start := false
+## Append the dashboard description to the HUD summary and tooltips.
+var show_description := true
 var description := ""
 var location := 0
 var health := 10
@@ -57,10 +68,15 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	var bam: Dictionary = d.get("bam", {})
 	v.bam_text = str(bam.get("text", ""))
 	v.bam_effects = bam.get("effects", []).duplicate(true)
+	v.bam_threats_from_board_start = bam.get("threats_from_board_start", false)
 	var overflow: Dictionary = d.get("overflow", {})
 	v.overflow_clockwise = overflow.get("clockwise", false)
 	v.overflow_text = str(overflow.get("text", ""))
 	v.overflow_effects = overflow.get("effects", []).duplicate(true)
+	v.overflow_per_token = str(overflow.get("per_token", ""))
+	v.overflow_only = str(overflow.get("only", ""))
+	v.invulnerable = d.get("invulnerable", false)
+	v.show_description = d.get("show_description", true)
 	var plot: Dictionary = d.get("plot", {})
 	v.plot_name = str(plot.get("name", ""))
 	v.plot_text = str(plot.get("text", ""))
@@ -74,8 +90,23 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.deck = Deck.new(cards)
 	v.setup_text = str(d.get("setup_text", ""))
 	v.first_card = str(d.get("first_card", ""))
-	match v.id:
-		"venom": v.crisis_limit = 12 - 2 * hero_count
-		"ronan": v.ko_limit = 4
-		"bullseye", "corvus_glaive": v.ko_limit = hero_count
+	v.crisis_limit = _per_team(d.get("crisis_limit", {}), hero_count)
+	v.ko_limit = _per_team(d.get("ko_limit", {}), hero_count)
 	return v
+
+
+## {"base": b, "per_hero": p} -> b + p * hero count; a missing entry means no limit (0).
+static func _per_team(rule: Dictionary, hero_count: int) -> int:
+	return int(rule.get("base", 0)) + int(rule.get("per_hero", 0)) * hero_count
+
+
+## Whether an overflow at `loc` resolves once for this token rather than once per location.
+func overflow_counts_each_token(token: String, loc: LocationState) -> bool:
+	match overflow_per_token:
+		"always":
+			return true
+		"civilian":
+			return token == Sym.CIVILIAN
+		"with_civilians":
+			return loc.count(Sym.CIVILIAN) > 0
+	return false

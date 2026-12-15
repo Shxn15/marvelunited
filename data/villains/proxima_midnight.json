@@ -25,6 +25,7 @@
     ]
   },
   "overflow": {
+    "per_token": "civilian",
     "text": "Bei Handlangern 1 Schaden für jeden Helden bei Proxima. Für jeden fehlenden Zivilisten die Leiste um 1 erhöhen.",
     "effects": [
       {

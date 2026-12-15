@@ -5,12 +5,14 @@
   "model": "res://assets/models/ultron.glb",
   "texture": "",
   "description": "Wenn alle Plätze an allen Orten belegt sind, gewinnt Ultron.",
+  "show_description": false,
   "health": {
     "2": 4,
     "3": 8,
     "4": 11
   },
   "bam": {
+    "threats_from_board_start": true,
     "text": "Lege 3 Handlanger an Ultrons Ort. Jeder Held dort erleidet 1 Schaden.",
     "effects": [
       {

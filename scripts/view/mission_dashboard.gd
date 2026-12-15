@@ -47,7 +47,7 @@ func build(game: GameController) -> void:
 	health = BoardMesh.label(self, "11", Vector3(-3.44,0.105,-0.63),0.48,0.65,Color.WHITE)
 	health.outline_size = 20
 	health.outline_modulate = TableStyle.INK
-	if v.id == "dormammu":
+	if v.invulnerable:
 		life.hide()
 		health.hide()
 	if v.id in ["kingpin","green_goblin"]:
@@ -59,7 +59,7 @@ func build(game: GameController) -> void:
 	for col in ORDER.size():
 		var x := (col-1)*2.5
 		var reward: String = REWARDS[col]
-		if col == 1 and v.id == "dormammu":
+		if col == 1 and v.invulnerable:
 			reward = "Obersten Masterplan\nentfernen"
 		rewards.append(BoardMesh.label(self,reward,Vector3(x,-0.035,0.68),0.225,2.02,TableStyle.INK))
 		BoardMesh.plate(self,Vector3(1.95,0.02,0.78),Vector3(x,-0.035,2.1),0.09,Color("#279556"))

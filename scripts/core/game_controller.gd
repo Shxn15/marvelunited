@@ -487,7 +487,7 @@ func _end_plan() -> void:
 	plan_bam_cancel = false
 	psionic_protected.clear()
 	villain.resolving = false
-	if villain.id == "dormammu" and not _has_normal_plans():
+	if villain.invulnerable and not _has_normal_plans():
 		_win("Dormammus letzter Masterplan ist überstanden.")
 	elif villain.extra_plans > 0:
 		villain.extra_plans -= 1
@@ -528,7 +528,7 @@ func trigger_bam(include_threats: bool) -> void:
 	queue_effects(villain.bam_effects, {"location": villain.location, "printed":include_threats})
 	if include_threats:
 		# Snapshot before resolving the dashboard (Green Goblin may add a new threat).
-		var first := 0 if villain.id in ["ultron","red_skull","taskmaster"] else villain.location
+		var first := 0 if villain.bam_threats_from_board_start else villain.location
 		for offset in locations.size():
 			var loc: LocationState = locations[(first + offset) % locations.size()]
 			if loc.has_active_threat() and loc.threat.trigger == "bam":
@@ -600,10 +600,9 @@ func place_token(loc_index: int, token: String, spawn_key := "", overflowed: Dic
 		if villain.full_board_loss and locations.all(func(l): return l.free_slots() == 0):
 			_lose("Alle Orte sind vollständig belegt.")
 	else:
-		var per_token := (villain.id == "proxima_midnight" and token == Sym.CIVILIAN) or (villain.id == "thanos" and loc.count(Sym.CIVILIAN) > 0)
-		if villain.id == "thanos" and token != Sym.THUG:
+		if not villain.overflow_only.is_empty() and token != villain.overflow_only:
 			return
-		per_token = per_token or villain.id in ["red_skull", "taskmaster", "ronan", "dormammu"]
+		var per_token := villain.overflow_counts_each_token(token, loc)
 		if not per_token and overflowed.has(loc_index):
 			return
 		if not per_token:
@@ -1308,8 +1307,8 @@ func _mission_progress(counter: String, location: int, slot: int) -> bool:
 					gauntlet.unlock(self, gauntlet.bonus)
 				var rewards: Array = scenario.get("mission_rewards", [])
 				var idx := missions_completed - 1
-				if idx == 1 and villain != null and villain.id == "dormammu":
-					log_msg("  Zweite Mission · Dormammu verliert den obersten Masterplan.")
+				if idx == 1 and villain != null and villain.invulnerable:
+					log_msg("  Zweite Mission · %s verliert den obersten Masterplan." % villain.name)
 					for plan in villain.deck.cards:
 						if not gauntlet.marker(plan):
 							villain.deck.cards.erase(plan)
