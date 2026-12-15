@@ -61,6 +61,12 @@ static func villain_summary(game: GameController) -> Dictionary:
 		s += "\n" + v.description
 		overview += "\n" + plot + "\n" + v.description
 		tooltip += "\n" + v.description
+	var revealed := game.revealed_top_plan()
+	if revealed != null:
+		var plan_text := "\nORB OF AGAMOTTO · " + revealed.describe()
+		s += plan_text
+		overview += plan_text
+		tooltip += plan_text
 	for hero in game.heroes:
 		if hero.eliminated:
 			overview += "\n%s · ausgeschieden" % hero.name

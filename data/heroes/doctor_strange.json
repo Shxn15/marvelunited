@@ -1,0 +1,154 @@
+{
+  "id": "doctor_strange",
+  "name": "Doctor Strange",
+  "color": "#338c99",
+  "model": "",
+  "texture": "",
+  "description": "Doctor Strange",
+  "teams": [
+    "Midnight Sons",
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "doctor_strange_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/01.webp"
+    },
+    {
+      "id": "doctor_strange_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/02.webp"
+    },
+    {
+      "id": "doctor_strange_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/03.webp"
+    },
+    {
+      "id": "doctor_strange_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/04.webp"
+    },
+    {
+      "id": "doctor_strange_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/05.webp"
+    },
+    {
+      "id": "doctor_strange_06",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/06.webp"
+    },
+    {
+      "id": "doctor_strange_07",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/07.webp"
+    },
+    {
+      "id": "doctor_strange_08",
+      "name": "Book of Vishanti",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/08.webp",
+      "special": {
+        "text": "Durchsuche das Masterplan-Deck, entferne optional eine Karte aus dem Spiel und mische das Deck neu.",
+        "effects": [
+          {
+            "op": "book_vishanti"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_strange_09",
+      "name": "Cloak of Levitation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/09.webp",
+      "special": {
+        "text": "Führe entweder einen Angriff an einem Nachbarort oder eine Bewegung aus.",
+        "effects": [
+          {
+            "op": "cloak_levitation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_strange_10",
+      "name": "Dimensional Portal",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/10.webp",
+      "special": {
+        "text": "Bewege dich an einen beliebigen Ort.",
+        "effects": [
+          {
+            "op": "move_hero",
+            "where": "choose_any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_strange_11",
+      "name": "Eye of Agamotto",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_strange/cards/11.webp",
+      "special": {
+        "text": "Du darfst einen Masterplan aus der Storyline zurück ins Masterplan-Deck mischen.",
+        "effects": [
+          {
+            "op": "eye_agamotto"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_strange_12",
+      "name": "Orb of Agamotto",
+      "symbols": [],
+      "art": "res://assets/heroes/doctor_strange/cards/12.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, ist die oberste Masterplan-Karte aufgedeckt.",
+        "effects": [
+          {
+            "op": "orb_agamotto"
+          }
+        ]
+      }
+    }
+  ]
+}

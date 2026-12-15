@@ -42,6 +42,9 @@ var skip_next_plan := false
 var plan_luck_hero: HeroState
 var next_spawn_guard: HeroState
 var plan_spawn_guard: HeroState
+var next_psionic_field := false
+var plan_psionic_field := false
+var psionic_protected: Array = []
 var villain_damageable := false
 var hero_cards_since_villain := 0
 var current_hero := 0
@@ -391,6 +394,7 @@ func blind_plan() -> void:
 		return
 	skip_next_plan = false
 	next_spawn_guard = null
+	next_psionic_field = false
 	storyline.append({"type":"villain", "card":card, "facedown":true})
 	log_msg("  Ein Masterplan wird verdeckt angelegt.")
 	cue({"kind":"notice", "title":villain.name, "message":"Ein zusätzlicher Masterplan wird verdeckt angelegt."})
@@ -423,6 +427,7 @@ func _play_plan() -> void:
 	if skip_next_plan:
 		skip_next_plan = false
 		next_spawn_guard = null
+		next_psionic_field = false
 		turn_started.emit(villain.id, villain.name)
 		storyline.append({"type":"villain", "card":card, "facedown":true})
 		log_msg("  Avatar of Life · Masterplan verdeckt, ohne Effekt.")
@@ -448,6 +453,9 @@ func _play_plan() -> void:
 func _resolve_revealed_plan(card: MasterPlanCard) -> void:
 	plan_spawn_guard = next_spawn_guard
 	next_spawn_guard = null
+	plan_psionic_field = next_psionic_field
+	next_psionic_field = false
+	psionic_protected.clear()
 	villain.resolving = true
 	turn_started.emit(villain.id, villain.name)
 	storyline.append({"type": "villain", "card": card})
@@ -469,6 +477,8 @@ func _resolve_revealed_plan(card: MasterPlanCard) -> void:
 
 func _end_plan() -> void:
 	plan_spawn_guard = null
+	plan_psionic_field = false
+	psionic_protected.clear()
 	villain.resolving = false
 	if villain.id == "dormammu" and not _has_normal_plans():
 		_win("Dormammus letzter Masterplan ist überstanden.")
@@ -748,7 +758,7 @@ func _play_card(index: int) -> void:
 			pool[sym] -= 1
 			turn.pool_spent[sym] = int(turn.pool_spent.get(sym, 0)) + 1,h)
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
-	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster"]:
+	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster", "psionic_field", "orb_agamotto"]:
 		turn["special_used"] = true
 		log_msg("  Aktiver Spezialeffekt: " + card.special_text)
 		queue_effects(card.special_effects, {"hero":h,"location":h.location})
@@ -1288,6 +1298,12 @@ func _offer_bodyguard(h: HeroState, amount: int) -> void:
 func _apply_hero_damage(h: HeroState, amount: int) -> void:
 	if h.ko or h.invulnerable or amount <= 0:
 		return
+	if plan_psionic_field and h not in psionic_protected:
+		psionic_protected.append(h)
+		amount -= 1
+		log_msg("  Psionic Energy Field verhindert einen Schaden bei " + h.name + ".")
+		if amount <= 0:
+			return
 	if protects_last_card(h):
 		amount = mini(amount, maxi(0, h.hand.size() - 1))
 		if amount <= 0:
@@ -1437,3 +1453,16 @@ func _training_card_index(cards: Array, id: String) -> int:
 		if cards[i].id == id:
 			return i
 	return -1
+
+
+func revealed_top_plan() -> MasterPlanCard:
+	if villain == null or villain.deck.is_empty():
+		return null
+	for entry in storyline:
+		if entry.get("type") == "hero" and not entry.get("facedown", false):
+			var card: HeroCard = entry.card
+			if card.special_effects.any(func(effect): return effect.get("op") == "orb_agamotto"):
+				var plan: MasterPlanCard = villain.deck.cards[0]
+				if not gauntlet.marker(plan):
+					return plan
+	return null

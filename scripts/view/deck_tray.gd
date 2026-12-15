@@ -160,7 +160,15 @@ func _draw() -> void:
 			if actor.id != _cover_ids[i]:
 				_cover_ids[i] = actor.id
 				covers[i] = TableStyle.hud_portrait(actor.id)
-			draw_back(self,box,covers[i],tint,actor.name)
+			var revealed: MasterPlanCard = _game.revealed_top_plan() if _hostile else null
+			if revealed != null and not revealed.art.is_empty() and ResourceLoader.exists(revealed.art):
+				var front: Texture2D = load(revealed.art)
+				if front != null:
+					draw_texture_rect(front, box, false)
+				else:
+					draw_back(self,box,covers[i],tint,actor.name)
+			else:
+				draw_back(self,box,covers[i],tint,actor.name)
 	if _hovered >= 0:
 		var label := count_text(_hovered)
 		var w := ceilf(TableStyle.body_font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+24

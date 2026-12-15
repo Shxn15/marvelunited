@@ -92,7 +92,7 @@ func run() -> void:
 	persisted.settings_path = selection._catalog.settings_path
 	persisted.load_favorites()
 	assert(persisted.is_favorite("hero","iron_man"))
-	assert(persisted.sorted_ids(db.heroes,"hero","","Wakanda","",false,0) == ["black_panther","shuri"])
+	assert(persisted.sorted_ids(db.heroes,"hero","","Wakanda","",false,0) == ["black_panther","okoye","shuri"])
 	assert(persisted.sorted_ids(db.heroes,"hero","","","Grundspiel",false,0).size() == 7)
 	selection._hero_search.text = "no matching hero"
 	selection._apply_hero_filters()

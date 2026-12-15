@@ -1,0 +1,139 @@
+{
+  "id": "scarlet_witch",
+  "name": "Scarlet Witch",
+  "color": "#be3652",
+  "model": "",
+  "texture": "",
+  "description": "Scarlet Witch",
+  "teams": [
+    "Avengers"
+  ],
+  "deck": [
+    {
+      "id": "scarlet_witch_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/01.webp"
+    },
+    {
+      "id": "scarlet_witch_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/02.webp"
+    },
+    {
+      "id": "scarlet_witch_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/03.webp"
+    },
+    {
+      "id": "scarlet_witch_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/04.webp"
+    },
+    {
+      "id": "scarlet_witch_05",
+      "name": "Bewegung + Bewegung",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/05.webp"
+    },
+    {
+      "id": "scarlet_witch_06",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/06.webp"
+    },
+    {
+      "id": "scarlet_witch_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/07.webp"
+    },
+    {
+      "id": "scarlet_witch_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/08.webp"
+    },
+    {
+      "id": "scarlet_witch_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/09.webp"
+    },
+    {
+      "id": "scarlet_witch_10",
+      "name": "Chaos Magic",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/scarlet_witch/cards/10.webp",
+      "special": {
+        "text": "Ein anderer Held darf eine Handkarte mit einer eigenen offenen Storyline-Karte tauschen.",
+        "effects": [
+          {
+            "op": "chaos_magic"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_11",
+      "name": "Psionic Energy Blast",
+      "symbols": [],
+      "art": "res://assets/heroes/scarlet_witch/cards/11.webp",
+      "special": {
+        "text": "Führe drei Angriffe gegen einen einzelnen Gegner an einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 3,
+            "single": true,
+            "title": "Psionic Energy Blast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_12",
+      "name": "Psionic Energy Field",
+      "symbols": [],
+      "art": "res://assets/heroes/scarlet_witch/cards/12.webp",
+      "special": {
+        "text": "Verhindere den ersten Schaden, den jeder Held durch den nächsten Masterplan erleidet.",
+        "effects": [
+          {
+            "op": "psionic_field"
+          }
+        ]
+      }
+    }
+  ]
+}

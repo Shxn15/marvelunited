@@ -56,6 +56,7 @@ func run() -> void:
 	test_batch_two_turn_effects()
 	test_plan_heroes()
 	test_protection_heroes()
+	test_magic_heroes()
 	print("NEW_HEROES_TEST_OK")
 	quit()
 
@@ -676,4 +677,40 @@ func test_protection_heroes() -> void:
 	assert(g.locations[1].tokens.size() == 1)
 	g._end_plan()
 	assert(g.plan_spawn_guard == null)
+	g.abandon()
+
+func test_magic_heroes() -> void:
+	for id in ["doctor_strange", "scarlet_witch"]:
+		var hero := HeroState.from_dict(db.heroes[id], 0)
+		assert(hero.deck.size() == 12, id)
+		assert(TableStyle.portrait(id) != null, id)
+		for card in hero.deck.cards:
+			assert(ResourceLoader.exists(card.art), card.id)
+			for effect in card.special_effects:
+				assert(EffectLibrary.new().has_op(effect.op), card.id)
+	var g := fixture("doctor_strange", 12)
+	var plan := MasterPlanCard.new()
+	g.villain.deck.cards = [plan]
+	g.perform({"kind":"play","index":0})
+	assert(g.revealed_top_plan() == plan)
+	g.storyline.back()["facedown"] = true
+	assert(g.revealed_top_plan() == null)
+	g.abandon()
+	g = fixture("doctor_strange", 10)
+	g.perform({"kind":"play","index":0})
+	g.perform({"kind":"special"})
+	choose_value(g, 3)
+	assert(g.active_hero().location == 3)
+	g.abandon()
+	g = fixture("scarlet_witch", 12)
+	g.perform({"kind":"play","index":0})
+	assert(g.next_psionic_field)
+	g._resolve_revealed_plan(plan)
+	assert(g.plan_psionic_field and not g.next_psionic_field)
+	var hero := g.active_hero()
+	var before := hero.hand.size()
+	g.damage_hero(hero,1)
+	assert(hero.hand.size() == before and hero in g.psionic_protected)
+	g._end_plan()
+	assert(not g.plan_psionic_field and g.psionic_protected.is_empty())
 	g.abandon()

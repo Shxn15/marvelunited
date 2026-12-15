@@ -59,6 +59,12 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("dora_milaje", _dora_milaje)
 	library.register("peek_own_deck", _peek_own_deck)
 	library.register("spymaster", _spymaster)
+	library.register("psionic_field", _psionic_field)
+	library.register("chaos_magic", _chaos_magic)
+	library.register("book_vishanti", _book_vishanti)
+	library.register("cloak_levitation", _cloak_levitation)
+	library.register("eye_agamotto", _eye_agamotto)
+	library.register("orb_agamotto", _orb_agamotto)
 
 static func unavailable_reason(game, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:
@@ -181,7 +187,7 @@ static func _remote_attack(game, p: Dictionary, ctx: Dictionary) -> void:
 		if not _targets(game, i, int(p.amount)).is_empty():
 			options.append({"label":game.locations[i].name,"value":i})
 	var hit := func(i: int):
-		_attack(game, hero, i, int(p.amount))
+		_attack(game, hero, i, int(p.amount), bool(p.get("single", false)))
 	if options.is_empty() and game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
 		hit.call(game.neighbors(hero.location)[0])
 	else:
@@ -1033,3 +1039,106 @@ static func _peek_own_deck(game, _p: Dictionary, ctx: Dictionary) -> void:
 		if bottom and not hero.deck.cards.is_empty() and hero.deck.cards[0] == card:
 			hero.deck.put_bottom(hero.deck.draw())
 	game.ask("Accomplished Strategist · " + card.name, [{"label":"Oben lassen","value":false,"art":card.art},{"label":"Unter das Deck legen","value":true,"art":card.art}], choose, hero, "option")
+
+static func _psionic_field(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	game.next_psionic_field = true
+
+
+static func _chaos_magic(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	for other in game.heroes:
+		if other == hero or other.ko or other.eliminated or other.hand.is_empty():
+			continue
+		if game.storyline.any(func(entry): return entry.get("hero") == other and not entry.get("facedown", false)):
+			options.append({"label":other.name,"value":other})
+	var choose_hero := func(other: HeroState):
+		var hands := []
+		for i in other.hand.size():
+			hands.append({"label":other.hand[i].name + " · " + Sym.list_text(other.hand[i].symbols),"value":i,"card_index":i})
+		var choose_hand := func(hand_index: int):
+			var stories := []
+			for i in game.storyline.size():
+				var entry: Dictionary = game.storyline[i]
+				if entry.get("hero") == other and not entry.get("facedown", false):
+					stories.append({"label":"#%d · %s" % [i+1,entry.card.name],"value":i})
+			var swap := func(story_index: int):
+				var entry: Dictionary = game.storyline[story_index]
+				var prior: HeroCard = entry.card
+				entry.card = other.hand[hand_index]
+				other.hand[hand_index] = prior
+				game.log_msg("  Chaos Magic · %s tauscht eine Handkarte mit der Storyline." % other.name)
+			game.ask("Chaos Magic · Storyline-Karte wählen", stories, swap, other, "storyline")
+		game.ask("Chaos Magic · Handkarte wählen", hands, choose_hand, other, "option")
+	game.ask("Chaos Magic · Anderen Helden wählen", options, choose_hero, hero, "hero")
+
+
+# Shuffle only real plans; Infinity Stone marker positions stay fixed.
+static func _shuffle_plans(game) -> void:
+	var slots: Array = []
+	var cards: Array = []
+	for i in game.villain.deck.size():
+		if not game.gauntlet.marker(game.villain.deck.cards[i]):
+			slots.append(i)
+			cards.append(game.villain.deck.cards[i])
+	var shuffled := Deck.new(cards)
+	shuffled.shuffle(game.rng)
+	for i in slots.size():
+		game.villain.deck.cards[slots[i]] = shuffled.cards[i]
+
+
+static func _book_vishanti(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var options := [{"label":"Nicht entfernen","value":-1}]
+	for i in game.villain.deck.size():
+		var card: MasterPlanCard = game.villain.deck.cards[i]
+		if not game.gauntlet.marker(card):
+			options.append({"label":card.describe(),"value":i,"art":card.art})
+	var choose := func(index: int):
+		if index < 0:
+			return
+		# Retain fixed marker slots by shifting real plans through real slots.
+		var card: MasterPlanCard = game.villain.deck.cards[index]
+		var last := index
+		for i in range(index+1, game.villain.deck.size()):
+			if not game.gauntlet.marker(game.villain.deck.cards[i]):
+				game.villain.deck.cards[last] = game.villain.deck.cards[i]
+				last = i
+		game.villain.deck.cards.remove_at(last)
+		_shuffle_plans(game)
+		game.log_msg("  Book of Vishanti entfernt " + card.name + ".")
+	game.ask("Book of Vishanti · Masterplan entfernen", options, choose, ctx.hero, "option")
+
+
+static func _cloak_levitation(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := [{"label":"Eine Bewegung","value":false}]
+	for i in game.neighbors(hero.location):
+		if not _targets(game, i, 1).is_empty() or game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
+			options.append({"label":"Ein Angriff am Nachbarort","value":true})
+			break
+	var choose := func(attack: bool):
+		if attack:
+			_remote_attack(game, {"amount":1,"title":"Cloak of Levitation"}, ctx)
+		else:
+			_one_move(game, hero)
+	game.ask("Cloak of Levitation", options, choose, hero, "option")
+
+
+static func _eye_agamotto(game, _p: Dictionary, ctx: Dictionary) -> void:
+	var options := [{"label":"Keine Karte zurücklegen","value":-1}]
+	for i in game.storyline.size():
+		var entry: Dictionary = game.storyline[i]
+		if entry.get("type") == "villain" and not game.gauntlet.marker(entry.card):
+			var card: MasterPlanCard = entry.card
+			options.append({"label":"#%d · %s" % [i+1,"Verdeckter Masterplan" if entry.get("facedown",false) else card.name],"value":i})
+	var choose := func(index: int):
+		if index < 0:
+			return
+		var entry: Dictionary = game.storyline.pop_at(index)
+		game.villain.deck.put_bottom(entry.card)
+		_shuffle_plans(game)
+	game.ask("Eye of Agamotto · Masterplan aus der Storyline wählen", options, choose, ctx.hero, "storyline")
+
+
+static func _orb_agamotto(game, _p: Dictionary, _ctx: Dictionary) -> void:
+	game.log_msg("  Orb of Agamotto deckt den obersten Masterplan auf, solange diese Karte offen ausliegt.")
