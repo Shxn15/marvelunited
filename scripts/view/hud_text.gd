@@ -118,3 +118,18 @@ static func location_text(game: GameController, i: int) -> String:
 	else:
 		s += "[color=#81c784]Zugende-Effekt: %s[/color]" % loc.end_of_turn_text
 	return s
+
+
+## WIP danger forecast: who at this location would take damage, and why.
+static func danger_text(game: GameController, index: int) -> String:
+	if not WipSettings.enabled(WipSettings.DANGER):
+		return ""
+	var risks := DangerForecast.at_risk(game)
+	var lines := PackedStringArray()
+	for hero: HeroState in risks:
+		if hero.location == index:
+			for risk in risks[hero]:
+				lines.append("%s −%d · %s" % [hero.name, int(risk.amount), risk.reason])
+	if lines.is_empty():
+		return ""
+	return "\n[color=#ffb36b][b]GEFAHR[/b][/color]\n" + "\n".join(lines)

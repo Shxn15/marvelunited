@@ -5,6 +5,7 @@ extends SceneTree
 
 const Fixture := preload("res://tests/base_match.gd")
 const WipMenu := preload("res://scripts/view/wip_menu.gd")
+const HudText := preload("res://scripts/view/hud_text.gd")
 const TEST_PATH := "user://wip_settings_test.cfg"
 
 var main: Node
@@ -386,6 +387,37 @@ func _check_target_hints() -> void:
 	assert(view._outline.visible)
 
 
+func _check_danger() -> void:
+	var hero := g.active_hero()
+	hero.location = g.villain.location
+	g.process()
+	await process_frame
+	var mark: Node3D = board._danger_marks.get(hero.index)
+	assert(mark != null and mark.visible and mark.get_parent() == board.hero_pucks[hero.index])
+	assert((mark.get_child(0) as Sprite3D).texture == board.DANGER_ICONS.bam)
+	assert((mark.get_child(1) as Label3D).text == "−1")
+	var text := HudText.danger_text(g, hero.location)
+	assert(text.contains("GEFAHR") and text.contains(hero.name) and _readable(text.get_slice("\n", 2)))
+	hud.show_location(hero.location)
+	assert(hud._tooltip_text.text.contains("GEFAHR"))
+	hud.hide_location(hero.location)
+	# Away from the villain the warning disappears; off shows none.
+	hero.location = (g.villain.location + 3) % g.locations.size()
+	for other in g.heroes:
+		other.location = hero.location
+	g.locations[hero.location].threat = null
+	g.process()
+	await process_frame
+	assert(not mark.visible)
+	hero.location = g.villain.location
+	WipSettings.set_enabled(WipSettings.DANGER, false)
+	await process_frame
+	assert(not mark.visible and HudText.danger_text(g, hero.location).is_empty())
+	WipSettings.set_enabled(WipSettings.DANGER, true)
+	await process_frame
+	assert(mark.visible)
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -404,6 +436,9 @@ func run() -> void:
 	await _stop()
 	await _start()
 	await _check_target_hints()
+	await _stop()
+	await _start()
+	await _check_danger()
 	await _stop()
 	print("WIP_FEATURES_OK")
 	quit()

@@ -11,6 +11,7 @@ func _initialize() -> void:
 	_check_knock_out_texts()
 	_check_play_preview()
 	_check_target_hints()
+	_check_danger()
 	print("WIP_RULES_OK")
 	quit()
 
@@ -180,3 +181,44 @@ func _check_target_hints() -> void:
 	# Without attacks, heroic actions or wilds there is nothing to point at.
 	g.turn.pool[Sym.HEROIC] = 0
 	assert(TargetHints.reachable(g).is_empty())
+
+
+func _threat(trigger: String, effects: Array, passives: Array = []) -> ThreatCard:
+	return ThreatCard.from_dict({"id": "test_" + trigger, "name": "Testgefahr", "trigger": trigger,
+		"effects": effects, "passives": passives})
+
+
+func _check_danger() -> void:
+	var g := _game()
+	var first: HeroState = g.heroes[0]
+	var second: HeroState = g.heroes[1]
+	for loc in g.locations:
+		loc.threat = null
+	var log_size := g.log_lines.size()
+	# Ultron's BAM! hits every hero at Ultron's location for 1.
+	first.location = g.villain.location
+	second.location = (g.villain.location + 3) % g.locations.size()
+	var risks := DangerForecast.at_risk(g)
+	assert(risks.keys() == [first] and risks[first].size() == 1)
+	assert(risks[first][0].source == "bam" and risks[first][0].amount == 1 and g.villain.name in risks[first][0].reason)
+	# A threat striking on BAM! and a location hurting at the end of a turn.
+	g.locations[second.location].threat = _threat("bam", [{"op": "damage_heroes", "where": "here", "amount": 2}], ["end_damage"])
+	risks = DangerForecast.at_risk(g)
+	var sources: Array = risks[second].map(func(risk: Dictionary) -> String: return risk.source)
+	assert(sources == ["threat", "location"] and risks[second][0].amount == 2)
+	assert(DangerForecast.totals(risks)[second] == 3 and DangerForecast.totals(risks)[first] == 1)
+	# Extra damage at the location adds one; a hero starting there is struck too.
+	g.locations[first.location].threat = _threat("hero_starts", [{"op": "hit_active"}], ["extra_damage"])
+	risks = DangerForecast.at_risk(g)
+	assert(DangerForecast.totals(risks)[first] == 4, "BAM! 1+1 and the threat 1+1.")
+	# Effects that let the player choose a location are not guessed.
+	g.locations[second.location].threat = _threat("bam", [{"op": "damage_heroes", "where": "choose_any"}])
+	assert(not DangerForecast.at_risk(g).has(second))
+	# Protected and knocked-out heroes are safe; nothing was resolved or logged.
+	first.invulnerable = true
+	assert(not DangerForecast.at_risk(g).has(first))
+	first.invulnerable = false
+	first.ko = true
+	assert(not DangerForecast.at_risk(g).has(first))
+	first.ko = false
+	assert(g.log_lines.size() == log_size and first.hand.size() > 0 and g.pending.is_empty())

@@ -13,6 +13,10 @@ var _preview_key := Vector3i(-1,-1,-1)
 var preview_actions: Array = []
 ## WIP target hints (TargetHints.reachable), refreshed on every sync.
 var target_hints: Dictionary = {}
+## WIP danger markers above hero figures, by hero index.
+var _danger_marks := {}
+const DANGER_ICONS := {"bam": preload("res://assets/textures/tokens/bam.svg"),
+	"hit": preload("res://assets/textures/tokens/life.svg")}
 
 signal move_mode_changed(on: bool)
 signal location_clicked(index: int)
@@ -229,8 +233,63 @@ func _highlight() -> void:
 				location_views[index].set_target_hint(int(target_hints[index].cost))
 
 
-func _refresh_target_hints() -> void:
+## WIP board hints, refreshed on every sync: target hints and danger markers.
+func _refresh_wip() -> void:
 	target_hints = TargetHints.reachable(game) if WipSettings.enabled(WipSettings.TARGET_HINTS) else {}
+	var risks := DangerForecast.at_risk(game) if WipSettings.enabled(WipSettings.DANGER) else {}
+	var totals := DangerForecast.totals(risks)
+	for hero: HeroState in game.heroes:
+		var amount := int(totals.get(hero, 0))
+		var mark: Node3D = _danger_marks.get(hero.index)
+		if amount <= 0:
+			if is_instance_valid(mark):
+				mark.hide()
+			continue
+		mark = _danger_mark(hero.index)
+		mark.show()
+		var bam: bool = risks[hero].any(func(risk: Dictionary) -> bool: return risk.source == "bam")
+		var icon := mark.get_child(0) as Sprite3D
+		icon.texture = DANGER_ICONS.bam if bam else DANGER_ICONS.hit
+		# About one table unit wide, whatever the artwork's pixel size.
+		icon.pixel_size = (1.45 if bam else 0.85) / maxf(1.0, icon.texture.get_width())
+		(mark.get_child(1) as Label3D).text = "−%d" % amount
+
+
+## A warning floating above a hero's figure, facing the camera through everything.
+func _danger_mark(index: int) -> Node3D:
+	var pawn: Puck = hero_pucks[index]
+	var mark: Node3D = _danger_marks.get(index)
+	if is_instance_valid(mark) and mark.get_parent() == pawn:
+		return mark
+	if is_instance_valid(mark):
+		mark.queue_free()
+	mark = Node3D.new()
+	mark.name = "DangerMark"
+	mark.position = Vector3(0, 2.45, 0)
+	pawn.add_child(mark)
+	var icon := Sprite3D.new()
+	icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	icon.no_depth_test = true
+	icon.render_priority = 10
+	icon.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	mark.add_child(icon)
+	var label := Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.render_priority = 11
+	label.font = TableStyle.display_font
+	label.font_size = 128
+	label.pixel_size = 0.0045
+	label.outline_size = 26
+	label.outline_modulate = TableStyle.INK
+	label.modulate = Color("#ffd23f")
+	label.position = Vector3(0.78, -0.36, 0)
+	mark.add_child(label)
+	var pulse := mark.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(mark, "scale", Vector3.ONE * 1.1, 0.55)
+	pulse.tween_property(mark, "scale", Vector3.ONE, 0.55)
+	_danger_marks[index] = mark
+	return mark
 
 
 func set_preview_actions(actions: Array) -> void:

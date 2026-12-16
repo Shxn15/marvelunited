@@ -499,7 +499,7 @@ func sync(animate := true) -> void:
 		return
 	if location_views.size() != game.locations.size():
 		_rebuild_ring()
-	_refresh_target_hints()
+	_refresh_wip()
 	if _inspect != -1 and not _manual_camera_recent():
 		reset_camera()
 	for h in game.heroes:

@@ -465,7 +465,7 @@ func show_location(i: int) -> void:
 	if i < 0 or game == null or i >= game.locations.size():
 		hide_location(i)
 		return
-	_tooltip_text.text = HudText.location_text(game, i)
+	_tooltip_text.text = HudText.location_text(game, i) + HudText.danger_text(game, i)
 	_tooltip.visible = true
 	_tooltip.size.x = 362
 	_tooltip.reset_size()
