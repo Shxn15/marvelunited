@@ -136,6 +136,32 @@ func _end_button(action: Dictionary) -> void:
 	_end_actions.add_child(btn)
 
 
+## WIP undo: above the end buttons while this turn has something to take back.
+func _undo_button() -> void:
+	if not WipSettings.enabled(WipSettings.UNDO) or game.undo_stack.is_empty():
+		return
+	var btn := Button.new()
+	btn.name = "UndoButton"
+	btn.text = "RÜCKGÄNGIG"
+	btn.custom_minimum_size = Vector2(185,40)
+	HudSkin.button(btn,"btn_paper",16,HudSkin.INK)
+	var reason := TurnUndo.blocked_reason(game)
+	btn.disabled = not reason.is_empty()
+	btn.tooltip_text = "Letzte Aktion zurücknehmen (Strg+Z)" if reason.is_empty() else "Rückgängig nicht mehr möglich: " + reason
+	btn.pressed.connect(undo_last)
+	_end_actions.add_child(btn)
+	_end_actions.move_child(btn,0)
+
+
+func undo_last() -> void:
+	if not WipSettings.enabled(WipSettings.UNDO) or not TurnUndo.can_undo(game):
+		return
+	if flights != null:
+		flights.finish_all()
+	dock.clear_choices()
+	TurnUndo.undo(game)
+
+
 func _end_turn(action: Dictionary) -> void:
 	if WipSettings.enabled(WipSettings.END_WARNING) and EndTurnGuard.ask(self, game, action):
 		return
@@ -357,6 +383,7 @@ func _refresh_actions_and_hand() -> void:
 		for a in game.get_actions():
 			if a.kind == "end_turn":
 				_end_button(a)
+		_undo_button()
 		_show_hand_readonly(h)
 
 

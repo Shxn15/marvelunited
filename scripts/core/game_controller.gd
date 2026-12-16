@@ -488,6 +488,7 @@ func get_actions() -> Array:
 func perform(action: Dictionary) -> void:
 	if is_busy():
 		return
+	TurnUndo.before_action(self, action)
 	if action.get("kind") != "attack_thug" or phase != Phase.HERO_ACTIONS or active_hero() == null:
 		_clear_rapid_attacks()
 	else:

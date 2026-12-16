@@ -13,6 +13,8 @@ func _initialize() -> void:
 	_check_target_hints()
 	_check_danger()
 	_check_unused()
+	_check_undo()
+	_check_undo_blocks()
 	print("WIP_RULES_OK")
 	quit()
 
@@ -240,3 +242,120 @@ func _check_unused() -> void:
 	assert(TargetHints.unused(g).is_empty())
 	g.perform({"kind": "end_turn", "use_location": false})
 	assert(TargetHints.unused(g).is_empty(), "Nothing to warn about outside the actions.")
+
+
+## Everything a player can see or the rules use, as text.
+func _state(g: GameController) -> String:
+	var parts: Array = [g.phase, g.current_hero, g.log_lines, g.journal, g.rescued_total, g.defeated_total,
+		g.missions, g.missions_completed, g.villain.health, g.villain.location, g.villain.deck.cards.map(_name),
+		g.hero_cards_since_villain, g.storyline.map(func(e: Dictionary) -> Array:
+			return [e.type, e.card.name, e.get("facedown", false), e.get("covered", [])])]
+	var turn := {}
+	for key in g.turn:
+		var value: Variant = g.turn[key]
+		turn[key] = value.name if value is Object else (value.card.name if value is Dictionary and value.has("card") else value)
+	parts.append(turn)
+	for hero in g.heroes:
+		parts.append([hero.location, hero.hand.map(_name), hero.deck.cards.map(_name), hero.tokens, hero.ko])
+	for loc in g.locations:
+		var threat: Variant = [loc.threat.progress, loc.threat.cleared] if loc.threat else null
+		parts.append([loc.tokens, threat, loc.hidden_threat != null, loc.marked_slots])
+	var crises := {}
+	for target in g.crisis_tokens:
+		crises[target.name] = g.crisis_tokens[target]
+	parts.append(crises)
+	return var_to_str(parts)
+
+
+func _name(card: Variant) -> String:
+	return card.name
+
+
+func _check_undo() -> void:
+	var g := _game()
+	g.undo_enabled = true
+	var hero := g.active_hero()
+	var views := [hero, g.locations[0], g.villain, hero.deck]
+	var start := _state(g)
+	var journal := g.journal.duplicate(true)
+	g.perform({"kind": "play", "index": 0})
+	assert(g.undo_stack.size() == 1 and TurnUndo.can_undo(g))
+	var played := _state(g)
+	assert(played != start)
+	# Act, then take every action back in reverse order.
+	var states := [played]
+	for i in 3:
+		var actions := g.get_actions().filter(func(a: Dictionary) -> bool: return a.kind != "end_turn")
+		if actions.is_empty():
+			break
+		g.perform(actions[0])
+		while not g.pending.is_empty():
+			g.resolve_choice(0)
+		if TurnUndo.can_undo(g):
+			states.append(_state(g))
+	while states.size() > 1:
+		states.pop_back()
+		assert(TurnUndo.undo(g))
+		assert(_state(g) == states.back(), "Undo restores the state before the action.")
+	assert(TurnUndo.undo(g) and _state(g) == start and g.phase == GameController.Phase.HERO_PLAY)
+	assert(g.journal == journal and not TurnUndo.can_undo(g))
+	# The same objects stay in use, so views keep their references.
+	assert(views == [hero, g.locations[0], g.villain, hero.deck] and g.active_hero() == hero)
+	# A save after an undo replays to the same state.
+	g.perform({"kind": "play", "index": 1})
+	var actions := g.get_actions().filter(func(a: Dictionary) -> bool: return a.kind != "end_turn")
+	g.perform(actions[0])
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	TurnUndo.undo(g)
+	var replay := GameController.new()
+	var db := ContentDB.new()
+	db.load_all()
+	db.scenario = g.scenario.duplicate(true)
+	replay.setup(db, g.initial_seed)
+	for entry in g.journal:
+		if entry.has("action"):
+			replay.perform(entry.action)
+		elif entry.has("choice"):
+			replay.resolve_choice(int(entry.choice))
+	assert(_state(replay) == _state(g) and replay.log_lines == g.log_lines)
+	# Ending the turn closes the undo.
+	g.perform({"kind": "end_turn", "use_location": false})
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	assert(g.undo_stack.is_empty() and not TurnUndo.can_undo(g))
+	# Switched off: no snapshots at all.
+	var off := _game()
+	off.perform({"kind": "play", "index": 0})
+	assert(off.undo_stack.is_empty() and not TurnUndo.can_undo(off))
+
+
+func _check_undo_blocks() -> void:
+	var g := _game()
+	g.undo_enabled = true
+	var hero := g.active_hero()
+	g.perform({"kind": "play", "index": 0})
+	assert(TurnUndo.can_undo(g))
+	# A card drawn after the snapshot (e.g. by an effect) blocks the undo.
+	hero.draw_cards(1)
+	assert(TurnUndo.blocked_reason(g) == "Eine Karte wurde gezogen." and not TurnUndo.undo(g))
+	var other := _game()
+	other.undo_enabled = true
+	other.perform({"kind": "play", "index": 0})
+	other.rng.randi()
+	assert(other.blocked_reason if false else TurnUndo.blocked_reason(other).begins_with("Der Zufall"))
+	var third := _game()
+	third.undo_enabled = true
+	third.perform({"kind": "play", "index": 0})
+	third.villain.deck.draw()
+	assert(TurnUndo.blocked_reason(third) == "Ein Masterplan wurde aufgedeckt.")
+	# A card put under the deck (a discard) is no new information.
+	var fourth := _game()
+	fourth.undo_enabled = true
+	fourth.perform({"kind": "play", "index": 0})
+	var mover := fourth.active_hero()
+	mover.deck.put_bottom(mover.hand.pop_back())
+	assert(TurnUndo.can_undo(fourth))
+	for reason in ["Eine Karte wurde gezogen.", "Ein Masterplan wurde aufgedeckt.", "Eine Bedrohung wurde aufgedeckt.",
+			"Eine Gefahr wurde aufgedeckt.", "Der oberste Masterplan wurde gezeigt."]:
+		assert(not "ß" in reason)

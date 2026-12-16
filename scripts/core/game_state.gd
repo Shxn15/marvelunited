@@ -82,6 +82,9 @@ var _in_step := false
 var _processing := false
 var _collecting_placements := false
 var _placement_cues: Array[Dictionary] = []
+## WIP undo inside the own turn (TurnUndo); set by the view, off for bots and replays.
+var undo_enabled := false
+var undo_stack: Array = []
 
 
 func _shuffle(arr: Array) -> void:

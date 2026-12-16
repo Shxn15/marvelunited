@@ -117,6 +117,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			MatchHistory.record(game,won))
 	board.setup(game)
 	hud.setup()
+	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
 	game.comic_animations = hud.comic_animations
 	hud.animation_style_changed.connect(func(comic: bool): game.comic_animations = comic)
 	var music = get_node_or_null("/root/MusicManager")
@@ -178,7 +179,12 @@ func _refresh() -> void:
 
 ## A switched WIP improvement shows at once; during an animation at its end.
 func _on_wip_changed(_key: String) -> void:
-	if game != null and not game.waiting:
+	if game == null:
+		return
+	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
+	if not game.undo_enabled:
+		game.undo_stack.clear()
+	if not game.waiting:
 		_refresh()
 
 

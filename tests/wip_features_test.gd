@@ -477,6 +477,63 @@ func _check_end_warning() -> void:
 	WipSettings.set_enabled(WipSettings.END_WARNING, true)
 
 
+func _undo_button() -> Button:
+	return hud._end_actions.get_node_or_null("UndoButton")
+
+
+func _ctrl_z() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_Z
+	key.ctrl_pressed = true
+	key.pressed = true
+	root.push_input(key, true)
+	await process_frame
+
+
+func _check_undo() -> void:
+	assert(g.undo_enabled)
+	var hero := g.active_hero()
+	var origin := hero.location
+	var card: HeroCard = hero.hand[0]
+	await _play_card(0)
+	hud.flights.finish_all()
+	hero.tokens[Sym.MOVE] = 1
+	g.process()
+	await process_frame
+	assert(_undo_button() != null and not _undo_button().disabled)
+	var move: Dictionary = g.get_actions().filter(func(a: Dictionary) -> bool: return a.kind == "move").front()
+	g.perform(move)
+	await process_frame
+	assert(hero.location == move.to)
+	var pucks: Array = board.hero_pucks.duplicate()
+	_click(_undo_button().get_global_rect().get_center())
+	await process_frame
+	assert(hero.location == origin and g.phase == GameController.Phase.HERO_ACTIONS and board.hero_pucks == pucks)
+	await _ctrl_z()
+	assert(g.phase == GameController.Phase.HERO_PLAY and hero.hand.has(card) and _undo_button() == null)
+	assert(hud.hand_view._cards.size() == hero.hand.size())
+	# Something new came out: the button stays, locked, and says why.
+	await _play_card(0)
+	hud.flights.finish_all()
+	hero.draw_cards(1)
+	g.process()
+	await process_frame
+	assert(_undo_button().disabled and "Karte wurde gezogen" in _undo_button().tooltip_text)
+	assert(_readable(_undo_button().tooltip_text))
+	await _ctrl_z()
+	assert(g.phase == GameController.Phase.HERO_ACTIONS)
+	# Off: no snapshots, no button, Ctrl+Z does nothing.
+	WipSettings.set_enabled(WipSettings.UNDO, false)
+	await process_frame
+	assert(not g.undo_enabled and g.undo_stack.is_empty() and _undo_button() == null)
+	g.perform({"kind": "end_turn", "use_location": false})
+	await process_frame
+	hud.banner.finish()
+	await _play_card(0)
+	assert(g.undo_stack.is_empty())
+	WipSettings.set_enabled(WipSettings.UNDO, true)
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -501,6 +558,9 @@ func run() -> void:
 	await _stop()
 	await _start()
 	await _check_end_warning()
+	await _stop()
+	await _start()
+	await _check_undo()
 	await _stop()
 	print("WIP_FEATURES_OK")
 	quit()
