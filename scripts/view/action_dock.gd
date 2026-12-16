@@ -135,6 +135,10 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 	btn.tooltip_text = "%s · %d von %d verbraucht" % [title,used,total]
 	if not legal and used < total:
 		btn.tooltip_text += "\nAn diesem Ort gibt es kein passendes Ziel."
+		if WipSettings.enabled(WipSettings.TARGET_HINTS) and sym in Sym.ALL and sym != Sym.MOVE:
+			var reachable := TargetHints.describe(game, TargetHints.reachable(game), sym)
+			if not reachable.is_empty():
+				btn.tooltip_text += "\nErreichbar:\n" + "\n".join(reachable)
 	btn.pressed.connect(_press.bind(sym))
 	_rows.add_child(btn)
 	_buttons[sym] = btn

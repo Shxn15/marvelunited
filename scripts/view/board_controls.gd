@@ -11,6 +11,8 @@ var _preview_symbols: Array = []
 var _preview_key := Vector3i(-1,-1,-1)
 ## WIP hand preview: actions a hovered hand card would allow; their targets glow.
 var preview_actions: Array = []
+## WIP target hints (TargetHints.reachable), refreshed on every sync.
+var target_hints: Dictionary = {}
 
 signal move_mode_changed(on: bool)
 signal location_clicked(index: int)
@@ -221,6 +223,14 @@ func _highlight() -> void:
 		var i: int = lv.index
 		lv.set_highlight(targets.has(i), i == _hover and (targets.is_empty() or targets.has(i)), targets.get(i,0))
 		lv.show_actions(game.locations[i], allowed if game.active_hero().location == i else [])
+	if not moving and preview_actions.is_empty():
+		for index: int in target_hints:
+			if index != game.active_hero().location and not targets.has(index) and index != _hover:
+				location_views[index].set_target_hint(int(target_hints[index].cost))
+
+
+func _refresh_target_hints() -> void:
+	target_hints = TargetHints.reachable(game) if WipSettings.enabled(WipSettings.TARGET_HINTS) else {}
 
 
 func set_preview_actions(actions: Array) -> void:

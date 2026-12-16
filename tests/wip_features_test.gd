@@ -348,6 +348,44 @@ func _check_hand_preview() -> void:
 	await _hover(Vector2(800, 300))
 
 
+func _check_target_hints() -> void:
+	await _play_card(0)
+	hud.flights.finish_all()
+	var hero := g.active_hero()
+	for sym in hero.tokens:
+		hero.tokens[sym] = 0
+	for sym in [Sym.MOVE, Sym.ATTACK, Sym.HEROIC, Sym.WILD]:
+		g.turn.pool[sym] = 0
+	g.turn.pool[Sym.MOVE] = 1
+	g.turn.pool[Sym.ATTACK] = 1
+	for loc in g.locations:
+		loc.tokens.clear()
+		loc.threat = null
+	g.villain.location = (hero.location + 3) % g.locations.size()
+	var next: int = g.neighbors(hero.location)[0]
+	g.locations[next].tokens = [Sym.THUG]
+	g.process()
+	await process_frame
+	var view: LocationView = board.location_views[next]
+	assert(view._outline.visible and view._cost.visible and view._cost.text == "x1")
+	assert(view._rim.albedo_color != Color("#10213a"))
+	var others := board.location_views.filter(func(other: LocationView) -> bool: return other != view and other._outline.visible)
+	assert(others.is_empty())
+	var attack: Button = hud.dock._buttons[Sym.ATTACK]
+	assert(attack.disabled and "Erreichbar:" in attack.tooltip_text and g.locations[next].name in attack.tooltip_text)
+	assert(_readable(attack.tooltip_text.get_slice("\n", 3)))
+	# Moving shows the move targets instead; off shows nothing.
+	board.select_move(true)
+	assert(view._outline.visible and view._cost.modulate != Color("#ff9d3a"))
+	board.select_move(false)
+	WipSettings.set_enabled(WipSettings.TARGET_HINTS, false)
+	await process_frame
+	assert(not view._outline.visible and not "Erreichbar:" in hud.dock._buttons[Sym.ATTACK].tooltip_text)
+	WipSettings.set_enabled(WipSettings.TARGET_HINTS, true)
+	await process_frame
+	assert(view._outline.visible)
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -363,6 +401,9 @@ func run() -> void:
 	await _stop()
 	await _start()
 	await _check_hand_preview()
+	await _stop()
+	await _start()
+	await _check_target_hints()
 	await _stop()
 	print("WIP_FEATURES_OK")
 	quit()

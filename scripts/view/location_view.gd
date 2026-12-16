@@ -246,6 +246,19 @@ func set_highlight(target: bool, hover := false, cost := 0) -> void:
 		_cost.modulate = color
 
 
+## WIP target hint: a remaining attack or heroic action has a target here after
+## `cost` moves. A warm outline instead of the cyan move target.
+func set_target_hint(cost: int) -> void:
+	var tint := Color("#ff9d3a")
+	_rim.albedo_color = tint.darkened(0.25)
+	_outline.visible = true
+	_outline.material_override.set_shader_parameter("tint", tint)
+	_cost.visible = cost > 0
+	if _cost.visible:
+		_cost.text = "x%d" % cost
+		_cost.modulate = tint
+
+
 func over_threat(point: Vector3) -> bool:
 	var p := to_local(point)
 	if not _icon.visible:

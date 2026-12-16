@@ -10,6 +10,7 @@ func _initialize() -> void:
 	_check_discard_outlook()
 	_check_knock_out_texts()
 	_check_play_preview()
+	_check_target_hints()
 	print("WIP_RULES_OK")
 	quit()
 
@@ -124,3 +125,58 @@ func _check_play_preview() -> void:
 	g.villain.hero_crisis_play = ""
 	assert(PlayPreview.usable_symbols([{"kind": "move", "to": 1, "cost": 1}]) == [Sym.MOVE, Sym.WILD])
 	assert(PlayPreview.usable_symbols([{"kind": "special"}]) == ["special"])
+
+
+## A game in the first hero's actions with exactly the given pool and no markers.
+func _actions_with(pool: Dictionary) -> GameController:
+	var g := _game()
+	g.perform({"kind": "play", "index": 0})
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	var hero := g.active_hero()
+	for sym in hero.tokens:
+		hero.tokens[sym] = 0
+	for sym in [Sym.MOVE, Sym.ATTACK, Sym.HEROIC, Sym.WILD]:
+		g.turn.pool[sym] = int(pool.get(sym, 0))
+	for loc in g.locations:
+		loc.tokens.clear()
+		loc.threat = null
+	g.villain.location = (hero.location + 3) % g.locations.size()
+	return g
+
+
+func _check_target_hints() -> void:
+	var g := _actions_with({Sym.MOVE: 1, Sym.ATTACK: 1})
+	var hero := g.active_hero()
+	var home := hero.location
+	var next: int = g.neighbors(home)[1]
+	var far: int = (home + 2) % g.locations.size()
+	g.locations[next].tokens = [Sym.THUG]
+	g.locations[far].tokens = [Sym.THUG]
+	var turn := g.turn
+	var tokens := hero.tokens
+	var hints := TargetHints.reachable(g)
+	# One move reaches the neighbour's thug; two moves would be needed for the other.
+	assert(hints.keys() == [next] and hints[next].cost == 1 and hints[next].targets == ["thug"])
+	assert(hero.location == home and is_same(g.turn, turn) and is_same(hero.tokens, tokens))
+	assert(g.turn.pool[Sym.MOVE] == 1 and g.turn.spent.is_empty())
+	var lines := TargetHints.describe(g, hints, Sym.ATTACK)
+	assert(lines.size() == 1 and lines[0].begins_with(g.locations[next].name) and "1 Bewegung" in lines[0])
+	assert(TargetHints.describe(g, hints, Sym.HEROIC).is_empty())
+	# A wild pays either the second move or the attack, never both.
+	g.turn.pool[Sym.WILD] = 1
+	hints = TargetHints.reachable(g)
+	assert(hints.has(next) and hints.has(far) and hints[far].cost == 2)
+	g.turn.pool[Sym.ATTACK] = 0
+	hints = TargetHints.reachable(g)
+	assert(hints.has(next) and not hints.has(far))
+	# A civilian is a target for the heroic action; the current location counts too.
+	g.turn.pool[Sym.WILD] = 0
+	g.turn.pool[Sym.HEROIC] = 1
+	g.locations[home].tokens = [Sym.CIVILIAN]
+	hints = TargetHints.reachable(g)
+	assert(hints.has(home) and hints[home].cost == 0 and hints[home].targets == ["civilian"])
+	assert(not hints.has(next), "The neighbour's thug needs an attack.")
+	# Without attacks, heroic actions or wilds there is nothing to point at.
+	g.turn.pool[Sym.HEROIC] = 0
+	assert(TargetHints.reachable(g).is_empty())
