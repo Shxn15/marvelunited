@@ -27,7 +27,8 @@ Storyline und die Animationen auf dem Monitor oder Fernseher. Die Maus bleibt ak
 - Ohne ausgewählte Aktion öffnet ein Tipp auf einen Ort dessen Beschreibung.
   Die Mitte zeigt den Missionsfortschritt. **Verlauf** zeigt die letzten Ereignisse.
 - Bei Schaden die gewünschte Karte antippen und **Abwerfen** bestätigen.
-  Während einer Animation wartet der Controller auf die nächste Entscheidung.
+  Im Schurkenzug überspringt **Weiter** die aktuelle Einblendung oder Animation.
+  Entscheidungen bleiben offen, bis du ein Ziel wählst.
 - **Zug beenden** übergibt an den nächsten Helden oder Schurken.
   **Ortsaktion** nutzt zusätzlich den verfügbaren Zugende-Effekt.
   Rückgängig und Warnungen beachten die Einstellungen der PC-Partie.

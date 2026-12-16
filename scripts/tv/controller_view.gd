@@ -10,19 +10,21 @@ const CampaignMenu := preload("res://scripts/view/gauntlet_menu.gd")
 var media := Media.new()
 var selection: Selection
 var hud: Hud
+var playback: BoardPlayback
 var revision := 1
 var _choices: Array[Callable] = []
 var _body := PackedByteArray()
 var _blocked := false
 
 
-func attach(menu: Selection, display: Hud) -> void:
+func attach(menu: Selection, display: Hud, stage: BoardPlayback = null) -> void:
 	if is_instance_valid(selection) and selection.roster_changed.is_connected(invalidate):
 		selection.roster_changed.disconnect(invalidate)
 	if is_instance_valid(hud) and hud.game.changed.is_connected(invalidate):
 		hud.game.changed.disconnect(invalidate)
 	selection = menu
 	hud = display
+	playback = stage
 	if menu:
 		menu.roster_changed.connect(invalidate)
 	if display:
@@ -162,6 +164,8 @@ func _match(g: GameController) -> Dictionary:
 		result.back = _offer(_back)
 		return result
 	if g.waiting:
+		if is_instance_valid(playback) and playback.villain_turn and g.pending.is_empty():
+			result.skip = _offer(playback.skip_step)
 		return result
 	if g.pending.get("chooser") is HeroState:
 		hero = g.pending.chooser

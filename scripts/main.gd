@@ -165,7 +165,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.training_undo_requested.connect(_undo_training)
 	hud.wip_changed.connect(_on_wip_changed)
 	hud.tv_requested.connect(_tv.show_panel)
-	_tv.view.attach(null, hud)
+	_tv.view.attach(null, hud, playback)
 	_refresh()
 	print("BOARD_SETUP_MS ", Time.get_ticks_msec() - start_ms)
 	PerformanceTrace.record("board_setup", Time.get_ticks_msec() - start_ms,

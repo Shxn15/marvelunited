@@ -141,6 +141,12 @@ func run() -> void:
 	g.changed.emit()
 	state = _state()
 	assert(state.page == "wait" and not view.choose(int(state.rev), 0))
+	main.playback.villain_turn = true
+	g.changed.emit()
+	state = _state()
+	assert(state.skip >= 0 and state.actions.is_empty())
+	_press(state, int(state.skip))
+	assert(main.playback.skipping and g.waiting)
 	g.waiting = false
 	main.queue_free()
 	await process_frame

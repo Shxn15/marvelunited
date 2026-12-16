@@ -21,6 +21,13 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if not event.pressed or event.echo:
 		return
+	skip_step()
+
+
+## Shared with the TV controller. Neither input can skip a pending choice.
+func skip_step() -> void:
+	if not villain_turn:
+		return
 	if hud.banner.visible:
 		hud.banner.finish()
 	elif game.waiting and game.pending.is_empty():

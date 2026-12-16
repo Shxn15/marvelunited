@@ -115,7 +115,12 @@ func run() -> void:
 	selection._apply_hero_filters()
 	assert(selection._hero_ids == ["iron_man"])
 	assert(selection._selected == chosen)
+	var star: Button = selection._tiles["iron_man"]._favorite_button
+	assert(star.text == "☆")
 	selection._favorite("hero","iron_man")
+	assert(star.text == "★" and star.get_theme_color("font_color") == TableStyle.GOLD)
+	selection._refresh()
+	assert(star.text == "★")
 	selection._hero_search.text = ""
 	selection._hero_favorites.set_pressed_no_signal(true)
 	selection._apply_hero_filters()

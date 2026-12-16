@@ -348,6 +348,7 @@ function board() {
   const extras = actions.filter(a=>a.at<0 || a.at>=locations.length)
   const extra = extras.length ? action('extras',picking?'Weitere Optionen':'Weitere Ziele') : ''
   const end = state.end>=0 ? action('end','Zug beenden','primary') : ''
+  const skip = state.skip>=0 ? button('Weiter »',command(state.skip)) : ''
   const local = state.local>=0 ? action('local','Ortsaktion') : ''
   const count = missions.length<=3 ? missions.map(mission).join('') : `${img('threat')} Schwachstellen`
   return `<section class="table">
@@ -355,7 +356,7 @@ function board() {
     <div class="ring ${locations.length===6?'six':'other'}">${tiles}
       <button class="missions" data-action="missions"><small>${state.foe.six?'Sinister Six':'Missionen'}</small><div>${count}</div></button>
     </div>
-    <aside>${control('attack')}${control('wild')}${local}${end}</aside>
+    <aside>${control('attack')}${control('wild')}${local}${end}${skip}</aside>
     <button class="hint" data-action="hint">${esc(hint)}${symbol?' &nbsp; ×':''}</button>
   </section>`
 }
