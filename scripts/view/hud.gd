@@ -3,6 +3,9 @@ extends HudDisplay
 ## Storyline, Kartenhand und Tableau. Alle Entscheidungen laufen über das Spiel.
 
 
+signal tv_requested
+
+
 func listen(p_game: GameController) -> void:
 	game = p_game
 	banner = TurnBanner.new()
@@ -105,6 +108,7 @@ func _build_storyline() -> void:
 	_camera_menu.set_item_tooltip(_camera_menu.get_item_index(52), "Zeigt Treffer, Rettungen und Missionsabschlüsse mit Comic-Effekten.")
 	WipMenu.add_submenu(_camera_menu, 60)
 	_camera_menu.add_separator()
+	_camera_menu.add_item("TV-Modus · Handy verbinden …", 33)
 	_camera_menu.add_item("Spiel speichern", 30)
 	_camera_menu.add_item("Partie neu starten", 31)
 	_camera_menu.add_item("Aufgeben / Hauptmenü", 32)
@@ -166,6 +170,9 @@ func _select_camera_mode(id: int) -> void:
 			dynamic_camera = not dynamic_camera
 			_camera_menu.set_item_checked(_camera_menu.get_item_index(21), dynamic_camera)
 			_save_camera_preferences()
+			return
+		33:
+			tv_requested.emit()
 			return
 		30:
 			save_requested.emit()
