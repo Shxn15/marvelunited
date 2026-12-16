@@ -1,0 +1,160 @@
+class_name WipSettings
+extends RefCounted
+## Experimental improvements of the game feel ("WIP-Einstellungen"). Each one can be
+## switched off on its own; switched off, the game behaves exactly as before. All are
+## on by default and the choice is saved in user://wip_settings.cfg. Views ask
+## enabled(key) at the moment they act, so a change applies without a restart.
+## Tests call use_defaults() so that a player's saved choice never reaches them.
+
+const PATH := "user://wip_settings.cfg"
+const SECTION := "wip"
+
+const DISCARD := "discard_mode"
+const PLAY_ANIMATION := "play_animation"
+const COUNTDOWN := "villain_countdown"
+const HAND_PREVIEW := "hand_preview"
+const TARGET_HINTS := "target_hints"
+const DANGER := "danger_forecast"
+const END_WARNING := "end_turn_warning"
+const UNDO := "turn_undo"
+const MISSION_CELEBRATION := "mission_celebration"
+const TURN_INDICATOR := "turn_indicator"
+const OVERFLOW := "overflow_callout"
+const SUMMARY := "match_summary"
+
+## Play animation speed. "off" shows the old instant play.
+const PLAY_FULL := "full"
+const PLAY_FAST := "fast"
+const PLAY_OFF := "off"
+const PLAY_MODES := [PLAY_FULL, PLAY_FAST, PLAY_OFF]
+const PLAY_MODE_LABELS := {PLAY_FULL: "Voll", PLAY_FAST: "Schnell", PLAY_OFF: "Aus"}
+
+## In the order of the improvement list; the label is shown in both menus.
+const FEATURES := [
+	{"key": DISCARD, "label": "Abwurf-Modus bei Schaden",
+		"hint": "Rote Kartenhand, deutlicher Hinweis zum getroffenen Helden, Zähler und K.O.-Warnung."},
+	{"key": PLAY_ANIMATION, "label": "Ausspielanimation",
+		"hint": "Karte und Symbole fliegen sichtbar. Ein Klick überspringt alle Animationen."},
+	{"key": COUNTDOWN, "label": "Countdown bis zum Schurkenzug",
+		"hint": "Leuchtpunkte an der Storyline. Der letzte pulsiert."},
+	{"key": HAND_PREVIEW, "label": "Vorschau beim Zeigen auf Handkarten",
+		"hint": "Zeigt Symbole dieser Karte plus der vorherigen und markiert erreichbare Ziele."},
+	{"key": TARGET_HINTS, "label": "Gültige Ziele hervorheben",
+		"hint": "Ziele für übrige Angriffe und Heldentaten leuchten auf dem Brett."},
+	{"key": DANGER, "label": "Gefahr vorher zeigen",
+		"hint": "Warnsymbol über Helden, die beim nächsten BAM! oder durch einen Ort Schaden nehmen würden."},
+	{"key": END_WARNING, "label": "Warnung beim Zugende",
+		"hint": "Fragt nach, wenn noch nutzbare Symbole übrig sind."},
+	{"key": UNDO, "label": "Rückgängig im eigenen Zug",
+		"hint": "Letzte Aktion zurücknehmen, solange nichts Zufälliges passiert ist (Strg+Z)."},
+	{"key": MISSION_CELEBRATION, "label": "Erfüllte Missionen feiern",
+		"hint": "Auffälliger Hinweis mit der Belohnung im Klartext."},
+	{"key": TURN_INDICATOR, "label": "Deutlich zeigen, wer am Zug ist",
+		"hint": "Rahmen und Namensschild in Heldenfarbe; beim Heldenwechsel wartet das Banner auf einen Klick."},
+	{"key": OVERFLOW, "label": "Überlauf erklären",
+		"hint": "Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“."},
+	{"key": SUMMARY, "label": "Auswertung am Spielende",
+		"hint": "Grund, Schaden pro Held, Missionen, Dauer und Statistik."},
+]
+
+## Emits changed(key) after every change, also for changes made in another menu.
+class Notifier extends RefCounted:
+	signal changed(key: String)
+
+static var notifier := Notifier.new()
+## Scripted runs (tests, screenshot tool) start from the defaults and never read or
+## overwrite a player's saved choice.
+static var persist := not OS.get_cmdline_args().has("--script")
+static var _values: Dictionary = {}
+static var _loaded := false
+
+
+static func defaults() -> Dictionary:
+	var values := {}
+	for feature in FEATURES:
+		values[feature.key] = true
+	values[PLAY_ANIMATION] = PLAY_FULL
+	return values
+
+
+static func enabled(key: String) -> bool:
+	_ensure_loaded()
+	if key == PLAY_ANIMATION:
+		return play_mode() != PLAY_OFF
+	return bool(_values.get(key, true))
+
+
+static func play_mode() -> String:
+	_ensure_loaded()
+	var mode := str(_values.get(PLAY_ANIMATION, PLAY_FULL))
+	return mode if mode in PLAY_MODES else PLAY_FULL
+
+
+static func set_enabled(key: String, on: bool) -> void:
+	_ensure_loaded()
+	if key == PLAY_ANIMATION:
+		set_play_mode(PLAY_FULL if on else PLAY_OFF)
+		return
+	if not _values.has(key) or bool(_values[key]) == on:
+		return
+	_values[key] = on
+	_changed(key)
+
+
+static func set_play_mode(mode: String) -> void:
+	_ensure_loaded()
+	if mode not in PLAY_MODES or play_mode() == mode:
+		return
+	_values[PLAY_ANIMATION] = mode
+	_changed(PLAY_ANIMATION)
+
+
+static func set_all(on: bool) -> void:
+	_ensure_loaded()
+	for feature in FEATURES:
+		_values[feature.key] = on if feature.key != PLAY_ANIMATION else (PLAY_FULL if on else PLAY_OFF)
+	_changed("")
+
+
+## Tests: every improvement on (or off), nothing read from or written to disk.
+static func use_defaults(on := true) -> void:
+	persist = false
+	_loaded = true
+	_values = defaults()
+	if not on:
+		for feature in FEATURES:
+			_values[feature.key] = false if feature.key != PLAY_ANIMATION else PLAY_OFF
+
+
+static func load_values(path: String = PATH) -> Dictionary:
+	var values := defaults()
+	var config := ConfigFile.new()
+	if config.load(path) != OK:
+		return values
+	for key in values:
+		var saved: Variant = config.get_value(SECTION, key, values[key])
+		if key == PLAY_ANIMATION:
+			values[key] = str(saved) if str(saved) in PLAY_MODES else PLAY_FULL
+		else:
+			values[key] = bool(saved)
+	return values
+
+
+static func save_values(values: Dictionary, path: String = PATH) -> Error:
+	var config := ConfigFile.new()
+	for key in values:
+		config.set_value(SECTION, key, values[key])
+	return config.save(path)
+
+
+static func _ensure_loaded() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	_values = load_values() if persist else defaults()
+
+
+static func _changed(key: String) -> void:
+	if persist and save_values(_values) != OK:
+		push_warning("WIP-Einstellungen konnten nicht gespeichert werden.")
+	notifier.changed.emit(key)

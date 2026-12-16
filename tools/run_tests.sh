@@ -37,6 +37,7 @@ declare -A MARKERS=(
   [ultron_test]=ULTRON_TEST_OK
   [villain_ui_test]=VILLAIN_UI_TEST_OK
   [villains_test]=VILLAINS_TEST_OK
+  [wip_features_test]=WIP_FEATURES_OK
 )
 # Default run: every test, plus 200 seeded bot games each for Red Skull and Taskmaster.
 DEFAULT=($(printf '%s\n' "${!MARKERS[@]}" | sort) sim_test:red_skull sim_test:taskmaster)

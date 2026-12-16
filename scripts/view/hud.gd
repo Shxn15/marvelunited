@@ -56,6 +56,7 @@ func setup() -> void:
 	_hover_timer.wait_time = 0.48
 	_hover_timer.timeout.connect(_show_hover)
 	add_child(_hover_timer)
+	WipSettings.notifier.changed.connect(_on_wip_changed)
 
 
 func _build_storyline() -> void:
@@ -96,6 +97,7 @@ func _build_storyline() -> void:
 	_camera_menu.add_check_item("Comic-Animationen (statt klassisch)", 52)
 	_camera_menu.set_item_checked(_camera_menu.get_item_index(52), comic_animations)
 	_camera_menu.set_item_tooltip(_camera_menu.get_item_index(52), "Zeigt Treffer, Rettungen und Missionsabschlüsse mit Comic-Effekten.")
+	WipMenu.add_submenu(_camera_menu, 60)
 	_camera_menu.add_separator()
 	_camera_menu.add_item("Spiel speichern", 30)
 	_camera_menu.add_item("Partie neu starten", 31)

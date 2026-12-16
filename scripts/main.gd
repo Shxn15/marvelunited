@@ -152,6 +152,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
 	hud.save_requested.connect(_save_game)
 	hud.training_undo_requested.connect(_undo_training)
+	hud.wip_changed.connect(_on_wip_changed)
 	_refresh()
 	print("BOARD_SETUP_MS ", Time.get_ticks_msec() - start_ms)
 	PerformanceTrace.record("board_setup", Time.get_ticks_msec() - start_ms,
@@ -172,6 +173,12 @@ func _refresh() -> void:
 	board.sync()
 	hud.refresh()
 	playback.prepare()
+
+
+## A switched WIP improvement shows at once; during an animation at its end.
+func _on_wip_changed(_key: String) -> void:
+	if game != null and not game.waiting:
+		_refresh()
 
 
 func _on_location_clicked(index: int) -> void:

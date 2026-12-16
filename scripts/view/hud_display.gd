@@ -29,6 +29,10 @@ const HudText := preload("res://scripts/view/hud_text.gd")
 signal park_changed(enabled: bool)
 signal traffic_changed(enabled: bool)
 signal animation_style_changed(comic: bool)
+## A WIP improvement was switched (WipSettings); key is empty for "all".
+signal wip_changed(key: String)
+
+const WipMenu := preload("res://scripts/view/wip_menu.gd")
 
 var comic_animations := true
 var park_enabled := false
@@ -88,6 +92,10 @@ var _threat_preview: PanelContainer
 var _threat_preview_art: TextureRect
 var _threat_preview_title: Label
 var _threat_preview_details: Label
+
+
+func _on_wip_changed(key: String) -> void:
+	wip_changed.emit(key)
 
 
 func screen_margins() -> Dictionary:

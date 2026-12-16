@@ -10,7 +10,8 @@ static func show_settings(parent: Node) -> void:
 	dialog.title = "Anzeige und Audio"
 	dialog.exclusive = true
 	HudSkin.dialog(dialog)
-	dialog.get_ok_button().text = "Übernehmen & schließen"
+	# The HUD typeface drops text after a sharp s, so the caption avoids it.
+	dialog.get_ok_button().text = "ÜBERNEHMEN & SCHLIESSEN"
 	parent.add_child(dialog)
 	var content := VBoxContainer.new()
 	content.custom_minimum_size.x = 440
@@ -31,6 +32,8 @@ static func show_settings(parent: Node) -> void:
 	content.add_child(resolution)
 	var hint := _add_label(content, "")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Wrapping labels need their width up front, or the dialog grows off screen.
+	hint.custom_minimum_size.x = 440
 	hint.add_theme_font_size_override("font_size", 14)
 	var remembered: Vector2i = saved.get("resolution", Vector2i.ZERO)
 	var refresh := func(index: int, preferred: Vector2i):
@@ -61,6 +64,7 @@ static func show_settings(parent: Node) -> void:
 	if music != null:
 		var track := _add_label(content, "")
 		track.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		track.custom_minimum_size.x = 440
 		track.text = _track_text(music.current_track_name())
 		var update_track := func(name: String):
 			if is_instance_valid(track):
@@ -79,6 +83,14 @@ static func show_settings(parent: Node) -> void:
 		folder.text = "Musikordner öffnen"
 		folder.pressed.connect(func(): music.open_music_folder())
 		actions.add_child(folder)
+	content.add_child(HSeparator.new())
+	_add_label(content, "WIP")
+	var wip := Button.new()
+	wip.name = "WipSettingsButton"
+	wip.text = "WIP-Einstellungen …"
+	wip.tooltip_text = "Experimentelle Verbesserungen einzeln ein- und ausschalten."
+	wip.pressed.connect(func(): preload("res://scripts/view/wip_menu.gd").show_dialog(dialog))
+	content.add_child(wip)
 	dialog.confirmed.connect(func():
 		if resolution.selected >= 0:
 			var value: Vector2i = resolution.get_item_metadata(resolution.selected)
@@ -88,6 +100,16 @@ static func show_settings(parent: Node) -> void:
 		dialog.queue_free())
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
+	# Labels report their final height only after the first layout pass.
+	fit_after_layout(dialog)
+
+
+## Shrinks a dialog to its content once the content was laid out and centres it again.
+static func fit_after_layout(dialog: Window) -> void:
+	(func() -> void:
+		if is_instance_valid(dialog):
+			dialog.reset_size()
+			dialog.move_to_center()).call_deferred()
 
 
 static func _add_label(parent: Control, title: String) -> Label:
