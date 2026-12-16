@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/dormammu/dashboard.webp",
   "back": "res://assets/textures/dormammu/back.webp",
   "description": "Unverwundbar. Übersteht den letzten Masterplan vor Ritual 20. Nach zwei Missionen entfällt die oberste Karte. K.O. erhöht das Ritual um die Heldenzahl statt BAM!",
+  "ko_text": "Ein K.O. erhöht das Ritual um 1 je Held (kein BAM!).",
   "invulnerable": true,
   "health": {
     "2": 0,

@@ -579,8 +579,8 @@ func protects_last_card(h: HeroState) -> bool:
 	return HeroDamage.protects_last_card(self, h)
 
 
-func _discard_for_damage(h: HeroState) -> void:
-	HeroDamage._discard_for_damage(self, h)
+func _discard_for_damage(h: HeroState, step := 1, steps := 1) -> void:
+	HeroDamage._discard_for_damage(self, h, step, steps)
 
 
 func _discard_card(index: int, h: HeroState) -> void:

@@ -6,6 +6,7 @@
   "dashboard": "res://assets/textures/sandman/dashboard.webp",
   "back": "res://assets/textures/sandman/back.webp",
   "description": "Ein K.O. löst einen weiteren Masterplan aus. Sobald Sandman 20 Leben erreicht, verliert ihr.",
+  "ko_text": "Ein K.O. lässt Sandman einen zusätzlichen Masterplan spielen (kein BAM!).",
   "health": {
     "2": 4,
     "3": 6,

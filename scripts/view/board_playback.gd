@@ -157,7 +157,9 @@ func _run() -> void:
 					var session := ReleaseSessionService.lookup(self)
 					if session != null:
 						session.sound("hit")
-				_show(e.actor.name,LIFE,"%d Schaden" % e.amount,true,"SCHADEN")
+					if e.comic and WipSettings.enabled(WipSettings.DISCARD):
+						_hero_hit(e.actor,int(e.amount))
+				_show(e.actor.name,LIFE,"%d Schaden" % e.amount + _knock_out_hint(e.actor,int(e.amount)),true,"SCHADEN")
 				await _pulse(e.actor.location,1.15)
 			"discard_tokens":
 				_show(game.locations[e.location].name,null,e.message,false,"MARKER ABLEGEN")

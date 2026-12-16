@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/carnage/dashboard.webp",
   "back": "res://assets/textures/carnage/back.webp",
   "description": "Jedes K.O. erhöht die Brut um 1. Bei 10 verliert ihr.",
+  "ko_text": "Ein K.O. erhöht die Brut um 1, danach folgt BAM!",
   "health": {
     "2": 5,
     "3": 8,

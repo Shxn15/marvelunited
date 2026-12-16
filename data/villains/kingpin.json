@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/kingpin/dashboard.webp",
   "back": "res://assets/textures/kingpin/back.webp",
   "description": "Sechs offene Pläne liegen zufällig verteilt. Beim sechsten abgelegten Plan verliert ihr. Bei K.O. spielt Kingpin einen weiteren Masterplan statt BAM!",
+  "ko_text": "Ein K.O. lässt Kingpin einen zusätzlichen Masterplan spielen (kein BAM!).",
   "health": {
     "2": 6,
     "3": 8,

@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/venom/dashboard.webp",
   "back": "res://assets/textures/venom/back.webp",
   "description": "Bei 2/3/4 Helden scheidet jeder mit 8/6/4 Krisen aus. Sind alle ausgeschieden, verliert ihr. Bei K.O. folgt statt BAM! ein weiterer Masterplan.",
+  "ko_text": "Ein K.O. lässt Venom einen zusätzlichen Masterplan spielen (kein BAM!).",
   "crisis_limit": {"base": 12, "per_hero": -2},
   "health": {
     "2": 5,

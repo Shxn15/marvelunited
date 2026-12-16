@@ -6,6 +6,7 @@
   "dashboard": "res://assets/textures/kraven/dashboard.webp",
   "back": "res://assets/textures/kraven/back.webp",
   "description": "Ein K.O. löst einen weiteren Masterplan aus. Sind alle Helden gleichzeitig K.O., verliert ihr.",
+  "ko_text": "Ein K.O. lässt Kraven einen zusätzlichen Masterplan spielen (kein BAM!). Sind alle Helden K.O., ist die Partie verloren.",
   "health": {
     "2": 4,
     "3": 7,

@@ -42,7 +42,7 @@ const FEATURES := [
 	{"key": TARGET_HINTS, "label": "Gültige Ziele hervorheben",
 		"hint": "Ziele für übrige Angriffe und Heldentaten leuchten auf dem Brett."},
 	{"key": DANGER, "label": "Gefahr vorher zeigen",
-		"hint": "Warnsymbol über Helden, die beim nächsten BAM! oder durch einen Ort Schaden nehmen würden."},
+		"hint": "Warnsymbol über Helden, die beim kommenden BAM! oder durch einen Ort Schaden nehmen könnten."},
 	{"key": END_WARNING, "label": "Warnung beim Zugende",
 		"hint": "Fragt nach, wenn noch nutzbare Symbole übrig sind."},
 	{"key": UNDO, "label": "Rückgängig im eigenen Zug",

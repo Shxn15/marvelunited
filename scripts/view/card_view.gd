@@ -14,6 +14,11 @@ var interactive := true
 var base_position := Vector2.ZERO
 var base_rotation := 0.0
 var hovering := false
+## WIP discard mode: red caption and rim instead of blue and gold.
+var danger := false:
+	set(value):
+		danger = value
+		queue_redraw()
 var _tween: Tween
 var _shine: ColorRect
 var _pass: Tween
@@ -80,7 +85,7 @@ func _draw() -> void:
 	frame.shadow_size = 8
 	frame.shadow_color = Color(0,0,0,0.56)
 	frame.set_border_width_all(3)
-	frame.border_color = TableStyle.GOLD if hovering and interactive else hero_color.darkened(0.25)
+	frame.border_color = (DiscardStage.RED if danger else TableStyle.GOLD) if hovering and interactive else hero_color.darkened(0.25)
 	draw_style_box(frame,Rect2(0,0,size.x,h))
 	var foot := Rect2(BORDER,h-BORDER-54,w,54)
 	if _front:
@@ -108,7 +113,7 @@ func _draw() -> void:
 	if card.has_special() and _expanded < 0.65:
 		draw_texture_rect(ActionArt.ICONS.special,Rect2(0,0,37,37),false)
 	if hovering and interactive:
-		draw_style_box(TableStyle.skin("blue",0),Rect2(18,-34,size.x-36,37))
+		draw_style_box(TableStyle.skin("ruby" if danger else "blue",0),Rect2(18,-34,size.x-36,37))
 		draw_string(TableStyle.display_font,Vector2(18,-11),_hint.to_upper(),HORIZONTAL_ALIGNMENT_CENTER,size.x-36,16,Color.WHITE)
 
 

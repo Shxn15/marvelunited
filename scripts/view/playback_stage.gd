@@ -167,6 +167,28 @@ func _show(title: String, texture: Texture2D, caption: String, slide := false, s
 		_slide.tween_property(_panel,"position:x",18,0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
+## WIP discard mode: a short comic strike on the hit hero's figure.
+func _hero_hit(hero: HeroState, amount: int) -> void:
+	if hero.index >= board.hero_pucks.size():
+		return
+	var puck: Puck = board.hero_pucks[hero.index]
+	var hit := ComicImpact.play(hud._root,board.camera,puck.global_position+Vector3.UP*0.74,
+		ComicImpact.Kind.STRIKE,1.1,hero.color)
+	hit.show_damage = true
+	hit.damage_text = "−%d" % amount
+
+
+## WIP discard mode: name the K.O. when the damage takes the last hand card. While
+## the damage cue plays, the hand still holds the cards before the discards.
+func _knock_out_hint(actor: Variant, amount: int) -> String:
+	if not actor is HeroState or not WipSettings.enabled(WipSettings.DISCARD):
+		return ""
+	var hero: HeroState = actor
+	if hero.ko or amount < hero.hand.size():
+		return ""
+	return "\nK.O.! " + game.villain.ko_text
+
+
 func _punch() -> void:
 	if skipping:
 		return

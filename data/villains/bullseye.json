@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/bullseye/dashboard.webp",
   "back": "res://assets/textures/bullseye/back.webp",
   "description": "Jedes K.O. gibt einen K.O.-Marker statt BAM! Bei so vielen Markern wie Helden oder bei Überlauf verliert ihr.",
+  "ko_text": "Ein K.O. gibt einen K.O.-Marker; es folgt kein BAM!",
   "ko_limit": {"per_hero": 1},
   "health": {
     "2": 5,

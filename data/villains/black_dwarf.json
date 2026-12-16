@@ -11,6 +11,7 @@
     "4": 12
   },
   "description": "Bei K.O. spielt Black Dwarf einen zusätzlichen Masterplan anstelle von BAM!",
+  "ko_text": "Ein K.O. lässt Black Dwarf einen zusätzlichen Masterplan spielen (kein BAM!).",
   "bam": {
     "text": "Jeder Held hier erleidet 1 Schaden.",
     "effects": [

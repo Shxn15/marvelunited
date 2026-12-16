@@ -48,6 +48,41 @@ func _stop() -> void:
 	await process_frame
 
 
+## The bundled HUD typeface carries broken kerning pairs (e.g. "Wä", "aß") that
+## tear a line apart. New HUD texts must avoid them.
+func _readable(text: String, report := true) -> bool:
+	var font: Font = TableStyle.body_font
+	for i in text.length() - 1:
+		var pair := font.get_string_size(text.substr(i, 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+		var apart := font.get_string_size(text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x \
+			+ font.get_string_size(text[i + 1], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+		if absf(pair - apart) > 15.0:
+			if report:
+				printerr("Broken kerning pair '%s' in: %s" % [text.substr(i, 2), text])
+			return false
+	return true
+
+
+func _check_texts() -> void:
+	assert(not _readable("Wähle", false), "The kerning check must notice a known broken pair.")
+	for feature in WipSettings.FEATURES:
+		assert(_readable(feature.label) and _readable(feature.hint))
+	var db := ContentDB.new()
+	db.load_all()
+	for id in db.villains:
+		assert(_readable(VillainState.from_dict(db.villains[id], 2).ko_text), id)
+	var stage := DiscardStage.new()
+	stage.build(Control.new())
+	var hero := HeroState.new()
+	hero.name = "Black Widow"
+	var villain := VillainState.new()
+	stage.show_outlook({"hero": hero, "step": 1, "steps": 2, "later": [hero], "knock_out": true}, villain)
+	for label in [stage._name, stage._counter, stage._detail, stage._next, stage._warning_text]:
+		assert(_readable(label.text), label.text)
+	stage.dim.get_parent().free()
+	stage.free()
+
+
 func _check_settings() -> void:
 	assert(not WipSettings.persist, "Scripted runs must never write the player's choice.")
 	WipSettings.use_defaults()
@@ -127,10 +162,70 @@ func _check_menus() -> void:
 	WipSettings.use_defaults()
 
 
+func _discard(hero: HeroState, amount: int) -> void:
+	g.damage_hero(hero, amount)
+	g.process()
+	await process_frame
+
+
+func _check_discard_stage() -> void:
+	var hero := g.active_hero()
+	var stage := hud.discard_stage
+	while hero.hand.size() < 4:
+		hero.hand.append(hero.deck.draw())
+	g.process()
+	var deck_before := hero.deck.size()
+	await _discard(hero, 2)
+	assert(g.pending.kind == "discard" and stage.visible and stage.dim.visible)
+	assert(not hud._decision.visible and hud.hand_view.danger and hud.hand_view._cards[0].danger)
+	assert(stage._counter.text == "ABWURF 1 VON 2" and stage._name.text == hero.name.to_upper())
+	assert(not stage._warning.visible and not stage._next.visible)
+	# The panel stays clear of a fully raised hand card and its caption.
+	assert(stage._panel.get_global_rect().end.y <= hud.hand_view.get_global_rect().position.y)
+	var card: CardView = hud.hand_view._cards[1]
+	_click(card.get_global_rect().get_center() + Vector2(0, 40))
+	await process_frame
+	assert(hero.deck.size() == deck_before + 1 and hud.flights.busy())
+	assert(stage._counter.text == "ABWURF 2 VON 2")
+	var landed: FlightLayer.Flight = hud.flights._flights.front()
+	hud.flights.finish_all()
+	assert(not hud.flights.busy() and landed.finished)
+	g.resolve_choice(0)
+	await process_frame
+	assert(not stage.visible and not hud.hand_view.danger and not hero.ko)
+	# Two cards, two discards: the warning names the villain's K.O. rule.
+	var other: HeroState = g.heroes[1]
+	while other.hand.size() > 2:
+		other.deck.put_bottom(other.hand.pop_back())
+	await _discard(other, 2)
+	assert(stage.visible and stage._warning.visible and g.villain.ko_text in stage._warning_text.text)
+	# Off: the old question panel, no stage, no red hand.
+	WipSettings.set_enabled(WipSettings.DISCARD, false)
+	await process_frame
+	assert(hud._decision.visible and not stage.visible and not hud.hand_view.danger)
+	WipSettings.set_enabled(WipSettings.DISCARD, true)
+	await process_frame
+	assert(stage.visible)
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	await process_frame
+	assert(not stage.visible)
+	# The comic strike names the damage; the hint names a coming K.O.
+	main.playback._hero_hit(hero, 2)
+	var hits := hud._root.get_children().filter(func(node: Node) -> bool: return node is ComicImpact)
+	assert(hits.size() == 1 and hits[0].damage_text == "−2" and hits[0].show_damage)
+	var fresh: HeroState = g.heroes.filter(func(h: HeroState) -> bool: return not h.ko and h.hand.size() > 0).front()
+	assert(main.playback._knock_out_hint(fresh, fresh.hand.size()).contains("K.O.!"))
+	assert(main.playback._knock_out_hint(fresh, fresh.hand.size() - 1).is_empty())
+	assert(main.playback._knock_out_hint(g.villain, 9).is_empty())
+
+
 func run() -> void:
 	_check_settings()
+	_check_texts()
 	await _start()
 	await _check_menus()
+	await _check_discard_stage()
 	await _stop()
 	print("WIP_FEATURES_OK")
 	quit()

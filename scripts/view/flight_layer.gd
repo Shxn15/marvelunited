@@ -1,0 +1,111 @@
+class_name FlightLayer
+extends Control
+## Short screen-space flights of cards and symbols above the HUD. Purely visual: the
+## game state has already changed when a flight starts. Never blocks input. Any mouse
+## button or key press ends every running flight at once (landing callbacks included)
+## and still reaches its target, so no click is lost.
+
+## One moving picture. Positions are in this layer's (screen) coordinates.
+class Flight extends RefCounted:
+	var from: Rect2
+	var to: Rect2
+	var texture: Texture2D
+	## Optional painter(canvas: CanvasItem, box: Rect2, alpha: float) instead of a texture.
+	var painter: Callable
+	var from_rotation := 0.0
+	var to_rotation := 0.0
+	var delay := 0.0
+	var duration := 0.4
+	## Sideways bulge of the path in pixels (positive bends to the right of travel).
+	var arc := 0.0
+	## Alpha over the last part of the flight, e.g. 0 to slip under a deck.
+	var end_alpha := 1.0
+	var glow := Color.TRANSPARENT
+	var landed: Callable
+	var elapsed := 0.0
+	var finished := false
+
+var _flights: Array[Flight] = []
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	z_index = 40
+
+
+func add(flight: Flight) -> Flight:
+	_flights.append(flight)
+	queue_redraw()
+	return flight
+
+
+func busy() -> bool:
+	return not _flights.is_empty()
+
+
+## Lands every flight at once; used for "skip" and before a new hand is shown.
+func finish_all() -> void:
+	var landing := _flights.duplicate()
+	_flights.clear()
+	for flight in landing:
+		_land(flight)
+	queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if _flights.is_empty():
+		return
+	if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:
+		finish_all()
+
+
+func _process(delta: float) -> void:
+	if _flights.is_empty():
+		return
+	for flight in _flights.duplicate():
+		flight.elapsed += delta
+		if flight.elapsed >= flight.delay + flight.duration:
+			_flights.erase(flight)
+			_land(flight)
+	queue_redraw()
+
+
+func _land(flight: Flight) -> void:
+	if flight.finished:
+		return
+	flight.finished = true
+	if flight.landed.is_valid():
+		flight.landed.call()
+
+
+## Fast start, soft stop.
+static func ease_out(t: float) -> float:
+	return 1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0)
+
+
+func _draw() -> void:
+	for flight in _flights:
+		if flight.elapsed < flight.delay:
+			continue
+		var t := ease_out((flight.elapsed - flight.delay) / maxf(0.001, flight.duration))
+		var a := flight.from.get_center()
+		var b := flight.to.get_center()
+		var centre := a.lerp(b, t)
+		if absf(flight.arc) > 0.0 and a.distance_to(b) > 1.0:
+			centre += (b - a).normalized().orthogonal() * flight.arc * sin(PI * t)
+		var box_size := flight.from.size.lerp(flight.to.size, t)
+		var alpha := lerpf(1.0, flight.end_alpha, smoothstep(0.7, 1.0, t))
+		draw_set_transform(centre, lerp_angle(flight.from_rotation, flight.to_rotation, t), Vector2.ONE)
+		var box := Rect2(-box_size * 0.5, box_size)
+		if flight.glow.a > 0.0:
+			var halo := TableStyle.panel(Color.TRANSPARENT, 0, 9)
+			halo.shadow_color = Color(flight.glow, flight.glow.a * alpha)
+			halo.shadow_size = 14
+			draw_style_box(halo, box)
+		if flight.painter.is_valid():
+			flight.painter.call(self, box, alpha)
+		elif flight.texture != null:
+			draw_texture_rect(flight.texture, box, false, Color(1, 1, 1, alpha))
+	draw_set_transform(Vector2.ZERO)

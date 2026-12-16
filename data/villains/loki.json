@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/loki/dashboard.webp",
   "back": "res://assets/textures/loki/back.webp",
   "description": "Bei K.O. legt Loki statt BAM! einen weiteren Masterplan verdeckt in die Storyline.",
+  "ko_text": "Ein K.O. legt einen Masterplan verdeckt an (kein BAM!).",
   "health": {
     "2": 3,
     "3": 5,

@@ -2,6 +2,8 @@ class_name VillainState
 extends RefCounted
 ## Laufzeitzustand des Schurken inkl. Schurken-Tableau (Dashboard).
 
+const DEFAULT_KO_TEXT := "Ein K.O. löst BAM! aus."
+
 var id := ""
 var name := ""
 var color := Color("#e03b3b")
@@ -64,6 +66,8 @@ var hostages := 0
 var crisis_limit := 0
 var ko_limit := 0
 var ko_count := 0
+## What a hero's K.O. causes, for warnings (data: ko_text; default: BAM!).
+var ko_text := DEFAULT_KO_TEXT
 var setup_text := ""
 var first_card := ""
 
@@ -78,6 +82,7 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.model = str(d.get("model", ""))
 	v.texture = str(d.get("texture", ""))
 	v.description = str(d.get("description", ""))
+	v.ko_text = str(d.get("ko_text", DEFAULT_KO_TEXT))
 	var hp: Dictionary = d.get("health", {})
 	v.max_health = int(hp.get(str(hero_count), hp.get("default", 10)))
 	v.health = v.max_health

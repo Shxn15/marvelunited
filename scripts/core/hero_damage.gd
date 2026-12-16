@@ -73,7 +73,7 @@ static func _deal_hero_damage(g: GameController, h: HeroState, amount: int) -> v
 	g.log_msg("  %s erleidet %d Schaden." % [h.name, amount])
 	var steps: Array = []
 	for i in amount:
-		steps.append(g._discard_for_damage.bind(h))
+		steps.append(g._discard_for_damage.bind(h, i + 1, amount))
 	g._add_steps(steps)
 
 
@@ -88,13 +88,39 @@ static func protects_last_card(g: GameController, h: HeroState) -> bool:
 	return false
 
 
-static func _discard_for_damage(g: GameController, h: HeroState) -> void:
+## step/steps: which discard of one damage this is ("1 of 2"); the view shows it.
+static func _discard_for_damage(g: GameController, h: HeroState, step := 1, steps := 1) -> void:
 	if h.ko or h.hand.is_empty() or (protects_last_card(g, h) and h.hand.size() == 1):
 		return
 	var options: Array = []
 	for i in h.hand.size():
 		options.append({"label": h.hand[i].name, "value": i, "card_index": i})
 	g.ask("%s erleidet Schaden. Wähle eine Handkarte zum Abwerfen." % h.name, options, g._discard_card.bind(h), h, "discard")
+	if g.pending.get("kind") == "discard":
+		g.pending["step"] = step
+		g.pending["steps"] = steps
+
+
+## Read-only outlook on the damage discards still to resolve, for the view: the hero
+## who chooses now, which discard of the damage this is, whether the remaining
+## discards take the last hand card (K.O.), and the heroes hit after this one in order.
+## Empty when no damage discard is open.
+static func discard_outlook(g: GameController) -> Dictionary:
+	if g.pending.get("kind") != "discard" or not g.pending.get("chooser") is HeroState:
+		return {}
+	var h: HeroState = g.pending.chooser
+	var step := int(g.pending.get("step", 1))
+	var steps := int(g.pending.get("steps", 1))
+	var later: Array = []
+	for queued: Callable in g._queue:
+		var args := queued.get_bound_arguments()
+		if args.is_empty() or not args[0] is HeroState or args[0] == h or args[0] in later:
+			continue
+		if queued.get_method() in ["damage_hero", "_offer_bodyguard", "_discard_for_damage"]:
+			later.append(args[0])
+	var left := steps - step + 1
+	return {"hero": h, "step": step, "steps": steps, "later": later,
+		"knock_out": not protects_last_card(g, h) and left >= h.hand.size()}
 
 
 static func _discard_card(g: GameController, index: int, h: HeroState) -> void:

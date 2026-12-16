@@ -92,6 +92,8 @@ var _threat_preview: PanelContainer
 var _threat_preview_art: TextureRect
 var _threat_preview_title: Label
 var _threat_preview_details: Label
+var discard_stage: DiscardStage
+var flights: FlightLayer
 
 
 func _on_wip_changed(key: String) -> void:
@@ -299,6 +301,10 @@ func _refresh_actions_and_hand() -> void:
 	_decision.visible = not game.pending.is_empty() and not game.waiting
 	_prompt.text = ""
 	var h := game.active_hero()
+	var discarding: bool = _decision.visible and game.pending.kind == "discard" and WipSettings.enabled(WipSettings.DISCARD)
+	if discard_stage != null:
+		discard_stage.show_outlook(HeroDamage.discard_outlook(game) if discarding else {}, game.villain)
+	hand_view.set_danger(discarding)
 	if game.waiting:
 		if game.phase == GameController.Phase.VILLAIN:
 			hand_view.show_hand([], Color.WHITE, "", Callable())
@@ -311,6 +317,8 @@ func _refresh_actions_and_hand() -> void:
 		var chooser = game.pending.get("chooser")
 		_decision.reset_size.call_deferred()
 		if game.pending.kind in ["discard", "hand"] and chooser != null:
+			# The discard stage replaces the question with one counted notice.
+			_decision.visible = not discarding
 			hand_view.show_hand(chooser.hand, chooser.color,
 				"Abwerfen" if game.pending.kind == "discard" else "Auswählen", _discard_index)
 			return
@@ -355,8 +363,39 @@ func _discard_index(i: int) -> void:
 	var opts: Array = game.pending.get("options", [])
 	for o_i in opts.size():
 		if int(opts[o_i].get("card_index", -1)) == i:
+			var flight := _discard_flight(i)
 			game.resolve_choice(o_i)
+			if flight != null:
+				flights.add(flight)
 			return
+
+
+## WIP discard mode: the chosen card flies from the hand under the hero's deck.
+func _discard_flight(i: int) -> FlightLayer.Flight:
+	var chooser = game.pending.get("chooser")
+	if flights == null or game.pending.get("kind") != "discard" or not chooser is HeroState \
+			or not WipSettings.enabled(WipSettings.DISCARD) or i >= hand_view._cards.size():
+		return null
+	var hero: HeroState = chooser
+	var card: CardView = hand_view._cards[i]
+	var flight := FlightLayer.Flight.new()
+	var shown := card.size * card.scale
+	flight.from = Rect2(card.get_global_transform() * (card.size * 0.5) - shown * 0.5, shown)
+	flight.from_rotation = card.rotation
+	if card._front != null:
+		flight.texture = card._front
+	else:
+		var cover := TableStyle.hud_portrait(hero.id)
+		flight.painter = func(canvas: CanvasItem, box: Rect2, _alpha: float) -> void:
+			DeckTray.draw_back(canvas, box, cover, hero.color, hero.name)
+	var deck: Rect2 = hero_decks.slots[hero.index].get_global_rect() if hero_decks.expanded and hero.index < hero_decks.slots.size() \
+		else hero_decks.toggle.get_global_rect()
+	# End a little below the pile and fade: the card slips under the deck.
+	flight.to = Rect2(deck.position + Vector2(0, 14), DeckTray.CARD)
+	flight.duration = 0.42
+	flight.arc = 70.0
+	flight.end_alpha = 0.0
+	return flight
 
 
 func hover_location(i: int) -> void:

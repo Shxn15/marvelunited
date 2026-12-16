@@ -11,6 +11,7 @@
     "default": 6
   },
   "description": "Deckt bei jedem Schurken vor Ort alle drei Symbole ab. Erst dann könnt ihr ihn angreifen. Besiegt alle sechs!",
+  "ko_text": "Ein K.O. legt einen Masterplan verdeckt an (kein BAM!).",
   "setup_text": "Keine Missionen. Besetzte Orte sind gesperrt. Nach je zwei Heldenzügen folgt ein Masterplan.",
   "bam": {
     "text": "Die ersten zwei aktiven Gegner ziehen und lösen ihr BAM! aus. Der erste bringt einen Handlanger, der zweite einen Zivilisten.",

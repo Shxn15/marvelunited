@@ -5,6 +5,7 @@
   "dashboard": "res://assets/textures/kang/dashboard.webp",
   "back": "res://assets/textures/kang/back.webp",
   "description": "Ein K.O. löst statt BAM! einen weiteren Masterplan aus. Krisen sperren Ortseffekte.",
+  "ko_text": "Ein K.O. lässt Kang einen zusätzlichen Masterplan spielen (kein BAM!).",
   "health": {
     "2": 4,
     "3": 7,

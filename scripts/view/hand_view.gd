@@ -15,6 +15,14 @@ var _shown_color := Color.WHITE
 var _shown_hint := ""
 var _shown_interactive := false
 var _pending_draws: Array[CardView] = []
+## WIP discard mode: the fan rises by LIFT and the cards show red captions.
+const LIFT := 64.0
+var danger := false
+var _lift := 0.0:
+	set(value):
+		_lift = value
+		_layout(false, true)
+var _lift_tween: Tween
 
 
 func _ready() -> void:
@@ -50,6 +58,7 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 		var cv := CardView.new()
 		add_child(cv)
 		cv.setup(cards[i], color, hint, interactive)
+		cv.danger = danger
 		cv.card_pressed.connect(_on_card_pressed)
 		_cards.append(cv)
 		if drawn.has(cards[i]) and not previous.has(cards[i]):
@@ -68,7 +77,20 @@ func play_pending_draws() -> void:
 	_pending_draws.clear()
 
 
-func _layout(animate: bool) -> void:
+func set_danger(on: bool) -> void:
+	if on == danger:
+		return
+	danger = on
+	for cv in _cards:
+		cv.danger = on
+	if _lift_tween and _lift_tween.is_valid():
+		_lift_tween.kill()
+	_lift_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_lift_tween.tween_property(self, "_lift", LIFT if on else 0.0, 0.24)
+
+
+## keep_hover: leave a raised card where it is (used while the fan slides).
+func _layout(animate: bool, keep_hover := false) -> void:
 	var n := _cards.size()
 	var w := size.x
 	var card_w := CardView.CARD_SIZE.x
@@ -76,7 +98,7 @@ func _layout(animate: bool) -> void:
 	# Keep both corners clear for the draw piles, even after extra draws.
 	var spacing := minf(card_w * 0.965, (w - card_w - 770.0) / maxf(1.0, n - 1))
 	var spread := minf(MAX_SPREAD, MAX_ANGLE_PER_CARD * (n - 1))
-	var base_y := size.y - VISIBLE_HEIGHT
+	var base_y := size.y - VISIBLE_HEIGHT - _lift
 	for i in n:
 		var t := 0.0 if n == 1 else float(i) / float(n - 1) - 0.5  # -0.5 .. 0.5
 		var cv: CardView = _cards[i]
@@ -84,7 +106,8 @@ func _layout(animate: bool) -> void:
 		var y := base_y + absf(t) * absf(t) * 28.0  # leichter Bogen
 		cv.base_position = Vector2(x, y)
 		cv.base_rotation = deg_to_rad(t * spread)
-		cv.apply_base(animate)
+		if not (keep_hover and cv.hovering):
+			cv.apply_base(animate)
 
 
 func _on_card_pressed(cv: CardView) -> void:

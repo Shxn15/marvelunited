@@ -6,6 +6,7 @@
   "dashboard": "res://assets/textures/electro/dashboard.webp",
   "back": "res://assets/textures/electro/back.webp",
   "description": "Krisen blockieren Ortseffekte und springen zum nächsten freien Ort. Ein K.O. legt dort eine Krise ab. Sind alle Orte betroffen, verliert ihr.",
+  "ko_text": "Ein K.O. legt eine Krise an den Ort des Helden (kein BAM!).",
   "health": {
     "2": 3,
     "3": 6,

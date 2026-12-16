@@ -50,6 +50,11 @@ func setup() -> void:
 	_build_tooltip()
 	_build_threat_preview()
 	_build_overlay()
+	discard_stage = DiscardStage.new()
+	_root.add_child(discard_stage)
+	discard_stage.build(_root)
+	flights = FlightLayer.new()
+	_root.add_child(flights)
 	move_child(banner,-1)
 	_hover_timer = Timer.new()
 	_hover_timer.one_shot = true

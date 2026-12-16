@@ -11,6 +11,7 @@
     "4": 14
   },
   "description": "Beim K.O. scheidet der Held aus. Beim letzten zulässigen K.O. endet die Kampagne.",
+  "ko_text": "Ein K.O. lässt den Helden ausscheiden (kein BAM!).",
   "bam": {
     "text": "Jeder Held hier erleidet 2 Schaden, jeder Held an den Nachbarorten 1 Schaden.",
     "effects": [
