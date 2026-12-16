@@ -55,6 +55,7 @@ func setup() -> void:
 	discard_stage.build(_root)
 	flights = FlightLayer.new()
 	_root.add_child(flights)
+	play_animator = PlayAnimator.new(self)
 	move_child(banner,-1)
 	_hover_timer = Timer.new()
 	_hover_timer.one_shot = true

@@ -220,12 +220,76 @@ func _check_discard_stage() -> void:
 	assert(main.playback._knock_out_hint(g.villain, 9).is_empty())
 
 
+func _play_card(index: int) -> void:
+	var card: CardView = hud.hand_view._cards[index]
+	_click(card.get_global_rect().get_center() + Vector2(0, 40))
+	await process_frame
+
+
+func _check_play_animation() -> void:
+	assert(g.phase == GameController.Phase.HERO_PLAY and WipSettings.play_mode() == WipSettings.PLAY_FULL)
+	var hero := g.active_hero()
+	var card: HeroCard = hero.hand[0]
+	await _play_card(0)
+	assert(g.phase == GameController.Phase.HERO_ACTIONS and g.storyline.back().card == card)
+	var number := g.storyline.size()
+	var bar := hud.story_bar
+	var flights: Array = hud.flights._flights
+	var expected := 1 + card.symbols.size() + (1 if card.has_special() else 0)
+	assert(flights.size() == expected and bar.landing == number)
+	assert(bar.strip_numbered(number).modulate.a == 0.0)
+	assert(is_equal_approx(flights[0].duration, 0.45) and flights[0].texture != null)
+	for i in card.symbols.size():
+		var flight: FlightLayer.Flight = flights[1 + i]
+		var icon: TextureRect = hud.dock._icons[card.symbols[i]]
+		assert(flight.delay > 0.0 and flight.to == icon.get_global_rect() and flight.from.position.y < 120)
+	# Nothing new, nothing flies: a refresh alone starts no flight.
+	hud.refresh()
+	assert(hud.flights._flights.size() == expected)
+	# A click lands every flight and still reaches its target.
+	assert(not hud._log_panel.visible)
+	_click(bar.log_button.get_global_rect().get_center())
+	await process_frame
+	assert(not hud.flights.busy() and bar.landing == 0 and bar.strip_numbered(number).modulate.a == 1.0)
+	assert(hud._log_panel.visible)
+	_click(bar.log_button.get_global_rect().get_center())
+	# A face-down card flies with its back.
+	var entry: Dictionary = g.storyline.back()
+	entry["facedown"] = true
+	hud.play_animator.play(entry, {})
+	assert(hud.flights._flights[0].texture == null and hud.flights._flights[0].painter.is_valid())
+	entry.erase("facedown")
+	hud.flights.finish_all()
+	# The next hero's card flies, then its symbols and the shared ones of the last card.
+	g.perform({"kind": "end_turn", "use_location": false})
+	await process_frame
+	hud.banner.finish()
+	assert(g.phase == GameController.Phase.HERO_PLAY and g.active_hero() != hero)
+	WipSettings.set_play_mode(WipSettings.PLAY_FAST)
+	var next: HeroCard = g.active_hero().hand[0]
+	await _play_card(0)
+	expected = 1 + next.symbols.size() + card.symbols.size() + (1 if next.has_special() else 0)
+	assert(hud.flights._flights.size() == expected and is_equal_approx(hud.flights._flights[0].duration, 0.30))
+	hud.flights.finish_all()
+	# Off: the card appears at once, nothing flies.
+	await _stop()
+	await _start()
+	WipSettings.set_play_mode(WipSettings.PLAY_OFF)
+	await _play_card(0)
+	assert(g.phase == GameController.Phase.HERO_ACTIONS and not hud.flights.busy())
+	assert(hud.story_bar.landing == 0 and hud.story_bar.strip_numbered(g.storyline.size()).modulate.a == 1.0)
+	WipSettings.use_defaults()
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
 	await _start()
 	await _check_menus()
 	await _check_discard_stage()
+	await _stop()
+	await _start()
+	await _check_play_animation()
 	await _stop()
 	print("WIP_FEATURES_OK")
 	quit()

@@ -66,15 +66,24 @@ func _draw() -> void:
 
 
 func _draw_symbols(symbols: Array) -> void:
-	var count := symbols.size()
-	var step := minf(38.4,75.0/maxi(1,count))
-	var width := 43.0 if count == 1 else step + 1.0
-	for i in count:
-		var x := 112.5 + (i-(count-1)*0.5)*step
+	for i in symbols.size():
 		var icon: Texture2D = ActionArt.ICONS.get(symbols[i],ActionArt.ICONS.special)
 		if symbols[i] == "crisis":
 			icon = preload("res://assets/textures/tokens/crisis.svg")
-		draw_texture_rect(icon,Rect2(x-width/2,50-width/2,width,width),false)
+		draw_texture_rect(icon,symbol_box(i,symbols.size()),false)
+
+
+## Where the i-th of `count` symbols is drawn, in this strip's coordinates.
+static func symbol_box(i: int, count: int) -> Rect2:
+	var step := minf(38.4,75.0/maxi(1,count))
+	var width := 43.0 if count == 1 else step + 1.0
+	var x := 112.5 + (i-(count-1)*0.5)*step
+	return Rect2(x-width/2,50-width/2,width,width)
+
+
+## The symbols drawn on this strip (covered ones as crisis), for flights from it.
+func drawn_symbols() -> Array:
+	return _symbols.duplicate()
 
 
 func _draw_plan(plan: MasterPlanCard) -> void:

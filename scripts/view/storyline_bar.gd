@@ -24,6 +24,8 @@ var _shown: Array = []
 var _first := 0
 var _slots := 6
 var _revealing := false
+## WIP play animation: number of the card still flying in; hidden until it lands.
+var landing := 0
 
 
 func build(game: GameController) -> void:
@@ -176,8 +178,38 @@ func _rebuild() -> void:
 		var strip := StoryStrip.new()
 		strip.position = Vector2((i-_first)*STEP,0)
 		strip.setup(_game.storyline[i],_game.villain,i+1,i==_shown.size()-1)
+		if strip.number == landing:
+			strip.modulate.a = 0.0
 		cards.add_child(strip)
 	_update_navigation()
+
+
+func strip_numbered(number: int) -> StoryStrip:
+	for child in cards.get_children():
+		if child is StoryStrip and child.number == number:
+			return child
+	return null
+
+
+## The card with this number is still flying in: keep it invisible until land().
+func hold(number: int) -> void:
+	landing = number
+	var target := strip_numbered(number)
+	if target != null:
+		target.modulate.a = 0.0
+
+
+func land(number: int) -> void:
+	if landing != number:
+		return
+	landing = 0
+	var target := strip_numbered(number)
+	if target == null:
+		return
+	target.modulate.a = 1.0
+	target.pivot_offset = target.size * 0.5
+	target.scale = Vector2.ONE * 1.14
+	target.create_tween().tween_property(target,"scale",Vector2.ONE,0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func set_revealing(active: bool) -> void:

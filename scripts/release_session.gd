@@ -45,7 +45,7 @@ func _ready() -> void:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
 		_players.append(player)
-	for key in ["card", "hit", "rescue", "bam", "mission", "click"]:
+	for key in ["card", "hit", "rescue", "bam", "mission", "click", "whoosh"]:
 		_sounds[key] = _make_sound(key)
 	_load_punches()
 	_load_action_sounds()
@@ -62,13 +62,14 @@ func set_sound_volume(value: float) -> void:
 			player.stop()
 	sound("click")
 
-func sound(key: String) -> void:
+## offset_db: quieter (negative) or louder than the common effect level.
+func sound(key: String, offset_db := 0.0) -> void:
 	if _players.is_empty() or sound_volume <= 0.0 or not _sounds.has(key):
 		return
 	var player := _players[_voice]
 	_voice = (_voice + 1) % _players.size()
 	player.stream = _sounds[key]
-	player.volume_db = linear_to_db(sound_volume) - 8.0
+	player.volume_db = linear_to_db(sound_volume) - 8.0 + offset_db
 	player.play()
 
 func _load_punches() -> void:
@@ -138,6 +139,9 @@ func _make_sound(key: String) -> AudioStreamWAV:
 		"click":
 			base = 520.0
 			duration = 0.07
+		"whoosh":
+			base = 880.0
+			duration = 0.2
 	var samples := PackedByteArray()
 	var n := int(rate * duration)
 	samples.resize(n * 2)
@@ -146,6 +150,10 @@ func _make_sound(key: String) -> AudioStreamWAV:
 		var f := base * (1.0 + floorf(t / 0.12) * 0.25) if key == "mission" else base * (1.0 - 0.55 * t / duration)
 		var env := minf(t / 0.008, 1.0) * pow(1.0 - t / duration, 2.0)
 		var v := sin(TAU * f * t) + 0.25 * sin(TAU * f * 2.0 * t)
+		if key == "whoosh":
+			# A soft air sweep: a falling tone blurred by a fixed pseudo-noise.
+			env = sin(PI * t / duration) * 0.55
+			v = sin(TAU * f * t * 0.5 + 6.0 * sin(TAU * 37.0 * t)) * (0.6 + 0.4 * sin(TAU * 1731.0 * t * t))
 		samples.encode_s16(i * 2, int(clampf(v * env * 10000.0, -32767, 32767)))
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS

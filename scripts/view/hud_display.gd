@@ -94,6 +94,7 @@ var _threat_preview_title: Label
 var _threat_preview_details: Label
 var discard_stage: DiscardStage
 var flights: FlightLayer
+var play_animator: PlayAnimator
 
 
 func _on_wip_changed(key: String) -> void:
@@ -203,6 +204,8 @@ func refresh() -> void:
 		show_threat(_hover_index)
 	elif _tooltip.visible:
 		show_location(_hover_index)
+	if play_animator != null:
+		play_animator.after_refresh()
 	_overlay.visible = game.game_over and not game.waiting
 	if _overlay.visible:
 		banner.finish()
@@ -355,6 +358,8 @@ func _show_hand_readonly(h: HeroState) -> void:
 func _play_index(i: int) -> void:
 	for a in game.get_actions():
 		if a["kind"] == "play" and int(a["index"]) == i:
+			if play_animator != null:
+				play_animator.note_card(i)
 			game.perform(a)
 			return
 
