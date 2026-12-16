@@ -281,6 +281,34 @@ func _check_play_animation() -> void:
 	WipSettings.use_defaults()
 
 
+func _check_countdown() -> void:
+	var countdown := hud.story_bar.countdown
+	assert(countdown.visible and countdown.interval == g.effective_villain_interval() and countdown.played == 0)
+	assert(_readable(countdown.tooltip_text))
+	await _play_card(0)
+	g.perform({"kind": "end_turn", "use_location": false})
+	await process_frame
+	hud.banner.finish()
+	assert(g.hero_cards_since_villain == 1 and countdown.played == 1)
+	g.hero_cards_since_villain = g.effective_villain_interval() - 1
+	hud.refresh()
+	assert(countdown.tooltip_text.contains("kommenden") and _readable(countdown.tooltip_text))
+	g.villain_delay = 5
+	hud.refresh()
+	assert(countdown.interval == g.villain_interval + 5)
+	g.villain_delay = 0
+	WipSettings.set_enabled(WipSettings.COUNTDOWN, false)
+	await process_frame
+	assert(not countdown.visible)
+	WipSettings.set_enabled(WipSettings.COUNTDOWN, true)
+	await process_frame
+	assert(countdown.visible)
+	g.scenario["training"] = true
+	hud.refresh()
+	assert(not countdown.visible)
+	g.scenario.erase("training")
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -290,6 +318,9 @@ func run() -> void:
 	await _stop()
 	await _start()
 	await _check_play_animation()
+	await _stop()
+	await _start()
+	await _check_countdown()
 	await _stop()
 	print("WIP_FEATURES_OK")
 	quit()

@@ -13,6 +13,8 @@ var settings := MenuButton.new()
 var log_button := Button.new()
 var plot: Label
 var portrait: HudSkin.Portrait
+## WIP: points until the villain plays, below the storyline label.
+var countdown := VillainCountdown.new()
 var _prev := TextureButton.new()
 var _next := TextureButton.new()
 var _number: Label
@@ -38,6 +40,9 @@ func build(game: GameController) -> void:
 	HudSkin.label(self,"TRAINING" if game.training_mode() else "STORYLINE",Rect2(152,17,105,34),24)
 	_number = HudSkin.label(self,"",Rect2(152,47,105,25),17,Color("#8bd9ff"))
 	_mark = HudSkin.mark(self,Vector2(231,56),Color("#337abb"))
+	countdown.position = Vector2(153,71)
+	countdown.size = Vector2(104,15)
+	add_child(countdown)
 	_nav(_prev,"prev","Ältere Karten",-1)
 	_nav(_next,"next","Neuere Karten",1)
 	cards.position = Vector2(FIRST_X,7)
@@ -140,6 +145,7 @@ func refresh(summary: Dictionary) -> void:
 	_deck.text = summary.master_count
 	plot.text = summary.plot
 	plot.visible = not plot.text.is_empty()
+	countdown.refresh(_game)
 	var current := _game.storyline.map(func(e):
 		return [e.card, e.get("facedown", false), e.get("covered", []).size()])
 	if _shown == current and not _number.text.is_empty():
