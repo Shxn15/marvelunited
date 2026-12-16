@@ -17,6 +17,7 @@ var _head: Control
 var _flyout: Control
 var _connector: TextureRect
 var _icons := {}
+var _preview_rows: Array[Control] = []
 
 class PreviewButton extends Button:
 	func _make_custom_tooltip(for_text: String) -> Object:
@@ -137,6 +138,56 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 	btn.pressed.connect(_press.bind(sym))
 	_rows.add_child(btn)
 	_buttons[sym] = btn
+
+
+## WIP hand preview: the symbols a hovered hand card would give (own and shared) as
+## read-only rows below the hero ribbon; symbols without a target are locked.
+func show_preview(preview: Dictionary) -> void:
+	for row in _preview_rows:
+		if is_instance_valid(row):
+			row.queue_free()
+	_preview_rows.clear()
+	var choosing := visible and game.phase == GameController.Phase.HERO_PLAY
+	if is_instance_valid(_state) and choosing:
+		_state.text = "KARTE WÄHLEN" if preview.is_empty() else "VORSCHAU"
+	if preview.is_empty() or not choosing:
+		return
+	var usable := PlayPreview.usable_symbols(preview.actions)
+	for sym in Sym.ALL:
+		var total := int(preview.pool.get(sym, 0))
+		if total > 0:
+			_preview_row(sym, Sym.label(sym), total, preview.shared.count(sym), sym in usable)
+	var card: HeroCard = preview.card
+	if card.has_special() and not preview.facedown:
+		_preview_row("special", card.name, 1, 0, "special" in usable)
+	if preview.ignore_one:
+		var note := HudSkin.label(_rows, "ULTRON VIRUS · 1 SYMBOL ENTFÄLLT", Rect2(0,0,236,24), 16, TableStyle.GOLD)
+		note.custom_minimum_size = Vector2(236,24)
+		_preview_rows.append(note)
+
+
+func _preview_row(sym: String, title: String, total: int, shared: int, legal: bool) -> void:
+	var btn := PreviewButton.new()
+	btn.name = "Preview_" + sym
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.custom_minimum_size = Vector2(236,50)
+	HudSkin.button(btn,"action",18)
+	btn.disabled = not legal
+	HudSkin.picture(btn,HudSkin.art("wedge_"+(sym if legal else "muted")),Rect2(0,0,70,50))
+	var icon := HudSkin.picture(btn,HudSkin.art(sym+"_sticker"),Rect2(3,1,49,49))
+	var fg := HudSkin.PAPER if legal else Color("#adc2db")
+	HudSkin.label(btn,title.to_upper(),Rect2(69,4,109,26) if shared > 0 else Rect2(69,8,109,32),20,fg,HudSkin.italic)
+	if shared > 0:
+		HudSkin.label(btn,"%d GETEILT" % shared,Rect2(70,29,110,16),13,TableStyle.GOLD)
+	if legal:
+		var count := HudSkin.label(btn,"×%d" % total,Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	else:
+		icon.modulate.a = 0.56
+		HudSkin.picture(btn,HudSkin.art("lock"),Rect2(197,12,24,24))
+	_rows.add_child(btn)
+	_preview_rows.append(btn)
 
 
 func _matches(actions: Array, sym: String) -> Array:

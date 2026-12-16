@@ -4,6 +4,7 @@ extends Control
 ## die vollständige Vorderseite einschließlich des Spezialtexts sichtbar.
 
 signal card_pressed(card_view: CardView)
+signal hover_changed(card_view: CardView, on: bool)
 
 const CARD_SIZE := Vector2(192, 272)
 const BORDER := 4.0
@@ -150,6 +151,7 @@ func _glint() -> void:
 
 func _on_enter() -> void:
 	hovering = true
+	hover_changed.emit(self, true)
 	_glint()
 	z_index = 50
 	var lift := base_position.y - 7
@@ -158,6 +160,7 @@ func _on_enter() -> void:
 
 func _on_exit() -> void:
 	hovering = false
+	hover_changed.emit(self, false)
 	if _pass:
 		_pass.kill()
 		_shine.hide()

@@ -31,6 +31,8 @@ signal traffic_changed(enabled: bool)
 signal animation_style_changed(comic: bool)
 ## A WIP improvement was switched (WipSettings); key is empty for "all".
 signal wip_changed(key: String)
+## WIP hand preview: the actions a hovered hand card would allow (empty to clear).
+signal hand_preview_changed(actions: Array)
 
 const WipMenu := preload("res://scripts/view/wip_menu.gd")
 
@@ -95,6 +97,7 @@ var _threat_preview_details: Label
 var discard_stage: DiscardStage
 var flights: FlightLayer
 var play_animator: PlayAnimator
+var _preview_index := -1
 
 
 func _on_wip_changed(key: String) -> void:
@@ -206,6 +209,7 @@ func refresh() -> void:
 		show_location(_hover_index)
 	if play_animator != null:
 		play_animator.after_refresh()
+	_apply_hand_preview()
 	_overlay.visible = game.game_over and not game.waiting
 	if _overlay.visible:
 		banner.finish()
@@ -362,6 +366,20 @@ func _play_index(i: int) -> void:
 				play_animator.note_card(i)
 			game.perform(a)
 			return
+
+
+func _on_hand_hover(index: int) -> void:
+	_preview_index = index
+	_apply_hand_preview()
+
+
+## WIP hand preview: show what the hovered hand card would give, or clear it.
+func _apply_hand_preview() -> void:
+	var preview := {}
+	if _preview_index >= 0 and WipSettings.enabled(WipSettings.HAND_PREVIEW):
+		preview = PlayPreview.preview(game, _preview_index)
+	dock.show_preview(preview)
+	hand_preview_changed.emit(preview.get("actions", []))
 
 
 func _discard_index(i: int) -> void:

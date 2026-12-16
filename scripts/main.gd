@@ -124,6 +124,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		music.set_map(str(db.scenario.get("map", "Standard")))
 	game.changed.connect(_refresh)
 	board.action_preview.connect(hud.dock.set_preview)
+	hud.hand_preview_changed.connect(board.set_preview_actions)
 	board.location_clicked.connect(_on_location_clicked)
 	board.location_hovered.connect(hud.hover_location)
 	board.threat_hovered.connect(hud.hover_threat)

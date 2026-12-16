@@ -9,6 +9,8 @@ signal action_preview(symbols: Array)
 
 var _preview_symbols: Array = []
 var _preview_key := Vector3i(-1,-1,-1)
+## WIP hand preview: actions a hovered hand card would allow; their targets glow.
+var preview_actions: Array = []
 
 signal move_mode_changed(on: bool)
 signal location_clicked(index: int)
@@ -205,7 +207,10 @@ func _highlight() -> void:
 			targets[opt.value] = 0
 	var allowed := []
 	if not moving:
-		for action in game.get_actions():
+		var previewing := not preview_actions.is_empty()
+		for action in (preview_actions if previewing else game.get_actions()):
+			if previewing and action.kind == "move":
+				targets[int(action.to)] = int(action.cost)
 			if action.kind in ["threat", "clear_crisis","reveal_threat"]:
 				allowed.append(action.kind)
 			if action.kind == "rescue":
@@ -216,6 +221,13 @@ func _highlight() -> void:
 		var i: int = lv.index
 		lv.set_highlight(targets.has(i), i == _hover and (targets.is_empty() or targets.has(i)), targets.get(i,0))
 		lv.show_actions(game.locations[i], allowed if game.active_hero().location == i else [])
+
+
+func set_preview_actions(actions: Array) -> void:
+	if actions.is_empty() and preview_actions.is_empty():
+		return
+	preview_actions = actions
+	_highlight()
 
 
 func _show_queued_attacks() -> void:

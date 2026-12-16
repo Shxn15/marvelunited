@@ -335,6 +335,7 @@ func _build_hand() -> void:
 	banner.visibility_changed.connect(func():
 		if not banner.visible:
 			hand_view.play_pending_draws())
+	hand_view.card_hovered.connect(_on_hand_hover)
 
 
 func _build_right_panel() -> void:

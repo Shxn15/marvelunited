@@ -309,6 +309,45 @@ func _check_countdown() -> void:
 	g.scenario.erase("training")
 
 
+func _hover(pos: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = pos
+	root.push_input(motion, true)
+	await process_frame
+
+
+func _check_hand_preview() -> void:
+	assert(g.phase == GameController.Phase.HERO_PLAY)
+	var dock := hud.dock
+	var index := -1
+	for i in g.active_hero().hand.size():
+		if Sym.MOVE in g.active_hero().hand[i].symbols:
+			index = i
+	assert(index >= 0, "Seed 16 starts with a movement card in hand.")
+	var card: CardView = hud.hand_view._cards[index]
+	await _hover(card.get_global_rect().get_center() + Vector2(0, 50))
+	assert(card.hovering and dock._state.text == "VORSCHAU" and not dock._preview_rows.is_empty())
+	var preview := PlayPreview.preview(g, index)
+	var moves: Array = preview.actions.filter(func(a: Dictionary) -> bool: return a.kind == "move")
+	assert(board.preview_actions.size() == preview.actions.size() and not moves.is_empty())
+	var lit := board.location_views.filter(func(view: LocationView) -> bool: return view._outline.visible)
+	assert(lit.size() == moves.size())
+	for move in moves:
+		assert(board.location_views[move.to]._outline.visible and board.location_views[move.to]._cost.text == "x%d" % move.cost)
+	assert(dock._preview_rows.any(func(row: Control) -> bool: return row.name == "Preview_" + Sym.MOVE))
+	# Leaving the card clears the preview.
+	await _hover(Vector2(800, 300))
+	assert(not card.hovering and dock._preview_rows.is_empty() and dock._state.text == "KARTE WÄHLEN")
+	assert(board.preview_actions.is_empty())
+	assert(board.location_views.all(func(view: LocationView) -> bool: return not view._outline.visible))
+	# Off: hovering shows nothing new.
+	WipSettings.set_enabled(WipSettings.HAND_PREVIEW, false)
+	await _hover(card.get_global_rect().get_center() + Vector2(0, 50))
+	assert(card.hovering and dock._preview_rows.is_empty() and board.preview_actions.is_empty())
+	WipSettings.set_enabled(WipSettings.HAND_PREVIEW, true)
+	await _hover(Vector2(800, 300))
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -321,6 +360,9 @@ func run() -> void:
 	await _stop()
 	await _start()
 	await _check_countdown()
+	await _stop()
+	await _start()
+	await _check_hand_preview()
 	await _stop()
 	print("WIP_FEATURES_OK")
 	quit()

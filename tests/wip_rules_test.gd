@@ -9,6 +9,7 @@ const Fixture := preload("res://tests/base_match.gd")
 func _initialize() -> void:
 	_check_discard_outlook()
 	_check_knock_out_texts()
+	_check_play_preview()
 	print("WIP_RULES_OK")
 	quit()
 
@@ -67,3 +68,59 @@ func _check_knock_out_texts() -> void:
 		var script_path := VillainBehaviour.FOLDER + str(id) + ".gd"
 		if ResourceLoader.exists(script_path) and "func on_knock_out" in FileAccess.get_file_as_string(script_path):
 			assert(villain.ko_text != VillainState.DEFAULT_KO_TEXT, id)
+
+
+func _action_keys(actions: Array) -> Array:
+	var keys := []
+	for action in actions:
+		if action.kind != "play":
+			keys.append("%s/%s/%s/%s" % [action.kind, action.get("to", ""), action.get("cost", ""), action.get("symbol", "")])
+	keys.sort()
+	return keys
+
+
+func _check_play_preview() -> void:
+	var g := _game()
+	var hero := g.active_hero()
+	var turn := g.turn
+	var log_size := g.log_lines.size()
+	var compared := 0
+	for index in hero.hand.size():
+		var card: HeroCard = hero.hand[index]
+		var preview := PlayPreview.preview(g, index)
+		assert(preview.card == card and preview.own == card.symbols and preview.shared.is_empty())
+		var total := 0
+		for sym in preview.pool:
+			total += int(preview.pool[sym])
+		assert(total == card.symbols.size() and not preview.facedown)
+		# Nothing changed: same turn object, phase, log and journal.
+		assert(is_same(g.turn, turn) and g.phase == GameController.Phase.HERO_PLAY)
+		assert(g.log_lines.size() == log_size and g.journal.is_empty())
+		# The preview names exactly what playing the card allows (cards without effects on play).
+		if card.special_effects.is_empty():
+			var twin := _game()
+			twin.perform({"kind": "play", "index": index})
+			assert(_action_keys(preview.actions) == _action_keys(twin.get_actions()), card.name)
+			compared += 1
+	assert(compared >= 2, "Seed 16 holds several plain cards to compare.")
+	assert(PlayPreview.preview(g, 99).is_empty())
+	# The next hero sees the shared symbols of the last hero card.
+	var first: HeroCard = hero.hand[0]
+	g.perform({"kind": "play", "index": 0})
+	assert(PlayPreview.preview(g, 0).is_empty(), "No preview outside the card choice.")
+	g.perform({"kind": "end_turn", "use_location": false})
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	assert(g.phase == GameController.Phase.HERO_PLAY and g.active_hero() != hero)
+	var shared := PlayPreview.preview(g, 0)
+	assert(shared.shared == GameController.story_symbols(g.storyline.back()) and shared.shared == first.symbols)
+	# A card played face down gives only the shared symbols.
+	var next := g.active_hero()
+	g.villain.hero_crisis_play = "face_down"
+	g.crisis_tokens[next] = 1
+	var hidden := PlayPreview.preview(g, 0)
+	assert(hidden.facedown and hidden.own.is_empty() and hidden.shared == first.symbols)
+	g.crisis_tokens.erase(next)
+	g.villain.hero_crisis_play = ""
+	assert(PlayPreview.usable_symbols([{"kind": "move", "to": 1, "cost": 1}]) == [Sym.MOVE, Sym.WILD])
+	assert(PlayPreview.usable_symbols([{"kind": "special"}]) == ["special"])

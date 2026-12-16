@@ -4,6 +4,9 @@ extends Control
 ## show_hand() baut die Karten neu auf; ein Klick ruft den uebergebenen Callback mit dem
 ## Kartenindex auf.
 
+## The card under the pointer, -1 when it leaves.
+signal card_hovered(index: int)
+
 const MAX_ANGLE_PER_CARD := 4.5   # Grad
 const MAX_SPREAD := 34.0          # Grad gesamt
 const VISIBLE_HEIGHT := 151.0     # so viel der Karte ragt ins Bild
@@ -60,6 +63,7 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 		cv.setup(cards[i], color, hint, interactive)
 		cv.danger = danger
 		cv.card_pressed.connect(_on_card_pressed)
+		cv.hover_changed.connect(_on_card_hover)
 		_cards.append(cv)
 		if drawn.has(cards[i]) and not previous.has(cards[i]):
 			_pending_draws.append(cv)
@@ -108,6 +112,10 @@ func _layout(animate: bool, keep_hover := false) -> void:
 		cv.base_rotation = deg_to_rad(t * spread)
 		if not (keep_hover and cv.hovering):
 			cv.apply_base(animate)
+
+
+func _on_card_hover(cv: CardView, on: bool) -> void:
+	card_hovered.emit(_cards.find(cv) if on else -1)
 
 
 func _on_card_pressed(cv: CardView) -> void:
