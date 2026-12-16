@@ -12,6 +12,7 @@ func _initialize() -> void:
 	_check_play_preview()
 	_check_target_hints()
 	_check_danger()
+	_check_unused()
 	print("WIP_RULES_OK")
 	quit()
 
@@ -222,3 +223,20 @@ func _check_danger() -> void:
 	assert(not DangerForecast.at_risk(g).has(first))
 	first.ko = false
 	assert(g.log_lines.size() == log_size and first.hand.size() > 0 and g.pending.is_empty())
+
+
+func _check_unused() -> void:
+	var g := _actions_with({Sym.MOVE: 1, Sym.ATTACK: 1})
+	g.turn.special_used = true
+	var hero := g.active_hero()
+	# The attack has no target anywhere it could be used now: only the move counts.
+	assert(TargetHints.unused(g) == {Sym.MOVE: 1})
+	g.locations[hero.location].tokens = [Sym.THUG]
+	assert(TargetHints.unused(g) == {Sym.MOVE: 1, Sym.ATTACK: 1})
+	g.turn.pool[Sym.WILD] = 2
+	assert(TargetHints.unused(g)[Sym.WILD] == 2)
+	for sym in [Sym.MOVE, Sym.ATTACK, Sym.WILD]:
+		g.turn.pool[sym] = 0
+	assert(TargetHints.unused(g).is_empty())
+	g.perform({"kind": "end_turn", "use_location": false})
+	assert(TargetHints.unused(g).is_empty(), "Nothing to warn about outside the actions.")

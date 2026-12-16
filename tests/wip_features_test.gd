@@ -418,6 +418,65 @@ func _check_danger() -> void:
 	assert(mark.visible)
 
 
+func _end_button() -> Button:
+	return hud._end_actions.get_child(-1)
+
+
+func _check_end_warning() -> void:
+	await _play_card(0)
+	hud.flights.finish_all()
+	var hero := g.active_hero()
+	hero.tokens[Sym.MOVE] = 1
+	g.process()
+	await process_frame
+	_click(_end_button().get_global_rect().get_center())
+	await process_frame
+	var dialog: ConfirmationDialog = hud.get_node_or_null("EndTurnWarning")
+	assert(dialog != null and dialog.visible and g.active_hero() == hero)
+	assert(dialog.dialog_text.begins_with("Noch ") and "trotzdem beenden?" in dialog.dialog_text)
+	assert(Sym.label(Sym.MOVE) in dialog.dialog_text)
+	for line in dialog.dialog_text.split("\n"):
+		assert(_readable(line))
+	# "Weiterspielen" keeps the turn; "Zug beenden" ends it.
+	dialog.get_cancel_button().pressed.emit()
+	await process_frame
+	assert(g.active_hero() == hero and g.phase == GameController.Phase.HERO_ACTIONS)
+	assert(not is_instance_valid(dialog) or dialog.is_queued_for_deletion())
+	_click(_end_button().get_global_rect().get_center())
+	await process_frame
+	dialog = hud.get_node("EndTurnWarning")
+	dialog.get_ok_button().pressed.emit()
+	await process_frame
+	hud.banner.finish()
+	assert(g.active_hero() != hero)
+	# Nothing left: the turn ends at once. Off: no question either.
+	await _play_card(0)
+	hud.flights.finish_all()
+	for sym in [Sym.MOVE, Sym.ATTACK, Sym.HEROIC, Sym.WILD]:
+		g.turn.pool[sym] = 0
+		g.active_hero().tokens[sym] = 0
+	g.turn.special_used = true
+	g.process()
+	await process_frame
+	var second := g.active_hero()
+	_click(_end_button().get_global_rect().get_center())
+	await process_frame
+	hud.banner.finish()
+	assert(hud.get_node_or_null("EndTurnWarning") == null and g.active_hero() != second)
+	await _play_card(0)
+	hud.flights.finish_all()
+	g.active_hero().tokens[Sym.MOVE] = 1
+	g.process()
+	await process_frame
+	var third := g.active_hero()
+	WipSettings.set_enabled(WipSettings.END_WARNING, false)
+	await process_frame
+	_click(_end_button().get_global_rect().get_center())
+	await process_frame
+	assert(hud.get_node_or_null("EndTurnWarning") == null and g.active_hero() != third)
+	WipSettings.set_enabled(WipSettings.END_WARNING, true)
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -439,6 +498,9 @@ func run() -> void:
 	await _stop()
 	await _start()
 	await _check_danger()
+	await _stop()
+	await _start()
+	await _check_end_warning()
 	await _stop()
 	print("WIP_FEATURES_OK")
 	quit()

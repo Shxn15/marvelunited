@@ -35,6 +35,7 @@ signal wip_changed(key: String)
 signal hand_preview_changed(actions: Array)
 
 const WipMenu := preload("res://scripts/view/wip_menu.gd")
+const EndTurnGuard := preload("res://scripts/view/end_turn_guard.gd")
 
 var comic_animations := true
 var park_enabled := false
@@ -131,8 +132,14 @@ func _end_button(action: Dictionary) -> void:
 	else:
 		btn.text = "ZUG BEENDEN"
 		HudSkin.picture(btn,HudSkin.art("continue"),Rect2(148,11,21,21))
-	btn.pressed.connect(game.perform.bind(action))
+	btn.pressed.connect(_end_turn.bind(action))
 	_end_actions.add_child(btn)
+
+
+func _end_turn(action: Dictionary) -> void:
+	if WipSettings.enabled(WipSettings.END_WARNING) and EndTurnGuard.ask(self, game, action):
+		return
+	game.perform(action)
 
 
 func _portrait(actor: Variant, width: int) -> TextureRect:

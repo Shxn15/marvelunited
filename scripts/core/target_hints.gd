@@ -85,3 +85,20 @@ static func describe(g: GameController, hints: Dictionary, symbol := "", skip_ho
 		var way := "hier" if cost == 0 else "%d Bewegung" % cost
 		lines.append("%s (%s): %s" % [g.locations[index].name, way, ", ".join(kinds)])
 	return lines
+
+
+## The turn's symbols that still have a legal action now, with how many are left, and
+## "special": 1 while the card's special is unused and usable. For the end-of-turn
+## warning: symbols without any target do not count.
+static func unused(g: GameController) -> Dictionary:
+	var result := {}
+	if g.phase != GameController.Phase.HERO_ACTIONS or g.is_busy():
+		return result
+	var actions := HeroActions.get_actions(g)
+	var usable := PlayPreview.usable_symbols(actions)
+	for sym in Sym.ALL:
+		if g.remaining(sym) > 0 and sym in usable:
+			result[sym] = g.remaining(sym)
+	if "special" in usable:
+		result["special"] = 1
+	return result
