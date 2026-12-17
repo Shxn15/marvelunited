@@ -189,6 +189,23 @@ func _knock_out_hint(actor: Variant, amount: int) -> String:
 	return "\nK.O.! " + game.villain.ko_text
 
 
+## WIP: a large celebration of a completed mission, with its reward in plain words.
+func _celebrate(e: Dictionary) -> void:
+	var mission := {}
+	for m in game.missions:
+		if m.counter == e.token:
+			mission = m
+	var party := MissionCelebration.new()
+	party.name = "MissionCelebration"
+	hud._root.add_child(party)
+	party.celebrate(mission, MissionRules.reward_text(game, game.missions_completed),
+		HudDisplay.MISSION_COLORS.get(e.token, TableStyle.GOLD), MissionDashboard.TOKENS.get(e.token))
+	while is_instance_valid(party) and not party.finished() and not skipping:
+		await get_tree().process_frame
+	if is_instance_valid(party):
+		party.queue_free()
+
+
 func _punch() -> void:
 	if skipping:
 		return

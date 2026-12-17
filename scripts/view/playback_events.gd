@@ -359,6 +359,8 @@ func _finish_mission(e: Dictionary, card: Node3D) -> void:
 		await _play(retire)
 		card.hide()
 		card.transform = home
+	if WipSettings.enabled(WipSettings.MISSION_CELEBRATION) and not skipping:
+		await _celebrate(e)
 
 
 func _strike(e: Dictionary) -> void:

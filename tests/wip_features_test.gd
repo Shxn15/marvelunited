@@ -72,6 +72,10 @@ func _check_texts() -> void:
 	db.load_all()
 	for id in db.villains:
 		assert(_readable(VillainState.from_dict(db.villains[id], 2).ko_text), id)
+	for reward in db.scenario.mission_rewards:
+		assert(_readable(str(reward.text).get_slice(": ", 1)))
+	assert(_readable("Ein Power-up fürs Finale wird frei.") and _readable("MISSION ERFÜLLT!"))
+	assert(_readable("Dormammu verliert den obersten Masterplan."))
 	var stage := DiscardStage.new()
 	stage.build(Control.new())
 	var hero := HeroState.new()
@@ -534,6 +538,62 @@ func _check_undo() -> void:
 	WipSettings.set_enabled(WipSettings.UNDO, true)
 
 
+## A match with the real playback (paced), like the game; time runs faster.
+func _start_paced() -> void:
+	Fixture.prepare(root)
+	main = load("res://scenes/main.tscn").instantiate()
+	main.setup_seed = 16
+	root.add_child(main)
+	hud = main.hud
+	board = main.board
+	g = main.game
+	await _settle()
+
+
+func _settle() -> void:
+	for frame in 900:
+		if not g.waiting:
+			break
+		await process_frame
+	assert(not g.waiting)
+	hud.banner.finish()
+
+
+func _check_celebration() -> void:
+	var hero := g.active_hero()
+	g.perform({"kind": "play", "index": 1})
+	await _settle()
+	hero.tokens[Sym.HEROIC] = 2
+	hero.tokens[Sym.ATTACK] = 2
+	g.locations[hero.location].tokens = [Sym.CIVILIAN, Sym.THUG]
+	g.missions[0].progress = 8
+	g.process()
+	g.perform({"kind": "rescue"})
+	var party: MissionCelebration = null
+	for frame in 600:
+		party = hud._root.get_node_or_null("MissionCelebration")
+		if party != null:
+			break
+		await process_frame
+	assert(party != null and g.waiting and g.missions_completed == 1)
+	assert(party._name.text == g.missions[0].name.to_upper())
+	assert(party._reward.text == MissionRules.reward_text(g, 1) and party._reward.text.begins_with("Der Schurke"))
+	_click(Vector2(800, 450))
+	await _settle()
+	assert(hud._root.get_node_or_null("MissionCelebration") == null)
+	# Off: the mission completes without the celebration.
+	WipSettings.set_enabled(WipSettings.MISSION_CELEBRATION, false)
+	g.missions[1].progress = 8
+	g.perform({"kind": "attack_thug"})
+	for frame in 900:
+		assert(hud._root.get_node_or_null("MissionCelebration") == null)
+		if not g.waiting:
+			break
+		await process_frame
+	assert(g.missions_completed == 2 and not g.waiting)
+	WipSettings.set_enabled(WipSettings.MISSION_CELEBRATION, true)
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -562,5 +622,10 @@ func run() -> void:
 	await _start()
 	await _check_undo()
 	await _stop()
+	Engine.time_scale = 15
+	await _start_paced()
+	await _check_celebration()
+	await _stop()
+	Engine.time_scale = 1
 	print("WIP_FEATURES_OK")
 	quit()

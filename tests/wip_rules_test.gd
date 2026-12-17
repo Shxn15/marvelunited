@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_check_unused()
 	_check_undo()
 	_check_undo_blocks()
+	_check_rewards()
 	print("WIP_RULES_OK")
 	quit()
 
@@ -359,3 +360,17 @@ func _check_undo_blocks() -> void:
 	for reason in ["Eine Karte wurde gezogen.", "Ein Masterplan wurde aufgedeckt.", "Eine Bedrohung wurde aufgedeckt.",
 			"Eine Gefahr wurde aufgedeckt.", "Der oberste Masterplan wurde gezeigt."]:
 		assert(not "ß" in reason)
+
+
+func _check_rewards() -> void:
+	var g := _game()
+	assert(MissionRules.reward_text(g, 1) == "Der Schurke spielt jetzt nach je 2 Heldenkarten.")
+	assert(MissionRules.reward_text(g, 3) == "Jeder Held zieht sofort 1 Karte.")
+	assert(MissionRules.reward_text(g, 4).is_empty())
+	g.villain.invulnerable = true
+	assert(MissionRules.reward_text(g, 2) == "%s verliert den obersten Masterplan." % g.villain.name)
+	g.villain.invulnerable = false
+	g.gauntlet.enabled = true
+	assert(MissionRules.reward_text(g, 3).ends_with("Ein Power-up fürs Finale wird frei."))
+	g.gauntlet.finale = true
+	assert(MissionRules.reward_text(g, 3) == "Jeder Held zieht sofort 1 Karte.")
