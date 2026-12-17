@@ -130,11 +130,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	board.location_hovered.connect(hud.hover_location)
 	board.threat_hovered.connect(hud.hover_threat)
 	board.location_unhovered.connect(hud.hide_location)
-	var m := hud.screen_margins()
-	board.screen_margin_left = m["left"]
-	board.screen_margin_right = m["right"]
-	board.screen_margin_top = m["top"]
-	board.screen_margin_bottom = m["bottom"]
+	_apply_margins()
 	hud.park_changed.connect(board.set_park)
 	hud.traffic_changed.connect(board.set_traffic_enabled)
 	board.set_traffic_enabled(hud.traffic_enabled)
@@ -177,10 +173,19 @@ func _refresh() -> void:
 	playback.prepare()
 
 
+func _apply_margins() -> void:
+	var m := hud.screen_margins()
+	board.screen_margin_left = m["left"]
+	board.screen_margin_right = m["right"]
+	board.screen_margin_top = m["top"]
+	board.screen_margin_bottom = m["bottom"]
+
+
 ## A switched WIP improvement shows at once; during an animation at its end.
 func _on_wip_changed(_key: String) -> void:
 	if game == null:
 		return
+	_apply_margins()
 	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
 	if not game.undo_enabled:
 		game.undo_stack.clear()

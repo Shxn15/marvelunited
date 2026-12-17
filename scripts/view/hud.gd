@@ -6,6 +6,7 @@ extends HudDisplay
 func listen(p_game: GameController) -> void:
 	game = p_game
 	banner = TurnBanner.new()
+	banner.game = game
 	add_child(banner)
 	game.turn_started.connect(banner.announce)
 
@@ -50,6 +51,9 @@ func setup() -> void:
 	_build_tooltip()
 	_build_threat_preview()
 	_build_overlay()
+	turn_indicator = TurnIndicator.new()
+	_root.add_child(turn_indicator)
+	turn_indicator.build()
 	discard_stage = DiscardStage.new()
 	_root.add_child(discard_stage)
 	discard_stage.build(_root)

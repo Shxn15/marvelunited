@@ -16,6 +16,11 @@ const DURATION := 1.24
 const INK := Color("#090f20")
 var _queue := []
 var _actor := ""
+## WIP turn indicator: set by Hud.listen() to tell heroes from the villain.
+var game: GameController
+## A new hero at the same computer waits for a click (WipSettings.TURN_INDICATOR).
+var held := false
+var _last_hero := ""
 var _name_text := ""
 var _elapsed := 0.0
 var _art_texture: Texture2D
@@ -42,6 +47,7 @@ func _next() -> void:
 		return
 	var actor: Array = _queue.pop_front()
 	_actor = actor[0]
+	held = _holds(_actor)
 	var path: String = ART.get(_actor,"res://assets/heroes/%s/turn.webp" % _actor)
 	_art_texture = load(path) as Texture2D if ResourceLoader.exists(path) else TableStyle.portrait(_actor)
 	_name_text = str(actor[1]).to_upper() + " AM ZUG"
@@ -51,6 +57,16 @@ func _next() -> void:
 	if session != null:
 		session.sound("turn")
 	queue_redraw()
+
+
+## Holds when another hero than the last one takes over; the same hero announced
+## again (e.g. after an extra master plan) does not wait.
+func _holds(id: String) -> bool:
+	if game == null or not game.heroes.any(func(h: HeroState) -> bool: return h.id == id):
+		return false
+	var fresh := id != _last_hero
+	_last_hero = id
+	return fresh and WipSettings.enabled(WipSettings.TURN_INDICATOR)
 
 
 func finish() -> void:
@@ -66,7 +82,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE,KEY_ESCAPE]:
+	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE,KEY_ESCAPE,KEY_ENTER]:
 		get_viewport().set_input_as_handled()
 		_next()
 
@@ -74,7 +90,7 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if visible:
 		_elapsed += delta
-		if _elapsed >= DURATION:
+		if _elapsed >= DURATION and not held:
 			_next()
 		else:
 			queue_redraw()
@@ -87,8 +103,10 @@ func _poly(points: Array, tint: Color) -> void:
 func _draw() -> void:
 	if not visible:
 		return
-	var entrance := 1.0 - pow(1.0-clampf(_elapsed/0.24,0,1),4.0)
-	var exit := pow(clampf((_elapsed - DURATION + 0.22)/0.22,0,1),3.0)
+	# A held banner stays in its middle pose until it is clicked away.
+	var shown := minf(_elapsed, DURATION - 0.23) if held else _elapsed
+	var entrance := 1.0 - pow(1.0-clampf(shown/0.24,0,1),4.0)
+	var exit := pow(clampf((shown - DURATION + 0.22)/0.22,0,1),3.0)
 	var dx := (entrance-1.0+exit)*size.x
 	var k := minf(size.x/1536.0,size.y/860.0)
 	var accent: Color = ACCENTS.get(_actor, TableStyle.GOLD)
@@ -100,7 +118,7 @@ func _draw() -> void:
 	# Auslaufende Farbkeile hinter der Sprechblende.
 	for i in 12:
 		var y := (i-5.5)*20.0
-		var length := 560.0+float((i*73)%267)+_elapsed*45.0
+		var length := 560.0+float((i*73)%267)+shown*45.0
 		var direction := -1.0 if i%2 else 1.0
 		_poly([Vector2(-320*direction,y+15), Vector2(length*direction,y-15), Vector2(-110*direction,y-20)],accent if i%3 else TableStyle.PAPER)
 	_poly([Vector2(-765,9),Vector2(-260,-113),Vector2(625,-90),Vector2(549,-43),Vector2(725,31),Vector2(516,89),Vector2(-371,104)],INK)
@@ -123,7 +141,7 @@ func _draw() -> void:
 	draw_string(font,text_pos,_name_text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,ink)
 	# Eingefasstes Porträt aus dem oberen Bildteil, Augen im Fokus.
 	var hub := Vector2(-386,-6)
-	var r := 136.0 + 8.0*sin(PI*_elapsed/DURATION)
+	var r := 136.0 + 8.0*sin(PI*shown/DURATION)
 	draw_circle(hub,r+15,INK,true,-1,true)
 	draw_circle(hub,r+9,Color.WHITE,true,-1,true)
 	draw_circle(hub,r+5,INK,true,-1,true)
@@ -134,7 +152,18 @@ func _draw() -> void:
 		for i in 96:
 			var p := Vector2.RIGHT.rotated(TAU*i/96.0)
 			points.append(hub+p*r)
-			uv.append(Vector2(0.50,0.41)+(p*Vector2(0.475,0.34))*(1.0-0.045*_elapsed))
+			uv.append(Vector2(0.50,0.41)+(p*Vector2(0.475,0.34))*(1.0-0.045*shown))
 		draw_colored_polygon(points,Color.WHITE,uv,tex)
 	draw_arc(hub,r+13,_elapsed*2.7,_elapsed*2.7+1.6,64,accent,7,true)
 	draw_arc(hub,r+13,PI+_elapsed*2.7,PI+_elapsed*2.7+1.7,64,accent,7,true)
+	if held:
+		var hint := "KLICKEN ODER LEERTASTE  ·  WEITER"
+		var hint_size := 34
+		var hint_w := font.get_string_size(hint,HORIZONTAL_ALIGNMENT_LEFT,-1,hint_size).x
+		var glow := 0.8 + 0.2*sin(_elapsed*3.2)
+		var spot := Vector2(140-hint_w*0.5, 164)
+		var back := TableStyle.panel(Color(INK,0.86),0,10)
+		back.set_border_width_all(2)
+		back.border_color = Color(accent,glow)
+		draw_style_box(back,Rect2(spot+Vector2(-22,-40),Vector2(hint_w+44,56)))
+		draw_string(font,spot,hint,HORIZONTAL_ALIGNMENT_LEFT,-1,hint_size,Color(Color.WHITE,glow))

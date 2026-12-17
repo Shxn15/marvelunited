@@ -594,6 +594,46 @@ func _check_celebration() -> void:
 	WipSettings.set_enabled(WipSettings.MISSION_CELEBRATION, true)
 
 
+func _check_turn_indicator() -> void:
+	var indicator := hud.turn_indicator
+	var hero := g.active_hero()
+	assert(indicator.visible and indicator.hero == hero and indicator._name.text == hero.name.to_upper())
+	assert(indicator._plate.get_global_rect().position.y >= Hud.TOP_H)
+	assert(board.screen_margin_top == Hud.TOP_H + TurnIndicator.PLATE_SPACE)
+	# Headless text layout differs from the rendered one; the plate's height is checked
+	# on screenshots, the reserved space here.
+	await _play_card(0)
+	hud.flights.finish_all()
+	g.perform({"kind": "end_turn", "use_location": false})
+	await process_frame
+	# The next hero at the same computer: the banner waits for a click.
+	var banner := hud.banner
+	var next := g.active_hero()
+	assert(next != hero and banner.visible and banner._actor == next.id and banner.held)
+	banner._process(TurnBanner.DURATION * 3.0)
+	assert(banner.visible)
+	_click(Vector2(800, 450))
+	assert(not banner.visible and indicator.hero == next)
+	# The same hero again (extra master plan) and the villain do not wait.
+	banner.announce(next.id, next.name)
+	assert(banner.visible and not banner.held)
+	banner.finish()
+	banner.announce(g.villain.id, g.villain.name)
+	assert(not banner.held)
+	banner.finish()
+	# Off: no frame or plate, and a new hero's banner goes by itself.
+	WipSettings.set_enabled(WipSettings.TURN_INDICATOR, false)
+	await process_frame
+	assert(not indicator.visible and board.screen_margin_top == Hud.TOP_H)
+	banner.announce(hero.id, hero.name)
+	assert(banner.visible and not banner.held)
+	banner._process(TurnBanner.DURATION + 0.1)
+	assert(not banner.visible)
+	WipSettings.set_enabled(WipSettings.TURN_INDICATOR, true)
+	await process_frame
+	assert(indicator.visible)
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -621,6 +661,9 @@ func run() -> void:
 	await _stop()
 	await _start()
 	await _check_undo()
+	await _stop()
+	await _start()
+	await _check_turn_indicator()
 	await _stop()
 	Engine.time_scale = 15
 	await _start_paced()
