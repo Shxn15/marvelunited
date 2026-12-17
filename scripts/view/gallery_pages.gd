@@ -26,14 +26,20 @@ static func show_page(page: Control, pending: Array[Dictionary], profiles: Dicti
 	elif not hero and tab == 2:
 		insert_card(page, pending, load_texture.bind(str(actor.dashboard)),Rect2(46,8,1360,640),actor.description)
 	elif not hero and tab == 1:
+		for i in actor.get("members",[]).size():
+			var member: Dictionary = actor.members[i]
+			insert_card(page, pending, load_texture.bind(str(member.weak_art)),Rect2((i%3)*490,floori(i/3.0)*360,470,335),str(member.bam))
 		for i in actor.threats.size():
 			var t: Dictionary = actor.threats[i]
 			insert_card(page, pending, load_texture.bind(str(t.art)),Rect2((i%3)*490,floori(i/3.0)*360,470,335),t.name + "\n" + t.text)
 	else:
 		var cards: Array = HeroState.from_dict(actor,0).deck.cards if hero else VillainState.from_dict(actor,count).deck.cards
+		var columns := maxi(6,ceili(cards.size()/2.0))
+		var step := 1464.0/columns
 		for i in cards.size():
 			var card = cards[i]
-			insert_card(page, pending, ActionArt.front.bind(card),Rect2((i%6)*244,floori(i/6.0)*360,228,330),card.describe())
+			var frame := Rect2((i%columns)*step,floori(float(i)/columns)*360,step-16,330)
+			insert_card(page, pending, ActionArt.front.bind(card),frame,card.describe())
 
 
 static func show_hero_profile(page: Control, pending: Array[Dictionary], profiles: Dictionary, load_texture: Callable, actor: Dictionary) -> void:

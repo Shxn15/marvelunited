@@ -27,6 +27,21 @@ var _filter_all: Button
 var _team_chips := {}
 var _no_profile: Label
 
+const FoeProfile := preload("res://scripts/view/villain_profile.gd")
+var _foe_profile: FoeProfile
+var _review_slots: Array[TeamSlot] = []
+var _preview_id := ""
+var _foe_filter: Button
+var _foe_panel: Panel
+var _foe_all: Button
+var _foe_pack: OptionButton
+var _foe_sort: OptionButton
+var _foe_chips := {}
+var _foe_random: Button
+var _six: Button
+var _play_title: Label
+var _play_target: Label
+
 
 func _apply_hero_filters() -> void:
 	if _launching:
@@ -46,22 +61,40 @@ func _apply_hero_filters() -> void:
 	_refresh()
 
 
+func _filtered_foes() -> Array:
+	var pack := SelectionLayout.selected_filter_value(_foe_pack)
+	var ids := _catalog.sorted_ids(_db.villains,"villain",_foe_search.text,"",pack,
+		_foe_favorites.button_pressed,maxi(0,_foe_sort.selected-1))
+	var first := str(_db.scenario.villain)
+	if _foe_sort.selected == 0 and ids.has(first):
+		ids.erase(first)
+		ids.push_front(first)
+	return ids
+
+
+func _reset_foe_filters() -> void:
+	_foe_search.text = ""
+	_foe_pack.select(0)
+	_foe_sort.select(0)
+	_foe_favorites.set_pressed_no_signal(false)
+	_apply_foe_filters()
+
+
 func _apply_foe_filters() -> void:
 	if _launching:
 		return
-	var ids := _catalog.sorted_ids(_db.villains,"villain",_foe_search.text,"","",_foe_favorites.button_pressed,0)
-	if ids.has("ultron"):
-		ids.erase("ultron")
-		ids.push_front("ultron")
+	var ids := _filtered_foes()
 	if ids != _foe_ids:
 		_foe_ids = ids
 		_clear_tiles(_foes,_foe_content)
 		_foe_first = -1
 		_foe_last = -1
 		_foe_scroll.scroll_vertical = 0
-		_foe_content.custom_minimum_size = _grid_size(ids.size(),true)
+		_foe_content.custom_minimum_size = _grid_size(ids.size())
 		_refresh_visible_foes()
 	_foe_empty.visible = ids.is_empty()
+	if _preview_id not in ids:
+		_preview_id = str(ids.front()) if not ids.is_empty() else _villain
 	_refresh()
 
 
@@ -149,17 +182,20 @@ func _refresh_visible_foes() -> void:
 	for id in wanted:
 		if _foes.has(id):
 			continue
-		var tile := Portrait.new()
-		tile.setup(id,_db.villains[id].name,FOE_TILE,false)
-		if _portraits_reported:
-			tile.portrait = _previews.texture("actor", str(id))
+		var tile := HeroTile.new()
+		tile.foe = true
+		tile.setup(id,_db.villains[id].name,HERO_TILE,false)
+		tile.portrait = _previews.texture("actor", str(id))
+		tile.showing = id == _preview_id
+		tile.mouse_entered.connect(_preview_villain.bind(id))
+		tile.focus_entered.connect(_preview_villain.bind(id))
 		tile.chosen = id == _villain
 		tile.pressed.connect(_choose_villain.bind(id))
 		tile.inspect.connect(_open_gallery.bind(id))
 		tile.favorite_requested.connect(_favorite.bind("villain",id))
 		tile.enable_favorite(_catalog.is_favorite("villain",id))
 		_foe_content.add_child(tile)
-		tile.position = _grid_position(int(wanted[id]),true)
+		tile.position = _grid_position(int(wanted[id]))
 		_foes[id] = tile
 
 
@@ -188,27 +224,28 @@ func _pump_portraits() -> void:
 	if _launching:
 		return
 	_profile.piece.pump(_previews, not _choosing_foe and not _gallery and not _shown_id.is_empty())
+	_foe_profile.piece.pump(_previews, _choosing_foe and not _gallery)
 	if not _portraits_reported:
 		# Publish ready thumbnails on the visible page without waiting for
 		# the entire library. Avoid repeatedly redrawing populated tiles.
-		for id in _tiles:
-			var tile: HeroTile = _tiles[id]
-			if not tile.portrait:
-				tile.portrait = _previews.texture("actor", str(id))
-				if tile.portrait:
-					tile.queue_redraw()
+		for grid: Dictionary in [_tiles,_foes]:
+			for id in grid:
+				var tile: HeroTile = grid[id]
+				if not tile.portrait:
+					tile.portrait = _previews.texture("actor", str(id))
+					if tile.portrait:
+						tile.queue_redraw()
 		if _profile.current:
 			_profile.piece.offer_preview(_previews.texture("actor",_shown_id))
-		for slot in _slots:
+		if _choosing_foe:
+			_foe_profile.piece.offer_preview(_previews.texture("actor",_preview_id))
+		for slot in _slots + _review_slots:
 			if slot.hero and not slot.portrait:
 				slot.portrait = _previews.texture("actor", slot.hero.hero_id)
 				if slot.portrait:
 					slot.queue_redraw()
 	if not _portraits_reported and _previews.group_ready("actor"):
 		_portraits_reported = true
-		for id in _foes:
-			_foes[id].portrait = _previews.texture("actor", str(id))
-			_foes[id].queue_redraw()
 		for id in _gallery_index_tiles:
 			_gallery_index_tiles[id].portrait = _previews.texture("actor", str(id))
 			_gallery_index_tiles[id].queue_redraw()
@@ -317,13 +354,73 @@ func _choose_random() -> void:
 		_toggle(str(available.pick_random()))
 
 
+func _preview_villain(id: String) -> void:
+	if not _choosing_foe or _launching or _gallery or _preview_id == id:
+		return
+	var previous := _preview_id
+	_preview_id = id
+	for key in [previous,id]:
+		if _foes.has(key):
+			_foes[key].showing = key == id
+			_foes[key].queue_redraw()
+	_set_foe_profile()
+
+
+func _set_foe_profile() -> void:
+	_foe_profile.present(_db.villains[_preview_id],_count,_previews.texture("actor",_preview_id),
+		_preview_id == _villain,_catalog.is_favorite("villain",_preview_id))
+
+
+func _choose_random_foe() -> void:
+	if _foe_ids.is_empty():
+		return
+	var candidates := _foe_ids.duplicate()
+	if candidates.size() > 1:
+		candidates.erase(_villain)
+	_choose_villain(str(candidates.pick_random()))
+
+
 func _choose_villain(id: String) -> void:
-	if _launching or _db.villains[id].get("campaign_only", false):
+	if _launching or _gallery or not _db.villains.has(id):
+		return
+	var actor: Dictionary = _db.villains[id]
+	if actor.get("campaign_only", false) and not actor.has("members"):
 		return
 	if _session != null:
 		_session.sound("click")
 	_villain = id
+	_preview_id = id
+	var index := _foe_ids.find(id)
+	if index >= 0:
+		var y := _grid_position(index).y
+		var top := _foe_scroll.scroll_vertical
+		if y < top or y + HERO_TILE.y > top + _foe_scroll.size.y:
+			_foe_scroll.scroll_vertical = maxi(0,int(y-6))
+			_refresh_visible_foes()
 	_refresh()
+	_foe_profile.piece.punch()
+
+
+func _refresh_foe_draft(actor: Dictionary) -> void:
+	_foe_health.text = FoeProfile.health_text(actor,_count)
+	_foe_status.text = "%d / %d" % [_foe_ids.size(),_db.villains.values().filter(func(v): return not v.get("campaign_only",false)).size()]
+	_foe_random.disabled = _foe_ids.is_empty()
+	_foe_all.set_pressed_no_signal(_foe_pack.selected == 0 and not _foe_favorites.button_pressed)
+	_foe_filter.text = "FILTER +" if _foe_pack.selected + _foe_sort.selected > 0 else "FILTER"
+	for pack in _foe_chips:
+		_foe_chips[pack].set_pressed_no_signal(SelectionLayout.selected_filter_value(_foe_pack) == pack)
+	_six.set_pressed_no_signal(actor.has("members"))
+	if not _choosing_foe:
+		return
+	if _preview_id.is_empty():
+		_preview_id = _villain
+	var title := str(actor.name).to_upper()
+	Draft.fit(_foe_name,"GEGEN  " + title,26)
+	Draft.fit(_play_target,title,15)
+	for i in _review_slots.size():
+		var id := str(_selected[i]) if i < _selected.size() else ""
+		_review_slots[i].assign(_summary(id),_previews.texture("actor",id),false,i >= _count)
+	_set_foe_profile()
 
 
 func _refresh() -> void:
@@ -335,24 +432,13 @@ func _refresh() -> void:
 		tile.set_favorite(_catalog.is_favorite("hero",id))
 		tile.queue_redraw()
 	for id in _foes:
+		_foes[id].showing = id == _preview_id
 		_foes[id].chosen = id == _villain
 		_foes[id].set_favorite(_catalog.is_favorite("villain",id))
 		_foes[id].queue_redraw()
 	_refresh_draft()
-	_foe_status.text = "%d / %d Schurken  •  Gewählt: %s" % [_foe_ids.size(),_db.villains.values().filter(func(v): return not v.get("campaign_only", false)).size(),_db.villains[_villain].name]
 	var v: Dictionary = _db.villains[_villain]
-	_foe_name.text = str(v.name).to_upper()
-	_foe_info.text = v.description
-	_foe_bam.text = v.bam.text
-	if v.has("members"):
-		_foe_health.text = "6 GEGNER  /  JE %d LP" % _count
-		_foe_status.text = "Modus gewählt   •   Sinister Six   /   Für eine Einzelpartie einen Schurken anklicken"
-	else:
-		_foe_health.text = "%d LP  /  %d HELDEN" % [v.health[str(_count)],_count]
-	if v.get("invulnerable", false):
-		_foe_health.text = "%d MASTERPLÄNE" % (8 + _count)
-	_foe_info.add_theme_font_size_override("font_size", 16 if v.description.length() > 137 else 19)
-	_foe_info.tooltip_text = v.description + "\n" + str(v.get("setup_text", ""))
+	_refresh_foe_draft(v)
 	_random.disabled = _selected.size() >= _count or _hero_ids.all(func(id): return _selected.has(id))
 	_random.tooltip_text = "Zufälliger Held aus den aktuellen Suchergebnissen"
 	var pool_ready := LocationPool.enabled_ids(_db, _excluded_locations).size() >= LocationPool.required_count(_db)

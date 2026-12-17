@@ -33,8 +33,6 @@ var _training: Button
 var _session: ReleaseSessionService
 var _foe_name: Label
 var _foe_health: Label
-var _foe_info: Label
-var _foe_bam: Label
 var _gallery: Control
 var _gallery_index := false
 var _gallery_from_index := false
@@ -46,9 +44,6 @@ var _return_focus: Control
 const HERO_TILE := Vector2(78,106)
 const HERO_STEP := Vector2(85,114)
 const HERO_COLS := 5
-const FOE_TILE := Vector2(112,145)
-const FOE_STEP := Vector2(119,152)
-const FOE_COLS := 12
 const HERO_BUFFER := 1
 
 var _hero_ids: Array = []
@@ -123,27 +118,22 @@ func _clear_tiles(tiles: Dictionary,parent: Control) -> void:
 	tiles.clear()
 
 
-## The hero rail and villain page use different footprints but the same
-## row-major window, including one offscreen row on each side.
-func _grid_size(count: int, foes := false) -> Vector2:
-	var cols := FOE_COLS if foes else HERO_COLS
+## Identical row-major rails, including an offscreen buffer on each side.
+func _grid_size(count: int) -> Vector2:
 	if count <= 0:
 		return Vector2.ZERO
-	var end := _grid_position(cols * ceili(float(count) / cols) - 1, foes)
-	return end + (FOE_TILE if foes else HERO_TILE) + _grid_position(0, foes)
+	var end := _grid_position(HERO_COLS * ceili(float(count) / HERO_COLS) - 1)
+	return end + HERO_TILE + _grid_position(0)
 
 
 func _grid_window(scroll: ScrollContainer, count: int) -> Vector2i:
-	var foes := scroll == _foe_scroll
 	return SelectionLayout.hero_window(float(scroll.scroll_vertical), scroll.size.y,
-		count, _grid_position(0, foes).y, FOE_STEP.y if foes else HERO_STEP.y,
-		FOE_COLS if foes else HERO_COLS, HERO_BUFFER)
+		count, _grid_position(0).y, HERO_STEP.y, HERO_COLS, HERO_BUFFER)
 
 
-func _grid_position(index: int, foes := false) -> Vector2:
-	var cols := FOE_COLS if foes else HERO_COLS
-	var cell := Vector2(index % cols, floori(float(index) / cols))
-	return Vector2.ONE * (10.0 if foes else 6.0) + cell * (FOE_STEP if foes else HERO_STEP)
+func _grid_position(index: int) -> Vector2:
+	var cell := Vector2(index % HERO_COLS, floori(float(index) / HERO_COLS))
+	return Vector2.ONE * 6.0 + cell * HERO_STEP
 
 
 ## Location settings are independent of hero filters and apply only to new games.
@@ -365,6 +355,8 @@ func _open_gallery(id: String, tab_index := 0) -> void:
 	_page = Control.new()
 	SelectionLayout.place(canvas,_page,Rect2(74,137,1452,702))
 	var tabs := ["PROFIL","KARTEN","AUSRÜSTUNG"] if hero else ["MASTERPLAN","GEFAHREN","DASHBOARD"]
+	if not hero and actor.has("members"):
+		tabs[1] = "SCHWACHSTELLEN"
 	if not hero and actor.has("dashboard_back"):
 		tabs.append("AUFBAU")
 	var step := 183 if tabs.size() == 4 else 244

@@ -87,8 +87,12 @@ func run() -> void:
 	_press(state, int(state.mode.cmd))
 	state = _state()
 	assert(state.info.name == menu._db.villains[menu._villain].name)
+	menu._preview_villain("dormammu")
+	assert(menu._foe_profile.actor_id == "dormammu" and menu._villain == "sinister_six")
+	assert(_state().info.health == state.info.health and _state().rev == state.rev)
 	_press(state, int(state.items.filter(func(a: Dictionary) -> bool: return a.id == "ultron").front().cmd))
 	state = _state()
+	assert(menu._foe_profile.actor_id == "ultron" and state.info.health == menu._foe_health.text)
 	main.animate_turns = false
 	main.setup_seed = 16
 	_press(state, int(state.next))

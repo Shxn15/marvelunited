@@ -11,6 +11,7 @@ var hero: Breakdown
 var portrait: Texture2D
 var ghost := false
 var locked := false
+var review := false
 var _remove: Button
 var _pulse: Tween
 var _impact := 1.0
@@ -44,7 +45,7 @@ func assign(info: Breakdown, image: Texture2D, preview: bool, unavailable: bool)
 	ghost = preview
 	locked = unavailable
 	disabled = hero == null
-	_remove.visible = not disabled and not ghost
+	_remove.visible = not disabled and not ghost and not review
 	mouse_default_cursor_shape = CURSOR_ARROW if disabled else CURSOR_POINTING_HAND
 	tooltip_text = ""
 	if hero:
@@ -77,11 +78,15 @@ func _draw() -> void:
 	var hot := not disabled and (is_hovered() or has_focus())
 	var filled := hero != null and not ghost
 	var bg := Color("#071a32de") if not locked else Color("#071428a0")
+	if review:
+		bg = Color("#2d0b18de") if not locked else Color("#200a12bc")
 	var rim := Draft.GOLD if filled else Color("#4883ad") if ghost else Color("#31527788")
+	if review and not filled:
+		rim = Color("#aa495588")
 	if hot:
 		rim = Draft.WHITE
 	if filled:
-		bg = Color("#0b2643").lerp(hero.tint, 0.095)
+		bg = (Color("#360d19") if review else Color("#0b2643")).lerp(hero.tint, 0.095)
 	if not locked and not filled:
 		draw_colored_polygon(Draft.shape(area, 20), bg)
 		var pts := Draft.shape(area, 20)
@@ -91,8 +96,8 @@ func _draw() -> void:
 	else:
 		draw_style_box(Draft.panel(bg, rim, 20), area)
 	if locked:
-		draw_texture_rect(HudSkin.art("lock"), Rect2(16, 40, 18, 20), false, Color("#7193b6"))
-		Draft.text(self, Draft.body, Vector2(51,55), "Platz %d ab Teamgröße %d" % [position_number, position_number], 14, 228, Color("#94afc9"))
+		draw_texture_rect(HudSkin.art("lock"), Rect2(16, 40, 18, 20), false, Draft.ROSE if review else Color("#7193b6"))
+		Draft.text(self, Draft.body, Vector2(51,55), "Platz %d ab Teamgröße %d" % [position_number, position_number], 14, 228, Color("#ce9da2") if review else Color("#94afc9"))
 		return
 	if filled:
 		var stripe := Draft.panel(Color(hero.tint, 0.28), Color.TRANSPARENT, 19)
@@ -108,7 +113,7 @@ func _draw() -> void:
 	var face := Rect2(54, 11, 59, 78)
 	draw_colored_polygon(Draft.shape(face.grow(1),14), Color(hero.tint, 0.8))
 	Draft.photo(self, face, portrait, Color.WHITE if filled else Color(0.75,0.84,0.96,0.68))
-	var w := size.x - (162 if filled else 132)
+	var w := size.x - (162 if filled and not review else 132)
 	var line := hero.title
 	var first := line.rfind(" ")
 	var split := first > 0 and Draft.title.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x > w
@@ -121,7 +126,7 @@ func _draw() -> void:
 		Draft.text(self, Draft.bold, Vector2(123,base), "+  HINZUFÜGEN", 14, w, Draft.PALE)
 	else:
 		draw_circle(Vector2(127, base-5), 4, hero.tint.lightened(0.22))
-		Draft.text(self, Draft.bold, Vector2(136,base), Breakdown.ROLES[hero.role], 14, w-12, Draft.PALE)
+		Draft.text(self, Draft.bold, Vector2(136,base), Breakdown.ROLES[hero.role], 14, w-12, Draft.ROSE if review else Draft.PALE)
 	if _impact < 1.0:
 		_burst(area)
 

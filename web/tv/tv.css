@@ -66,6 +66,26 @@ p{font:15px/1.45 var(--body);white-space:pre-line}
 ::-webkit-scrollbar-thumb:hover{background-image:url(/media/scroll_thumb_v_hover)}
 ::-webkit-scrollbar-thumb:active{background-image:url(/media/scroll_thumb_v_pressed)}
 
+/* Match step 02 on the TV without recoloring photos, primary buttons or the board. */
+body[data-page="foes"]{
+  --ink:#1a0812;--ice:#ffd5d1;
+  background:
+    radial-gradient(#18081255 1px,transparent 1.4px) 0 0/6px 6px,
+    radial-gradient(ellipse at 63% 45%,#ad2339 0%,transparent 67%),
+    linear-gradient(160deg,#160611,#64142a 53%,#240714)
+}
+[data-page="foes"] .setup header{border-color:#ff847557}
+[data-page="foes"] .setup h1{text-shadow:2px 3px var(--ink)}
+[data-page="foes"] .tools input,[data-page="foes"] .setup footer{
+  background:#240914ed;border-color:#aa4955;box-shadow:0 4px 12px #16010766
+}
+[data-page="foes"] .tile[aria-pressed=false] .photo{border-color:#c25b63;box-shadow:0 4px 0 #1a0812b0}
+[data-page="foes"] .tile[aria-pressed=false]:is(:focus-visible,:active) .photo{border-color:white}
+@media (hover:hover){
+  [data-page="foes"] .tile[aria-pressed=false]:hover .photo{border-color:white}
+}
+[data-page="foes"] #overlay{background:#160611db}
+
 /* Selection */
 .setup,.play{height:100%;display:grid;grid-template-rows:var(--bar) minmax(0,1fr)}
 .setup{grid-template-rows:auto auto minmax(0,1fr) auto;gap:5px}

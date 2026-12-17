@@ -66,6 +66,7 @@ func run() -> void:
 	assert(selection._foes.size() <= 84)
 	var first_foe: String = selection._foe_ids[0]
 	selection._choose_villain(first_foe)
+	_check_foe_draft(selection)
 	selection._foe_scroll.scroll_vertical = int(selection._foe_scroll.get_v_scroll_bar().max_value)
 	await process_frame
 	selection._refresh_visible_foes()
@@ -270,6 +271,52 @@ func _check_storyline(hero: HeroState) -> void:
 	bar.refresh(summary)
 	assert(bar.cards.get_child_count() == 2 and bar.cards.get_child(0).number == 1)
 	host.free()
+
+
+func _check_foe_draft(s: HeroRoster) -> void:
+	var profile := s._foe_profile
+	var team := s._selected.duplicate()
+	assert(s._hero_scroll.size == s._foe_scroll.size)
+	assert(s._foe_content.custom_minimum_size.x <= s._foe_scroll.size.x - 14)
+	assert(s._foes.size() <= 40 and profile.position == s._profile.position)
+	assert(s._review_slots[0].hero == s._slots[0].hero and not s._review_slots[0]._remove.visible)
+	assert(s._review_slots[2].locked and s._review_slots[3].locked)
+	assert(s._foes[s._foe_ids[5]].position.y > s._foes[s._foe_ids[4]].position.y)
+	assert(s._foes.ultron.chosen and profile.actor_id == "ultron")
+	assert(profile.counts == [5,7,3,4])
+	assert(profile._specials[0]._effect.text == s._db.villains.ultron.bam.text)
+	var confirmed := s._foe_health.text
+	s._foes.dormammu.mouse_entered.emit()
+	s._foes.dormammu.mouse_exited.emit()
+	assert(profile.actor_id == "dormammu" and s._villain == "ultron")
+	assert(s._foe_health.text == confirmed and profile._role.text == "UNVERWUNDBAR")
+	profile.action.pressed.emit()
+	assert(s._villain == "dormammu" and s._foe_health.text == "10 MASTERPLÄNE")
+	s._foes.ultron.focus_entered.emit()
+	assert(profile.actor_id == "ultron" and s._villain == "dormammu")
+	s._foe_search.text = "nichts gefunden"
+	s._apply_foe_filters()
+	assert(s._foe_random.disabled and s._foe_empty.visible and s._villain == "dormammu")
+	s._reset_foe_filters()
+	var chip: Button = s._foe_chips["Return of the Sinister Six"]
+	chip.button_pressed = true
+	chip.pressed.emit()
+	assert(s._foe_ids.size() == 6 and not s._foe_ids.has("sinister_six"))
+	s._foe_random.pressed.emit()
+	assert(s._villain in s._foe_ids and s._villain == profile.actor_id)
+	s._reset_foe_filters()
+	s._six.pressed.emit()
+	assert(s._villain == "sinister_six" and s._six.button_pressed and not profile.favorite.visible)
+	assert(profile._rows[0]._segments == 16 and profile.counts[0] == 16)
+	profile.cards.pressed.emit()
+	assert(s._page.get_child_count() == 16)
+	for card in s._page.get_children():
+		assert(card.position.x+card.size.x <= s._page.size.x and card.position.y+card.size.y <= s._page.size.y)
+	s._show_page(s._db.villains.sinister_six,1,false)
+	assert(s._page.get_child_count() == 6)
+	s._close_gallery()
+	s._choose_villain("ultron")
+	assert(not s._six.button_pressed and s._selected == team and profile.actor_id == s._villain)
 
 
 func _check_draft(s: HeroRoster) -> void:

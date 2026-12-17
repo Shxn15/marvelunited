@@ -1,12 +1,16 @@
 extends RefCounted
-## Art direction shared only by the draft screen. The other selection page,
-## in-game HUD and gallery retain their own skins.
+## Shared selection artwork. Burgundy distinguishes the second step without
+## tinting the character art, selected gold plates or primary actions.
 const Layout := preload("res://scripts/view/selection_layout.gd")
 const GOLD := Color("#ffd151")
 const PALE := Color("#bddcff")
 const WHITE := Color("#f4fcff")
 const INK := Color("#041225")
 const RIM := Color("#42739c")
+const WINE := Color("#1a0812")
+const ROSE := Color("#ffd5d1")
+const RUBY_RIM := Color("#aa4955")
+const SCARLET := Color("#ff493c")
 static var bold := HudSkin.count_font
 static var title := _headline()
 static var body := TableStyle._font("Manrope-Regular")
@@ -59,13 +63,16 @@ static func style(button: Button, fs: int, style_name: String = "") -> void:
 		var hot := state.begins_with("hover")
 		var active := state.ends_with("pressed")
 		var gold := (style_name == "gold" or active) and state != "disabled"
-		var fg := INK if gold else WHITE if hot else Color("#dcf1ff")
+		var ruby := style_name.begins_with("ruby")
+		var fg := INK if gold else WHITE if hot else (ROSE if ruby else Color("#dcf1ff"))
 		var bg := Color("#275784") if hot else Color("#14365a")
-		if style_name == "flat" and not hot:
+		if ruby:
+			bg = Color("#a3303a") if hot else Color("#641b2b")
+		if style_name.ends_with("flat") and not hot:
 			bg = Color.TRANSPARENT
 		if state == "disabled":
-			fg = Color("#93abc2")
-			bg = Color("#10223b")
+			fg = Color("#c7a2a3") if ruby else Color("#93abc2")
+			bg = Color("#38121e") if ruby else Color("#10223b")
 		if gold:
 			bg = Color("#ffe28b") if hot else GOLD
 		var frame := StyleBoxTexture.new()

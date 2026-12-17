@@ -4,7 +4,6 @@ extends Control
 const Cache := preload("res://scripts/view/menu_preview_cache.gd")
 const Draft := preload("res://scripts/view/hero_skin.gd")
 const Layout := preload("res://scripts/view/selection_layout.gd")
-const Breakdown := preload("res://scripts/view/hero_breakdown.gd")
 const REST := Vector2(330, -18)
 const FOIL := preload("res://scripts/view/hero_foil.gdshader")
 const LIGHT := preload("res://scripts/view/hero_spotlight.gdshader")
@@ -18,7 +17,7 @@ var _arrival := 0.0
 var _flash := 0.0
 var _angle := -12.0
 var _age := 0.0
-var _hero_id := ""
+var _actor_id := ""
 var _full := false
 var _requested := false
 var _requested_id := ""
@@ -48,28 +47,42 @@ func build() -> void:
 	_badge.hide()
 
 
-func present(hero: Breakdown, preview: Texture2D, order: int) -> void:
-	if _hero_id != hero.hero_id:
-		_hero_id = hero.hero_id
+func present(id: String, tint: Color, preview: Texture2D, badge: String, villain := false) -> void:
+	if _actor_id != id:
+		_actor_id = id
 		_requested = false
 		_deadline = Time.get_ticks_msec() + 85
 		_full = false
 		_arrival = 1.0
 		_flash = 0.0
-		_light.set_shader_parameter("accent", hero.tint)
-		_foil.set_shader_parameter("accent", hero.tint)
-	if not _full:
-		_picture.texture = preview
-	_picture.visible = _picture.texture != null
-	_foil.set_shader_parameter("selected", order > 0)
-	_badge.visible = order > 0
-	_badge.text = "ZUG  %d" % order
+		_light.set_shader_parameter("accent", tint)
+		_foil.set_shader_parameter("accent", tint)
+		_foil.set_shader_parameter("villain", villain)
+		_set_picture(preview)
+	elif not _full:
+		offer_preview(preview)
+	_foil.set_shader_parameter("selected", not badge.is_empty())
+	_badge.visible = not badge.is_empty()
+	_badge.text = badge
+
+
+func _set_picture(image: Texture2D) -> void:
+	# Use the actual crop of atlas-backed villain portraits. The foil shader
+	# projects the card in local UV space, then samples just this region.
+	var region := Vector4(0,0,1,1)
+	if image is AtlasTexture:
+		var crop: Rect2 = image.region
+		var dims: Vector2 = image.atlas.get_size()
+		region = Vector4(crop.position.x/dims.x,crop.position.y/dims.y,crop.size.x/dims.x,crop.size.y/dims.y)
+		image = image.atlas
+	_foil.set_shader_parameter("region_uv", region)
+	_picture.texture = image
+	_picture.visible = image != null
 
 
 func offer_preview(image: Texture2D) -> void:
 	if _picture.texture == null and not _full and image != null:
-		_picture.texture = image
-		_picture.show()
+		_set_picture(image)
 
 
 func punch() -> void:
@@ -83,20 +96,19 @@ func pump(cache: Cache, allow: bool) -> void:
 			return
 		if state == ResourceLoader.THREAD_LOAD_LOADED:
 			var image := ResourceLoader.load_threaded_get(pending_path) as Texture2D
-			if _requested_id == _hero_id and image != null:
+			if _requested_id == _actor_id and image != null:
 				_full = true
-				_picture.texture = image
-				_picture.show()
+				_set_picture(image)
 		pending_path = ""
-	if _requested or _full or not allow or _hero_id.is_empty() or Time.get_ticks_msec() < _deadline:
+	if _requested or _full or not allow or _actor_id.is_empty() or Time.get_ticks_msec() < _deadline:
 		return
-	var path := TableStyle.selection_portrait_path(_hero_id, false)
+	var path := TableStyle.selection_portrait_path(_actor_id, false)
 	if cache.has_pending(path):
 		return
 	_requested = true
 	if not path.is_empty() and ResourceLoader.load_threaded_request(path,"Texture2D") == OK:
 		pending_path = path
-		_requested_id = _hero_id
+		_requested_id = _actor_id
 
 
 func _process(delta: float) -> void:
