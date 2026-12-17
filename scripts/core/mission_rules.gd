@@ -117,23 +117,28 @@ static func _mission_progress(g: GameController, counter: String, location: int,
 			m["progress"] += 1
 			g.cue({"kind":"transfer","token":counter,"location":location,"slot":slot,"progress":m.progress,"total":m.slots})
 			if m["progress"] >= m["slots"]:
-				m["complete"] = true
-				g.missions_completed += 1
-				g.log_msg("[color=#81c784][b]Mission erfuellt: %s![/b][/color]" % m["name"])
-				if g.missions_completed == 3 and g.gauntlet.enabled and not g.gauntlet.finale:
-					g.gauntlet.unlock(g, g.gauntlet.bonus)
-				var rewards: Array = g.scenario.get("mission_rewards", [])
-				var idx := g.missions_completed - 1
-				if idx == 1 and g.villain != null and g.villain.invulnerable:
-					g.log_msg("  Zweite Mission · %s verliert den obersten Masterplan." % g.villain.name)
-					for plan in g.villain.deck.cards:
-						if not g.gauntlet.marker(plan):
-							g.villain.deck.cards.erase(plan)
-							break
-					if not g._has_normal_plans():
-						g._win("Dormammus Masterpläne sind erschöpft.")
-				elif idx < rewards.size():
-					g.log_msg("  " + str(rewards[idx].get("text", "")))
-					g.queue_effects(rewards[idx].get("effects", []), {})
+				complete_mission(g, m)
 			return true
 	return false
+
+
+## Marks a mission as fulfilled and grants the reward of its position.
+static func complete_mission(g: GameController, m: Dictionary) -> void:
+	m["complete"] = true
+	g.missions_completed += 1
+	g.log_msg("[color=#81c784][b]Mission erfuellt: %s![/b][/color]" % m["name"])
+	if g.missions_completed == 3 and g.gauntlet.enabled and not g.gauntlet.finale:
+		g.gauntlet.unlock(g, g.gauntlet.bonus)
+	var rewards: Array = g.scenario.get("mission_rewards", [])
+	var idx := g.missions_completed - 1
+	if idx == 1 and g.villain != null and g.villain.invulnerable:
+		g.log_msg("  Zweite Mission · %s verliert den obersten Masterplan." % g.villain.name)
+		for plan in g.villain.deck.cards:
+			if not g.gauntlet.marker(plan):
+				g.villain.deck.cards.erase(plan)
+				break
+		if not g._has_normal_plans():
+			g._win("Dormammus Masterpläne sind erschöpft.")
+	elif idx < rewards.size():
+		g.log_msg("  " + str(rewards[idx].get("text", "")))
+		g.queue_effects(rewards[idx].get("effects", []), {})

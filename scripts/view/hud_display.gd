@@ -4,7 +4,6 @@ extends CanvasLayer
 ## missions, turn, actions and hand, hover previews and small widget helpers.
 ## Hud (hud.gd) builds the widgets and handles the menus on top of this.
 
-const TrainingDialog := preload("res://scripts/view/training_dialog.gd")
 
 signal campaign_requested
 signal restart_requested
@@ -56,6 +55,8 @@ const MISSION_COLORS := {
 }
 
 var game: GameController
+## Training room drawer (only in training matches).
+var training_room: TrainingRoom
 var dock: ActionDock
 var banner: TurnBanner
 var _right: PanelContainer

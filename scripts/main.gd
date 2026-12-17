@@ -74,6 +74,9 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	_session.resume_requested = false
 	var saved: Dictionary = _session.training_replay if training_restore else _session.load_save() if restore else {}
 	_session.training_replay = {}
+	if not training_restore:
+		_session.training_epochs.clear()
+		_session.training_panel = {}
 	if restore and saved.is_empty():
 		_session.resume_error = "Der Spielstand ist ungültig oder nicht lesbar."
 		get_tree().reload_current_scene.call_deferred()
@@ -163,6 +166,12 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
 	hud.save_requested.connect(_save_game)
 	hud.training_undo_requested.connect(_undo_training)
+	if hud.training_room != null:
+		hud.training_room.rebuild_requested.connect(_rebuild_training)
+		hud.training_room.villain_requested.connect(_switch_villain)
+		hud.training_room.load_requested.connect(_load_training)
+		hud.training_room.restore(_session.training_panel)
+	_session.training_panel = {}
 	hud.wip_changed.connect(_on_wip_changed)
 	hud.tv_requested.connect(_tv.show_panel)
 	_tv.view.attach(null, hud, playback)
@@ -229,7 +238,8 @@ func _restart_same() -> void:
 		if game.game_over:
 			return
 		_session.restart_campaign = {"gauntlet":game.scenario.gauntlet.duplicate(true)}
-	_session.restart_ids = game.scenario.heroes.duplicate()
+	# The training room may have swapped heroes since the start.
+	_session.restart_ids = game.heroes.map(func(h: HeroState) -> String: return h.id) if game.training_mode() else game.scenario.heroes.duplicate()
 	_session.restart_villain = game.villain.id
 	_session.restart_training = game.training_mode()
 	_session.restart_location_pool = game.scenario.get("location_pool", []).duplicate()
@@ -248,9 +258,43 @@ func _save_game() -> void:
 
 
 func _undo_training() -> void:
-	if not game.training_mode() or game.waiting or game.journal.is_empty():
+	if not game.training_mode() or game.waiting:
 		return
 	var history := game.journal.duplicate(true)
+	var epoch_start := not history.is_empty() and str(history[0].get("training", {}).get("kind", "")) == "restore_table"
+	if (history.is_empty() or (epoch_start and history.size() == 1)) and not _session.training_epochs.is_empty():
+		# Back to the table before the last change of villain.
+		_replay_training(_session.training_epochs.pop_back())
+		return
+	if history.is_empty() or (epoch_start and history.size() == 1):
+		return
 	history.pop_back()
-	_session.training_replay = {"seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": history}
+	_replay_training({"seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": history})
+
+
+## Rebuilds the board for the current table (a training command changed its cast).
+func _rebuild_training() -> void:
+	_replay_training({"seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true)})
+
+
+## Same table, other villain: a fresh setup with the new villain restores the table.
+func _switch_villain(id: String) -> void:
+	if not game.training_mode() or game.is_busy():
+		return
+	var table := TrainingTools.TrainingTable.snapshot(game)
+	_session.training_epochs.append({"seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true)})
+	var scenario := TrainingTools.TrainingTable.scenario_for_villain(game, id, table)
+	_replay_training({"seed": game.initial_seed, "scenario": scenario, "journal": [{"training": {"kind": "restore_table", "table": table}}]})
+
+
+func _load_training(data: Dictionary) -> void:
+	if data.is_empty() or not data.has("scenario") or not data.has("journal"):
+		return
+	_session.training_epochs.clear()
+	_replay_training({"seed": int(data.get("seed", 0)), "scenario": (data.scenario as Dictionary).duplicate(true), "journal": (data.journal as Array).duplicate(true)})
+
+
+func _replay_training(replay: Dictionary) -> void:
+	_session.training_panel = hud.training_room.state() if hud.training_room != null else {}
+	_session.training_replay = replay
 	get_tree().reload_current_scene()

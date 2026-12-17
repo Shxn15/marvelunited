@@ -34,7 +34,12 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	var pool: Array = scenario.get("location_pool", []).duplicate()
 	if pool.is_empty():
 		pool = preload("res://scripts/core/location_pool.gd").enabled_ids(db, [])
-	_shuffle(pool)
+	# A rebuilt training room keeps its locations in their slots.
+	var fixed: Array = scenario.get("training_locations", [])
+	if training_mode() and not fixed.is_empty():
+		pool = fixed.duplicate()
+	else:
+		_shuffle(pool)
 	var count := mini(int(scenario.get("location_count", 6)), pool.size())
 	for i in count:
 		var loc := LocationState.from_dict(db.locations[pool[i]], i)

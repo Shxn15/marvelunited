@@ -11,6 +11,10 @@ var restart_villain := ""
 var restart_training := false
 var restart_location_pool: Array = []
 var training_replay: Dictionary = {}
+## Training tables before a villain change ({seed, scenario, journal}); undo returns to them.
+var training_epochs: Array = []
+## Training room drawer to reopen after the table was rebuilt (TrainingRoom.state()).
+var training_panel: Dictionary = {}
 var resume_error := ""
 var resume_requested := false
 var sound_volume := 0.35

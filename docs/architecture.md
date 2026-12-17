@@ -15,7 +15,8 @@ scripts/core/            rules engine, no rendering
   hero_damage.gd         damage, protection, bodyguards, discards, K.O.
   mission_rules.gd       defeats, rescues, cleared threats, villain damage, missions
   rapid_attacks.gd       attacks clicked while an attack animation still runs
-  training_tools.gd      training room commands
+  training_tools.gd      training room commands (journal entries, replayed by undo)
+  training_table.gd      training: swap hero/location/villain table, free hands, next plan
   villain_rules.gd       shared villain rules: setup order, movement types, K.O. limits
   villain_behaviour.gd   hooks for villain mechanics that need code
   villains/<id>.gd       one file per villain with own mechanics (extends VillainBehaviour)
@@ -32,6 +33,8 @@ scripts/view/            presentation: board, HUD, menus, animations
   hero_selection.gd      selection screen: build, pages, launch (extends hero_roster.gd)
   hero_roster.gd         rosters: filters, favorites, visibility, portrait grids, team
   selection_panels.gd    selection state, location pool dialog, hero index and gallery
+  training/              training room drawer: hero, board and villain tabs, pickers,
+                         hand editor, saved setups (training_room.gd builds it)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
   playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights

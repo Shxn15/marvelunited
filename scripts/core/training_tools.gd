@@ -1,12 +1,27 @@
 class_name TrainingTools
 extends RefCounted
 ## Training room commands: set up board situations on demand during a training match.
+## Every command is a plain dictionary in the journal, so undo and saved setups
+## replay it. Commands that change the board's cast set GameState.training_rebuild.
+
+const TrainingTable := preload("res://scripts/core/training_table.gd")
+const LABELS := {
+	"hero": "Held ist am Zug", "card": "Karte direkt ausgespielt", "move_hero": "Held versetzt nach",
+	"move_villain": "Schurke versetzt nach", "add_thug": "Handlanger + in", "add_civilian": "Zivilist + in",
+	"remove_thug": "Handlanger − in", "remove_civilian": "Zivilist − in", "wild": "Joker-Marker +",
+	"clear_tokens": "Aktionsmarker gelöscht", "health_up": "Schurken-LP +", "health_down": "Schurken-LP −",
+	"threat": "Bedrohung gesetzt in", "clear_threat": "Bedrohung entfernt in", "unlock_villain": "Schurke angreifbar",
+	"repeat_special": "Spezialfähigkeit erneut frei", "bam": "BAM! ausgelöst", "draw": "Karte gezogen",
+	"ko": "K.O. umgeschaltet", "plot": "Schurkenleiste geändert",
+}
 
 
 static func training_command(g: GameController, command: Dictionary) -> void:
 	if not g.training_mode() or g.is_busy():
 		return
 	g.journal.append({"training": command.duplicate(true)})
+	# Only the latest command decides whether the board needs a rebuild.
+	g.training_rebuild = false
 	g._exec_step(g._do_training.bind(command))
 	g.process()
 
@@ -35,6 +50,46 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 		g.ask("Training · Schurken wählen", options, select)
 		return
 	match kind:
+		"swap_hero":
+			TrainingTable.swap_hero(g, idx, str(command.get("id", "")))
+			return
+		"set_hand":
+			TrainingTable.set_hand(g, hero, command.get("cards", []))
+			return
+		"set_location":
+			TrainingTable.set_location(g, pos, str(command.get("id", "")))
+			return
+		"restore_table":
+			TrainingTable.restore(g, command.get("table", {}))
+			return
+		"next_plan":
+			TrainingTable.next_plan(g, str(command.get("id", "")))
+			return
+		"villain_turn":
+			g.log_msg("[color=#9edbff]Training: Schurkenzug ausgelöst.[/color]")
+			TrainingTable.villain_turn(g)
+			return
+		"mission":
+			TrainingTable.set_mission(g, int(command.get("mission", -1)), int(command.get("delta", 0)))
+			return
+		"token":
+			TrainingTable.set_tokens(hero, str(command.get("symbol", "")), int(command.get("delta", 0)))
+			return
+		"draw":
+			hero.draw_cards(1)
+		"ko":
+			if hero.ko:
+				hero.ko = false
+				if hero.hand.is_empty():
+					hero.draw_cards(4)
+			else:
+				for card in hero.hand:
+					hero.deck.put_bottom(card)
+				hero.hand.clear()
+				g._knock_out(hero)
+		"plot":
+			var v := g.villain
+			v.plot_value = clampi(v.plot_value + int(command.get("delta", 0)), 0, maxi(v.plot_max, 0))
 		"hero":
 			g.current_hero = idx
 			hero.ko = false
@@ -80,7 +135,8 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 			for key in hero.tokens:
 				hero.tokens[key] = 0
 		"health_up":
-			g.villain.health = mini(g.villain.health + 1, g.villain.max_health)
+			g.villain.health += 1
+			g.villain.max_health = maxi(g.villain.max_health, g.villain.health)
 		"health_down":
 			g.villain.health = maxi(g.villain.health - 1, 1)
 		"threat":
@@ -104,7 +160,8 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 		"bam":
 			if g.villain.in_play or not g.villain.behaviour.bam_while_absent(g):
 				g.trigger_bam(true)
-	g.log_msg("[color=#9edbff]Training: %s · %s[/color]" % [kind, loc.name])
+	var place := " " + loc.name if str(LABELS.get(kind, "")).ends_with(" in") or str(LABELS.get(kind, "")).ends_with(" nach") else ""
+	g.log_msg("[color=#9edbff]Training: %s%s[/color]" % [LABELS.get(kind, kind), place])
 
 
 static func _training_card_index(g: GameController, cards: Array, id: String) -> int:

@@ -56,6 +56,8 @@ func setup() -> void:
 	_build_tooltip()
 	_build_threat_preview()
 	_build_overlay()
+	if game.training_mode():
+		training_room = TrainingRoom.attach(self, _root)
 	discard_stage = DiscardStage.new()
 	_root.add_child(discard_stage)
 	discard_stage.build(_root)
@@ -122,7 +124,7 @@ func _build_storyline() -> void:
 	_camera_menu.add_item("Aufgeben / Hauptmenü", 32)
 	if game.training_mode():
 		_camera_menu.add_separator()
-		_camera_menu.add_item("Trainingswerkzeuge …", 40)
+		_camera_menu.add_item("Trainingsraum öffnen", 40)
 		_camera_menu.add_item("Training: Schritt rückgängig", 41)
 	_camera_menu.id_pressed.connect(_select_camera_mode)
 
@@ -166,7 +168,8 @@ func _select_camera_mode(id: int) -> void:
 		_session.sound("click")
 	match id:
 		40:
-			TrainingDialog.open(self)
+			if training_room != null:
+				training_room.open()
 			return
 		41:
 			training_undo_requested.emit()

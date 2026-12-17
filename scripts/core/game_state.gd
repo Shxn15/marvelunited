@@ -58,6 +58,9 @@ var confirm_story_swap := false
 var log_lines: Array = []
 var initial_seed := 0
 var journal: Array = []
+## Set by training commands that change which heroes, locations or villain the
+## board shows; the view then rebuilds the table by replaying the journal.
+var training_rebuild := false
 var game_over := false
 var rescued_total := 0
 var defeated_total := 0
