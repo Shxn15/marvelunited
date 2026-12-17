@@ -82,6 +82,23 @@ Ant-Man, Black Widow, Captain America, Captain Marvel, Hulk, Iron Man und Wasp b
 - Halte die Maus kurz über einen Ort, um seine Regeln einzublenden. Ein Rechtsklick auf ein Ortsplättchen oder seine Bedrohung öffnet die Nahansicht. Ein Rechtsklick auf die Brettmitte vergrößert das Dashboard. Ein weiterer Rechtsklick oder **R** stellt die Gesamtansicht wieder her. Mit **Alt + Ziehen** drehst du die Figuren.
 - **Übersicht** oben rechts öffnet die Missionsdetails, Helden und das Protokoll. Ein Klick auf ein Porträt in der Übersicht zeigt den Standort.
 
+### WIP-Einstellungen (Spielgefühl)
+
+Zwölf experimentelle Verbesserungen lassen sich einzeln schalten: im Spiel unter **Einstellungen → WIP-Einstellungen**, im Hauptmenü unter **Optionen → WIP-Einstellungen …**. Standardmäßig sind alle an; aus bedeutet das bisherige Verhalten. Die Auswahl wird lokal gespeichert (`user://wip_settings.cfg`) und gilt sofort. Die Spielregeln ändern sich nicht.
+
+1. **Abwurf-Modus bei Schaden:** Die Hand fährt hoch und wird rot, das Brett dunkler. Ein Hinweis nennt den Helden mit Porträt, zählt „Abwurf 1 von 2“, zeigt die nächsten getroffenen Helden und warnt vor einem K.O. (mit der K.O.-Folge des Schurken aus `ko_text`). Die Karte fliegt unter das Deck; am Helden gibt es einen Comic-Treffer.
+2. **Ausspielanimation (Voll/Schnell/Aus):** Die Karte fliegt in die Storyline, ihre Symbole und die geteilten der vorherigen Karte fliegen zu den Aktionen. Ein Klick oder eine Taste überspringt alles; der Klick wirkt trotzdem.
+3. **Countdown:** Leuchtpunkte unter „Storyline“ zählen die Heldenkarten bis zum Schurkenzug.
+4. **Vorschau auf Handkarten:** Beim Zeigen auf eine Karte nennt das Aktionsfeld die Symbole (eigene und geteilte), das Brett markiert die Ziele.
+5. **Gültige Ziele:** Orte, an denen ein übriger Angriff oder eine Heldentat nach Bewegung ein Ziel hat, leuchten orange.
+6. **Gefahr vorher zeigen:** Über Helden, die beim nächsten BAM! am Schurkenort, durch eine Bedrohung oder einen Ort Schaden nehmen würden, erscheint eine Warnung.
+7. **Warnung beim Zugende:** „Noch X Symbole übrig – trotzdem beenden?“, nur für Symbole mit gültigem Ziel.
+8. **Rückgängig (Strg+Z):** nimmt im eigenen Zug Aktionen zurück, bis eine Karte gezogen, ein Masterplan oder eine Gefahr aufgedeckt wurde oder der Zufall entschieden hat.
+9. **Missionen feiern:** großer Hinweis mit Missionsname und Belohnung im Klartext.
+10. **Wer ist am Zug:** Rahmen und Namensschild in Heldenfarbe; beim Wechsel zu einem anderen Helden wartet die Einblendung auf einen Klick.
+11. **Überlauf erklären:** Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“ mit der Folge.
+12. **Auswertung am Spielende:** Dauer, Schaden, K.O. und Karten pro Held, Missionen und die gespeicherte Statistik.
+
 ## Ortskarten
 
 Blau steht für Zivilisten, Rot mit Maske für Handlanger. Die Tabelle zeigt den Aufbau **vor** dem ersten Schurkenzug. Der Masterplan kann die Belegung schon vor der ersten Heldenkarte verändern.
