@@ -20,6 +20,8 @@ var _actor := ""
 var game: GameController
 ## A new hero at the same computer waits for a click (WipSettings.TURN_INDICATOR).
 var held := false
+## False while a paired phone steers every hero (TV mode): nobody hands over the mouse.
+var hand_over := true
 var _last_hero := ""
 var _name_text := ""
 var _elapsed := 0.0
@@ -66,7 +68,13 @@ func _holds(id: String) -> bool:
 		return false
 	var fresh := id != _last_hero
 	_last_hero = id
-	return fresh and WipSettings.enabled(WipSettings.TURN_INDICATOR)
+	return fresh and hand_over and WipSettings.enabled(WipSettings.TURN_INDICATOR)
+
+
+## Lets a waiting banner go, as a click would.
+func release() -> void:
+	if visible and held:
+		_next()
 
 
 func finish() -> void:

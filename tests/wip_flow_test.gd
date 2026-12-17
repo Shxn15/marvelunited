@@ -3,6 +3,7 @@ extends "res://tests/wip_scene.gd"
 ## match summary, and with the real playback the mission celebration and the overflow
 ## explanation, each on and off. Off must keep the previous behaviour.
 ## godot --headless --path . --script res://tests/wip_flow_test.gd
+const TvView := preload("res://scripts/tv/controller_view.gd")
 
 func _check_end_warning() -> void:
 	await _play_card(0)
@@ -128,6 +129,21 @@ func _check_turn_indicator() -> void:
 	banner.announce(g.villain.id, g.villain.name)
 	assert(not banner.held)
 	banner.finish()
+	# TV mode: one player steers every hero from the phone, so nothing waits for a
+	# click at the PC, and a banner that already waits lets go once the phone pairs.
+	var tv: TvView = main._tv.view
+	assert(tv.hud == hud and banner.hand_over)
+	tv.remote = true
+	banner.announce(hero.id, hero.name)
+	assert(banner.visible and not banner.held)
+	banner.finish()
+	tv.remote = false
+	banner.announce(next.id, next.name)
+	assert(banner.held)
+	main._tv.server.paired.emit()
+	assert(tv.remote and not banner.visible and not banner.hand_over)
+	main._tv.stop()
+	assert(not tv.remote and banner.hand_over)
 	# Off: no frame or plate, and a new hero's banner goes by itself.
 	WipSettings.set_enabled(WipSettings.TURN_INDICATOR, false)
 	await process_frame

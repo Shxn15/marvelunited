@@ -97,7 +97,7 @@ Zwölf experimentelle Verbesserungen lassen sich einzeln schalten: im Spiel unte
 7. **Warnung beim Zugende:** „Noch X Symbole übrig – trotzdem beenden?“, nur für Symbole mit gültigem Ziel.
 8. **Rückgängig (Strg+Z):** nimmt im eigenen Zug Aktionen zurück, bis eine Karte gezogen, ein Masterplan oder eine Gefahr aufgedeckt wurde oder der Zufall entschieden hat.
 9. **Missionen feiern:** großer Hinweis mit Missionsname und Belohnung im Klartext.
-10. **Wer ist am Zug:** Rahmen und Namensschild in Heldenfarbe; beim Wechsel zu einem anderen Helden wartet die Einblendung auf einen Klick.
+10. **Wer ist am Zug:** Rahmen und Namensschild in Heldenfarbe; beim Wechsel zu einem anderen Helden wartet die Einblendung auf einen Klick. Im TV-Modus mit gekoppeltem Handy entfällt diese Pause, weil dort ein Spieler alle Helden steuert.
 11. **Überlauf erklären:** Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“ mit der Folge.
 12. **Auswertung am Spielende:** Dauer, Schaden, K.O. und Karten pro Held, Missionen und die gespeicherte Statistik.
 

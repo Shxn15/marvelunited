@@ -95,6 +95,9 @@ danger forecast, unused symbols, rewards); undo is the one exception that writes
 `GameController.perform()` takes a `StateSnapshot` only when the view set `undo_enabled`,
 and undo is never an action of `get_actions()`, so bots and replays are unaffected.
 Scripted runs (tests, screenshot tool) use the defaults and never touch the saved file.
+The TV controller (`scripts/tv`) follows the same switches. While a phone is paired
+(`ControllerView.remote`), one player steers every hero, so the turn banner does not
+wait for a hand-over click at the PC.
 `tests/wip_rules_test.gd` covers the rule side; `tests/wip_features_test.gd` (points 0-6)
 and `tests/wip_flow_test.gd` (points 7-12, partly with the real playback) check each
 improvement on and off in the scene, on the helpers of `tests/wip_scene.gd`. New HUD texts avoid the bundled typeface's broken
