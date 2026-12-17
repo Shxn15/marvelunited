@@ -8,6 +8,25 @@ extends SelectionPanels
 signal roster_changed
 signal tv_requested
 
+const Draft := preload("res://scripts/view/hero_skin.gd")
+const Breakdown := preload("res://scripts/view/hero_breakdown.gd")
+const HeroTile := preload("res://scripts/view/hero_tile.gd")
+const TeamSlot := preload("res://scripts/view/hero_slot.gd")
+const Profile := preload("res://scripts/view/hero_profile.gd")
+var _profile: Profile
+var _slots: Array[TeamSlot] = []
+var _summaries := {}
+var _shown_id := ""
+var _team_total: Label
+var _team_status: Label
+var _team_hint: Label
+var _next_hint: Label
+var _filter_panel: Panel
+var _filter_button: Button
+var _filter_all: Button
+var _team_chips := {}
+var _no_profile: Label
+
 
 func _apply_hero_filters() -> void:
 	if _launching:
@@ -22,6 +41,8 @@ func _apply_hero_filters() -> void:
 		_hero_content.custom_minimum_size = _grid_size(ids.size())
 		_refresh_visible_heroes()
 	_hero_empty.visible = ids.is_empty()
+	if _shown_id not in ids:
+		_shown_id = str(ids.front()) if not ids.is_empty() else ""
 	_refresh()
 
 
@@ -38,7 +59,7 @@ func _apply_foe_filters() -> void:
 		_foe_first = -1
 		_foe_last = -1
 		_foe_scroll.scroll_vertical = 0
-		_foe_content.custom_minimum_size = _grid_size(ids.size())
+		_foe_content.custom_minimum_size = _grid_size(ids.size(),true)
 		_refresh_visible_foes()
 	_foe_empty.visible = ids.is_empty()
 	_refresh()
@@ -86,14 +107,16 @@ func _refresh_visible_heroes() -> void:
 	for id in wanted:
 		if _tiles.has(id):
 			continue
-		var tile := Portrait.new()
+		var tile := HeroTile.new()
 		tile.setup(id,_db.heroes[id].name,HERO_TILE,false)
-		if _portraits_reported:
-			tile.portrait = _previews.texture("actor", str(id))
+		tile.portrait = _previews.texture("actor", str(id))
+		tile.showing = _shown_id == id
+		tile.mouse_entered.connect(_preview_hero.bind(id))
+		tile.focus_entered.connect(_preview_hero.bind(id))
 		tile.chosen = _selected.has(id)
 		tile.order = _selected.find(id) + 1
 		tile.pressed.connect(_toggle.bind(id))
-		tile.inspect.connect(_open_gallery.bind(id))
+		tile.inspect.connect(_open_gallery.bind(id,1))
 		tile.favorite_requested.connect(_favorite.bind("hero",id))
 		tile.enable_favorite(_catalog.is_favorite("hero",id))
 		_hero_content.add_child(tile)
@@ -136,16 +159,16 @@ func _refresh_visible_foes() -> void:
 		tile.favorite_requested.connect(_favorite.bind("villain",id))
 		tile.enable_favorite(_catalog.is_favorite("villain",id))
 		_foe_content.add_child(tile)
-		tile.position = _grid_position(int(wanted[id]))
+		tile.position = _grid_position(int(wanted[id]),true)
 		_foes[id] = tile
 
 
 ## Prepare compact previews ahead of time, publishing complete groups together.
 func _queue_menu_previews() -> void:
 	var seen := {}
-	var actors: Array = _tiles.keys() + _foes.keys() + _db.heroes.keys() + _db.villains.keys()
+	var actors: Array = [_shown_id] + _tiles.keys() + _foes.keys() + _db.heroes.keys() + _db.villains.keys()
 	for id in actors:
-		if seen.has(id):
+		if str(id).is_empty() or seen.has(id):
 			continue
 		seen[id] = true
 		var path := TableStyle.selection_portrait_path(str(id))
@@ -164,11 +187,25 @@ func _pump_portraits() -> void:
 	_previews.pump(_launching, _hover_request_path)
 	if _launching:
 		return
+	_profile.piece.pump(_previews, not _choosing_foe and not _gallery and not _shown_id.is_empty())
+	if not _portraits_reported:
+		# Publish ready thumbnails on the visible page without waiting for
+		# the entire library. Avoid repeatedly redrawing populated tiles.
+		for id in _tiles:
+			var tile: HeroTile = _tiles[id]
+			if not tile.portrait:
+				tile.portrait = _previews.texture("actor", str(id))
+				if tile.portrait:
+					tile.queue_redraw()
+		if _profile.current:
+			_profile.piece.offer_preview(_previews.texture("actor",_shown_id))
+		for slot in _slots:
+			if slot.hero and not slot.portrait:
+				slot.portrait = _previews.texture("actor", slot.hero.hero_id)
+				if slot.portrait:
+					slot.queue_redraw()
 	if not _portraits_reported and _previews.group_ready("actor"):
 		_portraits_reported = true
-		for id in _tiles:
-			_tiles[id].portrait = _previews.texture("actor", str(id))
-			_tiles[id].queue_redraw()
 		for id in _foes:
 			_foes[id].portrait = _previews.texture("actor", str(id))
 			_foes[id].queue_redraw()
@@ -188,21 +225,88 @@ func _set_count(n: int) -> void:
 	if _launching:
 		return
 	_count = n
+	for key in _sizes:
+		_sizes[key].set_pressed_no_signal(n == key)
 	while _selected.size() > _count:
 		_selected.pop_back()
 	_refresh()
 
 
 func _toggle(id: String) -> void:
-	if _launching:
+	if _launching or _gallery or not _db.heroes.has(id):
+		return
+	var added := not _selected.has(id)
+	if added and (_selected.size() >= _count or id in _hidden_heroes):
 		return
 	if _session != null:
 		_session.sound("click")
-	if _selected.has(id):
-		_selected.erase(id)
-	elif _selected.size() < _count:
+	if added:
 		_selected.append(id)
+	else:
+		_selected.erase(id)
+	_shown_id = id
 	_refresh()
+	if added:
+		_slots[_selected.size()-1].punch()
+		_profile.piece.punch()
+
+
+func _summary(id: String) -> Breakdown:
+	if id.is_empty():
+		return null
+	if not _summaries.has(id):
+		_summaries[id] = Breakdown.new(_db.heroes[id])
+	return _summaries[id]
+
+
+func _preview_hero(id: String) -> void:
+	if _launching or _gallery or _choosing_foe or id == _shown_id or id in _hidden_heroes:
+		return
+	# Keep the preview while crossing the gap to the profile controls.
+	var previous := _shown_id
+	_shown_id = id
+	for key in [previous, id]:
+		if _tiles.has(key):
+			_tiles[key].showing = key == id
+			_tiles[key].queue_redraw()
+	_set_profile()
+	if _selected.size() < _count:
+		_set_slot(_selected.size())
+
+
+func _set_profile() -> void:
+	var order := _selected.find(_shown_id) + 1
+	var next := _selected.size()+1 if _selected.size() < _count else 0
+	_no_profile.visible = _shown_id.is_empty()
+	_profile.present(_summary(_shown_id), _previews.texture("actor",_shown_id),
+		order, next, _catalog.is_favorite("hero",_shown_id))
+
+
+func _set_slot(i: int) -> void:
+	var preview := i == _selected.size() and i < _count and not _shown_id.is_empty() and not _selected.has(_shown_id)
+	var id: String = _selected[i] if i < _selected.size() else _shown_id if preview else ""
+	_slots[i].assign(_summary(id), _previews.texture("actor",id), preview, i >= _count)
+
+
+func _refresh_draft() -> void:
+	_status.text = "%d / %d" % [_hero_ids.size(), _db.heroes.size()]
+	_team_total.text = "%d / %d" % [_selected.size(), _count]
+	var missing := _count - _selected.size()
+	var caption := "NOCH 1 HELD" if missing == 1 else "NOCH %d HELDEN" % missing
+	_next_hint.text = "02   /   SCHURKE WÄHLEN" if missing == 0 else caption
+	_team_status.text = "TEAM BEREIT" if missing == 0 else "%d / %d HELDEN" % [_selected.size(),_count]
+	_team_status.add_theme_color_override("font_color", Draft.GOLD if missing == 0 else Draft.WHITE)
+	var names := PackedStringArray()
+	for id in _selected:
+		names.append(str(_db.heroes[id].name))
+	_team_hint.text = "   ·   ".join(names) if missing == 0 else ("Noch 1 Held fehlt" if missing == 1 else "Noch %d Helden fehlen" % missing)
+	_filter_all.set_pressed_no_signal(_team_filter.selected == 0 and not _hero_favorites.button_pressed and _pack_filter.selected == 0)
+	for name_key in _team_chips:
+		_team_chips[name_key].set_pressed_no_signal(SelectionLayout.selected_filter_value(_team_filter) == name_key)
+	_filter_button.text = "FILTER +" if _team_filter.selected + _pack_filter.selected + _sort_filter.selected > 0 else "FILTER"
+	_set_profile()
+	for i in _slots.size():
+		_set_slot(i)
 
 
 func _choose_random() -> void:
@@ -224,7 +328,8 @@ func _choose_villain(id: String) -> void:
 
 func _refresh() -> void:
 	for id in _tiles:
-		var tile: Portrait = _tiles[id]
+		var tile: HeroTile = _tiles[id]
+		tile.showing = id == _shown_id
 		tile.chosen = _selected.has(id)
 		tile.order = _selected.find(id) + 1
 		tile.set_favorite(_catalog.is_favorite("hero",id))
@@ -233,21 +338,8 @@ func _refresh() -> void:
 		_foes[id].chosen = id == _villain
 		_foes[id].set_favorite(_catalog.is_favorite("villain",id))
 		_foes[id].queue_redraw()
-	_status.text = "%d/%d · %d/%d" % [_hero_ids.size(),_db.heroes.size(),_selected.size(),_count]
+	_refresh_draft()
 	_foe_status.text = "%d / %d Schurken  •  Gewählt: %s" % [_foe_ids.size(),_db.villains.values().filter(func(v): return not v.get("campaign_only", false)).size(),_db.villains[_villain].name]
-	for child in _selected_strip.get_children():
-		_selected_strip.remove_child(child)
-		child.queue_free()
-	for i in _selected.size():
-		var id: String = _selected[i]
-		var chip := Button.new()
-		chip.text = "%d. %s ×" % [i+1,_db.heroes[id].name]
-		chip.tooltip_text = "Aus Team entfernen"
-		SelectionLayout.style_button(chip,"ice",13)
-		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		chip.pressed.connect(_toggle.bind(id))
-		_selected_strip.add_child(chip)
 	var v: Dictionary = _db.villains[_villain]
 	_foe_name.text = str(v.name).to_upper()
 	_foe_info.text = v.description

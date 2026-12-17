@@ -89,9 +89,8 @@ static func hero_texture(id: String, relative: String) -> Texture2D:
 
 
 ## Menu artwork is a small build-generated thumbnail, with full-size fallbacks for editor use.
-static func selection_portrait_path(id: String) -> String:
+static func selection_portrait_path(id: String, preview := true) -> String:
 	var paths: Array[String] = [
-		"res://assets/previews/%s.webp" % id,
 		"res://assets/heroes/%s/turn.webp" % id,
 		"res://assets/heroes/%s/portrait.webp" % id,
 		"res://assets/heroes/%s/portrait.png" % id,
@@ -101,6 +100,8 @@ static func selection_portrait_path(id: String) -> String:
 		"res://assets/textures/%s/back.tres" % id,
 		"res://assets/textures/turns/%s.webp" % id,
 		"res://assets/textures/portraits/%s.png" % id]
+	if preview:
+		paths.push_front("res://assets/previews/%s.webp" % id)
 	for path in paths:
 		if ResourceLoader.exists(path):
 			return path

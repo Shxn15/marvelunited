@@ -41,6 +41,7 @@ func run() -> void:
 	assert(selection._foe_ids.size() >= 100)
 	assert(selection._hero_page.visible and not selection._foe_page.visible)
 	assert(selection._next.disabled)
+	_check_draft(selection)
 	for scroll in [selection._hero_scroll, selection._foe_scroll]:
 		var bar: VScrollBar = scroll.get_v_scroll_bar()
 		assert(bar.custom_minimum_size.x == 14)
@@ -269,3 +270,61 @@ func _check_storyline(hero: HeroState) -> void:
 	bar.refresh(summary)
 	assert(bar.cards.get_child_count() == 2 and bar.cards.get_child(0).number == 1)
 	host.free()
+
+
+func _check_draft(s: HeroRoster) -> void:
+	# User-supplied reference decks, including a card printed three times.
+	assert(s._grid_position(4).y == s._grid_position(0).y)
+	assert(s._grid_position(5).x == s._grid_position(0).x)
+	assert(s._grid_position(5).y > s._grid_position(0).y)
+	assert(s._grid_size(300).x <= s._hero_scroll.size.x - 14)
+	assert(s._selected.is_empty() and s._slots.size() == 4)
+	assert(s._slots[0].ghost and s._slots[2].locked)
+	s._tiles.captain_america.mouse_entered.emit()
+	var profile := s._profile
+	var cap := profile.current
+	assert(cap.hero_id == "captain_america" and s._slots[0].hero == cap)
+	assert(cap.counts == [5,4,7,3] and cap.total() == 19)
+	assert([cap.grade(0), cap.grade(1), cap.grade(2), cap.grade(3)] == ["B","C","S","C"])
+	assert(cap.cards == 12 and cap.special_count == 3 and cap.specials.size() == 1)
+	assert(cap.specials[0].copies == 3 and s._selected.is_empty())
+	s._tiles.captain_america.mouse_exited.emit()
+	assert(profile.current == cap) # Profile controls stay reachable.
+	s._tiles.beta_ray_bill.focus_entered.emit()
+	var bill := profile.current
+	assert(bill.counts == [6,6,4,3] and bill.exclusive and bill.origin.contains("ASGARD"))
+	assert([bill.grade(0), bill.grade(1), bill.grade(2), bill.grade(3)] == ["B","B","B","C"])
+	assert(s._summary("iron_man").counts == [6,4,5,3]) # JSON count field
+	assert(s._summary("doctor_strange").specials.size() == 5)
+	s._set_count(3)
+	assert(s._sizes[3].button_pressed and not s._sizes[2].button_pressed)
+	s._slots[0].pressed.emit()
+	assert(s._selected == ["beta_ray_bill"] and not s._slots[0].ghost)
+	var first_pulse: Tween = s._slots[0]._pulse
+	assert(first_pulse and first_pulse.is_valid() and not s._slots[1]._pulse)
+	s._preview_hero("captain_america")
+	profile.action.pressed.emit()
+	assert(s._selected == ["beta_ray_bill","captain_america"])
+	assert(s._slots[0]._pulse == first_pulse and s._slots[1]._pulse.is_valid())
+	s._toggle("hulk")
+	assert(not s._next.disabled and s._random.disabled and s._slots[3].locked)
+	s._preview_hero("iron_man")
+	assert(profile.action.disabled and not s._slots[3].ghost)
+	s._toggle("iron_man")
+	assert(s._selected.size() == 3)
+	s._slots[0]._remove.pressed.emit()
+	assert(s._selected == ["captain_america","hulk"] and s._tiles.hulk.order == 2)
+	assert(s._slots[0].hero == cap and s._slots[2].ghost and s._next.disabled)
+	assert(not first_pulse.is_valid() and not s._slots[1]._pulse.is_valid())
+	s._set_count(2)
+	assert(s._slots[2].locked and not s._slots[2].ghost and not s._next.disabled)
+	s._toggle("hulk")
+	s._toggle("captain_america")
+	s._tiles.iron_man.inspect.emit()
+	assert(s._gallery_pending.size() == 12)
+	s._close_gallery()
+	s._hero_search.text = "does-not-exist"
+	s._apply_hero_filters()
+	assert(s._random.disabled and not profile.visible and not s._slots[0].ghost)
+	s._reset_hero_filters()
+	assert(profile.visible and s._slots[0].ghost)

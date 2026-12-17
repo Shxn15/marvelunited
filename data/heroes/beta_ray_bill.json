@@ -1,6 +1,8 @@
 {
   "id": "beta_ray_bill",
   "name": "Beta Ray Bill",
+  "expansion": "Tales of Asgard",
+  "exclusive": true,
   "color": "#e7ad45",
   "model": "",
   "texture": "",

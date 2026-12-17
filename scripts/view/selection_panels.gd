@@ -28,7 +28,6 @@ var _hero_page: Control
 var _foe_page: Control
 var _next: Button
 var _back: Button
-var _heading: Label
 var _choosing_foe := false
 var _training: Button
 var _session: ReleaseSessionService
@@ -44,11 +43,12 @@ var _wiki_profiles: Dictionary = {}
 var _page: Control
 var _return_focus: Control
 
-const HERO_TILE := Vector2(112,145)
-const HERO_STEP := 119.0
-const HERO_ROW_STEP := 152.0
-const HERO_COLS := 12
-const HERO_PADDING := 10.0
+const HERO_TILE := Vector2(78,106)
+const HERO_STEP := Vector2(85,114)
+const HERO_COLS := 5
+const FOE_TILE := Vector2(112,145)
+const FOE_STEP := Vector2(119,152)
+const FOE_COLS := 12
 const HERO_BUFFER := 1
 
 var _hero_ids: Array = []
@@ -96,15 +96,12 @@ var _hero_favorites: Button
 var _foe_favorites: Button
 var _hero_empty: Label
 var _foe_empty: Label
-var _selected_strip: HBoxContainer
 var _foe_status: Label
 var _locations_button: Button
 var _location_dialog: AcceptDialog
 var _location_count_label: Label
 var _location_checks: Dictionary = {}
 var _excluded_locations: Array = []
-
-const FOE_TILE := HERO_TILE
 
 
 func _categories(by_team: bool) -> Array:
@@ -126,18 +123,27 @@ func _clear_tiles(tiles: Dictionary,parent: Control) -> void:
 	tiles.clear()
 
 
-## Both pages share one vertically virtualized portrait grid.
-func _grid_size(count: int) -> Vector2:
-	var rows := ceili(float(count) / HERO_COLS)
-	return Vector2(HERO_PADDING * 2.0 + (HERO_COLS - 1) * HERO_STEP + HERO_TILE.x, HERO_PADDING * 2.0 + maxf(0.0, rows * HERO_ROW_STEP - 7.0))
+## The hero rail and villain page use different footprints but the same
+## row-major window, including one offscreen row on each side.
+func _grid_size(count: int, foes := false) -> Vector2:
+	var cols := FOE_COLS if foes else HERO_COLS
+	if count <= 0:
+		return Vector2.ZERO
+	var end := _grid_position(cols * ceili(float(count) / cols) - 1, foes)
+	return end + (FOE_TILE if foes else HERO_TILE) + _grid_position(0, foes)
 
 
 func _grid_window(scroll: ScrollContainer, count: int) -> Vector2i:
-	return SelectionLayout.hero_window(float(scroll.scroll_vertical), scroll.size.y, count, HERO_PADDING, HERO_ROW_STEP, HERO_COLS, HERO_BUFFER)
+	var foes := scroll == _foe_scroll
+	return SelectionLayout.hero_window(float(scroll.scroll_vertical), scroll.size.y,
+		count, _grid_position(0, foes).y, FOE_STEP.y if foes else HERO_STEP.y,
+		FOE_COLS if foes else HERO_COLS, HERO_BUFFER)
 
 
-func _grid_position(index: int) -> Vector2:
-	return Vector2(HERO_PADDING + (index % HERO_COLS) * HERO_STEP, HERO_PADDING + floori(float(index) / HERO_COLS) * HERO_ROW_STEP)
+func _grid_position(index: int, foes := false) -> Vector2:
+	var cols := FOE_COLS if foes else HERO_COLS
+	var cell := Vector2(index % cols, floori(float(index) / cols))
+	return Vector2.ONE * (10.0 if foes else 6.0) + cell * (FOE_STEP if foes else HERO_STEP)
 
 
 ## Location settings are independent of hero filters and apply only to new games.
@@ -337,7 +343,7 @@ func _open_index_profile(id: String) -> void:
 	_open_gallery(id)
 
 
-func _open_gallery(id: String) -> void:
+func _open_gallery(id: String, tab_index := 0) -> void:
 	if _gallery or _launching:
 		return
 	_return_focus = get_viewport().gui_get_focus_owner()
@@ -367,9 +373,9 @@ func _open_gallery(id: String) -> void:
 		var tab := SelectionLayout.make_button(canvas,tabs[i],Rect2(807+step*i,37,step-9,60))
 		tab.toggle_mode = true
 		tab.button_group = group
-		tab.button_pressed = i == 0
+		tab.button_pressed = i == tab_index
 		tab.pressed.connect(_show_page.bind(actor,i,hero))
-	_show_page(actor,0,hero)
+	_show_page(actor,tab_index,hero)
 
 
 func _show_page(actor: Dictionary, tab: int, hero: bool) -> void:
