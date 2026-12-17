@@ -39,6 +39,10 @@ func run() -> void:
 	await process_frame
 	assert(selection._hero_ids.size() >= 300)
 	assert(selection._foe_ids.size() >= 100)
+	assert(selection._skylines.size() == 2 and root.size_changed.is_connected(selection._fit_sky))
+	for sky in selection._skylines:
+		assert(sky.size == root.get_visible_rect().size)
+	assert(selection._skylines[0].material == null and selection._skylines[1].material is ShaderMaterial)
 	assert(selection._hero_page.visible and not selection._foe_page.visible)
 	assert(selection._next.disabled)
 	await _check_draft(selection)
@@ -315,8 +319,27 @@ func _check_foe_draft(s: HeroRoster) -> void:
 	s._show_page(s._db.villains.sinister_six,1,false)
 	assert(s._page.get_child_count() == 6)
 	s._close_gallery()
+	# Exercise the real font and word wrap across all supplied villain texts.
+	# Count the lines without the visible limit so clipping cannot hide overflow.
+	for actor: Dictionary in s._db.villains.values():
+		if str(actor.id).begins_with("synthetic_") or (actor.get("campaign_only",false) and not actor.has("members")):
+			continue
+		s._preview_villain(str(actor.id))
+		_check_lines(profile._description, str(actor.name))
+		for panel in profile._specials:
+			_check_lines(panel._effect, str(actor.name) + " " + panel._name.text)
+		assert(profile._specials[2].get_rect().end.x == profile.size.x)
 	s._choose_villain("ultron")
 	assert(not s._six.button_pressed and s._selected == team and profile.actor_id == s._villain)
+
+
+func _check_lines(label: Label, caption: String) -> void:
+	var limit := label.max_lines_visible
+	label.max_lines_visible = -1
+	var lines := label.get_line_count()
+	label.max_lines_visible = limit
+	if lines > limit:
+		push_error("%s needs %d lines, only %d fit" % [caption,lines,limit])
 
 
 func _check_draft(s: HeroRoster) -> void:

@@ -403,7 +403,8 @@ func _choose_villain(id: String) -> void:
 
 func _refresh_foe_draft(actor: Dictionary) -> void:
 	_foe_health.text = FoeProfile.health_text(actor,_count)
-	_foe_status.text = "%d / %d" % [_foe_ids.size(),_db.villains.values().filter(func(v): return not v.get("campaign_only",false)).size()]
+	var total := _db.villains.values().filter(func(v): return not v.get("campaign_only",false)).size()
+	Draft.fit(_foe_status,"%d / %d" % [_foe_ids.size(),total],17)
 	_foe_random.disabled = _foe_ids.is_empty()
 	_foe_all.set_pressed_no_signal(_foe_pack.selected == 0 and not _foe_favorites.button_pressed)
 	_foe_filter.text = "FILTER +" if _foe_pack.selected + _foe_sort.selected > 0 else "FILTER"
@@ -416,7 +417,7 @@ func _refresh_foe_draft(actor: Dictionary) -> void:
 		_preview_id = _villain
 	var title := str(actor.name).to_upper()
 	Draft.fit(_foe_name,"GEGEN  " + title,26)
-	Draft.fit(_play_target,title,15)
+	_play_target.text = "SECHS GEGNER" if actor.has("members") else "EINZELPARTIE"
 	for i in _review_slots.size():
 		var id := str(_selected[i]) if i < _selected.size() else ""
 		_review_slots[i].assign(_summary(id),_previews.texture("actor",id),false,i >= _count)

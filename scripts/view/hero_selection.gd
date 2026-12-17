@@ -1,5 +1,7 @@
 extends HeroRoster
 ## Auswahlreihenfolge = Zugreihenfolge. Alle Profile zeigen das echte Deck.
+const Rail := preload("res://scripts/view/draft_rail.gd")
+var _skylines: Array[TextureRect] = []
 
 
 func setup(db: ContentDB, start: Callable) -> void:
@@ -27,6 +29,8 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_foe_page.hide()
 	_build_hero_page()
 	_build_foe_page()
+	get_viewport().size_changed.connect(_fit_sky)
+	_fit_sky()
 	_villain = str(db.scenario.villain)
 	if _session != null and not _session.resume_error.is_empty():
 		var dialog := AcceptDialog.new()
@@ -113,9 +117,12 @@ func _open_settings() -> void:
 		preload("res://scripts/view/game_options.gd").show_settings(self)
 
 
-func _fit_sky(skyline: TextureRect) -> void:
-	skyline.size = get_viewport().get_visible_rect().size
-	skyline.position = (_hero_page.size - skyline.size) * 0.5
+func _fit_sky() -> void:
+	# Both steps fill the viewport, including the margins on ultrawide displays.
+	var viewport_size := get_viewport().get_visible_rect().size
+	for skyline in _skylines:
+		skyline.size = viewport_size
+		skyline.position = (_hero_page.size - viewport_size) * 0.5
 
 
 func _build_sky(page: Control, foe: bool) -> void:
@@ -131,10 +138,7 @@ func _build_sky(page: Control, foe: bool) -> void:
 	else:
 		skyline.modulate = Color("#d0dff4")
 	page.add_child(skyline)
-	# Keep the art edge-to-edge on ultrawide displays. A method connection
-	# disconnects when the menu is freed (also when starting a match).
-	get_viewport().size_changed.connect(_fit_sky.bind(skyline))
-	_fit_sky(skyline)
+	_skylines.append(skyline)
 	_build_header(page,foe)
 
 
@@ -211,9 +215,6 @@ func _build_footer() -> void:
 	_next_hint = Draft.label(_next,"",Rect2(33,38,245,21),15)
 	_next.draw.connect(func() -> void:
 		_next.draw_polyline(PackedVector2Array([Vector2(291,24),Vector2(302,34),Vector2(291,44)]),Draft.WHITE,4,true))
-
-
-const Rail := preload("res://scripts/view/draft_rail.gd")
 
 
 func _build_roster() -> void:
@@ -348,8 +349,8 @@ func _build_foe_roster() -> void:
 			packs.append(pack)
 	packs.sort()
 	_foe_panel = rail.build_foe_filters(packs,_foe_chips,_apply_foe_filters)
-	_foe_pack = _foe_panel.get_node("Pack") as OptionButton
-	_foe_sort = _foe_panel.get_node("Sort") as OptionButton
+	_foe_pack = rail.pack_filter
+	_foe_sort = rail.sort_filter
 	_foe_ids = _filtered_foes()
 	_foe_scroll = rail.scroll
 	_foe_content = rail.content

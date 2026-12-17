@@ -63,9 +63,20 @@ func _populate(actor: Dictionary) -> void:
 		counts[3] += int(not card.special_text.is_empty() or not card.special_effects.is_empty())
 	for i in counts.size():
 		_rows[i].show_cards(counts[i],total)
-	var effects := [v.bam_text,v.overflow_text,v.ko_text]
+	var effects: Array[String] = [v.bam_text,v.overflow_text,v.ko_text]
 	var headings := ["BAM!","ÜBERFÜLLUNG","K.O. EINES HELDEN"]
+	# Equal panels for short rules. Longer effects borrow space from shorter
+	# neighbors, with two fixed 10 px gutters inside the 708 px stage.
+	var weights: Array[int] = []
+	var sum := 0
+	for effect in effects:
+		var weight := maxi(100,effect.length())
+		weights.append(weight)
+		sum += weight
+	var x := 0
 	for i in _specials.size():
-		_specials[i].position = Vector2(i*239,592)
-		_specials[i].display({"title":headings[i],"text":effects[i],"copies":1},229)
+		var width := roundi(688.0*weights[i]/sum) if i < 2 else 708-x
+		_specials[i].position = Vector2(x,592)
+		_specials[i].display({"title":headings[i],"text":effects[i],"copies":1},width)
+		x += width + 10
 	_animate()

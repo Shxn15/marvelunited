@@ -11,6 +11,8 @@ var favorites: Button
 var scroll := ScrollContainer.new()
 var content := Control.new()
 var empty: Label
+var pack_filter: OptionButton
+var sort_filter: OptionButton
 
 
 func build(foe: bool) -> void:
@@ -20,8 +22,8 @@ func build(foe: bool) -> void:
 	var skin := "ruby" if foe else ""
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_stylebox_override("panel",Draft.panel(bg,rim,22))
-	Draft.label(self,"SCHURKEN" if foe else "HELDEN",Rect2(17,12,112,42),30,Draft.WHITE,Draft.title)
-	status = Draft.label(self,"",Rect2(129 if foe else 116,17,62 if foe else 75,31),17,pale,Draft.bold,true)
+	Draft.label(self,"SCHURKEN" if foe else "HELDEN",Rect2(17,12,112 if foe else 100,42),30,Draft.WHITE,Draft.title)
+	status = Draft.label(self,"",Rect2(135 if foe else 116,17,56 if foe else 75,31),17,pale,Draft.bold,true)
 	status.add_theme_stylebox_override("normal",Draft.panel(Color("#621c2a") if foe else Color("#193b59"),Color.TRANSPARENT,5))
 	search = Layout.make_search_box(self,"Name suchen …",Rect2(200,13,170,42))
 	search.add_theme_font_override("font",Draft.body)
@@ -56,11 +58,9 @@ func build_foe_filters(packs: Array, chips: Dictionary, apply: Callable) -> Pane
 	filter_button.toggled.connect(panel.set_visible)
 	Draft.label(panel,"SET",Rect2(20,12,343,23),16,Draft.ROSE)
 	Draft.label(panel,"SORTIERUNG",Rect2(20,90,343,23),16,Draft.ROSE)
-	var pack := Layout.make_option(panel,Rect2(18,39,356,42),"Alle Sets",packs)
-	var sort_by := Layout.make_option(panel,Rect2(18,117,356,42),"Standard",["A–Z","Z–A","Favoriten zuerst"])
-	pack.name = "Pack"
-	sort_by.name = "Sort"
-	for option: OptionButton in [pack,sort_by]:
+	pack_filter = Layout.make_option(panel,Rect2(18,39,356,42),"Alle Sets",packs)
+	sort_filter = Layout.make_option(panel,Rect2(18,117,356,42),"Standard",["A–Z","Z–A","Favoriten zuerst"])
+	for option: OptionButton in [pack_filter,sort_filter]:
 		Draft.style(option,17,"ruby")
 		option.add_theme_constant_override("h_separation",10)
 		option.item_selected.connect(func(_index: int) -> void: apply.call())
@@ -72,11 +72,11 @@ func build_foe_filters(packs: Array, chips: Dictionary, apply: Callable) -> Pane
 			continue
 		var short := tag.trim_prefix("The Infinity ").trim_prefix("Return of the ").to_upper()
 		var chip := Draft.button(self,short,Rect2(x,65,88,38),TableStyle.fit(short,Draft.bold,15,80),"ruby")
-		chip.tooltip_text = tag
+		chip.tooltip_text = "Einzelgegner aus dem Set „%s“ anzeigen" % tag
 		chip.toggle_mode = true
 		chips[tag] = chip
 		chip.pressed.connect(func() -> void:
-			pack.select(packs.find(tag)+1 if chip.button_pressed else 0)
+			pack_filter.select(packs.find(tag)+1 if chip.button_pressed else 0)
 			apply.call())
 		x += 94
 	return panel
