@@ -182,7 +182,10 @@ func _placement(e: Dictionary) -> void:
 		_show("Überlauf",LocationView.TOKENS[e.token],
 			"%s ist voll. %s" % [game.locations[e.location].name,e.message],false,"Überlauf")
 		_full(e.location)
-		await _pulse(e.location,_reading_time(e.message))
+		var seconds := _reading_time(e.message)
+		var marked := _mark_overflow(e.location, e.message, seconds)
+		await _pulse(e.location,seconds,OverflowCallout.RED if not marked.is_empty() else ACCENT)
+		_unmark_overflow(marked)
 		return
 	if e.origin != e.location:
 		await _redirect(e)
@@ -202,7 +205,8 @@ func _redirect(e: Dictionary) -> void:
 		return
 	var current := int(e.origin)
 	board.focus_event(current)
-	_highlight_location(current,ACCENT)
+	var marked := _mark_overflow(current, "1 %s wandert im Uhrzeigersinn weiter bis %s." % [Sym.label(e.token),dest], 1.6)
+	_highlight_location(current,OverflowCallout.RED if not marked.is_empty() else ACCENT)
 	var start := board.location_position(current) + Vector3(0,1.55,-1.7)
 	var side := LocationView.TOKEN_SIDE
 	var flyer := BoardMesh.plate(board,Vector3(side,0.09,side),start+Vector3.UP*7,0.08,Color.WHITE,marker)
@@ -228,6 +232,7 @@ func _redirect(e: Dictionary) -> void:
 			_full(current)
 			await _delay(0.32)
 	board.location_views[current].set_highlight(false)
+	_unmark_overflow(marked)
 	flyer.queue_free()
 	var tile: LocationView = board.location_views[e.location]
 	tile._tokens[e.slot].show()

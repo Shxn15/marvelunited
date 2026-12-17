@@ -84,9 +84,9 @@ func _set_plot(value: int) -> void:
 	hud._plot.text = "%s  %d/%d" % [v.plot_name.to_upper(),value,v.plot_max]
 
 
-func _pulse(index: int, duration: float) -> void:
+func _pulse(index: int, duration: float, color := ACCENT) -> void:
 	board.focus_event(index)
-	_highlight_location(index,ACCENT)
+	_highlight_location(index,color)
 	await _delay(duration)
 	board.location_views[index].set_highlight(false)
 
@@ -102,7 +102,7 @@ func _highlight_location(index: int, color: Color) -> void:
 
 
 func _full(index: int) -> void:
-	if not skipping:
+	if not skipping and not WipSettings.enabled(WipSettings.OVERFLOW):
 		ComicImpact.play(hud._root,board.camera,board.location_position(index)+Vector3(0,0.65,-1.7),
 			ComicImpact.Kind.FULL,1.0,TableStyle.GOLD)
 
@@ -165,6 +165,32 @@ func _show(title: String, texture: Texture2D, caption: String, slide := false, s
 		_panel.position.x = -105
 		_slide = create_tween()
 		_slide.tween_property(_panel,"position:x",18,0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## WIP overflow explanation: the occupied slots of the full location glow red and a
+## callout says "KEIN PLATZ MEHR – ÜBERLAUF" with the consequence. Returns the glows
+## it changed with their former state, for _unmark_overflow().
+func _mark_overflow(index: int, consequence: String, seconds: float) -> Array:
+	if skipping or not WipSettings.enabled(WipSettings.OVERFLOW):
+		return []
+	var tile: LocationView = board.location_views[index]
+	var changed := []
+	for i in mini(game.locations[index].tokens.size(), tile._glows.size()):
+		var glow: MeshInstance3D = tile._glows[i]
+		changed.append([glow, glow.visible, glow.material_override.get_shader_parameter("tint")])
+		glow.material_override.set_shader_parameter("tint", OverflowCallout.RED)
+		glow.show()
+	var row: Node3D = tile._tokens[tile._tokens.size() / 2] if not tile._tokens.is_empty() else tile
+	OverflowCallout.play(hud._root, board.camera, row.global_position + Vector3.UP * 0.6, consequence, seconds)
+	return changed
+
+
+func _unmark_overflow(changed: Array) -> void:
+	for entry in changed:
+		var glow: MeshInstance3D = entry[0]
+		if is_instance_valid(glow):
+			glow.visible = entry[1]
+			glow.material_override.set_shader_parameter("tint", entry[2])
 
 
 ## WIP discard mode: a short comic strike on the hit hero's figure.

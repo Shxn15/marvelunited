@@ -539,8 +539,9 @@ func _check_undo() -> void:
 
 
 ## A match with the real playback (paced), like the game; time runs faster.
-func _start_paced() -> void:
+func _start_paced(villain := "ultron") -> void:
 	Fixture.prepare(root)
+	root.get_node("ReleaseSession").restart_villain = villain
 	main = load("res://scenes/main.tscn").instantiate()
 	main.setup_seed = 16
 	root.add_child(main)
@@ -634,6 +635,52 @@ func _check_turn_indicator() -> void:
 	assert(indicator.visible)
 
 
+func _callout() -> OverflowCallout:
+	for child in hud._root.get_children():
+		if child is OverflowCallout:
+			return child
+	return null
+
+
+## Overflow at the active hero's full location: Ultron moves the marker on clockwise,
+## Red Skull's overflow has a consequence of its own.
+func _check_overflow(clockwise: bool) -> void:
+	var index := g.active_hero().location
+	var loc: LocationState = g.locations[index]
+	while loc.tokens.size() < loc.slots - loc.blocked_slots:
+		loc.tokens.append(Sym.THUG)
+	g.process()
+	await process_frame
+	var tile: LocationView = board.location_views[index]
+	g.place_token(index, Sym.CIVILIAN)
+	var callout: OverflowCallout = null
+	for frame in 600:
+		callout = _callout()
+		if callout != null:
+			break
+		await process_frame
+	assert(callout != null and g.waiting and callout.TEXT == "KEIN PLATZ MEHR – ÜBERLAUF")
+	if clockwise:
+		assert(callout.consequence.contains("wandert im Uhrzeigersinn weiter"))
+	else:
+		assert(callout.consequence == g.villain.overflow_text)
+	assert(_readable(callout.TEXT) and _readable(callout.consequence))
+	assert(tile._glows[0].visible and tile._glows[0].material_override.get_shader_parameter("tint") == OverflowCallout.RED)
+	await _settle()
+	assert(not tile._glows[0].visible or tile._glows[0].material_override.get_shader_parameter("tint") != OverflowCallout.RED)
+	# Off: the old "VOLL" and orange outline, no callout.
+	WipSettings.set_enabled(WipSettings.OVERFLOW, false)
+	while loc.tokens.size() < loc.slots - loc.blocked_slots:
+		loc.tokens.append(Sym.THUG)
+	g.place_token(index, Sym.CIVILIAN)
+	for frame in 900:
+		assert(_callout() == null)
+		if not g.waiting:
+			break
+		await process_frame
+	WipSettings.set_enabled(WipSettings.OVERFLOW, true)
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -668,6 +715,12 @@ func run() -> void:
 	Engine.time_scale = 15
 	await _start_paced()
 	await _check_celebration()
+	await _stop()
+	await _start_paced()
+	await _check_overflow(true)
+	await _stop()
+	await _start_paced("red_skull")
+	await _check_overflow(false)
 	await _stop()
 	Engine.time_scale = 1
 	print("WIP_FEATURES_OK")
