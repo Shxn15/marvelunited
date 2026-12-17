@@ -38,6 +38,17 @@ func skip_step() -> void:
 
 
 func enqueue(event: Dictionary) -> void:
+	# Keep presentation snapshots local. The rules emit a villain hit just
+	# before reducing health, and may finish the game in the very same step.
+	if event.get("comic", false) and (event.kind == "heroic_drop" or \
+			(event.kind == "damage" and (event.actor == game.villain or event.actor is SixEncounter.Member))):
+		event = event.duplicate()
+		var hero := game.active_hero()
+		var tile: int = event.actor.location if event.kind == "damage" else event.location
+		if hero and hero.location == tile and not hero.ko and not game.villain.resolving:
+			event.attacker = hero.index
+		if event.get("actor") == game.villain:
+			event.before = game.villain.health
 	events.append(event)
 	if not running:
 		running = true
@@ -76,6 +87,9 @@ func prepare() -> void:
 				_set_crisis(e, false)
 			"drop":
 				board.location_views[e.location]._tokens[e.slot].hide()
+			"damage":
+				if e.has("before"):
+					hud.story_bar.show_health(e.before)
 			"henchman_hit":
 				var tile: LocationView = board.location_views[e.location]
 				if is_instance_valid(tile._life):
@@ -153,13 +167,14 @@ func _run() -> void:
 			"punch":
 				_punch()
 			"damage":
-				if e.actor is SixEncounter.Member:
-					_punch()
-					if e.comic and not skipping:
-						var pos: Vector3 = board.six_pucks[e.actor.id].global_position
-						ComicImpact.play(hud._root,board.camera,pos+Vector3.UP*0.74,ComicImpact.Kind.STRIKE,1.1,e.actor.color)
-				elif e.actor == game.villain:
-					_punch()
+				if e.actor is SixEncounter.Member or e.actor == game.villain:
+					if e.comic:
+						var target: Puck = board.villain_puck if e.actor == game.villain else board.six_pucks[e.actor.id]
+						if target.is_moving():
+							target.move_to(target._move_target, false)
+						await _attack_target(e, board.location_views[e.actor.location], target, target.global_position + Vector3.UP * 0.83)
+					else:
+						_punch()
 				elif not skipping:
 					var session := ReleaseSessionService.lookup(self)
 					if session != null:

@@ -9,9 +9,11 @@ signal hover_changed(card_view: CardView, on: bool)
 const CARD_SIZE := Vector2(192, 272)
 const BORDER := 4.0
 const REST_HEIGHT := 130.0
+const COMIC_HEIGHT := 148.0
 var card: HeroCard
 var hero_color := Color.WHITE
 var interactive := true
+var comic := false
 var base_position := Vector2.ZERO
 var base_rotation := 0.0
 var hovering := false
@@ -31,7 +33,7 @@ var _expanded := 0.0:
 	set(value):
 		_expanded = value
 		if _shine:
-			_shine.size.y = lerpf(REST_HEIGHT, CARD_SIZE.y, value) - 2*BORDER
+			_shine.size.y = lerpf(_rest(), CARD_SIZE.y, value) - 2*BORDER
 		queue_redraw()
 
 
@@ -50,7 +52,6 @@ func setup(p_card: HeroCard, p_color: Color, hint_text: String, p_interactive: b
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if interactive else Control.CURSOR_ARROW
 	mouse_entered.connect(_on_enter)
 	mouse_exited.connect(_on_exit)
-	tooltip_text = card.describe()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if not interactive:
 		modulate = Color(0.78,0.83,0.89)
@@ -79,17 +80,29 @@ func deal_in() -> void:
 	_tween.chain().tween_callback(func(): z_index = 50 if hovering else 0)
 
 
+func _rest() -> float:
+	return COMIC_HEIGHT if comic else REST_HEIGHT
+
+
 func _draw() -> void:
 	var w := size.x - BORDER*2
-	var h := lerpf(REST_HEIGHT, size.y, _expanded)
+	var h := lerpf(_rest(), size.y, _expanded)
 	var frame := TableStyle.panel(TableStyle.INK,0,7)
 	frame.shadow_size = 8
 	frame.shadow_color = Color(0,0,0,0.56)
 	frame.set_border_width_all(3)
 	frame.border_color = (DiscardStage.RED if danger else TableStyle.GOLD) if hovering and interactive else hero_color.darkened(0.25)
+	if comic:
+		frame.shadow_size = 16
+		frame.shadow_color = Color(TableStyle.GOLD, 0.38) if hovering and interactive and not danger else Color("#020b1dc9")
+		frame.border_color = DiscardStage.RED if danger else TableStyle.GOLD if hovering else hero_color.lightened(0.35)
+		frame.corner_radius_top_left = 14
+		frame.corner_radius_bottom_right = 14
 	draw_style_box(frame,Rect2(0,0,size.x,h))
 	var foot := Rect2(BORDER,h-BORDER-54,w,54)
-	if _front:
+	if comic and _front and _expanded > 0.995:
+		draw_texture_rect(_front, Rect2(BORDER, BORDER, w, h - BORDER * 2), false)
+	elif _front:
 		var s := _front.get_size()
 		var art := Rect2(BORDER,BORDER,w,h-2*BORDER-54)
 		# Beim Einfahren nur den Ausschnitt verändern, nie die Illustration stauchen.
@@ -97,7 +110,10 @@ func _draw() -> void:
 		if _expanded < 0.99:
 			region.position.y = (1.0-_expanded) * 0.155*s.y
 		draw_texture_rect_region(_front,art,region)
-		draw_texture_rect(_strip,foot,false)
+		if comic and _expanded < 0.75:
+			_draw_ribbon(foot)
+		else:
+			draw_texture_rect(_strip,foot,false)
 	else:
 		var portrait := _fallback_portrait
 		if portrait:
@@ -106,16 +122,38 @@ func _draw() -> void:
 		if not portrait:
 			draw_string(TableStyle.display_font,Vector2(7,28),card.name,HORIZONTAL_ALIGNMENT_CENTER,w,16,TableStyle.PAPER)
 		if card.has_special() and _expanded > 0.9:
-			draw_string(TableStyle.display_font,Vector2(7,h-76),"Spezial: siehe Tooltip",HORIZONTAL_ALIGNMENT_CENTER,w,14,TableStyle.PAPER)
+			draw_string(TableStyle.display_font,Vector2(7,h-76),card.name,HORIZONTAL_ALIGNMENT_CENTER,w,14,TableStyle.PAPER)
 		draw_rect(foot,TableStyle.PAPER)
 		for j in card.symbols.size():
 			var x := size.x/2 + (j-(card.symbols.size()-1)*0.5)*56
 			draw_texture_rect(ActionArt.ICONS[card.symbols[j]],Rect2(x-26,foot.position.y,52,52),false)
+	if comic and card.has_special() and _expanded < 0.28:
+		var tag := Rect2(4, foot.position.y - 24, size.x - 8, 24)
+		draw_rect(tag, Color("#081a35ef"))
+		var fs := TableStyle.fit(card.name.to_upper(), HudSkin.count_font, 16, tag.size.x - 16)
+		draw_string(HudSkin.count_font, tag.position + Vector2(5, 18), card.name.to_upper(),
+			HORIZONTAL_ALIGNMENT_CENTER, tag.size.x - 10, fs, TableStyle.GOLD)
 	if card.has_special() and _expanded < 0.65:
 		draw_texture_rect(ActionArt.ICONS.special,Rect2(0,0,37,37),false)
 	if hovering and interactive:
 		draw_style_box(TableStyle.skin("ruby" if danger else "blue",0),Rect2(18,-34,size.x-36,37))
 		draw_string(TableStyle.display_font,Vector2(18,-11),_hint.to_upper(),HORIZONTAL_ALIGNMENT_CENTER,size.x-36,16,Color.WHITE)
+
+
+func _draw_ribbon(foot: Rect2) -> void:
+	draw_rect(foot, TableStyle.INK)
+	var paper := foot.grow(-2.0)
+	draw_rect(paper, HudSkin.PAPER)
+	var color := DiscardStage.RED if danger else hero_color
+	for side: int in [0, 1]:
+		var x := paper.position.x if side == 0 else paper.end.x
+		var point := Vector2(x + (19 if side == 0 else -19), paper.get_center().y)
+		draw_colored_polygon(PackedVector2Array([Vector2(x, paper.position.y), point, Vector2(x, paper.end.y)]), color)
+	var step := minf(52, 140.0 / maxi(1, card.symbols.size()))
+	for i in card.symbols.size():
+		var x := size.x * 0.5 + step * (float(i) - card.symbols.size() * 0.5)
+		var icon := Rect2(x, paper.get_center().y - step * 0.5, step, step)
+		draw_texture_rect(ActionArt.ICONS[card.symbols[i]], icon, false)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -139,7 +177,7 @@ func _glint() -> void:
 		foil.set_shader_parameter("accent", hero_color)
 		_shine.material = foil
 		add_child(_shine)
-	_shine.size = Vector2(CARD_SIZE.x, lerpf(REST_HEIGHT, CARD_SIZE.y, _expanded)) - Vector2.ONE * 2*BORDER
+	_shine.size = Vector2(CARD_SIZE.x, lerpf(_rest(), CARD_SIZE.y, _expanded)) - Vector2.ONE * 2*BORDER
 	if _pass:
 		_pass.kill()
 	_shine.material.set_shader_parameter("sweep", 0.0)
@@ -154,8 +192,8 @@ func _on_enter() -> void:
 	hover_changed.emit(self, true)
 	_glint()
 	z_index = 50
-	var lift := base_position.y - 7
-	_animate_to(base_position - Vector2(0,lift), 0.0, 1.12, true)
+	var top := -18.0 if comic else 7.0
+	_animate_to(Vector2(base_position.x, top), 0.0, 1.23 if comic else 1.12, true)
 
 
 func _on_exit() -> void:
@@ -173,6 +211,7 @@ func _animate_to(pos: Vector2, rot: float, sc: float, animate: bool) -> void:
 		_tween.kill()
 	if not animate:
 		position = pos
+		_expanded = 1.0 if hovering else 0.0
 		rotation = rot
 		scale = Vector2(sc, sc)
 		return
@@ -181,7 +220,3 @@ func _animate_to(pos: Vector2, rot: float, sc: float, animate: bool) -> void:
 	_tween.tween_property(self, "rotation", rot, 0.16)
 	_tween.tween_property(self, "scale", Vector2(sc, sc), 0.16)
 	_tween.tween_property(self, "_expanded", 1.0 if hovering else 0.0, 0.16)
-
-
-func _make_custom_tooltip(for_text: String) -> Object:
-	return TableStyle.readable_tooltip(for_text)

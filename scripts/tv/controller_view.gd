@@ -233,7 +233,7 @@ func _decision(g: GameController, hero: HeroState, result: Dictionary) -> void:
 			elif option.value is Dictionary and option.value.has("location") and option.value.location is int:
 				at = int(option.value.location)
 			result.options.append({"name":option.label, "details":option.get("details", ""),
-				"at":at, "cmd":_offer(g.resolve_choice.bind(i))})
+				"at":at, "cmd":_offer(hud.choose_option.bind(i))})
 
 
 func _actions(g: GameController, hero: HeroState, result: Dictionary) -> void:

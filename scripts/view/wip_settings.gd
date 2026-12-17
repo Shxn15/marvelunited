@@ -1,8 +1,8 @@
 class_name WipSettings
 extends RefCounted
 ## Experimental improvements of the game feel ("WIP-Einstellungen"). Each one can be
-## switched off on its own; switched off, the game behaves exactly as before. All are
-## on by default and the choice is saved in user://wip_settings.cfg. Views ask
+## switched off on its own. The alternate fan is opt-in. The choice is saved
+## in user://wip_settings.cfg. Views ask
 ## enabled(key) at the moment they act, so a change applies without a restart.
 ## Tests call use_defaults() so that a player's saved choice never reaches them.
 
@@ -21,6 +21,7 @@ const MISSION_CELEBRATION := "mission_celebration"
 const TURN_INDICATOR := "turn_indicator"
 const OVERFLOW := "overflow_callout"
 const SUMMARY := "match_summary"
+const FAN := "comic_hand"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -55,6 +56,8 @@ const FEATURES := [
 		"hint": "Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“."},
 	{"key": SUMMARY, "label": "Auswertung am Spielende",
 		"hint": "Grund, Schaden pro Held, Missionen, Dauer und Statistik."},
+	{"key": FAN, "label": "Kartenhand im Comic-Stil",
+		"hint": "Breiterer Fächer mit klaren Symbolen und Platz für die angehobene Karte. Aus zeigt die klassische Hand."},
 ]
 
 ## Emits changed(key) after every change, also for changes made in another menu.
@@ -73,6 +76,7 @@ static func defaults() -> Dictionary:
 	var values := {}
 	for feature in FEATURES:
 		values[feature.key] = true
+	values[FAN] = false
 	values[PLAY_ANIMATION] = PLAY_FULL
 	return values
 
@@ -116,7 +120,7 @@ static func set_all(on: bool) -> void:
 	_changed("")
 
 
-## Tests: every improvement on (or off), nothing read from or written to disk.
+## Tests: use the shipped defaults (or all off), never touch the saved settings.
 static func use_defaults(on := true) -> void:
 	persist = false
 	_loaded = true

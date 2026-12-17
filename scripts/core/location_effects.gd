@@ -59,13 +59,13 @@ static func _card_option(card: HeroCard, index: int) -> Dictionary:
 	return {"value": index, "label": label, "details": card.describe()}
 
 
-static func _choose_hand(game: GameController, hero: HeroState, prompt: String, on_pick: Callable) -> void:
+static func _choose_hand(game: GameController, hero: HeroState, prompt: String, on_pick: Callable, context := {}) -> void:
 	var options := []
 	for i in hero.hand.size():
 		var option := _card_option(hero.hand[i], i)
 		option.card_index = i
 		options.append(option)
-	game.ask(prompt, options, on_pick, hero, "hand")
+	game.ask(prompt, options, on_pick, hero, "hand", context)
 
 
 static func _search_deck(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
@@ -105,8 +105,8 @@ static func _swap_storyline(game: GameController, _params: Dictionary, ctx: Dict
 			entry.card = hero.hand[hand_index]
 			hero.hand[hand_index] = old_card
 			game.log_msg("  %s tauscht „%s“ gegen „%s“." % [hero.name, entry.card.name, old_card.name])
-		game.ask("Welche eigene Karte nimmst du aus der Storyline?", targets, swap, hero, "storyline")
-	_choose_hand(game, hero, "Wähle die Handkarte für den Tausch.", pick_hand)
+		game.ask("Welche eigene Karte nimmst du aus der Storyline?", targets, swap, hero, "storyline", {"swap_hand": hand_index})
+	_choose_hand(game, hero, "Welche Handkarte soll in die Storyline?", pick_hand, {"swap_source": true})
 
 
 static func _add_crisis(game: GameController, params: Dictionary, ctx: Dictionary) -> void:

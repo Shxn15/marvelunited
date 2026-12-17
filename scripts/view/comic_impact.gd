@@ -19,6 +19,7 @@ var show_damage := false
 var damage_text := "−1"
 var elapsed := 0.0
 var duration := 0.55
+var _birth_frame := Engine.get_process_frames()
 
 
 static func play(hud: Control, cam: Camera3D, at: Vector3, type: Kind, reach: float, tint: Color, visual := "") -> ComicImpact:
@@ -37,7 +38,10 @@ static func play(hud: Control, cam: Camera3D, at: Vector3, type: Kind, reach: fl
 
 
 func _process(delta: float) -> void:
-	elapsed += delta
+	# A tween callback may spawn the impact during this very frame. The
+	# preceding frame time belongs to the swing, not to the flash.
+	if Engine.get_process_frames() != _birth_frame:
+		elapsed += delta
 	if elapsed >= duration or not is_instance_valid(camera):
 		queue_free()
 	else:

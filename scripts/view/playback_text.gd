@@ -10,10 +10,12 @@ static func threat_text(game: GameController, e: Dictionary) -> String:
 	elif e.trigger == "hero_starts":
 		trigger = "Zugbeginn"
 	var prefix := "%s in %s löst die Gefahr aus. " % [trigger,loc.name]
+	if loc.threat and not loc.threat.effects.is_empty() and loc.threat.effects[0].op == "clone_spawn":
+		if game.heroes_at(e.location).any(func(h): return not h.ko):
+			return "Ein Handlanger soll in %s erscheinen. Die Helden vor Ort können ihn aufhalten." % loc.name
+		return prefix + "Kein Held kann den Klon aufhalten. 1 Handlanger erscheint."
 	if loc.threat and not loc.threat.effects.is_empty() and not game.heroes_at(e.location).any(func(h): return not h.ko):
 		match loc.threat.effects[0].op:
-			"clone_spawn":
-				return prefix + "Kein Held kann den Klon aufhalten. 1 Handlanger erscheint."
 			"hydra_henchman":
 				return prefix + "Kein Held vor Ort. Niemand nimmt Schaden."
 	return prefix + str(e.message)

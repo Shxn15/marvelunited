@@ -12,6 +12,8 @@ const MAX_SPREAD := 34.0          # Grad gesamt
 const VISIBLE_HEIGHT := 151.0     # so viel der Karte ragt ins Bild
 
 var _cards: Array = []
+var comic := false
+var _focus_index := -1
 var _callback := Callable()
 var _shown_cards: Array = []
 var _shown_color := Color.WHITE
@@ -30,7 +32,7 @@ var _lift_tween: Tween
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	resized.connect(func(): _layout(false))
+	resized.connect(func(): _layout(false, true))
 
 
 ## cards: Array[HeroCard]; callback(index) oder leeres Callable fuer "nur ansehen".
@@ -48,6 +50,14 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 			cv.update_interaction(hint, interactive)
 		return
 	var previous := _shown_cards.duplicate()
+	var origins := {}
+	if _focus_index >= 0:
+		card_hovered.emit(-1)
+	_focus_index = -1
+	if comic:
+		for old: CardView in _cards:
+			if not old.hovering:
+				origins[old.card] = [old.position, old.rotation]
 	_pending_draws.clear()
 	_shown_cards = cards.duplicate()
 	_shown_color = color
@@ -61,6 +71,7 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 		var cv := CardView.new()
 		add_child(cv)
 		cv.setup(cards[i], color, hint, interactive)
+		cv.comic = comic
 		cv.danger = danger
 		cv.card_pressed.connect(_on_card_pressed)
 		cv.hover_changed.connect(_on_card_hover)
@@ -69,6 +80,11 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 			_pending_draws.append(cv)
 			cv.hide()
 	_layout(false)
+	for cv: CardView in _cards:
+		if origins.has(cv.card):
+			cv.position = origins[cv.card][0]
+			cv.rotation = origins[cv.card][1]
+			cv.apply_base(true)
 	if not defer_draw:
 		play_pending_draws()
 
@@ -79,6 +95,16 @@ func play_pending_draws() -> void:
 			cv.show()
 			cv.deal_in()
 	_pending_draws.clear()
+
+
+func set_comic(on: bool) -> void:
+	if comic == on:
+		return
+	comic = on
+	for cv: CardView in _cards:
+		cv.comic = on
+		cv.queue_redraw()
+	_layout(true, true)
 
 
 func set_danger(on: bool) -> void:
@@ -98,16 +124,25 @@ func _layout(animate: bool, keep_hover := false) -> void:
 	var n := _cards.size()
 	var w := size.x
 	var card_w := CardView.CARD_SIZE.x
-	var card_h := CardView.CARD_SIZE.y
 	# Keep both corners clear for the draw piles, even after extra draws.
 	var spacing := minf(card_w * 0.965, (w - card_w - 770.0) / maxf(1.0, n - 1))
 	var spread := minf(MAX_SPREAD, MAX_ANGLE_PER_CARD * (n - 1))
 	var base_y := size.y - VISIBLE_HEIGHT - _lift
+	if comic:
+		spacing = minf(card_w + 12.0, (w - card_w - 660.0) / maxi(1,n-1))
+		spread = minf(24, 3.8 * (n - 1))
+		base_y -= 22
 	for i in n:
 		var t := 0.0 if n == 1 else float(i) / float(n - 1) - 0.5  # -0.5 .. 0.5
 		var cv: CardView = _cards[i]
 		var x := w * 0.5 + t * spacing * (n - 1) - card_w * 0.5
 		var y := base_y + absf(t) * absf(t) * 28.0  # leichter Bogen
+		if comic:
+			y += 16 * t * t
+			if _focus_index >= 0 and i != _focus_index:
+				var side := signf(i - _focus_index)
+				x += side * (26.0 if absi(i - _focus_index) == 1 else 12.0)
+				y += 5.0
 		cv.base_position = Vector2(x, y)
 		cv.base_rotation = deg_to_rad(t * spread)
 		if not (keep_hover and cv.hovering):
@@ -115,7 +150,13 @@ func _layout(animate: bool, keep_hover := false) -> void:
 
 
 func _on_card_hover(cv: CardView, on: bool) -> void:
-	card_hovered.emit(_cards.find(cv) if on else -1)
+	var index := _cards.find(cv)
+	if index < 0 or (not on and index != _focus_index):
+		return
+	_focus_index = index if on else -1
+	if comic:
+		_layout(true, true)
+	card_hovered.emit(_focus_index)
 
 
 func _on_card_pressed(cv: CardView) -> void:

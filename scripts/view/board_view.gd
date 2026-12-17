@@ -20,7 +20,7 @@ func setup(p_game: GameController) -> void:
 	for h in game.heroes:
 		var p: Puck = PUCK_SCENE.instantiate()
 		add_child(p)
-		p.configure(h.name, h.color, h.model, h.texture)
+		p.configure(h.name, h.color, h.model, h.texture, h.id)
 		hero_pucks.append(p)
 		_hero_ids.append(h.id)
 		var marker := BoardMesh.decal(p,Vector2(0.62,0.62),Vector3(-0.54,0.22,0.38),
@@ -32,12 +32,12 @@ func setup(p_game: GameController) -> void:
 		for m in game.six.members.values():
 			var pawn: Puck = PUCK_SCENE.instantiate()
 			add_child(pawn)
-			pawn.configure(m.name, m.color)
+			pawn.configure(m.name, m.color, "", "", m.id, true)
 			six_pucks[m.id] = pawn
 	villain_puck = PUCK_SCENE.instantiate()
 	add_child(villain_puck)
 	if not game.six:
-		villain_puck.configure(game.villain.name, game.villain.color, game.villain.model, game.villain.texture)
+		villain_puck.configure(game.villain.name, game.villain.color, game.villain.model, game.villain.texture, game.villain.id, true)
 	else:
 		villain_puck.hide()
 
@@ -507,7 +507,7 @@ func sync(animate := true) -> void:
 			var old: Puck = hero_pucks[h.index]
 			var replacement: Puck = PUCK_SCENE.instantiate()
 			add_child(replacement)
-			replacement.configure(h.name, h.color, h.model, h.texture)
+			replacement.configure(h.name, h.color, h.model, h.texture, h.id)
 			_crisis[h.index].reparent(replacement, false)
 			hero_pucks[h.index] = replacement
 			_hero_ids[h.index] = h.id

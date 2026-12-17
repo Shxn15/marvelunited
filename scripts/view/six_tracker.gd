@@ -73,6 +73,7 @@ func build(g: GameController, actions: ActionDock) -> void:
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	sub = HudSkin.label(detail,"",Rect2(24,271,300,30),18,SKY)
 	description = Layout.make_label(detail,"",17,Rect2(25,301,300,94),HudSkin.PAPER,TableStyle.body_font)
+	description.add_theme_constant_override("line_spacing", 0)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	detail.hide()
@@ -111,6 +112,17 @@ func _rules(on: bool) -> void:
 	description.size.y = 343
 	description.text = "1   Zieht zu einem Schurken. Klickt Figur oder Zeile an. Bezahlt die 3 Symbole in beliebiger Reihenfolge, auch mit Jokern oder Markern.\n\n2   Greift ihn danach an. Besiegt alle sechs. Besetzte Orte bieten keinen Zugende-Effekt.\n\n3   Alle 2 Heldenzüge handeln meist 2 Gegner. Der letzte zieht zweimal. K.O. und Überlauf kosten je 1 verdeckten Masterplan.\n\nIhr verliert beim Ziehen vom leeren Masterplan oder wenn ein Held ohne Hand und Deck startet."
 
+	_fit_description(343)
+
+
+func _fit_description(height: int) -> void:
+	# Font metrics differ between the editor and export builds.
+	for fs in [17, 16, 15, 14]:
+		description.add_theme_font_size_override("font_size", fs)
+		if description.get_minimum_size().y <= height:
+			break
+	description.size.y = height
+
 
 func _show_member(id: String) -> void:
 	if help.button_pressed or inspect.button_pressed:
@@ -125,6 +137,7 @@ func _show_member(id: String) -> void:
 	description.position.y = 301
 	description.size.y = 94
 	description.text = "BAM!   " + m.bam
+	_fit_description(94)
 	detail.show()
 
 

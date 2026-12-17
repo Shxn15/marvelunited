@@ -50,6 +50,9 @@ func setup() -> void:
 		six_view.build(game,dock)
 	_build_right_panel()
 	_build_log()
+	inspector = Inspector.new()
+	_root.add_child(inspector)
+	story_bar.preview.connect(inspector.watch)
 	_build_tooltip()
 	_build_threat_preview()
 	_build_overlay()
@@ -58,6 +61,11 @@ func setup() -> void:
 	discard_stage.build(_root)
 	flights = FlightLayer.new()
 	_root.add_child(flights)
+	decision = DecisionPanel.new()
+	_root.add_child(decision)
+	exchange = StoryExchange.new()
+	_root.add_child(exchange)
+	exchange.build(game, story_bar, hand_view)
 	play_animator = PlayAnimator.new(self)
 	move_child(banner,-1)
 	_hover_timer = Timer.new()
@@ -227,6 +235,9 @@ func _open_music_folder() -> void:
 
 func _toggle_summary(on: bool) -> void:
 	_log_panel.visible = on
+	if on:
+		_log_panel.pivot_offset = Vector2(_log_panel.size.x, 0)
+		preload("res://scripts/view/match_ui.gd").reveal(_log_panel)
 
 
 func _confirm_leave(message: String, action: Callable) -> void:
@@ -313,6 +324,7 @@ func _build_controls() -> void:
 	stack.add_child(question)
 	question.add_child(TableStyle.icon(preload("res://assets/textures/tokens/crisis.svg"),36))
 	_prompt = TableStyle.title("",20,TableStyle.GOLD)
+	_prompt.add_theme_font_override("font", HudSkin.count_font)
 	_prompt.custom_minimum_size.x = 213
 	_prompt.size.x = 213
 	_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -322,6 +334,7 @@ func _build_controls() -> void:
 	choices.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	stack.add_child(choices)
 	_actions_box = VBoxContainer.new()
+	_actions_box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_actions_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_actions_box.add_theme_constant_override("separation",4)
 	choices.add_child(_actions_box)
@@ -370,7 +383,7 @@ func _build_right_panel() -> void:
 	TableStyle.button_skin(_log_button,"ice",16)
 	_log_button.toggle_mode = true
 	_log_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_log_button.toggled.connect(func(on): _log_panel.visible = on)
+	_log_button.toggled.connect(_toggle_summary)
 	header.add_child(_log_button)
 
 	var scroll := ScrollContainer.new()
@@ -432,29 +445,11 @@ func _build_log() -> void:
 
 
 func _build_tooltip() -> void:
-	_tooltip = PanelContainer.new()
-	var sb := TableStyle.tooltip_panel()
-	_tooltip.add_theme_stylebox_override("panel", sb)
-	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip.visible = false
-	_tooltip.custom_minimum_size = Vector2(362, 0)
+	_tooltip = LocationInspector.new()
 	_root.add_child(_tooltip)
-	_tooltip_text = RichTextLabel.new()
-	_tooltip_text.bbcode_enabled = true
-	_tooltip_text.fit_content = true
-	_tooltip_text.custom_minimum_size = Vector2(330, 0)
-	_tooltip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tooltip_text.scroll_active = false
-	_tooltip_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip_text.add_theme_font_override("normal_font",TableStyle.body_font)
-	_tooltip_text.add_theme_font_override("bold_font",TableStyle.name_font)
-	_tooltip_text.add_theme_font_size_override("normal_font_size", 18)
-	_tooltip_text.add_theme_font_size_override("bold_font_size", 20)
-	_tooltip_text.add_theme_constant_override("line_separation",3)
-	_tooltip.add_child(_tooltip_text)
+	_tooltip_text = _tooltip.warning
 
 
-## Flat card art in screen space, independent of the board's camera.
 func _build_threat_preview() -> void:
 	_threat_preview = PanelContainer.new()
 	_threat_preview.add_theme_stylebox_override("panel", TableStyle.tooltip_panel())
@@ -529,12 +524,12 @@ func _build_overlay() -> void:
 
 func _process(_delta: float) -> void:
 	if _tooltip != null and _tooltip.visible:
-		var vp := _root.get_viewport_rect().size
+		var vp := _root.size
 		var pos := _root.get_viewport().get_mouse_position() + Vector2(18, 18)
 		if pos.x + _tooltip.size.x > vp.x - (291 if six_view else 0):
 			pos.x -= _tooltip.size.x + 36
 		pos.x = clampf(pos.x,8,maxf(8,vp.x-_tooltip.size.x-8))
-		pos.y = clampf(pos.y,8,maxf(8,vp.y-_tooltip.size.y-8))
+		pos.y = clampf(pos.y,TOP_H,maxf(TOP_H,vp.y-_tooltip.size.y-8))
 		_tooltip.position = pos
 
 

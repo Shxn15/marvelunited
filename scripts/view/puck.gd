@@ -22,7 +22,7 @@ var _move_target := Vector3.ZERO
 var _has_move_target := false
 
 
-func configure(p_name: String, p_color: Color, model_path := "", texture_path := "") -> void:
+func configure(p_name: String, p_color: Color, model_path := "", texture_path := "", actor_id := "", enemy := false) -> void:
 	display_name = p_name
 	color = p_color
 	name_label.text = p_name
@@ -41,29 +41,10 @@ func configure(p_name: String, p_color: Color, model_path := "", texture_path :=
 		if scene is PackedScene:
 			_attach_model(scene.instantiate(), model_path.get_file() in ["iron_man.glb","black_widow.glb","ultron.glb"] or model_path in ["res://assets/heroes/iron_man/model.glb", "res://assets/heroes/black_widow/model.glb"])
 	if _model_root == null:
-		var portrait := TableStyle.portrait(p_name.to_lower().replace(" ", "_").replace("-", "_").replace(".", ""))
+		var id := actor_id if not actor_id.is_empty() else p_name.to_lower().replace(" ", "_").replace("-", "_").replace(".", "")
+		var portrait := TableStyle.portrait(id)
 		if portrait != null:
-			var stand := Node3D.new()
-			var panel := MeshInstance3D.new()
-			var quad := QuadMesh.new()
-			quad.size = Vector2(1.48, 1.48 * float(portrait.get_height()) / maxf(1.0, portrait.get_width()))
-			panel.mesh = quad
-			panel.position.y = quad.size.y * 0.5
-			var mat := StandardMaterial3D.new()
-			mat.albedo_texture = portrait
-			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			panel.material_override = mat
-			stand.add_child(panel)
-			var border := MeshInstance3D.new()
-			var card := BoxMesh.new()
-			card.size = Vector3(quad.size.x+0.072,quad.size.y+0.072,0.050)
-			border.mesh = card
-			border.position = panel.position - Vector3(0,0,0.031)
-			border.material_override = BoardMesh.ink(Color("#e1e9fa"))
-			stand.add_child(border)
-			# Etwas nach hinten neigen, damit die Illustration von oben lesbar ist.
-			stand.rotation_degrees.x = -17
+			var stand := preload("res://scripts/view/portrait_stand.gd").make(portrait, p_color, enemy)
 			_attach_model(stand, false)
 
 

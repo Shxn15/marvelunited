@@ -81,6 +81,16 @@ static func villain_summary(game: GameController) -> Dictionary:
 	return {"life": life, "master_count": master_count, "plot": plot, "hp_label": hp_label, "info": s, "tooltip": tooltip, "overview": overview}
 
 
+static func end_text(loc: LocationState) -> String:
+	if loc.occupied:
+		return "Schurken blockieren den Zugende-Effekt."
+	if loc.hidden_threat:
+		return "Verdeckte Gefahr · Gib hier 1 beliebige Aktion aus, um sie aufzudecken."
+	if loc.end_blocked:
+		return "Eine Krise sperrt den Zugende-Effekt."
+	return loc.end_of_turn_text
+
+
 static func location_text(game: GameController, i: int) -> String:
 	var loc: LocationState = game.locations[i]
 	var s := "[b]%s[/b]  (%d/%d Plätze)\n" % [loc.name, loc.tokens.size() + loc.blocked_slots, loc.slots]
@@ -109,14 +119,10 @@ static func location_text(game: GameController, i: int) -> String:
 		s += "[color=#ffab40][b]%s: %s[/b][/color] (%s)\n" % ["Scherge" if t.henchman else "Bedrohung", t.name, t.progress_text()]
 		s += "%s: %s\n" % [t.trigger_text(), t.text]
 		s += "[color=#b2c4d8]Nach Beseitigung der Bedrohung zum Zugende: %s[/color]" % loc.end_of_turn_text
-	elif loc.occupied:
-		s += "Schurken blockieren den Zugende-Effekt."
-	elif loc.hidden_threat:
-		s += "Verdeckte Gefahr · Gib hier 1 beliebige Aktion aus, um sie aufzudecken."
-	elif loc.end_blocked:
-		s += "Eine Krise sperrt den Zugende-Effekt."
+	elif loc.end_of_turn_available():
+		s += "[color=#81c784]Zugende-Effekt: %s[/color]" % end_text(loc)
 	else:
-		s += "[color=#81c784]Zugende-Effekt: %s[/color]" % loc.end_of_turn_text
+		s += end_text(loc)
 	return s
 
 

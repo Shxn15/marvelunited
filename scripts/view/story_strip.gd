@@ -6,6 +6,8 @@ const CARD := Vector2(171,79)
 var card
 var number: int
 var actor_id: String
+var actor_name: String
+var covered := false
 var _face: Texture2D
 var _frame: Texture2D
 var _tint: Color
@@ -21,6 +23,7 @@ func setup(entry: Dictionary, villain: VillainState, index: int, last: bool) -> 
 	var enemy: bool = entry.type == "villain"
 	var actor = villain if enemy else entry.hero
 	actor_id = actor.id
+	actor_name = actor.name
 	_face = HudSkin.portrait(actor_id)
 	_tint = Color("#d11349") if enemy else HudSkin.ACCENTS.get(actor_id,actor.color)
 	_frame = HudSkin.art("skin_enemy" if enemy else ("skin_hero_warm" if actor.warm_frame else "skin_hero"))
@@ -33,11 +36,10 @@ func setup(entry: Dictionary, villain: VillainState, index: int, last: bool) -> 
 		var back := HudSkin.label(self,"VERDECKT",Rect2(61,20,104,36),17)
 		back.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		return
-	tooltip_text = actor.name + "\n" + card.describe()
 	if not enemy:
 		_symbols = GameController.story_symbols(entry)
 		if entry.has("covered"):
-			tooltip_text = actor.name + " · noch aktiv: " + Sym.list_text(_symbols)
+			covered = true
 			for _symbol in entry.covered:
 				_symbols.append("crisis")
 	var special: bool = not card.special_effects.is_empty()

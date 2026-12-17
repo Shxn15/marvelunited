@@ -172,19 +172,21 @@ func queue_effects(list: Array, ctx: Dictionary) -> void:
 
 ## Fordert eine Entscheidung an. callback(value) wird nach resolve_choice aufgerufen.
 ## Bei genau einer Option wird automatisch gewaehlt.
-func ask(prompt: String, options: Array, callback: Callable, chooser: HeroState = null, kind := "option") -> void:
+func ask(prompt: String, options: Array, callback: Callable, chooser: HeroState = null, kind := "option", context := {}) -> void:
 	if options.is_empty():
 		return
-	if options.size() == 1:
+	if options.size() == 1 and not (confirm_story_swap and context.has("swap_hand")):
 		callback.call(options[0]["value"])
 		return
 	pending = {"kind": kind, "prompt": prompt, "options": options, "callback": callback, "chooser": chooser}
+	pending.merge(context)
 
 
 func resolve_choice(index: int) -> void:
 	if waiting or pending.is_empty() or index < 0 or index >= pending["options"].size():
 		return
-	journal.append({"choice": index})
+	if pending.options.size() > 1:
+		journal.append({"choice": index})
 	var value = pending["options"][index]["value"]
 	var cb: Callable = pending["callback"]
 	pending = {}

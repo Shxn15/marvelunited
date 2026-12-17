@@ -322,4 +322,4 @@ func _clone(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	game.ask("Ultron Clone · " + game.locations[ctx.location].name,[
 		{"label":"Handlanger platzieren","value":false},
 		{"label":"Jeder Held hier erleidet 1 Schaden","value":true}
-	],choose)
+	], choose, null, "option", {"prevent_spawn": {"location": ctx.location, "token": Sym.THUG, "heroes": heroes}})

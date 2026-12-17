@@ -248,7 +248,8 @@ func show_choices(actions: Array, group := "threat") -> void:
 	_flyout.size = Vector2(256,height)
 	_connector.position.y = anchor + 8 - _flyout.position.y
 	_connector.visible = _buttons.has(group)
-	_flyout.show()
+	_flyout.pivot_offset = Vector2(0, _connector.position.y)
+	preload("res://scripts/view/match_ui.gd").reveal(_flyout, 0.13)
 	for action in actions:
 		var b := PreviewButton.new()
 		b.custom_minimum_size = Vector2(244,43)

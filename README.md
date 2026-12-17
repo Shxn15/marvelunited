@@ -73,6 +73,12 @@ Ant-Man, Black Widow, Captain America, Captain Marvel, Hulk, Iron Man und Wasp b
 4. **Retten und kämpfen.** Klicke direkt auf einen leuchtenden blauen oder roten Marker. Über Stern und Faust kannst du die Aktion auch links wählen. Bei mehreren Zielen öffnet sich eine Auswahl. Die Gefahrenkarte, der Totenkopf und ein verwundbarer Schurke am eigenen Ort sind ebenfalls anklickbar.
 5. **Zug abschließen.** Unten rechts über den Heldendecks kannst du den Zug beenden oder dabei den freigespielten Ortseffekt nutzen. Die Einblendung beim Zugwechsel lässt sich per Klick, Esc oder Leertaste überspringen.
 
+**Karten lesen und tauschen**
+
+- Halte die Maus über eine Spezialkarte, um ihren Effekt auf Deutsch zu lesen. In der Storyline zeigt die Vorschau die ganze offene Karte. Verdeckte Karten bleiben geheim.
+- Wähle beim Tausch zuerst die Handkarte und dann eine deiner angebotenen Storyline-Karten. Die beiden Karten wechseln gleichzeitig den Platz.
+- Unter **WIP → Kartenhand im Comic-Stil** kannst du beide Ansichten mit denselben Karten vergleichen. Die bisherige Hand bleibt die Voreinstellung.
+
 **Kamera und Übersicht**
 
 - Unter **Einstellungen** oben rechts lässt sich zwischen **Klassisch (orthografisch)** und **Ruhig (25 Grad Perspektive)** wechseln. Die zweite Kamera nutzt ein enges Sichtfeld mit größerem Abstand und einen festen Bildmaßstab beim Neigen. Die Perspektive und die Verkürzung flacher Karten bleiben sichtbar. Beide Modi behalten Drehung, Zoom und Nahansicht. Die Auswahl wird lokal gespeichert; standardmäßig bleibt die klassische Ansicht aktiv.

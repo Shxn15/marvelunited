@@ -88,7 +88,7 @@ func _check_settings() -> void:
 	assert(not WipSettings.persist, "Scripted runs must never write the player's choice.")
 	WipSettings.use_defaults()
 	for feature in WipSettings.FEATURES:
-		assert(WipSettings.enabled(feature.key))
+		assert(WipSettings.enabled(feature.key) == (feature.key != WipSettings.FAN))
 	assert(WipSettings.play_mode() == WipSettings.PLAY_FULL)
 	var seen: Array[String] = []
 	var listener := func(key: String) -> void: seen.append(key)
@@ -125,8 +125,13 @@ func _check_menus() -> void:
 	var index := gear.get_item_index(60)
 	assert(index >= 0 and gear.get_item_text(index) == "WIP-Einstellungen")
 	var menu: PopupMenu = gear.get_node("WipMenu")
-	# 11 switches, 3 speeds for the play animation, "all on" and "all off".
-	assert(menu.item_count == 11 + 3 + 1 + 2)
+	# All booleans, three animation speeds, a separator and two bulk actions.
+	assert(menu.item_count == WipSettings.FEATURES.size() - 1 + 3 + 1 + 2)
+	assert(not hud.hand_view.comic)
+	WipMenu.press(WipMenu.ID_FEATURE + WipSettings.FEATURES.size() - 1)
+	assert(hud.hand_view.comic and hud.hand_view._cards.all(func(c): return c.comic))
+	WipMenu.press(WipMenu.ID_FEATURE + WipSettings.FEATURES.size() - 1)
+	assert(not hud.hand_view.comic)
 	WipMenu.press(WipMenu.ID_FEATURE + 2)
 	assert(not WipSettings.enabled(WipSettings.COUNTDOWN))
 	WipMenu.sync(menu)
@@ -149,7 +154,7 @@ func _check_menus() -> void:
 	await process_frame
 	var dialog: AcceptDialog = options.get_node("WipSettingsDialog")
 	var checks := dialog.find_children("*", "CheckButton", true, false)
-	assert(checks.size() == 11)
+	assert(checks.size() == WipSettings.FEATURES.size() - 1)
 	var first: CheckButton = checks[0]
 	assert(first.button_pressed and first.text.begins_with("1 · "))
 	first.button_pressed = false

@@ -82,7 +82,8 @@ var _team: VBoxContainer
 var _turn_info: RichTextLabel
 var _prompt: Label
 var _actions_box: VBoxContainer
-var _tooltip: PanelContainer
+const LocationInspector := preload("res://scripts/view/location_inspector.gd")
+var _tooltip: LocationInspector
 var _tooltip_text: RichTextLabel
 var six_view
 var gauntlet_view
@@ -98,7 +99,13 @@ var _threat_preview_details: Label
 var discard_stage: DiscardStage
 var flights: FlightLayer
 var play_animator: PlayAnimator
+const StoryExchange := preload("res://scripts/view/story_exchange.gd")
+const Inspector := preload("res://scripts/view/card_inspector.gd")
+const DecisionPanel := preload("res://scripts/view/decision_panel.gd")
+var exchange: StoryExchange
+var decision: DecisionPanel
 var _preview_index := -1
+var inspector: Inspector
 
 
 func _on_wip_changed(key: String) -> void:
@@ -236,6 +243,7 @@ func refresh() -> void:
 	_refresh_missions()
 	_refresh_turn()
 	_refresh_actions_and_hand()
+	exchange.sync()
 	if _threat_preview.visible:
 		show_threat(_hover_index)
 	elif _tooltip.visible:
@@ -335,9 +343,12 @@ func _refresh_turn() -> void:
 
 
 func _refresh_actions_and_hand() -> void:
+	hand_view.set_comic(WipSettings.enabled(WipSettings.FAN))
 	_clear(_actions_box)
 	_clear(_end_actions)
 	dock.refresh()
+	var tailored := decision.present(game)
+	var new_choice := not _decision.visible
 	_decision.visible = not game.pending.is_empty() and not game.waiting
 	_prompt.text = ""
 	var h := game.active_hero()
@@ -356,17 +367,26 @@ func _refresh_actions_and_hand() -> void:
 		_prompt.text = game.pending.prompt
 		var chooser = game.pending.get("chooser")
 		_decision.reset_size.call_deferred()
+		if new_choice and not tailored:
+			_decision.pivot_offset = Vector2(0, 18)
+			preload("res://scripts/view/match_ui.gd").reveal(_decision)
 		if game.pending.kind in ["discard", "hand"] and chooser != null:
 			# The discard stage replaces the question with one counted notice.
-			_decision.visible = not discarding
+			_decision.visible = not discarding and not tailored
 			hand_view.show_hand(chooser.hand, chooser.color,
 				"Abwerfen" if game.pending.kind == "discard" else "Auswählen", _discard_index)
+			return
+		if tailored or game.pending.has("swap_hand"):
+			_decision.hide()
+			_show_hand_readonly(chooser if chooser != null else h)
+			inspector.dismiss()
 			return
 		for i in game.pending.options.size():
 			var option: Dictionary = game.pending.options[i]
 			var b := Button.new()
 			b.text = option.label
 			b.custom_minimum_size.y = 56
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			b.tooltip_text = option.get("details", "")
@@ -387,6 +407,13 @@ func _refresh_actions_and_hand() -> void:
 		_show_hand_readonly(h)
 
 
+func choose_option(index: int) -> void:
+	if exchange.visible:
+		exchange.choose(index)
+	else:
+		game.resolve_choice(index)
+
+
 func _show_hand_readonly(h: HeroState) -> void:
 	if h == null:
 		return
@@ -403,6 +430,10 @@ func _play_index(i: int) -> void:
 
 
 func _on_hand_hover(index: int) -> void:
+	if index >= 0:
+		inspector.watch(hand_view._cards[index], true)
+	elif inspector.source is CardView:
+		inspector.dismiss()
 	_preview_index = index
 	_apply_hand_preview()
 
@@ -490,7 +521,9 @@ func show_threat(i: int) -> void:
 	_threat_preview_art.texture = art
 	_threat_preview_art.visible = art != null
 	_threat_preview_details.text = "%s: %s\n%s" % [t.trigger_text(), t.text, t.progress_text()]
-	_threat_preview.show()
+	if not _threat_preview.visible:
+		_threat_preview.pivot_offset = Vector2(_threat_preview.size.x, 0)
+		preload("res://scripts/view/match_ui.gd").reveal(_threat_preview)
 	_threat_preview.reset_size()
 
 
@@ -499,10 +532,8 @@ func show_location(i: int) -> void:
 	if i < 0 or game == null or i >= game.locations.size():
 		hide_location(i)
 		return
-	_tooltip_text.text = HudText.location_text(game, i) + HudText.danger_text(game, i)
-	_tooltip.visible = true
-	_tooltip.size.x = 362
-	_tooltip.reset_size()
+	_threat_preview.hide()
+	_tooltip.present(game, game.locations[i])
 
 
 func hide_location(i: int) -> void:

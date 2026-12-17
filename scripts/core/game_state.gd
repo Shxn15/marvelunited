@@ -52,6 +52,9 @@ var turn: Dictionary = {}
 
 ## Offene Entscheidung: {"kind","prompt","options":[{"label","value",...}],"callback","chooser"}
 var pending: Dictionary = {}
+## A live table lets the player inspect even a single eligible swap target.
+## Replays resolve forced picks automatically and never record an extra choice.
+var confirm_story_swap := false
 var log_lines: Array = []
 var initial_seed := 0
 var journal: Array = []

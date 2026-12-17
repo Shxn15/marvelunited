@@ -2,6 +2,8 @@ class_name StorylineBar
 extends Control
 ## History only creates the cards that fit. Moving through it never changes the game.
 
+signal preview(strip: StoryStrip, active: bool)
+
 const FIRST_X := 296
 const STEP := 181
 const RIGHT_WIDTH := 508
@@ -164,6 +166,10 @@ func page(delta: int) -> void:
 	if target != _first:
 		_first = target
 		_rebuild()
+		for strip: StoryStrip in cards.get_children():
+			var slide := strip.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			slide.tween_property(strip, "position:x", strip.position.x, 0.15).from(strip.position.x + signi(delta) * 17)
+			slide.tween_property(strip, "modulate:a", strip.modulate.a, 0.13).from(0.0)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -186,6 +192,10 @@ func _rebuild() -> void:
 		strip.setup(_game.storyline[i],_game.villain,i+1,i==_shown.size()-1)
 		if strip.number == landing:
 			strip.modulate.a = 0.0
+		if not strip._hidden:
+			strip.mouse_entered.connect(preview.emit.bind(strip, true))
+			strip.mouse_exited.connect(preview.emit.bind(strip, false))
+			strip.tree_exiting.connect(preview.emit.bind(strip, false))
 		cards.add_child(strip)
 	_update_navigation()
 
@@ -232,3 +242,15 @@ func _update_navigation() -> void:
 	_next.disabled = _revealing or _first+_slots >= _shown.size()
 	if cards.get_child_count() > 0:
 		cards.get_child(-1).visible = not _revealing
+
+
+## A swap can target a card outside the current history page.
+func reveal_number(number: int) -> StoryStrip:
+	if number > 0 and number <= _shown.size() and strip_numbered(number) == null:
+		_first = clampi(number - 1 - floori(_slots * 0.5), 0, maxi(0, _shown.size() - _slots))
+		_rebuild()
+	return strip_numbered(number)
+
+
+func show_health(value: int) -> void:
+	_life.text = "%d/%d" % [value, _game.villain.max_health]

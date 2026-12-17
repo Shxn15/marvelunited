@@ -1,5 +1,6 @@
 class_name PlaybackEvents
 extends PlaybackStage
+const TableStrike := preload("res://scripts/view/table_strike.gd")
 ## One animation per presentation cue: BAM!, effects, villain moves, placements,
 ## landings, token flights, rescues, strikes, redirects, missions and plot counters.
 ## BoardPlayback (board_playback.gd) queues the cues and runs them in order on top of this.
@@ -382,18 +383,9 @@ func _strike(e: Dictionary) -> void:
 	# A ranged attack lands directly on the print. Never move a distant
 	# hero onto the target location for the sake of the animation.
 	var hero: Puck = board.hero_pucks[e.hero] if e.hero >= 0 else null
-	var home: Vector3
+	var swing := TableStrike.new()
 	var strike := create_tween()
-	if hero and hero.is_moving():
-		hero.move_to(hero._move_target,false)
-	if hero and loc.contains(hero.global_position):
-		home = hero.global_position
-		var target := Vector3(start.x,home.y,start.z)
-		var reach := maxf(0.0,home.distance_to(target)-0.83)
-		strike.tween_property(hero,"global_position",home.move_toward(target,reach),0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	else:
-		hero = null
-		strike.tween_interval(0.08)
+	swing.approach(strike, hero, loc, start, 0.83)
 	strike.tween_callback(func():
 		_punch()
 		var hit := ComicImpact.play(hud._root,board.camera,start,ComicImpact.Kind.STRIKE,
@@ -412,8 +404,7 @@ func _strike(e: Dictionary) -> void:
 	else:
 		strike.tween_property(flyer,"global_position",start+Vector3.UP*7.0,0.17).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		strike.parallel().tween_property(flyer,"rotation:z",-0.65,0.17)
-	if hero:
-		strike.parallel().tween_property(hero,"global_position",home,0.19).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	swing.recover(strike)
 	await _play(strike)
 	if flyer:
 		flyer.queue_free()
@@ -432,6 +423,8 @@ func _heroic_drop(e: Dictionary) -> void:
 	var stamp := loc._stamps[index]
 	var plane := stamp.mesh as PlaneMesh
 	var end := stamp.global_position + Vector3.UP*0.012
+	if e.get("symbol") == Sym.ATTACK and e.get("comic", true):
+		await _attack_target(e, loc, loc.threat_card, end)
 	var flyer := BoardMesh.decal(board,plane.size,board.to_local(end+Vector3.UP*4.2),ActionArt.ICONS[e.get("symbol",Sym.HEROIC)])
 	var fall := create_tween()
 	fall.tween_property(flyer,"global_position",end,0.16).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
@@ -444,3 +437,26 @@ func _heroic_drop(e: Dictionary) -> void:
 		loc.threat_card.hide()
 		loc._icon.hide()
 		loc._check.show()
+
+
+## Damage and printed attack requirements share the same contact timing.
+## A star or move symbol still lands gently, without a punch or damage number.
+func _attack_target(e: Dictionary, tile: LocationView, target: Node3D, at: Vector3) -> void:
+	var enemy := target is Puck
+	var hero: Puck = board.hero_pucks[e.attacker] if e.has("attacker") else null
+	var swing := TableStrike.new()
+	var strike := create_tween()
+	swing.approach(strike, hero, tile, at, 1.08 if enemy else 0.81)
+	strike.tween_callback(func() -> void:
+		if e.has("before"):
+			hud.story_bar.show_health(maxi(0, e.before - e.amount))
+		if skipping:
+			return
+		_punch()
+		var hit := ComicImpact.play(hud._root, board.camera, at, ComicImpact.Kind.STRIKE, 1.35, TableStyle.GOLD)
+		if enemy:
+			hit.show_damage = true
+			hit.damage_text = "−%d" % e.amount)
+	swing.recoil(strike, target, 0.35 if enemy else 0.16)
+	swing.recover(strike)
+	await _play(strike)
