@@ -47,7 +47,12 @@ func enable_favorite(active: bool) -> void:
 func set_favorite(active: bool) -> void:
 	if not is_instance_valid(_favorite_button):
 		return
-	_favorite_button.text = "★" if active else "☆"
+	# A team tap refreshes both grids. Don't invalidate every button's
+	# theme and text layout while the phone waits for the updated team.
+	var glyph := "★" if active else "☆"
+	if _favorite_button.text == glyph:
+		return
+	_favorite_button.text = glyph
 	var color := TableStyle.GOLD if active else Color.WHITE
 	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
 		_favorite_button.add_theme_color_override(state,color)

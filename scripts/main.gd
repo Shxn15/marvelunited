@@ -10,6 +10,8 @@ var animate_turns := true
 var playback: BoardPlayback
 var setup_seed := 0  # 0 = zufällig, feste Werte für reproduzierbare Screenshots
 var _selection: CanvasLayer
+const TvController := preload("res://scripts/tv/tv_controller.gd")
+var _tv: TvController
 var _session: ReleaseSessionService
 
 
@@ -23,6 +25,11 @@ func _ready() -> void:
 		_session = ReleaseSessionService.new()
 		_session.name = "ReleaseSession"
 		add_child(_session)
+	_tv = _session.get_node_or_null("TvController")
+	if _tv == null:
+		_tv = TvController.new()
+		_tv.name = "TvController"
+		_session.add_child(_tv)
 	var start_ms := Time.get_ticks_msec()
 	var db := ContentDB.new()
 	db.load_all()
@@ -51,6 +58,8 @@ func _ready() -> void:
 		_selection = preload("res://scripts/view/hero_selection.gd").new()
 		add_child(_selection)
 		_selection.setup(db, _start_game.bind(db))
+		_selection.tv_requested.connect(_tv.show_panel)
+		_tv.view.attach(_selection, null)
 	else:
 		_start_game(db.scenario.get("heroes", []), db)
 
@@ -151,6 +160,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.save_requested.connect(_save_game)
 	hud.training_undo_requested.connect(_undo_training)
 	hud.wip_changed.connect(_on_wip_changed)
+	hud.tv_requested.connect(_tv.show_panel)
+	_tv.view.attach(null, hud, playback)
 	_refresh()
 	print("BOARD_SETUP_MS ", Time.get_ticks_msec() - start_ms)
 	PerformanceTrace.record("board_setup", Time.get_ticks_msec() - start_ms,
@@ -187,6 +198,7 @@ func _on_wip_changed(_key: String) -> void:
 		return
 	_apply_margins()
 	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
+	_tv.view.invalidate()
 	if not game.undo_enabled:
 		game.undo_stack.clear()
 	if not game.waiting:
@@ -211,6 +223,8 @@ func _on_location_clicked(index: int) -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_tv) and (_tv.view.hud == hud or (_selection != null and _tv.view.selection == _selection)):
+		_tv.view.attach(null, null)
 	if game:
 		game.abandon()
 

@@ -6,6 +6,8 @@ Wählt zwei bis vier der 57 Helden und spielt am selben Rechner gegen einen von 
 
 Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
 
+**[TV-Modus mit einem Handy](docs/tv-modus.md)** · In der Heldenauswahl oder am Zahnrad den TV-Modus öffnen und den QR-Code im selben Heimnetz scannen. Im Querformat eine Karte zum Lesen halten und zum Ausspielen nach oben wischen. Dann ein Aktionssymbol und einen markierten Ort antippen.
+
 ## Neue Schurken
 
 Neben Ultron, Red Skull und Taskmaster könnt ihr Baron Zemo, Bullseye, Carnage, Corvus Glaive, Dormammu, Green Goblin, Hela, Kang, Killmonger, Kingpin, Loki, M.O.D.O.K., Rhino, Ronan und Venom wählen. Die neuen Figuren verwenden die hochgeladenen Kartenrückseiten als Aufsteller.

@@ -21,7 +21,13 @@ func setup(db: ContentDB, start: Callable) -> void:
 	var canvas := SelectionLayout.make_canvas(background)
 	SelectionLayout.place(canvas, Brand.new(), Rect2(76,20,131,84))
 	SelectionLayout.make_line(canvas,Rect2(231,31,2,63))
-	_heading = SelectionLayout.make_label(canvas,"1 / 2 · HELDEN",40,Rect2(258,18,406,80))
+	_heading = SelectionLayout.make_label(canvas,"1 / 2 · HELDEN",34,Rect2(258,18,232,80))
+	var tv := SelectionLayout.make_button(canvas,"TV-MODUS",Rect2(491,31,175,57),"ruby",21)
+	tv.name = "TvMode"
+	tv.tooltip_text = "Ein Handy im selben WLAN per QR-Code verbinden"
+	tv.pressed.connect(func() -> void:
+		if not _gallery and not _launching:
+			tv_requested.emit())
 	var campaign := SelectionLayout.make_button(canvas,"INFINITY GAUNTLET",Rect2(676,31,239,57),"blue",20)
 	campaign.tooltip_text = "Kampagne · Drei Infinity Battles und das Finale gegen Thanos"
 	campaign.pressed.connect(_open_gauntlet)

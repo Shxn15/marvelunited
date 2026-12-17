@@ -5,6 +5,10 @@ extends SelectionPanels
 ## hero_selection.gd builds the screen, switches its pages and launches matches on top of this.
 
 
+signal roster_changed
+signal tv_requested
+
+
 func _apply_hero_filters() -> void:
 	if _launching:
 		return
@@ -264,6 +268,7 @@ func _refresh() -> void:
 	_play.disabled = _selected.size() != _count or not pool_ready
 	_training.disabled = _play.disabled
 	_refresh_location_pool()
+	roster_changed.emit()
 	_play.tooltip_text = "Zu wenige spielbare Orte." if not pool_ready else ("Wähle %d Helden." % _count if _play.disabled else "Partie gegen " + v.name)
 
 
