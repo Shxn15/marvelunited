@@ -681,6 +681,34 @@ func _check_overflow(clockwise: bool) -> void:
 	WipSettings.set_enabled(WipSettings.OVERFLOW, true)
 
 
+func _check_summary() -> void:
+	var hero := g.active_hero()
+	g.damage_hero(hero, 1)
+	g.process()
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	g._lose("Testende: alle Orte sind belegt.")
+	g.changed.emit()
+	await process_frame
+	assert(hud._overlay.visible and hud._summary_box.visible and hud._summary_box.get_child_count() > 0)
+	var texts := hud._summary_box.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert(texts.has(hero.name.to_upper()) and texts.has("SCHADEN") and texts.has("STATISTIK"))
+	assert(texts.any(func(t: String) -> bool: return t.begins_with(g.missions[0].name)))
+	assert(texts.any(func(t: String) -> bool: return t.begins_with("DAUER")))
+	var row := texts.find(hero.name.to_upper())
+	assert(texts[row + 1] == "1", "The hero's damage follows the name.")
+	for text in texts:
+		assert(_readable(text), text)
+	assert(hud._overlay_label.text.contains("Testende"))
+	# Centred although it grew.
+	var panel := hud._overlay.get_global_rect()
+	assert(absf(panel.get_center().x - hud._root.size.x * 0.5) < 2.0)
+	WipSettings.set_enabled(WipSettings.SUMMARY, false)
+	await process_frame
+	assert(hud._overlay.visible and not hud._summary_box.visible)
+	WipSettings.set_enabled(WipSettings.SUMMARY, true)
+
+
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -711,6 +739,9 @@ func run() -> void:
 	await _stop()
 	await _start()
 	await _check_turn_indicator()
+	await _stop()
+	await _start()
+	await _check_summary()
 	await _stop()
 	Engine.time_scale = 15
 	await _start_paced()

@@ -36,6 +36,7 @@ signal hand_preview_changed(actions: Array)
 
 const WipMenu := preload("res://scripts/view/wip_menu.gd")
 const EndTurnGuard := preload("res://scripts/view/end_turn_guard.gd")
+const MatchSummary := preload("res://scripts/view/match_summary.gd")
 
 var comic_animations := true
 var park_enabled := false
@@ -98,6 +99,7 @@ var _threat_preview_details: Label
 var discard_stage: DiscardStage
 var turn_indicator: TurnIndicator
 var flights: FlightLayer
+var _summary_box: VBoxContainer
 var play_animator: PlayAnimator
 var _preview_index := -1
 
@@ -259,6 +261,20 @@ func refresh() -> void:
 				heading = "KAMPAGNE GEWONNEN" if game.won else "KAMPAGNE VERLOREN"
 			_overlay_label.text = "%s\n%s\nSteine  %d / 6   ·   Power-ups  %d" % [heading, game.game_over_reason, run.stones.size(), run.unlocked.size()]
 			_again.text = "NÄCHSTE PARTIE   »" if run.can_continue() else "NEUE KAMPAGNE   »"
+		_show_summary()
+
+
+## WIP end-of-match summary below the result, built once when the match ends.
+func _show_summary() -> void:
+	var on := WipSettings.enabled(WipSettings.SUMMARY)
+	if on and _summary_box.get_child_count() == 0:
+		MatchSummary.fill(_summary_box, game)
+	_summary_box.visible = on
+	if on:
+		# Grow from the centre, so the larger panel stays in the middle of the screen.
+		_overlay.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_overlay.grow_vertical = Control.GROW_DIRECTION_BOTH
+		_overlay.custom_minimum_size.x = 640
 
 
 func _refresh_villain() -> void:

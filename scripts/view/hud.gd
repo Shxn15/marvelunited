@@ -507,6 +507,9 @@ func _build_overlay() -> void:
 	_overlay_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_overlay_label.add_theme_font_size_override("font_size", 26)
 	ov.add_child(_overlay_label)
+	_summary_box = VBoxContainer.new()
+	_summary_box.hide()
+	ov.add_child(_summary_box)
 	var again := Button.new()
 	_again = again
 	again.text = "NEUES SPIEL   »"
