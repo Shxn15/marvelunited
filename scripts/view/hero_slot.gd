@@ -61,6 +61,7 @@ func punch() -> void:
 func _reset_impact() -> void:
 	if _pulse and _pulse.is_valid():
 		_pulse.kill()
+	_pulse = null
 	_animate(1.0)
 
 

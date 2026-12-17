@@ -41,7 +41,7 @@ func run() -> void:
 	assert(selection._foe_ids.size() >= 100)
 	assert(selection._hero_page.visible and not selection._foe_page.visible)
 	assert(selection._next.disabled)
-	_check_draft(selection)
+	await _check_draft(selection)
 	for scroll in [selection._hero_scroll, selection._foe_scroll]:
 		var bar: VScrollBar = scroll.get_v_scroll_bar()
 		assert(bar.custom_minimum_size.x == 14)
@@ -312,10 +312,21 @@ func _check_draft(s: HeroRoster) -> void:
 	assert(profile.action.disabled and not s._slots[3].ghost)
 	s._toggle("iron_man")
 	assert(s._selected.size() == 3)
+	# Reassign all three occupied seats while the bursts are still active.
+	for slot in s._slots.slice(0,3):
+		slot._animate(0.10)
+		assert(slot.scale != Vector2.ONE)
 	s._slots[0]._remove.pressed.emit()
 	assert(s._selected == ["captain_america","hulk"] and s._tiles.hulk.order == 2)
 	assert(s._slots[0].hero == cap and s._slots[2].ghost and s._next.disabled)
-	assert(not first_pulse.is_valid() and not s._slots[1]._pulse.is_valid())
+	# In 4.3 a killed tween can stay valid until the tree removes it.
+	# Check the actual seat state immediately and after the next tween tick.
+	for slot in s._slots.slice(0,3):
+		assert(slot._pulse == null and slot._impact == 1.0 and slot.scale == Vector2.ONE)
+	await process_frame
+	await process_frame
+	for slot in s._slots.slice(0,3):
+		assert(slot._impact == 1.0 and slot.scale == Vector2.ONE)
 	s._set_count(2)
 	assert(s._slots[2].locked and not s._slots[2].ghost and not s._next.disabled)
 	s._toggle("hulk")
