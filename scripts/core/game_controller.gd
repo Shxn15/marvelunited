@@ -479,7 +479,10 @@ func _finish_hero_turn(played: bool) -> void:
 	if played:
 		hero_cards_since_villain += 1
 	current_hero = (current_hero + 1) % heroes.size()
-	if not training_mode() and hero_cards_since_villain >= effective_villain_interval():
+	if training_mode() and training_loop_hero >= 0 and training_loop_hero < heroes.size() \
+			and not heroes[training_loop_hero].eliminated:
+		current_hero = training_loop_hero
+	if (not training_mode() or training_villain_turns) and hero_cards_since_villain >= effective_villain_interval():
 		_add_steps([_villain_turn])
 	_add_steps([_start_hero_turn])
 

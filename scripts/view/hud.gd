@@ -470,6 +470,9 @@ func _build_threat_preview() -> void:
 	_threat_preview_title = TableStyle.title("", 18, TableStyle.GOLD)
 	_threat_preview_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_threat_preview_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Fixed text width: an autowrapped label without one measures itself one word
+	# wide on the first frame and stretches the panel to the bottom of the screen.
+	_threat_preview_title.custom_minimum_size.x = 308
 	column.add_child(_threat_preview_title)
 	_threat_preview_art = TextureRect.new()
 	_threat_preview_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -480,6 +483,7 @@ func _build_threat_preview() -> void:
 	_threat_preview_details = Label.new()
 	_threat_preview_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_threat_preview_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_threat_preview_details.custom_minimum_size.x = 308
 	_threat_preview_details.add_theme_font_override("font",TableStyle.body_font)
 	_threat_preview_details.add_theme_font_size_override("font_size", 18)
 	_threat_preview_details.add_theme_constant_override("line_spacing",3)

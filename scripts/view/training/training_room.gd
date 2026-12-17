@@ -1,6 +1,7 @@
 class_name TrainingRoom
 extends Control
-## Training room drawer: one tab per hero, the board and the villain. Every change
+## Training room window: one tab per hero, the board, the villain and general
+## switches. It opens centred with the same fade as the log panel. Every change
 ## runs as a GameController.training_command, so undo and saved setups replay it.
 ## Commands that change the cast of the board ask main.gd to rebuild the table
 ## (rebuild_requested); the drawer reopens on the same tab afterwards.
@@ -17,10 +18,14 @@ const HeroPage := preload("res://scripts/view/training/training_hero_page.gd")
 const BoardPage := preload("res://scripts/view/training/training_board_page.gd")
 const VillainPage := preload("res://scripts/view/training/training_villain_page.gd")
 const Setups := preload("res://scripts/view/training/training_setups.gd")
-const WIDTH := 700.0
+const GeneralPage := preload("res://scripts/view/training/training_general_page.gd")
+const WIDTH := 760.0
+const HEIGHT := 860.0
+## Group of controls over which the mouse wheel never zooms the board camera.
+const WHEEL_GROUP := "camera_wheel_block"
 
 var game: GameController
-## 0..heroes-1: hero tabs, then board, then villain.
+## 0..heroes-1: hero tabs, then board, villain and general.
 var tab := 0
 ## Open sub-window to restore after a rebuild, e.g. {"kind": "location", "slot": 2}.
 var overlay := {}
@@ -32,6 +37,7 @@ var _undo: Button
 var _dirty := false
 var _flash: Tween
 var launcher: Button
+var _fade: Tween
 
 
 func build(p_game: GameController) -> void:
@@ -39,12 +45,7 @@ func build(p_game: GameController) -> void:
 	name = "TrainingRoom"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	anchor_top = 0.0
-	anchor_bottom = 1.0
-	offset_left = 10
-	offset_top = 98
-	offset_bottom = -10
-	offset_right = 10 + WIDTH
+	add_to_group(WHEEL_GROUP)
 	var frame := PanelContainer.new()
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	frame.add_theme_stylebox_override("panel", Kit.style("window_dark", "", Vector4(28, 18, 26, 24)))
@@ -86,23 +87,23 @@ func build(p_game: GameController) -> void:
 	setups.pressed.connect(_open_setups)
 	foot.add_child(setups)
 	game.changed.connect(_mark_dirty)
-	resized.connect(_fit)
+	get_viewport().size_changed.connect(_fit)
+	_fit()
 
 
 ## Builds the in-game TRAININGSRAUM button and the drawer on the HUD.
 static func attach(hud: Hud, parent: Control) -> TrainingRoom:
 	var room := TrainingRoom.new()
-	var button := Kit.button("TRAININGSRAUM", "primary", 19)
+	var button := Kit.button("TRAININGSRAUM", "primary", 17)
 	button.name = "TrainingButton"
 	button.tooltip_text = "Helden, Hände, Orte und Schurken frei einstellen (Taste T)"
-	button.position = Vector2(22, 186)
-	button.size = Vector2(212, 52)
-	parent.add_child(button)
+	button.custom_minimum_size = Vector2(168, 46)
+	button.size = button.custom_minimum_size
+	hud.story_bar.add_extra(button)
 	parent.add_child(room)
 	room.build(hud.game)
 	room.launcher = button
 	button.pressed.connect(room.toggle)
-	room.visibility_changed.connect(func(): button.visible = not room.visible)
 	room.restart_requested.connect(func():
 		hud._confirm_leave("Trainingsraum mit dem aktuellen Team neu aufbauen?", func(): hud.restart_requested.emit()))
 	room.undo_requested.connect(func(): hud.training_undo_requested.emit())
@@ -120,25 +121,50 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Centred below the top rail, as large as the window allows.
 func _fit() -> void:
 	var view := get_viewport_rect().size
-	offset_right = offset_left + minf(WIDTH, view.x * 0.5)
+	var top := float(HudDisplay.TOP_H) + 8.0
+	var edge := Vector2(minf(WIDTH, view.x - 32.0), minf(HEIGHT, view.y - top - 16.0))
+	size = edge
+	position = Vector2(roundf((view.x - edge.x) * 0.5), roundf(top + (view.y - top - edge.y) * 0.5))
+	pivot_offset = edge * 0.5
+
+
+func _gui_input(event: InputEvent) -> void:
+	# Scrolling inside the window never reaches the board camera.
+	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		accept_event()
 
 
 func open(on_tab := -1) -> void:
 	if on_tab >= 0:
 		tab = on_tab
-	visible = true
+	var showing := visible
 	_fit()
 	refresh()
+	if _fade and _fade.is_valid():
+		_fade.kill()
+	if not showing:
+		_fade = preload("res://scripts/view/match_ui.gd").reveal(self)
+	else:
+		modulate.a = 1.0
+		scale = Vector2.ONE
 
 
 func close() -> void:
-	visible = false
 	for child in get_parent().get_children():
 		if child.name == "TrainingOverlay":
 			child.queue_free()
 	overlay = {}
+	if not visible:
+		return
+	if _fade and _fade.is_valid():
+		_fade.kill()
+	_fade = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_fade.tween_property(self, "modulate:a", 0.0, 0.12)
+	_fade.tween_property(self, "scale", Vector2.ONE * 0.97, 0.12)
+	_fade.chain().tween_callback(hide)
 
 
 func toggle() -> void:
@@ -187,13 +213,15 @@ func refresh() -> void:
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
-	tab = clampi(tab, 0, game.heroes.size() + 1)
+	tab = clampi(tab, 0, game.heroes.size() + 2)
 	if tab < game.heroes.size():
 		HeroPage.build(self, _body, tab)
 	elif tab == game.heroes.size():
 		BoardPage.build(self, _body)
-	else:
+	elif tab == game.heroes.size() + 1:
 		VillainPage.build(self, _body)
+	else:
+		GeneralPage.build(self, _body)
 	_restore_scroll.call_deferred(keep)
 
 
@@ -222,10 +250,11 @@ func _build_tabs() -> void:
 			b.add_theme_color_override("font_color", Kit.GOLD)
 	_tab_button("ORTE", "tab", game.heroes.size(), group)
 	_tab_button(game.villain.name.to_upper(), "tab_red", game.heroes.size() + 1, group)
+	_tab_button("ALLGEMEIN", "tab", game.heroes.size() + 2, group)
 
 
 func _tab_button(text: String, kind: String, index: int, group: ButtonGroup) -> Button:
-	var b := Kit.button(text, kind, TableStyle.fit(text, HudSkin.heading, 17, 112))
+	var b := Kit.button(text, kind, TableStyle.fit(text, HudSkin.heading, 17, 96))
 	b.button_group = group
 	b.button_pressed = index == tab
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL

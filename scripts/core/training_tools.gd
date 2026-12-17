@@ -22,6 +22,8 @@ static func training_command(g: GameController, command: Dictionary) -> void:
 	g.journal.append({"training": command.duplicate(true)})
 	# Only the latest command decides whether the board needs a rebuild.
 	g.training_rebuild = false
+	# In-turn undo snapshots do not know about table edits.
+	g.undo_stack.clear()
 	g._exec_step(g._do_training.bind(command))
 	g.process()
 
@@ -74,6 +76,15 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 			return
 		"token":
 			TrainingTable.set_tokens(hero, str(command.get("symbol", "")), int(command.get("delta", 0)))
+			return
+		"villain_turns":
+			g.training_villain_turns = bool(command.get("on", false))
+			g.hero_cards_since_villain = 0
+			g.log_msg("[color=#9edbff]Training: Schurkenzüge %s.[/color]" % ("aktiv" if g.training_villain_turns else "deaktiviert"))
+			return
+		"loop":
+			g.training_loop_hero = idx if bool(command.get("on", false)) else -1
+			g.log_msg("[color=#9edbff]Training: %s[/color]" % (("Nur noch %s ist am Zug." % hero.name) if g.training_loop_hero >= 0 else "Normale Zugreihenfolge."))
 			return
 		"draw":
 			hero.draw_cards(1)

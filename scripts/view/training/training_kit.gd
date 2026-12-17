@@ -103,6 +103,29 @@ static func chip(text: String, active: bool, fs := 15) -> Button:
 	return b
 
 
+## Checkbox on the HUD check artwork; on_toggle(pressed) runs on a click.
+static func check(text: String, on: bool, on_toggle: Callable, fs := 18) -> CheckBox:
+	var box := CheckBox.new()
+	box.text = text
+	box.button_pressed = on
+	box.focus_mode = Control.FOCUS_NONE
+	box.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	box.add_theme_font_override("font", HudSkin.heading)
+	box.add_theme_font_size_override("font_size", fs)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		box.add_theme_color_override(state, PAPER)
+	box.add_theme_color_override("font_disabled_color", DIM)
+	box.add_theme_constant_override("h_separation", 10)
+	for icon_name in ["checked", "checked_disabled"]:
+		box.add_theme_icon_override(icon_name, HudSkin.art("check_on_normal"))
+	for icon_name in ["unchecked", "unchecked_disabled"]:
+		box.add_theme_icon_override(icon_name, HudSkin.art("check_off_normal"))
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		box.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	box.toggled.connect(on_toggle)
+	return box
+
+
 static func label(text: String, fs := 17, color := PAPER, font: Font = null) -> Label:
 	var l := Label.new()
 	l.text = text

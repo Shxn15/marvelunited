@@ -11,6 +11,7 @@ static func window(host: Control, title: String, wanted: Vector2) -> Dictionary:
 	root.name = "TrainingOverlay"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_to_group("camera_wheel_block")
 	host.add_child(root)
 	var shade := ColorRect.new()
 	shade.color = Color(0.01, 0.04, 0.1, 0.72)
@@ -42,7 +43,9 @@ static func window(host: Control, title: String, wanted: Vector2) -> Dictionary:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(body)
 	root.gui_input.connect(func(event: InputEvent):
-		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			root.accept_event()
+		elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 			root.queue_free())
 	return {"root": root, "body": body, "head": head}
 

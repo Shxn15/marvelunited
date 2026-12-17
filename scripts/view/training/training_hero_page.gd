@@ -46,6 +46,10 @@ static func _identity(room: TrainingRoom, body: VBoxContainer, h: HeroState) -> 
 	turn.tooltip_text = "Diesen Helden sofort an die Reihe nehmen (neuer Zug, Karte wählen)."
 	turn.pressed.connect(func(): room.send({"kind": "hero", "hero": h.index}))
 	buttons.add_child(turn)
+	var loop := Kit.check("Loop: nur dieser Held ist am Zug", g.training_loop_hero == h.index,
+		func(on: bool): room.send({"kind": "loop", "hero": h.index, "on": on}), 17)
+	loop.tooltip_text = "Nach jedem Zug ist wieder dieser Held dran. Ausschalten stellt die normale Reihenfolge wieder her."
+	box.add_child(loop)
 
 
 static func _pick_hero(room: TrainingRoom, h: HeroState) -> void:

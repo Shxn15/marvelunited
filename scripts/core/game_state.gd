@@ -61,6 +61,10 @@ var journal: Array = []
 ## Set by training commands that change which heroes, locations or villain the
 ## board shows; the view then rebuilds the table by replaying the journal.
 var training_rebuild := false
+## Training room switches: villain turns run as in a normal match, and one hero
+## takes every turn (-1 = normal order).
+var training_villain_turns := false
+var training_loop_hero := -1
 var game_over := false
 var rescued_total := 0
 var defeated_total := 0

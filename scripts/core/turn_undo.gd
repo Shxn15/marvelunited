@@ -13,7 +13,7 @@ const TURN := [GameController.Phase.HERO_PLAY, GameController.Phase.HERO_ACTIONS
 
 
 static func before_action(g: GameController, action: Dictionary) -> void:
-	if not g.undo_enabled or g.training_mode():
+	if not g.undo_enabled:
 		return
 	var hero := g.active_hero()
 	if action.get("kind") == "end_turn" or hero == null or g.phase not in TURN:

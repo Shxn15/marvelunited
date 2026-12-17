@@ -17,6 +17,8 @@ var plot: Label
 var portrait: HudSkin.Portrait
 ## WIP: points until the villain plays, below the storyline label.
 var countdown := VillainCountdown.new()
+## Optional button between the history and the villain status (e.g. the training room).
+var extra: Control
 var _prev := TextureButton.new()
 var _next := TextureButton.new()
 var _number: Label
@@ -128,9 +130,19 @@ func _nav(btn: TextureButton, key: String, hint: String, step: int) -> void:
 	add_child(btn)
 
 
+## Places `button` at the right end of the history; the history makes room for it.
+func add_extra(button: Control) -> void:
+	extra = button
+	add_child(button)
+	_layout()
+
+
 func _layout() -> void:
+	var reserved := extra.size.x + 14 if extra != null else 0.0
+	if extra != null:
+		extra.position = Vector2(size.x-RIGHT_WIDTH-extra.size.x-8,(HEIGHT-10-extra.size.y)*0.5)
 	_prev.position = Vector2(261,17)
-	_next.position = Vector2(size.x-RIGHT_WIDTH-30,17)
+	_next.position = Vector2(size.x-RIGHT_WIDTH-30-reserved,17)
 	var capacity := maxi(1,floori((_next.position.x-FIRST_X)/STEP))
 	cards.size = Vector2(capacity*STEP-10,79)
 	if capacity != _slots:

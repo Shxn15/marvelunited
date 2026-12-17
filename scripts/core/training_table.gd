@@ -151,6 +151,8 @@ static func snapshot(g: GameController) -> Dictionary:
 		"villain_location": g.villain.location if g.villain.in_play else -1,
 		"missions": missions,
 		"damageable": g.villain_damageable,
+		"villain_turns": g.training_villain_turns,
+		"loop": g.training_loop_hero,
 	}
 
 
@@ -192,6 +194,8 @@ static func restore(g: GameController, table: Dictionary) -> void:
 				m.complete = m.progress >= m.slots
 	g.missions_completed = g.missions.filter(func(m: Dictionary) -> bool: return m.complete).size()
 	g.villain_damageable = bool(table.damageable)
+	g.training_villain_turns = bool(table.get("villain_turns", false))
+	g.training_loop_hero = int(table.get("loop", -1))
 	g.current_hero = clampi(int(table.current_hero), 0, g.heroes.size() - 1)
 	g.turn = {}
 	g.phase = GameController.Phase.HERO_PLAY

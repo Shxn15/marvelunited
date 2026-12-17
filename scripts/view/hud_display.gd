@@ -525,7 +525,10 @@ func show_threat(i: int) -> void:
 	if not _threat_preview.visible:
 		_threat_preview.pivot_offset = Vector2(_threat_preview.size.x, 0)
 		preload("res://scripts/view/match_ui.gd").reveal(_threat_preview)
+	# Shrink to the new text (a shorter threat follows a longer one).
+	_threat_preview.offset_bottom = _threat_preview.offset_top
 	_threat_preview.reset_size()
+	_threat_preview.reset_size.call_deferred()
 
 
 func show_location(i: int) -> void:

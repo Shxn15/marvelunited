@@ -33,7 +33,7 @@ scripts/view/            presentation: board, HUD, menus, animations
   hero_selection.gd      selection screen: build, pages, launch (extends hero_roster.gd)
   hero_roster.gd         rosters: filters, favorites, visibility, portrait grids, team
   selection_panels.gd    selection state, location pool dialog, hero index and gallery
-  training/              training room drawer: hero, board and villain tabs, pickers,
+  training/              training room window: hero, board, villain and general tabs, pickers,
                          hand editor, saved setups (training_room.gd builds it)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
   playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions

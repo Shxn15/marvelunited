@@ -320,7 +320,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						if idx != -1 and idx != _inspect:
 							inspect_location(idx)
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
-				if event.pressed and _grab == null:
+				if event.pressed and _grab == null and not _wheel_blocked():
 					var factor := 0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/0.88
 					_target_distance = clampf(_target_distance * factor, DIST_MIN, DIST_MAX)
 					_note_manual_camera()
@@ -586,3 +586,13 @@ func _rebuild_ring() -> void:
 		_arrows[loc.index].rotation.y = -a
 	_show_location(-1)
 	_place_pucks(true)
+
+
+## True while the mouse is over a window that scrolls itself (training room).
+func _wheel_blocked() -> bool:
+	var node: Node = get_viewport().gui_get_hovered_control()
+	while node != null:
+		if node.is_in_group("camera_wheel_block"):
+			return true
+		node = node.get_parent()
+	return false

@@ -116,6 +116,34 @@ func _init() -> void:
 		assert(copy.locations[i].id == g.locations[i].id and copy.locations[i].tokens == g.locations[i].tokens)
 	copy.abandon()
 
+	# Loop: the same hero takes every turn; villain turns can run as in a match.
+	g.training_command({"kind": "hero", "hero": 1})
+	g.training_command({"kind": "loop", "hero": 1, "on": true})
+	assert(g.training_loop_hero == 1)
+	g.perform({"kind": "play", "index": 0})
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	g.perform({"kind": "end_turn", "use_location": false})
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	assert(g.current_hero == 1)
+	g.training_command({"kind": "loop", "hero": 1, "on": false})
+	assert(g.training_loop_hero == -1)
+	var plans_left: int = g.villain.deck.size()
+	g.training_command({"kind": "villain_turns", "on": true})
+	g.villain_interval = 1
+	g.perform({"kind": "play", "index": 0})
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	g.perform({"kind": "end_turn", "use_location": false})
+	var guard2 := 0
+	while not g.pending.is_empty() and guard2 < 30:
+		g.resolve_choice(0)
+		guard2 += 1
+	assert(g.villain.deck.size() == plans_left - 1 or g.game_over)
+	g.training_command({"kind": "villain_turns", "on": false})
+	g.villain_interval = 3
+
 	# Villain change: same table, new villain, threats only where threats lay.
 	var h := _game()
 	h.training_command({"kind": "clear_threat", "location": 0})

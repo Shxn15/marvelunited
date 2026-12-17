@@ -22,7 +22,7 @@ func _init() -> void:
 
 
 func refresh(game: GameController) -> void:
-	visible = WipSettings.enabled(WipSettings.COUNTDOWN) and not game.training_mode()
+	visible = WipSettings.enabled(WipSettings.COUNTDOWN) and (not game.training_mode() or game.training_villain_turns)
 	played = clampi(game.hero_cards_since_villain, 0, game.effective_villain_interval())
 	interval = maxi(1, game.effective_villain_interval())
 	var left := interval - played

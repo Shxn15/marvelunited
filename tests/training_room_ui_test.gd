@@ -49,11 +49,15 @@ func _run() -> void:
 	scene.hud.banner.finish()
 	var room: TrainingRoom = scene.hud.training_room
 	assert(room != null and not room.visible)
-	assert(room.launcher.visible and room.launcher.get_parent() == scene.hud._root)
+	assert(room.launcher.visible and room.launcher.get_parent() == scene.hud.story_bar)
+	assert(room.is_in_group(TrainingRoom.WHEEL_GROUP))
 	room.launcher.pressed.emit()
-	assert(room.visible and not room.launcher.visible)
+	assert(room.visible)
+	# Centred below the top rail.
+	var view: Vector2 = room.get_viewport_rect().size
+	assert(absf(room.position.x + room.size.x * 0.5 - view.x * 0.5) <= 1.0 and room.position.y >= HudDisplay.TOP_H)
 	# Every tab builds.
-	for tab in scene.game.heroes.size() + 2:
+	for tab in scene.game.heroes.size() + 3:
 		room.open(tab)
 		await _frames(2)
 		assert(room._body.get_child_count() > 0)
