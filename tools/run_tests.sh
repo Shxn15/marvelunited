@@ -36,6 +36,7 @@ declare -A MARKERS=(
   [resource_scope_test]=RESOURCE_SCOPE_OK
   [selection_scaling_test]=SELECTION_SCALING_OK
   [sim_test]=SIM_TEST_OK
+  [stats_test]=STATS_TEST_OK
   [sinister_six_test]=SINISTER_SIX_OK
   [sinister_six_ui_test]=SINISTER_SIX_UI_OK
   [ultron_test]=ULTRON_TEST_OK

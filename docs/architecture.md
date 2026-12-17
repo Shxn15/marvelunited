@@ -17,6 +17,8 @@ scripts/core/            rules engine, no rendering
   rapid_attacks.gd       attacks clicked while an attack animation still runs
   training_tools.gd      training room commands (journal entries, replayed by undo)
   training_table.gd      training: swap hero/location/villain table, free hands, next plan
+  match_history.gd       finished matches (user://match_history_v1.dat)
+  match_stats.gd         statistics from that history: totals, rank/XP, records, achievements
   villain_rules.gd       shared villain rules: setup order, movement types, K.O. limits
   villain_behaviour.gd   hooks for villain mechanics that need code
   villains/<id>.gd       one file per villain with own mechanics (extends VillainBehaviour)
@@ -35,6 +37,8 @@ scripts/view/            presentation: board, HUD, menus, animations
   selection_panels.gd    selection state, location pool dialog, hero index and gallery
   training/              training room window: hero, board, villain and general tabs, pickers,
                          hand editor, saved setups (training_room.gd builds it)
+  stats/                 statistics screen from the main menu: overview, heroes, villain
+                         album, chronicle, achievements (stats_screen.gd builds it)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
   playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights

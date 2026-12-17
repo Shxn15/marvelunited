@@ -101,8 +101,16 @@ func _build_header(page: Control, foe: bool) -> void:
 	else:
 		gallery.pressed.connect(_open_hero_index)
 	var stats := Draft.button(page,"STATISTIKEN",Rect2(1279,14,135,49),17,plain)
-	stats.pressed.connect(func() -> void: MatchHistory.show_dialog(self,_db))
+	stats.pressed.connect(_open_stats)
 	Draft.button(page,"OPTIONEN",Rect2(1420,14,139,49),17,skin).pressed.connect(_open_settings)
+
+
+func _open_stats() -> void:
+	if _gallery or _launching or has_node("StatsScreen"):
+		return
+	var screen: Control = preload("res://scripts/view/stats/stats_screen.gd").new()
+	add_child(screen)
+	screen.setup(_db, MatchHistory.load_history())
 
 
 func _wire_tv(tv: Button) -> void:

@@ -323,6 +323,17 @@ Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Portr�
 - Gedrückte rechte oder linke Maustaste drehen die Kamera. R setzt zurück. In der klassischen Kamera bleibt der kurze Rechtsklick zum Inspizieren verfügbar, jedoch ohne Reset.
 - Die Soundeffekte sind synthetische Platzhalter ohne externe Audiodateien.
 
+## Statistiken („Karriere“)
+
+Der Button **STATISTIKEN** im Hauptmenü öffnet einen eigenen Bildschirm im Stil des Menüs (Esc oder ZURÜCK schließt ihn):
+
+- **Übersicht:** Agentenrang mit Stufe und XP-Balken (Sieg 100 XP, Niederlage 35, +2 je Rettung und Handlanger, +10 je Mission), aktuelle Siegesserie, Stat-Highlights mit hochzählenden Zahlen, Form der letzten 10 Partien, die drei nächsten Ziele, persönliche Rekorde und der Lieblingsheld.
+- **Helden:** Liste nach Spielzeit, je Held Highlights, eine Tabelle (Gesamt, Bestwert, Ø pro Partie), bezwungene Schurken und der beste Partner.
+- **Schurken:** Sammelalbum (bezwungen farbig, versucht abgedunkelt, unbekannt gesperrt) mit Quote, schnellstem Sieg, bestem Team und häufigstem Niederlagengrund.
+- **Chronik:** jede Partie als Karte, filterbar nach Siegen und Niederlagen, Rekorde markiert.
+- **Erfolge:** zwölf Erfolge mit je drei Stufen (Bronze, Silber, Gold). Seit dem letzten Besuch erreichte Stufen leuchten und tragen „NEU“.
+- Neue Partien speichern zusätzlich erfüllte Missionen, den Niederlagengrund, die Teamgröße und die Schurken-LP; ältere Einträge zählen dort mit 0.
+
 ## Erweiterter Heldenkader
 
 15 neue Helden mit je zwölf Karten: Beta Ray Bill, Black Panther, Gamora, Ghost-Spider, Groot, Korg, Miles Morales, Rocket, Shuri, Spider-Ham, Spider-Man, Star-Lord, Thor, Valkyrie und Winter Soldier. Alle Kartengrafiken liegen in `assets/heroes/<id>/cards/`, Porträts im jeweiligen Heldenordner. Die kompakte, zweireihige Heldenauswahl lädt weiterhin nur sichtbare Kacheln und einen kleinen Puffer. Neue Spezialeffekte nutzen die reguläre Regel-Engine und Entscheidungswarteschlange; im Trainingsraum lassen sich die Karten direkt auswählen.
