@@ -57,6 +57,9 @@ func run() -> void:
 	scene = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	var menu = scene._selection
+	# The main menu covers the selection until SPIELEN is chosen.
+	menu.get_node("MainMenu")._play()
+	menu.get_node("MainMenu").hide()
 	preload("res://tests/base_match.gd").select(menu)
 	await process_frame
 	await process_frame
@@ -184,6 +187,9 @@ func _taskmaster() -> void:
 	scene = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	var menu = scene._selection
+	# The main menu covers the selection until SPIELEN is chosen.
+	menu.get_node("MainMenu")._play()
+	menu.get_node("MainMenu").hide()
 	preload("res://tests/base_match.gd").select(menu)
 	menu._toggle("iron_man")
 	menu._toggle("black_widow")

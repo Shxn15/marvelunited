@@ -38,8 +38,9 @@ func _run() -> void:
 		assert(not menu._foe_ids.has("thanos") and menu._foe_ids.has("ebony_maw"))
 		menu._open_gauntlet()
 		await process_frame
-		var modal = menu.get_child(-1)
-		assert(not modal.begin.disabled and modal.opponent.disabled == final_game)
+		var modal = menu.get_node("GauntletMenu")
+		assert(not modal.begin.disabled and modal.locked == final_game)
+		assert(modal.choice == modal.candidates[0])
 		assert(modal.candidates[0] == ("thanos" if final_game else "black_dwarf"))
 		modal.begin.pressed.emit()
 		for frame in 10:

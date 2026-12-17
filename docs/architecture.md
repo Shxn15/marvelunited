@@ -37,6 +37,8 @@ scripts/view/            presentation: board, HUD, menus, animations
   selection_panels.gd    selection state, location pool dialog, hero index and gallery
   training/              training room window: hero, board, villain and general tabs, pickers,
                          hand editor, saved setups (training_room.gd builds it)
+  menu/                  main menu (over the selection), campaigns, Infinity Gauntlet parts,
+                         menu-style confirm; menu_flow.gd hands over between them
   stats/                 statistics screen from the main menu: overview, heroes, villain
                          album, chronicle, achievements (stats_screen.gd builds it)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)

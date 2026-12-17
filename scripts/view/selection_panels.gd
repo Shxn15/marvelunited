@@ -29,6 +29,10 @@ var _foe_page: Control
 var _next: Button
 var _back: Button
 var _choosing_foe := false
+## What the selection was opened for (menu_flow.gd): "play", "training" or "gauntlet".
+var _mode := "play"
+## Campaign team choice: called by WEITER instead of opening the villain step.
+var _team_return := Callable()
 var _training: Button
 var _session: ReleaseSessionService
 var _foe_name: Label

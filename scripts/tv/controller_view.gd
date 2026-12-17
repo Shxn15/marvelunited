@@ -77,6 +77,10 @@ func choose(expected: int, index: int) -> bool:
 	if not apply.is_valid() or (is_instance_valid(selection) and selection._launching):
 		return false
 	invalidate()
+	# A choice on the phone means the players are picking: leave the main menu.
+	if is_instance_valid(selection) and selection.has_node("MainMenu") and selection.get_node("MainMenu").visible:
+		selection.enter_mode("play")
+		selection.get_node("MainMenu").hide()
 	apply.call()
 	return true
 

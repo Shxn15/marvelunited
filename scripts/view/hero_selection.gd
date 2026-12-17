@@ -1,6 +1,7 @@
 extends HeroRoster
 ## Auswahlreihenfolge = Zugreihenfolge. Alle Profile zeigen das echte Deck.
 const Rail := preload("res://scripts/view/draft_rail.gd")
+const MenuFlow := preload("res://scripts/view/menu/menu_flow.gd")
 var _skylines: Array[TextureRect] = []
 
 
@@ -52,6 +53,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_refresh_visible_foes()
 	_queue_menu_previews()
 	_refresh()
+	MenuFlow.attach_menu(self)
 	if _session and _session.open_gauntlet:
 		_session.open_gauntlet = false
 		_open_gauntlet.call_deferred()
@@ -75,34 +77,37 @@ func _build_header(page: Control, foe: bool) -> void:
 		Draft.label(page,"Team zusammenstellen" if i == 0 else "Gegner & Orte",Rect2(x+44,39,164,22),13,pale,Draft.body)
 	SelectionLayout.make_line(page,Rect2(411,36,55,2),Color("#d4ae51"))
 	if foe:
-		_six = Draft.button(page,"SINISTER SIX",Rect2(713,14,144,49),18,skin)
+		_six = Draft.button(page,"SINISTER SIX",Rect2(906,14,144,49),18,skin)
 		_six.name = "SinisterSix"
 		_six.toggle_mode = true
 		_six.tooltip_text = "Alle sechs Gegner gleichzeitig · 16 Masterpläne und sechs Schwachstellen"
 		_six.pressed.connect(_choose_villain.bind("sinister_six"))
-	else:
-		var resume := Draft.button(page,"FORTSETZEN",Rect2(713,14,144,49),18)
-		resume.disabled = _session == null or not _session.has_save()
-		resume.tooltip_text = "Kein Spielstand vorhanden" if resume.disabled else "Letzte Partie fortsetzen"
-		resume.pressed.connect(func() -> void:
-			if not _gallery and not _launching and _session != null:
-				_launching = true
-				_session.resume_requested = true
-				_start.call([]))
-	var tv := Draft.button(page,"TV-MODUS",Rect2(866,14,115,49),18,skin)
+	var home := Draft.button(page,"‹  HAUPTMENÜ",Rect2(1056,14,150,49),17,plain)
+	home.tooltip_text = "Zurück zum Hauptmenü"
+	home.pressed.connect(show_menu)
+	var tv := Draft.button(page,"TV-MODUS",Rect2(1212,14,110,49),17,plain)
 	tv.name = "TvMode"
 	_wire_tv(tv)
-	var campaign := Draft.button(page,"INFINITY GAUNTLET",Rect2(987,14,182,49),17,plain)
-	campaign.tooltip_text = "Kampagne · Drei Infinity Battles und das Finale gegen Thanos"
-	campaign.pressed.connect(_open_gauntlet)
-	var gallery := Draft.button(page,"GALERIE",Rect2(1175,14,98,49),17,plain)
+	var gallery := Draft.button(page,"GALERIE",Rect2(1328,14,96,49),17,plain)
 	if foe:
 		gallery.pressed.connect(func() -> void: _open_gallery(_preview_id))
 	else:
 		gallery.pressed.connect(_open_hero_index)
-	var stats := Draft.button(page,"STATISTIKEN",Rect2(1279,14,135,49),17,plain)
-	stats.pressed.connect(_open_stats)
-	Draft.button(page,"OPTIONEN",Rect2(1420,14,139,49),17,skin).pressed.connect(_open_settings)
+	Draft.button(page,"OPTIONEN",Rect2(1430,14,130,49),17,skin).pressed.connect(_open_settings)
+
+
+## Entry points for the main menu (menu_flow.gd).
+func enter_mode(mode: String, villain := "") -> void:
+	MenuFlow.enter_mode(self, mode, villain)
+
+
+func show_menu() -> void:
+	if not _launching:
+		MenuFlow.show_menu(self)
+
+
+func resume() -> void:
+	MenuFlow.resume(self)
 
 
 func _open_stats() -> void:
@@ -371,27 +376,13 @@ func _build_foe_roster() -> void:
 func _open_gauntlet() -> void:
 	if _gallery or _launching:
 		return
-	var state := Campaign.load_point()
-	if _session and not _session.next_gauntlet.is_empty():
-		state = _session.next_gauntlet.duplicate(true)
-	if _selected.is_empty() and not state.is_empty():
-		var team: Array = state.team.filter(func(id): return _db.heroes.has(id))
-		if _sizes.has(team.size()):
-			_selected = team.duplicate()
-			_sizes[team.size()].button_pressed = true
-			_set_count(team.size())
-	var modal := preload("res://scripts/view/gauntlet_menu.gd").new()
-	add_child(modal)
-	var choose := func(ids: Array):
-		_launching = true
-		await get_tree().process_frame
-		await get_tree().process_frame
-		_start.call(ids)
-	modal.setup(_db, state, _selected if _selected.size() == _count else [], LocationPool.enabled_ids(_db, _excluded_locations), choose)
+	MenuFlow.open_gauntlet(self)
 
 
 func _show_foe_page() -> void:
 	if _launching or _gallery or _selected.size() != _count:
+		return
+	if MenuFlow.return_team(self):
 		return
 	_choosing_foe = true
 	_preview_id = _villain
@@ -452,6 +443,8 @@ func _launch_training() -> void:
 
 
 func _launch() -> void:
+	if _mode == "training":
+		_db.scenario["training"] = true
 	if _choosing_foe and not _play.disabled and not _gallery and not _launching:
 		var pool := LocationPool.enabled_ids(_db, _excluded_locations)
 		if pool.size() < LocationPool.required_count(_db):

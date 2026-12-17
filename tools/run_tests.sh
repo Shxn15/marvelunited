@@ -27,6 +27,7 @@ declare -A MARKERS=(
   [gauntlet_ui_test]=GAUNTLET_UI_OK
   [interaction_test]=INTERACTION_TEST_OK
   [locations_test]=LOCATIONS_TEST_OK
+  [main_menu_test]=MAIN_MENU_OK
   [master_plan_test]=MASTER_PLAN_TEST_OK
   [mission_effects_test]=MISSION_EFFECTS_OK
   [new_heroes_test]=NEW_HEROES_TEST_OK

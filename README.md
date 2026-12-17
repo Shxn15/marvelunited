@@ -323,6 +323,17 @@ Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Portr�
 - Gedrückte rechte oder linke Maustaste drehen die Kamera. R setzt zurück. In der klassischen Kamera bleibt der kurze Rechtsklick zum Inspizieren verfügbar, jedoch ohne Reset.
 - Die Soundeffekte sind synthetische Platzhalter ohne externe Audiodateien.
 
+## Hauptmenü und Kampagnen
+
+Das Spiel startet mit einem Hauptmenü:
+
+- **SPIELEN** führt in die Helden- und Schurkenauswahl, **TRAININGSRAUM** in dieselbe Auswahl, deren Startknopf dann eine Trainingspartie startet.
+- **KAMPAGNE** öffnet die Kampagnen mit den Tabs **Offiziell** (The Infinity Gauntlet, Return of the Sinister Six) und **Inoffiziell** (noch leer).
+- Darunter: Fortsetzen, Statistiken, Galerie, Optionen, TV-Modus. Rechts: Gegner des Tages (wechselt täglich, „Herausfordern“ wählt ihn direkt vor), Karriere-Stufe mit nächstem Ziel und der Stand der Infinity-Gauntlet-Kampagne.
+- Die Auswahl hat oben „‹ Hauptmenü“. Eine Auswahl am Handy (TV-Modus) schließt das Hauptmenü automatisch.
+
+**Infinity Gauntlet:** eigener Bildschirm mit der Route der vier Kämpfe, Thanos' Handschuh (welche Steine er hat und was sie im Finale bewirken), freigeschalteten Power-ups, der Gegnerwahl als Porträtleiste, den Regeln in vier Schritten, dem Team (TEAM WÄHLEN führt in die Heldenauswahl und WEITER wieder zurück), der Ortswahl und dem Start.
+
 ## Statistiken („Karriere“)
 
 Der Button **STATISTIKEN** im Hauptmenü öffnet einen eigenen Bildschirm im Stil des Menüs (Esc oder ZURÜCK schließt ihn):
