@@ -28,6 +28,7 @@ scripts/core/            rules engine, no rendering
                          and the effect ops only it uses (VillainEffects.VILLAIN_RULES)
   passives.gd            every threat passive with its rule; content_check_test checks data and code
   state_codec.gd         the whole rule state as plain data (saves survive rule updates)
+  choice_point.gd        rebuilds a waiting choice from the last idle table plus the moves since
   hero_effects.gd        effect ops several heroes share, availability checks, helpers
   heroes/<id>.gd         one file per hero with own special abilities
   effect_library.gd      registry: effect ops (with on-play flag), hero guards (damage stages)

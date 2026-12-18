@@ -1,6 +1,7 @@
 extends SceneTree
-## The planning bot (tests/planner_bot.gd): its look-ahead leaves the table exactly as
-## it was, and on a fixed sample it wins clearly more often than the simple bot.
+## The planning bot (tests/planner_bot.gd): its look-ahead over cards, actions and
+## choices (ChoicePoint) leaves the table exactly as it was, and on a fixed sample it
+## wins clearly more often than the simple bot.
 
 const Planner := preload("res://tests/planner_bot.gd")
 const Report := preload("res://tests/balance_report.gd")
@@ -43,11 +44,18 @@ func _check_lookahead(db: ContentDB) -> void:
 	game.setup(db, 77)
 	var rng := RandomNumberGenerator.new()
 	var checked := 0
+	var choices := 0
 	for step in 300:
 		if game.game_over:
 			break
 		if not game.pending.is_empty():
-			game.resolve_choice(Planner.choose_option(game, rng))
+			var waiting := _digest(game) + str(game.pending.options.map(func(o: Dictionary) -> String: return str(o.label)))
+			var pick := Planner.choose_option(game, rng)
+			assert(_digest(game) + str(game.pending.options.map(func(o: Dictionary) -> String: return str(o.label))) == waiting,
+				"trying the options changed the table at step %d" % step)
+			assert(pick >= 0 and pick < game.pending.options.size())
+			choices += 1
+			game.resolve_choice(pick)
 			continue
 		var actions := game.get_actions()
 		var before := _digest(game)
@@ -57,6 +65,8 @@ func _check_lookahead(db: ContentDB) -> void:
 		checked += 1
 		game.perform(action)
 	assert(checked > 50)
+	assert(choices > 0, "no choice was tried")
+	Planner.forget(game)
 
 
 static func _digest(game: GameController) -> String:

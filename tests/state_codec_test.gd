@@ -47,10 +47,50 @@ func _init() -> void:
 	assert(not StateCodec.decode(fresh, {"version": StateCodec.VERSION + 1, "objects": [], "containers": []}))
 	assert(not StateCodec.decode(fresh, {"version": StateCodec.VERSION, "objects": [{}, {"script": "res://missing.gd"}], "containers": []}))
 	assert(str(fresh.log_lines) + str(fresh.heroes.map(func(h: HeroState) -> int: return h.hand.size())) == before)
+	_choice_point(db, original)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	print("%d matches restored identically" % checked)
 	print("STATE_CODEC_OK")
 	quit(0)
+
+
+## ChoicePoint: a waiting choice rebuilt from the last idle table and the moves since
+## is the same choice, and answering it plays on exactly like the original.
+func _choice_point(db: ContentDB, original: Dictionary) -> void:
+	var found := 0
+	for seed_value in range(1, 40):
+		db.scenario = original.duplicate(true)
+		var game := GameController.new()
+		game.setup(db, seed_value)
+		var twin := GameController.new()
+		twin.setup(db, seed_value)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = seed_value
+		var point: ChoicePoint = null
+		for step in 300:
+			if game.game_over:
+				break
+			if not game.pending.is_empty():
+				if game.pending.options.size() > 1 and point != null:
+					var moves := point.moves_since(game)
+					var prompt: String = game.pending.prompt
+					var log_size := game.log_lines.size()
+					for k in 2:
+						point.rebuild(game, moves)
+						assert(game.pending.prompt == prompt and game.log_lines.size() == log_size)
+					found += 1
+				var pick := rng.randi_range(0, game.pending.options.size() - 1)
+				game.resolve_choice(pick)
+				twin.resolve_choice(pick)
+				continue
+			point = ChoicePoint.mark(game)
+			var action := Bot.choose(game, game.get_actions(), rng)
+			game.perform(action)
+			twin.perform(action)
+		assert(game.log_lines == twin.log_lines, "seed %d: a rebuilt choice played on differently" % seed_value)
+		if found >= 5:
+			return
+	assert(found >= 5, "too few choices to rebuild: %d" % found)
 
 
 ## Plays to a hero turn, saves, restores into a new table and compares 200 more steps.

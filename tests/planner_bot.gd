@@ -5,12 +5,14 @@ extends RefCounted
 ## Card choice looks ahead: each card in hand is played on the real table, the turn is
 ## played out with the greedy action rule below, the end position is scored with
 ## value(), and StateSnapshot puts the table back. Actions then follow the same greedy
-## rule, so the real turn repeats the best plan; choices are random. The look-ahead stops at
+## rule, so the real turn repeats the best plan; choices are tried the same way. The look-ahead stops at
 ## the end of the turn: villain cards stay unknown. Specials that draw inside the turn
 ## are seen in advance, a small edge a human player does not have.
 
 const LOOKAHEAD_STEPS := 16
 const WIN := 100000.0
+## The last idle table per match, for choose_option().
+static var _points := {}
 ## What a location's end-of-turn effect is worth when the turn ends on it.
 const END_BONUS := 4.0
 ## Worth of one fulfilled mission in value().
@@ -18,9 +20,14 @@ const MISSION := 150.0
 
 
 static func choose(game: GameController, actions: Array, _rng: RandomNumberGenerator) -> Dictionary:
+	var action: Dictionary
 	if actions[0].kind == "play":
-		return _best_card(game, actions) if actions.size() > 1 else actions[0]
-	return _best_action(game, actions)
+		action = _best_card(game, actions) if actions.size() > 1 else actions[0]
+	else:
+		action = _best_action(game, actions)
+	# The idle table before this action, for choices it may lead to.
+	_points[game.get_instance_id()] = ChoicePoint.mark(game)
+	return action
 
 
 ## Each action is tried and the turn played out greedily; ending the turn is scored as
@@ -58,10 +65,32 @@ static func _try(game: GameController, a: Dictionary) -> float:
 	return v
 
 
-## Choice prompts are answered at random, as by the simple bot: a snapshot is only
-## safe between actions (a waiting choice holds callbacks into the live state).
+## Choice prompts: every option is tried on a table rebuilt from the last idle moment
+## (ChoicePoint, marked by choose()), played out like a card, and the best kept. The
+## table is rebuilt once more for the real answer. Without a mark: at random.
 static func choose_option(game: GameController, rng: RandomNumberGenerator) -> int:
-	return rng.randi_range(0, game.pending.get("options", [null]).size() - 1)
+	var options: Array = game.pending.get("options", [])
+	var point: ChoicePoint = _points.get(game.get_instance_id())
+	if options.size() < 2 or point == null:
+		return rng.randi_range(0, maxi(0, options.size() - 1))
+	var moves := point.moves_since(game)
+	var best := 0
+	var best_value := -INF
+	for i in options.size():
+		point.rebuild(game, moves)
+		game.resolve_choice(i)
+		_play_out(game)
+		var v := value(game)
+		if v > best_value:
+			best_value = v
+			best = i
+	point.rebuild(game, moves)
+	return best
+
+
+## Drops the mark of a finished match.
+static func forget(game: GameController) -> void:
+	_points.erase(game.get_instance_id())
 
 
 static func _best_card(game: GameController, actions: Array) -> Dictionary:

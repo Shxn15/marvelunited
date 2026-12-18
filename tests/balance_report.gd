@@ -106,6 +106,7 @@ static func _play(db: ContentDB, seed_value: int, bot: String) -> GameController
 			if actions.is_empty():
 				break
 			game.perform(Planner.choose(game, actions, rng) if bot == "planner" else Simple.choose(game, actions, rng))
+	Planner.forget(game)
 	return game
 
 
