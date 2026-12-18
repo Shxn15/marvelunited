@@ -4,7 +4,6 @@ extends SceneTree
 ## godot --headless --path . --script res://tests/wip_features_test.gd
 
 const Fixture := preload("res://tests/base_match.gd")
-const WipMenu := preload("res://scripts/view/wip_menu.gd")
 const HudText := preload("res://scripts/view/hud_text.gd")
 const TEST_PATH := "user://wip_settings_test.cfg"
 
@@ -121,49 +120,32 @@ func _check_settings() -> void:
 
 
 func _check_menus() -> void:
-	var gear: PopupMenu = hud._camera_menu
-	var index := gear.get_item_index(60)
-	assert(index >= 0 and gear.get_item_text(index) == "WIP-Einstellungen")
-	var menu: PopupMenu = gear.get_node("WipMenu")
-	# All booleans, three animation speeds, a separator and two bulk actions.
-	assert(menu.item_count == WipSettings.FEATURES.size() - 1 + 3 + 1 + 2)
+	# The play aids page of the settings switches the same values.
+	var screen: Control = preload("res://scripts/view/game_options.gd").show_settings(hud, hud, 4)
+	await process_frame
+	assert(screen.tab_index == 4)
+	var switches := screen.find_children("Aid_*", "Button", true, false)
+	assert(switches.size() == WipSettings.FEATURES.size() - 1)
 	assert(not hud.hand_view.comic)
-	WipMenu.press(WipMenu.ID_FEATURE + WipSettings.FEATURES.size() - 1)
+	var fan: Button = screen.find_child("Aid_" + WipSettings.FAN, true, false)
+	fan.button_pressed = true
 	assert(hud.hand_view.comic and hud.hand_view._cards.all(func(c): return c.comic))
-	WipMenu.press(WipMenu.ID_FEATURE + WipSettings.FEATURES.size() - 1)
+	fan.button_pressed = false
 	assert(not hud.hand_view.comic)
-	WipMenu.press(WipMenu.ID_FEATURE + 2)
+	var countdown: Button = screen.find_child("Aid_" + WipSettings.COUNTDOWN, true, false)
+	countdown.button_pressed = false
 	assert(not WipSettings.enabled(WipSettings.COUNTDOWN))
-	WipMenu.sync(menu)
-	assert(not menu.is_item_checked(menu.get_item_index(WipMenu.ID_FEATURE + 2)))
-	WipMenu.press(WipMenu.ID_PLAY + 1)
-	WipMenu.sync(menu)
+	var speeds := screen.find_children("Speed*", "Button", true, false)
+	assert(speeds.size() == 3 and speeds[0].button_pressed)
+	speeds[1].pressed.emit()
 	assert(WipSettings.play_mode() == WipSettings.PLAY_FAST)
-	assert(menu.is_item_checked(menu.get_item_index(WipMenu.ID_PLAY + 1)))
-	assert(not menu.is_item_checked(menu.get_item_index(WipMenu.ID_PLAY)))
-	WipMenu.press(WipMenu.ID_ALL_OFF)
+	(screen.find_child("AllOff", true, false) as Button).pressed.emit()
 	assert(not WipSettings.enabled(WipSettings.SUMMARY) and WipSettings.play_mode() == WipSettings.PLAY_OFF)
-	WipMenu.press(WipMenu.ID_ALL_ON)
+	assert(not countdown.button_pressed and not speeds[0].button_pressed)
+	(screen.find_child("AllOn", true, false) as Button).pressed.emit()
 	assert(WipSettings.enabled(WipSettings.COUNTDOWN) and WipSettings.play_mode() == WipSettings.PLAY_FULL)
-	# The options dialog opens the same switches as a dialog.
-	preload("res://scripts/view/game_options.gd").show_settings(hud)
-	await process_frame
-	var options: AcceptDialog = hud.get_node("GameOptionsDialog")
-	var open: Button = options.find_child("WipSettingsButton", true, false)
-	open.pressed.emit()
-	await process_frame
-	var dialog: AcceptDialog = options.get_node("WipSettingsDialog")
-	var checks := dialog.find_children("*", "CheckButton", true, false)
-	assert(checks.size() == WipSettings.FEATURES.size() - 1)
-	var first: CheckButton = checks[0]
-	assert(first.button_pressed and first.text.begins_with("1 · "))
-	first.button_pressed = false
-	assert(not WipSettings.enabled(WipSettings.DISCARD))
-	var speeds := dialog.find_children("*", "CheckBox", true, false)
-	assert(speeds.size() == 3 and speeds[0].button_pressed and speeds[0].button_group == speeds[2].button_group)
-	speeds[2].button_pressed = true
-	assert(WipSettings.play_mode() == WipSettings.PLAY_OFF and not speeds[0].button_pressed)
-	options.queue_free()
+	assert(countdown.button_pressed and speeds[0].button_pressed)
+	screen.queue_free()
 	await process_frame
 	WipSettings.use_defaults()
 

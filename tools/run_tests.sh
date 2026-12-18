@@ -29,6 +29,7 @@ declare -A MARKERS=(
   [locations_test]=LOCATIONS_TEST_OK
   [main_menu_test]=MAIN_MENU_OK
   [master_plan_test]=MASTER_PLAN_TEST_OK
+  [menu_screens_test]=MENU_SCREENS_OK
   [mission_effects_test]=MISSION_EFFECTS_OK
   [new_heroes_test]=NEW_HEROES_TEST_OK
   [playback_test]=PLAYBACK_TEST_OK

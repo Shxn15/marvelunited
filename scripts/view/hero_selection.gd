@@ -89,10 +89,7 @@ func _build_header(page: Control, foe: bool) -> void:
 	tv.name = "TvMode"
 	_wire_tv(tv)
 	var gallery := Draft.button(page,"GALERIE",Rect2(1328,14,96,49),17,plain)
-	if foe:
-		gallery.pressed.connect(func() -> void: _open_gallery(_preview_id))
-	else:
-		gallery.pressed.connect(_open_hero_index)
+	gallery.pressed.connect(_open_hero_index.bind(foe))
 	Draft.button(page,"OPTIONEN",Rect2(1430,14,130,49),17,skin).pressed.connect(_open_settings)
 
 
@@ -466,7 +463,7 @@ func _launch() -> void:
 func _input(event: InputEvent) -> void:
 	if _gallery and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
-		_close_gallery()
+		_gallery.back()
 		return
 	if _gallery or _launching or not is_visible() or get_child_count() > 1:
 		return

@@ -246,9 +246,6 @@ func _pump_portraits() -> void:
 					slot.queue_redraw()
 	if not _portraits_reported and _previews.group_ready("actor"):
 		_portraits_reported = true
-		for id in _gallery_index_tiles:
-			_gallery_index_tiles[id].portrait = _previews.texture("actor", str(id))
-			_gallery_index_tiles[id].queue_redraw()
 		PerformanceTrace.record("menu_visible_portraits", Time.get_ticks_msec()-_menu_started_ms,
 			{"hero_tiles": _tiles.size(), "villain_tiles": _foes.size(), "cached_previews": _previews.cached_count()})
 	if not _location_previews_ready and _previews.group_ready("location"):

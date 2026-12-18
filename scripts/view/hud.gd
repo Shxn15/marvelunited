@@ -15,15 +15,12 @@ func listen(p_game: GameController) -> void:
 
 func setup() -> void:
 	_session = ReleaseSessionService.lookup(self)
-	var config := ConfigFile.new()
-	if config.load(CAMERA_SETTINGS_PATH) == OK:
-		park_enabled = bool(config.get_value("board", "park", false))
-		traffic_enabled = bool(config.get_value("board", "traffic", true))
-		comic_animations = bool(config.get_value("animation", "comic", true))
-		calm_camera = bool(config.get_value("camera", "calm", false))
-		rotation_multiplier = clampf(float(config.get_value("camera", "rotation", 1.0)), 0.25, 3.0)
-		pan_multiplier = clampf(float(config.get_value("camera", "pan", 1.0)), 0.25, 3.0)
-		dynamic_camera = bool(config.get_value("camera", "dynamic", false))
+	var prefs := TablePrefs.load_all()
+	park_enabled = prefs.park
+	traffic_enabled = prefs.traffic
+	rotation_multiplier = prefs.rotation
+	pan_multiplier = prefs.pan
+	dynamic_camera = prefs.dynamic
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -94,146 +91,7 @@ func _build_storyline() -> void:
 	_summary = story_bar.log_button
 	_summary.toggled.connect(_toggle_summary)
 	_settings_button = story_bar.settings
-	_camera_menu = _settings_button.get_popup()
-	HudSkin.menu(_camera_menu)
-	_camera_menu.add_radio_check_item("Kamera: Klassisch (orthografisch)", 0)
-	_camera_menu.add_radio_check_item("Kamera: Ruhig (25 Grad Perspektive)", 1)
-	_camera_menu.set_item_checked(1 if calm_camera else 0, true)
-	_camera_menu.add_separator()
-	_camera_menu.add_check_item("Karte · Manhattan bei Sonnenuntergang", 50)
-	_camera_menu.set_item_checked(_camera_menu.get_item_index(50), park_enabled)
-	_camera_menu.add_check_item("Manhattan · Autos fahren", 51)
-	_camera_menu.set_item_checked(_camera_menu.get_item_index(51), traffic_enabled)
-	_camera_menu.add_separator()
-	_camera_menu.add_item("Anzeige & Audio …", 10)
-	_camera_menu.add_item("Musikordner öffnen", 11)
-	_camera_menu.add_item("Nächster Song", 12)
-	_camera_menu.add_separator()
-	_camera_menu.add_item("Kameraempfindlichkeit …", 20)
-	_camera_menu.add_check_item("Dynamische Kamera (experimentell)", 21)
-	_camera_menu.set_item_checked(_camera_menu.get_item_index(21), dynamic_camera)
-	_camera_menu.add_item("Eigene Schrift / Sounds · Ordner öffnen", 53)
-	_camera_menu.add_check_item("Comic-Animationen (statt klassisch)", 52)
-	_camera_menu.set_item_checked(_camera_menu.get_item_index(52), comic_animations)
-	_camera_menu.set_item_tooltip(_camera_menu.get_item_index(52), "Zeigt Treffer, Rettungen und Missionsabschlüsse mit Comic-Effekten.")
-	WipMenu.add_submenu(_camera_menu, 60)
-	_camera_menu.add_separator()
-	_camera_menu.add_item("TV-Modus · Handy verbinden …", 33)
-	_camera_menu.add_item("Spiel speichern", 30)
-	_camera_menu.add_item("Partie neu starten", 31)
-	_camera_menu.add_item("Aufgeben / Hauptmenü", 32)
-	if game.training_mode():
-		_camera_menu.add_separator()
-		_camera_menu.add_item("Trainingsraum öffnen", 40)
-		_camera_menu.add_item("Training: Schritt rückgängig", 41)
-	_camera_menu.id_pressed.connect(_select_camera_mode)
-
-
-func _select_camera_mode(id: int) -> void:
-	if id == 53:
-		DirAccess.make_dir_recursive_absolute("user://custom_assets")
-		OS.shell_open(ProjectSettings.globalize_path("user://custom_assets"))
-		return
-	if id == 52:
-		comic_animations = not comic_animations
-		_camera_menu.set_item_checked(_camera_menu.get_item_index(52), comic_animations)
-		var config := ConfigFile.new()
-		config.load(CAMERA_SETTINGS_PATH)
-		config.set_value("animation", "comic", comic_animations)
-		if config.save(CAMERA_SETTINGS_PATH) != OK:
-			push_warning("Animationsstil konnte nicht gespeichert werden.")
-		animation_style_changed.emit(comic_animations)
-		return
-	if id == 51:
-		traffic_enabled = not traffic_enabled
-		_camera_menu.set_item_checked(_camera_menu.get_item_index(51), traffic_enabled)
-		var config := ConfigFile.new()
-		config.load(CAMERA_SETTINGS_PATH)
-		config.set_value("board", "traffic", traffic_enabled)
-		if config.save(CAMERA_SETTINGS_PATH) != OK:
-			push_warning("Verkehrseinstellung konnte nicht gespeichert werden.")
-		traffic_changed.emit(traffic_enabled)
-		return
-	if id == 50:
-		park_enabled = not park_enabled
-		_camera_menu.set_item_checked(_camera_menu.get_item_index(50), park_enabled)
-		var settings := ConfigFile.new()
-		settings.load(CAMERA_SETTINGS_PATH)
-		settings.set_value("board", "park", park_enabled)
-		if settings.save(CAMERA_SETTINGS_PATH) != OK:
-			push_warning("Kartenauswahl konnte nicht gespeichert werden.")
-		park_changed.emit(park_enabled)
-		return
-	if _session != null:
-		_session.sound("click")
-	match id:
-		40:
-			if training_room != null:
-				training_room.open()
-			return
-		41:
-			training_undo_requested.emit()
-			return
-		20:
-			_camera_sliders()
-			return
-		21:
-			dynamic_camera = not dynamic_camera
-			_camera_menu.set_item_checked(_camera_menu.get_item_index(21), dynamic_camera)
-			_save_camera_preferences()
-			return
-		33:
-			tv_requested.emit()
-			return
-		30:
-			save_requested.emit()
-			return
-		31:
-			_confirm_leave("Partie mit demselben Team neu starten?", func(): restart_requested.emit())
-			return
-		32:
-			_confirm_leave("Partie aufgeben und zur Charakterauswahl zurückkehren?", func(): menu_requested.emit())
-			return
-	if id == 10:
-		preload("res://scripts/view/game_options.gd").show_settings(self)
-		return
-	if id == 11:
-		_open_music_folder()
-		return
-	if id == 12:
-		_skip_music()
-		return
-	if id != 0 and id != 1:
-		return
-	calm_camera = id == 1
-	_camera_menu.set_item_checked(0, not calm_camera)
-	_camera_menu.set_item_checked(1, calm_camera)
-	var config := ConfigFile.new()
-	config.load(CAMERA_SETTINGS_PATH)
-	config.set_value("camera", "calm", calm_camera)
-	if config.save(CAMERA_SETTINGS_PATH) != OK:
-		push_warning("Kameraeinstellung konnte nicht gespeichert werden.")
-	camera_mode_changed.emit(calm_camera)
-
-
-func _skip_music() -> void:
-	var music = get_node_or_null("/root/MusicManager")
-	if music != null:
-		music.skip_track()
-
-
-func _open_music_folder() -> void:
-	var music = get_node_or_null("/root/MusicManager")
-	if music == null:
-		return
-	if music.open_music_folder() != OK:
-		var dialog := AcceptDialog.new()
-		dialog.title = "Musikordner"
-		dialog.dialog_text = "Der Ordner konnte nicht geöffnet werden:\n" + str(music.map_folder())
-		_root.add_child(dialog)
-		dialog.confirmed.connect(dialog.queue_free)
-		dialog.canceled.connect(dialog.queue_free)
-		dialog.popup_centered()
+	_settings_button.pressed.connect(open_pause)
 
 
 func _toggle_summary(on: bool) -> void:
@@ -244,58 +102,47 @@ func _toggle_summary(on: bool) -> void:
 
 
 func _confirm_leave(message: String, action: Callable) -> void:
-	var dialog := ConfirmationDialog.new()
-	dialog.dialog_text = message
-	add_child(dialog)
-	dialog.confirmed.connect(action)
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered()
+	MenuConfirm.ask(_root, "SICHER?", message, "JA, WEITER", action)
 
 
-func _save_camera_preferences() -> void:
-	var config := ConfigFile.new()
-	config.load(CAMERA_SETTINGS_PATH)
-	config.set_value("camera", "rotation", rotation_multiplier)
-	config.set_value("camera", "pan", pan_multiplier)
-	config.set_value("camera", "dynamic", dynamic_camera)
-	config.save(CAMERA_SETTINGS_PATH)
-	camera_preferences_changed.emit(rotation_multiplier, pan_multiplier, dynamic_camera)
+## The in-game menu: continue, save, restart, settings, TV mode, main menu.
+func open_pause() -> void:
+	if is_instance_valid(pause_menu) or game == null or _overlay.visible:
+		return
+	if _session != null:
+		_session.sound("click")
+	pause_menu = PauseMenu.open(self)
 
 
-func _add_preference(parent: Control, label: String, value: float, low: float, high: float, callback: Callable) -> void:
-	var title := Label.new()
-	title.text = "%s: %.2f" % [label, value]
-	parent.add_child(title)
-	var slider := HSlider.new()
-	HudSkin.slider(slider)
-	slider.min_value = low
-	slider.max_value = high
-	slider.step = 0.05
-	slider.value = value
-	slider.custom_minimum_size.x = 340
-	parent.add_child(slider)
-	slider.value_changed.connect(func(v: float):
-		title.text = "%s: %.2f" % [label, v]
-		callback.call(v))
+func open_settings(tab := 0) -> Control:
+	return preload("res://scripts/view/game_options.gd").show_settings(self, self, tab)
 
 
-func _camera_sliders() -> void:
-	var dialog := AcceptDialog.new()
-	HudSkin.dialog(dialog)
-	dialog.title = "Kameraempfindlichkeit"
-	add_child(dialog)
-	var box := VBoxContainer.new()
-	dialog.add_child(box)
-	_add_preference(box, "Maus", rotation_multiplier, 0.25, 3.0, func(v: float):
-		rotation_multiplier = v
-		_save_camera_preferences())
-	_add_preference(box, "WASD", pan_multiplier, 0.25, 3.0, func(v: float):
-		pan_multiplier = v
-		_save_camera_preferences())
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered()
+## Saves through main.gd: {"ok": bool, "text": String}.
+func save_game() -> Dictionary:
+	if save_handler.is_valid():
+		return save_handler.call()
+	save_requested.emit()
+	return {"ok": false, "text": "Speichern ist hier nicht möglich."}
+
+
+## A table or camera preference changed in the settings screen.
+func apply_preference(key: String, value: Variant) -> void:
+	match key:
+		"park":
+			park_enabled = bool(value)
+			park_changed.emit(park_enabled)
+		"traffic":
+			traffic_enabled = bool(value)
+			traffic_changed.emit(traffic_enabled)
+		"rotation", "pan", "dynamic":
+			if key == "rotation":
+				rotation_multiplier = float(value)
+			elif key == "pan":
+				pan_multiplier = float(value)
+			else:
+				dynamic_camera = bool(value)
+			camera_preferences_changed.emit(rotation_multiplier, pan_multiplier, dynamic_camera)
 
 
 func _build_controls() -> void:
@@ -492,41 +339,16 @@ func _build_threat_preview() -> void:
 
 
 func _build_overlay() -> void:
-	_overlay = PanelContainer.new()
-	var osb := TableStyle.skin("navy",28)
-	_overlay.add_theme_stylebox_override("panel", osb)
-	_overlay.set_anchors_preset(Control.PRESET_CENTER)
-	_overlay.custom_minimum_size = Vector2(520, 220)
-	_overlay.offset_left = -260
-	_overlay.offset_right = 260
-	_overlay.offset_top = -110
-	_overlay.offset_bottom = 110
+	_overlay = EndScreen.new()
+	_overlay.name = "EndScreen"
 	_overlay.visible = false
-	_root.add_child(_overlay)
-	var ov := VBoxContainer.new()
-	ov.alignment = BoxContainer.ALIGNMENT_CENTER
-	ov.add_theme_constant_override("separation",18)
-	_overlay.add_child(ov)
-	_overlay_label = Label.new()
-	_overlay_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_overlay_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_overlay_label.add_theme_font_size_override("font_size", 26)
-	ov.add_child(_overlay_label)
-	var again := Button.new()
-	_again = again
-	again.text = "NEUES SPIEL   »"
-	TableStyle.button_skin(again,"ruby",22)
-	again.pressed.connect(func():
+	add_child(_overlay)
+	_overlay.next_requested.connect(func():
 		if game.gauntlet.enabled:
 			campaign_requested.emit()
 		else:
 			restart_requested.emit())
-	ov.add_child(again)
-	var menu := Button.new()
-	menu.text = "HAUPTMENÜ"
-	TableStyle.button_skin(menu,"ice",20)
-	menu.pressed.connect(func(): menu_requested.emit())
-	ov.add_child(menu)
+	_overlay.menu_requested.connect(func(): menu_requested.emit())
 
 
 func _process(_delta: float) -> void:
@@ -553,10 +375,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if six_view and (six_view.inspect.button_pressed or six_view.help.button_pressed):
 		six_view.inspect.button_pressed = false
 		six_view.help.button_pressed = false
-	elif _camera_menu.visible:
-		_camera_menu.hide()
-	elif not game.pending.is_empty() or dock._moving:
+	elif is_instance_valid(pause_menu):
+		pause_menu.close()
+	elif not game.pending.is_empty() or dock._moving or _overlay.visible:
 		return
 	else:
-		_settings_button.show_popup()
+		open_pause()
 	get_viewport().set_input_as_handled()

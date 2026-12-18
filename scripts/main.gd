@@ -89,9 +89,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	else:
 		db.scenario["heroes"] = ids.duplicate()
 	game = GameController.new()
-	var animation_settings := ConfigFile.new()
-	if animation_settings.load(Hud.CAMERA_SETTINGS_PATH) == OK:
-		game.comic_animations = bool(animation_settings.get_value("animation", "comic", true))
+	# Hits, rescues and missions always play the comic animations.
+	game.comic_animations = true
 	playback = BoardPlayback.new()
 	add_child(playback)
 	playback.game = game
@@ -130,8 +129,6 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	board.setup(game)
 	hud.setup()
 	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
-	game.comic_animations = hud.comic_animations
-	hud.animation_style_changed.connect(func(comic: bool): game.comic_animations = comic)
 	var music = get_node_or_null("/root/MusicManager")
 	if music != null and DisplayServer.get_name() != "headless":
 		music.set_map(str(db.scenario.get("map", "Standard")))
@@ -151,8 +148,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.traffic_changed.connect(board.set_traffic_enabled)
 	board.set_traffic_enabled(hud.traffic_enabled)
 	board.set_park(hud.park_enabled)
-	hud.camera_mode_changed.connect(board.set_camera_mode)
-	board.set_camera_mode(hud.calm_camera)
+	# The calm 25 degree perspective is the only camera.
+	board.set_camera_mode(true)
 	hud.camera_preferences_changed.connect(board.set_camera_preferences)
 	board.set_camera_preferences(hud.rotation_multiplier, hud.pan_multiplier, hud.dynamic_camera)
 	hud.dock.move_requested.connect(board.select_move)
@@ -164,7 +161,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		get_tree().reload_current_scene.call_deferred())
 	hud.restart_requested.connect(_restart_same)
 	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
-	hud.save_requested.connect(_save_game)
+	hud.save_handler = _save_game
 	hud.training_undo_requested.connect(_undo_training)
 	if hud.training_room != null:
 		hud.training_room.rebuild_requested.connect(_rebuild_training)
@@ -246,15 +243,12 @@ func _restart_same() -> void:
 	get_tree().reload_current_scene()
 
 
-func _save_game() -> void:
-	var dialog := AcceptDialog.new()
-	dialog.title = "Spiel speichern"
-	dialog.dialog_text = "Der Trainingsraum wird nicht gespeichert." if game.training_mode() else "Spielstand gespeichert." if _session.save_game(game) else "Speichern ist erst möglich, wenn alle laufenden Effekte und Entscheidungen abgeschlossen sind."
-	hud.add_child(dialog)
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered()
-
+func _save_game() -> Dictionary:
+	if game.training_mode():
+		return {"ok": false, "text": "Der Trainingsraum wird nicht gespeichert."}
+	if _session.save_game(game):
+		return {"ok": true, "text": "Spielstand gespeichert. Im Hauptmenü mit FORTSETZEN weiterspielen."}
+	return {"ok": false, "text": "Speichern geht erst, wenn alle laufenden Effekte und Entscheidungen abgeschlossen sind."}
 
 
 func _undo_training() -> void:

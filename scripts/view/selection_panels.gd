@@ -8,6 +8,7 @@ const LocationPoolView := preload("res://scripts/view/location_pool_view.gd")
 const GalleryPages := preload("res://scripts/view/gallery_pages.gd")
 const SelectionLayout := preload("res://scripts/view/selection_layout.gd")
 const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
+const GalleryScreen := preload("res://scripts/view/gallery/gallery_screen.gd")
 const Portrait := preload("res://scripts/view/portrait_button.gd")
 const Brand := preload("res://scripts/view/brand.gd")
 const LocationPool := preload("res://scripts/core/location_pool.gd")
@@ -38,9 +39,6 @@ var _session: ReleaseSessionService
 var _foe_name: Label
 var _foe_health: Label
 var _gallery: Control
-var _gallery_index := false
-var _gallery_from_index := false
-var _gallery_index_tiles: Dictionary = {}
 var _wiki_profiles: Dictionary = {}
 var _page: Control
 var _return_focus: Control
@@ -292,86 +290,28 @@ func _refresh_location_pool() -> void:
 		_filter_locations()
 
 
-func _open_hero_index() -> void:
+## The gallery grid (heroes, or villains with villains = true).
+func _open_hero_index(villains := false) -> void:
 	if _gallery or _launching:
 		return
-	_gallery_index = true
-	_return_focus = get_viewport().gui_get_focus_owner()
-	get_child(0).hide()
-	var overlay := Backdrop.new()
-	_gallery = overlay
-	add_child(overlay)
-	overlay.setup(true)
-	overlay.theme = TableStyle.theme()
-	var canvas := SelectionLayout.make_canvas(overlay)
-	var back := SelectionLayout.make_button(canvas,"‹",Rect2(53,38,64,59),"blue",34)
-	back.pressed.connect(_close_gallery)
-	SelectionLayout.make_label(canvas,"HELDENGALERIE",40,Rect2(140,25,850,74),TableStyle.NAVY)
-	var search := SelectionLayout.make_search_box(canvas,"Held suchen …",Rect2(1110,42,390,44))
-	SelectionLayout.draw_rule(canvas,117)
-	var scroll := ScrollContainer.new()
-	SelectionLayout.style_scroll(scroll)
-	SelectionLayout.place(canvas,scroll,Rect2(74,140,1452,690))
-	var grid := GridContainer.new()
-	grid.columns = 10
-	grid.add_theme_constant_override("h_separation",10)
-	grid.add_theme_constant_override("v_separation",12)
-	scroll.add_child(grid)
-	for id in _catalog.sorted_ids(_db.heroes,"hero","","","",false,0):
-		var tile := Portrait.new()
-		tile.setup(str(id),str(_db.heroes[id].name),Vector2(132,180),false)
-		if _portraits_reported:
-			tile.portrait = _previews.texture("actor", str(id))
-		grid.add_child(tile)
-		tile.pressed.connect(_open_index_profile.bind(str(id)))
-		_gallery_index_tiles[id] = tile
-	search.text_changed.connect(func(query: String):
-		for id in _gallery_index_tiles:
-			_gallery_index_tiles[id].visible = str(_db.heroes[id].name).to_lower().contains(query.strip_edges().to_lower()))
-	back.grab_focus()
+	_open_gallery_screen().browse(villains)
 
 
-func _open_index_profile(id: String) -> void:
-	_close_gallery()
-	_gallery_from_index = true
-	_open_gallery(id)
-
-
+## One character's gallery page, opened from the selection (ZURÜCK closes it).
 func _open_gallery(id: String, tab_index := 0) -> void:
 	if _gallery or _launching:
 		return
+	_open_gallery_screen().open(id, tab_index, false)
+
+
+func _open_gallery_screen() -> Control:
 	_return_focus = get_viewport().gui_get_focus_owner()
 	get_child(0).hide()
-	var overlay := Backdrop.new()
-	_gallery = overlay
-	add_child(overlay)
-	overlay.setup(true)
-	overlay.theme = TableStyle.theme()
-	var canvas := SelectionLayout.make_canvas(overlay)
-	var back := SelectionLayout.make_button(canvas,"‹",Rect2(53,38,64,59),"blue",34)
-	back.pressed.connect(_close_gallery)
-	back.grab_focus()
-	SelectionLayout.place(canvas,Brand.new(),Rect2(140,25,118,78))
-	var hero := _db.heroes.has(id)
-	var actor: Dictionary = _db.heroes[id] if hero else _db.villains[id]
-	SelectionLayout.make_label(canvas,str(actor.name).to_upper(),40,Rect2(284,25,515,74),TableStyle.NAVY)
-	SelectionLayout.draw_rule(canvas,117)
-	_page = Control.new()
-	SelectionLayout.place(canvas,_page,Rect2(74,137,1452,702))
-	var tabs := ["PROFIL","KARTEN","AUSRÜSTUNG"] if hero else ["MASTERPLAN","GEFAHREN","DASHBOARD"]
-	if not hero and actor.has("members"):
-		tabs[1] = "SCHWACHSTELLEN"
-	if not hero and actor.has("dashboard_back"):
-		tabs.append("AUFBAU")
-	var step := 183 if tabs.size() == 4 else 244
-	var group := ButtonGroup.new()
-	for i in tabs.size():
-		var tab := SelectionLayout.make_button(canvas,tabs[i],Rect2(807+step*i,37,step-9,60))
-		tab.toggle_mode = true
-		tab.button_group = group
-		tab.button_pressed = i == tab_index
-		tab.pressed.connect(_show_page.bind(actor,i,hero))
-	_show_page(actor,tab_index,hero)
+	var screen := GalleryScreen.new()
+	add_child(screen)
+	screen.setup(self)
+	_gallery = screen
+	return screen
 
 
 func _show_page(actor: Dictionary, tab: int, hero: bool) -> void:
@@ -387,24 +327,19 @@ func _pump_gallery() -> void:
 		return
 	# At most one full card per frame; switching tabs cancels unneeded work.
 	var job: Dictionary = _gallery_pending.pop_front()
-	var view: TextureRect = job.view
+	var view: Control = job.view
 	var loader: Callable = job.loader
 	if is_instance_valid(view):
-		view.texture = loader.call()
+		view.set("texture", loader.call())
 
 
 func _close_gallery() -> void:
-	var return_to_index := _gallery_from_index and not _gallery_index
-	_gallery_from_index = false
-	_gallery_index = false
-	_gallery_index_tiles.clear()
 	_gallery_pending.clear()
-	_gallery.hide()
-	_gallery.queue_free()
+	if is_instance_valid(_gallery):
+		_gallery.hide()
+		_gallery.queue_free()
 	_gallery = null
 	_page = null
 	get_child(0).show()
 	if is_instance_valid(_return_focus):
 		_return_focus.grab_focus()
-	if return_to_index:
-		_open_hero_index()

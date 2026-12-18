@@ -6,7 +6,7 @@ extends Control
 
 const Kit := preload("res://scripts/view/stats/stats_kit.gd")
 const Layout := preload("res://scripts/view/selection_layout.gd")
-const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
+const MenuSky := preload("res://scripts/view/menu/menu_sky.gd")
 const Campaign := preload("res://scripts/core/gauntlet.gd")
 const CampaignScreen := preload("res://scripts/view/menu/campaign_screen.gd")
 const BIG := Vector2(500, 96)
@@ -23,16 +23,7 @@ func setup(p_selection: Node) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = TableStyle.theme()
-	var backdrop := Backdrop.new()
-	add_child(backdrop)
-	backdrop.setup()
-	var sky := TextureRect.new()
-	sky.texture = preload("res://assets/gui/selection/skyline.webp")
-	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(sky)
+	MenuSky.add(self)
 	var sweep := Sweep.new()
 	sweep.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(sweep)
@@ -221,8 +212,6 @@ func _stats() -> void:
 
 
 func _gallery() -> void:
-	selection.enter_mode("play")
-	hide()
 	selection._open_hero_index()
 
 

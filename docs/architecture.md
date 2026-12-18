@@ -34,13 +34,19 @@ scripts/view/            presentation: board, HUD, menus, animations
   board_controls.gd      camera, picking, hover previews, highlights
   hero_selection.gd      selection screen: build, pages, launch (extends hero_roster.gd)
   hero_roster.gd         rosters: filters, favorites, visibility, portrait grids, team
-  selection_panels.gd    selection state, location pool dialog, hero index and gallery
+  selection_panels.gd    selection state, location pool dialog, opens the gallery
   training/              training room window: hero, board, villain and general tabs, pickers,
                          hand editor, saved setups (training_room.gd builds it)
   menu/                  main menu (over the selection), campaigns, Infinity Gauntlet parts,
-                         menu-style confirm; menu_flow.gd hands over between them
+                         menu-style confirm, menu_sky (one-pass menu background);
+                         menu_flow.gd hands over between them
   stats/                 statistics screen from the main menu: overview, heroes, villain
                          album, chronicle, achievements (stats_screen.gd builds it)
+  gallery/               gallery screen (seasons, heroes/villains, detail tabs) and the
+                         tilting, shimmering cards; gallery_pages.gd fills the tabs
+  settings/              tabbed settings window, its controls and the table preferences
+  pause/                 in-game menu: continue, save, restart, settings, main menu
+  end/                   end of match screen: result, match stats, XP, records, achievements
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
   playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights

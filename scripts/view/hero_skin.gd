@@ -11,6 +11,9 @@ const WINE := Color("#1a0812")
 const ROSE := Color("#ffd5d1")
 const RUBY_RIM := Color("#aa4955")
 const SCARLET := Color("#ff493c")
+## The gallery uses teal instead of navy; "teal" and "teal_flat" button styles.
+const TEAL := Color("#4fe0cf")
+const TEAL_TEXT := Color("#d4fbf6")
 static var bold := HudSkin.count_font
 static var title := _headline()
 static var body := TableStyle._font("Manrope-Regular")
@@ -64,15 +67,18 @@ static func style(button: Button, fs: int, style_name: String = "") -> void:
 		var active := state.ends_with("pressed")
 		var gold := (style_name == "gold" or active) and state != "disabled"
 		var ruby := style_name.begins_with("ruby")
-		var fg := INK if gold else WHITE if hot else (ROSE if ruby else Color("#dcf1ff"))
+		var teal := style_name.begins_with("teal")
+		var fg := INK if gold else WHITE if hot else (ROSE if ruby else TEAL_TEXT if teal else Color("#dcf1ff"))
 		var bg := Color("#275784") if hot else Color("#14365a")
 		if ruby:
 			bg = Color("#a3303a") if hot else Color("#641b2b")
+		elif teal:
+			bg = Color("#1f7f86") if hot else Color("#0e4952")
 		if style_name.ends_with("flat") and not hot:
 			bg = Color.TRANSPARENT
 		if state == "disabled":
 			fg = Color("#c7a2a3") if ruby else Color("#93abc2")
-			bg = Color("#38121e") if ruby else Color("#10223b")
+			bg = Color("#38121e") if ruby else Color("#0a2a30") if teal else Color("#10223b")
 		if gold:
 			bg = Color("#ffe28b") if hot else GOLD
 		var frame := StyleBoxTexture.new()

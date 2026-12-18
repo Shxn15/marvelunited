@@ -9,17 +9,25 @@ static func load_history() -> Array:
 	var data = f.get_var(false)
 	return data if data is Array else []
 
-static func record(game: GameController, won: bool) -> void:
-	var history := load_history()
-	var id := str(game.initial_seed) + ":" + str(game.scenario.heroes) + ":" + game.villain.id
-	if history.any(func(row): return row.id == id):
-		return
+## Identifies one match: the same seed, team and villain is recorded once.
+static func match_id(game: GameController) -> String:
+	return str(game.initial_seed) + ":" + str(game.scenario.heroes) + ":" + game.villain.id
+
+## The history row of a finished match.
+static func row(game: GameController, won: bool) -> Dictionary:
 	var heroes: Array = game.heroes.map(func(h): return h.id)
 	var locations: Array = game.locations.map(func(loc): return loc.id)
-	history.append({"id":id,"date":Time.get_datetime_string_from_system(),"heroes":heroes,"villain":game.villain.id,"locations":locations,"won":won,"seconds":int(game.elapsed_ms()/1000.0),"thugs":game.defeated_total,"rescued":game.rescued_total,
+	return {"id":match_id(game),"date":Time.get_datetime_string_from_system(),"heroes":heroes,"villain":game.villain.id,"locations":locations,"won":won,"seconds":int(game.elapsed_ms()/1000.0),"thugs":game.defeated_total,"rescued":game.rescued_total,
 		# Since the statistics screen (MatchStats): older rows lack these fields.
 		"missions":game.missions_completed,"reason":game.game_over_reason,"team":heroes.size(),
-		"villain_hp":game.villain.health,"villain_max":game.villain.max_health})
+		"villain_hp":game.villain.health,"villain_max":game.villain.max_health}
+
+static func record(game: GameController, won: bool) -> void:
+	var history := load_history()
+	var id := match_id(game)
+	if history.any(func(r): return r.id == id):
+		return
+	history.append(row(game, won))
 	var f := FileAccess.open(PATH+".tmp",FileAccess.WRITE)
 	if f == null:
 		push_warning("Statistik konnte nicht gespeichert werden.")
