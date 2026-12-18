@@ -92,13 +92,7 @@ func _object(target: Object) -> Variant:
 	_object_ids[key] = index
 	var entry := {"script": _script_key(target.get_script()), "fields": {}}
 	_objects.append(entry)
-	var root := target is GameController
-	for property in target.get_property_list():
-		if not property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
-			continue
-		var name: String = property.name
-		if root and name in SKIP:
-			continue
+	for name: String in StateSnapshot.variables(target):
 		entry.fields[name] = _encode(target.get(name))
 	return {"@o": index}
 

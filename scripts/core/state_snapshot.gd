@@ -20,6 +20,7 @@ var _rng_state := 0
 ## Copies of containers by content hash: [[original, copy], ...], to keep sharing.
 var _containers := {}
 var _visited := {}
+static var _variables := {}
 
 
 static func capture(g: GameController) -> StateSnapshot:
@@ -45,6 +46,21 @@ func restore(g: GameController) -> void:
 	_root_values.clear()
 
 
+## The script variables of `target` that are match state (the controller without SKIP).
+## Cached per script: get_property_list() is the slow part of a capture.
+static func variables(target: Object) -> PackedStringArray:
+	var script: Script = target.get_script()
+	if _variables.has(script):
+		return _variables[script]
+	var names := PackedStringArray()
+	var root := target is GameController
+	for property in target.get_property_list():
+		if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and not (root and property.name in SKIP):
+			names.append(property.name)
+	_variables[script] = names
+	return names
+
+
 func _is_state(value: Object) -> bool:
 	return value is RefCounted and value.get_script() != null \
 		and not value is ContentDB and not value is EffectLibrary
@@ -55,15 +71,9 @@ func _visit(target: Object) -> void:
 		return
 	_visited[target.get_instance_id()] = true
 	var values := {}
-	var root := target is GameController
-	for property in target.get_property_list():
-		if not property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
-			continue
-		var name: String = property.name
-		if root and name in SKIP:
-			continue
+	for name: String in variables(target):
 		values[name] = _copy(target.get(name))
-	if root:
+	if target is GameController:
 		_root_values = values
 	else:
 		_fields.append([target, values])
