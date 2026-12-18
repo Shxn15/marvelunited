@@ -70,7 +70,7 @@ scripts/view/            presentation: board, HUD, menus, animations
                          villain_countdown, end_turn_guard, mission_celebration,
                          turn_indicator, overflow_callout, match_summary)
 scripts/main.gd          wires selection, match, HUD and board
-tests/                   headless regression tests, replay digests, test bot
+tests/                   headless regression tests, replay digests, test bots, balance report
 tools/                   run_tests.sh, check_code.py, menu preview generator, check_card_symbols.py
 ```
 
@@ -137,6 +137,8 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 | `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases |
 | `tests/replay_test.gd` | 1,887 seeded bot games (all villains, paced and unpaced, Gauntlet) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
+| `tests/planner_bot_test.gd` | the planning bot leaves the table untouched by its look-ahead and beats the simple bot on a fixed sample |
+| `tests/balance_report.gd` | not a test: win rates of both bots per villain and mode, recorded in `docs/balance.md` |
 | `tests/content_check_test.gd` | every data file: ids, card counts, symbols, art, ops, health, slots, maps, rule files listed |
 | `tests/hero_specials_test.gd` | every hero special against the text printed on its card |
 | `python3 tools/check_card_symbols.py` | the action symbols on every hero card scan against the data (needs Pillow, run by hand) |

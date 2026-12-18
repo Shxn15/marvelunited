@@ -239,6 +239,8 @@ tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptsze
 tests/mission_effects_test.gd Schergentreffer, Rettungen und grüner Kartenrand
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
 tests/replay_test.gd     1.887 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
+tests/planner_bot.gd     Planender Test-Bot (probiert Karten und Aktionen aus); planner_bot_test prüft ihn
+tests/balance_report.gd  Balance-Bericht: Siegquoten beider Bots je Schurke und Modus (Ergebnisse in docs/balance.md)
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
 assets/heroes/<id>/      Karten, Porträt, Zugbild und optionales Modell je Held
 assets/models/           Weitere Modelle (z. B. Ultron)
