@@ -51,11 +51,11 @@ func _build() -> void:
 		var b := _big_button(Rect2(70, 340 + i * (BIG.y + 16), BIG.x, BIG.y), e[0], e[1], e[2], e[3])
 		b.pressed.connect(e[4])
 		_entries.append(b)
-	var small := [["FORTSETZEN", _resume], ["STATISTIKEN", _stats], ["GALERIE", _gallery], ["OPTIONEN", _options], ["TV-MODUS", _tv]]
+	var small := [["FORTSETZEN", _resume], ["STATISTIKEN", _stats], ["GALERIE", _gallery], ["REGELN", open_rules], ["OPTIONEN", _options], ["TV-MODUS", _tv]]
 	var session := ReleaseSessionService.lookup(selection)
 	for i in small.size():
 		var e: Array = small[i]
-		var b := Kit.button(_canvas, e[0], Rect2(70 + i * 101, 688, 96, 46), 14, "flat" if i > 0 else "")
+		var b := Kit.button(_canvas, e[0], Rect2(70 + i * 85, 688, 80, 46), 13, "flat" if i > 0 else "")
 		b.pressed.connect(e[1])
 		if i == 0:
 			b.name = "Resume"
@@ -230,6 +230,11 @@ func start_tutorial() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	selection._start.call(heroes)
+
+
+## The rule book (rules_screen.gd) over the menu.
+func open_rules() -> void:
+	preload("res://scripts/view/rules/rules_screen.gd").open(self, selection._db)
 
 
 ## The online lobby (prepared, the online mode comes later).

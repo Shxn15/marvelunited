@@ -38,6 +38,7 @@ static func normalize(rows: Array) -> Array:
 			"missions": int(r.get("missions", 0)), "reason": str(r.get("reason", "")),
 			"villain_hp": int(r.get("villain_hp", -1)), "villain_max": int(r.get("villain_max", -1)),
 			"team": int(r.get("team", heroes.size())),
+			"replay": r.get("replay", {}) if r.get("replay", {}) is Dictionary else {},
 		})
 	return result
 

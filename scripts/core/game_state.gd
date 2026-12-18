@@ -94,6 +94,10 @@ var _collecting_placements := false
 var _placement_cues: Array[Dictionary] = []
 ## WIP undo inside the own turn (TurnUndo); set by the view, off for bots and replays.
 var undo_enabled := false
+## Watching a recorded match (replay viewer): players cannot act; only
+## GameController.replay_entry() advances the match.
+var spectator := false
+var _replaying := false
 var undo_stack: Array = []
 ## WIP match summary bookkeeping (MatchStats): {hero index: {"damage", "ko"}}.
 var stats: Dictionary = {}

@@ -196,7 +196,7 @@ func ask(prompt: String, options: Array, callback: Callable, chooser: HeroState 
 
 
 func resolve_choice(index: int) -> void:
-	if waiting or pending.is_empty() or index < 0 or index >= pending["options"].size():
+	if (spectator and not _replaying) or waiting or pending.is_empty() or index < 0 or index >= pending["options"].size():
 		return
 	if pending.options.size() > 1:
 		journal.append({"choice": index})
@@ -387,7 +387,7 @@ func get_actions() -> Array:
 
 
 func perform(action: Dictionary) -> void:
-	if is_busy():
+	if is_busy() or (spectator and not _replaying):
 		return
 	TurnUndo.before_action(self, action)
 	if action.get("kind") != "attack_thug" or phase != Phase.HERO_ACTIONS or active_hero() == null:
@@ -409,12 +409,22 @@ func can_queue_rapid_attack(slot: int) -> bool:
 	return RapidAttacks.can_queue_rapid_attack(self, slot)
 
 
+## Replay viewer: applies one recorded journal entry while players are locked out.
+func replay_entry(entry: Dictionary) -> void:
+	_replaying = true
+	if entry.has("action"):
+		perform(entry.action)
+	elif entry.has("choice"):
+		resolve_choice(int(entry.choice))
+	_replaying = false
+
+
 func queue_rapid_attack_from_previous_slot(slot: int) -> bool:
-	return RapidAttacks.queue_rapid_attack_from_previous_slot(self, slot)
+	return not spectator and RapidAttacks.queue_rapid_attack_from_previous_slot(self, slot)
 
 
 func queue_rapid_attack(slot: int) -> bool:
-	return RapidAttacks.queue_rapid_attack(self, slot)
+	return not spectator and RapidAttacks.queue_rapid_attack(self, slot)
 
 
 func _drain_rapid_attacks() -> void:

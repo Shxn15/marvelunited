@@ -359,6 +359,12 @@ Das Spiel startet mit einem Hauptmenü:
 
 **Tutorial:** eine Partie gegen Ultron mit Captain America und Iron Man, die immer direkt zum erklärten Teil springt: Schurke, Storyline, Karte spielen, Symbole, Bewegen, Handlanger besiegen, Zug beenden, Symbole teilen, Zivilisten retten, Bedrohungen, Schurkenzug mit BAM!, Schaden und K.O., Missionen und der Sieg über Ultron. Ein goldener Rahmen markiert, worum es geht; ÜBERSPRINGEN geht zum nächsten Schritt. Die Schritte stehen in `data/tutorial.json` und bauen ihre Situation mit Trainingsbefehlen auf.
 
+**Automatisch speichern:** Zu Beginn jedes Heldenzugs wird die Partie gesichert. **FORTSETZEN** im Hauptmenü lädt den neueren Stand (automatisch oder manuell gespeichert); nach dem Spielende wird der automatische Stand gelöscht. Trainings, Tutorial und Wiedergaben werden nicht gespeichert.
+
+**Regelbuch:** im Hauptmenü unter **REGELN**, im Pause-Menü oder mit **F1** während der Partie. Kapitel zu allen Regeln und Modi, ein Begriffslexikon von A bis Z und die Sonderregeln jedes Schurken mit Lebenspunkten, alles durchsuchbar. Die Texte stehen in `data/rules.json`.
+
+**Partien ansehen:** Jede neue Partie speichert ihr Zugprotokoll in der Statistik. In **STATISTIKEN → CHRONIK** startet **ANSEHEN** die Wiedergabe auf dem echten Spieltisch: Abspielen/Pause (P), Schritt vor (→), Schritt zurück (←), zum Anfang und Tempo 1×/2×/4×. Während der Wiedergabe kann niemand eingreifen; Statistik, Autosave und Kampagnenstand bleiben unberührt. Ältere Partien ohne Protokoll haben keinen Knopf.
+
 **Online:** eine vorbereitete Lobby im Stil des Hauptmenüs (Profil mit Spielername, offene Lobbys, eigene Lobby mit vier Plätzen, Chat). Sie verbindet sich noch nicht; die Knöpfe dafür sind deaktiviert. Aktionen sind schon heute einfache Dictionaries (`GameController.perform`), die ein Server weiterreichen kann.
 
 **Galerie:** im Stil des Hauptmenüs, in Türkis. Oben wechselst du zwischen Helden und Schurken und suchst nach Namen, links filterst du nach Season (**Alle**, **Season 1**; ein Charakter-JSON kann mit `"season"` eine andere nennen). Der Spot links zeigt die Figur unter dem Mauszeiger groß. Ein Klick öffnet die bekannten Reiter (Profil, Karten, Ausrüstung bzw. Masterplan, Gefahren, Dashboard, Aufbau). Die Karten kippen unter dem Mauszeiger mit Holo-Schimmer; Spezialkarten zeigen dabei ihren Text auf Deutsch wie im Spiel. Esc führt zurück.

@@ -18,7 +18,7 @@ scripts/core/            rules engine, no rendering
   rapid_attacks.gd       attacks clicked while an attack animation still runs
   training_tools.gd      training room commands (journal entries, replayed by undo)
   training_table.gd      training: swap hero/location/villain table, free hands, next plan
-  match_history.gd       finished matches (user://match_history_v1.dat)
+  match_history.gd       finished matches (user://match_history_v1.dat), each with its replay
   match_stats.gd         statistics from that history: totals, rank/XP, records, achievements
   solo_mode.gd           S.H.I.E.L.D. solo: three heroes share deck, hand and tokens; K.O. loses
   tutorial_setup.gd      scenario of the interactive tutorial (data/tutorial.json)
@@ -58,6 +58,8 @@ scripts/view/            presentation: board, HUD, menus, animations
   pause/                 in-game menu: continue, save, restart, settings, main menu
   end/                   end of match screen: result, match stats, XP, records, achievements
   tutorial/              tutorial coach: stages each step with training commands, frames the HUD
+  rules/                 rule book: chapters and terms (data/rules.json), villain rules, search
+  replay/                replay viewer: plays a recorded match (GameState.spectator locks input)
   menu/online_lobby.gd   prepared online lobby (no connection yet)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
   playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions

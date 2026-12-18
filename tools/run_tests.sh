@@ -35,6 +35,7 @@ declare -A MARKERS=(
   [main_menu_test]=MAIN_MENU_OK
   [master_plan_test]=MASTER_PLAN_TEST_OK
   [modes_campaign_test]=MODES_CAMPAIGN_OK
+  [match_tools_test]=MATCH_TOOLS_OK
   [menu_screens_test]=MENU_SCREENS_OK
   [mission_effects_test]=MISSION_EFFECTS_OK
   [new_heroes_test]=NEW_HEROES_TEST_OK

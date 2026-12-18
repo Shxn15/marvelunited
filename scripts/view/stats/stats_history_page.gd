@@ -73,9 +73,9 @@ static func _card(screen: Control, r: Dictionary, t: Dictionary) -> Control:
 		x += 62
 	var stats := [["clock", MatchStats.duration(r.seconds)], ["civilian", str(r.rescued)], ["thug", str(r.thugs)], ["mission", str(r.missions)]]
 	for i in stats.size():
-		var sx := 930 + i * 132
+		var sx := 920 + i * 110
 		Kit.icon(card, stats[i][0], Rect2(sx, 34, 34, 34))
-		Kit.label(card, stats[i][1], Rect2(sx + 40, 34, 90, 34), 24, Kit.WHITE, Kit.Draft.title)
+		Kit.label(card, stats[i][1], Rect2(sx + 40, 34, 66, 34), 24, Kit.WHITE, Kit.Draft.title)
 	var badges: PackedStringArray = []
 	if r.won and r.seconds > 0 and r.seconds == t.fastest_win:
 		badges.append("REKORD · SCHNELLSTER SIEG")
@@ -85,5 +85,21 @@ static func _card(screen: Control, r: Dictionary, t: Dictionary) -> Control:
 		var tag := Kit.label(card, "  ★  ".join(badges), Rect2(930, 4, 520, 22), 13, Kit.INK)
 		tag.add_theme_stylebox_override("normal", Kit.Draft.panel(Kit.GOLD, Kit.GOLD, 4))
 		tag.size.x = tag.get_minimum_size().x + 16
+	if not r.get("replay", {}).is_empty():
+		var watch := Kit.button(card, "ANSEHEN", Rect2(1370, 30, 116, 46), 16)
+		watch.name = "Watch"
+		watch.tooltip_text = "Diese Partie Schritt für Schritt nachspielen"
+		watch.pressed.connect(func() -> void: watch_match(screen, r))
 	card.tooltip_text = "Orte: " + ", ".join(r.locations.map(func(id: String) -> String: return str(screen.db.locations.get(id, {}).get("name", id))))
 	return card
+
+
+## Opens the replay viewer (replay_bar.gd) for a recorded match.
+static func watch_match(screen: Control, r: Dictionary) -> void:
+	var session := ReleaseSessionService.lookup(screen)
+	if session == null:
+		return
+	var replay: Dictionary = r.replay
+	session.watch = {"seed": int(replay.get("seed", 0)), "scenario": replay.get("scenario", {}),
+		"journal": replay.get("journal", []), "position": 0}
+	screen.get_tree().reload_current_scene()

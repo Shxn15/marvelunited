@@ -13,6 +13,11 @@ var _selection: CanvasLayer
 const TvController := preload("res://scripts/tv/tv_controller.gd")
 var _tv: TvController
 var _session: ReleaseSessionService
+## Journal length of the last autosave (-1: none in this match yet).
+var _autosaved_at := -1
+## Watching a recorded match (replay_bar.gd drives it); nothing is recorded or saved.
+var watching := false
+const Watch := preload("res://scripts/view/replay/replay_bar.gd")
 
 
 func _ready() -> void:
@@ -36,7 +41,7 @@ func _ready() -> void:
 	print("CONTENT_DB_MS ", Time.get_ticks_msec() - start_ms)
 	PerformanceTrace.record("content_db", Time.get_ticks_msec() - start_ms,
 		{"heroes": db.heroes.size(), "villains": db.villains.size(), "locations": db.locations.size()})
-	if not _session.training_replay.is_empty():
+	if not _session.training_replay.is_empty() or not _session.watch.is_empty():
 		_start_game([], db)
 		return
 	if not _session.restart_ids.is_empty():
@@ -74,9 +79,10 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		_selection.queue_free()
 		_selection = null
 	var training_restore := not _session.training_replay.is_empty()
-	var restore := _session.resume_requested or training_restore
+	watching = not _session.watch.is_empty()
+	var restore := _session.resume_requested or training_restore or watching
 	_session.resume_requested = false
-	var saved: Dictionary = _session.training_replay if training_restore else _session.load_save() if restore else {}
+	var saved: Dictionary = _session.training_replay if training_restore else Watch.start_point(_session.watch) if watching else _session.load_save() if restore else {}
 	_session.training_replay = {}
 	if not training_restore:
 		_session.training_epochs.clear()
@@ -123,10 +129,13 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		# The tutorial always deals the same table; otherwise 0 means a random seed.
 		game.setup(db, setup_seed if setup_seed != 0 else int(db.scenario.get("tutorial_seed", 0)))  # mischt alle Decks, spielt den ersten Schurkenzug
 	game.game_ended.connect(func(won: bool, _reason: String):
+		if watching:
+			return
 		if game.gauntlet.enabled:
 			_session.next_gauntlet = game.gauntlet.checkpoint(game)
 			if not game.gauntlet.save_point(_session.next_gauntlet):
 				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
+		_session.clear_autosave()
 		if animate_turns and not game.training_mode():
 			MatchHistory.record(game,won))
 	board.setup(game)
@@ -140,6 +149,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	if music != null and DisplayServer.get_name() != "headless":
 		music.set_map(str(db.scenario.get("map", board.map_def.get("music", "Standard"))))
 	game.changed.connect(_refresh)
+	game.changed.connect(_autosave)
 	board.action_preview.connect(hud.dock.set_preview)
 	hud.hand_preview_changed.connect(board.set_preview_actions)
 	board.location_clicked.connect(_on_location_clicked)
@@ -162,6 +172,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		get_tree().reload_current_scene.call_deferred())
 	hud.restart_requested.connect(_restart_same)
 	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
+	if watching:
+		Watch.attach(hud, game, _session)
 	hud.save_handler = _save_game
 	hud.training_undo_requested.connect(_undo_training)
 	if hud.training_room != null:
@@ -253,6 +265,19 @@ func _restart_same() -> void:
 	_session.restart_solo = game.solo_mode()
 	_session.restart_location_pool = game.scenario.get("location_pool", []).duplicate()
 	get_tree().reload_current_scene()
+
+
+## Saves on its own at the start of every hero turn, once per new journal state.
+func _autosave() -> void:
+	if not animate_turns or watching or game.game_over or game.training_mode() or game.is_busy():
+		return
+	# Test scripts never touch a player's autosave unless they point it elsewhere.
+	if OS.get_cmdline_args().has("--script") and _session.autosave_path == ReleaseSessionService.AUTOSAVE_PATH:
+		return
+	if game.phase != GameController.Phase.HERO_PLAY or game.journal.size() == _autosaved_at:
+		return
+	_autosaved_at = game.journal.size()
+	_session.autosave(game)
 
 
 func _save_game() -> Dictionary:

@@ -8,7 +8,7 @@ extends RefCounted
 ## references. Content, effects, presentation and the step queue are left out.
 
 ## Controller variables that are not match state (content, presentation, timing, undo).
-const SKIP := ["db", "effects", "scenario", "paced", "waiting", "_queue",
+const SKIP := ["db", "effects", "scenario", "paced", "spectator", "_replaying", "waiting", "_queue",
 	"_staging", "_in_step", "_processing", "_collecting_placements", "_placement_cues",
 	"elapsed_before_ms", "match_started_ms", "undo_stack", "undo_enabled"]
 

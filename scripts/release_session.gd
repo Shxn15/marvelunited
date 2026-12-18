@@ -2,6 +2,12 @@ class_name ReleaseSessionService
 extends Node
 ## Temporary session routing and versioned deterministic saves.
 const SAVE_PATH := "user://partie_v1.save"
+## Written automatically at the start of every hero turn; FORTSETZEN takes the newer
+## of this and the manual save. A finished match removes it.
+const AUTOSAVE_PATH := "user://autosave_v1.save"
+## Where the two saves go (tests point them elsewhere, never at a player's saves).
+var save_path := SAVE_PATH
+var autosave_path := AUTOSAVE_PATH
 const AUDIO_CONFIG := "user://sound_settings.cfg"
 var next_gauntlet: Dictionary = {}
 var open_gauntlet := false
@@ -18,6 +24,8 @@ var training_epochs: Array = []
 ## Training room drawer to reopen after the table was rebuilt (TrainingRoom.state()).
 var training_panel: Dictionary = {}
 var resume_error := ""
+## Replay viewer: {"seed", "scenario", "journal", "position"}; empty when not watching.
+var watch: Dictionary = {}
 var resume_requested := false
 var sound_volume := 0.35
 var _sounds: Dictionary = {}
@@ -168,20 +176,41 @@ func _make_sound(key: String) -> AudioStreamWAV:
 	return stream
 
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return FileAccess.file_exists(save_path) or FileAccess.file_exists(autosave_path)
 
 func save_game(game: GameController) -> bool:
+	return _write(game, save_path)
+
+## The automatic save; the caller picks a stable moment (start of a hero turn).
+func autosave(game: GameController) -> bool:
+	return _write(game, autosave_path)
+
+func clear_autosave() -> void:
+	if FileAccess.file_exists(autosave_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(autosave_path))
+
+func _write(game: GameController, path: String) -> bool:
 	if game.is_busy() or game.training_mode():
 		return false
-	var file := FileAccess.open(SAVE_PATH + ".tmp", FileAccess.WRITE)
+	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return false
 	file.store_var({"version": 1, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true), "log": game.log_lines.duplicate(), "elapsed_ms": game.elapsed_ms()}, false)
 	file.close()
-	return DirAccess.rename_absolute(SAVE_PATH + ".tmp", SAVE_PATH) == OK
+	return DirAccess.rename_absolute(path + ".tmp", path) == OK
 
+## The newer of the manual save and the autosave.
 func load_save() -> Dictionary:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var paths: Array = [save_path, autosave_path].filter(func(p: String) -> bool: return FileAccess.file_exists(p))
+	paths.sort_custom(func(a: String, b: String) -> bool: return FileAccess.get_modified_time(a) > FileAccess.get_modified_time(b))
+	for path: String in paths:
+		var data := _read(path)
+		if not data.is_empty():
+			return data
+	return {}
+
+func _read(path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return {}
 	var data = file.get_var(false)

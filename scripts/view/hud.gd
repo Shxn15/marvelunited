@@ -124,6 +124,10 @@ func open_pause() -> void:
 	pause_menu = PauseMenu.open(self)
 
 
+func open_rules() -> Control:
+	return preload("res://scripts/view/rules/rules_screen.gd").open(self, game.db)
+
+
 func open_settings(tab := 0) -> Control:
 	return preload("res://scripts/view/game_options.gd").show_settings(self, self, tab)
 
@@ -377,6 +381,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if game != null and WipSettings.enabled(WipSettings.UNDO):
 			undo_last()
 			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1 and game != null:
+		open_rules()
+		get_viewport().set_input_as_handled()
 		return
 	if not event is InputEventKey or not event.pressed or event.echo or event.keycode != KEY_ESCAPE:
 		return

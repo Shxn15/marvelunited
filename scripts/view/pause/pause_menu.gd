@@ -42,6 +42,7 @@ func _build() -> void:
 		["SPEICHERN", "Spielstand für FORTSETZEN sichern", "check", "", _save],
 		["NEU STARTEN", "Gleiches Team, gleicher Schurke", "streak", "", _restart],
 		["EINSTELLUNGEN", "Anzeige, Audio, Kamera, Spielhilfen", "rate", "", _settings],
+		["REGELBUCH", "Regeln, Begriffe und Schurken nachschlagen (F1)", "matches", "", _rules],
 		["TV-MODUS", "Ein Handy als Controller verbinden", "team", "", _tv],
 		["HAUPTMENÜ", "Partie beenden und zurück zum Menü", "skull", "ruby", _leave],
 	]
@@ -49,15 +50,16 @@ func _build() -> void:
 		items = items.filter(func(e: Array) -> bool: return e[0] not in ["SPEICHERN", "NEU STARTEN"])
 	elif game.training_mode():
 		items.insert(4, ["TRAININGSRAUM", "Helden, Brett und Schurke umbauen", "hero", "", _training])
-	var step := BIG.y + (10.0 if items.size() > 6 else 14.0)
+	var step := BIG.y + (3.0 if items.size() > 7 else 10.0 if items.size() > 6 else 14.0)
+	var top := 196.0 if items.size() > 7 else 214.0
 	for i in items.size():
 		var e: Array = items[i]
-		var b := _big_button(Rect2(80, 214 + i * step, BIG.x, BIG.y), e[0], e[1], e[2], e[3])
+		var b := _big_button(Rect2(80, top + i * step, BIG.x, BIG.y), e[0], e[1], e[2], e[3])
 		b.name = str(e[0]).replace(" ", "").replace("Ü", "UE").capitalize().replace(" ", "")
 		b.pressed.connect(e[4])
 		_entries.append(b)
 	_entries.append(_match_card(game))
-	_toast = Kit.label(_canvas, "", Rect2(80, 836, 900, 32), 18, Kit.GOLD)
+	_toast = Kit.label(_canvas, "", Rect2(80, 856, 900, 32), 18, Kit.GOLD)
 	_present()
 	(_entries[2] as Button).grab_focus.call_deferred()
 
@@ -159,6 +161,10 @@ func _leave() -> void:
 
 func _settings() -> void:
 	hud.open_settings()
+
+
+func _rules() -> void:
+	hud.open_rules()
 
 
 func _tv() -> void:

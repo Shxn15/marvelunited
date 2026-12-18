@@ -20,7 +20,17 @@ static func row(game: GameController, won: bool) -> Dictionary:
 	return {"id":match_id(game),"date":Time.get_datetime_string_from_system(),"heroes":heroes,"villain":game.villain.id,"locations":locations,"won":won,"seconds":int(game.elapsed_ms()/1000.0),"thugs":game.defeated_total,"rescued":game.rescued_total,
 		# Since the statistics screen (MatchStats): older rows lack these fields.
 		"missions":game.missions_completed,"reason":game.game_over_reason,"team":heroes.size(),
-		"villain_hp":game.villain.health,"villain_max":game.villain.max_health}
+		"villain_hp":game.villain.health,"villain_max":game.villain.max_health,
+		# Everything the replay viewer needs to play the match again.
+		"replay":{"seed":game.initial_seed,"scenario":replay_scenario(game),"journal":game.journal.duplicate(true)}}
+
+## The scenario as setup used it: an empty location pool meant every enabled location,
+## which a restored save would read as the original eight.
+static func replay_scenario(game: GameController) -> Dictionary:
+	var scenario := game.scenario.duplicate(true)
+	if scenario.get("location_pool", []).is_empty():
+		scenario["location_pool"] = preload("res://scripts/core/location_pool.gd").enabled_ids(game.db, [])
+	return scenario
 
 static func record(game: GameController, won: bool) -> void:
 	var history := load_history()
