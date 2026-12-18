@@ -137,6 +137,7 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 | `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases |
 | `tests/replay_test.gd` | 1,887 seeded bot games (all villains, paced and unpaced, Gauntlet) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
+| `tests/state_codec_test.gd` | a saved full state (StateCodec) restores to a table that plays on identically, for every villain, solo and Gauntlet |
 | `tests/planner_bot_test.gd` | the planning bot leaves the table untouched by its look-ahead and beats the simple bot on a fixed sample |
 | `tests/balance_report.gd` | not a test: win rates of both bots per villain and mode, recorded in `docs/balance.md` |
 | `tests/content_check_test.gd` | every data file: ids, card counts, symbols, art, ops, health, slots, maps, rule files listed |

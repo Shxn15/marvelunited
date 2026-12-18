@@ -89,7 +89,13 @@ static func _card(screen: Control, r: Dictionary, t: Dictionary) -> Control:
 		var watch := Kit.button(card, "ANSEHEN", Rect2(1370, 30, 116, 46), 16)
 		watch.name = "Watch"
 		watch.tooltip_text = "Diese Partie Schritt für Schritt nachspielen"
-		watch.pressed.connect(func() -> void: watch_match(screen, r))
+		watch.pressed.connect(func() -> void:
+			if MatchHistory.replay_matches(screen.db, r.replay):
+				watch_match(screen, r)
+			else:
+				watch.disabled = true
+				watch.text = "VERALTET"
+				watch.tooltip_text = "Diese Partie wurde mit einer älteren Version gespielt und läuft mit den heutigen Regeln anders ab.")
 	card.tooltip_text = "Orte: " + ", ".join(r.locations.map(func(id: String) -> String: return str(screen.db.locations.get(id, {}).get("name", id))))
 	return card
 

@@ -195,7 +195,9 @@ func _write(game: GameController, path: String) -> bool:
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_var({"version": 1, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true), "log": game.log_lines.duplicate(), "elapsed_ms": game.elapsed_ms()}, false)
+	# Version 2 adds the full state (StateCodec): a later version that replays the
+	# journal differently continues from it instead of discarding the save.
+	file.store_var({"version": 2, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true), "log": game.log_lines.duplicate(), "elapsed_ms": game.elapsed_ms(), "state": StateCodec.encode(game)}, false)
 	file.close()
 	return DirAccess.rename_absolute(path + ".tmp", path) == OK
 
@@ -214,7 +216,7 @@ func _read(path: String) -> Dictionary:
 	if file == null:
 		return {}
 	var data = file.get_var(false)
-	return data if data is Dictionary and data.get("version", 0) == 1 and data.get("scenario") is Dictionary and data.get("journal") is Array and data.has("seed") else {}
+	return data if data is Dictionary and int(data.get("version", 0)) in [1, 2] and data.get("scenario") is Dictionary and data.get("journal") is Array and data.has("seed") else {}
 
 
 static func lookup(node: Node) -> ReleaseSessionService:

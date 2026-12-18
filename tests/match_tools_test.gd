@@ -54,9 +54,34 @@ func _run() -> void:
 	assert(FileAccess.file_exists(AUTOSAVE) and session.has_save())
 	var data := session.load_save()
 	assert(data.seed == game.initial_seed and data.journal.size() == game.journal.size())
+	assert(data.version == 2 and not (data.state as Dictionary).is_empty())
+	var hands: Array = game.heroes.map(func(h: HeroState) -> Array: return h.hand.map(func(c: HeroCard) -> String: return c.id))
 	# Let the villain card animation finish before the table goes away.
 	await create_timer(2.0).timeout
 	main.queue_free()
+	await _frames()
+	# --- A save whose journal plays differently today (here: a changed log) goes on
+	# from the saved state instead of being discarded.
+	var older := FileAccess.open(AUTOSAVE, FileAccess.WRITE)
+	var first: String = data.log[0]
+	var changed: Array = (data.log as Array).duplicate()
+	changed[0] = "Ein Protokolltext aus einer älteren Version"
+	data.log = changed
+	older.store_var(data, false)
+	older.close()
+	session.resume_requested = true
+	preload("res://tests/base_match.gd").prepare(root)
+	var resumed: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(resumed)
+	await _frames(4)
+	var again: GameController = resumed.game
+	assert(session.resume_error.is_empty(), session.resume_error)
+	assert(again.journal_stale and again.log_lines[0] == first and again.log_lines.back().contains("älteren Version"))
+	assert(again.heroes.map(func(h: HeroState) -> Array: return h.hand.map(func(c: HeroCard) -> String: return c.id)) == hands)
+	assert(not again.get_actions().is_empty())
+	assert(MatchHistory.row(again, false).replay.is_empty(), "a stale journal is no replay")
+	await create_timer(1.0).timeout
+	resumed.queue_free()
 	await _frames()
 	session.clear_autosave()
 	assert(not FileAccess.file_exists(AUTOSAVE) and not session.has_save())
@@ -88,6 +113,10 @@ func _run() -> void:
 	assert(played.game_over)
 	var row := MatchHistory.row(played, played.won)
 	assert(row.replay.seed == played.initial_seed and row.replay.journal == played.journal)
+	assert(MatchHistory.replay_matches(db, row.replay) and db.scenario.villain == "ultron")
+	var outdated: Dictionary = row.replay.duplicate(true)
+	outdated.log_md5 = "0"
+	assert(not MatchHistory.replay_matches(db, outdated))
 	assert(MatchStats.normalize([row])[0].replay.journal.size() == played.journal.size())
 	var cut := Watch.start_point({"seed": 77, "scenario": row.replay.scenario, "journal": row.replay.journal, "position": 5})
 	assert(cut.journal.size() == 5)

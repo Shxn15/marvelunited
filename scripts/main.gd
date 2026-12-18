@@ -116,9 +116,13 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			elif entry.has("training"):
 				game.training_command(entry.training)
 		if not training_restore and saved.has("log") and game.log_lines != saved.log:
-			_session.resume_error = "Dieser Spielstand passt nicht zu den aktuellen Regeln oder Spieldaten."
-			get_tree().reload_current_scene.call_deferred()
-			return
+			# Rules or data changed since the save: continue from the saved state.
+			if watching or not StateCodec.decode(game, saved.get("state", {})):
+				_session.resume_error = "Dieser Spielstand passt nicht zu den aktuellen Regeln oder Spieldaten."
+				get_tree().reload_current_scene.call_deferred()
+				return
+			game.journal_stale = true
+			game.log_msg("[color=#9edbff]Spielstand aus einer älteren Version übernommen.[/color]")
 		game.paced = animate_turns
 		game.elapsed_before_ms = int(saved.get("elapsed_ms",0))
 		game.match_started_ms = Time.get_ticks_msec()

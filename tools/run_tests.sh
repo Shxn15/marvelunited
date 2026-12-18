@@ -47,6 +47,7 @@ declare -A MARKERS=(
   [selection_scaling_test]=SELECTION_SCALING_OK
   [sim_test]=SIM_TEST_OK
   [solo_mode_test]=SOLO_MODE_OK
+  [state_codec_test]=STATE_CODEC_OK
   [stats_test]=STATS_TEST_OK
   [sinister_six_test]=SINISTER_SIX_OK
   [sinister_six_ui_test]=SINISTER_SIX_UI_OK

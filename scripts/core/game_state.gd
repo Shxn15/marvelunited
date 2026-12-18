@@ -59,6 +59,9 @@ var confirm_story_swap := false
 var log_lines: Array = []
 var initial_seed := 0
 var journal: Array = []
+## True once the match continued from a saved state instead of its journal (the
+## journal no longer replays to this table, so it is not offered as a replay).
+var journal_stale := false
 ## Set by training commands that change which heroes, locations or villain the
 ## board shows; the view then rebuilds the table by replaying the journal.
 var training_rebuild := false

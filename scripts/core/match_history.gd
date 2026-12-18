@@ -21,8 +21,10 @@ static func row(game: GameController, won: bool) -> Dictionary:
 		# Since the statistics screen (MatchStats): older rows lack these fields.
 		"missions":game.missions_completed,"reason":game.game_over_reason,"team":heroes.size(),
 		"villain_hp":game.villain.health,"villain_max":game.villain.max_health,
-		# Everything the replay viewer needs to play the match again.
-		"replay":{"seed":game.initial_seed,"scenario":replay_scenario(game),"journal":game.journal.duplicate(true)}}
+		# Everything the replay viewer needs to play the match again, and a fingerprint
+		# of the log to notice when a later version plays it differently.
+		"replay":{} if game.journal_stale else {"seed":game.initial_seed,"scenario":replay_scenario(game),
+			"journal":game.journal.duplicate(true),"log_md5":log_md5(game.log_lines)}}
 
 ## The scenario as setup used it: an empty location pool meant every enabled location,
 ## which a restored save would read as the original eight.
@@ -31,6 +33,30 @@ static func replay_scenario(game: GameController) -> Dictionary:
 	if scenario.get("location_pool", []).is_empty():
 		scenario["location_pool"] = preload("res://scripts/core/location_pool.gd").enabled_ids(game.db, [])
 	return scenario
+
+static func log_md5(lines: Array) -> String:
+	return "\n".join(lines).md5_text()
+
+
+## Whether `replay` still plays to the recorded match with today's rules and data.
+## Rows from before the fingerprint cannot be checked and count as playable.
+static func replay_matches(db: ContentDB, replay: Dictionary) -> bool:
+	if not replay.has("log_md5"):
+		return true
+	var scenario := db.scenario
+	db.scenario = (replay.get("scenario", {}) as Dictionary).duplicate(true)
+	var game := GameController.new()
+	game.setup(db, int(replay.get("seed", 0)))
+	for entry: Dictionary in replay.get("journal", []):
+		if entry.has("action"):
+			game.perform(entry.action)
+		elif entry.has("choice"):
+			game.resolve_choice(int(entry.choice))
+	db.scenario = scenario
+	var same := log_md5(game.log_lines) == str(replay.log_md5)
+	game.abandon()
+	return same
+
 
 static func record(game: GameController, won: bool) -> void:
 	var history := load_history()
