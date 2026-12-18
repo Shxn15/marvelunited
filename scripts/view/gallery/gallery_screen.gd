@@ -341,7 +341,13 @@ func show_reader(card: Control, on: bool) -> void:
 		UI.rule(_reader, y + 38, width, UI.GOLD)
 		y += 49
 	var text := UI.paragraph(_reader, str(card.get("text")), Vector2(21, y), width - 42, 17)
-	_reader.size = Vector2(width, text.position.y + text.size.y + 18)
+	var bottom := text.position.y + text.size.y
+	var explained := preload("res://scripts/view/glossary.gd").lines(str(card.get("text")))
+	if not explained.is_empty():
+		UI.rule(_reader, bottom + 8, width, TableStyle.MUTED)
+		var terms := UI.paragraph(_reader, explained, Vector2(21, bottom + 16), width - 42, 13, TableStyle.MUTED)
+		bottom = terms.position.y + terms.size.y
+	_reader.size = Vector2(width, bottom + 18)
 	var rect := card.get_global_rect()
 	var bounds := size
 	var pos := Vector2(rect.end.x + 16, rect.position.y + 12)

@@ -116,6 +116,9 @@ func refresh() -> void:
 		var used := 1 if game.turn.special_used else 0
 		_add_button("special", card.name, used, 1, reason.is_empty())
 		_buttons.special.tooltip_text = card.special_text + ("\n" + reason if not reason.is_empty() else "")
+		var explained := preload("res://scripts/view/glossary.gd").lines(card.special_text)
+		if not explained.is_empty():
+			_buttons.special.tooltip_text += "\n\n" + explained
 
 
 func _add_button(sym: String, title: String, used: int, total: int, legal: bool) -> void:
@@ -145,6 +148,9 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 		var count := HudSkin.label(btn,"×%d" % (total-used),Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.tooltip_text = "%s · %d von %d verbraucht" % [title,used,total]
+	var meaning := preload("res://scripts/view/glossary.gd").explain(title)
+	if not meaning.is_empty():
+		btn.tooltip_text += "\n" + meaning
 	if not legal and used < total:
 		btn.tooltip_text += "\nAn diesem Ort gibt es kein passendes Ziel."
 		if WipSettings.enabled(WipSettings.TARGET_HINTS) and sym in Sym.ALL and sym != Sym.MOVE:

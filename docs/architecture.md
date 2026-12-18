@@ -59,6 +59,7 @@ scripts/view/            presentation: board, HUD, menus, animations
   end/                   end of match screen: result, match stats, XP, records, achievements
   tutorial/              tutorial coach: stages each step with training commands, frames the HUD
   rules/                 rule book: chapters and terms (data/rules.json), villain rules, search
+  glossary.gd            explains the rule-book terms found in card, threat and location texts
   replay/                replay viewer: plays a recorded match (GameState.spectator locks input)
   menu/online_lobby.gd   prepared online lobby (no connection yet)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)

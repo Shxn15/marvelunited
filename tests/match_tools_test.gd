@@ -1,11 +1,13 @@
 extends SceneTree
 ## Autosave (written at hero turns, newest save wins, removed at the end), the rule
 ## book (chapters, terms, villains, search) and the replay viewer (a recorded match
-## plays again step by step to the same log, players are locked out).
+## plays again step by step to the same log, players are locked out) and the
+## glossary that explains game terms in card, threat and location texts.
 
 const Rules := preload("res://scripts/view/rules/rules_screen.gd")
 const Watch := preload("res://scripts/view/replay/replay_bar.gd")
 const Bot := preload("res://tests/bot.gd")
+const Glossary := preload("res://scripts/view/glossary.gd")
 const SAVE := "user://match_tools_test.save"
 const AUTOSAVE := "user://match_tools_test_auto.save"
 
@@ -25,6 +27,14 @@ func _run() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	var db := ContentDB.new()
 	db.load_all()
+	# --- Glossary: terms found by name or by an extra spelling, in text order, limited.
+	var hits: Array = Glossary.found("Lege einen Krisenmarker. Ein Joker-Marker bleibt. Ein Scherge zieht.")
+	assert(hits.map(func(t: Dictionary) -> String: return t.term) == ["Krise", "Aktionsmarker", "Scherge"], str(hits))
+	assert(Glossary.found("Krise, Joker-Marker, Scherge, Zivilist", 2).size() == 2)
+	assert(Glossary.found("Krise und Zivilist", 3, ["Krise"]).size() == 1)
+	assert(Glossary.lines("Nichts davon.").is_empty())
+	for sym in ["move", "attack", "heroic", "wild"]:
+		assert(not Glossary.explain(Sym.label(sym)).is_empty(), sym)
 	# --- Autosave in a real match: written at the start of a hero turn.
 	assert(not session.has_save())
 	preload("res://tests/base_match.gd").prepare(root)

@@ -2,6 +2,7 @@ extends Panel
 ## One pointer-transparent reader for the table. Only resolve a full storyline
 ## image after a short dwell, so scrolling through history stays lightweight.
 const UI := preload("res://scripts/view/match_ui.gd")
+const Glossary := preload("res://scripts/view/glossary.gd")
 const WIDTH := 352.0
 var source: Control
 var _delay := Timer.new()
@@ -91,6 +92,11 @@ func _open() -> void:
 		UI.rule(self, y + 38, WIDTH, UI.GOLD)
 		var text := UI.paragraph(self, card.special_text, Vector2(21, y + 49), WIDTH - 42, 17)
 		y = text.position.y + text.size.y + 5
+		var explained := Glossary.lines(card.special_text)
+		if not explained.is_empty():
+			UI.rule(self, y + 6, WIDTH, TableStyle.MUTED)
+			var terms := UI.paragraph(self, explained, Vector2(21, y + 14), WIDTH - 42, 13, TableStyle.MUTED)
+			y = terms.position.y + terms.size.y + 5
 	size = Vector2(WIDTH, y + 15)
 	pivot_offset = Vector2(WIDTH * 0.5, 0.0 if source is StoryStrip else size.y * 0.5)
 	_place()

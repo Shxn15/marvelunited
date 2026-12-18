@@ -1,5 +1,6 @@
 extends PanelContainer
 ## Board readout. Use the same tokens, colours and portraits as the board.
+const Glossary := preload("res://scripts/view/glossary.gd")
 const UI := preload("res://scripts/view/match_ui.gd")
 const Text := preload("res://scripts/view/hud_text.gd")
 const WIDTH := 410
@@ -44,6 +45,17 @@ func _body(text: String, tint := HudSkin.PAPER) -> void:
 		return
 	var line := UI.paragraph(_stack, text, Vector2.ZERO, INNER, 16, tint)
 	line.custom_minimum_size.x = INNER
+
+
+## The game terms in the texts above, explained in one line each (glossary.gd).
+func _terms(text: String) -> void:
+	var explained := Glossary.lines(text)
+	if explained.is_empty():
+		return
+	var head := _row(20)
+	UI.rule(head, 0, INNER, TableStyle.MUTED, 0)
+	UI.title(head, "BEGRIFFE", Rect2(0, 4, INNER, 16), 13, TableStyle.MUTED)
+	UI.paragraph(_stack, explained, Vector2.ZERO, INNER, 13, TableStyle.MUTED).custom_minimum_size.x = INNER
 
 
 func _stat(row: Control, x: int, icon: Texture2D, amount: String, color: Color) -> void:
@@ -143,6 +155,10 @@ func present(game: GameController, loc: LocationState) -> void:
 	_stack.add_child(warning)
 	warning.text = Text.danger_text(game, loc.index).strip_edges()
 	warning.visible = not warning.text.is_empty()
+	var source := Text.end_text(loc) + "\n" + warning.text
+	if loc.has_active_threat():
+		source = loc.threat.text + "\n" + source
+	_terms(source)
 	reset_size()
 	if not visible:
 		if _motion:

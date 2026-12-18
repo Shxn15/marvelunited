@@ -361,7 +361,7 @@ Das Spiel startet mit einem Hauptmenü:
 
 **Automatisch speichern:** Zu Beginn jedes Heldenzugs wird die Partie gesichert. **FORTSETZEN** im Hauptmenü lädt den neueren Stand (automatisch oder manuell gespeichert); nach dem Spielende wird der automatische Stand gelöscht. Trainings, Tutorial und Wiedergaben werden nicht gespeichert.
 
-**Regelbuch:** im Hauptmenü unter **REGELN**, im Pause-Menü oder mit **F1** während der Partie. Kapitel zu allen Regeln und Modi, ein Begriffslexikon von A bis Z und die Sonderregeln jedes Schurken mit Lebenspunkten, alles durchsuchbar. Die Texte stehen in `data/rules.json`.
+**Regelbuch:** im Hauptmenü unter **REGELN**, im Pause-Menü oder mit **F1** während der Partie. Kapitel zu allen Regeln und Modi, ein Begriffslexikon von A bis Z und die Sonderregeln jedes Schurken mit Lebenspunkten, alles durchsuchbar. Die Texte stehen in `data/rules.json`. Dieselben Begriffe erklärt das Spiel auch direkt: Orts- und Bedrohungsanzeige, Kartenleser, Galerie und die Tooltips der Aktionsknöpfe hängen unter **BEGRIFFE** eine Zeile zu jedem Fachwort im Text an (höchstens drei, z. B. Krise, Handlanger, Aktionsmarker). Weitere Schreibweisen eines Begriffs stehen in dessen Feld `match`.
 
 **Partien ansehen:** Jede neue Partie speichert ihr Zugprotokoll in der Statistik. In **STATISTIKEN → CHRONIK** startet **ANSEHEN** die Wiedergabe auf dem echten Spieltisch: Abspielen/Pause (P), Schritt vor (→), Schritt zurück (←), zum Anfang und Tempo 1×/2×/4×. Während der Wiedergabe kann niemand eingreifen; Statistik, Autosave und Kampagnenstand bleiben unberührt. Ältere Partien ohne Protokoll haben keinen Knopf.
 

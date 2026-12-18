@@ -528,6 +528,9 @@ func show_threat(i: int) -> void:
 	_threat_preview_art.texture = art
 	_threat_preview_art.visible = art != null
 	_threat_preview_details.text = "%s: %s\n%s" % [t.trigger_text(), t.text, t.progress_text()]
+	var explained := preload("res://scripts/view/glossary.gd").lines(t.text, 2)
+	if not explained.is_empty():
+		_threat_preview_details.text += "\n\n" + explained
 	if not _threat_preview.visible:
 		_threat_preview.pivot_offset = Vector2(_threat_preview.size.x, 0)
 		preload("res://scripts/view/match_ui.gd").reveal(_threat_preview)
