@@ -84,9 +84,6 @@ func _init() -> void:
 	assert(CameraMath.ray_plane(Vector3(2, 5, 3), Vector3.DOWN, 1) == Vector3(2, 1, 3))
 	assert(CameraMath.ray_plane(Vector3(2, 5, 3), Vector3.RIGHT, 1).x == INF)
 	assert(CameraMath.ray_plane(Vector3(2, 5, 3), Vector3.UP, 1).x == INF)
-	var view := Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0, 10, 0))
-	assert(CameraMath.orthographic_plane(Vector2(400, 300), Vector2(800, 600), 6, view, 0).is_equal_approx(Vector3.ZERO))
-	assert(CameraMath.orthographic_plane(Vector2(500, 300), Vector2(800, 600), 6, view, 0).is_equal_approx(Vector3.RIGHT))
 	var first := {"type": "hero", "id": "first"}
 	var second := {"type": "hero", "id": "second"}
 	var story := [first, {"type": "villain"}, second, {"type": "villain"}]

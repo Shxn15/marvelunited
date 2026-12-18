@@ -28,7 +28,3 @@ static func ray_plane(origin: Vector3, direction: Vector3, height: float) -> Vec
 	return origin + direction * distance
 
 
-static func orthographic_plane(pixel: Vector2, viewport_size: Vector2, camera_size: float, view: Transform3D, height: float) -> Vector3:
-	var shift := (pixel - viewport_size * 0.5) * camera_size / viewport_size.y
-	var origin := view * Vector3(shift.x, -shift.y, 0)
-	return origin + view.basis.z * ((height - origin.y) / view.basis.z.y)

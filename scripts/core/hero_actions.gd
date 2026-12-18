@@ -292,8 +292,7 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 				g.log_msg("  %d × %s%s" % [cost, Sym.label(symbol), src])
 				if token == Sym.THUG:
 					g._rapid_removed_slot = slot
-					if g.comic_animations:
-						g.cue({"kind":"thug_hit","location":target,"slot":slot,"hero":h.index})
+					g.cue({"kind":"thug_hit","location":target,"slot":slot,"hero":h.index})
 					g._record_defeat_thug(target, slot)
 				else:
 					g._record_rescue_civilian(target, slot)
@@ -350,7 +349,7 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 				var done := g.contribute_threat(loc, s)
 				if multiplier == 2 and not done:
 					done = g.contribute_threat(loc, s)
-				if g.comic_animations and not loc.threat.henchman:
+				if not loc.threat.henchman:
 					g.cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp,"cleared":done,"symbol":s})
 				g.log_msg("  %s%s auf \"%s\" (%s)." % [Sym.label(s), src, loc.threat.name, loc.threat.progress_text()])
 				if done:

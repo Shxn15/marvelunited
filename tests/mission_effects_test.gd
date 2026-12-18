@@ -155,7 +155,6 @@ func run() -> void:
 	board = scene.board
 	hud = scene.hud
 	hud.banner.finish()
-	game.comic_animations = true
 	game.perform({"kind":"play","index":0})
 	game.turn.pool = {Sym.ATTACK:5,Sym.HEROIC:5}
 	loc = game.locations[game.active_hero().location]
@@ -168,23 +167,7 @@ func run() -> void:
 	await _henchmen()
 	await _rescues()
 	assert(board.camera.global_transform.is_equal_approx(view))
-	# Classic mode and restored games must not replay any comic cues.
-	game.comic_animations = false
-	loc.threat = ThreatCard.from_dict(game.db.villains.ultron.threats[2])
-	loc.tokens = [Sym.CIVILIAN]
-	game.process()
-	game.perform({"kind":"threat","symbol":Sym.ATTACK})
-	# Classic hits queue the punch sound. Wait for playback before the next input.
-	assert(game.waiting and scene.playback.events.size() == 1)
-	assert(scene.playback.events.front().kind == "punch")
-	await _settle(tile)
-	assert(not hud._root.get_children().any(func(n): return n is ComicImpact or n is MissionEffects))
-	game.perform({"kind":"rescue"})
-	assert(not game.waiting and scene.playback.events.is_empty())
-	assert(loc.threat.remaining_health() == 3 and loc.tokens.is_empty())
-	await create_timer(0.8).timeout
-	assert(not hud._root.get_children().any(func(n): return n is ComicImpact or n is MissionEffects))
 	scene.queue_free()
 	await process_frame
-	print("MISSION_EFFECTS_OK · 3 Missionen, Treffer bis 0 LP, Fernangriff, Rettungen und klassischer Modus")
+	print("MISSION_EFFECTS_OK · 3 Missionen, Treffer bis 0 LP, Fernangriff und Rettungen")
 	quit()

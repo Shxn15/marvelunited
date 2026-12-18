@@ -238,7 +238,7 @@ tests/master_plan_test.gd Kartenbereiche, Decks, Markerwellen und Überläufe
 tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
 tests/mission_effects_test.gd Schergentreffer, Rettungen und grüner Kartenrand
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
-tests/replay_test.gd     1.386 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
+tests/replay_test.gd     1.887 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
 assets/heroes/<id>/      Karten, Porträt, Zugbild und optionales Modell je Held
 assets/models/           Weitere Modelle (z. B. Ultron)
@@ -314,7 +314,7 @@ tools/run_tests.sh villains_test sim_test:taskmaster   # einzelne Tests, Argumen
 
 Karten gegen die Originaldrucke: `tests/hero_specials_test.gd` spielt jede der 134 verschiedenen Helden-Spezialfähigkeiten in einer passenden Situation und vergleicht das Ergebnis mit dem gedruckten Kartentext. `python3 tools/check_card_symbols.py` (Pillow) erkennt die Aktionssymbole auf allen Heldenkarten-Scans und meldet jede Abweichung von den Daten. `tests/modes_campaign_test.gd` spielt komplette Infinity-Gauntlet-Kampagnen bis zum Thanos-Finale und Sinister-Six-Partien mit allen Teamgrößen, `tests/solo_mode_test.gd` den Solo-Modus gegen jeden Schurken und `tests/tutorial_test.gd` das Tutorial vom ersten Schritt bis zum Sieg.
 
-Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 1.386 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
+Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 1.887 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
 
 Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.
 

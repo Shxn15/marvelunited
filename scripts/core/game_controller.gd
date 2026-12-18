@@ -122,7 +122,6 @@ func cue(event: Dictionary) -> void:
 			_placement_cues.append(event)
 			return
 		waiting = true
-		event["comic"] = comic_animations
 		presentation.emit(event)
 
 

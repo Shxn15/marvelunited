@@ -80,7 +80,6 @@ func elapsed_ms() -> int:
 var won := false
 var game_over_reason := ""
 var paced := false
-var comic_animations := true
 var rapid_attack_slots: Array[int] = []
 var _rapid_attack_hero := -1
 var _rapid_attack_location := -1

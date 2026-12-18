@@ -132,7 +132,7 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 | Check | What it guards |
 | --- | --- |
 | `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases |
-| `tests/replay_test.gd` | 1,386 seeded bot games (all villains, paced and unpaced, Gauntlet) must match `tests/replay_expected.txt` exactly |
+| `tests/replay_test.gd` | 1,887 seeded bot games (all villains, paced and unpaced, Gauntlet) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
 | `tests/content_check_test.gd` | every data file: ids, card counts, symbols, art, ops, health, slots, maps, rule files listed |
 | `tests/hero_specials_test.gd` | every hero special against the text printed on its card |

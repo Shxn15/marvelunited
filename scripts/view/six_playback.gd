@@ -39,19 +39,17 @@ static func play(p: PlaybackEvents, e: Dictionary) -> void:
 			var stamp: MeshInstance3D = dash.slots[m.id][e.slot]
 			var home := stamp.position
 			stamp.show()
-			if e.comic:
-				stamp.position += Vector3.UP*3.1
-				var drop := p.create_tween()
-				drop.tween_property(stamp,"position",home,0.37).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-				await p._play(drop)
-				if not p.skipping:
-					ComicImpact.play(p.hud._root,board.camera,stamp.global_position,ComicImpact.Kind.RIPPLE,0.90,Sym.color(e.symbol))
+			stamp.position += Vector3.UP*3.1
+			var drop := p.create_tween()
+			drop.tween_property(stamp,"position",home,0.37).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			await p._play(drop)
+			if not p.skipping:
+				ComicImpact.play(p.hud._root,board.camera,stamp.global_position,ComicImpact.Kind.RIPPLE,0.90,Sym.color(e.symbol))
 			await p._delay(0.34)
 			if e.cleared:
-				if e.comic:
-					var finish := MissionEffects.attach(p.hud._root,board.camera)
-					await p._play(finish.complete(dash.cards[m.id],Vector3(2.99,0.055,2.12)))
-					finish.queue_free()
+				var finish := MissionEffects.attach(p.hud._root,board.camera)
+				await p._play(finish.complete(dash.cards[m.id],Vector3(2.99,0.055,2.12)))
+				finish.queue_free()
 				dash.cards[m.id].hide()
 				await p._delay(0.65)
 		"six_defeat":
@@ -62,6 +60,6 @@ static func play(p: PlaybackEvents, e: Dictionary) -> void:
 			flight.parallel().tween_property(pawn,"scale",Vector3.ONE*0.53,0.34)
 			flight.tween_property(pawn,"position",end,0.31).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			await p._play(flight)
-			if e.comic and not p.skipping:
+			if not p.skipping:
 				ComicImpact.play(p.hud._root,board.camera,pawn.global_position,ComicImpact.Kind.LAND,1.04,Color("#74ef91"))
 			await p._delay(0.66)

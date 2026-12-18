@@ -100,7 +100,8 @@ func location_position(i: int) -> Vector3:
 
 func _build_environment() -> void:
 	camera = Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	camera.fov = CALM_FOV
 	camera.current = true
 	add_child(camera)
 
@@ -147,55 +148,22 @@ func _build_environment() -> void:
 	_build_core()
 
 
-## Die klassische Ansicht bleibt unveraendert. Der alternative Modus nutzt
-## eine lange Brennweite und einen von Neigung und Drehung unabhaengigen Bildmassstab.
-func set_camera_mode(calm: bool) -> void:
-	if calm_camera == calm or camera == null:
-		return
-	if _pressing or _right_pressed or _grab != null:
-		_cancel()
-	_manual_pan = false
-	calm_camera = calm
-	if calm:
-		_calm_target = _limit_focus(_focus)
-	camera.projection = Camera3D.PROJECTION_PERSPECTIVE if calm else Camera3D.PROJECTION_ORTHOGONAL
-	if calm:
-		camera.fov = CALM_FOV
-	_clear_hover()
-	_process(0.0)
-
-
 func focus_event(index: int) -> void:
-	if not dynamic_camera or not calm_camera or _pressing or _right_pressed or _busy_camera_pressed or _grab != null or _manual_camera_recent():
+	if not dynamic_camera or _pressing or _right_pressed or _busy_camera_pressed or _grab != null or _manual_camera_recent():
 		return
 	if index >= 0 and index < location_views.size():
 		_set_calm_focus(location_position(index))
 
 
 func inspect_location(idx: int) -> void:
-	if calm_camera:
-		if idx == DASHBOARD:
-			_set_calm_focus(_core.position + Vector3(0, 0, 0.54))
-			_target_distance = 6.85
-		elif idx >= 0 and idx < location_views.size():
-			_set_calm_focus(location_position(idx))
-			_target_distance = 7.85
-		else:
-			reset_camera()
-		return
-	_manual_pan = false
-	if idx == _inspect:
-		reset_camera()
-	elif idx >= 0 and idx < location_views.size():
-		_show_location(idx)
-		_target_distance = 7.85
-		_pitch = 58.0
-		_yaw = 0.0
-	elif idx == DASHBOARD:
-		_show_location(DASHBOARD)
+	if idx == DASHBOARD:
+		_set_calm_focus(_core.position + Vector3(0, 0, 0.54))
 		_target_distance = 6.85
-		_yaw = 0.0
-		_pitch = 82.0
+	elif idx >= 0 and idx < location_views.size():
+		_set_calm_focus(location_position(idx))
+		_target_distance = 7.85
+	else:
+		reset_camera()
 
 
 func _cancel() -> void:
@@ -319,12 +287,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					_right_last = pos
 				elif _right_pressed:
 					_release_right_over_gui()
-					# A short right click can inspect in classic mode, but never resets.
-					if not game.waiting and not _right_dragged and not _pressing and not calm_camera:
-						var point := world_point(pos)
-						var idx := DASHBOARD if absf(point.x) <= 4.32 and point.z >= -2.6 and point.z <= 4.82 else _location_at(pos)
-						if idx != -1 and idx != _inspect:
-							inspect_location(idx)
 			MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 				if event.pressed and _grab == null and not _wheel_blocked():
 					var factor := 0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/0.88
@@ -374,7 +336,6 @@ func _update_right_pan(pos: Vector2) -> void:
 	if not before.is_finite() or not after.is_finite():
 		return
 	_note_manual_camera()
-	_manual_pan = true
 	_set_calm_focus(_focus + (before - after) * pan_multiplier)
 	_focus = _calm_target
 	# Update the projection immediately so successive motion events share
@@ -399,7 +360,7 @@ func _release(pos: Vector2) -> void:
 		location_clicked.emit(idx)
 		return
 	if game.is_busy() or game.phase != GameController.Phase.HERO_ACTIONS:
-		if calm_camera and not carried and game.pending.is_empty():
+		if not carried and game.pending.is_empty():
 			_focus_calm_click(pos, idx)
 		return
 	var slot := _marker_at(pos)
@@ -436,7 +397,7 @@ func _release(pos: Vector2) -> void:
 		if not actions.is_empty():
 			threat_clicked.emit(actions)
 			return
-	if calm_camera and not carried and game.pending.is_empty():
+	if not carried and game.pending.is_empty():
 		_focus_calm_click(pos, idx)
 
 
@@ -473,10 +434,9 @@ func _process(delta: float) -> void:
 		hero_pos.y += 0.96 * smoothstep(0.73 if _inspect >= 0 else 0.45, 1.0, t)
 	var wanted_focus := Vector3.ZERO.lerp(hero_pos, smoothstep(0.0, 0.78, t))
 	_read_calm_pan(delta)
-	if calm_camera or _manual_pan:
-		_calm_target = _limit_focus(_calm_target)
-		wanted_focus = _calm_target
-	if _right_pressed and _right_dragged and (calm_camera or _manual_pan):
+	_calm_target = _limit_focus(_calm_target)
+	wanted_focus = _calm_target
+	if _right_pressed and _right_dragged:
 		_focus = wanted_focus
 	else:
 		_focus = _focus.lerp(wanted_focus, minf(1.0, delta * 8.0))
@@ -485,7 +445,6 @@ func _process(delta: float) -> void:
 		_pitch = maxf(_pitch, PARK_PITCH_MIN)
 	var pitch_rad := deg_to_rad(_pitch)
 	var axis := Vector3(sin(_yaw) * cos(pitch_rad), sin(pitch_rad), cos(_yaw) * cos(pitch_rad))
-	# Keep the orthographic near plane outside the waterfront.
 	camera.position = _focus + axis * (float(map_def.get("camera_distance", 96.0)) if _park != null else 32.0)
 	camera.look_at(_focus, Vector3.UP)
 	_apply_screen_offset()
@@ -529,8 +488,6 @@ func sync(animate := true) -> void:
 	_grab = null
 	_clear_hover()
 	select_move(false)
-	if not calm_camera and game.waiting and not _was_waiting and not _manual_camera_recent() and zoom_amount() > 0.0:
-		_target_distance = DIST_DEFAULT
 	_was_waiting = game.waiting
 	if not game.waiting or not _initialized:
 		_place_pucks(animate and _initialized)

@@ -21,12 +21,9 @@ func run() -> void:
 	_check_park(board)
 	_check_right_pan(board)
 	_check_threat_preview(board, hud, game)
-	# Beide Modi muessen dieselben Tischpunkte treffen. Die neue Perspektive
-	# darf den Abstand bei reiner Neigung nicht automatisch veraendern.
-	board.set_camera_mode(false)
+	# The only camera: a 25 degree perspective whose distance does not change
+	# with the pitch, and whose picking hits the same table points.
 	board._process(0.5)
-	assert(board.camera.projection == Camera3D.PROJECTION_ORTHOGONAL)
-	board.set_camera_mode(true)
 	assert(board.camera.projection == Camera3D.PROJECTION_PERSPECTIVE)
 	assert(is_equal_approx(board.camera.fov, 25.0))
 	var stable_distance := board.camera.position.distance_to(board._focus)
@@ -57,10 +54,6 @@ func run() -> void:
 	board.reset_camera()
 	board._process(0.5)
 	assert(board._focus.is_zero_approx())
-	board.set_camera_mode(false)
-	board.reset_camera()
-	board._process(0.5)
-	assert(board.camera.projection == Camera3D.PROJECTION_ORTHOGONAL)
 	var actors := game.heroes + [game.villain]
 	var figures := board.hero_pucks + [board.villain_puck]
 	for i in actors.size():
@@ -80,7 +73,6 @@ func run() -> void:
 	board.inspect_location(hero.location)
 	board._process(0.5)
 	assert(board.zoom_amount() > 0.7)
-	assert(board.location_views.filter(func(v): return v.visible).size() == 1)
 	var down := InputEventMouseButton.new()
 	down.button_index = MOUSE_BUTTON_LEFT
 	down.pressed = true
@@ -136,7 +128,6 @@ func run() -> void:
 func _check_park(board: BoardView) -> void:
 	board.set_park(false)
 	var original := board.location_position(2)
-	board.set_camera_mode(true)
 	board._set_calm_focus(Vector3(22,0,-22))
 	board._pitch = BoardView.PITCH_MIN
 	board._process(0.5)
@@ -182,8 +173,7 @@ func _check_park(board: BoardView) -> void:
 
 
 func _check_right_pan(board: BoardView) -> void:
-	for calm in [false, true]:
-		board.set_camera_mode(calm)
+	for _pass in 2:
 		board.reset_camera()
 		board._process(0.5)
 		var down := InputEventMouseButton.new()

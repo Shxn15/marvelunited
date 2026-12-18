@@ -93,8 +93,6 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	else:
 		db.scenario["heroes"] = ids.duplicate()
 	game = GameController.new()
-	# Hits, rescues and missions always play the comic animations.
-	game.comic_animations = true
 	playback = BoardPlayback.new()
 	add_child(playback)
 	playback.game = game
@@ -153,8 +151,6 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.traffic_changed.connect(board.set_traffic_enabled)
 	board.set_traffic_enabled(hud.traffic_enabled)
 	board.set_park(hud.park_enabled)
-	# The calm 25 degree perspective is the only camera.
-	board.set_camera_mode(true)
 	hud.camera_preferences_changed.connect(board.set_camera_preferences)
 	board.set_camera_preferences(hud.rotation_multiplier, hud.pan_multiplier, hud.dynamic_camera)
 	hud.dock.move_requested.connect(board.select_move)

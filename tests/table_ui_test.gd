@@ -193,7 +193,6 @@ func run() -> void:
 	board = scene.board
 	hud.banner.finish()
 	hero = g.active_hero()
-	g.comic_animations = true
 	hero.hand = [_card(0), _card(9), _card(1)]
 	g.turn.erase("drawn_cards")
 	g.storyline = [{"type":"villain","card":g.villain.deck.cards.front()}]

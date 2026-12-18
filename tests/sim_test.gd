@@ -8,8 +8,7 @@ const MAX_STEPS := 3000
 
 
 func _init() -> void:
-	_test_rapid_attacks(true)
-	_test_rapid_attacks(false)
+	_test_rapid_attacks()
 	var db := ContentDB.new()
 	db.load_all()
 	# Optional einen anderen Schurken mit demselben Satz von 200 Seeds prüfen.
@@ -64,8 +63,8 @@ func _init() -> void:
 	quit(0)
 
  
-## Presentation waits must buffer legal attacks in either animation style.
-func _test_rapid_attacks(comic: bool) -> void:
+## Presentation waits must buffer legal attacks.
+func _test_rapid_attacks() -> void:
 	var game := GameController.new()
 	var hero := HeroState.new()
 	var loc := LocationState.new()
@@ -76,7 +75,6 @@ func _test_rapid_attacks(comic: bool) -> void:
 	game.turn = {"pool": {Sym.ATTACK: 2, Sym.WILD: 1}, "spent": {}, "pool_spent": {}}
 	game.missions = [{"counter": Sym.THUG, "slots": 6, "progress": 0, "complete": false}]
 	game.paced = true
-	game.comic_animations = comic
 	game.presentation.connect(func(_event: Dictionary): pass)
 	game.perform({"kind": "attack_thug", "slot": 0})
 	assert(game.waiting and loc.tokens.size() == 3)

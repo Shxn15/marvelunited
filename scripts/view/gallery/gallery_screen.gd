@@ -24,7 +24,10 @@ var season := ""
 ## Detail page container while a character is open (also selection._page).
 var page: Control
 var shown_id := ""
+## Built tiles by id (only the rows that were in view so far, see _build_visible).
 var tiles: Dictionary = {}
+## Ids in the grid with the current kind, season and search, in order.
+var shown_ids: Array = []
 var season_buttons: Array[Button] = []
 var kind_buttons: Array[Button] = []
 var _canvas: Control
@@ -107,6 +110,7 @@ func browse(show_villains := false) -> void:
 	var box := Kit.box(_browse, Rect2(350, 100, 1210, 776), DEEP, Color(TEAL, 0.35), 16)
 	_status = Kit.label(box, "", Rect2(24, 12, 800, 32), 22, Kit.WHITE)
 	_scroll = Kit.scroll(box, Rect2(12, 54, 1190, 712))
+	_scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: _build_visible())
 	_grid = Control.new()
 	_grid.mouse_filter = Control.MOUSE_FILTER_PASS
 	_scroll.add_child(_grid)
@@ -200,8 +204,26 @@ func _fill() -> void:
 		return query.is_empty() or RosterCatalog.normalize(str(actors[id].get("name", id))).contains(query) or RosterCatalog.normalize(id).contains(query))
 	_status.text = "%d %s · %s" % [ids.size(), "SCHURKEN" if villains else "HELDEN", "ALLE SEASONS" if season.is_empty() else season.to_upper()]
 	_grid.custom_minimum_size = Vector2(1170, ceili(ids.size() / float(COLS)) * STEP.y + 10)
-	for i in ids.size():
-		var id: String = ids[i]
+	shown_ids = ids
+	_scroll.scroll_vertical = 0
+	_build_visible()
+	_spotlight(ids[0] if not ids.is_empty() else "")
+
+
+## Builds the tiles of the rows in view plus one row of buffer; tiles stay once built.
+## A season with many characters only loads the portraits the player scrolls to.
+func _build_visible() -> void:
+	if shown_ids.is_empty() or not is_instance_valid(_scroll):
+		return
+	var top := float(_scroll.scroll_vertical)
+	var height := maxf(_scroll.size.y, 712.0)
+	var first := maxi(0, floori((top - 10.0) / STEP.y) - 1) * COLS
+	var last := mini(shown_ids.size(), (ceili((top + height) / STEP.y) + 1) * COLS)
+	var actors := _actors(villains)
+	for i in range(first, last):
+		var id: String = shown_ids[i]
+		if tiles.has(id):
+			continue
 		var tile := Control.new()
 		tile.name = id
 		Layout.place(_grid, tile, Rect2(10 + (i % COLS) * STEP.x, 10 + floori(i / float(COLS)) * STEP.y, TILE.x, TILE.y + 34))
@@ -218,10 +240,9 @@ func _fill() -> void:
 			art.state = ""
 			art.queue_redraw())
 		Kit.hover_lift(tile)
-		Kit.appear(tile, minf(i, 28) * 0.018, 14)
+		Kit.appear(tile, minf(i - first, 28) * 0.018, 14)
 		tiles[id] = tile
-	_scroll.scroll_vertical = 0
-	_spotlight(ids[0] if not ids.is_empty() else "")
+
 
 
 # ---------------------------------------------------------------- detail

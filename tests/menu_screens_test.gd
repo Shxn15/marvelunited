@@ -28,10 +28,19 @@ func _run() -> void:
 	menu._gallery()
 	var g: Control = s._gallery
 	assert(g != null and menu.visible and g.get_index() == s.get_child_count() - 1)
-	assert(g.tiles.size() == g._ids(false, "").size() and g.tiles.has("iron_man"))
+	# Only the rows in view are built; scrolling builds the rest.
+	var all_heroes: Array = g._ids(false, "")
+	assert(g.shown_ids == all_heroes and g.tiles.has(all_heroes[0]) and g.tiles.size() < all_heroes.size())
+	await _frames()
+	g._scroll.scroll_vertical = int(g._grid.custom_minimum_size.y)
+	await _frames()
+	g._build_visible()
+	assert(g.tiles.has(all_heroes.back()))
+	# Let the portraits requested by the scroll finish loading.
+	await create_timer(1.5).timeout
 	assert(g.season_buttons.size() == 2 and g.season_buttons[0].button_pressed)
 	g.season_buttons[1].pressed.emit()
-	assert(g.season == "Season 1" and g.tiles.size() == g._ids(false, "").size())
+	assert(g.season == "Season 1" and g.shown_ids.size() == g._ids(false, "").size())
 	assert(RosterCatalog.season({"season": "Season 2"}) == "Season 2" and RosterCatalog.season({}) == "Season 1")
 	g._search.text = "iron"
 	g._search.text_changed.emit("iron")

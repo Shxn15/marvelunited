@@ -40,8 +40,8 @@ func skip_step() -> void:
 func enqueue(event: Dictionary) -> void:
 	# Keep presentation snapshots local. The rules emit a villain hit just
 	# before reducing health, and may finish the game in the very same step.
-	if event.get("comic", false) and (event.kind == "heroic_drop" or \
-			(event.kind == "damage" and (event.actor == game.villain or event.actor is SixEncounter.Member))):
+	if event.kind == "heroic_drop" or \
+			(event.kind == "damage" and (event.actor == game.villain or event.actor is SixEncounter.Member)):
 		event = event.duplicate()
 		var hero := game.active_hero()
 		var tile: int = event.actor.location if event.kind == "damage" else event.location
@@ -164,22 +164,17 @@ func _run() -> void:
 				await _heroic_drop(e)
 			"transfer":
 				await _transfer(e)
-			"punch":
-				_punch()
 			"damage":
 				if e.actor is SixEncounter.Member or e.actor == game.villain:
-					if e.comic:
-						var target: Puck = board.villain_puck if e.actor == game.villain else board.six_pucks[e.actor.id]
-						if target.is_moving():
-							target.move_to(target._move_target, false)
-						await _attack_target(e, board.location_views[e.actor.location], target, target.global_position + Vector3.UP * 0.83)
-					else:
-						_punch()
+					var target: Puck = board.villain_puck if e.actor == game.villain else board.six_pucks[e.actor.id]
+					if target.is_moving():
+						target.move_to(target._move_target, false)
+					await _attack_target(e, board.location_views[e.actor.location], target, target.global_position + Vector3.UP * 0.83)
 				elif not skipping:
 					var session := ReleaseSessionService.lookup(self)
 					if session != null:
 						session.sound("hit")
-					if e.comic and WipSettings.enabled(WipSettings.DISCARD):
+					if WipSettings.enabled(WipSettings.DISCARD):
 						_hero_hit(e.actor,int(e.amount))
 				_show(e.actor.name,LIFE,"%d Schaden" % e.amount + _knock_out_hint(e.actor,int(e.amount)),true,"SCHADEN")
 				await _pulse(e.actor.location,1.15)

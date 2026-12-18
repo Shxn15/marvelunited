@@ -27,7 +27,6 @@ func run() -> void:
 	scene.setup_seed = 16
 	root.add_child(scene)
 	g = scene.game
-	g.comic_animations = true
 	b = scene.board
 	assert(g.waiting and scene.playback.events.front().kind == "reveal")
 	var start := g.villain.location

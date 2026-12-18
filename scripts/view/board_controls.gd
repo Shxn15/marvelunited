@@ -57,7 +57,6 @@ var _hero_ids: Array = []
 var villain_puck: Puck
 var six_pucks := {}
 var camera: Camera3D
-var calm_camera := false
 var rotation_multiplier := 1.0
 var pan_multiplier := 1.0
 var dynamic_camera := false
@@ -70,7 +69,6 @@ var _busy_camera_dragged := false
 var _busy_camera_origin := Vector2.ZERO
 var _camera_override_until := 0
 var _was_waiting := false
-var _manual_pan := false
 var traffic_enabled := true
 var _initialized := false
 var _yaw := 0.0
@@ -134,7 +132,6 @@ func set_camera_preferences(rotation: float, pan: float, dynamic: bool) -> void:
 
 func reset_camera() -> void:
 	_camera_override_until = 0
-	_manual_pan = false
 	_calm_target = Vector3.ZERO
 	_target_distance = DIST_DEFAULT
 	_yaw = 0.0
@@ -170,9 +167,7 @@ func _villain_visible(idx: int) -> bool:
 ## Kameratransformation inklusive h_offset und v_offset. Der Schnitt mit
 ## der tatsächlichen Ebene des Markers bleibt auch bei flachen Winkeln exakt.
 func world_point(pixel: Vector2, height := 0.0) -> Vector3:
-	if calm_camera:
-		return CameraMath.ray_plane(camera.project_ray_origin(pixel), camera.project_ray_normal(pixel), height)
-	return CameraMath.orthographic_plane(pixel, get_viewport().get_visible_rect().size, camera.size, camera.get_camera_transform(), height)
+	return CameraMath.ray_plane(camera.project_ray_origin(pixel), camera.project_ray_normal(pixel), height)
 
 
 func _location_at(pixel: Vector2) -> int:
@@ -188,14 +183,10 @@ func _over_puck(pixel: Vector2, pawn: Puck) -> bool:
 		return false
 	var base := camera.unproject_position(pawn.position)
 	var head := camera.unproject_position(pawn.position + Vector3.UP * 1.58 * pawn.scale.x)
-	var radius: float
-	if calm_camera:
-		if camera.is_position_behind(pawn.position):
-			return false
-		var right := camera.get_camera_transform().basis.x * (0.76 * pawn.scale.x)
-		radius = base.distance_to(camera.unproject_position(pawn.position + right))
-	else:
-		radius = 0.76 * pawn.scale.x * get_viewport().get_visible_rect().size.y / camera.size
+	if camera.is_position_behind(pawn.position):
+		return false
+	var right := camera.get_camera_transform().basis.x * (0.76 * pawn.scale.x)
+	var radius := base.distance_to(camera.unproject_position(pawn.position + right))
 	return Geometry2D.get_closest_point_to_segment(pixel, base, head).distance_to(pixel) < radius
 
 
@@ -318,8 +309,6 @@ func select_move(on: bool, prefer_wild := false) -> void:
 	if moving:
 		if _inspect != -1:
 			_show_location(-1)
-		if not calm_camera:
-			_target_distance = maxf(_target_distance, DIST_DEFAULT)
 		location_unhovered.emit(-1)
 	_highlight()
 	move_mode_changed.emit(moving)
@@ -455,9 +444,6 @@ func _set_calm_focus(point: Vector3) -> void:
 func _pan_calm(direction: Vector2, delta: float) -> void:
 	if direction.is_zero_approx():
 		return
-	if not calm_camera and not _manual_pan:
-		_calm_target = _limit_focus(_focus)
-		_manual_pan = true
 	_note_manual_camera()
 	var speed := CALM_PAN_SPEED * pan_multiplier * clampf(_distance / DIST_DEFAULT, 0.22, 1.2)
 	_set_calm_focus(_calm_target + CameraMath.pan_offset(direction, _yaw, speed, delta))
@@ -493,36 +479,17 @@ func _apply_screen_offset() -> void:
 	var shift_px := vp * 0.5 - free_center  # >0: Inhalt muss nach links/oben
 	# Den sichtbaren Ring für beliebige Seitenverhältnisse einpassen.
 	var free := vp - Vector2(screen_margin_right + screen_margin_left, screen_margin_top + screen_margin_bottom)
-	if calm_camera:
-		# Ein fester Umkreis statt eines pro Neigung neu berechneten Rechtecks.
-		# Reserve fuer die perspektivisch naehere Tischseite in der Gesamtansicht.
-		var radius := 0.0
-		for lv in location_views:
-			for corner in LocationView.corners():
-				radius = maxf(radius, (lv.position + corner).length())
-		radius += 0.25
-		var stable_units := maxf(2.0 * radius / maxf(1.0, free.x), 2.0 * radius * sin(deg_to_rad(PITCH_DEFAULT)) / maxf(1.0, free.y))
-		stable_units *= 1.12 * _distance / DIST_DEFAULT
-		var frame_height := stable_units * vp.y
-		var camera_distance := frame_height / (2.0 * tan(deg_to_rad(CALM_FOV) * 0.5))
-		camera.position = _focus + camera.global_transform.basis.z * camera_distance
-		camera.h_offset = shift_px.x * stable_units
-		camera.v_offset = -shift_px.y * stable_units
-		return
-	# Auch die unten vorstehenden Bedrohungen einpassen. Die Drehung des
-	# Kameraraums verschiebt deren Mittelpunkt relativ zu den Ortskarten.
-	var pitch := deg_to_rad(_pitch)
-	var bounds := Rect2()
+	# Ein fester Umkreis statt eines pro Neigung neu berechneten Rechtecks.
+	# Reserve fuer die perspektivisch naehere Tischseite in der Gesamtansicht.
+	var radius := 0.0
 	for lv in location_views:
 		for corner in LocationView.corners():
-			var p: Vector3 = (lv.position+corner).rotated(Vector3.UP,-_yaw)
-			bounds = bounds.expand(Vector2(p.x,p.z*sin(pitch)))
-	var extra := maxf(0.0, 2.25*cos(pitch)-3.90*sin(pitch))
-	bounds = bounds.grow_individual(0.35,0.32+extra,0.35,0.35)
-	var unit_x := bounds.size.x / maxf(1,free.x)
-	var unit_y := bounds.size.y / maxf(1,free.y)
-	var units_per_px := maxf(unit_x,unit_y) * _distance / DIST_DEFAULT
-	var center := bounds.get_center() * (1.0 - smoothstep(0.0,0.65,zoom_amount()))
-	camera.size = units_per_px * vp.y
-	camera.h_offset = shift_px.x * units_per_px + center.x
-	camera.v_offset = -shift_px.y * units_per_px - center.y
+			radius = maxf(radius, (lv.position + corner).length())
+	radius += 0.25
+	var stable_units := maxf(2.0 * radius / maxf(1.0, free.x), 2.0 * radius * sin(deg_to_rad(PITCH_DEFAULT)) / maxf(1.0, free.y))
+	stable_units *= 1.12 * _distance / DIST_DEFAULT
+	var frame_height := stable_units * vp.y
+	var camera_distance := frame_height / (2.0 * tan(deg_to_rad(CALM_FOV) * 0.5))
+	camera.position = _focus + camera.global_transform.basis.z * camera_distance
+	camera.h_offset = shift_px.x * stable_units
+	camera.v_offset = -shift_px.y * stable_units

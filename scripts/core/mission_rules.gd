@@ -9,8 +9,7 @@ const VillainPlan := preload("res://scripts/core/villain_plan.gd")
 static func defeat_thug(g: GameController, loc_index: int) -> void:
 	var slot: int = g.locations[loc_index].tokens.find(Sym.THUG)
 	if g.locations[loc_index].remove_token(Sym.THUG):
-		if g.comic_animations:
-			g.cue({"kind":"thug_hit","location":loc_index,"slot":slot,"hero":-1})
+		g.cue({"kind":"thug_hit","location":loc_index,"slot":slot,"hero":-1})
 		_record_defeat_thug(g, loc_index, slot)
 
 
@@ -19,8 +18,6 @@ static func _record_defeat_thug(g: GameController, loc_index: int, slot: int) ->
 	g._update_hunter_slot(loc_index, slot)
 	if g.turn.get("thug_move_reward", false) and not g.villain.resolving and g.active_hero() != null:
 		g.active_hero().tokens[Sym.MOVE] += 1
-	if not g.comic_animations:
-		g.cue({"kind":"punch"})
 	g.log_msg("  Handlanger in %s besiegt." % g.locations[loc_index].name)
 	_mission_progress(g, Sym.THUG,loc_index,slot)
 
@@ -38,7 +35,7 @@ static func _record_rescue_civilian(g: GameController, loc_index: int, slot: int
 		g.active_hero().tokens[Sym.MOVE] += 1
 	g.log_msg("  Zivilist in %s gerettet." % g.locations[loc_index].name)
 	# After the ninth rescue there is no longer a destination on the dashboard.
-	if not _mission_progress(g, Sym.CIVILIAN,loc_index,slot) and g.comic_animations:
+	if not _mission_progress(g, Sym.CIVILIAN,loc_index,slot):
 		g.cue({"kind":"rescue","location":loc_index,"slot":slot})
 
 
@@ -48,9 +45,7 @@ static func contribute_threat(g: GameController, loc: LocationState, symbol: Str
 	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or not loc.threat.needs(symbol) or (loc.threat.henchman and not g.can_hit_henchman(loc)):
 		return false
 	var done := loc.threat.contribute(symbol)
-	if not g.comic_animations and loc.threat.henchman and symbol == Sym.ATTACK:
-		g.cue({"kind":"punch"})
-	if g.comic_animations and loc.threat.henchman and symbol == Sym.ATTACK:
+	if loc.threat.henchman and symbol == Sym.ATTACK:
 		var hero := g.active_hero()
 		g.cue({"kind":"henchman_hit","location":loc.index,"health":loc.threat.remaining_health(),
 			"hero":hero.index if hero and hero.location == loc.index else -1,"cleared":done})

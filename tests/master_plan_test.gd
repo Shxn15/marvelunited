@@ -241,7 +241,6 @@ func _ultron() -> void:
 func _impact() -> void:
 	var h := game.active_hero()
 	var loc: LocationState = game.locations[h.location]
-	game.comic_animations = true
 	game.perform({"kind":"play","index":0})
 	game.turn.pool = {Sym.ATTACK:1}
 	loc.tokens = [Sym.THUG]

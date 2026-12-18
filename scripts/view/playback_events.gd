@@ -279,7 +279,7 @@ func _transfer(e: Dictionary) -> void:
 	var dash := board._core
 	var card: Node3D = dash.cards[e.token]
 	var dest: MeshInstance3D = dash.slots[e.token][e.progress-1]
-	if e.token == Sym.CIVILIAN and e.comic:
+	if e.token == Sym.CIVILIAN:
 		await _rescue(e,dest)
 	else:
 		await _fly_token(e,card,dest)
@@ -320,7 +320,7 @@ func _fly_token(e: Dictionary, card: Node3D, dest: MeshInstance3D) -> void:
 	var end := dest.global_position+Vector3.UP*0.055
 	var final_size: float = dest.mesh.size.x / side
 	var fly := create_tween()
-	var comic: bool = e.token == Sym.THUG and e.comic
+	var comic: bool = e.token == Sym.THUG
 	if comic:
 		# Hard cut from the launch to a vertical, accelerating meteor drop.
 		flyer.scale = Vector3.ONE * final_size
@@ -350,21 +350,9 @@ func _finish_mission(e: Dictionary, card: Node3D) -> void:
 	if game.missions_completed > 0 and game.missions_completed <= rewards.size():
 		message = rewards[game.missions_completed-1].get("text", "")
 	_show("Mission erfüllt",MissionDashboard.TOKENS[e.token],message,true)
-	if e.comic:
-		var fx := MissionEffects.attach(hud._root,board.camera)
-		await _play(fx.complete(card))
-		fx.queue_free()
-	else:
-		var home := card.transform
-		var retire := create_tween()
-		retire.tween_interval(0.32)
-		retire.tween_property(card,"position:y",0.76,0.24).set_trans(Tween.TRANS_QUAD)
-		retire.parallel().tween_property(card,"rotation:y",-0.12,0.24)
-		retire.tween_property(card,"scale",Vector3.ONE*0.01,0.30).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		retire.tween_interval(0.65)
-		await _play(retire)
-		card.hide()
-		card.transform = home
+	var fx := MissionEffects.attach(hud._root,board.camera)
+	await _play(fx.complete(card))
+	fx.queue_free()
 	if WipSettings.enabled(WipSettings.MISSION_CELEBRATION) and not skipping:
 		await _celebrate(e)
 
@@ -430,7 +418,7 @@ func _heroic_drop(e: Dictionary) -> void:
 	var stamp := loc._stamps[index]
 	var plane := stamp.mesh as PlaneMesh
 	var end := stamp.global_position + Vector3.UP*0.012
-	if e.get("symbol") == Sym.ATTACK and e.get("comic", true):
+	if e.get("symbol") == Sym.ATTACK:
 		await _attack_target(e, loc, loc.threat_card, end)
 	var flyer := BoardMesh.decal(board,plane.size,board.to_local(end+Vector3.UP*4.2),ActionArt.ICONS[e.get("symbol",Sym.HEROIC)])
 	var fall := create_tween()
