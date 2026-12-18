@@ -389,6 +389,10 @@ func get_actions() -> Array:
 func perform(action: Dictionary) -> void:
 	if is_busy() or (spectator and not _replaying):
 		return
+	# Only an offered action is played and written to the journal (saves, replays
+	# and later network play never carry a move the rules did not allow).
+	if not HeroActions.offered(self, action):
+		return
 	TurnUndo.before_action(self, action)
 	if action.get("kind") != "attack_thug" or phase != Phase.HERO_ACTIONS or active_hero() == null:
 		_clear_rapid_attacks()

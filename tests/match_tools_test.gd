@@ -101,6 +101,11 @@ func _run() -> void:
 	db.scenario["heroes"] = ["iron_man", "black_widow"]
 	var played := GameController.new()
 	played.setup(db, 77)
+	# --- Only offered actions are played and journaled.
+	assert(played.phase == GameController.Phase.HERO_PLAY and played.journal.is_empty())
+	for illegal: Dictionary in [{"kind": "play", "index": 99}, {"kind": "attack_villain"}, {"kind": "move", "to": 3}, {"kind": "cheat"}]:
+		played.perform(illegal)
+	assert(played.journal.is_empty() and played.phase == GameController.Phase.HERO_PLAY)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for i in 3000:

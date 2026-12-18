@@ -205,6 +205,32 @@ static func get_actions(g: GameController) -> Array:
 	return actions
 
 
+## Fields that tell two offered actions apart; the view may add a slot or use_wild,
+## and may leave out a field that only one action of that kind could have.
+const IDENTITY := ["index", "to", "symbol", "id", "use_location", "location"]
+
+
+## Whether `action` is one of the actions get_actions() offers right now, or an action
+## at another location that a remote ability offers (Fernaktion).
+static func offered(g: GameController, action: Dictionary) -> bool:
+	var candidates := get_actions(g)
+	if action.has("location") and g.active_hero() != null and int(action.location) != g.active_hero().location:
+		for symbol in [Sym.ATTACK, Sym.HEROIC, Sym.MOVE]:
+			for option: Dictionary in _remote_action_options(g, symbol):
+				candidates.append(option.value)
+	for a: Dictionary in candidates:
+		if a.get("kind") == action.get("kind") and _same_fields(a, action):
+			return true
+	return false
+
+
+static func _same_fields(offered_action: Dictionary, action: Dictionary) -> bool:
+	for key: String in IDENTITY:
+		if offered_action.has(key) and action.has(key) and str(offered_action[key]) != str(action[key]):
+			return false
+	return true
+
+
 static func _do_action(g: GameController, a: Dictionary) -> void:
 	var h := g.active_hero()
 	if g.phase != GameController.Phase.HERO_ACTIONS and a.get("kind") != "play":

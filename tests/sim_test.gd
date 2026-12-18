@@ -71,6 +71,9 @@ func _test_rapid_attacks() -> void:
 	loc.tokens = [Sym.THUG, Sym.THUG, Sym.THUG, Sym.THUG]
 	game.heroes = [hero]
 	game.locations = [loc]
+	# perform() checks the action against get_actions(), which reads the villain.
+	game.villain = VillainState.new()
+	game.villain.location = -1
 	game.phase = GameController.Phase.HERO_ACTIONS
 	game.turn = {"pool": {Sym.ATTACK: 2, Sym.WILD: 1}, "spent": {}, "pool_spent": {}}
 	game.missions = [{"counter": Sym.THUG, "slots": 6, "progress": 0, "complete": false}]
