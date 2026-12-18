@@ -117,6 +117,11 @@ func _run() -> void:
 	var outdated: Dictionary = row.replay.duplicate(true)
 	outdated.log_md5 = "0"
 	assert(not MatchHistory.replay_matches(db, outdated))
+	var many: Array = []
+	for i in MatchHistory.REPLAYS + 3:
+		many.append({"id": str(i), "replay": {"journal": []}})
+	MatchHistory.trim_replays(many)
+	assert(many.size() == MatchHistory.REPLAYS + 3 and not many[2].has("replay") and many[3].has("replay") and many.back().has("replay"))
 	assert(MatchStats.normalize([row])[0].replay.journal.size() == played.journal.size())
 	var cut := Watch.start_point({"seed": 77, "scenario": row.replay.scenario, "journal": row.replay.journal, "position": 5})
 	assert(cut.journal.size() == 5)

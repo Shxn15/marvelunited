@@ -1,6 +1,9 @@
 class_name MatchHistory
 extends RefCounted
 const PATH := "user://match_history_v1.dat"
+## Matches that keep their replay (move journal); older rows keep only their numbers,
+## so the file stays small however many matches are played.
+const REPLAYS := 50
 
 static func load_history() -> Array:
 	var f := FileAccess.open(PATH,FileAccess.READ)
@@ -58,12 +61,20 @@ static func replay_matches(db: ContentDB, replay: Dictionary) -> bool:
 	return same
 
 
+## Drops the replay of every row but the newest REPLAYS (in place).
+static func trim_replays(history: Array) -> void:
+	for i in maxi(0, history.size() - REPLAYS):
+		if history[i] is Dictionary:
+			history[i].erase("replay")
+
+
 static func record(game: GameController, won: bool) -> void:
 	var history := load_history()
 	var id := match_id(game)
 	if history.any(func(r): return r.id == id):
 		return
 	history.append(row(game, won))
+	trim_replays(history)
 	var f := FileAccess.open(PATH+".tmp",FileAccess.WRITE)
 	if f == null:
 		push_warning("Statistik konnte nicht gespeichert werden.")
