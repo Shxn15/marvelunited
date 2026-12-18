@@ -1,0 +1,388 @@
+{
+  "id": "scarlet_witch_villain",
+  "name": "Scarlet Witch",
+  "expansion": "Witching Hour",
+  "season": "Season 3",
+  "color": "#ef3448",
+  "dashboard": "res://assets/textures/scarlet_witch_villain/dashboard.webp",
+  "dashboard_back": "res://assets/textures/scarlet_witch_villain/dashboard_back.webp",
+  "back": "res://assets/textures/scarlet_witch_villain/back.tres",
+  "description": "Mit Angriff oder Heldentat verwundbar, sobald zwei Missionen erfüllt sind. Jede dritte Krise auf einer Seite beseitigt sie und heilt Scarlet Witch um 2. Sind alle Seiten weg, verliert ihr.",
+  "setup_text": "Legt je 3 Spezialkarten beiseite. Nach jeder Mission darf jeder Held eine davon oben auf sein Deck legen. Possessed by Chthon beginnt.",
+  "ko_text": "Bei K.O. wird der oberste Masterplan aus dem Spiel entfernt. Kein zusätzliches BAM!",
+  "first_card": "scarlet_witch_villain_1",
+  "health": {
+    "2": 2,
+    "3": 2,
+    "4": 2
+  },
+  "bam": {
+    "text": "Je 1 Krise auf die Darkhold-Seiten hier und an beiden Nachbarorten. Jeder Held an diesen Orten wirft 1 Handkarte ab.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "pages"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "1 Krise auf die Bedrohung hier, sonst auf die nächste im Uhrzeigersinn.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "scarlet_witch_villain_1",
+      "name": "Possessed by Chthon",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/1.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, dürfen Helden nicht mit Bedrohungen interagieren.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "possessed"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "scarlet_witch_villain_2",
+      "name": "Broodlings of Chthon",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/2.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held erleidet 1 Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "all"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "scarlet_witch_villain_3",
+      "name": "Darkholders",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/3.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held an einem Ort mit mindestens 1 Handlanger erleidet 1 Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "thugs"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "scarlet_witch_villain_4",
+      "name": "Reality Warping",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/4.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Dreht für jeden Helden seine früheste offene Spezialkarte in der Storyline um.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "flip"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "scarlet_witch_villain_5",
+      "name": "Bending Will",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/5.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Bis zum nächsten Schurkenzug kann kein Held den Ort von Scarlet Witch betreten.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "block"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "scarlet_witch_villain_6",
+      "name": "Conjuring Darkforce",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/6.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held hier und an beiden Nachbarorten wirft 1 Handkarte ab. Scarlet Witch gewinnt für jede abgeworfene Karte 1 Leben, auch über den Startwert hinaus.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "discard"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "scarlet_witch_villain_7",
+      "name": "Growing Power",
+      "move": 0,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/7.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Legt je 1 Krise auf jede Bedrohung ohne Krisenmarker.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "empty"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "scarlet_witch_villain_8",
+      "name": "Masterplan 8",
+      "move": 4,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/8.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_villain_9",
+      "name": "Masterplan 9",
+      "move": 5,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/9.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_villain_10",
+      "name": "Masterplan 10",
+      "move": 3,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/10.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_villain_11",
+      "name": "Masterplan 11",
+      "move": 2,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/11.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_villain_12",
+      "name": "Masterplan 12",
+      "move": 1,
+      "bam": true,
+      "art": "res://assets/textures/scarlet_witch_villain/12.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "darkhold_1",
+      "name": "Darkhold Page",
+      "art": "res://assets/textures/scarlet_witch_villain/threat1.webp",
+      "requirements": {
+        "crisis": 3
+      },
+      "trigger": "constant",
+      "text": "Bei 3 Krisen wird die Seite beseitigt und zählt für die Mission. Scarlet Witch erhält 2 Leben, auch über den Startwert hinaus."
+    },
+    {
+      "id": "darkhold_2",
+      "name": "Darkhold Page",
+      "art": "res://assets/textures/scarlet_witch_villain/threat2.webp",
+      "requirements": {
+        "crisis": 3
+      },
+      "trigger": "constant",
+      "text": "Bei 3 Krisen wird die Seite beseitigt und zählt für die Mission. Scarlet Witch erhält 2 Leben, auch über den Startwert hinaus."
+    },
+    {
+      "id": "darkhold_3",
+      "name": "Darkhold Page",
+      "art": "res://assets/textures/scarlet_witch_villain/threat3.webp",
+      "requirements": {
+        "crisis": 3
+      },
+      "trigger": "constant",
+      "text": "Bei 3 Krisen wird die Seite beseitigt und zählt für die Mission. Scarlet Witch erhält 2 Leben, auch über den Startwert hinaus."
+    },
+    {
+      "id": "darkhold_4",
+      "name": "Darkhold Page",
+      "art": "res://assets/textures/scarlet_witch_villain/threat4.webp",
+      "requirements": {
+        "crisis": 3
+      },
+      "trigger": "constant",
+      "text": "Bei 3 Krisen wird die Seite beseitigt und zählt für die Mission. Scarlet Witch erhält 2 Leben, auch über den Startwert hinaus."
+    },
+    {
+      "id": "darkhold_5",
+      "name": "Darkhold Page",
+      "art": "res://assets/textures/scarlet_witch_villain/threat5.webp",
+      "requirements": {
+        "crisis": 3
+      },
+      "trigger": "constant",
+      "text": "Bei 3 Krisen wird die Seite beseitigt und zählt für die Mission. Scarlet Witch erhält 2 Leben, auch über den Startwert hinaus."
+    },
+    {
+      "id": "darkhold_6",
+      "name": "Darkhold Page",
+      "art": "res://assets/textures/scarlet_witch_villain/threat6.webp",
+      "requirements": {
+        "crisis": 3
+      },
+      "trigger": "constant",
+      "text": "Bei 3 Krisen wird die Seite beseitigt und zählt für die Mission. Scarlet Witch erhält 2 Leben, auch über den Startwert hinaus."
+    }
+  ]
+}

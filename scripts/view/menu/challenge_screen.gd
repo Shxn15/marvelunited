@@ -1,0 +1,122 @@
+extends Control
+## Draft changes locally. Esc discards the draft, even after resetting all rules.
+const Kit := preload("res://scripts/view/stats/stats_kit.gd")
+const Layout := preload("res://scripts/view/selection_layout.gd")
+const MenuSky := preload("res://scripts/view/menu/menu_sky.gd")
+const Rules := preload("res://scripts/core/match_challenges.gd")
+const DECK := ["Alle Karten bleiben im Deck.", "Entfernt die Karte mit einem Joker.", "Entfernt die Karte mit zwei Jokern.", "Entfernt beide Jokerkarten."]
+const MODULES := [
+	["plan_b", "PLAN B", "GUARDIANS OF THE GALAXY REMIX", "Erledigt 12 Handlanger, rettet 12 Zivilisten und beseitigt 6 Bedrohungen. Erfüllt ihr alle drei Missionen, gewinnt ihr sofort. Ihr könnt auch wie gewohnt den Schurken besiegen.", ["thug", "civilian", "threat"]],
+	["endangered_locations", "GEFÄHRDETE ORTE", "RISE OF THE BLACK PANTHER", "Jeder Held wählt zu Beginn einen eigenen Ort. Bei einem Überlauf dort erleidet der zugehörige Held 1 Schaden, egal wo er gerade steht. Gleiche Nummern verbinden Held und Ort.", ["risk1", "risk2", "risk3", "risk4"]],
+	["secret_identity", "GEHEIMIDENTITÄT", "ENTER THE SPIDER-VERSE", "Ein Journalist sieht deine Aktion? Du erhältst 1 Foto pro Zug, außer bei Bewegung. Mit einer Heldentat versetzt du ihn an einen Nachbarort. Bei 3 Fotos erleidest du 1 Schaden und spielst die nächste Karte verdeckt.", ["journalist", "exposure"]]
+]
+var _draft: Dictionary
+var _items: Dictionary = {}
+var _canvas: Control
+var _preview: Control
+var _accept: Callable
+
+
+static func summary(settings: Dictionary) -> String:
+	var index := maxi(0, Rules.LEVELS.find(settings.get("difficulty", "standard")))
+	var count := 0
+	for entry in MODULES:
+		if settings.get(entry[0], false):
+			count += 1
+	return "%s   /   %s" % [Rules.TITLES[index], "Keine Zusatzregeln" if count == 0 else "%d Zusatzregel%s aktiv" % [count, "" if count == 1 else "n"]]
+
+
+func setup(settings: Dictionary, accept: Callable) -> void:
+	name = "ChallengeScreen"
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_draft = settings.duplicate(true)
+	_accept = accept
+	MenuSky.add(self)
+	_canvas = Layout.make_canvas(self)
+	Kit.label(_canvas, "HERAUSFORDERUNGEN", Rect2(70, 32, 1020, 76), 64, Kit.WHITE, Kit.Draft.title)
+	Kit.heading(_canvas, "01    SCHWIERIGKEIT   /   PRO HELDENDECK", Vector2(76, 134), 850)
+	for i in Rules.LEVELS.size():
+		var card := _card(Rules.LEVELS[i], Rect2(74 + i * 365, 181, 352, 128), i)
+		Kit.label(card, str(Rules.TITLES[i]).to_upper(), Rect2(24, 17, 222, 44), 33, Kit.WHITE, Kit.Draft.title)
+		Kit.body(card, DECK[i], Rect2(24, 68, 308, 56), 17)
+		for j in 4:
+			Kit.box(card, Rect2(236 + 20*j, 30, 15, 18), Kit.GOLD if j <= i else Kit.EDGE, Color.TRANSPARENT, 2)
+	Kit.heading(_canvas, "02    ZUSATZREGELN   /   FREI KOMBINIERBAR", Vector2(76, 350), 850)
+	for i in MODULES.size():
+		var entry: Array = MODULES[i]
+		var card := _card(entry[0], Rect2(74 + i * 487, 397, 474, 310), i + 4)
+		Kit.label(card, entry[2], Rect2(26, 22, 370, 23), 17, Kit.GOLD)
+		Kit.label(card, entry[1], Rect2(25, 50, 416, 52), 38, Kit.WHITE, Kit.Draft.title)
+		Kit.body(card, entry[3], Rect2(26, 110, 423, 155), 18, Kit.WHITE)
+		for j in entry[4].size():
+			var icon := load("res://assets/textures/tokens/%s.svg" % entry[4][j]) as Texture2D
+			HudSkin.picture(card, icon, Rect2(26 + j * 47, 251, 42, 42)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var art := Kit.button(card, "KARTE ANSEHEN", Rect2(286, 252, 162, 38), 15, "flat")
+		art.pressed.connect(_show_print.bind(entry[0]))
+	Kit.box(_canvas, Rect2(74, 719, 1448, 48), Kit.DEEP, Color.TRANSPARENT, 6)
+	Kit.body(_canvas, "Plan B setzt die drei Basismissionen voraus und pausiert in der Kampagne und bei den Sinister Six.", Rect2(97, 732, 1400, 29), 17)
+	Kit.button(_canvas, "ZURÜCK", Rect2(74, 794, 186, 62), 21, "flat").pressed.connect(queue_free)
+	Kit.button(_canvas, "ZURÜCKSETZEN", Rect2(276, 794, 220, 62), 20).pressed.connect(func():
+		_draft.clear()
+		_refresh())
+	Kit.button(_canvas, "ÜBERNEHMEN", Rect2(1016, 794, 220, 62), 21).pressed.connect(_apply.bind(false))
+	Kit.button(_canvas, "TEAM WÄHLEN", Rect2(1252, 794, 270, 62), 24, "gold").pressed.connect(_apply.bind(true))
+	_refresh()
+
+
+func _card(key: String, rect: Rect2, i: int) -> Button:
+	var b := Kit.button(_canvas, "", rect, 18)
+	b.name = key
+	b.pressed.connect(_toggle.bind(key))
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var rim := Kit.box(b, Rect2(Vector2.ZERO, rect.size), Color("#10345688"), Kit.GOLD, 9)
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var flag := Kit.label(b, "", Rect2(rect.size.x - 115, 18, 88, 30), 20, Kit.GOLD, Kit.Draft.title, true)
+	flag.visible = i >= 4
+	_items[key] = [rim, flag]
+	Kit.appear(b, 0.035 * i)
+	return b
+
+
+func _refresh() -> void:
+	for key in _items:
+		var active: bool = key == _draft.get("difficulty", "standard") or _draft.get(key, false)
+		_items[key][0].visible = active
+		_items[key][1].text = "AKTIV" if active else "AUS"
+		_items[key][1].modulate = Color.WHITE if active else Kit.PALE
+		_items[key][0].get_parent().modulate = Color.WHITE if active else Color("#c4d2ec")
+
+
+func _toggle(key: String) -> void:
+	if key in Rules.LEVELS:
+		_draft.difficulty = key
+	else:
+		_draft[key] = not _draft.get(key, false)
+	_refresh()
+	Kit.appear(_items[key][0], 0, 4)
+
+
+func _apply(play: bool) -> void:
+	_accept.call(_draft, play)
+	queue_free()
+
+
+func _show_print(key: String) -> void:
+	_preview = Kit.button(_canvas, "", Rect2(0, 0, 1600, 900), 18, "flat")
+	_preview.pressed.connect(_preview.queue_free)
+	var shade := Kit.box(_preview, Rect2(0, 0, 1600, 900), Color("#020b1aef"), Color.TRANSPARENT, 0)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var art := HudSkin.picture(_preview, load("res://assets/textures/challenges/%s.webp" % key), Rect2(512, 46, 576, 752))
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	Kit.appear(art)
+	Kit.label(_preview, "ZUM SCHLIESSEN KLICKEN", Rect2(0, 812, 1600, 44), 24, Kit.WHITE, Kit.Draft.title, true)
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if is_instance_valid(_preview):
+			_preview.queue_free()
+		else:
+			queue_free()

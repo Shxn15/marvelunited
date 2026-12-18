@@ -5,6 +5,7 @@ const SAVE_PATH := "user://partie_v1.save"
 const AUDIO_CONFIG := "user://sound_settings.cfg"
 var next_gauntlet: Dictionary = {}
 var open_gauntlet := false
+var restart_challenges := {}
 var restart_campaign: Dictionary = {}
 var restart_ids: Array = []
 var restart_villain := ""

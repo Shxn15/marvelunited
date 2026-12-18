@@ -61,6 +61,8 @@ func build(game: GameController) -> void:
 	for col in ORDER.size():
 		var x := (col-1)*2.5
 		var reward: String = REWARDS[col]
+		if col == 2 and game.challenges.plan_b:
+			reward = "PLAN B\nSofortiger Sieg"
 		if col == 1 and v.invulnerable:
 			reward = "Obersten Masterplan\nentfernen"
 		rewards.append(BoardMesh.label(self,reward,Vector3(x,-0.035,0.68),0.225,2.02,TableStyle.INK))
@@ -79,6 +81,9 @@ func _build_mission(m: Dictionary) -> void:
 	card.position = Vector3((col-1)*2.50,0.02,2.67)
 	cards[m.counter] = card
 	BoardMesh.contact(card,Vector2(2.42,3.21),Vector3(0.02,-0.075,0.07),0.08,0.12,0.75)
+	if m.slots in [6, 12]:
+		_plan_b(card, m)
+		return
 	BoardMesh.plate(card,CARD_SIZE,Vector3.ZERO,CARD_CUT,Color.WHITE,
 		load("res://assets/textures/dashboard/%s.svg" % m.counter))
 	BoardMesh.label(card,TITLES[col],Vector3(0,0.052,-0.88),0.31,1.97,TableStyle.INK)
@@ -91,6 +96,21 @@ func _build_mission(m: Dictionary) -> void:
 			(-0.15 if columns == 2 else -0.33)+floori(float(i)/columns)*step)
 		BoardMesh.plate(card,Vector3(side,0.012,side),at,0.065,Color("#fffdf8"))
 		markers.append(BoardMesh.decal(card,Vector2.ONE*side,at+Vector3.UP*0.02,TOKENS[m.counter]))
+	slots[m.counter] = markers
+
+
+func _plan_b(card: Node3D, m: Dictionary) -> void:
+	var print_art := load("res://assets/textures/challenges/plan_b_%s.webp" % m.counter) as Texture2D
+	BoardMesh.plate(card, CARD_SIZE, Vector3.ZERO, CARD_CUT, Color.WHITE, print_art)
+	var markers := []
+	var columns := 2 if m.slots == 6 else 3
+	var side := 0.81 if columns == 2 else 0.57
+	for i in m.slots:
+		var row := floori(float(i)/columns)
+		var x: float = (i % columns - (columns - 1) * 0.5) * (0.95 if columns == 2 else 0.67)
+		var y := (0.27 + row * 0.27) if columns == 2 else (0.245 + row * 0.196)
+		var at := Vector3(x, 0.07, (y - 0.5) * CARD_SIZE.z)
+		markers.append(BoardMesh.decal(card, Vector2.ONE * side, at, TOKENS[m.counter]))
 	slots[m.counter] = markers
 
 

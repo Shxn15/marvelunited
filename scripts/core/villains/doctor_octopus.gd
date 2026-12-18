@@ -27,6 +27,8 @@ func _evacuate(g: GameController, loc: LocationState, first: int) -> void:
 	g.crisis_tokens.erase(loc)
 	if loc.threat:
 		g.crisis_tokens.erase(loc.threat)
+	g.challenges.press.erase(loc)
+	g.challenges.links.erase(loc)
 	g.locations.erase(loc)
 	for i in g.locations.size():
 		g.locations[i].index = i

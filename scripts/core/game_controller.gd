@@ -51,6 +51,7 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	var hero_ids: Array = scenario.get("heroes", [])
 	var vdef: Dictionary = db.villains[scenario.get("villain", "")]
 	villain = VillainState.from_dict(vdef, hero_ids.size())
+	challenges.configure(scenario, vdef)
 
 	# 3) Bedrohungen mischen, je eine pro Ort
 	var threats: Array = []
@@ -69,9 +70,10 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	var start_loc := (villain.location + locations.size() / 2) % locations.size()
 	for i in hero_ids.size():
 		var h := HeroState.from_dict(db.heroes[hero_ids[i]], i)
+		challenges.prepare_deck(h)
 		h.deck.shuffle(rng)
 		h.location = start_loc
-		h.draw_cards(int(scenario.get("starting_hand", 3)))
+		villain.behaviour.prepare_hand(self, h, int(scenario.get("starting_hand", 3)))
 		heroes.append(h)
 
 	# 6) Missionen
@@ -80,13 +82,14 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 			"id": str(m.get("id", "")),
 			"name": str(m.get("name", "")),
 			"counter": str(m.get("counter", "")),
-			"slots": int(m.get("slots", 1)),
+			"slots": int(challenges.SLOTS[m.counter]) if challenges.plan_b else int(m.get("slots", 1)),
 			"progress": 0,
 			"complete": false,
 		})
 
 	VillainRules.setup(self, threats, start_loc)
 	gauntlet.setup(self)
+	challenges.setup(self)
 	var start_name: String = locations[villain.location].name if villain.in_play else "der Brettmitte"
 	log_msg("[b]Spielaufbau abgeschlossen.[/b] %s startet in %s." % [villain.name, start_name])
 
@@ -225,6 +228,9 @@ func _lose(reason: String) -> void:
 func _win(reason: String) -> void:
 	if game_over:
 		return
+	if has_threat_rule("no_win"):
+		log_msg("  Diversion verhindert den Sieg, solange diese Bedrohung im Spiel ist.")
+		return
 	game_over = true
 	won = true
 	game_over_reason = reason
@@ -327,6 +333,7 @@ func _start_hero_turn() -> void:
 	turn = {}
 	if training_mode() and h.hand.is_empty() and h.deck.is_empty():
 		var fresh := HeroState.from_dict(db.heroes[h.id], h.index)
+		challenges.prepare_deck(fresh)
 		h.deck = fresh.deck
 		h.draw_cards(3)
 	if h.hand.is_empty() and h.deck.is_empty():
@@ -394,7 +401,7 @@ func _play_card(index: int) -> void:
 	var h := active_hero()
 	var card: HeroCard = h.hand.pop_at(index)
 	var entry := {"type":"hero", "card":card, "hero":h}
-	if locations[h.location].has_passive("face_down") or (villain.hero_crisis_play == "face_down" and crisis_tokens.has(h)):
+	if challenges.concealed.erase(h) or locations[h.location].has_passive("face_down") or (villain.hero_crisis_play == "face_down" and crisis_tokens.has(h)):
 		entry.facedown = true
 		if villain.hero_crisis_play == "face_down":
 			crisis_tokens.erase(h)
@@ -430,6 +437,7 @@ func _play_card(index: int) -> void:
 	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
 	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster", "psionic_field", "orb_agamotto", "astral_projection", "empathic_manipulation", "elongation", "appearance_alteration", "master_marksman", "martial_artist", "moon_knight_suit", "enhanced_senses"]:
 		turn["special_used"] = true
+		challenges.observe(self, "special")
 		log_msg("  Aktiver Spezialeffekt: " + card.special_text)
 		queue_effects(card.special_effects, {"hero":h,"location":h.location})
 

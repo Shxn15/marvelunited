@@ -42,6 +42,8 @@ func _ready() -> void:
 	if not _session.restart_ids.is_empty():
 		var ids := _session.restart_ids.duplicate()
 		db.scenario.villain = _session.restart_villain
+		db.scenario["challenges"] = _session.restart_challenges.duplicate(true)
+		_session.restart_challenges.clear()
 		db.scenario["training"] = _session.restart_training
 		db.scenario["location_pool"] = _session.restart_location_pool.duplicate()
 		if _session.restart_campaign.has("gauntlet"):
@@ -243,6 +245,7 @@ func _restart_same() -> void:
 	# The training room may have swapped heroes since the start.
 	_session.restart_ids = game.heroes.map(func(h: HeroState) -> String: return h.id) if game.training_mode() else game.scenario.heroes.duplicate()
 	_session.restart_villain = game.villain.id
+	_session.restart_challenges = game.scenario.get("challenges", {}).duplicate(true)
 	_session.restart_training = game.training_mode()
 	_session.restart_location_pool = game.scenario.get("location_pool", []).duplicate()
 	get_tree().reload_current_scene()

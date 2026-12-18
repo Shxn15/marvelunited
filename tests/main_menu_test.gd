@@ -17,6 +17,22 @@ func _run() -> void:
 	var s = scene._selection
 	var menu: Control = s.get_node("MainMenu")
 	assert(menu.visible and menu.get_index() == s.get_child_count() - 1)
+	# Draft settings stay local until the user applies them.
+	var launch := menu.find_child("Challenges",true,false) as Button
+	launch.pressed.emit()
+	var screen = menu.get_node("ChallengeScreen")
+	screen._toggle("hard")
+	screen._toggle("secret_identity")
+	assert(not s._db.scenario.has("challenges"))
+	screen._apply(false)
+	await _frames()
+	assert(s._db.scenario.challenges == {"difficulty":"hard","secret_identity":true})
+	launch.pressed.emit()
+	screen = menu.get_node("ChallengeScreen")
+	screen._toggle("plan_b")
+	screen.queue_free()
+	await _frames()
+	assert(not s._db.scenario.challenges.has("plan_b"))
 	# SPIELEN: normal selection.
 	menu._play()
 	await create_timer(0.4).timeout

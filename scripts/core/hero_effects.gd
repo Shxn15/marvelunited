@@ -71,6 +71,8 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 				if not game.heroes.any(func(h): return h != hero and not h.ko):
 					return "Kein anderer aktiver Held verfügbar."
 			"swap_threats":
+				if game.villain.behaviour.protects_threats(game):
+					return "Offener Masterplan schützt die Bedrohungen."
 				if game.locations.filter(func(l): return l.has_active_threat()).size() < 2:
 					return "Es sind weniger als zwei Bedrohungen im Spiel."
 			"delay_villain":
@@ -209,7 +211,7 @@ static func _remote_attack(game: GameController, p: Dictionary, ctx: Dictionary)
 static func _destinations(game: GameController, hero: HeroState) -> Array:
 	var options := []
 	for loc in game.locations:
-		if loc.index != hero.location:
+		if loc.index != hero.location and loc.index != game.villain.behaviour.blocked_location(game):
 			options.append({"label":loc.name,"value":loc.index})
 	return options
 
@@ -281,7 +283,7 @@ static func _draw_to_hand_size(game: GameController, p: Dictionary, ctx: Diction
 	var draw := func(n: int):
 		var drawn := hero.draw_cards(n)
 		game.log_msg("  %s zieht %d Karte(n)." % [hero.name, drawn])
-	game.ask("Regeneration · Karten ziehen?", options, draw, hero, "option")
+	game.ask("%s · Karten ziehen?" % p.get("title","Regeneration"), options, draw, hero, "option")
 
 
 ## Iron Fist: each attack can choose a fresh target in the allowed area.
@@ -332,6 +334,8 @@ static func _heroic_targets(game: GameController, hero: HeroState, loc: Location
 	cost = game._threat_cost(loc, Sym.HEROIC)
 	if cost > 0 and cost <= amount:
 		options.append({"label":loc.threat.name,"value":"threat"})
+	if game.villain.behaviour.heroic_damage() and game.villain.location == loc.index and game.can_damage_villain():
+		options.append({"label":"%s 1 Schaden" % game.villain.name,"value":"heroic_hit"})
 	if game.villain.hostages > 0 and game.villain.location == loc.index and amount >= 2:
 		options.append({"label":"Geisel befreien","value":"hostage"})
 	if game.villain.protected_by_location_crises and loc.tokens.is_empty() and game.crisis_tokens.has(loc):
@@ -372,6 +376,8 @@ static func _heroic_at(game: GameController, hero: HeroState, i: int, amount: in
 						game.cue({"kind":"heroic_drop","location":i,"stamp":stamp,"cleared":done,"symbol":Sym.HEROIC})
 					if done:
 						game._threat_cleared(loc)
+			"heroic_hit":
+				game.damage_villain(1)
 			"hostage":
 				spent = 2
 				game.villain.hostages -= 1
@@ -389,7 +395,8 @@ static func _one_move(game: GameController, hero: HeroState) -> void:
 	var options := [{"label":"Nicht bewegen","value":-1}]
 	if not game.locations[hero.location].has_passive("entangling_trap"):
 		for i in game.neighbors(hero.location):
-			options.append({"label":game.locations[i].name,"value":i})
+			if i != game.villain.behaviour.blocked_location(game):
+				options.append({"label":game.locations[i].name,"value":i})
 	if game.gauntlet.can_spend_special(game, hero, Sym.MOVE):
 		options.append({"label":"Power-up laden","value":-2})
 	if game.six:

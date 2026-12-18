@@ -85,3 +85,36 @@ func crisis_target(_g: GameController, loc: LocationState) -> LocationState:
 
 func changes_ring() -> bool:
 	return false
+
+
+## Deck setup may schedule choices before the opening draw.
+func prepare_hand(g: GameController, h: HeroState, count: int) -> void:
+	h.draw_cards(count)
+
+
+func on_mission(_g: GameController) -> void:
+	pass
+
+
+func protects_threats(_g: GameController) -> bool:
+	return false
+
+
+func blocked_location(_g: GameController) -> int:
+	return -1
+
+
+func heroic_damage() -> bool:
+	return false
+
+
+func start_plan() -> void:
+	pass
+
+
+func plan_returned(_g: GameController, _entry: Dictionary) -> void:
+	pass
+
+
+func on_clear(_g: GameController) -> void:
+	pass

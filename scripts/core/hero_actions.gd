@@ -26,10 +26,11 @@ static func move_targets(g: GameController) -> Dictionary:
 	if g.is_busy() or g.phase != GameController.Phase.HERO_ACTIONS:
 		return {}
 	var budget := remaining(g, Sym.MOVE) + remaining(g, Sym.WILD)
-	var targets := ActionRules.move_targets(g.locations, g.active_hero().location, budget)
+	var blocked := g.villain.behaviour.blocked_location(g)
+	var targets := ActionRules.move_targets(g.locations, g.active_hero().location, budget, blocked)
 	if g.turn.get("astral_projection", false):
 		for loc in g.locations:
-			if loc.index == g.active_hero().location:
+			if loc.index in [g.active_hero().location, blocked]:
 				continue
 			for origin in g.neighbors(loc.index):
 				var cost := 2 if g.locations[origin].has_passive("entangling_trap") else 1
@@ -50,7 +51,7 @@ static func _can_free_hostage(g: GameController, h: HeroState) -> bool:
 static func _threat_cost(g: GameController, loc: LocationState, sym: String) -> int:
 	if sym == Sym.ATTACK and g.turn.get("no_attack_actions", false):
 		return 0
-	if not loc.has_active_threat() or sym not in Sym.ACTIONS:
+	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or sym not in Sym.ACTIONS:
 		return 0
 	if loc.threat.henchman:
 		if sym == Sym.HEROIC:
@@ -122,6 +123,7 @@ static func _update_hunter_slot(g: GameController, loc_index: int, slot: int) ->
 
 ## Kartensymbol vor Joker, erst danach gespeicherte Aktionsmarker verbrauchen.
 static func _pay(g: GameController, sym: String, prefer_wild := false) -> String:
+	g.challenges.observe(g, sym)
 	if sym == Sym.ATTACK:
 		g.turn["attack_action_used"] = true
 	return ActionRules.pay(g.turn, g.active_hero().tokens, sym, prefer_wild)
@@ -167,6 +169,11 @@ static func get_actions(g: GameController) -> Array:
 			actions.append({"kind":"attack_thug", "slot":slot, "cost":_paid_person_cost(g, loc, Sym.THUG, slot), "label":"Angriff · Handlanger besiegen"})
 		if g.villain.location == h.location and g.can_damage_villain():
 			actions.append({"kind": "attack_villain", "label": "Angriff: %s %d Schaden" % [g.villain.name, _hunter_multiplier(g, loc, "villain")]})
+	if _pool_has(g, Sym.HEROIC):
+		if g.challenges.secret and not g.challenges.press.is_empty():
+			actions.append({"kind":"journalist", "label":"Journalist versetzen"})
+		if g.villain.location == h.location and g.villain.behaviour.heroic_damage() and g.can_damage_villain():
+			actions.append({"kind":"heroic_hit", "label":"Heldentat · %s 1 Schaden" % g.villain.name})
 	if _can_remove(g, loc, Sym.CIVILIAN, Sym.HEROIC):
 		actions.append({"kind":"rescue", "cost":_person_cost(g, loc, Sym.CIVILIAN), "label":"Heldentat · Zivilist retten"})
 	if _can_free_hostage(g, h):
@@ -227,6 +234,7 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			if a.kind == "weak_spot" and h.location == m.location and m.needs(s) >= 0:
 				if s == Sym.ATTACK:
 					g.turn.attack_action_used = true
+				g.challenges.observe(g, s)
 				ActionRules.pay(g.turn, h.tokens, s, wild, true)
 				g.six.contribute(g, id, s)
 			elif a.kind == "six_attack" and s == Sym.ATTACK and m.vulnerable() and _action_reaches(g, m.location, s, "attack_villain"):
@@ -238,6 +246,7 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			if symbol in Sym.ACTIONS and g.gauntlet.needs(symbol) and _pool_has(g, symbol):
 				if symbol == Sym.ATTACK:
 					g.turn["attack_action_used"] = true
+				g.challenges.observe(g, symbol)
 				ActionRules.pay(g.turn, h.tokens, symbol, wild, true)
 				g.gauntlet.contribute(g, symbol)
 		"move":
@@ -303,6 +312,13 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 				var source := _pay(g, symbol, wild)
 				g.remove_crisis(loc)
 				g.log_msg("  %s%s entfernt 1 Krise in %s." % [Sym.label(symbol), source, loc.name])
+		"journalist":
+			g.challenges.interview(g, wild)
+		"heroic_hit":
+			var target := int(a.get("location", h.location))
+			if g.villain.behaviour.heroic_damage() and g.villain.location == target and _action_reaches(g, target, Sym.HEROIC, a.kind) and _pool_has(g, Sym.HEROIC) and g.can_damage_villain():
+				_pay(g, Sym.HEROIC, wild)
+				g.damage_villain(1)
 		"attack_villain":
 			var target := int(a.get("location", h.location))
 			if _pool_has(g, Sym.ATTACK) and g.villain.location == target and _action_reaches(g, target, Sym.ATTACK, a.kind) and g.can_damage_villain():
@@ -339,6 +355,7 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 					g._threat_cleared(loc)
 		"special":
 			if special_unavailable_reason(g).is_empty():
+				g.challenges.observe(g, "special")
 				g.turn["special_used"] = true
 				g.log_msg("  Spezialeffekt: %s" % g.turn["card"].special_text)
 				g.queue_effects(g.turn["card"].special_effects, {"hero": h, "location": h.location})
@@ -360,6 +377,8 @@ static func _use_location(g: GameController, loc: LocationState, h: HeroState) -
 
 
 static func move_hero(g: GameController, h: HeroState, to: int, note := "") -> void:
+	if to == g.villain.behaviour.blocked_location(g):
+		return
 	var origin := h.location
 	h.location = to
 	g.log_msg("  %s bewegt sich nach %s%s." % [h.name, g.locations[to].name, note])
@@ -398,6 +417,8 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 				options.append({"label":loc.name + " · " + a.label,"value":a})
 		if symbol == Sym.ATTACK and _action_reaches(g, index,symbol,"attack_villain") and g.villain.location == index and g.can_damage_villain():
 			options.append({"label":loc.name + " · " + g.villain.name,"value":{"kind":"attack_villain","location":index}})
+		if symbol == Sym.HEROIC and g.villain.behaviour.heroic_damage() and _action_reaches(g,index,symbol,"heroic_hit") and g.villain.location == index and g.can_damage_villain():
+			options.append({"label":loc.name + " · " + g.villain.name,"value":{"kind":"heroic_hit","location":index}})
 		if symbol == Sym.HEROIC and _action_reaches(g, index,symbol,"free_hostage") and g.villain.location == index and g.villain.hostages > 0 and budget >= 2:
 			options.append({"label":loc.name + " · Entführten retten","value":{"kind":"free_hostage","location":index}})
 		if _action_reaches(g, index,symbol,"threat"):

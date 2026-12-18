@@ -62,8 +62,11 @@ func _init() -> void:
 	g.resolve_choice(0)
 	g.resolve_choice(0)
 	assert(g.remaining(Sym.MOVE) == 2 and g.move_targets().size() == 4)
-	_new_card(0,"iron_man_06")
-	assert(g.active_hero().hand.size() == 3)
+	for n in 3:
+		_new_card(0,"iron_man_06")
+		assert(g.pending.options.size() == 3)
+		g.resolve_choice(n)
+		assert(g.active_hero().hand.size() == 1 + n)
 	for option in 2:
 		_new_card(1,"black_widow_10")
 		assert(g.pending.kind == "masterplan")

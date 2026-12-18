@@ -13,6 +13,8 @@ static func _move_other_adjacent(game: GameController, _p: Dictionary, ctx: Dict
 	var choose := func(other: HeroState):
 		var options := []
 		for i in game.neighbors(other.location):
+			if i == game.villain.behaviour.blocked_location(game):
+				continue
 			options.append({"label": game.locations[i].name, "value": i})
 		game.ask("I Am Groot? · Zielort", options, func(i: int): game.move_hero(other, i), hero, "location")
 	game.ask("I Am Groot? · Anderen Helden wählen", HeroEffects._other_options(game, hero), choose, hero, "hero")

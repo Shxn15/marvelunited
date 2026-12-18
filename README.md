@@ -397,3 +397,20 @@ Die UI-Metadaten kommen optional aus `teams` (Array), `expansion` (String) und `
 ## Persönliche Schrift und Treffergeräusche
 
 Agency FB Bold (`assets/fonts/AgencyFB-Bold.ttf`) und die drei Treffergeräusche (`assets/audio/punch_1.mp3` bis `punch_3.mp3`) sind standardmäßig im Spiel enthalten, auch im Windows-Export. Optional lassen sich die Dateien lokal in `user://custom_assets/` überschreiben (Windows: `%APPDATA%/Godot/app_userdata/Marvel United – Storyline Heroes/custom_assets/`). Gedruckte Kartenbilder bleiben unverändert.
+
+### Herausforderungen und Set-Filter
+
+Unter **Herausforderungen** im Hauptmenü wählst du den Schwierigkeitsgrad und kombinierst die gewünschten Zusatzregeln. **Team wählen** übernimmt die Auswahl und öffnet direkt die Heldenauswahl. **Übernehmen** zeigt die gewählten Einstellungen im Hauptmenü. Die laufende Partie übernimmt sie auch beim Fortsetzen und Neustarten.
+
+| Schwierigkeit | Entfernte Karten pro Held |
+| --- | --- |
+| Standard | Keine |
+| Moderat | Eine Karte mit einem Joker |
+| Schwer | Eine Karte mit zwei Jokern |
+| Heroisch | Je eine dieser beiden Karten |
+
+- **Plan B** ersetzt die drei Basismissionen. Ihr könnt den Schurken besiegen oder alle drei Missionen erfüllen. Dafür müsst ihr 12 Handlanger besiegen, 12 Zivilisten retten und 6 Bedrohungen beseitigen. Bei den Sinister Six und im Infinity Gauntlet bleiben die moduseigenen Missionen aktiv.
+- **Gefährdete Orte** verbindet jeden Helden mit einem anderen Ort. Die Nummern auf dem Brett zeigen, wer dort bei einem Überlauf 1 Schaden erleidet.
+- **Geheimidentität** legt Journalisten auf das Brett. Wer vor ihren Augen eine Aktion oder einen Spezialeffekt ausführt, erhält höchstens ein Foto pro Zug. Bewegung und Ortseffekte am Zugende sind sicher. Eine Heldentat versetzt einen beliebigen Journalisten an einen seiner Nachbarorte. Das dritte Foto verursacht 1 Schaden. Die nächste Karte wird verdeckt gespielt, die Symbole der vorherigen Heldenkarte bleiben nutzbar.
+
+In der Helden- und Schurkenauswahl findest du unter **Filter → Set** auch Tales of Asgard, Guardians of the Galaxy Remix, Rise of the Black Panther und Enter the Spider-Verse. Die Schurkin **Scarlet Witch** findest du in Witching Hour. Ihre Heldinnenversion hat ein eigenes Deck.

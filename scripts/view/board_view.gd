@@ -417,7 +417,7 @@ func _release(pos: Vector2) -> void:
 				return
 	if _over_puck(pos,villain_puck):
 		for action in game.get_actions():
-			if action.kind == "attack_villain":
+			if action.kind in ["attack_villain", "heroic_hit"]:
 				game.perform(action)
 				return
 	if idx == hero.location:
@@ -514,6 +514,7 @@ func sync(animate := true) -> void:
 			old.queue_free()
 	for i in location_views.size():
 		location_views[i].refresh(game.locations[i], int(game.crisis_tokens.get(game.locations[i], 0)))
+	preload("res://scripts/view/challenge_markers.gd").sync(game, location_views, hero_pucks)
 	_core.refresh(game)
 	villain_puck.visible = _villain_visible(_inspect)
 	if not game.villain.in_play and game.villain.absent_on_dashboard:

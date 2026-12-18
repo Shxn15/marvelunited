@@ -12,6 +12,8 @@ static func _grow(game: GameController, _p: Dictionary, ctx: Dictionary) -> void
 	var h: HeroState = ctx.hero
 	var options := []
 	for i in game.neighbors(h.location):
+		if i == game.villain.behaviour.blocked_location(game):
+			continue
 		options.append({"label":game.locations[i].name,"value":i})
 	if game.gauntlet.can_spend_special(game, h, Sym.MOVE):
 		options.append({"label":"Bewegung fürs Power-up ausgeben", "value":-1})

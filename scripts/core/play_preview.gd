@@ -20,7 +20,7 @@ static func preview(g: GameController, index: int) -> Dictionary:
 	var card: HeroCard = hero.hand[index]
 	var loc: LocationState = g.locations[hero.location]
 	var entry := {"type": "hero", "card": card, "hero": hero}
-	var facedown := loc.has_passive("face_down") or (g.villain.hero_crisis_play == "face_down" and g.crisis_tokens.has(hero))
+	var facedown := g.challenges.concealed.has(hero) or loc.has_passive("face_down") or (g.villain.hero_crisis_play == "face_down" and g.crisis_tokens.has(hero))
 	if facedown:
 		entry.facedown = true
 	var own := GameController.story_symbols(entry)
@@ -68,7 +68,7 @@ static func _symbol(action: Dictionary) -> String:
 			return Sym.MOVE
 		"attack_thug", "attack_villain":
 			return Sym.ATTACK
-		"rescue", "free_hostage":
+		"rescue", "free_hostage", "journalist", "heroic_hit":
 			return Sym.HEROIC
 		"threat", "weak_spot", "six_attack", "reveal_threat", "clear_crisis", "power_up", "remote_action", "marksman_convert":
 			return str(action.get("symbol", ""))

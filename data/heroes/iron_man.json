@@ -77,11 +77,12 @@
       ],
       "art": "res://assets/heroes/iron_man/cards/06.webp",
       "special": {
-        "text": "Ziehe Karten, bis du drei auf der Hand hast.",
+        "text": "Du darfst Karten ziehen, bis du drei auf der Hand hast.",
         "effects": [
           {
-            "op": "draw_to",
-            "amount": 3
+            "op": "draw_to_hand_size",
+            "limit": 3,
+            "title": "Aufladen"
           }
         ]
       }

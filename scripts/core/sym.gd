@@ -16,6 +16,7 @@ const CIVILIAN := "civilian"
 const THUG := "thug"
 
 const LABELS := {
+	"crisis": "Krise",
 	MOVE: "Bewegung",
 	ATTACK: "Angriff",
 	HEROIC: "Heldentat",

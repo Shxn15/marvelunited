@@ -45,7 +45,7 @@ static func _record_rescue_civilian(g: GameController, loc_index: int, slot: int
 ## Both paid attacks and card effects pass through here. Snapshot each hit
 ## before a multi-hit special can reduce the same henchman to zero.
 static func contribute_threat(g: GameController, loc: LocationState, symbol: String) -> bool:
-	if not loc.has_active_threat() or not loc.threat.needs(symbol) or (loc.threat.henchman and not g.can_hit_henchman(loc)):
+	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or not loc.threat.needs(symbol) or (loc.threat.henchman and not g.can_hit_henchman(loc)):
 		return false
 	var done := loc.threat.contribute(symbol)
 	if not g.comic_animations and loc.threat.henchman and symbol == Sym.ATTACK:
@@ -71,6 +71,7 @@ static func _threat_cleared(g: GameController, loc: LocationState) -> void:
 		g._add_steps([g.gauntlet.assign_threat.bind(g, loc.index)])
 	else:
 		_mission_progress(g, "threat",loc.index,-1)
+	g.villain.behaviour.on_clear(g)
 
 
 static func damage_villain(g: GameController, amount: int) -> void:
@@ -82,7 +83,7 @@ static func damage_villain(g: GameController, amount: int) -> void:
 		g.log_msg("  Decoys verhindert 1 Schaden.")
 		if amount <= 0:
 			return
-	if tile.has_passive("wings"):
+	if tile.has_passive("wings") and not g.turn.get("precision_shot", false):
 		amount = 1
 	if not g.turn.get("precision_shot", false) and not g.turn.get("armor_used", false) and (g.has_threat_rule("super_tough") or g.locations[g.villain.location].has_passive("masterful_fighter")):
 		g.turn["armor_used"] = true
@@ -127,6 +128,10 @@ static func complete_mission(g: GameController, m: Dictionary) -> void:
 	m["complete"] = true
 	g.missions_completed += 1
 	g.log_msg("[color=#81c784][b]Mission erfuellt: %s![/b][/color]" % m["name"])
+	if g.challenges.plan_b and g.missions_completed == 3:
+		g._win("Plan B · Alle drei Missionen sind erfüllt!")
+		return
+	g.villain.behaviour.on_mission(g)
 	if g.missions_completed == 3 and g.gauntlet.enabled and not g.gauntlet.finale:
 		g.gauntlet.unlock(g, g.gauntlet.bonus)
 	var rewards: Array = g.scenario.get("mission_rewards", [])
@@ -148,6 +153,8 @@ static func complete_mission(g: GameController, m: Dictionary) -> void:
 ## applies it (an invulnerable villain loses a master plan instead of the second
 ## reward; the Gauntlet adds a Power-up with the third). Read-only, for the view.
 static func reward_text(g: GameController, number: int) -> String:
+	if g.challenges.plan_b and number == 3:
+		return "Plan B erfüllt. Sofortiger Sieg!"
 	var index := number - 1
 	var text := ""
 	if index == 1 and g.villain != null and g.villain.invulnerable:

@@ -124,7 +124,11 @@ static func portrait(id: String) -> Texture2D:
 	var region := "res://assets/textures/%s/back.tres" % id
 	if ResourceLoader.exists(region):
 		var atlas: AtlasTexture = load(region)
-		return ImageTexture.create_from_image(atlas.get_image())
+		# Atlas crops can inherit blank mip levels, making small portraits black.
+		var pixels := atlas.get_image()
+		pixels.clear_mipmaps()
+		pixels.generate_mipmaps()
+		return ImageTexture.create_from_image(pixels)
 	return hero_texture(id, "portrait.webp")
 
 

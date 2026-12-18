@@ -66,6 +66,7 @@ static func _restore_turn(g: GameController, previous: GameController.Phase) -> 
 
 static func _play_plan(g: GameController) -> void:
 	g.phase = GameController.Phase.VILLAIN
+	g.villain.behaviour.start_plan()
 	if _claim_marker(g, g._play_plan):
 		return
 	var card := _draw_plan(g)
@@ -122,8 +123,8 @@ static func _resolve_revealed_plan(g: GameController, card: MasterPlanCard) -> v
 	g._add_steps([
 		g._villain_move.bind(card),
 		g._villain_bam.bind(card),
-		g._villain_spawn.bind(card),
-		g._villain_special.bind(card),
+		g._villain_special.bind(card) if card.special_before_spawn else g._villain_spawn.bind(card),
+		g._villain_spawn.bind(card) if card.special_before_spawn else g._villain_special.bind(card),
 		g._end_plan,
 	])
 
@@ -242,6 +243,7 @@ static func place_token(g: GameController, loc_index: int, token: String, spawn_
 		for step in g.locations.size():
 			if g.locations[loc_index].free_slots() > 0:
 				break
+			g.challenges.overflow(g, g.locations[loc_index], overflowed)
 			loc_index = (loc_index + 1) % g.locations.size()
 	if _blocks_plan_spawn(g, loc_index, token):
 		return
@@ -265,6 +267,7 @@ static func place_token(g: GameController, loc_index: int, token: String, spawn_
 			overflowed[key] = true
 		g.log_msg("  [color=#ffab40]Überlauf in %s![/color] %s" % [loc.name, g.villain.overflow_text])
 		g.cue({"kind":"overflow", "location":loc_index, "token":token, "message":g.villain.overflow_text, "spawn_key":spawn_key, "origin":origin})
+		g.challenges.overflow(g, loc, overflowed)
 		g.queue_effects(g.villain.overflow_effects, {"location": loc_index, "token":token})
 
 

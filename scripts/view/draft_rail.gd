@@ -67,10 +67,16 @@ func build_foe_filters(packs: Array, chips: Dictionary, apply: Callable) -> Pane
 	Draft.button(panel,"ZURÜCKSETZEN",Rect2(18,178,171,46),16,"ruby").pressed.connect(func() -> void: reset.pressed.emit())
 	Draft.button(panel,"FERTIG",Rect2(199,178,175,46),16,"gold").pressed.connect(func() -> void: filter_button.button_pressed = false)
 	var x := 179
-	for tag: String in packs:
+	# Keep quick access to the large sets as single-enemy packs are added.
+	var shortcuts := packs.duplicate()
+	shortcuts.sort_custom(func(a: String, b: String) -> bool:
+		var order := ["Return of the Sinister Six", "The Infinity Gauntlet"]
+		return order.has(a) and (not order.has(b) or order.find(a) < order.find(b)))
+	for tag: String in shortcuts:
 		if tag == "Nicht zugeordnet" or x > 367:
 			continue
 		var short := tag.trim_prefix("The Infinity ").trim_prefix("Return of the ").to_upper()
+		short = str({"ENTER THE SPIDER-VERSE":"SPIDER-VERSE", "GUARDIANS OF THE GALAXY REMIX":"GUARDIANS"}.get(short,short))
 		var chip := Draft.button(self,short,Rect2(x,65,88,38),TableStyle.fit(short,Draft.bold,15,80),"ruby")
 		chip.tooltip_text = "Einzelgegner aus dem Set „%s“ anzeigen" % tag
 		chip.toggle_mode = true

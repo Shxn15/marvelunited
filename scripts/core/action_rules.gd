@@ -1,7 +1,7 @@
 extends RefCounted
 ## Pure movement and person-action costs; the controller owns the turn state.
 
-static func move_targets(locations: Array, origin: int, budget: int) -> Dictionary:
+static func move_targets(locations: Array, origin: int, budget: int, blocked := -1) -> Dictionary:
 	var targets := {}
 	for direction in [-1, 1]:
 		var index := origin
@@ -11,6 +11,8 @@ static func move_targets(locations: Array, origin: int, budget: int) -> Dictiona
 			if cost > budget:
 				break
 			index = posmod(index + direction, locations.size())
+			if index == blocked:
+				break
 			targets[index] = mini(cost, int(targets.get(index, cost)))
 	return targets
 

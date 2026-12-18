@@ -26,6 +26,7 @@ var locations: Array = []   # LocationState, Index steigt im Uhrzeigersinn
 var villain: VillainState
 var six: SixEncounter
 var gauntlet := preload("res://scripts/core/gauntlet.gd").new()
+var challenges := preload("res://scripts/core/match_challenges.gd").new()
 var storyline: Array = []   # {"type": "hero"/"villain", "card": ..., "hero": HeroState}
 var missions: Array = []    # {"id","name","counter","slots","progress","complete"}
 var missions_completed := 0

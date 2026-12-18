@@ -71,6 +71,7 @@ static func _eye_agamotto(game: GameController, _p: Dictionary, ctx: Dictionary)
 		if index < 0:
 			return
 		var entry: Dictionary = game.storyline.pop_at(index)
+		game.villain.behaviour.plan_returned(game, entry)
 		game.villain.deck.put_bottom(entry.card)
 		_shuffle_plans(game)
 	game.ask("Eye of Agamotto · Masterplan aus der Storyline wählen", options, choose, ctx.hero, "storyline")

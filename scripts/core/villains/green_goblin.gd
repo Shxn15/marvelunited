@@ -19,3 +19,14 @@ func hud_counter(g: GameController) -> String:
 
 func dashboard_counter(g: GameController) -> Dictionary:
 	return {"token": Sym.CIVILIAN, "count": g.villain.hostages}
+
+
+func plan_returned(g: GameController, entry: Dictionary) -> void:
+	if entry.get("facedown", false):
+		return
+	if entry.card.special_effects.any(func(e): return e.op == "goblin_formula"):
+		g.villain.max_health -= 1
+		g.villain.health = maxi(0, g.villain.health - 1)
+		g.log_msg("  Goblin Formula verlässt die Storyline. Green Goblin verliert das zusätzliche Leben.")
+		if g.villain.health == 0:
+			g._win("%s wurde besiegt!" % g.villain.name)

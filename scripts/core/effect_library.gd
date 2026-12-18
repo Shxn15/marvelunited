@@ -226,7 +226,7 @@ func _move_hero(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	if h == null:
 		return
 	var where := str(p.get("where", "choose_any"))
-	var not_here := func(l): return l != h.location
+	var not_here := func(l): return l != h.location and l != game.villain.behaviour.blocked_location(game)
 	var act := func(l): game.move_hero(h, l)
 	_with_location(game, where, {"location": h.location, "hero": h}, "Wohin soll %s sich bewegen?" % h.name, not_here, act)
 

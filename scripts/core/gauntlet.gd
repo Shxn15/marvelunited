@@ -279,6 +279,10 @@ func reinforce(g: GameController) -> void:
 			places.append({"label":loc.name, "location":loc.index, "value":loc.index})
 		var deploy := func(index: int):
 			var h := HeroState.from_dict(g.db.heroes[id], g.current_hero)
+			g.challenges.prepare_deck(h)
+			for tile in g.challenges.links:
+				if g.challenges.links[tile] == g.active_hero():
+					g.challenges.links[tile] = h
 			h.deck.shuffle(g.rng)
 			h.location = index
 			h.ko = true # The ordinary recovery step draws four, without a fifth draw.

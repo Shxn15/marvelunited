@@ -25,6 +25,8 @@ static func _places(game: GameController, excluded := -1, needs_room := false) -
 
 
 static func _threats(game: GameController, needs_token := false) -> Array:
+	if game.villain.behaviour.protects_threats(game):
+		return []
 	var result := []
 	for loc in game.locations:
 		if not loc.has_active_threat() or (needs_token and loc.threat.henchman):

@@ -13,7 +13,7 @@ const FOR_SYMBOL := {
 	Sym.HEROIC: ["civilian", "henchman", "threat", "hostage", "crisis"],
 }
 const KINDS := {
-	"attack_thug": "thug", "rescue": "civilian", "attack_villain": "villain",
+	"attack_thug": "thug", "rescue": "civilian", "attack_villain": "villain", "heroic_hit": "villain",
 	"six_attack": "villain", "weak_spot": "villain", "free_hostage": "hostage",
 	"clear_crisis": "crisis", "reveal_threat": "threat",
 }
@@ -78,7 +78,7 @@ static func describe(g: GameController, hints: Dictionary, symbol := "", skip_ho
 			continue
 		var kinds := PackedStringArray()
 		for kind in hints[index].targets:
-			if kind in FOR_SYMBOL.get(symbol, [kind]):
+			if kind in FOR_SYMBOL.get(symbol, [kind]) or (symbol == Sym.HEROIC and kind == "villain" and g.villain.behaviour.heroic_damage()):
 				kinds.append(str(names.get(kind, kind)))
 		if kinds.is_empty():
 			continue

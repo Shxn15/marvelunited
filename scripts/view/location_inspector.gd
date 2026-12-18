@@ -64,6 +64,15 @@ func _occupancy(game: GameController, loc: LocationState) -> void:
 		_stat(row, 150, preload("res://assets/textures/tokens/crisis.svg"), str(game.crisis_tokens[loc]), UI.GOLD)
 	UI.title(row, "%d FREI" % free if free > 0 else "VOLL", Rect2(284, 0, 82, 36),
 		17, UI.SKY if free > 0 else UI.CORAL, true)
+	var rules := game.challenges
+	if rules.press.has(loc):
+		_stat(row, 218, preload("res://assets/textures/tokens/journalist.svg"), str(rules.press[loc]), UI.GOLD)
+		_body("Journalisten vor Ort. Nur Bewegung bleibt unbemerkt.", UI.GOLD)
+	if rules.links.has(loc):
+		var owner: HeroState = rules.links[loc]
+		var linked := _row(34)
+		HudSkin.picture(linked, load("res://assets/textures/tokens/risk%d.svg" % (owner.index+1)), Rect2(0,0,34,34))
+		UI.title(linked, "%s erleidet bei Überlauf 1 Schaden." % owner.name, Rect2(43,0,321,34), 18, UI.CORAL)
 	if loc.plan_number > 0:
 		_body("Plan %d" % loc.plan_number, UI.GOLD)
 	if not loc.marked_slots.is_empty():
@@ -86,6 +95,9 @@ func _occupancy(game: GameController, loc: LocationState) -> void:
 		face.position = Vector2(i * step, (42 - minf(41, step)) * 0.5)
 		face.scale = Vector2.ONE * minf(41, step) / 78.0
 		people.add_child(face)
+		if actor is HeroState and rules.exposure.has(actor):
+			names.append("%s (%d/3 Fotos)" % [actor.name, rules.exposure[actor]])
+			continue
 		names.append("%s (%d LP)" % [actor.name, actor.health] if actor is SixEncounter.Member else actor.name)
 	var x := step * actors.size() + 8
 	var label := UI.paragraph(people, " · ".join(names), Vector2(x, 0), INNER - x, 14, TableStyle.MUTED)

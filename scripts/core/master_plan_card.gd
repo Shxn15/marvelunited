@@ -14,6 +14,7 @@ var order: Array = []
 var activate_all := false
 var direction := 1  # 1 = im Uhrzeigersinn, -1 = gegen den Uhrzeigersinn
 var bam := false
+var special_before_spawn := false
 ## {"left": ["thug", "civilian"], "center": [...], "right": [...]}
 ## left = Ort gegen den Uhrzeigersinn neben dem Schurken, right = im Uhrzeigersinn.
 var spawn: Dictionary = {}
@@ -33,6 +34,7 @@ static func from_dict(d: Dictionary) -> MasterPlanCard:
 	c.activate_all = d.get("activate_all", false)
 	c.direction = int(d.get("direction", 1))
 	c.bam = bool(d.get("bam", false))
+	c.special_before_spawn = d.get("special_before_spawn", false)
 	c.spawn = d.get("spawn", {}).duplicate(true)
 	var special: Dictionary = d.get("special", {})
 	c.special_text = str(special.get("text", ""))

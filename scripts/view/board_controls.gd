@@ -365,7 +365,7 @@ func _preview_at(pos: Vector2) -> void:
 			"move": match_target = idx == int(a.to) and (moving or slot < 0 and not _hover_threat)
 			"rescue": match_target = slot >= 0 and game.locations[hero.location].tokens[slot] == Sym.CIVILIAN
 			"attack_thug": match_target = slot >= 0 and game._can_remove(game.locations[hero.location], Sym.THUG, Sym.ATTACK, slot)
-			"attack_villain": match_target = _over_puck(pos, villain_puck)
+			"attack_villain", "heroic_hit": match_target = _over_puck(pos, villain_puck)
 			"weak_spot", "six_attack": match_target = _over_puck(pos, six_pucks[a.id])
 			"threat", "reveal_threat": match_target = idx == hero.location and tile.over_threat(point)
 			"clear_crisis": match_target = idx == hero.location and tile.over_crisis(point)

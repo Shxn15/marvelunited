@@ -9,6 +9,7 @@ const Layout := preload("res://scripts/view/selection_layout.gd")
 const MenuSky := preload("res://scripts/view/menu/menu_sky.gd")
 const Campaign := preload("res://scripts/core/gauntlet.gd")
 const CampaignScreen := preload("res://scripts/view/menu/campaign_screen.gd")
+const Challenges := preload("res://scripts/view/menu/challenge_screen.gd")
 const BIG := Vector2(500, 96)
 
 ## The hero selection underneath (hero_selection.gd).
@@ -61,8 +62,21 @@ func _build() -> void:
 			b.disabled = session == null or not session.has_save()
 			b.tooltip_text = "Kein Spielstand vorhanden" if b.disabled else "Letzte Partie fortsetzen"
 		_entries.append(b)
-	var hint := Kit.body(_canvas, "Tipp: Esc schließt Kampagnen, Statistiken und Gauntlet. Enter startet SPIELEN.", Rect2(72, 752, 620, 24), 13, Color(Kit.PALE, 0.7))
-	_entries.append(hint)
+	var rules := _big_button(Rect2(70, 754, BIG.x, BIG.y), "HERAUSFORDERUNGEN", "", "trophy", "")
+	rules.name = "Challenges"
+	var status := Kit.body(rules, Challenges.summary(selection._db.scenario.get("challenges", {})), Rect2(106, 56, 360, 26), 16)
+	rules.pressed.connect(func():
+		if has_node("ChallengeScreen"):
+			return
+		var screen := Challenges.new()
+		add_child(screen)
+		var apply := func(values: Dictionary, play: bool) -> void:
+			selection._db.scenario["challenges"] = values.duplicate(true)
+			status.text = Challenges.summary(values)
+			if play:
+				_play()
+		screen.setup(selection._db.scenario.get("challenges", {}), apply))
+	_entries.append(rules)
 	_entries.append(_daily_card())
 	_entries.append(_career_card())
 	_entries.append(_campaign_card())
@@ -168,7 +182,7 @@ func leave() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if visible and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ENTER:
+	if visible and not has_node("ChallengeScreen") and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ENTER:
 		get_viewport().set_input_as_handled()
 		_play()
 

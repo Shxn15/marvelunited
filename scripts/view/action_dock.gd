@@ -81,6 +81,16 @@ func refresh() -> void:
 	_head.add_child(HudSkin.Portrait.new(hero.id,hero.warm_frame))
 	HudSkin.label(_head,hero.name.to_upper(),Rect2(87,9,150,33),24,HudSkin.PAPER,HudSkin.italic)
 	_state = HudSkin.label(_head,"KARTE WÄHLEN",Rect2(87,42,115,22),16,TableStyle.GOLD)
+	if game.challenges.secret:
+		var photos := int(game.challenges.exposure.get(hero, 0))
+		var covered: bool = game.challenges.concealed.has(hero)
+		var observed: bool = game.challenges.press.has(game.locations[hero.location])
+		var badge := "journalist" if observed and photos < 3 else "exposure"
+		var bg := HudSkin.picture(_head,HudSkin.art("hero_ribbon"),Rect2(249,16,128,50))
+		bg.modulate = Color("#ffc2aa") if observed else Color.WHITE
+		HudSkin.picture(_head,load("res://assets/textures/tokens/%s.svg" % badge),Rect2(252,22,34,36)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var text := "VERDECKT" if covered else "ENTTARNT" if photos == 3 else "%d/3 FOTOS" % photos
+		HudSkin.label(_head,text,Rect2(290,27,84,24),16,TableStyle.GOLD if covered or observed else HudSkin.PAPER)
 	if game.crisis_tokens.has(hero):
 		HudSkin.picture(_head,preload("res://assets/textures/tokens/crisis.svg"),Rect2(198,42,20,20))
 		HudSkin.label(_head,str(game.crisis_tokens[hero]),Rect2(220,41,20,22),16,TableStyle.GOLD)
@@ -264,6 +274,8 @@ func show_choices(actions: Array, group := "threat") -> void:
 			"remote_action": b.text = "Fernaktion · Ziel wählen"
 			"marksman_convert": b.text = "2 Angriffe erhalten"
 			"rescue": b.text = "Zivilist retten"
+			"heroic_hit": b.text = "Heldentat gegen " + game.villain.name
+			"journalist": b.text = "Journalist versetzen"
 			"free_hostage": b.text = "Entführten retten"
 			"attack_thug": b.text = "Handlanger besiegen"
 			"attack_villain": b.text = game.villain.name + " angreifen"
@@ -287,7 +299,8 @@ func _target_icon(btn: Button, action: Dictionary, group: String) -> void:
 			"attack_thug": icon = LocationView.TOKENS[Sym.THUG]
 			"rescue", "free_hostage": icon = LocationView.TOKENS[Sym.CIVILIAN]
 			"clear_crisis": icon = preload("res://assets/textures/tokens/crisis.svg")
-			"threat","attack_villain","six_attack","weak_spot":
+			"journalist": icon = preload("res://assets/textures/tokens/journalist.svg")
+			"threat","attack_villain","heroic_hit","six_attack","weak_spot":
 				var portrait := HudSkin.Portrait.new(action.get("id",game.villain.id),true)
 				portrait.position = Vector2(8,4)
 				portrait.scale = Vector2.ONE * 0.445

@@ -3,6 +3,7 @@ extends RefCounted
 ## Die Hand nutzt weiterhin den aufgedruckten Aktionsstreifen der Originalkarte.
 
 const ICONS := {
+	"crisis": preload("res://assets/textures/tokens/crisis.svg"),
 	Sym.MOVE: preload("res://assets/textures/actions/move.svg"),
 	Sym.ATTACK: preload("res://assets/textures/actions/attack.svg"),
 	Sym.HEROIC: preload("res://assets/textures/actions/heroic.svg"),
@@ -47,7 +48,7 @@ static func action_symbol(action: Dictionary) -> String:
 	match action.kind:
 		"move": return Sym.MOVE
 		"attack_thug", "attack_villain": return Sym.ATTACK
-		"rescue", "free_hostage": return Sym.HEROIC
+		"rescue", "free_hostage", "journalist", "heroic_hit": return Sym.HEROIC
 		"threat", "weak_spot", "six_attack", "reveal_threat", "clear_crisis", "power_up", "remote_action", "marksman_convert": return action.symbol
 		"special": return "special"
 	return ""
