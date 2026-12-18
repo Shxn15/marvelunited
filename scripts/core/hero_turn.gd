@@ -1,0 +1,168 @@
+class_name HeroTurn
+extends RefCounted
+## The heroes' turn: start (threat at the start, draw), playing a card (shared
+## symbols, face-down plays, effects that work on play) and the end of the turn
+## (last card, villain turn countdown, next hero). Static functions with the
+## controller as first argument; GameController keeps short delegates with the
+## original names, so the Callables in the step queue stay stable.
+## Heroes hook in through EffectLibrary.hooks("turn_start" | "card_played" | "turn_end").
+
+const Solo := preload("res://scripts/core/solo_mode.gd")
+
+
+static func start(g: GameController) -> void:
+	if g.six:
+		g.six.protected_this_turn = false
+	if g.gauntlet.finale and g.active_hero().eliminated:
+		g.gauntlet.reinforce(g)
+		return
+	while g.active_hero().eliminated:
+		g.current_hero = (g.current_hero + 1) % g.heroes.size()
+	var h := g.active_hero()
+	g.turn = {}
+	if g.training_mode() and h.hand.is_empty() and h.deck.is_empty():
+		var fresh := HeroState.from_dict(g.db.heroes[h.id], h.index)
+		g.challenges.prepare_deck(fresh)
+		h.deck = fresh.deck
+		h.draw_cards(3)
+	if h.hand.is_empty() and h.deck.is_empty():
+		g._lose("%s beginnt den Zug ohne Karten in Hand und Deck." % h.name)
+		return
+	if g.solo_mode():
+		g.turn_started.emit("shield", Solo.TITLE)
+	else:
+		g.turn_started.emit(h.id, h.name)
+	h.invulnerable = false
+	h.guards.clear()
+	for hook: Callable in g.effects.hooks("turn_start"):
+		hook.call(g, h)
+	g.log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
+	var tile: LocationState = g.locations[h.location]
+	if not h.ko and not g.solo_mode() and _starts_on_threat(tile) and g.villain.threats_before_draw:
+		g._add_steps([g._trigger_threat.bind(tile), g._after_ambush])
+	else:
+		g._draw_for_turn()
+
+
+static func _starts_on_threat(tile: LocationState) -> bool:
+	return tile.has_active_threat() and tile.threat.trigger == "hero_starts"
+
+
+static func after_ambush(g: GameController) -> void:
+	if g.active_hero().ko:
+		g._finish_hero_turn(false)
+	else:
+		g._draw_for_turn()
+
+
+static func draw_for_turn(g: GameController) -> void:
+	var h := g.active_hero()
+	var hand_before_draw := h.hand.duplicate()
+	if h.ko:
+		h.ko = false
+		var target := int(g.scenario.get("ko_draw", 4))
+		var n := h.draw_cards(maxi(0, target - h.hand.size()))
+		g.log_msg("  %s steht wieder auf und zieht %d Karte(n)." % [h.name, n])
+	elif g.locations[h.location].has_passive("no_draw_here"):
+		g.log_msg("  %s kann wegen \"%s\" keine Karte ziehen." % [h.name, g.locations[h.location].threat.name])
+	else:
+		if h.draw_cards(1) == 0:
+			g.log_msg("  Deck leer - keine Karte gezogen.")
+	if h.hand.is_empty():
+		g.log_msg("  %s hat keine Karte zum Spielen." % h.name)
+		g._add_steps([g._finish_hero_turn.bind(false)])
+		return
+	g.turn["drawn_cards"] = h.hand.filter(func(card): return not hand_before_draw.has(card))
+	g.phase = GameController.Phase.HERO_PLAY
+	var loc: LocationState = g.locations[h.location]
+	g.turn["no_sharing"] = loc.has_passive("no_sharing")
+	if g.gauntlet.random_cards or (g.villain.hero_crisis_play == "random" and g.crisis_tokens.has(h)):
+		g._add_steps([g._random_card])
+	if not g.solo_mode() and not g.villain.threats_before_draw and _starts_on_threat(loc):
+		g._add_steps([g._trigger_threat.bind(loc)])
+
+
+static func random_card(g: GameController) -> void:
+	var h := g.active_hero()
+	if h.ko or h.hand.is_empty():
+		return
+	g.log_msg("  %s spielt eine zufällige Heldenkarte." % h.name)
+	var pick := g.rng.randi_range(0, h.hand.size()-1)
+	if g.solo_mode():
+		Solo.choose_hero(g, pick)
+	g._play_card(pick)
+	if g.villain.hero_crisis_play == "random":
+		g.remove_crisis(h)
+
+
+static func play_card(g: GameController, index: int) -> void:
+	var h := g.active_hero()
+	var card: HeroCard = h.hand.pop_at(index)
+	var entry := {"type":"hero", "card":card, "hero":h}
+	if g.challenges.concealed.erase(h) or g.locations[h.location].has_passive("face_down") or (g.villain.hero_crisis_play == "face_down" and g.crisis_tokens.has(h)):
+		entry.facedown = true
+		if g.villain.hero_crisis_play == "face_down":
+			g.crisis_tokens.erase(h)
+	g.storyline.append(entry)
+	var pool := {Sym.MOVE: 0, Sym.ATTACK: 0, Sym.HEROIC: 0, Sym.WILD: 0}
+	for s in GameController.story_symbols(entry):
+		pool[s] = int(pool.get(s, 0)) + 1
+	var prev := g.previous_hero_entry(g.storyline.size() - 1)
+	var shared := ""
+	var no_sharing := bool(g.turn.get("no_sharing", false))
+	if not no_sharing and not prev.is_empty() and not prev.get("facedown", false):
+		for s in GameController.story_symbols(prev):
+			pool[s] = int(pool.get(s, 0)) + 1
+		shared = " + Symbole von \"%s\" (%s)" % [prev["card"].name, Sym.list_text(GameController.story_symbols(prev))]
+	g.turn = {"hero": h, "card": card, "entry": entry, "pool": pool, "spent": {}, "pool_spent": {}, "special_used": not card.has_special()}
+	g.turn["no_sharing"] = no_sharing
+	g.phase = GameController.Phase.HERO_ACTIONS
+	# Solo: the active hero is only known now, so its start-of-turn threat follows the play.
+	var start_tile: LocationState = g.locations[h.location]
+	if g.solo_mode() and _starts_on_threat(start_tile):
+		g._add_steps([g._trigger_threat.bind(start_tile)])
+	if g.gauntlet.finale:
+		g.gauntlet.activate(g, pool)
+	if entry.get("facedown", false):
+		g.turn.special_used = true
+		g.log_msg("  %s spielt verdeckt.%s" % [h.name, shared])
+		g.villain.behaviour.on_storyline_flipped(g)
+		return
+	if g.locations[h.location].has_passive("ignore_symbol"):
+		var options := []
+		for sym in Sym.ALL:
+			if pool[sym] > 0:
+				options.append({"value":sym,"label":Sym.label(sym)})
+		g.ask("Ultron Virus · Welches Symbol ignorierst du?",options,func(sym):
+			pool[sym] -= 1
+			g.turn.pool_spent[sym] = int(g.turn.pool_spent.get(sym, 0)) + 1,h)
+	g.log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
+	for hook: Callable in g.effects.hooks("card_played"):
+		hook.call(g, h, card)
+	if card.special_effects.size() == 1 and g.effects.plays_on_reveal(str(card.special_effects[0].get("op"))):
+		g.turn["special_used"] = true
+		g.challenges.observe(g, "special")
+		g.log_msg("  Aktiver Spezialeffekt: " + card.special_text)
+		g.queue_effects(card.special_effects, {"hero":h,"location":h.location})
+
+
+static func finish(g: GameController, played: bool) -> void:
+	var h := g.active_hero()
+	if g.six:
+		g.six.protected_this_turn = false
+	for hook: Callable in g.effects.hooks("turn_end"):
+		hook.call(g, h, played)
+	# Wer seine letzte Karte gespielt hat, fuehrt den Zug komplett aus und ist dann K.O.
+	if played and h.hand.is_empty() and not h.ko:
+		g._knock_out(h)
+	g.turn = {}
+	if played:
+		g.hero_cards_since_villain += 1
+	if not g.solo_mode():
+		g.current_hero = (g.current_hero + 1) % g.heroes.size()
+	if g.training_mode() and g.training_loop_hero >= 0 and g.training_loop_hero < g.heroes.size() \
+			and not g.heroes[g.training_loop_hero].eliminated:
+		g.current_hero = g.training_loop_hero
+	if (not g.training_mode() or g.training_villain_turns) and g.hero_cards_since_villain >= g.effective_villain_interval():
+		g._add_steps([g._villain_turn])
+	g._add_steps([g._start_hero_turn])

@@ -4,9 +4,10 @@ extends RefCounted
 
 
 static func register_into(library: EffectLibrary) -> void:
-	library.register("master_marksman", _master_marksman)
+	library.register("master_marksman", _master_marksman, true)
 	library.register("longshot", _longshot)
-	library.register("martial_artist", _martial_artist)
+	library.register("martial_artist", _martial_artist, true)
+	library.register_guard("martial_artist", "dodge", 20, _dodge, _redirect)
 
 
 static func _master_marksman(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
@@ -25,4 +26,30 @@ static func _longshot(game: GameController, _p: Dictionary, ctx: Dictionary) -> 
 
 static func _martial_artist(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
-	hero.martial_artist = true
+	hero.guards["martial_artist"] = true
+
+
+## Martial Artist: damage may go to enemies at Hawkeye's location instead.
+static func _dodge(game: GameController, h: HeroState, amount: int) -> bool:
+	if not h.has_guard("martial_artist") or HeroEffects._targets(game, h.location, 1).is_empty():
+		return false
+	game._add_steps([game._guard_step.bind(h, amount, "martial_artist")])
+	return true
+
+
+static func _redirect(game: GameController, h: HeroState, amount: int) -> void:
+	if amount <= 0 or h.ko or h.invulnerable or game.game_over:
+		return
+	var options := HeroEffects._targets(game, h.location, 1)
+	if options.is_empty():
+		HeroDamage._deal_hero_damage(game, h, amount)
+		return
+	options.append({"label":"Schaden selbst erleiden","value":"self"})
+	var choose := func(kind: String):
+		if kind == "self":
+			HeroDamage._deal_hero_damage(game, h, 1)
+		else:
+			HeroEffects._hit(game, h.location, kind, 1)
+		if amount > 1:
+			game._add_steps([game._guard_step.bind(h, amount - 1, "martial_artist")])
+	game.ask("Martial Artist · Schaden umleiten", options, choose, h, "option")

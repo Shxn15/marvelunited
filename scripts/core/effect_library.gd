@@ -21,6 +21,9 @@ extends RefCounted
 ##   "choose_any"      -> Spieler waehlt einen beliebigen Ort
 
 var _ops: Dictionary = {}
+var _on_play: Dictionary = {}
+var _guards: Dictionary = {}
+var _hooks: Dictionary = {}
 
 
 func _init() -> void:
@@ -52,8 +55,51 @@ func _villain_rule(game: GameController, params: Dictionary, ctx: Dictionary) ->
 	game.villain.behaviour.effect(game, params.rule, ctx)
 
 
-func register(op: String, fn: Callable) -> void:
+## on_play: the special works the moment its card is played (a turn ability or a
+## lasting protection), not through the special action later in the turn.
+func register(op: String, fn: Callable, on_play := false) -> void:
 	_ops[op] = fn
+	if on_play:
+		_on_play[op] = true
+
+
+func plays_on_reveal(op: String) -> bool:
+	return _on_play.has(op)
+
+
+## Guards: lasting hero effects the damage rules ask at fixed points (stages).
+##   "cover"     handler(game, hero, amount) -> bool  another hero may take the damage
+##   "dodge"     handler(game, hero, amount) -> bool  the hit hero avoids or redirects it
+##   "last_card" handler(game, hero) -> bool          the last hand card cannot be forced away
+## A handler that returns true has dealt with the damage (usually by queueing
+## game._guard_step(hero, amount, id), which calls `step`). Lower priority runs first.
+## Heroes carry their active guards in HeroState.guards until their next turn.
+func register_guard(id: String, stage: String, priority: int, handler: Callable, step := Callable()) -> void:
+	_guards[id] = {"id": id, "stage": stage, "priority": priority, "handler": handler, "step": step}
+
+
+func guards(stage: String) -> Array:
+	var list: Array = _guards.values().filter(func(g: Dictionary) -> bool: return g.stage == stage)
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.priority < b.priority)
+	return list
+
+
+## Hero hooks at fixed moments of a hero turn (HeroTurn), in registration order:
+##   "turn_start"  fn(game, hero)
+##   "card_played" fn(game, hero, card)      after the play is logged, before on-play effects
+##   "turn_end"    fn(game, hero, played)    before the last-card K.O. check
+func register_hook(event: String, fn: Callable) -> void:
+	if not _hooks.has(event):
+		_hooks[event] = []
+	_hooks[event].append(fn)
+
+
+func hooks(event: String) -> Array:
+	return _hooks.get(event, [])
+
+
+func guard_step(id: String) -> Callable:
+	return _guards.get(id, {}).get("step", Callable())
 
 
 func has_op(op: String) -> bool:

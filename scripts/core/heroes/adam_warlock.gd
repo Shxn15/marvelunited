@@ -5,8 +5,9 @@ extends RefCounted
 
 static func register_into(library: EffectLibrary) -> void:
 	library.register("quantum_magic", _quantum_magic)
-	library.register("immortality", _immortality)
-	library.register("avatar_of_life", _avatar_of_life)
+	library.register("immortality", _immortality, true)
+	library.register_guard("immortality", "last_card", 20, _keeps_last_card)
+	library.register("avatar_of_life", _avatar_of_life, true)
 
 
 static func _avatar_of_life(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
@@ -44,3 +45,13 @@ static func _quantum_order(game: GameController, hero: HeroState, slots: Array, 
 		game.villain.deck.cards[slot] = card
 		_quantum_order(game, hero, slots, cards)
 	game.ask("Quantum Magic · Nächste Karte festlegen", options, choose, hero, "option")
+
+
+## Immortality: protects the last hand card while the card lies face up.
+static func _keeps_last_card(game: GameController, h: HeroState) -> bool:
+	for entry in game.storyline:
+		if entry.get("type") == "hero" and entry.get("hero") == h and not entry.get("facedown", false):
+			var card: HeroCard = entry.card
+			if card.special_effects.any(func(effect): return effect.get("op") == "immortality"):
+				return true
+	return false

@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func register_into(library: EffectLibrary) -> void:
-	library.register("psionic_field", _psionic_field)
+	library.register("psionic_field", _psionic_field, true)
 	library.register("chaos_magic", _chaos_magic)
 
 

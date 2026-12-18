@@ -1,12 +1,15 @@
 class_name HeroDamage
 extends RefCounted
-## Damage to heroes: protection, bodyguards, Martial Artist and Moon Knight
-## redirects, discards and knock-outs.
+## Damage to heroes: invulnerability, the heroes' guards (registered by their
+## rule files), discards and knock-outs.
 
 const VillainRules := preload("res://scripts/core/villain_rules.gd")
 
 
 ## Schaden an einem Helden: pro Schaden 1 Handkarte unter das eigene Deck.
+## Heroes' lasting protections (EffectLibrary guards, registered by the hero rule
+## files) are asked at three points: "cover" (another hero takes the damage),
+## "dodge" (the hit hero avoids or redirects it) and "last_card".
 static func damage_hero(g: GameController, h: HeroState, amount: int) -> void:
 	if h.ko or amount <= 0:
 		return
@@ -16,31 +19,13 @@ static func damage_hero(g: GameController, h: HeroState, amount: int) -> void:
 	var loc: LocationState = g.locations[h.location]
 	if loc.has_passive("extra_damage") or (loc.has_passive("traps") and loc.tokens.is_empty()):
 		amount += 1
-	if not _bodyguards(g, h).is_empty():
-		g._add_steps([g._offer_bodyguard.bind(h, amount)])
-		return
+	for guard: Dictionary in g.effects.guards("cover"):
+		if guard.handler.call(g, h, amount):
+			return
 	_apply_hero_damage(g, h, amount)
 
 
-static func _bodyguards(g: GameController, h: HeroState) -> Array:
-	return g.heroes.filter(func(other): return other != h and other.bodyguard and not other.ko and not other.eliminated and other.location == h.location)
-
-
-static func _offer_bodyguard(g: GameController, h: HeroState, amount: int) -> void:
-	if h.ko or h.invulnerable:
-		return
-	var guards := _bodyguards(g, h)
-	if guards.is_empty():
-		_apply_hero_damage(g, h, amount)
-		return
-	var options := [{"label":h.name + " erleidet den Schaden", "value":h}]
-	for guard in guards:
-		options.append({"label":guard.name + " übernimmt den Schaden", "value":guard})
-	var choose := func(recipient: HeroState):
-		_apply_hero_damage(g, recipient, amount)
-	g.ask("Dora Milaje · Schaden übernehmen?", options, choose, guards[0], "option")
-
-
+## Damage that passed the covering heroes (a cover guard calls this for the hero it chose).
 static func _apply_hero_damage(g: GameController, h: HeroState, amount: int) -> void:
 	if h.ko or h.invulnerable or amount <= 0:
 		return
@@ -50,15 +35,13 @@ static func _apply_hero_damage(g: GameController, h: HeroState, amount: int) -> 
 		g.log_msg("  Psionic Energy Field verhindert einen Schaden bei " + h.name + ".")
 		if amount <= 0:
 			return
-	if h.moon_knight_suit:
-		g._add_steps([g._moon_suit_evade.bind(h)])
-		return
-	if h.martial_artist and not HeroEffects._targets(g,h.location,1).is_empty():
-		g._add_steps([g._redirect_martial_damage.bind(h, amount)])
-		return
+	for guard: Dictionary in g.effects.guards("dodge"):
+		if guard.handler.call(g, h, amount):
+			return
 	_deal_hero_damage(g, h, amount)
 
 
+## The damage itself: discards, crisis on hit, the cue for the view.
 static func _deal_hero_damage(g: GameController, h: HeroState, amount: int) -> void:
 	if h.ko or h.invulnerable or amount <= 0:
 		return
@@ -79,13 +62,9 @@ static func _deal_hero_damage(g: GameController, h: HeroState, amount: int) -> v
 
 
 static func protects_last_card(g: GameController, h: HeroState) -> bool:
-	if h.protect_last_card:
-		return true
-	for entry in g.storyline:
-		if entry.get("type") == "hero" and entry.get("hero") == h and not entry.get("facedown", false):
-			var card: HeroCard = entry.card
-			if card.special_effects.any(func(effect): return effect.get("op") == "immortality"):
-				return true
+	for guard: Dictionary in g.effects.guards("last_card"):
+		if guard.handler.call(g, h):
+			return true
 	return false
 
 
@@ -117,7 +96,7 @@ static func discard_outlook(g: GameController) -> Dictionary:
 		var args := queued.get_bound_arguments()
 		if args.is_empty() or not args[0] is HeroState or args[0] == h or args[0] in later:
 			continue
-		if queued.get_method() in ["damage_hero", "_offer_bodyguard", "_discard_for_damage"]:
+		if queued.get_method() in ["damage_hero", "_guard_step", "_discard_for_damage"]:
 			later.append(args[0])
 	var left := steps - step + 1
 	return {"hero": h, "step": step, "steps": steps, "later": later,
@@ -142,34 +121,3 @@ static func _knock_out(g: GameController, h: HeroState) -> void:
 		g._lose("%s ist K.O. – im S.H.I.E.L.D.-Solomodus endet die Partie sofort." % h.name)
 		return
 	VillainRules.on_ko(g, h)
-
-
-static func _redirect_martial_damage(g: GameController, h: HeroState, amount: int) -> void:
-	if amount <= 0 or h.ko or h.invulnerable or g.game_over:
-		return
-	var options := HeroEffects._targets(g, h.location, 1)
-	if options.is_empty():
-		_deal_hero_damage(g, h, amount)
-		return
-	options.append({"label":"Schaden selbst erleiden","value":"self"})
-	var choose := func(kind: String):
-		if kind == "self":
-			_deal_hero_damage(g, h, 1)
-		else:
-			HeroEffects._hit(g, h.location, kind, 1)
-		if amount > 1:
-			g._add_steps([g._redirect_martial_damage.bind(h, amount - 1)])
-	g.ask("Martial Artist · Schaden umleiten", options, choose, h, "option")
-
-
-static func _moon_suit_evade(g: GameController, h: HeroState) -> void:
-	if h.ko or h.eliminated or g.game_over:
-		return
-	var options := []
-	for loc in g.locations:
-		if loc.index != h.location:
-			options.append({"label":loc.name,"value":loc.index})
-	var choose := func(index: int):
-		g.move_hero(h,index)
-		g.log_msg("  Moon Knight’s Suit verhindert den Schaden.")
-	g.ask("Moon Knight’s Suit · Ausweichort wählen", options, choose, h, "location")

@@ -60,7 +60,7 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("anywhere_attack", _anywhere_attack)
 	library.register("draw_to_hand_size", _draw_to_hand_size)
 	library.register("split_nearby_attack", _split_nearby_attack)
-	library.register("turn_ability", _turn_ability)
+	library.register("turn_ability", _turn_ability, true)
 
 static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroState) -> String:
 	for effect in card.special_effects:

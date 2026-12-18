@@ -18,10 +18,9 @@ var ko := false
 var ko_tokens := 0
 var eliminated := false
 var invulnerable := false
-var protect_last_card := false
-var bodyguard := false
-var martial_artist := false
-var moon_knight_suit := false
+## Lasting effects from specials until this hero's next turn (EffectLibrary guards),
+## e.g. {"dora_milaje": true}.
+var guards: Dictionary = {}
 var tokens := {Sym.MOVE: 0, Sym.ATTACK: 0, Sym.HEROIC: 0, Sym.WILD: 0}
 
 
@@ -53,6 +52,10 @@ func draw_cards(n: int) -> int:
 		hand.append(c)
 		drawn += 1
 	return drawn
+
+
+func has_guard(id: String) -> bool:
+	return guards.has(id)
 
 
 func total_tokens() -> int:

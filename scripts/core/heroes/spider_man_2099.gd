@@ -5,7 +5,7 @@ extends RefCounted
 
 static func register_into(library: EffectLibrary) -> void:
 	library.register("lyla_assistance", _lyla_assistance)
-	library.register("enhanced_senses", _enhanced_senses)
+	library.register("enhanced_senses", _enhanced_senses, true)
 	library.register("claws_2099", _claws_2099)
 
 

@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func register_into(library: EffectLibrary) -> void:
-	library.register("spymaster", _spymaster)
+	library.register("spymaster", _spymaster, true)
 
 
 static func _spymaster(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:

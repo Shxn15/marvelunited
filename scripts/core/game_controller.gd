@@ -328,134 +328,23 @@ func advance_plot(amount: int) -> void:
 
 
 func _start_hero_turn() -> void:
-	if six:
-		six.protected_this_turn = false
-	if gauntlet.finale and active_hero().eliminated:
-		gauntlet.reinforce(self)
-		return
-	while active_hero().eliminated:
-		current_hero = (current_hero + 1) % heroes.size()
-	var h := active_hero()
-	turn = {}
-	if training_mode() and h.hand.is_empty() and h.deck.is_empty():
-		var fresh := HeroState.from_dict(db.heroes[h.id], h.index)
-		challenges.prepare_deck(fresh)
-		h.deck = fresh.deck
-		h.draw_cards(3)
-	if h.hand.is_empty() and h.deck.is_empty():
-		_lose("%s beginnt den Zug ohne Karten in Hand und Deck." % h.name)
-		return
-	if solo_mode():
-		turn_started.emit("shield", Solo.TITLE)
-	else:
-		turn_started.emit(h.id, h.name)
-	h.invulnerable = false
-	h.protect_last_card = false
-	h.bodyguard = false
-	h.martial_artist = false
-	h.moon_knight_suit = false
-	log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
-	var tile: LocationState = locations[h.location]
-	if not h.ko and not solo_mode() and tile.has_active_threat() and tile.threat.trigger == "hero_starts" and villain.threats_before_draw:
-		_add_steps([_trigger_threat.bind(tile), _after_ambush])
-	else:
-		_draw_for_turn()
+	HeroTurn.start(self)
 
 
 func _after_ambush() -> void:
-	if active_hero().ko:
-		_finish_hero_turn(false)
-	else:
-		_draw_for_turn()
+	HeroTurn.after_ambush(self)
 
 
 func _draw_for_turn() -> void:
-	var h := active_hero()
-	var hand_before_draw := h.hand.duplicate()
-	if h.ko:
-		h.ko = false
-		var target := int(scenario.get("ko_draw", 4))
-		var n := h.draw_cards(maxi(0, target - h.hand.size()))
-		log_msg("  %s steht wieder auf und zieht %d Karte(n)." % [h.name, n])
-	elif locations[h.location].has_passive("no_draw_here"):
-		log_msg("  %s kann wegen \"%s\" keine Karte ziehen." % [h.name, locations[h.location].threat.name])
-	else:
-		if h.draw_cards(1) == 0:
-			log_msg("  Deck leer - keine Karte gezogen.")
-	if h.hand.is_empty():
-		log_msg("  %s hat keine Karte zum Spielen." % h.name)
-		_add_steps([_finish_hero_turn.bind(false)])
-		return
-	turn["drawn_cards"] = h.hand.filter(func(card): return not hand_before_draw.has(card))
-	phase = Phase.HERO_PLAY
-	var loc: LocationState = locations[h.location]
-	turn["no_sharing"] = loc.has_passive("no_sharing")
-	if gauntlet.random_cards or (villain.hero_crisis_play == "random" and crisis_tokens.has(h)):
-		_add_steps([_random_card])
-	if not solo_mode() and not villain.threats_before_draw and loc.has_active_threat() and loc.threat.trigger == "hero_starts":
-		_add_steps([_trigger_threat.bind(loc)])
+	HeroTurn.draw_for_turn(self)
 
 
 func _random_card() -> void:
-	var h := active_hero()
-	if h.ko or h.hand.is_empty():
-		return
-	log_msg("  %s spielt eine zufällige Heldenkarte." % h.name)
-	var pick := rng.randi_range(0, h.hand.size()-1)
-	if solo_mode():
-		Solo.choose_hero(self, pick)
-	_play_card(pick)
-	if villain.hero_crisis_play == "random":
-		remove_crisis(h)
+	HeroTurn.random_card(self)
 
 
 func _play_card(index: int) -> void:
-	var h := active_hero()
-	var card: HeroCard = h.hand.pop_at(index)
-	var entry := {"type":"hero", "card":card, "hero":h}
-	if challenges.concealed.erase(h) or locations[h.location].has_passive("face_down") or (villain.hero_crisis_play == "face_down" and crisis_tokens.has(h)):
-		entry.facedown = true
-		if villain.hero_crisis_play == "face_down":
-			crisis_tokens.erase(h)
-	storyline.append(entry)
-	var pool := {Sym.MOVE: 0, Sym.ATTACK: 0, Sym.HEROIC: 0, Sym.WILD: 0}
-	for s in story_symbols(entry):
-		pool[s] = int(pool.get(s, 0)) + 1
-	var prev := previous_hero_entry(storyline.size() - 1)
-	var shared := ""
-	var no_sharing := bool(turn.get("no_sharing", false))
-	if not no_sharing and not prev.is_empty() and not prev.get("facedown", false):
-		for s in story_symbols(prev):
-			pool[s] = int(pool.get(s, 0)) + 1
-		shared = " + Symbole von \"%s\" (%s)" % [prev["card"].name, Sym.list_text(story_symbols(prev))]
-	turn = {"hero": h, "card": card, "entry": entry, "pool": pool, "spent": {}, "pool_spent": {}, "special_used": not card.has_special()}
-	turn["no_sharing"] = no_sharing
-	phase = Phase.HERO_ACTIONS
-	# Solo: the active hero is only known now, so its start-of-turn threat follows the play.
-	var start_tile: LocationState = locations[h.location]
-	if solo_mode() and start_tile.has_active_threat() and start_tile.threat.trigger == "hero_starts":
-		_add_steps([_trigger_threat.bind(start_tile)])
-	if gauntlet.finale:
-		gauntlet.activate(self, pool)
-	if entry.get("facedown", false):
-		turn.special_used = true
-		log_msg("  %s spielt verdeckt.%s" % [h.name, shared])
-		villain.behaviour.on_storyline_flipped(self)
-		return
-	if locations[h.location].has_passive("ignore_symbol"):
-		var options := []
-		for sym in Sym.ALL:
-			if pool[sym] > 0:
-				options.append({"value":sym,"label":Sym.label(sym)})
-		ask("Ultron Virus · Welches Symbol ignorierst du?",options,func(sym):
-			pool[sym] -= 1
-			turn.pool_spent[sym] = int(turn.pool_spent.get(sym, 0)) + 1,h)
-	log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
-	if card.special_effects.size() == 1 and card.special_effects[0].get("op") in ["turn_ability", "immortality", "cat_luck", "avatar_of_life", "dora_milaje", "spymaster", "psionic_field", "orb_agamotto", "astral_projection", "empathic_manipulation", "elongation", "appearance_alteration", "master_marksman", "martial_artist", "moon_knight_suit", "enhanced_senses"]:
-		turn["special_used"] = true
-		challenges.observe(self, "special")
-		log_msg("  Aktiver Spezialeffekt: " + card.special_text)
-		queue_effects(card.special_effects, {"hero":h,"location":h.location})
+	HeroTurn.play_card(self, index)
 
 
 func remaining(sym: String) -> int:
@@ -487,29 +376,7 @@ func _update_hunter_slot(loc_index: int, slot: int) -> void:
 
 
 func _finish_hero_turn(played: bool) -> void:
-	var h := active_hero()
-	if six:
-		six.protected_this_turn = false
-	if played and turn.get("toony_web", false) and villain_at(h.location):
-		if six:
-			six.prevent_move(self,h)
-		else:
-			skip_villain_move = true
-		log_msg("  Toony Web verhindert die nächste Schurkenbewegung.")
-	# Wer seine letzte Karte gespielt hat, fuehrt den Zug komplett aus und ist dann K.O.
-	if played and h.hand.is_empty() and not h.ko:
-		_knock_out(h)
-	turn = {}
-	if played:
-		hero_cards_since_villain += 1
-	if not solo_mode():
-		current_hero = (current_hero + 1) % heroes.size()
-	if training_mode() and training_loop_hero >= 0 and training_loop_hero < heroes.size() \
-			and not heroes[training_loop_hero].eliminated:
-		current_hero = training_loop_hero
-	if (not training_mode() or training_villain_turns) and hero_cards_since_villain >= effective_villain_interval():
-		_add_steps([_villain_turn])
-	_add_steps([_start_hero_turn])
+	HeroTurn.finish(self, played)
 
 
 func special_unavailable_reason() -> String:
@@ -607,8 +474,12 @@ func damage_hero(h: HeroState, amount: int) -> void:
 	HeroDamage.damage_hero(self, h, amount)
 
 
-func _offer_bodyguard(h: HeroState, amount: int) -> void:
-	HeroDamage._offer_bodyguard(self, h, amount)
+## A queued step of a hero guard (EffectLibrary.register_guard); `amount` is the
+## damage it handles. Kept on the controller so queued steps name the hero first.
+func _guard_step(h: HeroState, amount: int, id: String) -> void:
+	var step := effects.guard_step(id)
+	if step.is_valid():
+		step.call(self, h, amount)
 
 
 func protects_last_card(h: HeroState) -> bool:
@@ -639,9 +510,4 @@ func revealed_top_plan() -> MasterPlanCard:
 	return VillainTurn.revealed_top_plan(self)
 
 
-func _redirect_martial_damage(h: HeroState, amount: int) -> void:
-	HeroDamage._redirect_martial_damage(self, h, amount)
 
-
-func _moon_suit_evade(h: HeroState) -> void:
-	HeroDamage._moon_suit_evade(self, h)

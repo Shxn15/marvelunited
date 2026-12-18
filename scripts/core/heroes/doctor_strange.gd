@@ -7,7 +7,7 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("book_vishanti", _book_vishanti)
 	library.register("cloak_levitation", _cloak_levitation)
 	library.register("eye_agamotto", _eye_agamotto)
-	library.register("orb_agamotto", _orb_agamotto)
+	library.register("orb_agamotto", _orb_agamotto, true)
 
 
 static func _shuffle_plans(game: GameController) -> void:

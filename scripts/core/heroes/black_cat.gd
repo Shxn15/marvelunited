@@ -5,7 +5,7 @@ extends RefCounted
 
 static func register_into(library: EffectLibrary) -> void:
 	library.register("cat_instincts", _cat_instincts)
-	library.register("cat_luck", _cat_luck)
+	library.register("cat_luck", _cat_luck, true)
 
 
 static func _cat_instincts(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:

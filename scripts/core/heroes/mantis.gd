@@ -4,8 +4,8 @@ extends RefCounted
 
 
 static func register_into(library: EffectLibrary) -> void:
-	library.register("astral_projection", _astral_projection)
-	library.register("empathic_manipulation", _empathic_manipulation)
+	library.register("astral_projection", _astral_projection, true)
+	library.register("empathic_manipulation", _empathic_manipulation, true)
 
 
 static func _astral_projection(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:

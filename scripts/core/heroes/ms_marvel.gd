@@ -4,8 +4,8 @@ extends RefCounted
 
 
 static func register_into(library: EffectLibrary) -> void:
-	library.register("elongation", _elongation)
-	library.register("appearance_alteration", _appearance_alteration)
+	library.register("elongation", _elongation, true)
+	library.register("appearance_alteration", _appearance_alteration, true)
 	library.register("morphogenetics", _morphogenetics)
 
 

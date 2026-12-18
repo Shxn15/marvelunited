@@ -657,7 +657,7 @@ func test_protection_heroes() -> void:
 				assert(EffectLibrary.new().has_op(effect.op), card.id)
 	var g := fixture("okoye", 10)
 	g.perform({"kind":"play","index":0})
-	assert(g.active_hero().bodyguard)
+	assert(g.active_hero().has_guard("dora_milaje"))
 	var ally: HeroState = g.heroes[1]
 	var before := g.active_hero().hand.size()
 	var ally_before := ally.hand.size()
