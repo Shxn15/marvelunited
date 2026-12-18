@@ -46,6 +46,7 @@ declare -A MARKERS=(
   [replay_test]=REPLAY_TEST_OK
   [repeat_match_test]=REPEAT_MATCH_OK
   [resource_scope_test]=RESOURCE_SCOPE_OK
+  [restart_test]=RESTART_OK
   [selection_scaling_test]=SELECTION_SCALING_OK
   [sim_test]=SIM_TEST_OK
   [solo_mode_test]=SOLO_MODE_OK

@@ -116,7 +116,7 @@ func prepare() -> void:
 
 func _run() -> void:
 	while hud.banner.visible:
-		await get_tree().process_frame
+		await frame_passed
 	while not events.is_empty():
 		var e: Dictionary = events.pop_front()
 		match e.kind:

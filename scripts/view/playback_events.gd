@@ -43,7 +43,7 @@ func _move(e: Dictionary) -> void:
 			plan.describe("Bewegung","%s zieht %s.\n%d von %d  ·  %s" % [who,direction,step+1,e.steps,game.locations[index].name])
 		await _pulse(index,0.43 if step < e.steps-1 else 0.80)
 		while not skipping and _figures_moving():
-			await get_tree().process_frame
+			await frame_passed
 	board._place_pucks(false)
 
 

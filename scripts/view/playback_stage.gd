@@ -25,11 +25,20 @@ var _stage: Label
 var _slide: Tween
 var _visible_crises := 0
 
+## Emitted every frame while this node is in the scene. Playback waits on it, not on
+## SceneTree.process_frame: when the table is left (restart, menu) the node stops
+## processing and a running animation simply ends instead of resuming outside the tree.
+signal frame_passed
+
+
+func _process(_delta: float) -> void:
+	frame_passed.emit()
+
 
 func _delay(seconds: float) -> void:
 	var remaining := seconds
 	while remaining > 0.0 and not skipping:
-		await get_tree().process_frame
+		await frame_passed
 		remaining -= get_process_delta_time()
 
 
@@ -39,7 +48,7 @@ func _play(tween: Tween) -> void:
 	tween.pause()
 	while tween.is_valid():
 		if not skipping:
-			await get_tree().process_frame
+			await frame_passed
 		if not tween.custom_step(60.0 if skipping else get_process_delta_time()):
 			break
 	tween.kill()
@@ -227,7 +236,7 @@ func _celebrate(e: Dictionary) -> void:
 	party.celebrate(mission, MissionRules.reward_text(game, game.missions_completed),
 		HudDisplay.MISSION_COLORS.get(e.token, TableStyle.GOLD), MissionDashboard.TOKENS.get(e.token))
 	while is_instance_valid(party) and not party.finished() and not skipping:
-		await get_tree().process_frame
+		await frame_passed
 	if is_instance_valid(party):
 		party.queue_free()
 

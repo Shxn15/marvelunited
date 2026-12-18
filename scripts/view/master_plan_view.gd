@@ -98,20 +98,22 @@ func focus(key: String, heading: String, message: String) -> void:
 	active = key
 	_age = 0.0
 	_regions.clear()
+	# Without a revealed plan (the view was cleared) there is no card region to mark.
 	match key:
 		"move":
-			_regions.append(_arrow())
+			if card != null:
+				_regions.append(_arrow())
 		"bam":
-			if card.bam:
+			if card != null and card.bam:
 				_regions.append(PackedVector2Array(BURST))
 		"special":
 			_regions.append(PackedVector2Array(TEXT))
 		"center":
 			_regions.append(PackedVector2Array(CENTER))
 		"sides":
-			if not card.spawn.get("left",[]).is_empty():
+			if card != null and not card.spawn.get("left",[]).is_empty():
 				_regions.append(PackedVector2Array(LEFT))
-			if not card.spawn.get("right",[]).is_empty():
+			if card != null and not card.spawn.get("right",[]).is_empty():
 				_regions.append(PackedVector2Array(RIGHT))
 	describe(heading,message)
 

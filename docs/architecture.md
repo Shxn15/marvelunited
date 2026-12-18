@@ -147,6 +147,7 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 | `tests/replay_test.gd` | 1,887 seeded bot games (all villains, paced and unpaced, Gauntlet) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
 | `tests/state_codec_test.gd` | a saved full state (StateCodec) restores to a table that plays on identically, for every villain, solo and Gauntlet |
+| `tests/restart_test.gd` | restart and return to the menu during the villain's animation: no script error, the new match starts |
 | `tests/repeat_match_test.gd` | three matches in a row in the real scene: object, resource and node counts do not grow |
 | `tests/planner_bot_test.gd` | the planning bot leaves the table untouched by its look-ahead and beats the simple bot on a fixed sample |
 | `tests/balance_report.gd` | not a test: win rates of both bots per villain and mode, recorded in `docs/balance.md` |
