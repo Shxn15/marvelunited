@@ -310,6 +310,8 @@ tools/run_tests.sh                      # alle Testskripte und je 200 Bot-Partie
 tools/run_tests.sh villains_test sim_test:taskmaster   # einzelne Tests, Argumente nach dem Doppelpunkt
 ```
 
+Karten gegen die Originaldrucke: `tests/hero_specials_test.gd` spielt jede der 134 verschiedenen Helden-Spezialfähigkeiten in einer passenden Situation und vergleicht das Ergebnis mit dem gedruckten Kartentext. `python3 tools/check_card_symbols.py` (Pillow) erkennt die Aktionssymbole auf allen Heldenkarten-Scans und meldet jede Abweichung von den Daten. `tests/modes_campaign_test.gd` spielt komplette Infinity-Gauntlet-Kampagnen bis zum Thanos-Finale und Sinister-Six-Partien mit allen Teamgrößen, `tests/solo_mode_test.gd` den Solo-Modus gegen jeden Schurken und `tests/tutorial_test.gd` das Tutorial vom ersten Schritt bis zum Sieg.
+
 Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 1.386 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
 
 Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.
@@ -345,9 +347,16 @@ Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Portr�
 Das Spiel startet mit einem Hauptmenü:
 
 - **SPIELEN** führt in die Helden- und Schurkenauswahl, **TRAININGSRAUM** in dieselbe Auswahl, deren Startknopf dann eine Trainingspartie startet.
-- **KAMPAGNE** öffnet die Kampagnen mit den Tabs **Offiziell** (The Infinity Gauntlet, Return of the Sinister Six) und **Inoffiziell** (noch leer).
+- **KAMPAGNE** öffnet die Spielmodi mit den Tabs **Offiziell** (The Infinity Gauntlet, Return of the Sinister Six, S.H.I.E.L.D. Solo) und **Inoffiziell** (noch leer).
+- **TUTORIAL** startet eine geführte Partie gegen Ultron, **ONLINE** öffnet die vorbereitete Lobby.
 - Darunter: Fortsetzen, Statistiken, Galerie, Optionen, TV-Modus. Rechts: Gegner des Tages (wechselt täglich, „Herausfordern“ wählt ihn direkt vor), Karriere-Stufe mit nächstem Ziel und der Stand der Infinity-Gauntlet-Kampagne.
 - Die Auswahl hat oben „‹ Hauptmenü“. Eine Auswahl am Handy (TV-Modus) schließt das Hauptmenü automatisch.
+
+**S.H.I.E.L.D. Solo:** nach den offiziellen Solo-Regeln führt ein Spieler drei Helden. Ihre Decks werden zu einem Heldendeck gemischt, die Starthand hat fünf Karten, Hand und Aktionsmarker gehören dem Spieler. In jedem Zug spielst du die Karte eines beliebigen Helden – dieser Held handelt in diesem Zug und nutzt wie gewohnt die Symbole der vorherigen Karte (nicht deren Spezialeffekt). Effekte für „einen anderen Spieler“ betreffen dich selbst. Wird ein Held K.O., ist die Partie sofort verloren. Die Bedrohung „zu Zugbeginn“ trifft den Helden, dessen Karte du spielst. In der Auswahl ist die Teamgröße auf drei festgelegt.
+
+**Tutorial:** eine Partie gegen Ultron mit Captain America und Iron Man, die immer direkt zum erklärten Teil springt: Schurke, Storyline, Karte spielen, Symbole, Bewegen, Handlanger besiegen, Zug beenden, Symbole teilen, Zivilisten retten, Bedrohungen, Schurkenzug mit BAM!, Schaden und K.O., Missionen und der Sieg über Ultron. Ein goldener Rahmen markiert, worum es geht; ÜBERSPRINGEN geht zum nächsten Schritt. Die Schritte stehen in `data/tutorial.json` und bauen ihre Situation mit Trainingsbefehlen auf.
+
+**Online:** eine vorbereitete Lobby im Stil des Hauptmenüs (Profil mit Spielername, offene Lobbys, eigene Lobby mit vier Plätzen, Chat). Sie verbindet sich noch nicht; die Knöpfe dafür sind deaktiviert. Aktionen sind schon heute einfache Dictionaries (`GameController.perform`), die ein Server weiterreichen kann.
 
 **Galerie:** im Stil des Hauptmenüs, in Türkis. Oben wechselst du zwischen Helden und Schurken und suchst nach Namen, links filterst du nach Season (**Alle**, **Season 1**; ein Charakter-JSON kann mit `"season"` eine andere nennen). Der Spot links zeigt die Figur unter dem Mauszeiger groß. Ein Klick öffnet die bekannten Reiter (Profil, Karten, Ausrüstung bzw. Masterplan, Gefahren, Dashboard, Aufbau). Die Karten kippen unter dem Mauszeiger mit Holo-Schimmer; Spezialkarten zeigen dabei ihren Text auf Deutsch wie im Spiel. Esc führt zurück.
 

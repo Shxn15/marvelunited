@@ -19,6 +19,8 @@ scripts/core/            rules engine, no rendering
   training_table.gd      training: swap hero/location/villain table, free hands, next plan
   match_history.gd       finished matches (user://match_history_v1.dat)
   match_stats.gd         statistics from that history: totals, rank/XP, records, achievements
+  solo_mode.gd           S.H.I.E.L.D. solo: three heroes share deck, hand and tokens; K.O. loses
+  tutorial_setup.gd      scenario of the interactive tutorial (data/tutorial.json)
   villain_rules.gd       shared villain rules: setup order, movement types, K.O. limits
   villain_behaviour.gd   hooks for villain mechanics that need code
   villains/<id>.gd       one file per villain with own mechanics (extends VillainBehaviour)
@@ -53,6 +55,8 @@ scripts/view/            presentation: board, HUD, menus, animations
   settings/              tabbed settings window, its controls and the table preferences
   pause/                 in-game menu: continue, save, restart, settings, main menu
   end/                   end of match screen: result, match stats, XP, records, achievements
+  tutorial/              tutorial coach: stages each step with training commands, frames the HUD
+  menu/online_lobby.gd   prepared online lobby (no connection yet)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
   playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights
@@ -62,7 +66,7 @@ scripts/view/            presentation: board, HUD, menus, animations
                          turn_indicator, overflow_callout, match_summary)
 scripts/main.gd          wires selection, match, HUD and board
 tests/                   headless regression tests, replay digests, test bot
-tools/                   run_tests.sh, check_code.py, menu preview generator
+tools/                   run_tests.sh, check_code.py, menu preview generator, check_card_symbols.py
 ```
 
 Large classes are layered by inheritance: each lower layer (`GameState`, `SelectionPanels`,
@@ -125,6 +129,8 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 | `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases |
 | `tests/replay_test.gd` | 1,386 seeded bot games (all villains, paced and unpaced, Gauntlet) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
+| `tests/hero_specials_test.gd` | every hero special against the text printed on its card |
+| `python3 tools/check_card_symbols.py` | the action symbols on every hero card scan against the data (needs Pillow, run by hand) |
 | Windows CI workflow | all of the above, then the Windows export |
 
 A refactoring keeps the replay test green without re-recording. An intended change of
