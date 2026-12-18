@@ -120,7 +120,7 @@ func _roster() -> Dictionary:
 			continue
 		var actor: Dictionary = actors[id]
 		var item := {"name":actor.name, "id":id, "image":media.portrait(id),
-			"alias":RosterCatalog.ALIASES.get(id, []) + actor.get("aliases", []),
+			"alias":actor.get("aliases", []),
 			"favorite":s._catalog.is_favorite(kind, id), "order":s._selected.find(id)+1, "cmd":-1}
 		if villains:
 			item.cmd = _offer(s._choose_villain.bind(id))

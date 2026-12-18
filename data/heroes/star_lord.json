@@ -2,6 +2,8 @@
   "expansion": "Guardians of the Galaxy Remix",
   "id": "star_lord",
   "name": "Star-Lord",
+  "aliases": ["Peter Quill"],
+  "teams": ["Guardians of the Galaxy"],
   "color": "#b74539",
   "model": "",
   "texture": "",

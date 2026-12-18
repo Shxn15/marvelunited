@@ -8,7 +8,8 @@ const DECK := ["Alle Karten bleiben im Deck.", "Entfernt die Karte mit einem Jok
 const MODULES := [
 	["plan_b", "PLAN B", "GUARDIANS OF THE GALAXY REMIX", "Erledigt 12 Handlanger, rettet 12 Zivilisten und beseitigt 6 Bedrohungen. Erfüllt ihr alle drei Missionen, gewinnt ihr sofort. Ihr könnt auch wie gewohnt den Schurken besiegen.", ["thug", "civilian", "threat"]],
 	["endangered_locations", "GEFÄHRDETE ORTE", "RISE OF THE BLACK PANTHER", "Jeder Held wählt zu Beginn einen eigenen Ort. Bei einem Überlauf dort erleidet der zugehörige Held 1 Schaden, egal wo er gerade steht. Gleiche Nummern verbinden Held und Ort.", ["risk1", "risk2", "risk3", "risk4"]],
-	["secret_identity", "GEHEIMIDENTITÄT", "ENTER THE SPIDER-VERSE", "Ein Journalist sieht deine Aktion? Du erhältst 1 Foto pro Zug, außer bei Bewegung. Mit einer Heldentat versetzt du ihn an einen Nachbarort. Bei 3 Fotos erleidest du 1 Schaden und spielst die nächste Karte verdeckt.", ["journalist", "exposure"]]
+	["secret_identity", "GEHEIMIDENTITÄT", "ENTER THE SPIDER-VERSE", "Ein Journalist sieht deine Aktion? Du erhältst 1 Foto pro Zug, außer bei Bewegung. Mit einer Heldentat versetzt du ihn an einen Nachbarort. Bei 3 Fotos erleidest du 1 Schaden und spielst die nächste Karte verdeckt.", ["journalist", "exposure"]],
+	["solo", "S.H.I.E.L.D. SOLO", "OFFIZIELLER SOLOMODUS", "Ein Spieler führt drei Helden: ein gemeinsames Deck, fünf Karten Starthand, jede Runde die Karte eines beliebigen Helden. Wird ein Held K.O., ist die Partie verloren.", ["crisis"]]
 ]
 var _draft: Dictionary
 var _items: Dictionary = {}
@@ -43,19 +44,21 @@ func setup(settings: Dictionary, accept: Callable) -> void:
 		for j in 4:
 			Kit.box(card, Rect2(236 + 20*j, 30, 15, 18), Kit.GOLD if j <= i else Kit.EDGE, Color.TRANSPARENT, 2)
 	Kit.heading(_canvas, "02    ZUSATZREGELN   /   FREI KOMBINIERBAR", Vector2(76, 350), 850)
+	var w := (1448.0 - 13.0 * (MODULES.size() - 1)) / MODULES.size()
 	for i in MODULES.size():
 		var entry: Array = MODULES[i]
-		var card := _card(entry[0], Rect2(74 + i * 487, 397, 474, 310), i + 4)
-		Kit.label(card, entry[2], Rect2(26, 22, 370, 23), 17, Kit.GOLD)
-		Kit.label(card, entry[1], Rect2(25, 50, 416, 52), 38, Kit.WHITE, Kit.Draft.title)
-		Kit.body(card, entry[3], Rect2(26, 110, 423, 155), 18, Kit.WHITE)
+		var card := _card(entry[0], Rect2(74 + i * (w + 13), 397, w, 310), i + 4)
+		Kit.label(card, entry[2], Rect2(22, 22, w - 140, 23), 15, Kit.GOLD)
+		Kit.label(card, entry[1], Rect2(21, 50, w - 40, 52), 32, Kit.WHITE, Kit.Draft.title)
+		Kit.body(card, entry[3], Rect2(22, 106, w - 44, 150), 15, Kit.WHITE)
 		for j in entry[4].size():
 			var icon := load("res://assets/textures/tokens/%s.svg" % entry[4][j]) as Texture2D
-			HudSkin.picture(card, icon, Rect2(26 + j * 47, 251, 42, 42)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var art := Kit.button(card, "KARTE ANSEHEN", Rect2(286, 252, 162, 38), 15, "flat")
-		art.pressed.connect(_show_print.bind(entry[0]))
+			HudSkin.picture(card, icon, Rect2(22 + j * 42, 256, 38, 38)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		if ResourceLoader.exists("res://assets/textures/challenges/%s.webp" % entry[0]):
+			var art := Kit.button(card, "KARTE ANSEHEN", Rect2(w - 176, 256, 154, 38), 14, "flat")
+			art.pressed.connect(_show_print.bind(entry[0]))
 	Kit.box(_canvas, Rect2(74, 719, 1448, 48), Kit.DEEP, Color.TRANSPARENT, 6)
-	Kit.body(_canvas, "Plan B setzt die drei Basismissionen voraus und pausiert in der Kampagne und bei den Sinister Six.", Rect2(97, 732, 1400, 29), 17)
+	Kit.body(_canvas, "Plan B setzt die drei Basismissionen voraus und pausiert in der Kampagne und bei den Sinister Six. Mit S.H.I.E.L.D. Solo wählst du genau drei Helden.", Rect2(97, 732, 1400, 29), 17)
 	Kit.button(_canvas, "ZURÜCK", Rect2(74, 794, 186, 62), 21, "flat").pressed.connect(queue_free)
 	Kit.button(_canvas, "ZURÜCKSETZEN", Rect2(276, 794, 220, 62), 20).pressed.connect(func():
 		_draft.clear()

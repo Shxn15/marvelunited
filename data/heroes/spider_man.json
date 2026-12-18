@@ -2,6 +2,8 @@
   "expansion": "Enter the Spider-Verse",
   "id": "spider_man",
   "name": "Spider-Man",
+  "aliases": ["Peter Parker"],
+  "teams": ["Spider-Verse", "Avengers"],
   "color": "#d63940",
   "model": "",
   "texture": "",

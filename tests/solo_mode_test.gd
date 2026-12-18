@@ -64,6 +64,15 @@ func _run() -> void:
 	ko.heroes[1].hand.clear()
 	ko._knock_out(ko.heroes[1])
 	assert(ko.game_over and not ko.won and "Solomodus" in ko.game_over_reason)
+	# Chosen as a challenge, like Plan B or Secret Identity.
+	db.scenario = base.duplicate(true)
+	db.scenario["heroes"] = ["captain_america", "iron_man", "hulk"]
+	db.scenario["challenges"] = {"solo": true, "difficulty": "moderate"}
+	var picked := GameController.new()
+	picked.setup(db, 5)
+	assert(picked.solo_mode() and is_same(picked.heroes[0].hand, picked.heroes[1].hand))
+	assert(Solo.chosen(db.scenario) and not Solo.chosen({"challenges": {"plan_b": true}}))
+	picked.abandon()
 	# The regular game is untouched.
 	db.scenario = base.duplicate(true)
 	db.scenario["heroes"] = ["captain_america", "iron_man", "hulk"]

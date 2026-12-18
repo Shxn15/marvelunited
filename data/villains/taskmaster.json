@@ -1,6 +1,7 @@
 {
   "id": "taskmaster",
   "name": "Taskmaster",
+  "expansion": "Grundspiel",
   "color": "#5daef6",
   "dashboard": "res://assets/textures/taskmaster/dashboard.webp",
   "back": "res://assets/textures/taskmaster/back.webp",

@@ -1,6 +1,7 @@
 {
   "id": "ultron",
   "name": "Ultron",
+  "expansion": "Grundspiel",
   "color": "#ff4c54",
   "model": "res://assets/models/ultron.glb",
   "texture": "",

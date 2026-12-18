@@ -1,6 +1,9 @@
 {
   "id": "black_widow",
   "name": "Black Widow",
+  "aliases": ["Natasha Romanoff"],
+  "expansion": "Grundspiel",
+  "teams": ["Avengers"],
   "color": "#a89aff",
   "model": "res://assets/heroes/black_widow/model.glb",
   "texture": "",

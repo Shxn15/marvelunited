@@ -1,6 +1,9 @@
 {
   "id": "ant_man",
   "name": "Ant-Man",
+  "aliases": ["Scott Lang"],
+  "expansion": "Grundspiel",
+  "teams": ["Avengers"],
   "color": "#b43b46",
   "model": "",
   "texture": "",

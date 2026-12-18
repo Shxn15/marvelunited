@@ -11,6 +11,7 @@ const ENTRIES := {
 	"rotation": ["camera", "rotation", 1.0],
 	"pan": ["camera", "pan", 1.0],
 	"dynamic": ["camera", "dynamic", false],
+	"map": ["board", "map", "manhattan"],
 }
 
 
@@ -23,6 +24,8 @@ static func load_all(path: String = PATH) -> Dictionary:
 		var value: Variant = config.get_value(entry[0], entry[1], entry[2])
 		if entry[2] is bool:
 			result[key] = bool(value)
+		elif entry[2] is String:
+			result[key] = str(value)
 		else:
 			result[key] = clampf(float(value), 0.25, 3.0)
 	return result

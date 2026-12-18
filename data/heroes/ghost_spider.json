@@ -2,6 +2,8 @@
   "expansion": "Enter the Spider-Verse",
   "id": "ghost_spider",
   "name": "Ghost-Spider",
+  "aliases": ["Gwen Stacy", "Spider Gwen"],
+  "teams": ["Spider-Verse"],
   "color": "#e74491",
   "model": "",
   "texture": "",

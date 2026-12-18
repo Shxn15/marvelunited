@@ -22,6 +22,7 @@ declare -A MARKERS=(
   [training_room_ui_test]=TRAINING_ROOM_UI_OK
   [cards_test]=CARDS_TEST_OK
   [challenges_test]=CHALLENGES_OK
+  [content_check_test]=CONTENT_CHECK_OK
   [effect_coverage_test]=EFFECT_COVERAGE_OK
   [cleanup_modules_test]=CLEANUP_MODULES_OK
   [expansion_villain_ui_test]=EXPANSION_VILLAIN_UI_OK

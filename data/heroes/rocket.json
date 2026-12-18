@@ -2,6 +2,8 @@
   "expansion": "Guardians of the Galaxy Remix",
   "id": "rocket",
   "name": "Rocket",
+  "aliases": ["Rocket Raccoon"],
+  "teams": ["Guardians of the Galaxy"],
   "color": "#ea7743",
   "model": "",
   "texture": "",

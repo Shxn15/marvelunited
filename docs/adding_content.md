@@ -1,0 +1,72 @@
+# Neue Inhalte einbauen (Helden, Schurken, Orte, Karten, Seasons)
+
+Checkliste für neue Figuren und Spielbretter, z. B. für Season 2. Jede Figur ist
+zuerst **Daten** (`data/`), Code nur für Regeln, die die Daten nicht ausdrücken.
+Die Engine und die Ansicht fragen nie nach einer Figuren-ID (`tools/check_code.py`).
+
+Nach jedem Schritt:
+
+```bash
+godot --headless --editor --import            # neue Bilder und neue class_name-Skripte
+tools/run_tests.sh content_check_test effect_coverage_test hero_specials_test
+python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pillow)
+```
+
+## Held
+
+1. **Bilder** nach `assets/heroes/<id>/`: `cards/01.webp` … `12.webp`, `portrait.webp`,
+   optional `turn.webp` (Zugbanner) und `model.glb`. Rohdateien liegen vorher in `uploads/`.
+2. **Daten** `data/heroes/<id>.json` (Vorlage: `data/heroes/okoye.json`):
+   - `id`, `name`, `color`, `teams` (Filter in der Auswahl), `expansion` (Set),
+     `aliases` (weitere Suchnamen, z. B. `["Logan"]`),
+     `season` (`"Season 2"`; ohne Angabe gilt Season 1), optional `portrait_frame: "warm"`.
+   - `deck`: zwölf Karten (`count` für Kopien), je `id`, `name`, `symbols`
+     (`move`, `attack`, `heroic`, `wild`), `art`, optional `special` mit deutschem `text`
+     und `effects` (Effekt-Operationen).
+3. **Fähigkeiten:** Erst vorhandene Operationen nutzen (siehe README, „Effekte“, und
+   `hero_effects.gd`). Eine Operation, die nur dieser Held hat, kommt in
+   `scripts/core/heroes/<id>.gd` mit `static func register_into(library)` und wird in
+   `HeroEffects.HERO_RULES` eingetragen (`content_check_test` prüft beides).
+   - Wirkt die Fähigkeit **schon beim Ausspielen** (für den ganzen Zug, oder bis zum
+     nächsten Zug), registriere sie mit `library.register("op", fn, true)`.
+   - **Dauerhafter Schutz** bis zum nächsten eigenen Zug: `hero.guards["id"] = true`
+     setzen und mit `library.register_guard(id, stage, priority, handler, step)`
+     anmelden. Stufen: `cover` (ein anderer Held übernimmt), `dodge` (der Held weicht aus
+     oder lenkt um), `last_card` (letzte Handkarte bleibt). Beispiele: `okoye.gd`,
+     `hawkeye.gd`, `moon_knight.gd`, `spider_ham.gd`, `adam_warlock.gd`.
+   - **Zeitpunkte im Zug:** `library.register_hook("turn_start" | "card_played" | "turn_end", fn)`
+     (Beispiel: Toony Web in `spider_ham.gd`).
+4. **Test:** `tests/hero_specials_test.gd` meldet „keine Prüfung für <op>“, bis dort eine
+   Prüfung gegen den gedruckten Kartentext ergänzt ist (ein `match`-Zweig in `_check_card`).
+
+## Schurke
+
+1. Bilder nach `assets/textures/<id>/`: `1.webp` … `12.webp` (Masterpläne),
+   `threat1.webp` … `threat6.webp`, `dashboard.webp`, `back.webp`.
+2. `data/villains/<id>.json`: `health` für 2/3/4 Helden (Solo nutzt 3), `bam`, `overflow`,
+   zwölf `master_plan`-Karten, sechs `threats`, Regelwerte wie im README unter
+   „Neuer Schurke“ beschrieben.
+3. Sonderregeln nur in `scripts/core/villains/<id>.gd` (erweitert `VillainBehaviour`,
+   wird über die ID automatisch geladen). Ein fehlender Einstiegspunkt kommt mit
+   neutralem Standard nach `villain_behaviour.gd`.
+4. `effect_coverage_test` spielt jeden Masterplan und jede Bedrohung einmal; eine eigene
+   Regel bekommt einen gezielten Test (Vorbild: `tests/villains_test.gd`).
+
+## Ort
+
+`data/locations/<datei>.json` (eine Datei darf viele Orte enthalten): `id`, `name`,
+`expansion`, `slots` (1–6), `start` (Marker), `texture`, `end_of_turn` mit `text` und
+`effects`. Neue Orte sind sofort im Ortspool der Auswahl.
+
+## Karte (3D-Spielbrett)
+
+`data/maps/<id>.json`: `name`, `scene` (Szene unter dem Brett), `sky_shader`,
+`panorama`, `traffic` (Szene hat einen Knoten `Traffic`), `camera_distance`,
+`music` (Ordnername der eigenen Musik). Die Szene liegt unter `maps/<id>/`
+(Vorbild: `maps/manhattan/`). Gibt es mehrere Karten, erscheint in den Einstellungen
+unter **Spieltisch** eine Auswahl.
+
+## Season
+
+Eine Season ist nur das Feld `season` an Held oder Schurke. Die Galerie bildet die
+Seasons-Liste links aus den Daten, „Alle“ steht immer oben.

@@ -2,6 +2,7 @@
   "expansion": "Guardians of the Galaxy Remix",
   "id": "gamora",
   "name": "Gamora",
+  "teams": ["Guardians of the Galaxy"],
   "color": "#83ac43",
   "model": "",
   "texture": "",

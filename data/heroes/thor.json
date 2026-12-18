@@ -2,6 +2,7 @@
   "expansion": "Tales of Asgard",
   "id": "thor",
   "name": "Thor",
+  "teams": ["Avengers", "Asgard"],
   "color": "#e8bc4e",
   "model": "",
   "texture": "",

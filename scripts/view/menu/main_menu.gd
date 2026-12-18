@@ -43,7 +43,7 @@ func _build() -> void:
 	_entries.append(line)
 	var main := [
 		["SPIELEN", "Team wählen, Schurke wählen, los geht's", "attack", "gold", _play],
-		["KAMPAGNE", "Infinity Gauntlet, Sinister Six und Solo-Modus", "skull", "", _campaigns],
+		["KAMPAGNE", "Infinity Gauntlet und weitere Feldzüge", "skull", "", _campaigns],
 		["TRAININGSRAUM", "Situationen frei aufbauen und üben", "hero", "", _training],
 	]
 	for i in main.size():
@@ -239,12 +239,6 @@ func open_online() -> void:
 	var lobby := preload("res://scripts/view/menu/online_lobby.gd").new()
 	add_child(lobby)
 	lobby.setup()
-
-
-## S.H.I.E.L.D. solo mode: the selection with three heroes for one player.
-func play_solo() -> void:
-	selection.enter_mode("solo")
-	leave()
 
 
 func play_sinister_six() -> void:

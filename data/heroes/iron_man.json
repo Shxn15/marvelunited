@@ -1,6 +1,9 @@
 {
   "id": "iron_man",
   "name": "Iron Man",
+  "aliases": ["Tony Stark"],
+  "expansion": "Grundspiel",
+  "teams": ["Avengers"],
   "color": "#52caff",
   "model": "res://assets/heroes/iron_man/model.glb",
   "texture": "",

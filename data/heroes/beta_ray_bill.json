@@ -1,6 +1,7 @@
 {
   "id": "beta_ray_bill",
   "name": "Beta Ray Bill",
+  "teams": ["Asgard"],
   "expansion": "Tales of Asgard",
   "exclusive": true,
   "color": "#e7ad45",

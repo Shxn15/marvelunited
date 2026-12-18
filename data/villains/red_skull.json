@@ -1,6 +1,7 @@
 {
   "id": "red_skull",
   "name": "Red Skull",
+  "expansion": "Grundspiel",
   "color": "#ff403b",
   "dashboard": "res://assets/textures/red_skull/dashboard.webp",
   "back": "res://assets/textures/red_skull/back.webp",

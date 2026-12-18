@@ -2,6 +2,7 @@
   "expansion": "Enter the Spider-Verse",
   "id": "spider_ham",
   "name": "Spider-Ham",
+  "teams": ["Spider-Verse"],
   "color": "#e24e4e",
   "model": "",
   "texture": "",

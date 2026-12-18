@@ -1,11 +1,7 @@
 class_name RosterCatalog
 extends RefCounted
-## UI-only metadata; explicit JSON metadata overrides thematic defaults.
-const TEAMS := {
-	"ant_man":["Avengers"],"black_widow":["Avengers"],"captain_america":["Avengers"],"captain_marvel":["Avengers"],"hulk":["Avengers"],"iron_man":["Avengers"],"wasp":["Avengers"],"thor":["Avengers","Asgard"],"black_panther":["Avengers","Wakanda"],"shuri":["Wakanda"],"beta_ray_bill":["Asgard"],"valkyrie":["Asgard"],"korg":["Asgard"],"gamora":["Guardians of the Galaxy"],"groot":["Guardians of the Galaxy"],"rocket":["Guardians of the Galaxy"],"star_lord":["Guardians of the Galaxy"],"spider_man":["Spider-Verse","Avengers"],"ghost_spider":["Spider-Verse"],"miles_morales":["Spider-Verse"],"spider_ham":["Spider-Verse"],"winter_soldier":["Avengers"]
-}
-const CORE := ["ant_man","black_widow","captain_america","captain_marvel","hulk","iron_man","wasp","ultron","red_skull","taskmaster"]
-const ALIASES := {"iron_man":["Tony Stark"],"captain_america":["Steve Rogers"],"black_widow":["Natasha Romanoff"],"hulk":["Bruce Banner"],"captain_marvel":["Carol Danvers"],"ant_man":["Scott Lang"],"wasp":["Janet van Dyne"],"spider_man":["Peter Parker"],"ghost_spider":["Gwen Stacy","Spider Gwen"],"miles_morales":["Spider Man"],"star_lord":["Peter Quill"],"winter_soldier":["Bucky Barnes"],"rocket":["Rocket Raccoon"]}
+## UI-only metadata of the roster: favorites, filters and search. Teams, set,
+## season and search names come from the character JSON.
 var favorites: Dictionary = {}
 var settings_path := "user://roster_favorites.cfg"
 
@@ -32,12 +28,13 @@ func toggle_favorite(kind: String,id: String) -> void:
 	if cfg.save(settings_path) != OK:
 		push_warning("Favoriten konnten nicht gespeichert werden.")
 
+## Teams, set and search names come from the character JSON ("teams", "expansion", "aliases").
 static func teams(actor: Dictionary) -> Array:
-	var value = actor.get("teams",TEAMS.get(str(actor.get("id","")),[]))
+	var value = actor.get("teams",[])
 	return value if value is Array and not value.is_empty() else ["Nicht zugeordnet"]
 
 static func expansion(actor: Dictionary) -> String:
-	return str(actor.get("expansion","Grundspiel" if str(actor.get("id","")) in CORE else "Nicht zugeordnet"))
+	return str(actor.get("expansion","Nicht zugeordnet"))
 
 ## Release season for the gallery. Legacy data defaults to Season 1.
 ## A character JSON may name another one with "season".
@@ -58,7 +55,6 @@ func matches(kind: String,actor: Dictionary,query: String,team: String,pack: Str
 	if not pack.is_empty() and expansion(actor) != pack:
 		return false
 	var fields: Array = [id,str(actor.get("name",id))]
-	fields.append_array(ALIASES.get(id,[]))
 	var extra = actor.get("aliases",[])
 	if extra is Array:
 		fields.append_array(extra)

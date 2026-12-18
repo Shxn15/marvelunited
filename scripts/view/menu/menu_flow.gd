@@ -31,11 +31,11 @@ static func show_menu(s: Node) -> void:
 		menu.present()
 
 
-## mode: "play", "training", "solo" or "gauntlet" (WEITER returns the team to the campaign).
+## mode: "play", "training" or "gauntlet" (WEITER returns the team to the campaign).
 static func enter_mode(s: Node, mode: String, villain := "") -> void:
 	s._mode = mode
-	# S.H.I.E.L.D. solo: one player, always three heroes.
-	var solo := mode == "solo"
+	# S.H.I.E.L.D. solo (a challenge): one player, always three heroes.
+	var solo := SoloMode.chosen(s._db.scenario)
 	for n in s._sizes:
 		s._sizes[n].disabled = solo and n != SoloMode.HEROES
 	if solo:
@@ -50,8 +50,9 @@ static func enter_mode(s: Node, mode: String, villain := "") -> void:
 
 static func _label_launch(s: Node) -> void:
 	var training: bool = s._mode == "training"
-	s._play_title.text = "TRAINING" if training else "SOLO SPIELEN" if s._mode == "solo" else "SPIELEN"
-	s._training.visible = not training and s._mode != "solo"
+	var solo := SoloMode.chosen(s._db.scenario)
+	s._play_title.text = "TRAINING" if training else "SOLO SPIELEN" if solo else "SPIELEN"
+	s._training.visible = not training
 	s._next.tooltip_text = "Zurück zur Kampagne" if s._mode == "gauntlet" else "Zur Schurkenauswahl"
 
 

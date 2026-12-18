@@ -162,8 +162,9 @@ func log_msg(text: String) -> void:
 
 
 ## S.H.I.E.L.D. solo mode (solo_mode.gd): shared deck, hand and tokens of three heroes.
+## Chosen among the challenges ("solo"); scenario.solo is the direct switch for tests.
 func solo_mode() -> bool:
-	return bool(scenario.get("solo", false))
+	return bool(scenario.get("solo", false)) or bool(scenario.get("challenges", {}).get("solo", false))
 
 
 ## Interactive tutorial: a training match guided by data/tutorial.json.

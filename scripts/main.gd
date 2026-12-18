@@ -135,8 +135,12 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.setup()
 	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
 	var music = get_node_or_null("/root/MusicManager")
+	# The 3D map under the board (data/maps), chosen in the settings.
+	var map_id: String = preload("res://scripts/view/settings/table_preferences.gd").load_all().map
+	if not db.maps.is_empty():
+		board.map_def = db.maps.get(map_id, db.maps.values()[0])
 	if music != null and DisplayServer.get_name() != "headless":
-		music.set_map(str(db.scenario.get("map", "Standard")))
+		music.set_map(str(db.scenario.get("map", board.map_def.get("music", "Standard"))))
 	game.changed.connect(_refresh)
 	board.action_preview.connect(hud.dock.set_preview)
 	hud.hand_preview_changed.connect(board.set_preview_actions)

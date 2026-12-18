@@ -1,6 +1,9 @@
 {
   "id": "hulk",
   "name": "Hulk",
+  "aliases": ["Bruce Banner"],
+  "expansion": "Grundspiel",
+  "teams": ["Avengers"],
   "color": "#50a34f",
   "model": "",
   "texture": "",

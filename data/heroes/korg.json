@@ -2,6 +2,7 @@
   "expansion": "Tales of Asgard",
   "id": "korg",
   "name": "Korg",
+  "teams": ["Asgard"],
   "color": "#a5a9a4",
   "model": "",
   "texture": "",

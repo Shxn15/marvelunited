@@ -1,7 +1,7 @@
 class_name ContentDB
 extends RefCounted
 ## Laedt alle Spielinhalte aus JSON-Dateien unter res://data.
-## Neue Helden/Schurken/Orte: einfach eine JSON-Datei in den passenden Ordner legen.
+## Neue Helden/Schurken/Orte/Maps: einfach eine JSON-Datei in den passenden Ordner legen.
 ## Eine Datei darf ein einzelnes Objekt oder ein Array von Objekten enthalten (jeweils mit "id").
 
 const DATA_ROOT := "res://data"
@@ -9,6 +9,8 @@ const DATA_ROOT := "res://data"
 var heroes: Dictionary = {}
 var villains: Dictionary = {}
 var locations: Dictionary = {}
+## 3D maps under the board (data/maps): scene, sky, traffic, music playlist.
+var maps: Dictionary = {}
 var scenario: Dictionary = {}
 
 
@@ -16,6 +18,7 @@ func load_all(root: String = DATA_ROOT) -> void:
 	heroes = _load_dir(root + "/heroes")
 	villains = _load_dir(root + "/villains")
 	locations = _load_dir(root + "/locations")
+	maps = _load_dir(root + "/maps")
 	var sc = _load_json(root + "/scenario.json")
 	scenario = sc if sc is Dictionary else {}
 

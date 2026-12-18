@@ -1,6 +1,9 @@
 {
   "id": "captain_marvel",
   "name": "Captain Marvel",
+  "aliases": ["Carol Danvers"],
+  "expansion": "Grundspiel",
+  "teams": ["Avengers"],
   "color": "#ebad36",
   "model": "",
   "texture": "",

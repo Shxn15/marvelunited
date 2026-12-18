@@ -3,6 +3,7 @@
 Apply to both human and AI contributors (including ChatGPT and Claude).
 
 Read `docs/architecture.md` first: it shows where code and content belong and how changes are checked.
+New heroes, villains, locations, maps and seasons follow `docs/adding_content.md`; `tests/content_check_test.gd` validates all data.
 
 - `codex/code-cleanup` is the main branch and the GitHub default branch. Start every change from its current head and check that head before editing. Use a short-lived branch for larger work, merge it back and then delete it, so that only the main branch remains. Never force-push or delete branches with unique commits.
 - Keep changes small, focused and reviewable. Refactoring must preserve gameplay, visuals, input and saved settings unless a separate feature request explicitly changes them.

@@ -11,6 +11,7 @@ scripts/core/            rules engine, no rendering
   game_state.gd          state of a match and read-only queries
   game_controller.gd     setup, step queue, turn sequence, cues, rule delegates (extends game_state.gd)
   villain_turn.gd        master plan, villain movement, BAM!, threats, placement, overflow
+  hero_turn.gd           hero turn: start, draw, playing a card, end of turn (hero hooks)
   hero_actions.gd        legal actions, costs and their resolution, location actions
   hero_damage.gd         damage, protection, bodyguards, discards, K.O.
   mission_rules.gd       defeats, rescues, cleared threats, villain damage, missions
@@ -26,7 +27,8 @@ scripts/core/            rules engine, no rendering
   villains/<id>.gd       one file per villain with own mechanics (extends VillainBehaviour)
   hero_effects.gd        effect ops several heroes share, availability checks, helpers
   heroes/<id>.gd         one file per hero with own special abilities
-  effect_library.gd      registry: effect op name -> function
+  effect_library.gd      registry: effect ops (with on-play flag), hero guards (damage stages)
+                         and hero turn hooks
   *_effects.gd           villain, location and Gauntlet effect ops
   *_state.gd, *_card.gd  data models built from the JSON
   play_preview.gd        WIP: what playing a hand card would give (get_actions on a hypothetical turn)
@@ -93,11 +95,14 @@ calls `resume_presentation()`.
 
 ## Where new content goes
 
+Step by step (German): [adding_content.md](adding_content.md).
+
 | Content | Data | Code (only when needed) |
 | --- | --- | --- |
 | Hero | `data/heroes/<id>.json` (deck, specials as effect ops, `portrait_frame`) | a new op only this hero has: `scripts/core/heroes/<id>.gd` with `register_into`, listed in `HeroEffects.HERO_RULES` |
 | Villain | `data/villains/<id>.json` (health, BAM!, overflow, limits, switches, master plan, threats) | a mechanic only this villain has: `scripts/core/villains/<id>.gd` overriding `VillainBehaviour` hooks |
 | Location | `data/locations/*.json` (slots, start tokens, end-of-turn effect) | a new op in `location_effects.gd` or `expansion_location_effects.gd` |
+| Map (3D board) | `data/maps/<id>.json` (scene, sky, panorama, traffic, music) | the scene under `maps/<id>/` |
 | Art | `assets/...` (raw uploads stay in `uploads/`, which Godot ignores) | none |
 
 Engine and view code never compare with a hero or villain id. If a new villain needs a
@@ -129,6 +134,7 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 | `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases |
 | `tests/replay_test.gd` | 1,386 seeded bot games (all villains, paced and unpaced, Gauntlet) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
+| `tests/content_check_test.gd` | every data file: ids, card counts, symbols, art, ops, health, slots, maps, rule files listed |
 | `tests/hero_specials_test.gd` | every hero special against the text printed on its card |
 | `python3 tools/check_card_symbols.py` | the action symbols on every hero card scan against the data (needs Pillow, run by hand) |
 | Windows CI workflow | all of the above, then the Windows export |

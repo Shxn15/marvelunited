@@ -42,6 +42,12 @@ func setup(p_game: GameController) -> void:
 		villain_puck.hide()
 
 
+## The map shown under the board when it is switched on (data/maps, ContentDB.maps).
+const DEFAULT_MAP := {"scene": "res://maps/manhattan/park.tscn", "sky_shader": "res://maps/manhattan/sunset.gdshader",
+	"panorama": "res://maps/manhattan/evening.webp", "traffic": true, "camera_distance": 96.0}
+var map_def: Dictionary = DEFAULT_MAP
+
+
 func set_park(enabled: bool) -> void:
 	if enabled == is_instance_valid(_park):
 		return
@@ -50,7 +56,7 @@ func set_park(enabled: bool) -> void:
 	_clear_hover()
 	if enabled:
 		# Load the city kit only when this map is visible.
-		_park = load("res://maps/manhattan/park.tscn").instantiate()
+		_park = load(str(map_def.get("scene", DEFAULT_MAP.scene))).instantiate()
 		_calm_target = _limit_focus(_calm_target)
 		_focus = _limit_focus(_focus)
 		add_child(_park)
@@ -59,8 +65,8 @@ func set_park(enabled: bool) -> void:
 		sunset.background_mode = Environment.BG_SKY
 		sunset.sky = Sky.new()
 		var sky_material := ShaderMaterial.new()
-		sky_material.shader = preload("res://maps/manhattan/sunset.gdshader")
-		sky_material.set_shader_parameter("panorama", load("res://maps/manhattan/evening.webp"))
+		sky_material.shader = load(str(map_def.get("sky_shader", DEFAULT_MAP.sky_shader)))
+		sky_material.set_shader_parameter("panorama", load(str(map_def.get("panorama", DEFAULT_MAP.panorama))))
 		sunset.sky.sky_material = sky_material
 		_world.environment = sunset
 	else:
@@ -480,7 +486,7 @@ func _process(delta: float) -> void:
 	var pitch_rad := deg_to_rad(_pitch)
 	var axis := Vector3(sin(_yaw) * cos(pitch_rad), sin(pitch_rad), cos(_yaw) * cos(pitch_rad))
 	# Keep the orthographic near plane outside the waterfront.
-	camera.position = _focus + axis * (96.0 if _park != null else 32.0)
+	camera.position = _focus + axis * (float(map_def.get("camera_distance", 96.0)) if _park != null else 32.0)
 	camera.look_at(_focus, Vector3.UP)
 	_apply_screen_offset()
 

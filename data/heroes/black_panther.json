@@ -2,6 +2,7 @@
   "expansion": "Rise of the Black Panther",
   "id": "black_panther",
   "name": "Black Panther",
+  "teams": ["Avengers", "Wakanda"],
   "color": "#8463ae",
   "model": "",
   "texture": "",

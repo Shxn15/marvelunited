@@ -100,9 +100,25 @@ static func camera(screen: Control, body: Control) -> void:
 
 static func table(screen: Control, body: Control) -> void:
 	var prefs := Prefs.load_all()
-	var r := UI.row(body, 0, "Manhattan bei Sonnenuntergang", "Stadtkarte unter dem Spielbrett", WIDTH)
+	var maps: Array = ContentDB.new()._load_dir(ContentDB.DATA_ROOT + "/maps").values()
+	maps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a.name) < str(b.name))
+	var r := UI.row(body, 0, "Stadtkarte", "3D-Karte unter dem Spielbrett (gilt ab der nächsten Partie)", WIDTH)
 	UI.switch(r, Rect2(RIGHT, 18, 200, 38), prefs.park, func(on: bool) -> void: screen.set_preference("park", on)).name = "Park"
-	r = UI.row(body, UI.ROW_H, "Autos fahren", "Verkehr auf den Straßen der Stadtkarte", WIDTH)
+	var y := UI.ROW_H
+	if maps.size() > 1:
+		r = UI.row(body, y, "Welche Karte", "Neue Karten liegen in data/maps", WIDTH)
+		var choice := UI.option(r, Rect2(RIGHT, 14, 330, 46))
+		choice.name = "Map"
+		for m: Dictionary in maps:
+			choice.add_item(str(m.name))
+			choice.set_item_metadata(choice.item_count - 1, str(m.id))
+			if str(m.id) == prefs.map:
+				choice.select(choice.item_count - 1)
+		choice.item_selected.connect(func(i: int) -> void: screen.set_preference("map", choice.get_item_metadata(i)))
+		y += UI.ROW_H
+	elif maps.size() == 1:
+		Kit.body(r, str(maps[0].name), Rect2(RIGHT + 210, 26, 160, 24), 14)
+	r = UI.row(body, y, "Autos fahren", "Verkehr auf den Straßen der Stadtkarte", WIDTH)
 	UI.switch(r, Rect2(RIGHT, 18, 200, 38), prefs.traffic, func(on: bool) -> void: screen.set_preference("traffic", on)).name = "Traffic"
 
 

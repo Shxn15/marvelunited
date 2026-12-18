@@ -1,6 +1,9 @@
 {
   "id": "captain_america",
   "name": "Captain America",
+  "aliases": ["Steve Rogers"],
+  "expansion": "Grundspiel",
+  "teams": ["Avengers"],
   "color": "#4279cf",
   "model": "",
   "texture": "",

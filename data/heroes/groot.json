@@ -2,6 +2,7 @@
   "expansion": "Guardians of the Galaxy Remix",
   "id": "groot",
   "name": "Groot",
+  "teams": ["Guardians of the Galaxy"],
   "color": "#8f9e45",
   "model": "",
   "texture": "",

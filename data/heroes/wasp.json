@@ -1,6 +1,9 @@
 {
   "id": "wasp",
   "name": "Wasp",
+  "aliases": ["Janet van Dyne"],
+  "expansion": "Grundspiel",
+  "teams": ["Avengers"],
   "color": "#dba62a",
   "model": "",
   "texture": "",

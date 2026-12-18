@@ -2,6 +2,8 @@
   "expansion": "Enter the Spider-Verse",
   "id": "miles_morales",
   "name": "Miles Morales",
+  "aliases": ["Spider Man"],
+  "teams": ["Spider-Verse"],
   "color": "#d33a43",
   "portrait_frame": "warm",
   "model": "",

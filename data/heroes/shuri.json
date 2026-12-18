@@ -2,6 +2,7 @@
   "expansion": "Rise of the Black Panther",
   "id": "shuri",
   "name": "Shuri",
+  "teams": ["Wakanda"],
   "color": "#4ab1b9",
   "model": "",
   "texture": "",

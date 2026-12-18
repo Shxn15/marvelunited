@@ -442,7 +442,6 @@ func _launch_training() -> void:
 func _launch() -> void:
 	if _mode == "training":
 		_db.scenario["training"] = true
-	_db.scenario["solo"] = _mode == "solo"
 	if _choosing_foe and not _play.disabled and not _gallery and not _launching:
 		var pool := LocationPool.enabled_ids(_db, _excluded_locations)
 		if pool.size() < LocationPool.required_count(_db):

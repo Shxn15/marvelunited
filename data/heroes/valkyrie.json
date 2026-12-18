@@ -2,6 +2,7 @@
   "expansion": "Tales of Asgard",
   "id": "valkyrie",
   "name": "Valkyrie",
+  "teams": ["Asgard"],
   "color": "#4ac1c4",
   "model": "",
   "texture": "",

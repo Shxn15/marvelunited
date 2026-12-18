@@ -13,7 +13,12 @@ const TITLE := "S.H.I.E.L.D."
 
 
 static func enabled(g: GameState) -> bool:
-	return bool(g.scenario.get("solo", false))
+	return g.solo_mode()
+
+
+## The challenge switch in a scenario (before a match exists).
+static func chosen(scenario: Dictionary) -> bool:
+	return bool(scenario.get("solo", false)) or bool(scenario.get("challenges", {}).get("solo", false))
 
 
 ## After the heroes were created (decks prepared, not drawn): one deck, one hand.

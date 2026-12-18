@@ -1,0 +1,11 @@
+{
+	"id": "manhattan",
+	"name": "Manhattan bei Sonnenuntergang",
+	"description": "Stadtkarte unter dem Spielbrett",
+	"scene": "res://maps/manhattan/park.tscn",
+	"sky_shader": "res://maps/manhattan/sunset.gdshader",
+	"panorama": "res://maps/manhattan/evening.webp",
+	"traffic": true,
+	"camera_distance": 96.0,
+	"music": "Standard"
+}
