@@ -51,7 +51,10 @@ func _init() -> void:
 				if game.won:
 					r.wins += 1
 				else:
-					var reason := game.game_over_reason.left(48) if game.game_over else "kein Ende"
+					var reason := game.game_over_reason if game.game_over else "kein Ende"
+					for hero: HeroState in game.heroes:
+						reason = reason.replace(hero.name, "Held")
+					reason = reason.left(48)
 					r.losses[reason] = int(r.losses.get(reason, 0)) + 1
 				if bot == "planner":
 					count += 1
