@@ -73,12 +73,27 @@ for entry in "${TESTS[@]}"; do
   fi
   log="$LOG_DIR/${entry//:/-}.log"
   start=$SECONDS
+  # A failed assert stops the test script without quitting Godot: stop the run as soon
+  # as the log shows a script error instead of waiting for the 300 s limit.
   if [ ${#args[@]} -gt 0 ]; then
-    timeout 300s "$GODOT" --headless --path . --script "res://tests/$name.gd" -- "${args[@]}" > "$log" 2>&1
+    "$GODOT" --headless --path . --script "res://tests/$name.gd" -- "${args[@]}" > "$log" 2>&1 &
   else
-    timeout 300s "$GODOT" --headless --path . --script "res://tests/$name.gd" > "$log" 2>&1
+    "$GODOT" --headless --path . --script "res://tests/$name.gd" > "$log" 2>&1 &
   fi
+  pid=$!
+  stopped=""
+  while kill -0 "$pid" 2>/dev/null; do
+    if grep -Eq "SCRIPT ERROR:|Parse Error:" "$log"; then
+      sleep 0.5; kill "$pid" 2>/dev/null; stopped="script error"; break
+    fi
+    if [ $((SECONDS - start)) -ge 300 ]; then
+      kill "$pid" 2>/dev/null; stopped="timeout"; break
+    fi
+    sleep 0.2
+  done
+  wait "$pid"
   code=$?
+  [ -n "$stopped" ] && echo "Stopped ($stopped)" >> "$log"
   # Godot 4.3's dummy renderer prints this two-line diagnostic while freeing meshes in
   # headless 3D scenes. Ignore exactly that pair; any other error fails the test.
   errors=$(python3 - "$log" <<'PY'
