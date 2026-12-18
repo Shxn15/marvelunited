@@ -54,7 +54,7 @@ func setup() -> void:
 	_build_tooltip()
 	_build_threat_preview()
 	_build_overlay()
-	if game.training_mode():
+	if game.training_mode() and not game.tutorial_mode():
 		training_room = TrainingRoom.attach(self, _root)
 
 
@@ -79,6 +79,10 @@ func setup() -> void:
 	_hover_timer.timeout.connect(_show_hover)
 	add_child(_hover_timer)
 	WipSettings.notifier.changed.connect(_on_wip_changed)
+	if game.tutorial_mode():
+		tutorial = preload("res://scripts/view/tutorial/tutorial_coach.gd").new()
+		add_child(tutorial)
+		tutorial.setup(self)
 
 
 func _build_storyline() -> void:

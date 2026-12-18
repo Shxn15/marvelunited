@@ -138,6 +138,9 @@ static func _knock_out(g: GameController, h: HeroState) -> void:
 	h.ko = true
 	g.log_msg("  [color=#ff6666][b]%s ist K.O.![/b][/color]" % h.name)
 	MatchStats.on_knock_out(g, h)
+	if g.solo_mode():
+		g._lose("%s ist K.O. – im S.H.I.E.L.D.-Solomodus endet die Partie sofort." % h.name)
+		return
 	VillainRules.on_ko(g, h)
 
 

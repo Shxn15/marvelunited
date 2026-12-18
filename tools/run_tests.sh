@@ -16,6 +16,7 @@ mkdir -p "$LOG_DIR"
 declare -A MARKERS=(
   [board_test]=BOARD_TEST_OK
   [table_ui_test]=TABLE_UI_OK
+  [tutorial_test]=TUTORIAL_OK
   [tv_controller_test]=TV_CONTROLLER_OK
   [training_room_test]=TRAINING_ROOM_OK
   [training_room_ui_test]=TRAINING_ROOM_UI_OK
@@ -40,6 +41,7 @@ declare -A MARKERS=(
   [resource_scope_test]=RESOURCE_SCOPE_OK
   [selection_scaling_test]=SELECTION_SCALING_OK
   [sim_test]=SIM_TEST_OK
+  [solo_mode_test]=SOLO_MODE_OK
   [stats_test]=STATS_TEST_OK
   [sinister_six_test]=SINISTER_SIX_OK
   [sinister_six_ui_test]=SINISTER_SIX_UI_OK

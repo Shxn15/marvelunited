@@ -43,7 +43,7 @@ func _build() -> void:
 	_entries.append(line)
 	var main := [
 		["SPIELEN", "Team wählen, Schurke wählen, los geht's", "attack", "gold", _play],
-		["KAMPAGNE", "Infinity Gauntlet und weitere Feldzüge", "skull", "", _campaigns],
+		["KAMPAGNE", "Infinity Gauntlet, Sinister Six und Solo-Modus", "skull", "", _campaigns],
 		["TRAININGSRAUM", "Situationen frei aufbauen und üben", "hero", "", _training],
 	]
 	for i in main.size():
@@ -77,6 +77,14 @@ func _build() -> void:
 				_play()
 		screen.setup(selection._db.scenario.get("challenges", {}), apply))
 	_entries.append(rules)
+	var learn := _big_button(Rect2(620, 754, 450, BIG.y), "TUTORIAL", "Die Grundregeln gegen Ultron lernen", "hero", "")
+	learn.name = "Tutorial"
+	learn.pressed.connect(start_tutorial)
+	_entries.append(learn)
+	var online := _big_button(Rect2(1090, 754, 450, BIG.y), "ONLINE", "Lobby · in Vorbereitung", "team", "")
+	online.name = "Online"
+	online.pressed.connect(open_online)
+	_entries.append(online)
 	_entries.append(_daily_card())
 	_entries.append(_career_card())
 	_entries.append(_campaign_card())
@@ -210,6 +218,33 @@ func _campaigns() -> void:
 ## Opens the Infinity Gauntlet screen on top of the menu.
 func open_gauntlet() -> void:
 	selection._open_gauntlet()
+
+
+## Interactive tutorial: a guided match against Ultron (tutorial_setup.gd).
+func start_tutorial() -> void:
+	if selection._launching:
+		return
+	var heroes := preload("res://scripts/core/tutorial_setup.gd").prepare(selection._db)
+	selection._launching = true
+	leave()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	selection._start.call(heroes)
+
+
+## The online lobby (prepared, the online mode comes later).
+func open_online() -> void:
+	if has_node("OnlineLobby"):
+		return
+	var lobby := preload("res://scripts/view/menu/online_lobby.gd").new()
+	add_child(lobby)
+	lobby.setup()
+
+
+## S.H.I.E.L.D. solo mode: the selection with three heroes for one player.
+func play_solo() -> void:
+	selection.enter_mode("solo")
+	leave()
 
 
 func play_sinister_six() -> void:

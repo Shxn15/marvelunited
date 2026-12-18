@@ -18,6 +18,11 @@ static func preview(g: GameController, index: int) -> Dictionary:
 	if hero == null or index < 0 or index >= hero.hand.size():
 		return {}
 	var card: HeroCard = hero.hand[index]
+	if g.solo_mode():
+		# Solo: the card decides which hero would act.
+		var owner := preload("res://scripts/core/solo_mode.gd").owner_index(g, card)
+		if owner >= 0:
+			hero = g.heroes[owner]
 	var loc: LocationState = g.locations[hero.location]
 	var entry := {"type": "hero", "card": card, "hero": hero}
 	var facedown := g.challenges.concealed.has(hero) or loc.has_passive("face_down") or (g.villain.hero_crisis_play == "face_down" and g.crisis_tokens.has(hero))
@@ -42,11 +47,15 @@ static func preview(g: GameController, index: int) -> Dictionary:
 static func actions_for(g: GameController, turn: Dictionary) -> Array:
 	var saved_turn := g.turn
 	var saved_phase := g.phase
+	var saved_hero := g.current_hero
 	g.turn = turn
 	g.phase = GameController.Phase.HERO_ACTIONS
+	if turn.get("hero") is HeroState:
+		g.current_hero = (turn.hero as HeroState).index
 	var actions := HeroActions.get_actions(g)
 	g.turn = saved_turn
 	g.phase = saved_phase
+	g.current_hero = saved_hero
 	return actions
 
 

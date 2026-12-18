@@ -10,6 +10,7 @@ var restart_campaign: Dictionary = {}
 var restart_ids: Array = []
 var restart_villain := ""
 var restart_training := false
+var restart_solo := false
 var restart_location_pool: Array = []
 var training_replay: Dictionary = {}
 ## Training tables before a villain change ({seed, scenario, journal}); undo returns to them.

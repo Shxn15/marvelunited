@@ -161,5 +161,15 @@ func log_msg(text: String) -> void:
 	log_added.emit(text)
 
 
+## S.H.I.E.L.D. solo mode (solo_mode.gd): shared deck, hand and tokens of three heroes.
+func solo_mode() -> bool:
+	return bool(scenario.get("solo", false))
+
+
+## Interactive tutorial: a training match guided by data/tutorial.json.
+func tutorial_mode() -> bool:
+	return bool(scenario.get("tutorial", false))
+
+
 func training_mode() -> bool:
 	return bool(scenario.get("training", false))

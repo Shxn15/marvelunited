@@ -5,6 +5,7 @@ extends RefCounted
 
 const MainMenu := preload("res://scripts/view/menu/main_menu.gd")
 const LocationPool := preload("res://scripts/core/location_pool.gd")
+const SoloMode := preload("res://scripts/core/solo_mode.gd")
 
 
 static func attach_menu(s: Node) -> Control:
@@ -30,9 +31,15 @@ static func show_menu(s: Node) -> void:
 		menu.present()
 
 
-## mode: "play", "training" or "gauntlet" (WEITER returns the team to the campaign).
+## mode: "play", "training", "solo" or "gauntlet" (WEITER returns the team to the campaign).
 static func enter_mode(s: Node, mode: String, villain := "") -> void:
 	s._mode = mode
+	# S.H.I.E.L.D. solo: one player, always three heroes.
+	var solo := mode == "solo"
+	for n in s._sizes:
+		s._sizes[n].disabled = solo and n != SoloMode.HEROES
+	if solo:
+		s._set_count(SoloMode.HEROES)
 	if not villain.is_empty() and s._db.villains.has(villain):
 		s._villain = villain
 		s._preview_id = villain
@@ -43,8 +50,8 @@ static func enter_mode(s: Node, mode: String, villain := "") -> void:
 
 static func _label_launch(s: Node) -> void:
 	var training: bool = s._mode == "training"
-	s._play_title.text = "TRAINING" if training else "SPIELEN"
-	s._training.visible = not training
+	s._play_title.text = "TRAINING" if training else "SOLO SPIELEN" if s._mode == "solo" else "SPIELEN"
+	s._training.visible = not training and s._mode != "solo"
 	s._next.tooltip_text = "Zurück zur Kampagne" if s._mode == "gauntlet" else "Zur Schurkenauswahl"
 
 

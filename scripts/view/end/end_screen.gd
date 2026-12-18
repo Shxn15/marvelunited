@@ -24,6 +24,7 @@ var _xp_text: Label
 var _rank_name: Label
 var _shown_level := 0
 var _session: ReleaseSessionService
+var game_tutorial := false
 
 
 func _ready() -> void:
@@ -46,6 +47,7 @@ func _build(game: GameController) -> void:
 	for child in get_children():
 		child.queue_free()
 	_session = ReleaseSessionService.lookup(self)
+	game_tutorial = game.tutorial_mode()
 	_load_report(game)
 	var won := game.won
 	var accent := Kit.WIN if won else Kit.LOSS
@@ -217,7 +219,8 @@ func _career_panel() -> void:
 			y += 24
 		_fill_xp(before, after)
 	else:
-		Kit.body(box, "Trainingspartien zählen nicht für die Karriere.", Rect2(26, 168, 450, 40), 15, Kit.WHITE)
+		var note := "Tutorial geschafft! Du kennst jetzt Karten, Symbole, Missionen und den Schurkenzug – bereit für deine erste echte Partie." if game_tutorial else "Trainingspartien zählen nicht für die Karriere."
+		Kit.body(box, note, Rect2(26, 168, 450, 80), 15, Kit.WHITE)
 	Kit.heading(box, "REKORDE", Vector2(24, 284))
 	var records: Array = report.records
 	for i in records.size():
@@ -284,7 +287,14 @@ func _buttons(game: GameController) -> void:
 		caption = "NÄCHSTE PARTIE" if game.gauntlet.can_continue() else "NEUE KAMPAGNE"
 	next_button = Kit.button(_canvas, caption + "   »", Rect2(1170, 818, 390, 62), 24, "gold")
 	next_button.name = "Next"
-	next_button.pressed.connect(func() -> void: next_requested.emit())
+	next_button.pressed.connect(func() -> void:
+		if game_tutorial:
+			menu_requested.emit()
+		else:
+			next_requested.emit())
+	if game_tutorial:
+		next_button.text = "ZUM HAUPTMENÜ   »"
+		menu.hide()
 	var peek := Kit.button(_canvas, "BRETT ANSEHEN", Rect2(40, 818, 230, 62), 18, "flat")
 	peek.tooltip_text = "Auswertung ausblenden, solange die Maustaste gedrückt ist"
 	peek.button_down.connect(func() -> void: modulate.a = 0.08)

@@ -90,6 +90,8 @@ var six_view
 var gauntlet_view
 ## End of match screen (end_screen.gd); hidden until the match is decided.
 var _overlay: Control
+## Coach of the interactive tutorial (tutorial_coach.gd), only in the tutorial.
+var tutorial: Control
 ## In-game menu (pause_menu.gd) while it is open.
 var pause_menu: Control
 var _hover_index := -1
@@ -308,7 +310,7 @@ func _refresh_turn() -> void:
 	var h := game.active_hero()
 	_clear(_team)
 	for other in game.heroes:
-		var active: bool = other == h and game.phase in [GameController.Phase.HERO_PLAY, GameController.Phase.HERO_ACTIONS]
+		var active: bool = other == h and (game.phase == GameController.Phase.HERO_ACTIONS or (game.phase == GameController.Phase.HERO_PLAY and not game.solo_mode()))
 		var panel := PanelContainer.new()
 		var bg := TableStyle.skin("blue" if active else "navy",11)
 		panel.add_theme_stylebox_override("panel", bg)

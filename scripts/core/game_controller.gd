@@ -18,6 +18,9 @@ extends GameState
 ## scripts/core/villains/<id>.gd (VillainBehaviour).
 
 
+const Solo := preload("res://scripts/core/solo_mode.gd")
+
+
 func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	db = p_db
 	match_started_ms = Time.get_ticks_msec()
@@ -73,8 +76,11 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 		challenges.prepare_deck(h)
 		h.deck.shuffle(rng)
 		h.location = start_loc
-		villain.behaviour.prepare_hand(self, h, int(scenario.get("starting_hand", 3)))
+		if not solo_mode():
+			villain.behaviour.prepare_hand(self, h, int(scenario.get("starting_hand", 3)))
 		heroes.append(h)
+	if solo_mode():
+		Solo.setup(self)
 
 	# 6) Missionen
 	for m in scenario.get("missions", []):
@@ -339,7 +345,10 @@ func _start_hero_turn() -> void:
 	if h.hand.is_empty() and h.deck.is_empty():
 		_lose("%s beginnt den Zug ohne Karten in Hand und Deck." % h.name)
 		return
-	turn_started.emit(h.id, h.name)
+	if solo_mode():
+		turn_started.emit("shield", Solo.TITLE)
+	else:
+		turn_started.emit(h.id, h.name)
 	h.invulnerable = false
 	h.protect_last_card = false
 	h.bodyguard = false
@@ -347,7 +356,7 @@ func _start_hero_turn() -> void:
 	h.moon_knight_suit = false
 	log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
 	var tile: LocationState = locations[h.location]
-	if not h.ko and tile.has_active_threat() and tile.threat.trigger == "hero_starts" and villain.threats_before_draw:
+	if not h.ko and not solo_mode() and tile.has_active_threat() and tile.threat.trigger == "hero_starts" and villain.threats_before_draw:
 		_add_steps([_trigger_threat.bind(tile), _after_ambush])
 	else:
 		_draw_for_turn()
@@ -383,7 +392,7 @@ func _draw_for_turn() -> void:
 	turn["no_sharing"] = loc.has_passive("no_sharing")
 	if gauntlet.random_cards or (villain.hero_crisis_play == "random" and crisis_tokens.has(h)):
 		_add_steps([_random_card])
-	if not villain.threats_before_draw and loc.has_active_threat() and loc.threat.trigger == "hero_starts":
+	if not solo_mode() and not villain.threats_before_draw and loc.has_active_threat() and loc.threat.trigger == "hero_starts":
 		_add_steps([_trigger_threat.bind(loc)])
 
 
@@ -392,7 +401,10 @@ func _random_card() -> void:
 	if h.ko or h.hand.is_empty():
 		return
 	log_msg("  %s spielt eine zufällige Heldenkarte." % h.name)
-	_play_card(rng.randi_range(0, h.hand.size()-1))
+	var pick := rng.randi_range(0, h.hand.size()-1)
+	if solo_mode():
+		Solo.choose_hero(self, pick)
+	_play_card(pick)
 	if villain.hero_crisis_play == "random":
 		remove_crisis(h)
 
@@ -419,6 +431,10 @@ func _play_card(index: int) -> void:
 	turn = {"hero": h, "card": card, "entry": entry, "pool": pool, "spent": {}, "pool_spent": {}, "special_used": not card.has_special()}
 	turn["no_sharing"] = no_sharing
 	phase = Phase.HERO_ACTIONS
+	# Solo: the active hero is only known now, so its start-of-turn threat follows the play.
+	var start_tile: LocationState = locations[h.location]
+	if solo_mode() and start_tile.has_active_threat() and start_tile.threat.trigger == "hero_starts":
+		_add_steps([_trigger_threat.bind(start_tile)])
 	if gauntlet.finale:
 		gauntlet.activate(self, pool)
 	if entry.get("facedown", false):
@@ -486,7 +502,8 @@ func _finish_hero_turn(played: bool) -> void:
 	turn = {}
 	if played:
 		hero_cards_since_villain += 1
-	current_hero = (current_hero + 1) % heroes.size()
+	if not solo_mode():
+		current_hero = (current_hero + 1) % heroes.size()
 	if training_mode() and training_loop_hero >= 0 and training_loop_hero < heroes.size() \
 			and not heroes[training_loop_hero].eliminated:
 		current_hero = training_loop_hero

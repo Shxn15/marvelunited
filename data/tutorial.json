@@ -1,0 +1,108 @@
+{
+	"heroes": ["captain_america", "iron_man"],
+	"villain": "ultron",
+	"seed": 4242,
+	"locations": ["shield_hq", "stark_labs", "central_park", "avengers_mansion", "times_square", "avengers_tower"],
+	"steps": [
+		{
+			"id": "intro", "title": "WILLKOMMEN BEI MARVEL UNITED",
+			"text": "Ihr spielt Captain America und Iron Man gemeinsam gegen Ultron. Ihr gewinnt, wenn ihr Ultron besiegt. Angreifbar wird er erst, wenn ihr zwei der drei Missionen erfüllt habt. Diese Partie springt immer direkt zu dem Teil, der gerade erklärt wird.",
+			"focus": "", "wait": "next",
+			"stage": [
+				{"kind": "move_villain", "location": 0},
+				{"kind": "move_hero", "hero": 0, "location": 3},
+				{"kind": "move_hero", "hero": 1, "location": 3},
+				{"kind": "set_hand", "hero": 0, "cards": ["captain_america_02", "captain_america_04", "captain_america_10"]},
+				{"kind": "set_hand", "hero": 1, "cards": ["iron_man_07", "iron_man_03", "iron_man_09"]},
+				{"kind": "hero", "hero": 0}
+			]
+		},
+		{
+			"id": "villain_bar", "title": "DER SCHURKE",
+			"text": "Oben rechts seht ihr Ultron mit seinen Lebenspunkten und den verbleibenden Masterplan-Karten. Ein Klick auf sein Porträt zeigt, wo er auf dem Brett steht.",
+			"focus": "villain", "wait": "next", "stage": []
+		},
+		{
+			"id": "storyline", "title": "DIE STORYLINE",
+			"text": "Alle gespielten Karten landen nacheinander in der Storyline. Nach je drei Heldenkarten spielt Ultron einen Masterplan. Wichtig: Jeder Held darf auch die Symbole der vorherigen Heldenkarte nutzen – so arbeitet ihr zusammen.",
+			"focus": "storyline", "wait": "next", "stage": []
+		},
+		{
+			"id": "play", "title": "EINE KARTE SPIELEN",
+			"text": "Captain America ist am Zug. Unten liegt seine Hand. Fahre über eine Karte, um ihre Symbole zu sehen, und klicke „Bewegung + Angriff“ an, um sie auszuspielen.",
+			"focus": "hand", "wait": "play", "stage": []
+		},
+		{
+			"id": "symbols", "title": "DEINE SYMBOLE",
+			"text": "Links stehen die Symbole, die du in diesem Zug einsetzen kannst: Bewegung, Angriff, Heldentat und Joker. Jedes Symbol ist eine Aktion – in beliebiger Reihenfolge.",
+			"focus": "dock", "wait": "next",
+			"ensure": {"hero": 0, "card": 1, "symbol": "move"}, "stage": []
+		},
+		{
+			"id": "move", "title": "BEWEGEN",
+			"text": "Ziehe Captain America auf einen leuchtenden Nachbarort – oder klicke links auf den grünen Pfeil und dann auf das Ziel. Eine Bewegung bringt dich einen Ort weiter.",
+			"focus": "dock", "wait": "move",
+			"ensure": {"hero": 0, "card": 1, "symbol": "move"}, "stage": []
+		},
+		{
+			"id": "attack", "title": "HANDLANGER BESIEGEN",
+			"text": "Hier lauern zwei von Ultrons Handlangern. Ein Angriff besiegt einen Handlanger: Klicke direkt auf einen roten Marker. Jeder besiegte Handlanger zählt für die rote Mission.",
+			"focus": "", "wait": "attack_thug",
+			"ensure": {"hero": 0, "card": 1, "symbol": "attack"},
+			"stage": [{"kind": "add_thug", "location": "hero"}, {"kind": "add_thug", "location": "hero"}]
+		},
+		{
+			"id": "end_turn", "title": "ZUG BEENDEN",
+			"text": "Alle Symbole sind verbraucht. Unten rechts beendest du den Zug. Ist der Ort frei von Bedrohungen, kannst du dabei zusätzlich seinen Ortseffekt nutzen.",
+			"focus": "end", "wait": "end_turn", "stage": []
+		},
+		{
+			"id": "share", "title": "SYMBOLE TEILEN",
+			"text": "Jetzt ist Iron Man dran – er zieht zu Beginn eine Karte. Spiele „Heldentat + Heldentat“. Iron Man erhält zusätzlich Bewegung und Angriff von Captain Americas Karte davor.",
+			"focus": "hand", "wait": "play",
+			"stage": [{"kind": "hero", "hero": 1}]
+		},
+		{
+			"id": "rescue", "title": "ZIVILISTEN RETTEN",
+			"text": "Am Ort von Iron Man warten zwei Zivilisten. Eine Heldentat rettet einen Zivilisten: Klicke auf einen blauen Marker. Gerettete Zivilisten füllen die blaue Mission.",
+			"focus": "", "wait": "rescue",
+			"ensure": {"hero": 1, "card": 6, "symbol": "heroic"},
+			"stage": [{"kind": "add_civilian", "location": "hero"}, {"kind": "add_civilian", "location": "hero"}]
+		},
+		{
+			"id": "threats", "title": "BEDROHUNGEN",
+			"text": "Unter jedem Ort liegt eine Bedrohungskarte von Ultron. Solange sie aktiv ist, blockiert sie den Ortseffekt und richtet oft Schaden an. Mit den aufgedruckten Symbolen beseitigt ihr sie – das zählt für die lila Mission. Fahre über eine Bedrohung, um sie zu lesen.",
+			"focus": "", "wait": "next", "stage": []
+		},
+		{
+			"id": "villain_turn", "title": "ULTRON IST AM ZUG",
+			"text": "Nach drei Heldenkarten spielt Ultron einen Masterplan: Er bewegt sich, löst BAM! aus und setzt neue Handlanger oder Zivilisten. Ist an einem Ort kein Platz mehr, kommt es zum Überlauf. Sieh zu und klicke dann auf WEITER.",
+			"focus": "storyline", "wait": "next",
+			"stage": [{"kind": "next_plan", "id": "ultron_8"}, {"kind": "villain_turn"}]
+		},
+		{
+			"id": "damage", "title": "SCHADEN UND K.O.",
+			"text": "Trifft euch Schaden, werft ihr pro Schaden eine Handkarte ab. Wer keine Karte mehr hat, ist K.O. und steht im nächsten Zug mit vier Karten wieder auf – verliert dabei aber wertvolle Zeit.",
+			"focus": "hand", "wait": "next", "stage": []
+		},
+		{
+			"id": "missions", "title": "MISSIONEN ERFÜLLEN",
+			"text": "Wir springen weiter: Zwei Missionen sind jetzt voll. Die erste lässt Ultron schneller spielen, die zweite macht ihn verwundbar. Die dritte belohnt euch mit Karten.",
+			"focus": "", "wait": "next",
+			"stage": [
+				{"kind": "mission", "mission": 0, "delta": 9}, {"kind": "mission", "mission": 1, "delta": 9}
+			]
+		},
+		{
+			"id": "attack_villain", "title": "ULTRON BESIEGEN",
+			"text": "Ultron steht bei Iron Man und hat nur noch einen Lebenspunkt. Greife ihn mit einem Angriff an – klicke auf seine Figur oder links auf die Faust.",
+			"focus": "dock", "wait": "win",
+			"ensure": {"hero": 1, "card": 8, "symbol": "attack"},
+			"stage": [
+				{"kind": "unlock_villain"}, {"kind": "move_villain", "location": "hero1"},
+				{"kind": "health_down"}, {"kind": "health_down"}, {"kind": "health_down"}, {"kind": "health_down"},
+				{"kind": "health_down"}, {"kind": "health_down"}, {"kind": "health_down"}, {"kind": "health_down"}
+			]
+		}
+	]
+}

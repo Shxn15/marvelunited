@@ -45,7 +45,9 @@ func _build() -> void:
 		["TV-MODUS", "Ein Handy als Controller verbinden", "team", "", _tv],
 		["HAUPTMENÜ", "Partie beenden und zurück zum Menü", "skull", "ruby", _leave],
 	]
-	if game.training_mode():
+	if game.tutorial_mode():
+		items = items.filter(func(e: Array) -> bool: return e[0] not in ["SPEICHERN", "NEU STARTEN"])
+	elif game.training_mode():
 		items.insert(4, ["TRAININGSRAUM", "Helden, Brett und Schurke umbauen", "hero", "", _training])
 	var step := BIG.y + (10.0 if items.size() > 6 else 14.0)
 	for i in items.size():

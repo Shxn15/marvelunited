@@ -45,6 +45,8 @@ func _ready() -> void:
 		db.scenario["challenges"] = _session.restart_challenges.duplicate(true)
 		_session.restart_challenges.clear()
 		db.scenario["training"] = _session.restart_training
+		db.scenario["solo"] = _session.restart_solo
+		_session.restart_solo = false
 		db.scenario["location_pool"] = _session.restart_location_pool.duplicate()
 		if _session.restart_campaign.has("gauntlet"):
 			db.scenario["gauntlet"] = _session.restart_campaign.gauntlet.duplicate(true)
@@ -120,7 +122,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	game.log_added.connect(_session.on_log)
 	hud.listen(game)
 	if not restore:
-		game.setup(db, setup_seed)  # mischt alle Decks, spielt den ersten Schurkenzug
+		# The tutorial always deals the same table; otherwise 0 means a random seed.
+		game.setup(db, setup_seed if setup_seed != 0 else int(db.scenario.get("tutorial_seed", 0)))  # mischt alle Decks, spielt den ersten Schurkenzug
 	game.game_ended.connect(func(won: bool, _reason: String):
 		if game.gauntlet.enabled:
 			_session.next_gauntlet = game.gauntlet.checkpoint(game)
@@ -247,6 +250,7 @@ func _restart_same() -> void:
 	_session.restart_villain = game.villain.id
 	_session.restart_challenges = game.scenario.get("challenges", {}).duplicate(true)
 	_session.restart_training = game.training_mode()
+	_session.restart_solo = game.solo_mode()
 	_session.restart_location_pool = game.scenario.get("location_pool", []).duplicate()
 	get_tree().reload_current_scene()
 

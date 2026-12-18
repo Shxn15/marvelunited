@@ -213,6 +213,8 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 	match str(a.get("kind", "")):
 		"play":
 			if g.phase == GameController.Phase.HERO_PLAY and int(a.index) >= 0 and int(a.index) < h.hand.size():
+				if g.solo_mode():
+					preload("res://scripts/core/solo_mode.gd").choose_hero(g, int(a.index))
 				g._play_card(int(a["index"]))
 		"reveal_threat":
 			var loc: LocationState = g.locations[h.location]

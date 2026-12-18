@@ -79,7 +79,9 @@ func refresh() -> void:
 		return
 	HudSkin.picture(_head,HudSkin.art("hero_ribbon"),Rect2(0,0,252,78))
 	_head.add_child(HudSkin.Portrait.new(hero.id,hero.warm_frame))
-	HudSkin.label(_head,hero.name.to_upper(),Rect2(87,9,150,33),24,HudSkin.PAPER,HudSkin.italic)
+	# Solo: before the card is chosen, S.H.I.E.L.D. acts, not one hero.
+	var title := "S.H.I.E.L.D." if game.solo_mode() and game.phase == GameController.Phase.HERO_PLAY else hero.name.to_upper()
+	HudSkin.label(_head,title,Rect2(87,9,150,33),24,HudSkin.PAPER,HudSkin.italic)
 	_state = HudSkin.label(_head,"KARTE WÄHLEN",Rect2(87,42,115,22),16,TableStyle.GOLD)
 	if game.challenges.secret:
 		var photos := int(game.challenges.exposure.get(hero, 0))
