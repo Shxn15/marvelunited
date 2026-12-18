@@ -142,3 +142,23 @@ static func complete_mission(g: GameController, m: Dictionary) -> void:
 	elif idx < rewards.size():
 		g.log_msg("  " + str(rewards[idx].get("text", "")))
 		g.queue_effects(rewards[idx].get("effects", []), {})
+
+
+## The reward of the `number`-th completed mission in plain words, as _mission_progress
+## applies it (an invulnerable villain loses a master plan instead of the second
+## reward; the Gauntlet adds a Power-up with the third). Read-only, for the view.
+static func reward_text(g: GameController, number: int) -> String:
+	var index := number - 1
+	var text := ""
+	if index == 1 and g.villain != null and g.villain.invulnerable:
+		text = "%s verliert den obersten Masterplan." % g.villain.name
+	else:
+		var rewards: Array = g.scenario.get("mission_rewards", [])
+		if index >= 0 and index < rewards.size():
+			text = str(rewards[index].get("text", ""))
+			# The scenario texts start with "Erste Mission erfüllt: ".
+			if text.contains(": "):
+				text = text.get_slice(": ", 1)
+	if number == 3 and g.gauntlet.enabled and not g.gauntlet.finale:
+		text += (" " if not text.is_empty() else "") + "Ein Power-up fürs Finale wird frei."
+	return text

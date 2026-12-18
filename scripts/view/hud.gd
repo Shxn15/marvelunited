@@ -9,6 +9,7 @@ signal tv_requested
 func listen(p_game: GameController) -> void:
 	game = p_game
 	banner = TurnBanner.new()
+	banner.game = game
 	add_child(banner)
 	game.turn_started.connect(banner.announce)
 
@@ -55,6 +56,11 @@ func setup() -> void:
 	_build_overlay()
 	if game.training_mode():
 		training_room = TrainingRoom.attach(self, _root)
+
+
+	turn_indicator = TurnIndicator.new()
+	_root.add_child(turn_indicator)
+	turn_indicator.build()
 	discard_stage = DiscardStage.new()
 	_root.add_child(discard_stage)
 	discard_stage.build(_root)

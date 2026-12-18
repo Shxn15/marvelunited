@@ -1,67 +1,10 @@
-extends SceneTree
-## WIP improvements (WipSettings): switches, saved choice, menus and each improvement
-## on and off. Off must keep the previous behaviour.
+extends "res://tests/wip_scene.gd"
+## WIP improvements 0-6 (WipSettings): switches, saved choice, menus, discard mode,
+## play animation, countdown, hand preview, target hints and danger, each on and off.
+## Off must keep the previous behaviour.
 ## godot --headless --path . --script res://tests/wip_features_test.gd
 
-const Fixture := preload("res://tests/base_match.gd")
-const HudText := preload("res://scripts/view/hud_text.gd")
 const TEST_PATH := "user://wip_settings_test.cfg"
-
-var main: Node
-var hud: Hud
-var board: BoardView
-var g: GameController
-
-
-func _initialize() -> void:
-	run.call_deferred()
-
-
-func _click(pos: Vector2) -> void:
-	var motion := InputEventMouseMotion.new()
-	motion.position = pos
-	root.push_input(motion, true)
-	for pressed in [true, false]:
-		var button := InputEventMouseButton.new()
-		button.button_index = MOUSE_BUTTON_LEFT
-		button.pressed = pressed
-		button.position = pos
-		root.push_input(button, true)
-
-
-func _start(seed_value := 16) -> void:
-	Fixture.prepare(root)
-	main = load("res://scenes/main.tscn").instantiate()
-	main.animate_turns = false
-	main.setup_seed = seed_value
-	root.add_child(main)
-	hud = main.hud
-	board = main.board
-	g = main.game
-	await process_frame
-	await process_frame
-	hud.banner.finish()
-
-
-func _stop() -> void:
-	main.queue_free()
-	await process_frame
-
-
-## The bundled HUD typeface carries broken kerning pairs (e.g. "Wä", "aß") that
-## tear a line apart. New HUD texts must avoid them.
-func _readable(text: String, report := true) -> bool:
-	var font: Font = TableStyle.body_font
-	for i in text.length() - 1:
-		var pair := font.get_string_size(text.substr(i, 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
-		var apart := font.get_string_size(text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x \
-			+ font.get_string_size(text[i + 1], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
-		if absf(pair - apart) > 15.0:
-			if report:
-				printerr("Broken kerning pair '%s' in: %s" % [text.substr(i, 2), text])
-			return false
-	return true
-
 
 func _check_texts() -> void:
 	assert(not _readable("Wähle", false), "The kerning check must notice a known broken pair.")
@@ -71,6 +14,10 @@ func _check_texts() -> void:
 	db.load_all()
 	for id in db.villains:
 		assert(_readable(VillainState.from_dict(db.villains[id], 2).ko_text), id)
+	for reward in db.scenario.mission_rewards:
+		assert(_readable(str(reward.text).get_slice(": ", 1)))
+	assert(_readable("Ein Power-up fürs Finale wird frei.") and _readable("MISSION ERFÜLLT!"))
+	assert(_readable("Dormammu verliert den obersten Masterplan."))
 	var stage := DiscardStage.new()
 	stage.build(Control.new())
 	var hero := HeroState.new()
@@ -81,7 +28,6 @@ func _check_texts() -> void:
 		assert(_readable(label.text), label.text)
 	stage.dim.get_parent().free()
 	stage.free()
-
 
 func _check_settings() -> void:
 	assert(not WipSettings.persist, "Scripted runs must never write the player's choice.")
@@ -118,7 +64,6 @@ func _check_settings() -> void:
 		assert(not WipSettings.enabled(feature.key))
 	WipSettings.use_defaults()
 
-
 func _check_menus() -> void:
 	# The play aids page of the settings switches the same values.
 	var screen: Control = preload("res://scripts/view/game_options.gd").show_settings(hud, hud, 4)
@@ -148,13 +93,6 @@ func _check_menus() -> void:
 	screen.queue_free()
 	await process_frame
 	WipSettings.use_defaults()
-
-
-func _discard(hero: HeroState, amount: int) -> void:
-	g.damage_hero(hero, amount)
-	g.process()
-	await process_frame
-
 
 func _check_discard_stage() -> void:
 	var hero := g.active_hero()
@@ -206,13 +144,6 @@ func _check_discard_stage() -> void:
 	assert(main.playback._knock_out_hint(fresh, fresh.hand.size()).contains("K.O.!"))
 	assert(main.playback._knock_out_hint(fresh, fresh.hand.size() - 1).is_empty())
 	assert(main.playback._knock_out_hint(g.villain, 9).is_empty())
-
-
-func _play_card(index: int) -> void:
-	var card: CardView = hud.hand_view._cards[index]
-	_click(card.get_global_rect().get_center() + Vector2(0, 40))
-	await process_frame
-
 
 func _check_play_animation() -> void:
 	assert(g.phase == GameController.Phase.HERO_PLAY and WipSettings.play_mode() == WipSettings.PLAY_FULL)
@@ -268,7 +199,6 @@ func _check_play_animation() -> void:
 	assert(hud.story_bar.landing == 0 and hud.story_bar.strip_numbered(g.storyline.size()).modulate.a == 1.0)
 	WipSettings.use_defaults()
 
-
 func _check_countdown() -> void:
 	var countdown := hud.story_bar.countdown
 	assert(countdown.visible and countdown.interval == g.effective_villain_interval() and countdown.played == 0)
@@ -295,14 +225,6 @@ func _check_countdown() -> void:
 	hud.refresh()
 	assert(not countdown.visible)
 	g.scenario.erase("training")
-
-
-func _hover(pos: Vector2) -> void:
-	var motion := InputEventMouseMotion.new()
-	motion.position = pos
-	root.push_input(motion, true)
-	await process_frame
-
 
 func _check_hand_preview() -> void:
 	assert(g.phase == GameController.Phase.HERO_PLAY)
@@ -334,7 +256,6 @@ func _check_hand_preview() -> void:
 	assert(card.hovering and dock._preview_rows.is_empty() and board.preview_actions.is_empty())
 	WipSettings.set_enabled(WipSettings.HAND_PREVIEW, true)
 	await _hover(Vector2(800, 300))
-
 
 func _check_target_hints() -> void:
 	await _play_card(0)
@@ -373,7 +294,6 @@ func _check_target_hints() -> void:
 	await process_frame
 	assert(view._outline.visible)
 
-
 func _check_danger() -> void:
 	var hero := g.active_hero()
 	hero.location = g.villain.location
@@ -405,122 +325,6 @@ func _check_danger() -> void:
 	assert(mark.visible)
 
 
-func _end_button() -> Button:
-	return hud._end_actions.get_child(-1)
-
-
-func _check_end_warning() -> void:
-	await _play_card(0)
-	hud.flights.finish_all()
-	var hero := g.active_hero()
-	hero.tokens[Sym.MOVE] = 1
-	g.process()
-	await process_frame
-	_click(_end_button().get_global_rect().get_center())
-	await process_frame
-	var dialog: ConfirmationDialog = hud.get_node_or_null("EndTurnWarning")
-	assert(dialog != null and dialog.visible and g.active_hero() == hero)
-	assert(dialog.dialog_text.begins_with("Noch ") and "trotzdem beenden?" in dialog.dialog_text)
-	assert(Sym.label(Sym.MOVE) in dialog.dialog_text)
-	for line in dialog.dialog_text.split("\n"):
-		assert(_readable(line))
-	# "Weiterspielen" keeps the turn; "Zug beenden" ends it.
-	dialog.get_cancel_button().pressed.emit()
-	await process_frame
-	assert(g.active_hero() == hero and g.phase == GameController.Phase.HERO_ACTIONS)
-	assert(not is_instance_valid(dialog) or dialog.is_queued_for_deletion())
-	_click(_end_button().get_global_rect().get_center())
-	await process_frame
-	dialog = hud.get_node("EndTurnWarning")
-	dialog.get_ok_button().pressed.emit()
-	await process_frame
-	hud.banner.finish()
-	assert(g.active_hero() != hero)
-	# Nothing left: the turn ends at once. Off: no question either.
-	await _play_card(0)
-	hud.flights.finish_all()
-	for sym in [Sym.MOVE, Sym.ATTACK, Sym.HEROIC, Sym.WILD]:
-		g.turn.pool[sym] = 0
-		g.active_hero().tokens[sym] = 0
-	g.turn.special_used = true
-	g.process()
-	await process_frame
-	var second := g.active_hero()
-	_click(_end_button().get_global_rect().get_center())
-	await process_frame
-	hud.banner.finish()
-	assert(hud.get_node_or_null("EndTurnWarning") == null and g.active_hero() != second)
-	await _play_card(0)
-	hud.flights.finish_all()
-	g.active_hero().tokens[Sym.MOVE] = 1
-	g.process()
-	await process_frame
-	var third := g.active_hero()
-	WipSettings.set_enabled(WipSettings.END_WARNING, false)
-	await process_frame
-	_click(_end_button().get_global_rect().get_center())
-	await process_frame
-	assert(hud.get_node_or_null("EndTurnWarning") == null and g.active_hero() != third)
-	WipSettings.set_enabled(WipSettings.END_WARNING, true)
-
-
-func _undo_button() -> Button:
-	return hud._end_actions.get_node_or_null("UndoButton")
-
-
-func _ctrl_z() -> void:
-	var key := InputEventKey.new()
-	key.keycode = KEY_Z
-	key.ctrl_pressed = true
-	key.pressed = true
-	root.push_input(key, true)
-	await process_frame
-
-
-func _check_undo() -> void:
-	assert(g.undo_enabled)
-	var hero := g.active_hero()
-	var origin := hero.location
-	var card: HeroCard = hero.hand[0]
-	await _play_card(0)
-	hud.flights.finish_all()
-	hero.tokens[Sym.MOVE] = 1
-	g.process()
-	await process_frame
-	assert(_undo_button() != null and not _undo_button().disabled)
-	var move: Dictionary = g.get_actions().filter(func(a: Dictionary) -> bool: return a.kind == "move").front()
-	g.perform(move)
-	await process_frame
-	assert(hero.location == move.to)
-	var pucks: Array = board.hero_pucks.duplicate()
-	_click(_undo_button().get_global_rect().get_center())
-	await process_frame
-	assert(hero.location == origin and g.phase == GameController.Phase.HERO_ACTIONS and board.hero_pucks == pucks)
-	await _ctrl_z()
-	assert(g.phase == GameController.Phase.HERO_PLAY and hero.hand.has(card) and _undo_button() == null)
-	assert(hud.hand_view._cards.size() == hero.hand.size())
-	# Something new came out: the button stays, locked, and says why.
-	await _play_card(0)
-	hud.flights.finish_all()
-	hero.draw_cards(1)
-	g.process()
-	await process_frame
-	assert(_undo_button().disabled and "Karte wurde gezogen" in _undo_button().tooltip_text)
-	assert(_readable(_undo_button().tooltip_text))
-	await _ctrl_z()
-	assert(g.phase == GameController.Phase.HERO_ACTIONS)
-	# Off: no snapshots, no button, Ctrl+Z does nothing.
-	WipSettings.set_enabled(WipSettings.UNDO, false)
-	await process_frame
-	assert(not g.undo_enabled and g.undo_stack.is_empty() and _undo_button() == null)
-	g.perform({"kind": "end_turn", "use_location": false})
-	await process_frame
-	hud.banner.finish()
-	await _play_card(0)
-	assert(g.undo_stack.is_empty())
-	WipSettings.set_enabled(WipSettings.UNDO, true)
-
-
 func run() -> void:
 	_check_settings()
 	_check_texts()
@@ -528,26 +332,9 @@ func run() -> void:
 	await _check_menus()
 	await _check_discard_stage()
 	await _stop()
-	await _start()
-	await _check_play_animation()
-	await _stop()
-	await _start()
-	await _check_countdown()
-	await _stop()
-	await _start()
-	await _check_hand_preview()
-	await _stop()
-	await _start()
-	await _check_target_hints()
-	await _stop()
-	await _start()
-	await _check_danger()
-	await _stop()
-	await _start()
-	await _check_end_warning()
-	await _stop()
-	await _start()
-	await _check_undo()
-	await _stop()
+	for check in [_check_play_animation, _check_countdown, _check_hand_preview, _check_target_hints, _check_danger]:
+		await _start()
+		await check.call()
+		await _stop()
 	print("WIP_FEATURES_OK")
 	quit()

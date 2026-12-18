@@ -133,7 +133,9 @@ func _stats_panel(game: GameController) -> void:
 	Kit.heading(box, "STATISTIK DER PARTIE", Vector2(24, 18))
 	var seconds := int(game.elapsed_ms() / 1000.0)
 	var damage := maxi(0, game.villain.max_health - game.villain.health)
-	var ko := game.heroes.filter(func(h: HeroState) -> bool: return h.ko).size()
+	var ko := 0
+	for hero: HeroState in game.heroes:
+		ko += int(MatchStats.hero_row(game, hero).ko)
 	var tiles := [
 		["clock", "Dauer", seconds, func(v: float) -> String: return MatchStats.clock(roundi(v))],
 		["civilian", "Gerettet", game.rescued_total, Kit.int_text],
@@ -160,6 +162,25 @@ func _stats_panel(game: GameController) -> void:
 		Kit.label(row, "%s · %s" % [a.title.to_upper(), Kit.TIER_NAMES[a.tier].to_upper()], Rect2(42, 2, 400, 28), 18, Kit.WHITE)
 		Kit.appear(row, 2.6 + i * 0.2)
 	Kit.appear(box, 0.45)
+	if WipSettings.enabled(WipSettings.SUMMARY):
+		var details := Kit.button(box, "TEAMDETAILS", Rect2(330, 12, 146, 34), 15)
+		details.name = "TeamDetails"
+		details.pressed.connect(_show_details.bind(game))
+
+
+func _show_details(game: GameController) -> void:
+	var panel := Kit.box(_canvas, Rect2(445, 222, 700, 578), Kit.DEEP, Kit.GOLD, 16)
+	panel.name = "TeamReport"
+	panel.z_index = 32
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var content := VBoxContainer.new()
+	panel.add_child(content)
+	content.position = Vector2(28, 28)
+	content.size.x = 644
+	preload("res://scripts/view/match_summary.gd").fill(content, game)
+	var close := Kit.button(panel, "ZURÜCK", Rect2(530, 500, 140, 50), 17, "gold")
+	close.pressed.connect(panel.queue_free)
+	Kit.appear(panel, 0.0)
 
 
 func _career_panel() -> void:

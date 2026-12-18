@@ -27,6 +27,12 @@ scripts/core/            rules engine, no rendering
   effect_library.gd      registry: effect op name -> function
   *_effects.gd           villain, location and Gauntlet effect ops
   *_state.gd, *_card.gd  data models built from the JSON
+  play_preview.gd        WIP: what playing a hand card would give (get_actions on a hypothetical turn)
+  target_hints.gd        WIP: targets the remaining symbols reach after moving; symbols still usable
+  danger_forecast.gd     WIP: heroes who would take damage soon, read from the effect data
+  turn_undo.gd           WIP: undo inside the own turn, stopped by new information
+  state_snapshot.gd      WIP: in-place copy and restore of the match state, for undo
+  match_stats.gd         WIP: damage and K.O. per hero for the end-of-match summary
 scripts/view/            presentation: board, HUD, menus, animations
   hud.gd                 builds the HUD widgets, settings menus (extends hud_display.gd)
   hud_display.gd         HUD state and refresh: villain, missions, turn, actions, hand, hover
@@ -50,6 +56,10 @@ scripts/view/            presentation: board, HUD, menus, animations
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
   playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights
+  wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
+  discard_stage.gd ...   one view helper per WIP improvement (flight_layer, play_animator,
+                         villain_countdown, end_turn_guard, mission_celebration,
+                         turn_indicator, overflow_callout, match_summary)
 scripts/main.gd          wires selection, match, HUD and board
 tests/                   headless regression tests, replay digests, test bot
 tools/                   run_tests.sh, check_code.py, menu preview generator
@@ -89,6 +99,24 @@ calls `resume_presentation()`.
 Engine and view code never compare with a hero or villain id. If a new villain needs a
 moment the hooks do not cover, add a hook with a neutral default to
 `villain_behaviour.gd` and call it from the engine.
+
+## WIP improvements
+
+Experimental improvements of the game feel are switched one by one in `WipSettings`
+(all on by default, saved in `user://wip_settings.cfg`); switched off, the old code path
+runs. They never change rules, log texts or cues, so the replay test stays as it is.
+Their rule-side questions are read-only modules in `scripts/core` (preview, target hints,
+danger forecast, unused symbols, rewards); undo is the one exception that writes state:
+`GameController.perform()` takes a `StateSnapshot` only when the view set `undo_enabled`,
+and undo is never an action of `get_actions()`, so bots and replays are unaffected.
+Scripted runs (tests, screenshot tool) use the defaults and never touch the saved file.
+The TV controller (`scripts/tv`) follows the same switches. While a phone is paired
+(`ControllerView.remote`), one player steers every hero, so the turn banner does not
+wait for a hand-over click at the PC.
+`tests/wip_rules_test.gd` covers the rule side; `tests/wip_features_test.gd` (points 0-6)
+and `tests/wip_flow_test.gd` (points 7-12, partly with the real playback) check each
+improvement on and off in the scene, on the helpers of `tests/wip_scene.gd`. New HUD texts avoid the bundled typeface's broken
+kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 
 ## Checks
 

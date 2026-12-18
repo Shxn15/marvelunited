@@ -1,0 +1,285 @@
+extends "res://tests/wip_scene.gd"
+## WIP improvements 7-12 (WipSettings): end-of-turn warning, undo, turn indicator,
+## match summary, and with the real playback the mission celebration and the overflow
+## explanation, each on and off. Off must keep the previous behaviour.
+## godot --headless --path . --script res://tests/wip_flow_test.gd
+const TvView := preload("res://scripts/tv/controller_view.gd")
+
+func _check_end_warning() -> void:
+	await _play_card(0)
+	hud.flights.finish_all()
+	var hero := g.active_hero()
+	hero.tokens[Sym.MOVE] = 1
+	g.process()
+	await process_frame
+	_click(_end_button().get_global_rect().get_center())
+	await process_frame
+	var dialog: ConfirmationDialog = hud.get_node_or_null("EndTurnWarning")
+	assert(dialog != null and dialog.visible and g.active_hero() == hero)
+	assert(dialog.dialog_text.begins_with("Noch ") and "trotzdem beenden?" in dialog.dialog_text)
+	assert(Sym.label(Sym.MOVE) in dialog.dialog_text)
+	for line in dialog.dialog_text.split("\n"):
+		assert(_readable(line))
+	# "Weiterspielen" keeps the turn; "Zug beenden" ends it.
+	dialog.get_cancel_button().pressed.emit()
+	await process_frame
+	assert(g.active_hero() == hero and g.phase == GameController.Phase.HERO_ACTIONS)
+	assert(not is_instance_valid(dialog) or dialog.is_queued_for_deletion())
+	_click(_end_button().get_global_rect().get_center())
+	await process_frame
+	dialog = hud.get_node("EndTurnWarning")
+	dialog.get_ok_button().pressed.emit()
+	await process_frame
+	hud.banner.finish()
+	assert(g.active_hero() != hero)
+	# Nothing left: the turn ends at once. Off: no question either.
+	await _play_card(0)
+	hud.flights.finish_all()
+	for sym in [Sym.MOVE, Sym.ATTACK, Sym.HEROIC, Sym.WILD]:
+		g.turn.pool[sym] = 0
+		g.active_hero().tokens[sym] = 0
+	g.turn.special_used = true
+	g.process()
+	await process_frame
+	var second := g.active_hero()
+	_click(_end_button().get_global_rect().get_center())
+	await process_frame
+	hud.banner.finish()
+	assert(hud.get_node_or_null("EndTurnWarning") == null and g.active_hero() != second)
+	await _play_card(0)
+	hud.flights.finish_all()
+	g.active_hero().tokens[Sym.MOVE] = 1
+	g.process()
+	await process_frame
+	var third := g.active_hero()
+	WipSettings.set_enabled(WipSettings.END_WARNING, false)
+	await process_frame
+	_click(_end_button().get_global_rect().get_center())
+	await process_frame
+	assert(hud.get_node_or_null("EndTurnWarning") == null and g.active_hero() != third)
+	WipSettings.set_enabled(WipSettings.END_WARNING, true)
+
+func _check_undo() -> void:
+	assert(g.undo_enabled)
+	var hero := g.active_hero()
+	var origin := hero.location
+	var card: HeroCard = hero.hand[0]
+	await _play_card(0)
+	hud.flights.finish_all()
+	hero.tokens[Sym.MOVE] = 1
+	g.process()
+	await process_frame
+	assert(_undo_button() != null and not _undo_button().disabled)
+	var move: Dictionary = g.get_actions().filter(func(a: Dictionary) -> bool: return a.kind == "move").front()
+	g.perform(move)
+	await process_frame
+	assert(hero.location == move.to)
+	var pucks: Array = board.hero_pucks.duplicate()
+	_click(_undo_button().get_global_rect().get_center())
+	await process_frame
+	assert(hero.location == origin and g.phase == GameController.Phase.HERO_ACTIONS and board.hero_pucks == pucks)
+	await _ctrl_z()
+	assert(g.phase == GameController.Phase.HERO_PLAY and hero.hand.has(card) and _undo_button() == null)
+	assert(hud.hand_view._cards.size() == hero.hand.size())
+	# Something new came out: the button stays, locked, and says why.
+	await _play_card(0)
+	hud.flights.finish_all()
+	hero.draw_cards(1)
+	g.process()
+	await process_frame
+	assert(_undo_button().disabled and "Karte wurde gezogen" in _undo_button().tooltip_text)
+	assert(_readable(_undo_button().tooltip_text))
+	await _ctrl_z()
+	assert(g.phase == GameController.Phase.HERO_ACTIONS)
+	# Off: no snapshots, no button, Ctrl+Z does nothing.
+	WipSettings.set_enabled(WipSettings.UNDO, false)
+	await process_frame
+	assert(not g.undo_enabled and g.undo_stack.is_empty() and _undo_button() == null)
+	g.perform({"kind": "end_turn", "use_location": false})
+	await process_frame
+	hud.banner.finish()
+	await _play_card(0)
+	assert(g.undo_stack.is_empty())
+	WipSettings.set_enabled(WipSettings.UNDO, true)
+
+func _check_turn_indicator() -> void:
+	var indicator := hud.turn_indicator
+	var hero := g.active_hero()
+	assert(indicator.visible and indicator.hero == hero and indicator._name.text == hero.name.to_upper())
+	assert(indicator._plate.get_global_rect().position.y >= Hud.TOP_H)
+	assert(board.screen_margin_top == Hud.TOP_H + TurnIndicator.PLATE_SPACE)
+	# Headless text layout differs from the rendered one; the plate's height is checked
+	# on screenshots, the reserved space here.
+	await _play_card(0)
+	hud.flights.finish_all()
+	g.perform({"kind": "end_turn", "use_location": false})
+	await process_frame
+	# The next hero at the same computer: the banner waits for a click.
+	var banner := hud.banner
+	var next := g.active_hero()
+	assert(next != hero and banner.visible and banner._actor == next.id and banner.held)
+	banner._process(TurnBanner.DURATION * 3.0)
+	assert(banner.visible)
+	_click(Vector2(800, 450))
+	assert(not banner.visible and indicator.hero == next)
+	# The same hero again (extra master plan) and the villain do not wait.
+	banner.announce(next.id, next.name)
+	assert(banner.visible and not banner.held)
+	banner.finish()
+	banner.announce(g.villain.id, g.villain.name)
+	assert(not banner.held)
+	banner.finish()
+	# TV mode: one player steers every hero from the phone, so nothing waits for a
+	# click at the PC, and a banner that already waits lets go once the phone pairs.
+	var tv: TvView = main._tv.view
+	assert(tv.hud == hud and banner.hand_over)
+	tv.remote = true
+	banner.announce(hero.id, hero.name)
+	assert(banner.visible and not banner.held)
+	banner.finish()
+	tv.remote = false
+	banner.announce(next.id, next.name)
+	assert(banner.held)
+	main._tv.server.paired.emit()
+	assert(tv.remote and not banner.visible and not banner.hand_over)
+	main._tv.stop()
+	assert(not tv.remote and banner.hand_over)
+	# Off: no frame or plate, and a new hero's banner goes by itself.
+	WipSettings.set_enabled(WipSettings.TURN_INDICATOR, false)
+	await process_frame
+	assert(not indicator.visible and board.screen_margin_top == Hud.TOP_H)
+	banner.announce(hero.id, hero.name)
+	assert(banner.visible and not banner.held)
+	banner._process(TurnBanner.DURATION + 0.1)
+	assert(not banner.visible)
+	WipSettings.set_enabled(WipSettings.TURN_INDICATOR, true)
+	await process_frame
+	assert(indicator.visible)
+
+func _check_summary() -> void:
+	var hero := g.active_hero()
+	g.damage_hero(hero, 1)
+	g.process()
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	g._lose("Testende: alle Orte sind belegt.")
+	g.changed.emit()
+	await process_frame
+	assert(hud._overlay.visible)
+	var button := hud._overlay.find_child("TeamDetails", true, false) as Button
+	assert(button != null)
+	button.pressed.emit()
+	await process_frame
+	var summary := hud._overlay.find_child("TeamReport", true, false) as Control
+	assert(summary.visible and summary.get_child_count() > 0)
+	var texts := summary.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert(texts.has(hero.name.to_upper()) and texts.has("SCHADEN") and texts.has("STATISTIK"))
+	assert(texts.any(func(t: String) -> bool: return t.begins_with(g.missions[0].name)))
+	assert(texts.any(func(t: String) -> bool: return t.begins_with("DAUER")))
+	var row := texts.find(hero.name.to_upper())
+	assert(texts[row + 1] == "1", "The hero's damage follows the name.")
+	for text in texts:
+		assert(_readable(text), text)
+	assert(hud._overlay.find_children("*", "Label", true, false).any(func(l): return "Testende" in l.text))
+	# Centred although it grew.
+	var panel := hud._overlay.get_global_rect()
+	assert(absf(panel.get_center().x - hud._root.size.x * 0.5) < 2.0)
+	WipSettings.set_enabled(WipSettings.SUMMARY, false)
+	hud._overlay.present(g)
+	await process_frame
+	await process_frame
+	assert(hud._overlay.visible and not hud._overlay.find_child("TeamDetails", true, false))
+	WipSettings.set_enabled(WipSettings.SUMMARY, true)
+
+func _check_celebration() -> void:
+	var hero := g.active_hero()
+	g.perform({"kind": "play", "index": 1})
+	await _settle()
+	hero.tokens[Sym.HEROIC] = 2
+	hero.tokens[Sym.ATTACK] = 2
+	g.locations[hero.location].tokens = [Sym.CIVILIAN, Sym.THUG]
+	g.missions[0].progress = 8
+	g.process()
+	g.perform({"kind": "rescue"})
+	var party: MissionCelebration = null
+	for frame in 600:
+		party = hud._root.get_node_or_null("MissionCelebration")
+		if party != null:
+			break
+		await process_frame
+	assert(party != null and g.waiting and g.missions_completed == 1)
+	assert(party._name.text == g.missions[0].name.to_upper())
+	assert(party._reward.text == MissionRules.reward_text(g, 1) and party._reward.text.begins_with("Der Schurke"))
+	_click(Vector2(800, 450))
+	await _settle()
+	assert(hud._root.get_node_or_null("MissionCelebration") == null)
+	# Off: the mission completes without the celebration.
+	WipSettings.set_enabled(WipSettings.MISSION_CELEBRATION, false)
+	g.missions[1].progress = 8
+	g.perform({"kind": "attack_thug"})
+	for frame in 900:
+		assert(hud._root.get_node_or_null("MissionCelebration") == null)
+		if not g.waiting:
+			break
+		await process_frame
+	assert(g.missions_completed == 2 and not g.waiting)
+	WipSettings.set_enabled(WipSettings.MISSION_CELEBRATION, true)
+
+## Overflow at the active hero's full location: Ultron moves the marker on clockwise,
+## Red Skull's overflow has a consequence of its own.
+func _check_overflow(clockwise: bool) -> void:
+	var index := g.active_hero().location
+	var loc: LocationState = g.locations[index]
+	while loc.tokens.size() < loc.slots - loc.blocked_slots:
+		loc.tokens.append(Sym.THUG)
+	g.process()
+	await process_frame
+	var tile: LocationView = board.location_views[index]
+	g.place_token(index, Sym.CIVILIAN)
+	var callout: OverflowCallout = null
+	for frame in 600:
+		callout = _callout()
+		if callout != null:
+			break
+		await process_frame
+	assert(callout != null and g.waiting and callout.TEXT == "KEIN PLATZ MEHR – ÜBERLAUF")
+	if clockwise:
+		assert(callout.consequence.contains("wandert im Uhrzeigersinn weiter"))
+	else:
+		assert(callout.consequence == g.villain.overflow_text)
+	assert(_readable(callout.TEXT) and _readable(callout.consequence))
+	assert(tile._glows[0].visible and tile._glows[0].material_override.get_shader_parameter("tint") == OverflowCallout.RED)
+	await _settle()
+	assert(not tile._glows[0].visible or tile._glows[0].material_override.get_shader_parameter("tint") != OverflowCallout.RED)
+	# Off: the old "VOLL" and orange outline, no callout.
+	WipSettings.set_enabled(WipSettings.OVERFLOW, false)
+	while loc.tokens.size() < loc.slots - loc.blocked_slots:
+		loc.tokens.append(Sym.THUG)
+	g.place_token(index, Sym.CIVILIAN)
+	for frame in 900:
+		assert(_callout() == null)
+		if not g.waiting:
+			break
+		await process_frame
+	WipSettings.set_enabled(WipSettings.OVERFLOW, true)
+
+
+func run() -> void:
+	WipSettings.use_defaults()
+	for check in [_check_end_warning, _check_undo, _check_turn_indicator, _check_summary]:
+		await _start()
+		await check.call()
+		await _stop()
+	Engine.time_scale = 15
+	await _start_paced()
+	await _check_celebration()
+	await _stop()
+	await _start_paced()
+	await _check_overflow(true)
+	await _stop()
+	await _start_paced("red_skull")
+	await _check_overflow(false)
+	await _stop()
+	Engine.time_scale = 1
+	print("WIP_FLOW_OK")
+	quit()

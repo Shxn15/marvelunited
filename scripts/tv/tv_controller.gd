@@ -14,6 +14,7 @@ var _index := 0
 func _ready() -> void:
 	layer = 100
 	server.paired.connect(_close)
+	server.paired.connect(_take_over)
 	set_process(false)
 	set_process_input(false)
 
@@ -40,6 +41,7 @@ func show_panel() -> void:
 
 func _start() -> void:
 	server.stop()
+	view.remote = false
 	view.invalidate()
 	if not _addresses.is_empty():
 		server.open(_addresses[_index], view.body, view.choose, view.media.serve)
@@ -107,8 +109,13 @@ func _input(event: InputEvent) -> void:
 			stop()
 
 
+func _take_over() -> void:
+	view.remote = true
+
+
 func stop() -> void:
 	server.stop()
+	view.remote = false
 	set_process(false)
 	view.invalidate()
 	_close()

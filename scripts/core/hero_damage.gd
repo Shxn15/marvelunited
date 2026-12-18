@@ -71,6 +71,7 @@ static func _deal_hero_damage(g: GameController, h: HeroState, amount: int) -> v
 		g.add_crisis(h)
 	g.cue({"kind":"damage","actor":h,"amount":amount})
 	g.log_msg("  %s erleidet %d Schaden." % [h.name, amount])
+	MatchStats.on_damage(g, h, amount)
 	var steps: Array = []
 	for i in amount:
 		steps.append(g._discard_for_damage.bind(h, i + 1, amount))
@@ -136,6 +137,7 @@ static func _knock_out(g: GameController, h: HeroState) -> void:
 		return
 	h.ko = true
 	g.log_msg("  [color=#ff6666][b]%s ist K.O.![/b][/color]" % h.name)
+	MatchStats.on_knock_out(g, h)
 	VillainRules.on_ko(g, h)
 
 

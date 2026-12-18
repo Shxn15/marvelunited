@@ -99,6 +99,7 @@ var _threat_preview_art: TextureRect
 var _threat_preview_title: Label
 var _threat_preview_details: Label
 var discard_stage: DiscardStage
+var turn_indicator: TurnIndicator
 var flights: FlightLayer
 var play_animator: PlayAnimator
 const StoryExchange := preload("res://scripts/view/story_exchange.gd")
@@ -115,7 +116,9 @@ func _on_wip_changed(key: String) -> void:
 
 
 func screen_margins() -> Dictionary:
-	return {"left": 135.0, "right": 290.0 if six_view else 196.0 if gauntlet_view else 108.0, "top": float(TOP_H), "bottom": HandView.VISIBLE_HEIGHT+12.0}
+	# The WIP turn plate sits below the top rail; keep the board clear of it.
+	var plate := TurnIndicator.PLATE_SPACE if WipSettings.enabled(WipSettings.TURN_INDICATOR) else 0.0
+	return {"left": 135.0, "right": 290.0 if six_view else 196.0 if gauntlet_view else 108.0, "top": float(TOP_H) + plate, "bottom": HandView.VISIBLE_HEIGHT+12.0}
 
 
 func _fit_chrome() -> void:
@@ -253,6 +256,8 @@ func refresh() -> void:
 	if play_animator != null:
 		play_animator.after_refresh()
 	_apply_hand_preview()
+	if turn_indicator != null:
+		turn_indicator.refresh(game)
 	var over := game.game_over and not game.waiting
 	if over != _overlay.visible:
 		if over:

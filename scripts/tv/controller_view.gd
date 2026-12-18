@@ -12,6 +12,12 @@ var selection: Selection
 var hud: Hud
 var playback: BoardPlayback
 var revision := 1
+## True while a paired phone steers the match. One player then plays every hero,
+## so a new hero's turn banner does not wait for a click at the PC.
+var remote := false:
+	set(value):
+		remote = value
+		_hand_over()
 var _choices: Array[Callable] = []
 var _body := PackedByteArray()
 var _blocked := false
@@ -29,7 +35,15 @@ func attach(menu: Selection, display: Hud, stage: BoardPlayback = null) -> void:
 		menu.roster_changed.connect(invalidate)
 	if display:
 		display.game.changed.connect(invalidate)
+	_hand_over()
 	invalidate()
+
+
+func _hand_over() -> void:
+	if is_instance_valid(hud):
+		hud.banner.hand_over = not remote
+		if remote:
+			hud.banner.release()
 
 
 func invalidate() -> void:

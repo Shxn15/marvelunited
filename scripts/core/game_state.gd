@@ -95,6 +95,8 @@ var _placement_cues: Array[Dictionary] = []
 ## WIP undo inside the own turn (TurnUndo); set by the view, off for bots and replays.
 var undo_enabled := false
 var undo_stack: Array = []
+## WIP match summary bookkeeping (MatchStats): {hero index: {"damage", "ko"}}.
+var stats: Dictionary = {}
 
 
 func _shuffle(arr: Array) -> void:

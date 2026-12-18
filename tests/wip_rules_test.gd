@@ -15,6 +15,8 @@ func _initialize() -> void:
 	_check_unused()
 	_check_undo()
 	_check_undo_blocks()
+	_check_rewards()
+	_check_stats()
 	print("WIP_RULES_OK")
 	quit()
 
@@ -359,3 +361,43 @@ func _check_undo_blocks() -> void:
 	for reason in ["Eine Karte wurde gezogen.", "Ein Masterplan wurde aufgedeckt.", "Eine Bedrohung wurde aufgedeckt.",
 			"Eine Gefahr wurde aufgedeckt.", "Der oberste Masterplan wurde gezeigt."]:
 		assert(not "ß" in reason)
+
+
+func _check_rewards() -> void:
+	var g := _game()
+	assert(MissionRules.reward_text(g, 1) == "Der Schurke spielt jetzt nach je 2 Heldenkarten.")
+	assert(MissionRules.reward_text(g, 3) == "Jeder Held zieht sofort 1 Karte.")
+	assert(MissionRules.reward_text(g, 4).is_empty())
+	g.villain.invulnerable = true
+	assert(MissionRules.reward_text(g, 2) == "%s verliert den obersten Masterplan." % g.villain.name)
+	g.villain.invulnerable = false
+	g.gauntlet.enabled = true
+	assert(MissionRules.reward_text(g, 3).ends_with("Ein Power-up fürs Finale wird frei."))
+	g.gauntlet.finale = true
+	assert(MissionRules.reward_text(g, 3) == "Jeder Held zieht sofort 1 Karte.")
+
+
+func _check_stats() -> void:
+	var g := _game()
+	var first: HeroState = g.heroes[0]
+	var second: HeroState = g.heroes[1]
+	g.perform({"kind": "play", "index": 0})
+	second.location = first.location
+	while second.hand.size() > 1:
+		second.deck.put_bottom(second.hand.pop_back())
+	g.queue_effects([{"op": "damage_heroes", "where": "here", "amount": 2}], {"location": first.location})
+	g.process()
+	while not g.pending.is_empty():
+		g.resolve_choice(0)
+	# The first hero discards twice; the second loses the last card and is knocked out.
+	assert(g.stats[first.index] == {"damage": 2, "ko": 0})
+	assert(g.stats[second.index].damage == 2 and g.stats[second.index].ko == 1 and second.ko)
+	var summary := MatchStats.summary(g)
+	assert(summary.heroes.size() == 2 and summary.heroes[0].hero == first and summary.heroes[0].cards == 1)
+	assert(summary.heroes[1].cards == 0 and summary.missions.size() == g.missions.size())
+	assert(summary.has("seconds") and summary.villain_max == g.villain.max_health)
+	# Ultron's K.O. BAM! filled the board here: the summary carries the reason.
+	assert(not summary.won and summary.reason == g.game_over_reason and not summary.reason.is_empty())
+	# Counting changes nothing a save checks: the replayed journal gives the same log.
+	var plain := _game()
+	assert(plain.log_lines.size() > 0 and plain.stats.is_empty())
