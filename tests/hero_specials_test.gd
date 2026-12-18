@@ -5,6 +5,7 @@ extends SceneTree
 ## Copies with the same special are checked once per distinct effect.
 ## Choices pick the option whose label contains a preferred word, else the first.
 
+const Lasting := preload("res://tests/special_lasting_checks.gd")
 var db := ContentDB.new()
 var original: Dictionary
 var checked := 0
@@ -476,7 +477,7 @@ func _check_card(id: String, card: HeroCard) -> void:
 			g.villain.location = 0
 			ok = _play(g, card) and g.villain_delay == 1
 		"turn_ability":
-			ok = _turn_ability(g, h, card, str(p.flag))
+			ok = Lasting.turn_ability(self, g, h, card, str(p.flag))
 		"hunter_skills":
 			_fill(g, 0, 0)
 			g.villain.location = 0
@@ -515,131 +516,10 @@ func _check_card(id: String, card: HeroCard) -> void:
 			ok = ok and defeated == card.symbols.count(Sym.ATTACK) + 2
 			why = "%d Handlanger besiegt statt %d" % [defeated, card.symbols.count(Sym.ATTACK) + 2]
 		"psionic_field", "empathic_manipulation", "avatar_of_life", "cat_luck", "spymaster", "orb_agamotto", "immortality", "toony_essence", "toony_web", "martial_artist", "moon_knight_suit", "dora_milaje", "quantum_leap", "morphogenetics", "chaos_magic":
-			ok = _lasting(g, h, other, card, op)
+			ok = Lasting.lasting(self, g, h, other, card, op)
 		_:
 			ok = false
 			why = "keine Prüfung für " + op
 	if not ok:
 		failures.append("%s · %s (%s) %s\n    %s" % [id, card.name, op, why, "\n    ".join(g.log_lines.slice(-7))])
 	g.abandon()
-
-
-## Turn abilities: the bonus follows the later action in the same turn.
-func _turn_ability(g: GameController, h: HeroState, card: HeroCard, flag: String) -> bool:
-	match flag:
-		"radar_sense":
-			_prefer = ["heldentat"]
-			if not _play(g, card) or not _do(g, "move"):
-				return false
-			return h.tokens[Sym.HEROIC] + h.tokens[Sym.ATTACK] == 1
-		"rescue_move_reward":
-			_fill(g, 0, 0, 1)
-			return _play(g, card) and _do(g, "rescue") and h.tokens[Sym.MOVE] == 1
-		"thug_move_reward":
-			_fill(g, 0, 1)
-			return _play(g, card) and _do(g, "attack_thug") and h.tokens[Sym.MOVE] == 1
-		"speed_rescue":
-			_fill(g, 1, 0, 1)
-			_prefer = ["retten", "ja"]
-			return _play(g, card) and _do(g, "move", {"to": 1}) and _civs(g, 1) == 0
-		"speed_fight":
-			_fill(g, 1, 1)
-			_prefer = ["besiegen", "ja"]
-			return _play(g, card) and _do(g, "move", {"to": 1}) and _thugs(g, 1) == 0
-		"speed_passengers":
-			_prefer = [g.heroes[1].name, "mitnehmen", "ja"]
-			return _play(g, card) and _do(g, "move", {"to": 1}) and g.heroes[1].location == 1
-	return false
-
-
-## Effects that last beyond the play: checked at the moment they matter.
-func _lasting(g: GameController, h: HeroState, other: HeroState, card: HeroCard, op: String) -> bool:
-	match op:
-		"immortality", "toony_essence":
-			h.hand = []
-			if not _play(g, card):
-				return false
-			h.hand = [h.deck.draw()]
-			g.damage_hero(h, 1)
-			_settle(g)
-			return h.hand.size() == 1
-		"martial_artist":
-			_fill(g, 0, 2)
-			_prefer = ["handlanger"]
-			if not _play(g, card):
-				return false
-			var hand := h.hand.size()
-			g.damage_hero(h, 1)
-			_settle(g)
-			return h.hand.size() == hand and _thugs(g, 0) == 1
-		"moon_knight_suit":
-			_prefer = [g.locations[4].name]
-			if not _play(g, card):
-				return false
-			var hand := h.hand.size()
-			g.damage_hero(h, 1)
-			_settle(g)
-			return h.hand.size() == hand and h.location == 4
-		"dora_milaje":
-			_prefer = ["übernimmt"]
-			if not _play(g, card):
-				return false
-			var mine := h.hand.size()
-			var theirs := other.hand.size()
-			g.damage_hero(other, 1)
-			_settle(g)
-			return other.hand.size() == theirs and h.hand.size() == mine - 1
-		"psionic_field":
-			if not _play(g, card):
-				return false
-			return g.next_psionic_field
-		"empathic_manipulation":
-			return _play(g, card) and g.next_bam_cancel
-		"avatar_of_life":
-			var size := g.storyline.size()
-			if not _play(g, card):
-				return false
-			g._add_steps([g._villain_turn])
-			_settle(g)
-			var plan: Dictionary = g.storyline.back()
-			return plan.type == "villain" and plan.get("facedown", false)
-		"cat_luck":
-			_prefer = ["unter", "andere", "ja"]
-			if not _play(g, card):
-				return false
-			var first: MasterPlanCard = g.villain.deck.cards[0]
-			g._add_steps([g._villain_turn])
-			_settle(g)
-			return g.villain.deck.cards.back() == first
-		"spymaster":
-			if not _play(g, card):
-				return false
-			g.villain.location = 0
-			var spawn := MasterPlanCard.from_dict({"id": "fixture_spawn", "name": "Fixture", "move": 0, "spawn": {"center": [Sym.THUG, Sym.CIVILIAN]}})
-			g.villain.deck.cards.push_front(spawn)
-			g._add_steps([g._villain_turn])
-			_settle(g)
-			return g.locations[0].tokens.is_empty()
-		"orb_agamotto":
-			return _play(g, card) and g.revealed_top_plan() != null
-		"toony_web":
-			g.villain.location = 0
-			if not _play(g, card):
-				return false
-			g.perform({"kind": "end_turn", "use_location": false})
-			_settle(g)
-			return g.skip_villain_move
-		"quantum_leap":
-			var old := _story(g, h, [Sym.ATTACK, Sym.ATTACK])
-			_prefer = [old.name]
-			if not _play(g, card):
-				return false
-			return g.turn.card == old and h.hand.has(card) == false and g.remaining(Sym.ATTACK) == 2
-		"morphogenetics", "chaos_magic":
-			var target := h if op == "morphogenetics" else other
-			var old := _story(g, target, [Sym.WILD, Sym.WILD])
-			_prefer = [target.name, old.name, "tauschen", "ja", " · "]
-			if not _play(g, card):
-				return false
-			return target.hand.has(old)
-	return false

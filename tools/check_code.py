@@ -10,6 +10,8 @@
 4. An effect op that the cards of only one hero or villain use is registered in that
    character's rule file (scripts/core/heroes|villains/<id>.gd), not in a shared one.
    Basic ops any card could use are listed in GENERIC_OPS.
+5. No GDScript file is longer than MAX_LINES; files above WARN_LINES are listed as a
+   reminder to split them (a module, a rule file or a view layer) before they grow.
 
 Usage: python3 tools/check_code.py   (exit code 1 lists every violation)
 """
@@ -132,8 +134,29 @@ def single_character_ops_in_shared_files() -> list[str]:
     return problems
 
 
+MAX_LINES = 600
+WARN_LINES = 540
+
+
+def long_files() -> tuple[list[str], list[str]]:
+    problems, notes = [], []
+    for folder in ("scripts", "tests", "tools", "maps"):
+        for path in sorted((ROOT / folder).rglob("*.gd")):
+            lines = path.read_text(encoding="utf-8").count("\n")
+            where = f"{path.relative_to(ROOT)}: {lines} lines"
+            if lines > MAX_LINES:
+                problems.append(f"{where} (limit {MAX_LINES}); split it")
+            elif lines > WARN_LINES:
+                notes.append(f"note: {where}, close to the limit of {MAX_LINES}")
+    return problems, notes
+
+
 def main() -> int:
-    problems = untyped_signatures() + unregistered_tests() + character_special_cases() + single_character_ops_in_shared_files()
+    too_long, notes = long_files()
+    for note in notes:
+        print(note)
+    problems = (untyped_signatures() + unregistered_tests() + character_special_cases()
+                + single_character_ops_in_shared_files() + too_long)
     for problem in problems:
         print(problem)
     if problems:

@@ -2,6 +2,8 @@ class_name HeroEffects
 extends RefCounted
 
 ## Heroes whose special abilities need their own code (scripts/core/heroes/<id>.gd).
+## Ops several heroes share that no hero file calls directly.
+const SharedOps := preload("res://scripts/core/hero_shared_ops.gd")
 const HERO_RULES := [
 	preload("res://scripts/core/heroes/adam_warlock.gd"),
 	preload("res://scripts/core/heroes/ant_man.gd"),
@@ -53,13 +55,8 @@ static func register_into(library: EffectLibrary) -> void:
 	for rules in HERO_RULES:
 		rules.register_into(library)
 	library.register("remote_attack", _remote_attack)
-	library.register("energy_projection", _energy)
+	SharedOps.register_into(library)
 	library.register("bonus_actions", _bonus_actions)
-	library.register("local_attack", _local_attack)
-	library.register("defeat_all_thugs", _defeat_all_thugs)
-	library.register("anywhere_attack", _anywhere_attack)
-	library.register("draw_to_hand_size", _draw_to_hand_size)
-	library.register("split_nearby_attack", _split_nearby_attack)
 	library.register("turn_ability", _turn_ability, true)
 
 static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroState) -> String:
@@ -215,15 +212,6 @@ static func _destinations(game: GameController, hero: HeroState) -> Array:
 			options.append({"label":loc.name,"value":loc.index})
 	return options
 
-static func _energy(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
-	var h: HeroState = ctx.hero
-	var options := _destinations(game,h)
-	options.append({"label":"Hier bleiben","value":h.location})
-	var move := func(i: int):
-		game.move_hero(h,i)
-		_attack(game,h,i,1)
-	game.ask(str(p.get("title", "Energy Projection")) + " · Ziel wählen",options,move,h,"location")
-
 
 ## Bonus symbols belong to the current turn, not to the printed storyline strip.
 static func _bonus_actions(game: GameController, p: Dictionary, _ctx: Dictionary) -> void:
@@ -242,86 +230,6 @@ static func _other_options(game: GameController, hero: HeroState) -> Array:
 		if other != hero and not other.ko:
 			options.append({"label": other.name, "value": other})
 	return options
-
-
-static func _local_attack(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
-	var hero: HeroState = ctx.hero
-	_attack(game, hero, hero.location, int(p.get("amount", 1)), bool(p.get("single", false)))
-
-
-static func _defeat_all_thugs(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
-	var hero: HeroState = ctx.hero
-	var steps := []
-	for i in game.locations[hero.location].count(Sym.THUG):
-		steps.append(game.defeat_thug.bind(hero.location))
-	game._add_steps(steps)
-
-
-static func _anywhere_attack(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
-	var hero: HeroState = ctx.hero
-	var amount := int(p.get("amount", 1))
-	var options := []
-	for loc in game.locations:
-		if not _targets(game, loc.index, amount).is_empty():
-			options.append({"label":loc.name,"value":loc.index})
-	var hit := func(i: int):
-		_attack(game, hero, i, amount)
-	if options.is_empty() and can_redirect_attack(game, hero):
-		hit.call(hero.location)
-	else:
-		game.ask(str(p.get("title","Toony Weapon")) + " · Zielort wählen", options, hit, hero, "location")
-
-
-static func _draw_to_hand_size(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
-	var hero: HeroState = ctx.hero
-	var limit := mini(maxi(0, int(p.get("limit", 3)) - hero.hand.size()), hero.deck.size())
-	if limit == 0:
-		return
-	var options := []
-	for n in range(limit + 1):
-		options.append({"label":"%d Karte(n) ziehen" % n,"value":n})
-	var draw := func(n: int):
-		var drawn := hero.draw_cards(n)
-		game.log_msg("  %s zieht %d Karte(n)." % [hero.name, drawn])
-	game.ask("%s · Karten ziehen?" % p.get("title","Regeneration"), options, draw, hero, "option")
-
-
-## Iron Fist: each attack can choose a fresh target in the allowed area.
-static func _split_nearby_attack(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
-	var hero: HeroState = ctx.hero
-	var indices: Array = [hero.location] + game.neighbors(hero.location)
-	_split_attack_step(game, hero, indices, int(p.get("amount", 2)))
-
-
-static func _split_attack_step(game: GameController, hero: HeroState, indices: Array, amount: int) -> void:
-	if amount <= 0 or game.game_over:
-		return
-	var options := []
-	for i in indices:
-		for target in _targets(game, i, amount):
-			options.append({"label":game.locations[i].name + " · " + str(target.label),"value":{"location":i,"kind":target.value}})
-	if game.gauntlet.can_spend_special(game, hero, Sym.ATTACK):
-		options.append({"label":"Power-up laden · Spezialangriff","value":{"location":hero.location,"kind":"power_up"}})
-	if game.six:
-		for opt in game.six.special_options(game, hero, Sym.ATTACK):
-			options.append({"label":opt.label,"value":{"location":hero.location,"kind":opt.value}})
-	if options.is_empty():
-		return
-	var hit := func(choice: Dictionary):
-		var i := int(choice.location)
-		var kind := str(choice.kind)
-		var spent := 1
-		if kind.begins_with("weak/"):
-			game.six.contribute(game, kind.get_slice("/", 1), Sym.ATTACK)
-		elif kind == "power_up":
-			game.gauntlet.contribute(game, Sym.ATTACK)
-		else:
-			if kind == "thug":
-				spent = game._person_cost(game.locations[i], Sym.THUG)
-			_hit(game, i, kind, spent)
-		if amount > spent:
-			game._add_steps([_split_attack_step.bind(game, hero, indices, amount - spent)])
-	game.ask("Spezialangriff · Angriffsziel", options, hit, hero, "option")
 
 
 ## Nova: choose one neighbor, then resolve up to two heroic symbols there.

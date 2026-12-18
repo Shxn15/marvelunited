@@ -29,7 +29,8 @@ scripts/core/            rules engine, no rendering
   passives.gd            every threat passive with its rule; content_check_test checks data and code
   state_codec.gd         the whole rule state as plain data (saves survive rule updates)
   choice_point.gd        rebuilds a waiting choice from the last idle table plus the moves since
-  hero_effects.gd        effect ops several heroes share, availability checks, helpers
+  hero_effects.gd        HERO_RULES, availability checks, helpers for hero ops
+  hero_shared_ops.gd     effect ops several heroes share
   heroes/<id>.gd         one file per hero with own special abilities
   effect_library.gd      registry: effect ops (with on-play flag), hero guards (damage stages)
                          and hero turn hooks
@@ -43,10 +44,13 @@ scripts/core/            rules engine, no rendering
   match_stats.gd         WIP: damage and K.O. per hero for the end-of-match summary
 scripts/view/            presentation: board, HUD, menus, animations
   hud.gd                 builds the HUD widgets, settings menus (extends hud_display.gd)
-  hud_display.gd         HUD state and refresh: villain, missions, turn, actions, hand, hover
-  board_view.gd          3D scene, input dispatch, sync with the game (extends board_controls.gd)
+  hud_display.gd         HUD refresh: villain, missions, turn, actions, hand, hover (extends hud_state.gd)
+  hud_state.gd           HUD signals, widget references and layout constants
+  board_view.gd          3D scene and sync with the game (extends board_input.gd)
+  board_input.gd         pointer and keyboard input: clicks, drags, pan, focus (extends board_controls.gd)
   board_controls.gd      camera, picking, hover previews, highlights
-  hero_selection.gd      selection screen: build, pages, launch (extends hero_roster.gd)
+  hero_selection.gd      selection screen: build, hero page, launch (extends selection_pages.gd)
+  selection_pages.gd     villain page, sky, page switching (extends hero_roster.gd)
   hero_roster.gd         rosters: filters, favorites, visibility, portrait grids, team
   selection_panels.gd    selection state, location pool dialog, opens the gallery
   training/              training room window: hero, board, villain and general tabs, pickers,
@@ -81,7 +85,8 @@ tools/                   run_tests.sh, check_code.py, menu preview generator, ch
 Large classes are layered by inheritance: each lower layer (`GameState`, `SelectionPanels`,
 `HeroRoster`, `HudDisplay`, `BoardControls`, `PlaybackStage`, `PlaybackEvents`) holds state
 and helpers and never calls the layer above it; the top file builds the nodes and wires input. Keep view files under
-about 600 lines by adding such a layer or a helper script instead of growing one file.
+600 lines by adding such a layer or a helper script instead of growing one file;
+`tools/check_code.py` fails above 600 lines and lists files above 540.
 
 The rule modules are static functions that receive the `GameController` as first
 argument. The controller keeps short delegates with the original names, so its public
