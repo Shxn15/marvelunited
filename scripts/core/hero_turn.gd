@@ -133,7 +133,7 @@ static func play_card(g: GameController, index: int) -> void:
 		for sym in Sym.ALL:
 			if pool[sym] > 0:
 				options.append({"value":sym,"label":Sym.label(sym)})
-		g.ask("Ultron Virus · Welches Symbol ignorierst du?",options,func(sym):
+		g.ask("%s · Welches Symbol ignorierst du?" % Passives.card_name(g, "ignore_symbol"),options,func(sym):
 			pool[sym] -= 1
 			g.turn.pool_spent[sym] = int(g.turn.pool_spent.get(sym, 0)) + 1,h)
 	g.log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])

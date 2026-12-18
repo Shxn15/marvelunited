@@ -234,7 +234,7 @@ func _win(reason: String) -> void:
 	if game_over:
 		return
 	if has_threat_rule("no_win"):
-		log_msg("  Diversion verhindert den Sieg, solange diese Bedrohung im Spiel ist.")
+		log_msg("  %s verhindert den Sieg, solange diese Bedrohung im Spiel ist." % Passives.card_name(self, "no_win"))
 		return
 	game_over = true
 	won = true

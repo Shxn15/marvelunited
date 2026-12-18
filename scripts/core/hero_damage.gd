@@ -32,7 +32,7 @@ static func _apply_hero_damage(g: GameController, h: HeroState, amount: int) -> 
 	if g.plan_psionic_field and h not in g.psionic_protected:
 		g.psionic_protected.append(h)
 		amount -= 1
-		g.log_msg("  Psionic Energy Field verhindert einen Schaden bei " + h.name + ".")
+		g.log_msg("  %s verhindert einen Schaden bei %s." % [g.effect_titles.get("psionic_field", ""), h.name])
 		if amount <= 0:
 			return
 	for guard: Dictionary in g.effects.guards("dodge"):

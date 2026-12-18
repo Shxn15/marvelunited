@@ -12,6 +12,7 @@ static func register_into(library: EffectLibrary) -> void:
 
 static func _avatar_of_life(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.skip_next_plan = true
+	game.effect_titles["skip_next_plan"] = "Avatar of Life"
 
 
 static func _immortality(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:

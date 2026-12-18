@@ -75,7 +75,7 @@ static func damage_villain(g: GameController, amount: int) -> void:
 	var tile: LocationState = g.locations[g.villain.location]
 	if tile.has_passive("decoys") and not g.turn.get("precision_shot", false):
 		amount -= 1
-		g.log_msg("  Decoys verhindert 1 Schaden.")
+		g.log_msg("  %s verhindert 1 Schaden." % tile.threat.name)
 		if amount <= 0:
 			return
 	if tile.has_passive("wings") and not g.turn.get("precision_shot", false):
@@ -89,7 +89,7 @@ static func damage_villain(g: GameController, amount: int) -> void:
 	if g.has_threat_rule("no_win"):
 		amount = mini(amount, g.villain.health - 1)
 		if amount <= 0:
-			g.log_msg("  Diversion verhindert den letzten Treffer.")
+			g.log_msg("  %s verhindert den letzten Treffer." % Passives.card_name(g, "no_win"))
 			return
 	g.cue({"kind":"damage","actor":g.villain,"amount":amount})
 	g.villain.health = maxi(0, g.villain.health - amount)
@@ -99,14 +99,14 @@ static func damage_villain(g: GameController, amount: int) -> void:
 	if g.villain.health <= 0:
 		g._win("%s wurde besiegt!" % g.villain.name)
 	elif tile.has_passive("wings"):
-		g._add_steps([g._arrive.bind((tile.index + g.locations.size()/2) % g.locations.size(), 0, 1, "Electromagnetic Wings")])
+		g._add_steps([g._arrive.bind((tile.index + g.locations.size()/2) % g.locations.size(), 0, 1, tile.threat.name)])
 	elif g.locations[g.villain.location].has_passive("trickster"):
 		g.queue_effects([{"op":"damage_heroes", "where":"here"}], {"location":g.villain.location})
 
 
 static func _mission_progress(g: GameController, counter: String, location: int, slot: int) -> bool:
 	if g.has_threat_rule("block_" + counter):
-		g.log_msg("  Kingpins Gefahr verhindert den Missionsfortschritt.")
+		g.log_msg("  %ss Gefahr verhindert den Missionsfortschritt." % g.villain.name)
 		return false
 	for m in g.missions:
 		if m["counter"] == counter and not m["complete"]:
@@ -138,7 +138,7 @@ static func complete_mission(g: GameController, m: Dictionary) -> void:
 				g.villain.deck.cards.erase(plan)
 				break
 		if not g._has_normal_plans():
-			g._win("Dormammus Masterpläne sind erschöpft.")
+			g._win("%ss Masterpläne sind erschöpft." % g.villain.name)
 	elif idx < rewards.size():
 		g.log_msg("  " + str(rewards[idx].get("text", "")))
 		g.queue_effects(rewards[idx].get("effects", []), {})

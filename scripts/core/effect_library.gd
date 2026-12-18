@@ -35,9 +35,6 @@ func _init() -> void:
 	register("defeat_thugs", _defeat_thugs)
 	register("rescue_civilians", _rescue_civilians)
 	register("gain_tokens", _gain_tokens)
-	register("encephalo_ray", _ray)
-	register("mesmerize", _mesmerize)
-	register("clone_spawn", _clone)
 	register("draw", _draw)
 	register("interrogate", _interrogate)
 	register("move_hero", _move_hero)
@@ -363,43 +360,3 @@ func _interrogate(game: GameController, _params: Dictionary, ctx: Dictionary) ->
 	], choose, ctx.hero, "masterplan")
 
 
-func _ray(game: GameController, _params: Dictionary, _ctx: Dictionary) -> void:
-	for hero in game.heroes:
-		var damage := int(game.crisis_tokens.get(hero,0))
-		if damage > 0:
-			game.damage_hero(hero,damage)
-	game._add_steps([_choose_crisis.bind(game)])
-
-
-func _choose_crisis(game: GameController) -> void:
-	var options := []
-	for hero in game.heroes:
-		if not hero.ko:
-			options.append({"label":hero.name,"value":hero})
-	game.ask("Encephalo-Ray · Wer erhält einen Krisenmarker?", options, game.add_crisis, null, "hero")
-
-
-func _mesmerize(game: GameController, _params: Dictionary, _ctx: Dictionary) -> void:
-	for hero in game.heroes:
-		if not hero.ko and hero.location in resolve_locations(game,"villain_and_adjacent",_ctx):
-			game.add_crisis(hero)
-	for loc in game.locations:
-		if not game.heroes_at(loc.index).any(func(h): return not h.ko):
-			game.place_token(loc.index,Sym.THUG)
-
-
-func _clone(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
-	var heroes: Array = game.heroes_at(ctx.location).filter(func(h): return not h.ko)
-	if heroes.is_empty():
-		game.place_token(ctx.location,Sym.THUG)
-		return
-	var choose := func(block: bool):
-		if block:
-			for hero in heroes:
-				game.damage_hero(hero,1)
-		else:
-			game.place_token(ctx.location,Sym.THUG)
-	game.ask("Ultron Clone · " + game.locations[ctx.location].name,[
-		{"label":"Handlanger platzieren","value":false},
-		{"label":"Jeder Held hier erleidet 1 Schaden","value":true}
-	], choose, null, "option", {"prevent_spawn": {"location": ctx.location, "token": Sym.THUG, "heroes": heroes}})

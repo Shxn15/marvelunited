@@ -1,6 +1,6 @@
 extends RefCounted
 ## Rules shared between setup, the master plan queue and the players' turns.
-## Keep the last board index as an anchor while Hela or Kang is off the board.
+## Keep the last board index as an anchor while the villain is off the board.
 
 static func setup(g: GameController, threats: Array, start: int) -> void:
 	var v: VillainState = g.villain
@@ -86,15 +86,15 @@ static func most_cards(g: GameController, callback: Callable) -> void:
 		if h.hand.size() == n:
 			targets.append(h.location)
 	if not targets.is_empty():
-		choose_place(g, targets, "Hela · Wer hat die meisten Handkarten?", callback)
+		choose_place(g, targets, "%s · Wer hat die meisten Handkarten?" % g.villain.name, callback)
 
 
 static func _time_master(g: GameController, card: MasterPlanCard) -> void:
 	var v: VillainState = g.villain
 	if v.in_play:
 		v.in_play = false
-		g.log_msg("  Kang verlässt das Spiel.")
-		g.cue({"kind":"notice", "title":card.name, "message":"Kang verlässt das Spiel."})
+		g.log_msg("  %s verlässt das Spiel." % v.name)
+		g.cue({"kind":"notice", "title":card.name, "message":"%s verlässt das Spiel." % v.name})
 		return
 	var targets := []
 	var n := -1
@@ -109,10 +109,10 @@ static func _time_master(g: GameController, card: MasterPlanCard) -> void:
 		v.in_play = true
 		if g.has_threat_rule("time_paradox"):
 			v.health = v.max_health
-			g.log_msg("  Time Paradox · Kang kehrt mit vollem Leben zurück.")
+			g.log_msg("  %s · %s kehrt mit vollem Leben zurück." % [Passives.card_name(g, "time_paradox"), v.name])
 		g._arrive(index, 0, 1, card.movement_text)
 		g._add_steps([g.trigger_bam.bind(true)])
-	choose_place(g, targets, "Kang · Ort mit den meisten Helden wählen", enter)
+	choose_place(g, targets, "%s · Ort mit den meisten Helden wählen" % v.name, enter)
 
 
 static func move(g: GameController, card: MasterPlanCard) -> void:
@@ -131,7 +131,7 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 	if card.movement == "most_cards":
 		if g.skip_villain_move and v.in_play:
 			g.skip_villain_move = false
-			g._arrive(start, 0, direction, "Toony Web hält Hela auf.")
+			g._arrive(start, 0, direction, "%s hält %s auf." % [g.effect_titles.get("skip_villain_move", ""), v.name])
 			return
 		most_cards(g, func(index: int):
 			v.in_play = true
@@ -141,8 +141,9 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 		return
 	if g.skip_villain_move:
 		g.skip_villain_move = false
-		g.log_msg("  Toony Web verhindert die Schurkenbewegung.")
-		g._arrive(start, 0, direction, "Toony Web verhindert die Bewegung.")
+		var title := str(g.effect_titles.get("skip_villain_move", ""))
+		g.log_msg("  %s verhindert die Schurkenbewegung." % title)
+		g._arrive(start, 0, direction, "%s verhindert die Bewegung." % title)
 		return
 	match card.movement:
 		"most_heroes":

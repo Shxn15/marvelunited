@@ -25,6 +25,9 @@ scripts/core/            rules engine, no rendering
   villain_rules.gd       shared villain rules: setup order, movement types, K.O. limits
   villain_behaviour.gd   hooks for villain mechanics that need code
   villains/<id>.gd       one file per villain with own mechanics (extends VillainBehaviour)
+                         and the effect ops only it uses (VillainEffects.VILLAIN_RULES)
+  passives.gd            every threat passive with its rule; content_check_test checks data and code
+  state_codec.gd         the whole rule state as plain data (saves survive rule updates)
   hero_effects.gd        effect ops several heroes share, availability checks, helpers
   heroes/<id>.gd         one file per hero with own special abilities
   effect_library.gd      registry: effect ops (with on-play flag), hero guards (damage stages)
@@ -103,7 +106,7 @@ Step by step (German): [adding_content.md](adding_content.md).
 | Content | Data | Code (only when needed) |
 | --- | --- | --- |
 | Hero | `data/heroes/<id>.json` (deck, specials as effect ops, `portrait_frame`) | a new op only this hero has: `scripts/core/heroes/<id>.gd` with `register_into`, listed in `HeroEffects.HERO_RULES` |
-| Villain | `data/villains/<id>.json` (health, BAM!, overflow, limits, switches, master plan, threats) | a mechanic only this villain has: `scripts/core/villains/<id>.gd` overriding `VillainBehaviour` hooks |
+| Villain | `data/villains/<id>.json` (health, BAM!, overflow, limits, switches, master plan, threats) | a mechanic only this villain has: `scripts/core/villains/<id>.gd` overriding `VillainBehaviour` hooks; ops only it uses: `static func register_into` there, listed in `VillainEffects.VILLAIN_RULES` |
 | Location | `data/locations/*.json` (slots, start tokens, end-of-turn effect) | a new op in `location_effects.gd` or `expansion_location_effects.gd` |
 | Map (3D board) | `data/maps/<id>.json` (scene, sky, panorama, traffic, music) | the scene under `maps/<id>/` |
 | Art | `assets/...` (raw uploads stay in `uploads/`, which Godot ignores) | none |
@@ -134,7 +137,7 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 
 | Check | What it guards |
 | --- | --- |
-| `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases |
+| `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases, no single-character op in a shared file |
 | `tests/replay_test.gd` | 1,887 seeded bot games (all villains, paced and unpaced, Gauntlet) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
 | `tests/state_codec_test.gd` | a saved full state (StateCodec) restores to a table that plays on identically, for every villain, solo and Gauntlet |

@@ -36,6 +36,12 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
      `hawkeye.gd`, `moon_knight.gd`, `spider_ham.gd`, `adam_warlock.gd`.
    - **Zeitpunkte im Zug:** `library.register_hook("turn_start" | "card_played" | "turn_end", fn)`
      (Beispiel: Toony Web in `spider_ham.gd`).
+   - **Eigene Zugaktion** (ein Knopf neben Bewegung, Angriff …):
+     `library.register_action(kind, offer, run, button_text)` (Beispiel: Master Marksman
+     in `hawkeye.gd`).
+   - Setzt eine Fähigkeit einen gemeinsamen Merker für den nächsten Masterplan (z. B.
+     `skip_next_plan`), trägt sie ihren Kartennamen in `game.effect_titles` ein; die
+     allgemeinen Regeln nennen keine Figur.
 4. **Test:** `tests/hero_specials_test.gd` meldet „keine Prüfung für <op>“, bis dort eine
    Prüfung gegen den gedruckten Kartentext ergänzt ist (ein `match`-Zweig in `_check_card`).
 
@@ -48,7 +54,16 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
    „Neuer Schurke“ beschrieben.
 3. Sonderregeln nur in `scripts/core/villains/<id>.gd` (erweitert `VillainBehaviour`,
    wird über die ID automatisch geladen). Ein fehlender Einstiegspunkt kommt mit
-   neutralem Standard nach `villain_behaviour.gd`.
+   neutralem Standard nach `villain_behaviour.gd`. Effekt-Operationen, die nur dieser
+   Schurke hat, registriert dieselbe Datei mit `static func register_into(library)`;
+   sie wird in `VillainEffects.VILLAIN_RULES` eingetragen. Hilfen für Ziele, Schaden und
+   Ablegen liegen in `expansion_villain_effects.gd` (`Kit.choose`, `Kit.damage`,
+   `Kit.discard` …). `tools/check_code.py` meldet eine Operation mit nur einem Nutzer in
+   einer gemeinsamen Datei.
+   - **Passive** einer Bedrohung (`"passives": [...]`) stehen mit ihrer Regel in
+     `scripts/core/passives.gd`; ein neues Passiv kommt dort zuerst hinein
+     (`content_check_test` prüft Daten und Code dagegen). Texte nennen die Karte über
+     `Passives.card_name(game, id)`.
 4. `effect_coverage_test` spielt jeden Masterplan und jede Bedrohung einmal; eine eigene
    Regel bekommt einen gezielten Test (Vorbild: `tests/villains_test.gd`).
 

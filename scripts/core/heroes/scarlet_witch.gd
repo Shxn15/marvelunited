@@ -10,6 +10,7 @@ static func register_into(library: EffectLibrary) -> void:
 
 static func _psionic_field(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:
 	game.next_psionic_field = true
+	game.effect_titles["psionic_field"] = "Psionic Energy Field"
 
 
 static func _chaos_magic(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:

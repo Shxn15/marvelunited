@@ -29,4 +29,5 @@ static func _web_at_turn_end(game: GameController, h: HeroState, played: bool) -
 		game.six.prevent_move(game, h)
 	else:
 		game.skip_villain_move = true
+		game.effect_titles["skip_villain_move"] = "Toony Web"
 	game.log_msg("  Toony Web verhindert die nächste Schurkenbewegung.")

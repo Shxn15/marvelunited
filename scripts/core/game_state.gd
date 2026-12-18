@@ -36,6 +36,9 @@ var villain_delay := 0
 var skip_villain_move := false
 var skip_next_plan := false
 var plan_luck_hero: HeroState
+## Names of the hero specials behind the flags above, for texts in the shared rule
+## code (e.g. {"skip_next_plan": "Avatar of Life"}); set by the hero's rule file.
+var effect_titles: Dictionary = {}
 var next_spawn_guard: HeroState
 var plan_spawn_guard: HeroState
 var next_psionic_field := false

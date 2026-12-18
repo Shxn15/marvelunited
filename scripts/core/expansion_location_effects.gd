@@ -260,7 +260,7 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 			_gain(game, hero, Sym.WILD, _other_heroes(game, hero, true).size())
 		"move_thanos":
 			game.villain.location = here
-			game.log_msg("  Thanos bewegt sich nach %s." % game.locations[here].name)
+			game.log_msg("  %s bewegt sich nach %s." % [game.villain.name, game.locations[here].name])
 			var loc: LocationState = game.locations[here]
 			if loc.has_active_threat() and loc.threat.trigger == "villain_arrives":
 				game._add_steps([game._trigger_threat.bind(loc)])

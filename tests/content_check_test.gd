@@ -2,8 +2,10 @@ extends SceneTree
 ## Checks all content in data/ before it reaches a match, so a new hero, villain,
 ## location or map fails here with a readable message instead of in play:
 ## ids, card counts, symbols, art paths, registered effect ops, health per team
-## size, location slots and start tokens, map scenes, and that every hero rule
-## file in scripts/core/heroes/ is listed in HeroEffects.HERO_RULES.
+## size, location slots and start tokens, map scenes, that every hero rule file in
+## scripts/core/heroes/ is listed in HeroEffects.HERO_RULES and every villain rule
+## file with ops in VillainEffects.VILLAIN_RULES, and that data and code name only
+## the passives listed in scripts/core/passives.gd.
 
 var db := ContentDB.new()
 var library := EffectLibrary.new()
@@ -17,6 +19,7 @@ func _init() -> void:
 	_locations()
 	_maps()
 	_rule_files()
+	_passives_in_code("res://scripts")
 	for e in errors:
 		printerr("INHALT: ", e)
 	print("Geprüft: %d Helden, %d Schurken, %d Orte, %d Karten" % [db.heroes.size(), db.villains.size(), db.locations.size(), db.maps.size()])
@@ -96,6 +99,9 @@ func _villains() -> void:
 		for t: Dictionary in v.get("threats", []):
 			_art("Bedrohung " + str(t.get("id", "")), str(t.get("art", "")))
 			_ops("Bedrohung " + str(t.get("id", "")), t.get("effects", []))
+			for passive in t.get("passives", []):
+				if not Passives.known(str(passive)):
+					_fail("Bedrohung %s: Passiv %s fehlt in scripts/core/passives.gd" % [t.get("id"), passive])
 			for s in t.get("requirements", {}):
 				if not s in Sym.ACTIONS + ["crisis"]:
 					_fail("Bedrohung %s: unbekannte Kosten %s" % [t.get("id"), s])
@@ -152,3 +158,25 @@ func _rule_files() -> void:
 	for f in villains.get_files():
 		if f.ends_with(".gd") and f != "villain_behaviour.gd" and not db.villains.has(f.get_basename()):
 			_fail("scripts/core/villains/%s gehört zu keinem Schurken in data/villains" % f)
+	var villain_listed := {}
+	for rules: Script in VillainEffects.VILLAIN_RULES:
+		villain_listed[rules.resource_path.get_file()] = true
+	for f in villains.get_files():
+		if f.ends_with(".gd") and FileAccess.get_file_as_string("res://scripts/core/villains/" + f).contains("static func register_into") \
+				and not villain_listed.has(f):
+			_fail("scripts/core/villains/%s registriert Effekte, fehlt aber in VillainEffects.VILLAIN_RULES" % f)
+
+
+## Every passive the rule code asks for is listed in Passives.RULES (typos fail here).
+func _passives_in_code(path: String) -> void:
+	var dir := DirAccess.open(path)
+	for sub in dir.get_directories():
+		_passives_in_code(path.path_join(sub))
+	var pattern := RegEx.create_from_string("has_(?:passive|threat_rule)\\(\"([a-z_0-9]+)\"")
+	for f in dir.get_files():
+		if not f.ends_with(".gd"):
+			continue
+		for m in pattern.search_all(FileAccess.get_file_as_string(path.path_join(f))):
+			# A prefix such as "block_" + counter is completed by the data.
+			if not m.get_string(1).ends_with("_") and not Passives.known(m.get_string(1)):
+				_fail("%s fragt nach Passiv %s, das in scripts/core/passives.gd fehlt" % [f, m.get_string(1)])

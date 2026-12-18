@@ -26,7 +26,7 @@ static func _claim_marker(g: GameController, retry: Callable) -> bool:
 	var marker: MasterPlanCard = g.villain.deck.draw()
 	g.gauntlet.take(g, marker.id)
 	if g.gauntlet.stones.size() >= 6:
-		g._lose("Alle sechs Infinity-Steine sind in Thanos’ Hand.")
+		g._lose("Alle sechs Infinity-Steine sind in %s’ Hand." % g.villain.name)
 	else:
 		g._add_steps([retry])
 	return true
@@ -79,8 +79,9 @@ static func _play_plan(g: GameController) -> void:
 		g.next_bam_cancel = false
 		g.turn_started.emit(g.villain.id, g.villain.name)
 		g.storyline.append({"type":"villain", "card":card, "facedown":true})
-		g.log_msg("  Avatar of Life · Masterplan verdeckt, ohne Effekt.")
-		g.cue({"kind":"notice", "title":"Avatar of Life", "message":"Der Masterplan wird verdeckt gespielt."})
+		var title := str(g.effect_titles.get("skip_next_plan", ""))
+		g.log_msg("  %s · Masterplan verdeckt, ohne Effekt." % title)
+		g.cue({"kind":"notice", "title":title, "message":"Der Masterplan wird verdeckt gespielt."})
 		g._add_steps([g._end_plan])
 		return
 	if g.plan_luck_hero != null:
@@ -94,7 +95,7 @@ static func _play_plan(g: GameController) -> void:
 					g._add_steps([g._play_plan])
 				else:
 					_resolve_revealed_plan(g, card)
-			g.ask("Black Cat · " + card.describe(), [{"label":"Masterplan behalten","value":false,"art":card.art},{"label":"Unter das Deck legen und neu ziehen","value":true,"art":card.art}], choose, chooser, "masterplan")
+			g.ask(chooser.name + " · " + card.describe(), [{"label":"Masterplan behalten","value":false,"art":card.art},{"label":"Unter das Deck legen und neu ziehen","value":true,"art":card.art}], choose, chooser, "masterplan")
 			return
 	_resolve_revealed_plan(g, card)
 
@@ -136,7 +137,7 @@ static func _end_plan(g: GameController) -> void:
 	g.psionic_protected.clear()
 	g.villain.resolving = false
 	if g.villain.invulnerable and not _has_normal_plans(g):
-		g._win("Dormammus letzter Masterplan ist überstanden.")
+		g._win("%ss letzter Masterplan ist überstanden." % g.villain.name)
 	elif g.villain.extra_plans > 0:
 		g.villain.extra_plans -= 1
 		g._add_steps([g._play_plan])

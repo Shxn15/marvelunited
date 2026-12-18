@@ -7,6 +7,9 @@
 3. No special cases for single characters: engine and view code never compares a value
    with a hero or villain id (==, !=, `in [...]`, `match`). Villain mechanics belong in
    scripts/core/villains/<id>.gd, numbers and switches in the character's JSON.
+4. An effect op that the cards of only one hero or villain use is registered in that
+   character's rule file (scripts/core/heroes|villains/<id>.gd), not in a shared one.
+   Basic ops any card could use are listed in GENERIC_OPS.
 
 Usage: python3 tools/check_code.py   (exit code 1 lists every violation)
 """
@@ -87,8 +90,50 @@ def unregistered_tests() -> list[str]:
             for path in sorted((ROOT / "tests").glob("*_test.gd")) if path.stem not in registered]
 
 
+# Basic effects that happen to have one user today but are no character mechanic.
+GENERIC_OPS = {"defeat_thugs", "log", "name"}
+REGISTER = re.compile(r'register\("([a-z_0-9]+)"')
+OPS_LIST = re.compile(r"const OPS := \[(.*?)\]", re.S)
+
+
+def op_owners() -> dict[str, set[str]]:
+    owners: dict[str, set[str]] = {}
+
+    def walk(value: object, owner: str) -> None:
+        if isinstance(value, dict):
+            if isinstance(value.get("op"), str):
+                owners.setdefault(value["op"], set()).add(owner)
+            for item in value.values():
+                walk(item, owner)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item, owner)
+
+    for path in (ROOT / "data").rglob("*.json"):
+        folder = path.parent.name
+        owner = f"{folder}/{path.stem}" if folder in ("heroes", "villains") else "shared"
+        walk(json.loads(path.read_text(encoding="utf-8")), owner)
+    return owners
+
+
+def single_character_ops_in_shared_files() -> list[str]:
+    owners = op_owners()
+    problems = []
+    for path in sorted((ROOT / "scripts" / "core").glob("*.gd")):
+        text = path.read_text(encoding="utf-8")
+        ops = set(REGISTER.findall(text))
+        for block in OPS_LIST.findall(text):
+            ops |= set(re.findall(r'"([a-z_0-9]+)"', block))
+        for op in sorted(ops - GENERIC_OPS):
+            users = owners.get(op, set())
+            if len(users) == 1 and "shared" not in users:
+                problems.append(f"{path.relative_to(ROOT)}: op '{op}' is only used by {next(iter(users))};"
+                                " register it in that character's rule file")
+    return problems
+
+
 def main() -> int:
-    problems = untyped_signatures() + unregistered_tests() + character_special_cases()
+    problems = untyped_signatures() + unregistered_tests() + character_special_cases() + single_character_ops_in_shared_files()
     for problem in problems:
         print(problem)
     if problems:
