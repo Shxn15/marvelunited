@@ -21,6 +21,8 @@ var _pending: Array = []
 var _journal_mark := 0
 var _done := false
 var _advance_at := -1.0
+## Game time (scaled like the animations), for the pause after an explained action.
+var _clock := 0.0
 var _panel: Panel
 var _counter: Label
 var _title: Label
@@ -123,11 +125,12 @@ func _focus(key: String) -> Control:
 	return null
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_clock += delta
 	_pump()
 	# WEITER waits until the staged part (e.g. Ultron's turn) has played out.
 	_next.disabled = game.is_busy() or not _pending.is_empty()
-	if _advance_at >= 0.0 and Time.get_ticks_msec() / 1000.0 >= _advance_at and not game.is_busy():
+	if _advance_at >= 0.0 and _clock >= _advance_at and not game.is_busy():
 		advance()
 
 
@@ -173,7 +176,7 @@ func _on_changed() -> void:
 	if _advance_at >= 0.0 or not _reached(str(steps[index].get("wait", "next"))):
 		return
 	# Let the animation of the action play before the next part starts.
-	_advance_at = Time.get_ticks_msec() / 1000.0 + 0.7
+	_advance_at = _clock + 0.7
 
 
 ## The step's action was performed since the step was staged.

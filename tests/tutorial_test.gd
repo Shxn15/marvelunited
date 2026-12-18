@@ -17,7 +17,8 @@ func _frames(n := 3) -> void:
 func _idle(coach: Control, seconds := 90.0) -> void:
 	var until := Time.get_ticks_msec() + seconds * 1000.0
 	while Time.get_ticks_msec() < until:
-		if not main.game.is_busy() and coach._pending.is_empty() and coach._advance_at < 0.0:
+		# A finished match always counts as busy; only its animations matter then.
+		if (main.game.game_over and not main.game.waiting) or (not main.game.is_busy() and coach._pending.is_empty() and coach._advance_at < 0.0):
 			return
 		if not main.game.pending.is_empty() and not main.game.waiting:
 			main.game.resolve_choice(0)
