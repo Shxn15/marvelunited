@@ -2,6 +2,8 @@ extends RefCounted
 ## Renders gallery tabs; the selection view owns navigation and texture lifetime.
 
 const SelectionLayout := preload("res://scripts/view/selection_layout.gd")
+const Kit := preload("res://scripts/view/stats/stats_kit.gd")
+const TiltCard := preload("res://scripts/view/gallery/tilt_card.gd")
 
 static func show_page(page: Control, pending: Array[Dictionary], profiles: Dictionary, count: int, load_texture: Callable, actor: Dictionary, tab: int, hero: bool) -> void:
 	pending.clear()
@@ -17,9 +19,8 @@ static func show_page(page: Control, pending: Array[Dictionary], profiles: Dicti
 		var has_plans := actor.has("plan_tokens")
 		var frame := Rect2(176,0,1100,488) if has_plans else Rect2(46,0,1360,605)
 		insert_card(page, pending, load_texture.bind(str(actor.dashboard_back)), frame, actor.setup_text)
-		var hint := SelectionLayout.make_label(page, actor.setup_text, 23, Rect2(36,frame.end.y,1380,68),Color.WHITE,TableStyle.body_font)
+		var hint := Kit.body(page, actor.setup_text, Rect2(36,frame.end.y + 8,1380,60), 19, Kit.WHITE)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if has_plans:
 			for i in actor.plan_tokens.size():
 				insert_card(page, pending, load_texture.bind(str(actor.plan_tokens[i])),Rect2(167+162*i,558,140,140),"Plan %d" % i if i else "Rückseite")
@@ -39,55 +40,61 @@ static func show_page(page: Control, pending: Array[Dictionary], profiles: Dicti
 		for i in cards.size():
 			var card = cards[i]
 			var frame := Rect2((i%columns)*step,floori(float(i)/columns)*360,step-16,330)
-			insert_card(page, pending, ActionArt.front.bind(card),frame,card.describe())
+			insert_card(page, pending, ActionArt.front.bind(card),frame,card.describe(),card)
 
 
-static func show_hero_profile(page: Control, pending: Array[Dictionary], profiles: Dictionary, load_texture: Callable, actor: Dictionary) -> void:
-	var portrait := TableStyle.icon(null,0)
-	SelectionLayout.place(page,portrait,Rect2(0,20,400,620))
+## Portrait and the facts from the data: team, set, season and the deck at a glance.
+static func show_hero_profile(page: Control, _pending: Array[Dictionary], _profiles: Dictionary, _load_texture: Callable, actor: Dictionary) -> void:
 	var id := str(actor.id)
-	var portrait_path := TableStyle.selection_portrait_path(id)
-	if not portrait_path.is_empty():
-		pending.append({"view": portrait, "loader": load_texture.bind(portrait_path)})
-	var panel := Panel.new()
-	panel.add_theme_stylebox_override("panel",HudSkin.panel("panel_dark"))
-	SelectionLayout.place(page,panel,Rect2(430,12,1000,670))
-	var scroll := ScrollContainer.new()
-	SelectionLayout.style_scroll(scroll)
-	SelectionLayout.place(panel,scroll,Rect2(28,22,944,625))
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation",14)
-	scroll.add_child(column)
-	var profile: Dictionary = profiles.get(id,{})
-	for field in ["biography","strategy"]:
-		var heading := TableStyle.title("BIOGRAFIE" if field == "biography" else "STRATEGIE",30,HudSkin.PAPER)
-		column.add_child(heading)
-		var body := Label.new()
-		body.text = str(profile.get(field,""))
-		body.custom_minimum_size.y = 88
-		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		body.add_theme_font_override("font",TableStyle.body_font)
-		body.add_theme_font_size_override("font_size",23)
-		body.add_theme_color_override("font_color",HudSkin.PAPER)
-		column.add_child(body)
-	var url := str(profile.get("source",""))
-	if not url.is_empty():
-		var source := LinkButton.new()
-		source.text = "Quelle: CMON United Wiki (Fandom) · deutsche Zusammenfassung"
-		source.add_theme_color_override("font_color",HudSkin.PAPER)
-		source.pressed.connect(func(): OS.shell_open(url))
-		column.add_child(source)
-		var credit := Label.new()
-		credit.text = "Wiki-Beiträge: CC BY-SA, soweit nicht anders angegeben."
-		credit.add_theme_color_override("font_color",HudSkin.PAPER)
-		column.add_child(credit)
+	var art := Kit.Portrait.new()
+	art.path = TableStyle.selection_portrait_path(id, false)
+	SelectionLayout.place(page, art, Rect2(10, 10, 430, 560))
+	var box := Kit.box(page, Rect2(476, 10, 976, 560), Color("#062a33e8"), Color(Kit.Draft.TEAL, 0.55), 16)
+	Kit.label(box, str(actor.name).to_upper(), Rect2(30, 18, 900, 70), 58, Kit.WHITE, Kit.Draft.title)
+	var facts := [["TEAM", ", ".join(RosterCatalog.teams(actor))], ["SET", RosterCatalog.expansion(actor)], ["SEASON", RosterCatalog.season(actor)]]
+	for i in facts.size():
+		var chip := Kit.box(box, Rect2(30 + i * 306, 100, 294, 70), Color("#03161ce6"), Color(Kit.Draft.TEAL, 0.4), 10)
+		Kit.label(chip, facts[i][0], Rect2(16, 6, 260, 24), 15, Kit.Draft.TEAL)
+		var value := Kit.label(chip, str(facts[i][1]).to_upper(), Rect2(16, 30, 266, 34), 24, Kit.WHITE)
+		value.clip_text = true
+		value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var cards: Array = HeroState.from_dict(actor, 0).deck.cards
+	Kit.heading(box, "SYMBOLE IM DECK · %d KARTEN" % cards.size(), Vector2(30, 196), 600, Kit.WHITE)
+	var counts := {}
+	var specials: Array = []
+	for card in cards:
+		for symbol in card.symbols:
+			counts[symbol] = int(counts.get(symbol, 0)) + 1
+		if card.has_special():
+			specials.append(card.name)
+	var most := 1
+	for symbol in counts:
+		most = maxi(most, counts[symbol])
+	var order: Array = Sym.ALL.duplicate()
+	for i in order.size():
+		var symbol: String = order[i]
+		var y := 246 + i * 62
+		HudSkin.picture(box, ActionArt.ICONS[symbol], Rect2(30, y - 2, 42, 42))
+		Kit.label(box, str(Sym.LABELS[symbol]).to_upper(), Rect2(80, y + 2, 180, 34), 24, Kit.WHITE)
+		Kit.bar(box, Rect2(270, y + 10, 540, 18), float(counts.get(symbol, 0)) / most, ActionArt.COLORS[symbol], 0.1 + i * 0.08)
+		Kit.label(box, str(counts.get(symbol, 0)), Rect2(836, y - 2, 60, 38), 32, Kit.GOLD)
+	Kit.heading(box, "SPEZIALKARTEN", Vector2(30, 480), 600, Kit.WHITE)
+	Kit.body(box, "  ·  ".join(specials) if not specials.is_empty() else "Keine", Rect2(32, 514, 910, 40), 20, Kit.WHITE)
+	for node: Control in [art, box]:
+		Kit.appear(node, 0.05 if node == art else 0.12)
 
 
-static func insert_card(page: Control, pending: Array[Dictionary], loader: Callable, rect: Rect2, hint: String) -> void:
-	var view := TableStyle.icon(null,0)
-	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	view.mouse_filter = Control.MOUSE_FILTER_STOP
-	view.tooltip_text = hint
+## One card that tilts under the pointer. Special cards (card given) show their
+## text in the gallery's reader; other pictures show `hint` there.
+static func insert_card(page: Control, pending: Array[Dictionary], loader: Callable, rect: Rect2, hint: String, card: Variant = null) -> void:
+	var view := TiltCard.new()
+	if card != null:
+		if card.has_method("has_special") and card.has_special() or card is MasterPlanCard:
+			view.title = str(card.name)
+			view.text = str(card.special_text)
+	else:
+		var lines := hint.split("\n", true, 1)
+		view.title = lines[0] if lines.size() > 1 else ""
+		view.text = lines[1] if lines.size() > 1 else hint
 	SelectionLayout.place(page,view,rect)
 	pending.append({"view": view, "loader": loader})

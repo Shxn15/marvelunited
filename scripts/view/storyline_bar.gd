@@ -11,7 +11,7 @@ const DESIGN_WIDTH := 1920
 const HEIGHT := 105
 
 var cards := Control.new()
-var settings := MenuButton.new()
+var settings := Button.new()
 var log_button := Button.new()
 var plot: Label
 var portrait: HudSkin.Portrait
@@ -108,7 +108,7 @@ func _build_buttons(parent: Control) -> void:
 	log_button.size = Vector2(116,51)
 	parent.add_child(log_button)
 	settings.flat = false
-	settings.tooltip_text = "Kamera, Animationen und Musik einstellen"
+	settings.tooltip_text = "Menü: Speichern, Neustart, Einstellungen (Esc)"
 	HudSkin.button(settings,"gear",17)
 	settings.position = Vector2(452,23)
 	settings.size = Vector2(51,51)

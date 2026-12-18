@@ -20,27 +20,27 @@ var _chrome: Control
 var _session: ReleaseSessionService
 
 signal inspect_requested(index: int)
-signal camera_mode_changed(calm: bool)
 
 const CAMERA_SETTINGS_PATH := "user://camera_settings.cfg"
 const HudText := preload("res://scripts/view/hud_text.gd")
 
 signal park_changed(enabled: bool)
 signal traffic_changed(enabled: bool)
-signal animation_style_changed(comic: bool)
 ## A WIP improvement was switched (WipSettings); key is empty for "all".
 signal wip_changed(key: String)
 ## WIP hand preview: the actions a hovered hand card would allow (empty to clear).
 signal hand_preview_changed(actions: Array)
 
-const WipMenu := preload("res://scripts/view/wip_menu.gd")
 const EndTurnGuard := preload("res://scripts/view/end_turn_guard.gd")
+const TablePrefs := preload("res://scripts/view/settings/table_preferences.gd")
+const PauseMenu := preload("res://scripts/view/pause/pause_menu.gd")
+const EndScreen := preload("res://scripts/view/end/end_screen.gd")
+const MenuConfirm := preload("res://scripts/view/menu/menu_confirm.gd")
+## Set by main.gd: saves the match and returns {"ok": bool, "text": String}.
+var save_handler := Callable()
 
-var comic_animations := true
 var park_enabled := false
 var traffic_enabled := true
-var calm_camera := false
-var _camera_menu: PopupMenu
 
 const RIGHT_W := 428
 const TOP_H := 92
@@ -62,7 +62,7 @@ var banner: TurnBanner
 var _right: PanelContainer
 var _summary: Button
 var _counts: Array[Label] = []
-var _settings_button: MenuButton
+var _settings_button: Button
 var _plot: Label
 var _end_actions: VBoxContainer
 var _decision: PanelContainer
@@ -88,9 +88,10 @@ var _tooltip: LocationInspector
 var _tooltip_text: RichTextLabel
 var six_view
 var gauntlet_view
-var _again: Button
-var _overlay: PanelContainer
-var _overlay_label: Label
+## End of match screen (end_screen.gd); hidden until the match is decided.
+var _overlay: Control
+## In-game menu (pause_menu.gd) while it is open.
+var pause_menu: Control
 var _hover_index := -1
 var _hover_is_threat := false
 var _threat_preview: PanelContainer
@@ -252,17 +253,15 @@ func refresh() -> void:
 	if play_animator != null:
 		play_animator.after_refresh()
 	_apply_hand_preview()
-	_overlay.visible = game.game_over and not game.waiting
-	if _overlay.visible:
-		banner.finish()
-		_overlay_label.text = ("SIEG!\n" if game.won else "NIEDERLAGE\n") + game.game_over_reason
-		if game.gauntlet.enabled:
-			var run := game.gauntlet
-			var heading := "PARTIE GEWONNEN" if game.won else "PARTIE VERLOREN"
-			if not run.can_continue():
-				heading = "KAMPAGNE GEWONNEN" if game.won else "KAMPAGNE VERLOREN"
-			_overlay_label.text = "%s\n%s\nSteine  %d / 6   ·   Power-ups  %d" % [heading, game.game_over_reason, run.stones.size(), run.unlocked.size()]
-			_again.text = "NÄCHSTE PARTIE   »" if run.can_continue() else "NEUE KAMPAGNE   »"
+	var over := game.game_over and not game.waiting
+	if over != _overlay.visible:
+		if over:
+			banner.finish()
+			if is_instance_valid(pause_menu):
+				pause_menu.queue_free()
+			_overlay.present(game)
+		else:
+			_overlay.hide()
 
 
 func _refresh_villain() -> void:

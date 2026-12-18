@@ -234,3 +234,45 @@ static func date(iso: String) -> String:
 
 static func percent(value: float) -> String:
 	return "%d %%" % roundi(value)
+
+
+# ---------------------------------------------------------------- end of match
+
+## What one finished match changed: XP parts, rank before and after, records and
+## achievement tiers. `before` are the normalized rows before it, `row` the
+## normalized row of the match itself.
+static func match_report(before: Array, row: Dictionary) -> Dictionary:
+	var after := before.duplicate()
+	after.append(row)
+	var old := totals(before)
+	var new := totals(after)
+	var parts: Array = [
+		{"title": "Sieg" if row.won else "Einsatz", "xp": 100 if row.won else 35},
+		{"title": "%d Zivilisten gerettet" % row.rescued, "xp": row.rescued * 2},
+		{"title": "%d Handlanger besiegt" % row.thugs, "xp": row.thugs * 2},
+		{"title": "%d Missionen erfüllt" % row.missions, "xp": row.missions * 10},
+	]
+	var records: Array = [
+		_record("Meiste Rettungen", row.rescued, old.best_rescued, str(row.rescued), str(old.best_rescued), row.rescued > old.best_rescued),
+		_record("Meiste Handlanger", row.thugs, old.best_thugs, str(row.thugs), str(old.best_thugs), row.thugs > old.best_thugs),
+	]
+	var fastest_before: int = int(old.fastest_win)
+	records.append(_record("Schnellster Sieg", row.seconds, fastest_before, clock(row.seconds) if row.won else "—",
+		clock(fastest_before) if fastest_before > 0 else "—",
+		row.won and row.seconds > 0 and (fastest_before == 0 or row.seconds < fastest_before)))
+	records.append(_record("Siegesserie", int(new.current_streak), int(old.best_streak), str(new.current_streak),
+		str(old.best_streak), row.won and int(new.current_streak) > int(old.best_streak)))
+	var tiers: Array = []
+	var old_awards := achievements(before)
+	var new_awards := achievements(after)
+	for i in new_awards.size():
+		if int(new_awards[i].tier) > int(old_awards[i].tier):
+			tiers.append({"title": new_awards[i].title, "tier": int(new_awards[i].tier), "icon": new_awards[i].icon})
+	var first_win: bool = row.won and not before.any(func(r: Dictionary) -> bool: return r.won and r.villain == row.villain)
+	return {"xp": xp_for(row), "parts": parts, "rank_before": rank(before), "rank_after": rank(after),
+		"records": records, "tiers": tiers, "first_win": first_win, "matches": after.size(),
+		"streak": int(new.current_streak), "rate": float(new.rate)}
+
+
+static func _record(title: String, value: int, best: int, value_text: String, best_text: String, broken: bool) -> Dictionary:
+	return {"title": title, "value": value, "best": best, "text": value_text, "best_text": best_text, "broken": broken and value > 0}

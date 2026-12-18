@@ -46,6 +46,22 @@ func _run() -> void:
 	assert(MatchStats.next_goals(awards, 3).all(func(a: Dictionary) -> bool: return int(a.next) >= 0))
 	assert(MatchStats.duration(1500) == "25 min" and MatchStats.duration(3900) == "1 h 05 min")
 	assert(MatchStats.date("2026-12-17T20:15:00") == "17.12.2026 · 20:15" and MatchStats.clock(923) == "15:23")
+	# End of match report: XP parts, level-ups, records and new tiers.
+	var fresh: Dictionary = MatchStats.normalize([_row(true, ["iron_man", "thor"], "red_skull", 600, {"missions": 3, "rescued": 12, "thugs": 9})])[0]
+	var report := MatchStats.match_report(rows, fresh)
+	assert(report.xp == 100 + 12 * 2 + 9 * 2 + 30 and report.parts.size() == 4)
+	assert(report.rank_after.xp == report.rank_before.xp + report.xp)
+	var broken := {}
+	for r in report.records:
+		broken[r.title] = r.broken
+	assert(broken["Meiste Rettungen"] and broken["Meiste Handlanger"] and broken["Schnellster Sieg"])
+	assert(broken["Siegesserie"] and report.streak == 3 and not report.first_win)
+	var loss: Dictionary = MatchStats.normalize([_row(false, ["hulk", "thor"], "kang", 3000, {"rescued": 0, "thugs": 0})])[0]
+	var low := MatchStats.match_report(rows, loss)
+	assert(low.xp == 35 and low.records.all(func(r: Dictionary) -> bool: return not r.broken) and not low.first_win)
+	var first := MatchStats.match_report([], fresh)
+	assert(first.first_win and first.tiers.any(func(a: Dictionary) -> bool: return a.title == "Siegertyp" and a.tier == 1))
+	assert(first.rank_before.level == 1 and first.rank_after.xp == first.xp)
 	# The screen builds every page with and without history.
 	var db := ContentDB.new()
 	db.load_all()

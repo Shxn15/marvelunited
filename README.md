@@ -6,7 +6,7 @@ Wählt zwei bis vier der 57 Helden und spielt am selben Rechner gegen einen von 
 
 Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
 
-**[TV-Modus mit einem Handy](docs/tv-modus.md)** · In der Heldenauswahl oder am Zahnrad den TV-Modus öffnen und den QR-Code im selben Heimnetz scannen. Im Querformat eine Karte zum Lesen halten und zum Ausspielen nach oben wischen. Dann ein Aktionssymbol und einen markierten Ort antippen.
+**[TV-Modus mit einem Handy](docs/tv-modus.md)** · In der Heldenauswahl oder im Pause-Menü (Zahnrad oder Esc) den TV-Modus öffnen und den QR-Code im selben Heimnetz scannen. Im Querformat eine Karte zum Lesen halten und zum Ausspielen nach oben wischen. Dann ein Aktionssymbol und einen markierten Ort antippen.
 
 ## Neue Schurken
 
@@ -77,16 +77,16 @@ Ant-Man, Black Widow, Captain America, Captain Marvel, Hulk, Iron Man und Wasp b
 
 - Halte die Maus über eine Spezialkarte, um ihren Effekt auf Deutsch zu lesen. In der Storyline zeigt die Vorschau die ganze offene Karte. Verdeckte Karten bleiben geheim.
 - Wähle beim Tausch zuerst die Handkarte und dann eine deiner angebotenen Storyline-Karten. Die beiden Karten wechseln gleichzeitig den Platz.
-- Unter **WIP → Kartenhand im Comic-Stil** kannst du beide Ansichten mit denselben Karten vergleichen. Die bisherige Hand bleibt die Voreinstellung.
+- Unter **Einstellungen → Spielhilfen → Kartenhand im Comic-Stil** kannst du beide Ansichten mit denselben Karten vergleichen. Die bisherige Hand bleibt die Voreinstellung.
 
 **Kamera und Übersicht**
 
-- Unter **Einstellungen** oben rechts lässt sich zwischen **Klassisch (orthografisch)** und **Ruhig (25 Grad Perspektive)** wechseln. Die zweite Kamera nutzt ein enges Sichtfeld mit größerem Abstand und einen festen Bildmaßstab beim Neigen. Die Perspektive und die Verkürzung flacher Karten bleiben sichtbar. Beide Modi behalten Drehung, Zoom und Nahansicht. Die Auswahl wird lokal gespeichert; standardmäßig bleibt die klassische Ansicht aktiv.
-- Im ruhigen Kameramodus verschieben **WASD** den Kamerafokus relativ zur Blickrichtung. Ein normaler Linksklick auf einen Ort oder das Dashboard fixiert den Zoom-Fokus, ohne andere Orte auszublenden; Spielaktionen behalten Vorrang. R setzt die Kamera zurück. Der Fokus bleibt beim Zugwechsel erhalten.
-- Unter **Einstellungen** lassen sich außerdem die Musiklautstärke (0–100 %, lokal gespeichert) einstellen und der Musikordner der aktuellen Map öffnen. **Nächster Song** überspringt den laufenden Titel; im Musikdialog wird auch der aktuelle Dateiname angezeigt. Eigene MP3-, OGG- und WAV-Dateien in `%AppData%/Marvel United/Custom Music/Maps/Standard` werden beim Start der Map zufällig gemischt. Jeder Titel wird pro Runde einmal abgespielt, anschließend wird neu gemischt; bei mehreren gültigen Titeln werden direkte Wiederholungen nach Möglichkeit vermieden.
+- Die Kamera blickt immer mit ruhiger 25-Grad-Perspektive auf den Tisch: enges Sichtfeld mit größerem Abstand und fester Bildmaßstab beim Neigen. Drehung, Zoom und Nahansicht bleiben erhalten. Die frühere orthografische Kamera gibt es nicht mehr.
+- **WASD** verschieben den Kamerafokus relativ zur Blickrichtung. Ein normaler Linksklick auf einen Ort oder das Dashboard fixiert den Zoom-Fokus, ohne andere Orte auszublenden; Spielaktionen behalten Vorrang. R setzt die Kamera zurück. Der Fokus bleibt beim Zugwechsel erhalten.
+- Unter **Einstellungen → Audio** lassen sich Musik- und Effektlautstärke (0–100 %, lokal gespeichert) einstellen und der Musikordner der aktuellen Map öffnen. **Nächster Song** überspringt den laufenden Titel; darüber steht der aktuelle Dateiname. Eigene MP3-, OGG- und WAV-Dateien in `%AppData%/Marvel United/Custom Music/Maps/Standard` werden beim Start der Map zufällig gemischt. Jeder Titel wird pro Runde einmal abgespielt, anschließend wird neu gemischt; bei mehreren gültigen Titeln werden direkte Wiederholungen nach Möglichkeit vermieden.
 - Ziehe mit der linken Maustaste auf der freien Spielfläche, um die Kamera zu drehen und zu neigen. Halte die rechte Maustaste und ziehe in die gewünschte Richtung, um den Kamerafokus kontinuierlich wie mit WASD zu verschieben. Je weiter du vom Startpunkt ziehst, desto schneller bewegt sich die Kamera; beim Loslassen stoppt sie. Das Mausrad zoomt. Plättchen und Figuren bleiben auf dem Tisch stehen.
 - Halte den Mauszeiger etwa eine halbe Sekunde über eine aktive Gefahrenkarte: Rechts oben unter der Storyline erscheint ihre flache 2D-Vorderseite. Ohne Bild werden die Regeln als Text gezeigt.
-- Unter **Einstellungen → Manhattan · Autos fahren** lässt sich der Verkehr jederzeit anhalten und fortsetzen. Die Einstellung wird lokal gespeichert.
+- Unter **Einstellungen → Spieltisch → Autos fahren** lässt sich der Verkehr jederzeit anhalten und fortsetzen. Die Einstellung wird lokal gespeichert.
 - Halte die Maus kurz über einen Ort, um seine Regeln einzublenden. Ein Rechtsklick auf ein Ortsplättchen oder seine Bedrohung öffnet die Nahansicht. Ein Rechtsklick auf die Brettmitte vergrößert das Dashboard. Ein weiterer Rechtsklick oder **R** stellt die Gesamtansicht wieder her. Mit **Alt + Ziehen** drehst du die Figuren.
 - **Übersicht** oben rechts öffnet die Missionsdetails, Helden und das Protokoll. Ein Klick auf ein Porträt in der Übersicht zeigt den Standort.
 
@@ -109,7 +109,7 @@ Eine Bedrohung blockiert die Ortsaktion, bis sie beseitigt ist. Das grüne Häkc
 
 Die lila Totenköpfe liegen unten links auf den Ortsplättchen. Beim Beseitigen einer Bedrohung fliegt ihr Marker zur lila Mission. Gerettete Zivilisten und besiegte Handlanger fliegen auf die blaue bzw. rote Karte. Die Pfeile über den Karten zeigen die Belohnungen in der Reihenfolge der Abschlüsse. Die Reihenfolge der Missionsarten ist frei.
 
-Mit **Comic-Animationen** löst jeder Treffer auf einen Schergen eine Rauchwelle direkt auf seinem Porträt aus. Auch bei Mehrfachangriffen sinken die Lebenspunkte einzeln. Bei Rettungen steigt am Ort ein Herz auf. Eine blaue Lichtspur führt bis zum freien Missionsplatz. Ist die Mission schon erledigt, bleibt der Rettungseffekt am Ort. Eine volle Missionskarte leuchtet vom Schloss aus einmal rundherum und anschließend ganz grün, bevor sie sich vom Brett hebt. Über das Kameramenü könnt ihr zu den klassischen Animationen wechseln.
+Die **Comic-Animationen** laufen immer: Jeder Treffer auf einen Schergen eine Rauchwelle direkt auf seinem Porträt aus. Auch bei Mehrfachangriffen sinken die Lebenspunkte einzeln. Bei Rettungen steigt am Ort ein Herz auf. Eine blaue Lichtspur führt bis zum freien Missionsplatz. Ist die Mission schon erledigt, bleibt der Rettungseffekt am Ort. Eine volle Missionskarte leuchtet vom Schloss aus einmal rundherum und anschließend ganz grün, bevor sie sich vom Brett hebt.
 
 Das orange Ausrufezeichen kennzeichnet Krisen an den Figuren und offene Entscheidungen im Aktionsbereich. Das S.H.I.E.L.D.-Hauptquartier kann einen Krisenmarker entfernen.
 
@@ -309,7 +309,7 @@ Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Portr�
 ## Nächstes Release: Komfort und Trainingsraum
 
 - Die Fragezeichen-Kachel wählt jeweils einen noch nicht gewählten Helden. Die bisherige virtuelle Heldenleiste bleibt erhalten.
-- Unter Einstellungen: Aufgeben, Neustart mit demselben Team und Schurken, Speichern, getrennte Maus-/WASD-Regler, experimentelle automatische Kamerafokussierung und Soundeffekt-Lautstärke. Der Hauptbildschirm bietet Fortsetzen.
+- Im Pause-Menü (Zahnrad oder Esc): Weiterspielen, Speichern, Neu starten mit demselben Team und Schurken, Einstellungen, TV-Modus und Hauptmenü (fragt nach und bietet „Speichern & Beenden“). In den Einstellungen: getrennte Maus-/WASD-Regler, experimentelle automatische Kamerafokussierung und Soundeffekt-Lautstärke. Der Hauptbildschirm bietet Fortsetzen.
 - Speichern erfolgt an stabilen Spielpunkten. Der Spielstand enthält Szenario, Startseed, Entscheidungen, Aktionen und Protokoll. Beim Laden rekonstruiert die echte Regel-Engine den Zustand; Spielstände mit abweichendem Protokoll werden zurückgewiesen.
 - Das Protokoll ist direkt über die obere Leiste erreichbar. Weitere Angaben stehen am Schurkenporträt als Tooltip.
 - Im Trainingsraum öffnet der rote Button **TRAININGSRAUM** in der oberen Leiste (oder Taste T) ein zentriertes Fenster, das wie das Protokoll eingeblendet wird. Mausrad-Scrollen darin zoomt nicht die Kamera. Offene Entscheidungen trifft man in der normalen Spieloberfläche, alles andere (Animationen, Fenster, Countdown, Rückgängig im eigenen Zug) läuft wie in einer normalen Partie. Alle Änderungen wirken sofort auf dem Brett.
@@ -320,7 +320,7 @@ Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Portr�
   - **Schurke:** Schurke wechseln (Orte, Marker, Helden und Hände bleiben; wo noch eine Bedrohung lag, liegt danach eine zufällige des neuen Schurken), Lebenspunkte und Schurkenleiste mit +/−, angreifbar machen, Position, nächste Masterplan-Karte wählen, Schurkenzug sofort auslösen, BAM! auslösen und Missionsfortschritt mit +/−.
   - **Fußleiste:** Rückgängig (auch über einen Schurkenwechsel hinweg), Neustart mit dem aktuellen Team und drei Speicherplätze für Trainings-Aufbauten.
   - Jeder Schritt ist ein Trainingsbefehl im Journal (`TrainingTools`, `TrainingTable`). Wechselt ein Held, Ort oder Schurke, baut das Spiel den Tisch neu auf, indem es das Journal wieder abspielt. Die Seitenleiste öffnet sich danach auf demselben Tab.
-- Gedrückte rechte oder linke Maustaste drehen die Kamera. R setzt zurück. In der klassischen Kamera bleibt der kurze Rechtsklick zum Inspizieren verfügbar, jedoch ohne Reset.
+- Gedrückte rechte oder linke Maustaste drehen die Kamera. R setzt zurück.
 - Die Soundeffekte sind synthetische Platzhalter ohne externe Audiodateien.
 
 ## Hauptmenü und Kampagnen
@@ -331,6 +331,12 @@ Das Spiel startet mit einem Hauptmenü:
 - **KAMPAGNE** öffnet die Kampagnen mit den Tabs **Offiziell** (The Infinity Gauntlet, Return of the Sinister Six) und **Inoffiziell** (noch leer).
 - Darunter: Fortsetzen, Statistiken, Galerie, Optionen, TV-Modus. Rechts: Gegner des Tages (wechselt täglich, „Herausfordern“ wählt ihn direkt vor), Karriere-Stufe mit nächstem Ziel und der Stand der Infinity-Gauntlet-Kampagne.
 - Die Auswahl hat oben „‹ Hauptmenü“. Eine Auswahl am Handy (TV-Modus) schließt das Hauptmenü automatisch.
+
+**Galerie:** im Stil des Hauptmenüs, in Türkis. Oben wechselst du zwischen Helden und Schurken und suchst nach Namen, links filterst du nach Season (**Alle**, **Season 1**; ein Charakter-JSON kann mit `"season"` eine andere nennen). Der Spot links zeigt die Figur unter dem Mauszeiger groß. Ein Klick öffnet die bekannten Reiter (Profil, Karten, Ausrüstung bzw. Masterplan, Gefahren, Dashboard, Aufbau). Die Karten kippen unter dem Mauszeiger mit Holo-Schimmer; Spezialkarten zeigen dabei ihren Text auf Deutsch wie im Spiel. Esc führt zurück.
+
+**Einstellungen:** ein Fenster mit fünf Reitern – Anzeige, Audio, Kamera, Spieltisch, Spielhilfen (die früheren WIP-Einstellungen). Änderungen gelten sofort, nur Fenstermodus und Auflösung warten auf **Übernehmen**. Im Spiel wirken Kamera- und Spieltisch-Einstellungen direkt aufs Brett.
+
+**Spielende:** Sieg oder Niederlage knallen als Comic-Titel ins Bild. Darunter zählen Dauer, Rettungen, Handlanger, Missionen, Schaden und K.O. hoch; die Karriere-Leiste füllt sich mit den gewonnenen XP (mit „Stufe aufgestiegen!“ und neuem Rang), gebrochene Rekorde bekommen einen Stempel und neue Erfolgsstufen werden gelistet. **Brett ansehen** blendet die Auswertung aus, solange die Taste gedrückt ist.
 
 **Infinity Gauntlet:** eigener Bildschirm mit der Route der vier Kämpfe, Thanos' Handschuh (welche Steine er hat und was sie im Finale bewirken), freigeschalteten Power-ups, der Gegnerwahl als Porträtleiste, den Regeln in vier Schritten, dem Team (TEAM WÄHLEN führt in die Heldenauswahl und WEITER wieder zurück), der Ortswahl und dem Start.
 

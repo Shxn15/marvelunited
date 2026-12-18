@@ -76,8 +76,8 @@ func _check_top_bar() -> void:
 	_click(bar.log_button.get_global_rect().get_center())
 	assert(not hud._log_panel.visible)
 	_click(bar.settings.get_global_rect().get_center())
-	assert(hud._camera_menu.visible)
-	hud._camera_menu.hide()
+	assert(is_instance_valid(hud.pause_menu) and hud.pause_menu.visible)
+	hud.pause_menu.queue_free()
 
 
 func run() -> void:

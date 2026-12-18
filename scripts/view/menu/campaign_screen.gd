@@ -4,7 +4,7 @@ extends Control
 
 const Kit := preload("res://scripts/view/stats/stats_kit.gd")
 const Layout := preload("res://scripts/view/selection_layout.gd")
-const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
+const MenuSky := preload("res://scripts/view/menu/menu_sky.gd")
 const Campaign := preload("res://scripts/core/gauntlet.gd")
 const TABS := ["OFFIZIELL", "INOFFIZIELL"]
 
@@ -19,17 +19,7 @@ func setup(p_menu: Control) -> void:
 	name = "CampaignScreen"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var backdrop := Backdrop.new()
-	add_child(backdrop)
-	backdrop.setup()
-	var sky := TextureRect.new()
-	sky.texture = preload("res://assets/gui/selection/skyline.webp")
-	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	sky.modulate = Color(1, 1, 1, 0.45)
-	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(sky)
+	MenuSky.add(self, 0.45)
 	_canvas = Layout.make_canvas(self)
 	Kit.box(_canvas, Rect2(-2, -4, 1604, 80), Color("#040e1eea"), Color(Kit.RIM, 0.55), 0)
 	Layout.place(_canvas, preload("res://scripts/view/brand.gd").new(), Rect2(38, 5, 109, 66))

@@ -4,7 +4,7 @@ extends Control
 
 const Kit := preload("res://scripts/view/stats/stats_kit.gd")
 const Layout := preload("res://scripts/view/selection_layout.gd")
-const Backdrop := preload("res://scripts/view/selection_backdrop.gd")
+const MenuSky := preload("res://scripts/view/menu/menu_sky.gd")
 const Overview := preload("res://scripts/view/stats/stats_overview_page.gd")
 const Heroes := preload("res://scripts/view/stats/stats_heroes_page.gd")
 const Villains := preload("res://scripts/view/stats/stats_villains_page.gd")
@@ -38,17 +38,7 @@ func setup(p_db: ContentDB, history: Array) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = TableStyle.theme()
-	var backdrop := Backdrop.new()
-	add_child(backdrop)
-	backdrop.setup()
-	var sky := TextureRect.new()
-	sky.texture = preload("res://assets/gui/selection/skyline.webp")
-	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sky.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	sky.modulate = Color(1, 1, 1, 0.38)
-	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(sky)
+	MenuSky.add(self, 0.38)
 	_canvas = Layout.make_canvas(self)
 	_build_header()
 	open_page(0)

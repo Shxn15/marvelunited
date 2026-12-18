@@ -39,6 +39,11 @@ static func teams(actor: Dictionary) -> Array:
 static func expansion(actor: Dictionary) -> String:
 	return str(actor.get("expansion","Grundspiel" if str(actor.get("id","")) in CORE else "Nicht zugeordnet"))
 
+## Release season for the gallery; every character so far belongs to Season 1.
+## A character JSON may name another one with "season".
+static func season(actor: Dictionary) -> String:
+	return str(actor.get("season","Season 1"))
+
 static func normalize(value: String) -> String:
 	return value.to_lower().replace("-","").replace("_","").replace(" ","").replace("'","").replace("’","")
 
