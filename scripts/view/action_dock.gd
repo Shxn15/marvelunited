@@ -273,6 +273,8 @@ func show_choices(actions: Array, group := "threat") -> void:
 		b.custom_minimum_size = Vector2(244,43)
 		b.clip_text = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		if game.effects.is_extra_action(action.kind):
+			b.text = game.effects.action_button(action.kind)
 		match action.kind:
 			"move": b.text = "Ort wählen"
 			"weak_spot": b.text = "Schwachstelle · " + game.six.members[action.id].name
@@ -280,7 +282,6 @@ func show_choices(actions: Array, group := "threat") -> void:
 			"reveal_threat": b.text = "Gefahr aufdecken"
 			"power_up": b.text = "Power-up laden"
 			"remote_action": b.text = "Fernaktion · Ziel wählen"
-			"marksman_convert": b.text = "2 Angriffe erhalten"
 			"rescue": b.text = "Zivilist retten"
 			"heroic_hit": b.text = "Heldentat gegen " + game.villain.name
 			"journalist": b.text = "Journalist versetzen"

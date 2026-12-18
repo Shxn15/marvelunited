@@ -79,8 +79,9 @@ static func _symbol(action: Dictionary) -> String:
 			return Sym.ATTACK
 		"rescue", "free_hostage", "journalist", "heroic_hit":
 			return Sym.HEROIC
-		"threat", "weak_spot", "six_attack", "reveal_threat", "clear_crisis", "power_up", "remote_action", "marksman_convert":
+		"threat", "weak_spot", "six_attack", "reveal_threat", "clear_crisis", "power_up", "remote_action":
 			return str(action.get("symbol", ""))
 		"special":
 			return "special"
-	return ""
+	# Extra actions of single heroes (EffectLibrary.register_action) name their symbol.
+	return str(action.get("symbol", ""))

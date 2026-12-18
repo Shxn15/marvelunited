@@ -24,6 +24,7 @@ var _ops: Dictionary = {}
 var _on_play: Dictionary = {}
 var _guards: Dictionary = {}
 var _hooks: Dictionary = {}
+var _actions := {}
 
 
 func _init() -> void:
@@ -96,6 +97,39 @@ func register_hook(event: String, fn: Callable) -> void:
 
 func hooks(event: String) -> Array:
 	return _hooks.get(event, [])
+
+
+## Extra turn actions that only one hero has (e.g. Hawkeye's Master Marksman):
+##   offer(game) -> Array   actions for get_actions(), each with its "symbol"
+##   run(game, action)      performs one of them
+##   button                 text of the dock button
+## Offered in registration order, after the threat actions of the location.
+func register_action(kind: String, offer: Callable, run: Callable, button: String) -> void:
+	_actions[kind] = {"offer": offer, "run": run, "button": button}
+
+
+func is_extra_action(kind: String) -> bool:
+	return _actions.has(kind)
+
+
+func action_button(kind: String) -> String:
+	return str(_actions.get(kind, {}).get("button", ""))
+
+
+func extra_actions(game: GameController) -> Array:
+	var offers: Array = []
+	for kind: String in _actions:
+		offers.append_array(_actions[kind].offer.call(game))
+	return offers
+
+
+## Runs an extra action; false when `action` is not one.
+func run_action(game: GameController, action: Dictionary) -> bool:
+	var entry: Dictionary = _actions.get(str(action.get("kind", "")), {})
+	if entry.is_empty():
+		return false
+	entry.run.call(game, action)
+	return true
 
 
 func guard_step(id: String) -> Callable:

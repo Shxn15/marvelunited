@@ -287,7 +287,7 @@ func _actions(g: GameController, hero: HeroState, result: Dictionary) -> void:
 			_:
 				var symbol := ActionArt.action_symbol(action)
 				var target := int(action.get("to", action.get("location", hero.location)))
-				if action.kind in ["special","journalist","remote_action","marksman_convert","power_up"]:
+				if action.kind in ["special","journalist","remote_action","power_up"] or g.effects.is_extra_action(action.kind):
 					target = -1
 				var item := {"name":action.label, "kind":action.kind, "symbol":symbol, "at":target,
 					"cost":action.get("cost",1), "cmd":_offer(g.perform.bind(action)), "wild":-1}

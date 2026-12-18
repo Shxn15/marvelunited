@@ -191,9 +191,7 @@ static func get_actions(g: GameController) -> Array:
 				elif loc.threat.henchman:
 					lbl = "Angriff: Scherge \"%s\" %d Schaden" % [loc.threat.name, _hunter_multiplier(g, loc, "henchman")]
 				actions.append({"kind": "threat", "symbol": s, "cost":cost, "label": lbl})
-	for symbol in Sym.ALL:
-		if _can_convert_marksman(g, symbol):
-			actions.append({"kind":"marksman_convert","symbol":symbol,"label":"Master Marksman · Symbol in zwei Angriffe umwandeln"})
+	actions.append_array(g.effects.extra_actions(g))
 	for symbol in [Sym.ATTACK, Sym.HEROIC, Sym.MOVE]:
 		if not _remote_action_options(g, symbol).is_empty():
 			actions.append({"kind":"remote_action", "symbol":symbol, "label":"Fernaktion · Ziel wählen"})
@@ -285,15 +283,6 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 				for step in cost:
 					src += _pay(g, Sym.MOVE, wild)
 				move_hero(g, h, target, src)
-		"marksman_convert":
-			var symbol := str(a.get("symbol", ""))
-			if _can_convert_marksman(g, symbol):
-				g.turn.marksman_sources[symbol] -= 1
-				g.turn.pool[symbol] -= 1
-				g.turn.pool[Sym.ATTACK] += 2
-				g.turn.pool_spent[symbol] = int(g.turn.pool_spent.get(symbol, 0)) + 1
-				g.turn.spent[symbol] = int(g.turn.spent.get(symbol, 0)) + 1
-				g.log_msg("  Master Marksman · zwei Angriffe erhalten.")
 		"remote_action":
 			var symbol := str(a.get("symbol", ""))
 			var options := _remote_action_options(g, symbol)
@@ -395,6 +384,8 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			if bool(a.get("use_location", false)) and LocationEffects.available(g, loc, h):
 				g._add_steps([g._use_location.bind(loc, h)])
 			g._add_steps([g._finish_hero_turn.bind(true)])
+		_:
+			g.effects.run_action(g, a)
 
 
 static func _use_location(g: GameController, loc: LocationState, h: HeroState) -> void:
@@ -457,5 +448,3 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 	return options
 
 
-static func _can_convert_marksman(g: GameController, symbol: String) -> bool:
-	return symbol in Sym.ALL and int(g.turn.get("marksman_sources", {}).get(symbol, 0)) > 0 and int(g.turn.get("pool", {}).get(symbol, 0)) > 0

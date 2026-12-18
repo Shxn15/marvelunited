@@ -5,6 +5,7 @@ extends RefCounted
 
 static func register_into(library: EffectLibrary) -> void:
 	library.register("master_marksman", _master_marksman, true)
+	library.register_action("marksman_convert", _marksman_offers, _marksman_convert, "2 Angriffe erhalten")
 	library.register("longshot", _longshot)
 	library.register("martial_artist", _martial_artist, true)
 	library.register_guard("martial_artist", "dodge", 20, _dodge, _redirect)
@@ -16,6 +17,30 @@ static func _master_marksman(game: GameController, _p: Dictionary, _ctx: Diction
 	for symbol in Sym.ALL:
 		sources[symbol] = mini(symbols.count(symbol), int(game.turn.pool.get(symbol, 0)))
 	game.turn["marksman_sources"] = sources
+
+
+## After Master Marksman: each shared symbol may become two attacks.
+static func _marksman_offers(game: GameController) -> Array:
+	var offers: Array = []
+	for symbol in Sym.ALL:
+		if _can_convert(game, symbol):
+			offers.append({"kind":"marksman_convert","symbol":symbol,"label":"Master Marksman · Symbol in zwei Angriffe umwandeln"})
+	return offers
+
+
+static func _marksman_convert(game: GameController, action: Dictionary) -> void:
+	var symbol := str(action.get("symbol", ""))
+	if _can_convert(game, symbol):
+		game.turn.marksman_sources[symbol] -= 1
+		game.turn.pool[symbol] -= 1
+		game.turn.pool[Sym.ATTACK] += 2
+		game.turn.pool_spent[symbol] = int(game.turn.pool_spent.get(symbol, 0)) + 1
+		game.turn.spent[symbol] = int(game.turn.spent.get(symbol, 0)) + 1
+		game.log_msg("  Master Marksman · zwei Angriffe erhalten.")
+
+
+static func _can_convert(game: GameController, symbol: String) -> bool:
+	return symbol in Sym.ALL and int(game.turn.get("marksman_sources", {}).get(symbol, 0)) > 0 and int(game.turn.get("pool", {}).get(symbol, 0)) > 0
 
 
 static func _longshot(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
