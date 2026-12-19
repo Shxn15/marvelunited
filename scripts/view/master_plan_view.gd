@@ -122,6 +122,10 @@ func six_focus(key: String, title: String, message: String, row: int) -> void:
 	active = key
 	_age = 0.0
 	_regions.clear()
+	# Without a revealed plan (the view was cleared) there is no card region to mark.
+	if card == null:
+		describe(title,message)
+		return
 	var area: Rect2
 	if key == "move":
 		var stride := 22.0 if card.activate_all else 37.0
