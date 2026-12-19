@@ -15,6 +15,12 @@ func _place_pucks(_anim: bool, _villain_at := -1) -> void:
 	pass
 
 
+## One frame of camera and figure motion; BoardView. Declared here because a pan
+## calls it directly: a layer may only call functions it or its bases declare.
+func _process(_delta: float) -> void:
+	pass
+
+
 func focus_event(index: int) -> void:
 	if not dynamic_camera or _pressing or _right_pressed or _busy_camera_pressed or _grab != null or _manual_camera_recent():
 		return
