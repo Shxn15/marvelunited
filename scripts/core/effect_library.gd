@@ -151,6 +151,7 @@ func execute(game: GameController, effect: Dictionary, ctx: Dictionary) -> void:
 	if source != null and not source.is_active():
 		return
 	var op := str(effect.get("op", ""))
+	game.effect_location = int(ctx.get("location", -1))
 	if not _ops.has(op):
 		push_warning("EffectLibrary: unbekannte Operation '%s'" % op)
 		return

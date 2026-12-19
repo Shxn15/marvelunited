@@ -1,0 +1,153 @@
+{
+  "id": "colossus",
+  "name": "Colossus",
+  "color": "#b9433a",
+  "model": "",
+  "texture": "",
+  "description": "Colossus",
+  "aliases": [
+    "Piotr Rasputin"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men Gold Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "colossus_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/colossus/cards/01.webp"
+    },
+    {
+      "id": "colossus_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/colossus/cards/02.webp"
+    },
+    {
+      "id": "colossus_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/colossus/cards/03.webp"
+    },
+    {
+      "id": "colossus_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/colossus/cards/04.webp"
+    },
+    {
+      "id": "colossus_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/colossus/cards/05.webp"
+    },
+    {
+      "id": "colossus_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/colossus/cards/06.webp"
+    },
+    {
+      "id": "colossus_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/colossus/cards/07.webp"
+    },
+    {
+      "id": "colossus_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/colossus/cards/08.webp"
+    },
+    {
+      "id": "colossus_09",
+      "name": "Fastball Special",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/colossus/cards/09.webp",
+      "special": {
+        "text": "Bewege einen anderen Helden von deinem Ort an einen Nachbarort. Er zeigt seine Hand und führt dort so viele Angriffe aus, wie unten auf seinen Karten abgebildet sind.",
+        "effects": [
+          {
+            "op": "fastball_special"
+          }
+        ]
+      }
+    },
+    {
+      "id": "colossus_10",
+      "name": "Fastball Special",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/colossus/cards/10.webp",
+      "special": {
+        "text": "Bewege einen anderen Helden von deinem Ort an einen Nachbarort. Er zeigt seine Hand und führt dort so viele Angriffe aus, wie unten auf seinen Karten abgebildet sind.",
+        "effects": [
+          {
+            "op": "fastball_special"
+          }
+        ]
+      }
+    },
+    {
+      "id": "colossus_11",
+      "name": "Fastball Special",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/colossus/cards/11.webp",
+      "special": {
+        "text": "Bewege einen anderen Helden von deinem Ort an einen Nachbarort. Er zeigt seine Hand und führt dort so viele Angriffe aus, wie unten auf seinen Karten abgebildet sind.",
+        "effects": [
+          {
+            "op": "fastball_special"
+          }
+        ]
+      }
+    },
+    {
+      "id": "colossus_12",
+      "name": "Organic Steel Body",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/colossus/cards/12.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du in jedem Schurkenzug 1 Schaden ignorieren.",
+        "effects": [
+          {
+            "op": "organic_steel_body"
+          }
+        ]
+      },
+      "starting_hand": true
+    }
+  ],
+  "portrait_frame": "warm"
+}

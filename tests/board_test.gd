@@ -7,6 +7,7 @@ func _initialize() -> void:
 
 
 func run() -> void:
+	preload("res://tests/base_match.gd").prepare_original_pool(root)
 	var main := load("res://scenes/main.tscn").instantiate() as Node
 	main.animate_turns = false
 	main.setup_seed = 26

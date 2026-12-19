@@ -29,6 +29,7 @@ func _start(id: String, players: int) -> void:
 	session.restart_villain = id
 	session.restart_ids = ["iron_man","black_widow","hulk","black_panther"].slice(0,players)
 	session.restart_training = true
+	session.restart_location_pool = preload("res://tests/base_match.gd").original_pool()
 	scene = load("res://scenes/main.tscn").instantiate()
 	scene.setup_seed = 16
 	root.add_child(scene)

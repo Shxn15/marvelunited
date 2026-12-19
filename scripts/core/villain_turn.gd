@@ -20,6 +20,9 @@ static func villain_turn_end(g: GameController) -> void:
 	if g.game_over:
 		return
 	g.villain.behaviour.on_villain_turn_end(g)
+	if not g.stunned.is_empty():
+		g.stunned.clear()
+		g.log_msg("  Die Betäubt-Marker werden abgelegt.")
 	for hook: Callable in g.effects.hooks("villain_turn_end"):
 		hook.call(g)
 
@@ -189,17 +192,28 @@ static func _villain_bam(g: GameController, card: MasterPlanCard) -> void:
 
 
 static func trigger_bam(g: GameController, include_threats: bool) -> void:
-	g.log_msg("  [color=#ffd54f][b]BAM![/b][/color] %s" % g.villain.bam_text)
-	g.cue({"kind":"bam","message":g.villain.bam_text,"printed":include_threats})
-	g.queue_effects(g.villain.bam_effects, {"location": g.villain.location, "printed":include_threats})
+	if stunned(g, g.villain):
+		g.log_msg("  %s ist betäubt: das BAM! entfällt." % g.villain.name)
+	else:
+		g.log_msg("  [color=#ffd54f][b]BAM![/b][/color] %s" % g.villain.bam_text)
+		g.cue({"kind":"bam","message":g.villain.bam_text,"printed":include_threats})
+		g.queue_effects(g.villain.bam_effects, {"location": g.villain.location, "printed":include_threats})
 	if include_threats:
 		# Snapshot before resolving the dashboard (Green Goblin may add a new threat).
 		var first := 0 if g.villain.bam_threats_from_board_start else g.villain.location
 		for offset in g.locations.size():
 			var loc: LocationState = g.locations[(first + offset) % g.locations.size()]
 			if loc.has_active_threat() and loc.threat.trigger == "bam":
+				if stunned(g, loc.threat):
+					g.log_msg("  %s ist betäubt: sein BAM! entfällt." % loc.threat.name)
+					continue
 				g.log_msg("  BAM! auf Bedrohung \"%s\" (%s)." % [loc.threat.name, loc.name])
 				g._add_steps([g._trigger_threat.bind(loc)])
+
+
+## A Stunned villain or henchman skips its BAM! during the villain turn.
+static func stunned(g: GameController, who: Object) -> bool:
+	return g.phase == GameController.Phase.VILLAIN and who in g.stunned
 
 
 static func _trigger_threat(g: GameController, loc: LocationState) -> void:

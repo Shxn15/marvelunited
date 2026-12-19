@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_magneto()
 	_test_mystique()
 	_test_locations()
+	_test_gold_team()
 	for g: GameController in games:
 		g.abandon()
 	games.clear()
@@ -62,6 +63,16 @@ func _settle(g: GameController, prefer: Array = []) -> void:
 			g.process()
 		else:
 			return
+
+
+## Ends turns until a hero is about to play a card.
+func _to_play(g: GameController) -> void:
+	for i in 40:
+		_settle(g)
+		if g.game_over or g.phase == GameController.Phase.HERO_PLAY:
+			return
+		if g.phase == GameController.Phase.HERO_ACTIONS:
+			g.perform({"kind": "end_turn", "use_location": false})
 
 
 ## Every hero stands with three cards and no protection (the opening turn may differ).
@@ -211,8 +222,7 @@ func _test_magneto() -> void:
 	assert(g.missions.any(func(m: Dictionary) -> bool: return m.counter == "cerebro" and m.slots == 3))
 	assert(not g.missions.any(func(m: Dictionary) -> bool: return m.counter == Sym.CIVILIAN))
 	# Use Cerebro: one heroic plus one move action add a pair.
-	while g.phase != GameController.Phase.HERO_PLAY and not g.game_over:
-		_settle(g)
+	_to_play(g)
 	var h := g.active_hero()
 	h.hand.insert(0, HeroCard.from_dict({"id": "fixture", "name": "Fixture", "symbols": [Sym.MOVE, Sym.HEROIC]}, h.id))
 	g.perform({"kind": "play", "index": 0})
@@ -252,8 +262,7 @@ func _test_mystique() -> void:
 	var rules: VillainBehaviour = g.villain.behaviour
 	assert(rules.kelly >= 0 and rules.kelly < 6)
 	# A hero takes Kelly along.
-	while g.phase != GameController.Phase.HERO_PLAY and not g.game_over:
-		_settle(g)
+	_to_play(g)
 	_reset_heroes(g)
 	var h := g.active_hero()
 	h.location = rules.kelly
@@ -335,3 +344,77 @@ func _test_locations() -> void:
 	g.queue_effects(station.end_of_turn_effects, {"hero": h, "location": h.location})
 	_settle(g, ["·", "#"])
 	assert(h.deck.size() == deck + 1 and played in h.hand)
+
+
+## X-Men Gold Team: Colossus' starting hand, Sebastian Shaw, Stunned and the new locations.
+func _test_gold_team() -> void:
+	for id in ["archangel", "bishop", "colossus", "forge", "iceman"]:
+		assert(db.heroes[id].expansion == "X-Men Gold Team" and db.heroes[id].season == "Season 2", id)
+	assert(db.villains.sebastian_shaw.expansion == "X-Men Gold Team")
+	var g := _game("sebastian_shaw", ["colossus", "iceman", "forge"], 13)
+	assert("Organic Steel Body" in g.heroes[0].hand.map(func(c: HeroCard) -> String: return c.name))
+	_settle(g)
+	_reset_heroes(g)
+	# At most 1 damage per hero turn; the hero who hits him takes 2.
+	_to_play(g)
+	var h := g.active_hero()
+	h.invulnerable = false
+	h.hand.insert(0, HeroCard.from_dict({"id": "fixture", "name": "Fixture", "symbols": [Sym.MOVE]}, h.id))
+	g.perform({"kind": "play", "index": 0})
+	_settle(g)
+	g.villain_damageable = true
+	for loc: LocationState in g.locations:
+		loc.threat = null
+	var hand := h.hand.size()
+	var health := g.villain.health
+	g.damage_villain(2)
+	_settle(g)
+	assert(g.villain.health == health - 1 and h.hand.size() == hand - 2)
+	g.damage_villain(1)
+	assert(g.villain.health == health - 1)
+	# Hellfire Club Power heals a hurt henchman.
+	var rook := ThreatCard.from_dict(db.villains.sebastian_shaw.threats[2], 3)
+	g.locations[1].threat = rook
+	rook.progress[Sym.ATTACK] = 2
+	g.villain.behaviour.effect(g, "power", {})
+	assert(rook.remaining_health() == 3)
+	# A stunned henchman skips its BAM! in the villain turn.
+	g.phase = GameController.Phase.VILLAIN
+	g.stunned.append(rook)
+	assert(VillainTurn.stunned(g, rook) and not VillainTurn.stunned(g, g.villain))
+	g._villain_turn_end()
+	assert(g.stunned.is_empty())
+	# Crisis: a random card, then every crisis token is gone.
+	g = _game("sebastian_shaw", ["bishop", "archangel"], 21)
+	_settle(g)
+	_reset_heroes(g)
+	_to_play(g)
+	var next := g.active_hero()
+	g.add_crisis(next, 2)
+	g._random_card()
+	_settle(g)
+	assert(not g.crisis_tokens.has(next), "crises are dropped after the random card")
+	# Locations: Limbo delays the villain, Hellfire Club Building defeats a henchman.
+	g = _game("sebastian_shaw", ["bishop", "archangel"], 7, ["chandilar", "krakoa", "limbo", "hellfire_club_building", "genosha", "x_jet"])
+	_settle(g)
+	_reset_heroes(g)
+	var by_id := {}
+	for loc: LocationState in g.locations:
+		by_id[loc.id] = loc
+	h = g.heroes[0]
+	var limbo: LocationState = by_id.limbo
+	h.location = limbo.index
+	limbo.threat = null
+	var delay := g.villain_delay
+	g.queue_effects(limbo.end_of_turn_effects, {"hero": h, "location": h.location})
+	_settle(g, ["·"])
+	assert(g.villain_delay == delay + 1)
+	var club: LocationState = by_id.hellfire_club_building
+	h.location = club.index
+	var target: LocationState = by_id.krakoa
+	target.threat = ThreatCard.from_dict(db.villains.sebastian_shaw.threats[0], 2)
+	var threats := g.missions.filter(func(m: Dictionary) -> bool: return m.counter == "threat")[0].progress as int
+	g.queue_effects(club.end_of_turn_effects, {"hero": h, "location": h.location})
+	_settle(g, [target.name, "·"])
+	assert(not target.has_active_threat())
+	assert(g.missions.filter(func(m: Dictionary) -> bool: return m.counter == "threat")[0].progress == threats)

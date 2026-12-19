@@ -232,6 +232,7 @@ static func check_elimination(g: GameController, h: HeroState) -> void:
 
 
 static func finish_effects(g: GameController, h: HeroState) -> void:
+	g.effect_location = h.location
 	if h.ko:
 		return
 	if g.villain.behaviour.replaces_end_of_turn(g, h):

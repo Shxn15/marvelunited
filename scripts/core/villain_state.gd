@@ -27,7 +27,8 @@ var show_description := true
 var bam_visual := ""
 ## "hero_starts" threats ambush before the hero draws instead of after.
 var threats_before_draw := false
-## How a hero with crisis tokens plays: "random" card (one crisis is removed) or
+## How a hero with crisis tokens plays: "random" card (one crisis is removed),
+## "random_all" (random card, then all of the hero's crises are removed) or
 ## "face_down" (all of the hero's crises are removed); empty = normally.
 var hero_crisis_play := ""
 ## Cleared threats return to the threat deck: "shuffle_back" or "return_to_bottom".

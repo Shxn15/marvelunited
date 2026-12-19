@@ -1,0 +1,89 @@
+[
+  {
+    "id": "chandilar",
+    "name": "Chandilar (Shi'ar Empire)",
+    "expansion": "X-Men Gold Team",
+    "season": "Season 2",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/chandilar.webp",
+    "end_of_turn": {
+      "text": "Gib 1 Bewegungs-, Heldentat- oder Angriffsmarker ab und erhalte 2 Bewegungs-, Heldentat- oder Angriffsmarker in beliebiger Kombination.",
+      "effects": [
+        {
+          "op": "trade_token_two",
+          "pay": [
+            "move",
+            "heroic",
+            "attack"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "krakoa",
+    "name": "Krakoa",
+    "expansion": "X-Men Gold Team",
+    "season": "Season 2",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/krakoa.webp",
+    "end_of_turn": {
+      "text": "Versetze alle Helden von hier gemeinsam an einen anderen Ort.",
+      "effects": [
+        {
+          "op": "move_group"
+        }
+      ]
+    }
+  },
+  {
+    "id": "limbo",
+    "name": "Limbo",
+    "expansion": "X-Men Gold Team",
+    "season": "Season 2",
+    "slots": 3,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/limbo.webp",
+    "end_of_turn": {
+      "text": "Lege 2 Handkarten unter dein Deck, um den nächsten Schurkenzug um 1 Karte zu verzögern.",
+      "effects": [
+        {
+          "op": "discard_for_delay",
+          "amount": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "hellfire_club_building",
+    "name": "Hellfire Club Building",
+    "expansion": "X-Men Gold Team",
+    "season": "Season 2",
+    "slots": 3,
+    "start": [
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/hellfire_club_building.webp",
+    "end_of_turn": {
+      "text": "Lege 1 Handkarte unter dein Deck, um 1 Schergen an einem beliebigen Ort zu besiegen. Das gilt nicht als Beseitigen einer Bedrohung.",
+      "effects": [
+        {
+          "op": "discard_defeat_henchman"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,152 @@
+{
+  "id": "iceman",
+  "name": "Iceman",
+  "color": "#5cb3e0",
+  "model": "",
+  "texture": "",
+  "description": "Iceman",
+  "aliases": [
+    "Bobby Drake"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men Gold Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "iceman_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/iceman/cards/01.webp"
+    },
+    {
+      "id": "iceman_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iceman/cards/02.webp"
+    },
+    {
+      "id": "iceman_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iceman/cards/03.webp"
+    },
+    {
+      "id": "iceman_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iceman/cards/04.webp"
+    },
+    {
+      "id": "iceman_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/iceman/cards/05.webp"
+    },
+    {
+      "id": "iceman_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iceman/cards/06.webp"
+    },
+    {
+      "id": "iceman_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/iceman/cards/07.webp"
+    },
+    {
+      "id": "iceman_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/iceman/cards/08.webp"
+    },
+    {
+      "id": "iceman_09",
+      "name": "Organic Ice Body",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iceman/cards/09.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iceman_10",
+      "name": "Organic Ice Body",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iceman/cards/10.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iceman_11",
+      "name": "Cryokinesis",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iceman/cards/11.webp",
+      "special": {
+        "text": "Lege einen Betäubt-Marker auf einen Schurken oder Schergen an deinem Ort. Im nächsten Schurkenzug entfällt sein BAM! und der Marker wird abgelegt.",
+        "effects": [
+          {
+            "op": "cryokinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iceman_12",
+      "name": "Cryokinesis",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iceman/cards/12.webp",
+      "special": {
+        "text": "Lege einen Betäubt-Marker auf einen Schurken oder Schergen an deinem Ort. Im nächsten Schurkenzug entfällt sein BAM! und der Marker wird abgelegt.",
+        "effects": [
+          {
+            "op": "cryokinesis"
+          }
+        ]
+      }
+    }
+  ]
+}

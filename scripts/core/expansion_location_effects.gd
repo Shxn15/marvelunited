@@ -1,6 +1,6 @@
 extends RefCounted
 ## Location-specific optional effects. All choices use the controller journal.
-const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two", "gain_token_choice", "strike_anywhere", "nearby_other_draw"]
+const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two", "gain_token_choice", "strike_anywhere", "nearby_other_draw", "discard_for_delay", "discard_defeat_henchman"]
 
 
 static func register_into(library: EffectLibrary) -> void:
@@ -65,7 +65,11 @@ static func available(game: GameController, loc: LocationState, hero: HeroState,
 		"trade_token_draw":
 			return hero.total_tokens() > 0 and not hero.deck.is_empty()
 		"trade_token_two":
-			return hero.total_tokens() > 0
+			return p_tokens(hero, effect.get("pay", Sym.ALL)) > 0
+		"discard_for_delay":
+			return hero.hand.size() >= int(effect.get("amount", 2))
+		"discard_defeat_henchman":
+			return not hero.hand.is_empty() and not _henchmen(game).is_empty()
 		"free_threat_token":
 			return (not effect.get("discard", false) or not hero.hand.is_empty()) and (not _threats(game, true).is_empty() or (not effect.get("discard", false) and Sym.ACTIONS.any(game.gauntlet.needs)))
 		"sacrifice_for_threat":
@@ -81,6 +85,23 @@ static func available(game: GameController, loc: LocationState, hero: HeroState,
 		"nearby_other_draw":
 			return not _nearby_drawers(game, hero, loc.index).is_empty()
 	return true
+
+
+## Action tokens of the kinds in `kinds` the hero holds.
+static func p_tokens(hero: HeroState, kinds: Array) -> int:
+	var n := 0
+	for s in kinds:
+		n += int(hero.tokens.get(s, 0))
+	return n
+
+
+## Hellfire Club Building: henchmen anywhere.
+static func _henchmen(game: GameController) -> Array:
+	var result := []
+	for loc in game.locations:
+		if loc.has_active_threat() and loc.threat.henchman:
+			result.append({"label":loc.name + " · " + loc.threat.name, "value":loc.index, "location":loc.index})
+	return result
 
 
 ## Asteroid M: thugs and henchmen anywhere, one damage.
@@ -135,6 +156,20 @@ static func _cycle(game: GameController, hero: HeroState, count: int) -> void:
 	game.ask("Valhalla · Handkarte ablegen oder fertig", _hand_options(hero, true), choose, hero, "option")
 
 
+## Optional cost: `count` hand cards under the deck, then `done`. Only the first card can
+## be declined, so a started payment is never wasted.
+static func _pay_cards(game: GameController, hero: HeroState, count: int, done: Callable, optional := true) -> void:
+	if count <= 0:
+		done.call()
+		return
+	var pay := func(i: int):
+		if i < 0:
+			return
+		_discard(game, hero, i)
+		_pay_cards(game, hero, count - 1, done, false)
+	game.ask("Handkarte unter das Deck legen (%d übrig)" % count, _hand_options(hero, optional), pay, hero, "option")
+
+
 static func _gather(game: GameController, hero: HeroState, here: int) -> void:
 	var options := _other_heroes(game, hero).filter(func(o): return o.value.location != here)
 	if options.is_empty():
@@ -171,9 +206,9 @@ static func _choose_gain(game: GameController, hero: HeroState, remaining: int) 
 	game.ask("Welchen Aktionsmarker erhalten?", options, choose, hero, "token")
 
 
-static func _trade(game: GameController, hero: HeroState, draw: bool) -> void:
+static func _trade(game: GameController, hero: HeroState, draw: bool, kinds: Array = Sym.ALL) -> void:
 	var options := []
-	for s in Sym.ALL:
+	for s in kinds:
 		if int(hero.tokens.get(s, 0)) > 0:
 			options.append({"label":Sym.label(s),"value":s})
 	var choose := func(s: String):
@@ -251,7 +286,20 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 				game._add_steps([game.rescue_civilian.bind(here)])
 			game.ask("Wo einen Zivilisten hinzufügen?", _places(game, -1, true), add, hero, "location")
 		"trade_token_draw", "trade_token_two":
-			_trade(game, hero, op == "trade_token_draw")
+			_trade(game, hero, op == "trade_token_draw", p.get("pay", Sym.ALL))
+		"discard_for_delay":
+			_pay_cards(game, hero, int(p.get("amount", 2)), func() -> void:
+				game.villain_delay += 1
+				game.log_msg("  Der nächste Schurkenzug wird um 1 Karte verzögert."))
+		"discard_defeat_henchman":
+			_pay_cards(game, hero, 1, func() -> void:
+				var defeat := func(i: int) -> void:
+					var loc: LocationState = game.locations[i]
+					loc.threat.cleared = true
+					game.crisis_tokens.erase(loc.threat)
+					game.log_msg("  %s ist besiegt (zählt nicht als beseitigte Bedrohung)." % loc.threat.name)
+					game.cue({"kind":"notice", "title":loc.threat.name, "message":"Besiegt in " + loc.name})
+				game.ask("Welchen Schergen besiegen?", _henchmen(game), defeat, hero, "location"))
 		"free_threat_token":
 			if p.get("discard", false):
 				var discard := func(i: int):

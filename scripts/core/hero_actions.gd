@@ -366,6 +366,9 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 					done = g.contribute_threat(loc, s)
 				if not loc.threat.henchman:
 					g.cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp,"cleared":done,"symbol":s})
+				if s == Sym.HEROIC and not done and not loc.threat.henchman and g.turn.get("double_threat_heroic", false):
+					done = g.contribute_threat(loc, s)
+					g.cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp + 1,"cleared":done,"symbol":s})
 				g.log_msg("  %s%s auf \"%s\" (%s)." % [Sym.label(s), src, loc.threat.name, loc.threat.progress_text()])
 				if done:
 					g._threat_cleared(loc)
@@ -412,6 +415,8 @@ static func _action_reaches(g: GameController, target: int, symbol: String, kind
 		return false
 	if target == h.location or g.turn.get("astral_projection", false):
 		return true
+	if target == int(g.turn.get("reach_location", -1)) and symbol in [Sym.ATTACK, Sym.HEROIC]:
+		return true
 	if not g.turn.get("elongation", false) or symbol != Sym.ATTACK or not g.is_adjacent(h.location, target):
 		return false
 	return kind in ["attack_thug", "attack_villain"] or (kind == "threat" and g.locations[target].has_active_threat() and g.locations[target].threat.henchman)
@@ -419,7 +424,7 @@ static func _action_reaches(g: GameController, target: int, symbol: String, kind
 
 static func _remote_action_options(g: GameController, symbol: String) -> Array:
 	var options := []
-	if not g.turn.get("astral_projection", false) and not g.turn.get("elongation", false):
+	if not g.turn.get("astral_projection", false) and not g.turn.get("elongation", false) and int(g.turn.get("reach_location", -1)) < 0:
 		return options
 	var h := g.active_hero()
 	var budget := remaining(g, symbol) + remaining(g, Sym.WILD)

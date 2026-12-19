@@ -44,6 +44,11 @@ var plan_spawn_guard: HeroState
 ## A location the next master plan cannot add civilians or thugs to (-1 = none),
 ## chosen when the special is played; plan_spawn_block holds it while that plan resolves.
 var next_spawn_block := -1
+## Location of the effect being resolved (EffectLibrary.execute), -1 outside effects:
+## where damage it deals comes from (e.g. "damage dealt from adjacent Locations").
+var effect_location := -1
+## Villains and henchmen (ThreatCard) whose BAM! the next villain turn skips (Stunned).
+var stunned: Array = []
 var plan_spawn_block := -1
 var next_psionic_field := false
 var next_bam_cancel := false

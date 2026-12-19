@@ -1,0 +1,344 @@
+{
+  "id": "sebastian_shaw",
+  "name": "Sebastian Shaw",
+  "expansion": "X-Men Gold Team",
+  "season": "Season 2",
+  "color": "#2f7f8f",
+  "dashboard": "res://assets/textures/sebastian_shaw/dashboard.webp",
+  "back": "res://assets/textures/sebastian_shaw/back.webp",
+  "description": "Erleidet höchstens 1 Schaden pro Heldenzug; wer ihn trifft, erleidet 2 Schaden. Helden mit Krisen spielen zu Zugbeginn eine zufällige Karte und legen danach alle Krisen ab.",
+  "health": {
+    "2": 2,
+    "3": 3,
+    "4": 4
+  },
+  "bam": {
+    "text": "Ist ein Held an Shaws Ort, wird ein Masterplan verdeckt angelegt.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Ein Masterplan wird verdeckt angelegt.",
+    "effects": [
+      {
+        "op": "blind_plan"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "sebastian_shaw_1",
+      "name": "Sebastian Shaw",
+      "art": "res://assets/textures/sebastian_shaw/1.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_2",
+      "name": "Sebastian Shaw",
+      "art": "res://assets/textures/sebastian_shaw/2.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_3",
+      "name": "Hellfire Club Deception",
+      "art": "res://assets/textures/sebastian_shaw/3.webp",
+      "move": 0,
+      "bam": true,
+      "special": {
+        "text": "Jeder Held erhält 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "deception"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_4",
+      "name": "Hellfire Club Deception",
+      "art": "res://assets/textures/sebastian_shaw/4.webp",
+      "move": 0,
+      "bam": true,
+      "special": {
+        "text": "Jeder Held erhält 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "deception"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_5",
+      "name": "Hellfire Club Power",
+      "art": "res://assets/textures/sebastian_shaw/5.webp",
+      "move": 0,
+      "bam": true,
+      "special": {
+        "text": "Alle Schergen im Spiel erhalten ihre Startleben zurück. Schergen mit vollen Leben lösen stattdessen ihr BAM! erneut aus.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_6",
+      "name": "Hellfire Club Power",
+      "art": "res://assets/textures/sebastian_shaw/6.webp",
+      "move": 0,
+      "bam": true,
+      "special": {
+        "text": "Alle Schergen im Spiel erhalten ihre Startleben zurück. Schergen mit vollen Leben lösen stattdessen ihr BAM! erneut aus.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_7",
+      "name": "Sebastian Shaw",
+      "art": "res://assets/textures/sebastian_shaw/7.webp",
+      "move": 1,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_8",
+      "name": "Sebastian Shaw",
+      "art": "res://assets/textures/sebastian_shaw/8.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_9",
+      "name": "Sebastian Shaw",
+      "art": "res://assets/textures/sebastian_shaw/9.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_10",
+      "name": "Sebastian Shaw",
+      "art": "res://assets/textures/sebastian_shaw/10.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_11",
+      "name": "Sebastian Shaw",
+      "art": "res://assets/textures/sebastian_shaw/11.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sebastian_shaw_12",
+      "name": "Sebastian Shaw",
+      "art": "res://assets/textures/sebastian_shaw/12.webp",
+      "move": 5,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "black_bishop",
+      "name": "Black Bishop",
+      "art": "res://assets/textures/sebastian_shaw/threat1.webp",
+      "trigger": "bam",
+      "text": "BAM!: 2 Handlanger an diesen Ort.",
+      "henchman": true,
+      "health": 3,
+      "effects": [
+        {
+          "op": "spawn",
+          "where": "here",
+          "token": "thug",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "black_queen",
+      "name": "Black Queen",
+      "art": "res://assets/textures/sebastian_shaw/threat2.webp",
+      "trigger": "bam",
+      "text": "BAM!: Je 1 Held hier und an beiden Nachbarorten erleidet so viel Schaden, wie er offene Heldenkarten mit Spezialeffekt in der Storyline hat.",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "black_queen"
+        }
+      ]
+    },
+    {
+      "id": "black_rook",
+      "name": "Black Rook",
+      "art": "res://assets/textures/sebastian_shaw/threat3.webp",
+      "trigger": "bam",
+      "text": "BAM!: Jeder Held hier erleidet 1 Schaden.",
+      "henchman": true,
+      "health": 3,
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "white_king",
+      "name": "White King",
+      "art": "res://assets/textures/sebastian_shaw/threat4.webp",
+      "trigger": "bam",
+      "text": "BAM!: 1 Held hier erleidet 1 Schaden. White King ignoriert in jedem Heldenzug 1 Schaden.",
+      "henchman": true,
+      "health": 3,
+      "effects": [
+        {
+          "op": "hit_one"
+        }
+      ],
+      "passives": [
+        "ignores_first_hit"
+      ]
+    },
+    {
+      "id": "white_queen",
+      "name": "White Queen",
+      "art": "res://assets/textures/sebastian_shaw/threat5.webp",
+      "trigger": "bam",
+      "text": "BAM!: Jeder Held hier erhält 1 Krise, je 1 Held an jedem Nachbarort ebenfalls.",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "white_queen"
+        }
+      ]
+    },
+    {
+      "id": "white_rook",
+      "name": "White Rook",
+      "art": "res://assets/textures/sebastian_shaw/threat6.webp",
+      "trigger": "bam",
+      "text": "BAM!: Jeder Held hier erhält 1 Krise.",
+      "henchman": true,
+      "health": 3,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "crisis_all"
+        }
+      ]
+    }
+  ],
+  "hero_crisis_play": "random_all"
+}

@@ -44,7 +44,8 @@ static func _record_rescue_civilian(g: GameController, loc_index: int, slot: int
 static func contribute_threat(g: GameController, loc: LocationState, symbol: String) -> bool:
 	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or not loc.threat.needs(symbol) or (loc.threat.henchman and not g.can_hit_henchman(loc)):
 		return false
-	if loc.threat.henchman and symbol == Sym.ATTACK and g.villain.behaviour.ignores_first_damage(g) and not g.villain.resolving:
+	var tough: bool = g.villain.behaviour.ignores_first_damage(g) or loc.threat.passives.has("ignores_first_hit")
+	if loc.threat.henchman and symbol == Sym.ATTACK and tough and not g.villain.resolving:
 		var shielded: Array = g.turn.get("henchmen_shielded", [])
 		if loc.threat not in shielded:
 			shielded.append(loc.threat)
@@ -89,6 +90,9 @@ static func damage_villain(g: GameController, amount: int) -> void:
 		amount = 1
 	if g.villain.behaviour.redirect_villain_damage(g, amount):
 		return
+	amount = g.villain.behaviour.limit_villain_damage(g, amount)
+	if amount <= 0:
+		return
 	if not g.turn.get("precision_shot", false) and not g.turn.get("armor_used", false) and (g.has_threat_rule("super_tough") or g.locations[g.villain.location].has_passive("masterful_fighter") or g.villain.behaviour.ignores_first_damage(g)):
 		g.turn["armor_used"] = true
 		amount -= 1
@@ -105,6 +109,7 @@ static func damage_villain(g: GameController, amount: int) -> void:
 	if g.villain.plot_health:
 		g.villain.plot_value = g.villain.health
 	g.log_msg("  %s erleidet %d Schaden (%d/%d)." % [g.villain.name, amount, g.villain.health, g.villain.max_health])
+	g.villain.behaviour.on_villain_damaged(g, amount)
 	if g.villain.health <= 0:
 		g._win("%s wurde besiegt!" % g.villain.name)
 	elif tile.has_passive("wings"):

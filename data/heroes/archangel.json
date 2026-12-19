@@ -1,0 +1,159 @@
+{
+  "id": "archangel",
+  "name": "Archangel",
+  "color": "#d0457a",
+  "model": "",
+  "texture": "",
+  "description": "Archangel",
+  "aliases": [
+    "Angel",
+    "Warren Worthington"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men Gold Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "archangel_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/archangel/cards/01.webp"
+    },
+    {
+      "id": "archangel_02",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/archangel/cards/02.webp"
+    },
+    {
+      "id": "archangel_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/archangel/cards/03.webp"
+    },
+    {
+      "id": "archangel_04",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/archangel/cards/04.webp"
+    },
+    {
+      "id": "archangel_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/archangel/cards/05.webp"
+    },
+    {
+      "id": "archangel_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/archangel/cards/06.webp"
+    },
+    {
+      "id": "archangel_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/archangel/cards/07.webp"
+    },
+    {
+      "id": "archangel_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/archangel/cards/08.webp"
+    },
+    {
+      "id": "archangel_09",
+      "name": "Techno Organic Wings",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/archangel/cards/09.webp",
+      "special": {
+        "text": "Führe drei Angriffe an einem benachbarten Ort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 3,
+            "where": "choose_adjacent",
+            "title": "Techno Organic Wings"
+          }
+        ]
+      }
+    },
+    {
+      "id": "archangel_10",
+      "name": "Techno Organic Wings",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/archangel/cards/10.webp",
+      "special": {
+        "text": "Führe drei Angriffe an einem benachbarten Ort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 3,
+            "where": "choose_adjacent",
+            "title": "Techno Organic Wings"
+          }
+        ]
+      }
+    },
+    {
+      "id": "archangel_11",
+      "name": "Wing Shielding",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/archangel/cards/11.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "archangel_12",
+      "name": "Wing Shielding",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/archangel/cards/12.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    }
+  ],
+  "portrait_frame": "warm"
+}

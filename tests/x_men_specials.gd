@@ -5,7 +5,8 @@ extends RefCounted
 const Kit := preload("res://scripts/core/expansion_villain_effects.gd")
 const OPS := ["treat_as_wild", "adjacent_attacks", "major_telekinesis", "swap_previous_story", "double_agent",
 	"protect_weaklings", "charge", "spymaster_nearby", "metamorph", "mind_alteration", "give_other_tokens",
-	"telepathic_swap", "relocate_heroes", "healing_factor"]
+	"telepathic_swap", "relocate_heroes", "healing_factor", "energy_absorption", "energy_resistance",
+	"fastball_special", "organic_steel_body", "intuitive_genius", "spirit_sight", "cryokinesis"]
 
 
 static func check(t: SceneTree, g: GameController, h: HeroState, other: HeroState, card: HeroCard, p: Dictionary) -> String:
@@ -97,6 +98,57 @@ static func check(t: SceneTree, g: GameController, h: HeroState, other: HeroStat
 			t._settle(g)
 			if h.hand.size() != 2:
 				return "Hand %d" % h.hand.size()
+		"energy_absorption":
+			if not t._play(g, card) or h.tokens[Sym.ATTACK] != 1:
+				return "kein Angriffsmarker"
+			var hand := h.hand.size()
+			g.damage_hero(h, 1)
+			t._settle(g)
+			if h.hand.size() != hand:
+				return "Schaden nicht ignoriert"
+		"energy_resistance":
+			if not t._play(g, card):
+				return "nicht gespielt"
+			var hand := h.hand.size()
+			g.effect_location = g.neighbors(h.location)[0]
+			g.damage_hero(h, 1)
+			t._settle(g)
+			if h.hand.size() != hand:
+				return "Schaden vom Nachbarort nicht verhindert"
+		"fastball_special":
+			other.hand = [HeroCard.from_dict({"id": "a", "name": "A", "symbols": [Sym.ATTACK, Sym.ATTACK]}, other.id)]
+			t._fill(g, 1, 2)
+			t._prefer = [other.name, g.locations[1].name]
+			if not t._play(g, card) or other.location != 1 or t._thugs(g, 1) != 0:
+				return "%s an %d, Handlanger %d" % [other.name, other.location, t._thugs(g, 1)]
+		"organic_steel_body":
+			if not t._play(g, card):
+				return "nicht gespielt"
+			while h.hand.size() < 3:
+				h.hand.append(h.deck.draw())
+			var hand := h.hand.size()
+			g.phase = GameController.Phase.VILLAIN
+			g.damage_hero(h, 1)
+			t._settle(g)
+			g.damage_hero(h, 1)
+			t._settle(g)
+			if h.hand.size() != hand - 1:
+				return "Hand %d statt %d" % [h.hand.size(), hand - 1]
+		"intuitive_genius":
+			g.locations[0].threat = ThreatCard.from_dict({"id": "fixture", "name": "Fixture"})
+			if not t._play(g, card) or not t._do(g, "threat", {"symbol": Sym.HEROIC}):
+				return "keine Heldentat auf die Bedrohung"
+			if int(g.locations[0].threat.progress[Sym.HEROIC]) != 2:
+				return "%d Heldentaten gelegt" % g.locations[0].threat.progress[Sym.HEROIC]
+		"spirit_sight":
+			t._fill(g, 2, 1)
+			t._prefer = [g.locations[2].name]
+			if not t._play(g, card) or not t._do(g, "remote_action", {"symbol": Sym.ATTACK}) or t._thugs(g, 2) != 0:
+				return "Handlanger in %s: %d" % [g.locations[2].name, t._thugs(g, 2)]
+		"cryokinesis":
+			g.villain.location = h.location
+			if not t._play(g, card) or g.villain not in g.stunned:
+				return "Schurke nicht betäubt"
 		_:
 			return "keine Prüfung für " + str(p.op)
 	return ""

@@ -1,0 +1,152 @@
+{
+  "id": "forge",
+  "name": "Forge",
+  "color": "#d4612a",
+  "model": "",
+  "texture": "",
+  "description": "Forge",
+  "aliases": [
+    "Jonathan Silvercloud"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men Gold Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "forge_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/forge/cards/01.webp"
+    },
+    {
+      "id": "forge_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/forge/cards/02.webp"
+    },
+    {
+      "id": "forge_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/forge/cards/03.webp"
+    },
+    {
+      "id": "forge_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/forge/cards/04.webp"
+    },
+    {
+      "id": "forge_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/forge/cards/05.webp"
+    },
+    {
+      "id": "forge_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/forge/cards/06.webp"
+    },
+    {
+      "id": "forge_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/forge/cards/07.webp"
+    },
+    {
+      "id": "forge_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/forge/cards/08.webp"
+    },
+    {
+      "id": "forge_09",
+      "name": "Intuitive Genius",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/forge/cards/09.webp",
+      "special": {
+        "text": "In diesem Zug legst du für jede Heldentat, die du zum Beseitigen von Bedrohungen einsetzt, zwei Heldentaten.",
+        "effects": [
+          {
+            "op": "intuitive_genius"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forge_10",
+      "name": "Intuitive Genius",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/forge/cards/10.webp",
+      "special": {
+        "text": "In diesem Zug legst du für jede Heldentat, die du zum Beseitigen von Bedrohungen einsetzt, zwei Heldentaten.",
+        "effects": [
+          {
+            "op": "intuitive_genius"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forge_11",
+      "name": "Spirit Sight",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/forge/cards/11.webp",
+      "special": {
+        "text": "Wähle einen anderen Ort. In diesem Zug darfst du deine Heldentaten und Angriffe dort einsetzen.",
+        "effects": [
+          {
+            "op": "spirit_sight"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forge_12",
+      "name": "Spirit Sight",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/forge/cards/12.webp",
+      "special": {
+        "text": "Wähle einen anderen Ort. In diesem Zug darfst du deine Heldentaten und Angriffe dort einsetzen.",
+        "effects": [
+          {
+            "op": "spirit_sight"
+          }
+        ]
+      }
+    }
+  ],
+  "portrait_frame": "warm"
+}

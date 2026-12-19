@@ -27,6 +27,7 @@ const RULES := {
 	"fenris": "Fenris Wolf: Ziel von Helas Überlauf und Wiederbelebung (villains/hela.gd).",
 	"ignore_symbol": "Ein Symbol der gespielten Karte entfällt (hero_turn, play_preview).",
 	"hiding_in_plain_sight": "Schaden am Schurken trifft den nächsten Schergen im Uhrzeigersinn (villains/mystique.gd).",
+	"ignores_first_hit": "Dieser Scherge ignoriert in jedem Heldenzug den ersten Treffer (mission_rules).",
 	"illusion": "Ziel der Masterplan-Bewegung \"illusion\" von Loki (villain_rules).",
 	"local_shield": "Steht der Schurke hier, ist er geschützt (villain_plan).",
 	"masterful_fighter": "Der erste Treffer pro Zug entfällt (mission_rules).",

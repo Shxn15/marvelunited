@@ -1,6 +1,6 @@
 # Marvel United – Storyline Heroes
 
-Wählt zwei bis vier der 66 Helden und spielt am selben Rechner gegen einen von **25 Schurken**. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 71 Helden und spielt am selben Rechner gegen einen von **26 Schurken**. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
@@ -41,6 +41,19 @@ Neun Helden (Wolverine, Beast, Cyclops, Jean Grey, Storm, Professor X und die An
 - **Orte:** Sentinel Space Station, Xavier Institute, Genosha, Hangar Bay, Asteroid M, Muir Island, X-Jet, Weapon X Facility.
 
 Vereinfachungen: Senator Kelly gilt nur für Schaden an seinem Ort als Held (nicht für Heldeneffekte wie *Goddess of Weather*). *Protecting the Weaklings* schützt vor dem Ablegen durch die X-Men-Schurken. Die Marker für Kelly, Hunted und Cerebro sind vorläufige Grafiken.
+
+## X-Men Gold Team (Season 2)
+
+Fünf Helden (Archangel, Bishop, Colossus, Forge, Iceman), Sebastian Shaw mit dem Hellfire Club und vier Orte (Chandilar, Krakoa, Limbo, Hellfire Club Building). In der Auswahl stehen sie unter dem Set **X-Men Gold Team** und dem Team **X-Men**, in der Galerie unter **Season 2**.
+
+- **Starthand:** Colossus *Organic Steel Body* (ignoriert in jedem Schurkenzug 1 Schaden, solange die Karte offen liegt).
+- **Bishop:** *Energy Absorption* ignoriert 1 Schaden bis zum nächsten Zug; *Energy Resistance* hält Schaden ab, der von einem Nachbarort ausgeht (Ort des auslösenden Effekts).
+- **Forge:** *Intuitive Genius* legt pro Heldentat auf eine Bedrohung zwei; *Spirit Sight* erlaubt Heldentaten und Angriffe an einem gewählten anderen Ort.
+- **Iceman:** *Cryokinesis* betäubt Schurken oder Schergen am Ort: im nächsten Schurkenzug entfällt sein BAM!.
+- **Sebastian Shaw** (2/3/4 Leben): höchstens 1 Schaden pro Heldenzug, wer ihn trifft, erleidet 2 Schaden. Helden mit Krisen spielen zu Zugbeginn eine zufällige Karte und legen dann alle Krisen ab. *Hellfire Club Power* heilt die Schergen oder lässt Schergen mit vollen Leben ihr BAM! wiederholen.
+- **Orte:** Chandilar tauscht einen Aktionsmarker gegen zwei, Krakoa versetzt alle Helden des Ortes, Limbo verzögert den Schurken für 2 Handkarten, Hellfire Club Building besiegt für 1 Handkarte einen Schergen (zählt nicht als beseitigte Bedrohung).
+
+Der Betäubt-Marker wird bisher nur im Protokoll angezeigt.
 
 ## Red Skull
 
@@ -252,7 +265,7 @@ tests/master_plan_test.gd Kartenbereiche, Decks, Markerwellen und Überläufe
 tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
 tests/mission_effects_test.gd Schergentreffer, Rettungen und grüner Kartenrand
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
-tests/replay_test.gd     2.139 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
+tests/replay_test.gd     2.202 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
 tests/planner_bot.gd     Planender Test-Bot (probiert Karten und Aktionen aus); planner_bot_test prüft ihn
 tests/balance_report.gd  Balance-Bericht: Siegquoten beider Bots je Schurke und Modus (Ergebnisse in docs/balance.md)
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
@@ -330,7 +343,7 @@ tools/run_tests.sh villains_test sim_test:taskmaster   # einzelne Tests, Argumen
 
 Karten gegen die Originaldrucke: `tests/hero_specials_test.gd` spielt jede der 134 verschiedenen Helden-Spezialfähigkeiten in einer passenden Situation und vergleicht das Ergebnis mit dem gedruckten Kartentext. `python3 tools/check_card_symbols.py` (Pillow) erkennt die Aktionssymbole auf allen Heldenkarten-Scans und meldet jede Abweichung von den Daten. `tests/modes_campaign_test.gd` spielt komplette Infinity-Gauntlet-Kampagnen bis zum Thanos-Finale und Sinister-Six-Partien mit allen Teamgrößen, `tests/solo_mode_test.gd` den Solo-Modus gegen jeden Schurken und `tests/tutorial_test.gd` das Tutorial vom ersten Schritt bis zum Sieg.
 
-Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 2.139 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
+Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 2.202 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
 
 Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.
 

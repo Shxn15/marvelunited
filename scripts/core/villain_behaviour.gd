@@ -171,3 +171,13 @@ func on_villain_turn_end(_g: GameController) -> void:
 ## match here (call g._lose).
 func check_plot(_g: GameController) -> void:
 	pass
+
+
+## How much of `amount` damage the villain takes (after redirects), e.g. a cap per turn.
+func limit_villain_damage(_g: GameController, amount: int) -> int:
+	return amount
+
+
+## The villain took `amount` damage.
+func on_villain_damaged(_g: GameController, _amount: int) -> void:
+	pass

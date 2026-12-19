@@ -34,6 +34,7 @@ static func start(g: GameController) -> void:
 		g.turn_started.emit(h.id, h.name)
 	h.invulnerable = false
 	h.guards.clear()
+	g.effect_location = -1
 	for hook: Callable in g.effects.hooks("turn_start"):
 		hook.call(g, h)
 	g.log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
@@ -76,7 +77,7 @@ static func draw_for_turn(g: GameController) -> void:
 	g.phase = GameController.Phase.HERO_PLAY
 	var loc: LocationState = g.locations[h.location]
 	g.turn["no_sharing"] = loc.has_passive("no_sharing")
-	if g.gauntlet.random_cards or (g.villain.hero_crisis_play == "random" and g.crisis_tokens.has(h)):
+	if g.gauntlet.random_cards or (g.villain.hero_crisis_play in ["random", "random_all"] and g.crisis_tokens.has(h)):
 		g._add_steps([g._random_card])
 	if not g.solo_mode() and not g.villain.threats_before_draw and _starts_on_threat(loc):
 		g._add_steps([g._trigger_threat.bind(loc)])
@@ -93,6 +94,8 @@ static func random_card(g: GameController) -> void:
 	g._play_card(pick)
 	if g.villain.hero_crisis_play == "random":
 		g.remove_crisis(h)
+	elif g.villain.hero_crisis_play == "random_all" and g.crisis_tokens.erase(h):
+		g.log_msg("  %s legt alle Krisenmarker ab." % h.name)
 
 
 static func play_card(g: GameController, index: int) -> void:
