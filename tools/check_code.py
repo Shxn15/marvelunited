@@ -12,6 +12,8 @@
    Basic ops any card could use are listed in GENERIC_OPS.
 5. No GDScript file is longer than MAX_LINES; files above WARN_LINES are listed as a
    reminder to split them (a module, a rule file or a view layer) before they grow.
+6. A script that calls an engine callback such as _process() directly declares it
+   itself: Godot may refuse to compile a call to a callback only a subclass defines.
 
 Usage: python3 tools/check_code.py   (exit code 1 lists every violation)
 """
@@ -134,6 +136,25 @@ def single_character_ops_in_shared_files() -> list[str]:
     return problems
 
 
+CALLBACKS = ("_process", "_physics_process", "_ready", "_input", "_unhandled_input", "_draw", "_gui_input")
+CALLBACK_CALL = re.compile(r"(?<![\w.])(" + "|".join(CALLBACKS) + r")\(")
+
+
+def undeclared_callback_calls() -> list[str]:
+    problems = []
+    for folder in SOURCE_DIRS[:2]:
+        for path in sorted((ROOT / folder).rglob("*.gd")):
+            text = path.read_text(encoding="utf-8")
+            for number, line in enumerate(text.splitlines(), 1):
+                code = line.split("#", 1)[0]
+                if re.match(r"\s*(static\s+)?func\s", code):
+                    continue
+                for name in CALLBACK_CALL.findall(code):
+                    if not re.search(rf"^(static\s+)?func\s+{name}\(", text, re.M):
+                        problems.append(f"{path.relative_to(ROOT)}:{number}: calls {name}() without declaring it in this script")
+    return problems
+
+
 MAX_LINES = 600
 WARN_LINES = 540
 
@@ -156,7 +177,7 @@ def main() -> int:
     for note in notes:
         print(note)
     problems = (untyped_signatures() + unregistered_tests() + character_special_cases()
-                + single_character_ops_in_shared_files() + too_long)
+                + single_character_ops_in_shared_files() + undeclared_callback_calls() + too_long)
     for problem in problems:
         print(problem)
     if problems:
