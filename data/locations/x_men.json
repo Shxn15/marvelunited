@@ -1,0 +1,106 @@
+[
+  {
+    "id": "sentinel_space_station",
+    "name": "Sentinel Space Station",
+    "expansion": "X-Men",
+    "season": "Season 2",
+    "slots": 3,
+    "start": ["thug"],
+    "texture": "res://assets/textures/locations/sentinel_space_station.webp",
+    "end_of_turn": {
+      "text": "Lege 1 Handkarte unter dein Deck, um 1 Handkarte mit einer deiner offenen Storyline-Karten zu tauschen.",
+      "effects": [{"op": "swap_storyline", "discard": true}]
+    }
+  },
+  {
+    "id": "xavier_institute",
+    "name": "Xavier Institute for Higher Learning",
+    "expansion": "X-Men",
+    "season": "Season 2",
+    "slots": 5,
+    "start": ["civilian", "civilian", "thug"],
+    "texture": "res://assets/textures/locations/xavier_institute.webp",
+    "end_of_turn": {
+      "text": "Ziehe Karten, bis du 3 Handkarten hast.",
+      "effects": [{"op": "draw_to", "amount": 3}]
+    }
+  },
+  {
+    "id": "genosha",
+    "name": "Genosha",
+    "expansion": "X-Men",
+    "season": "Season 2",
+    "slots": 5,
+    "start": ["civilian", "civilian", "thug"],
+    "texture": "res://assets/textures/locations/genosha.webp",
+    "end_of_turn": {
+      "text": "Rette 1 Zivilisten an diesem Ort.",
+      "effects": [{"op": "rescue_civilians", "amount": 1, "where": "here"}]
+    }
+  },
+  {
+    "id": "hangar_bay",
+    "name": "Hangar Bay",
+    "expansion": "X-Men",
+    "season": "Season 2",
+    "slots": 4,
+    "start": ["civilian", "thug"],
+    "texture": "res://assets/textures/locations/hangar_bay.webp",
+    "end_of_turn": {
+      "text": "Erhalte 1 Bewegungs-, Heldentat- oder Angriffsmarker.",
+      "effects": [{"op": "gain_token_choice", "symbols": ["move", "heroic", "attack"]}]
+    }
+  },
+  {
+    "id": "asteroid_m",
+    "name": "Asteroid M",
+    "expansion": "X-Men",
+    "season": "Season 2",
+    "slots": 4,
+    "start": ["civilian", "thug"],
+    "texture": "res://assets/textures/locations/asteroid_m.webp",
+    "end_of_turn": {
+      "text": "Füge einem Handlanger oder Schergen an einem beliebigen Ort 1 Schaden zu.",
+      "effects": [{"op": "strike_anywhere"}]
+    }
+  },
+  {
+    "id": "muir_island",
+    "name": "Muir Island (Mutant Research Center)",
+    "expansion": "X-Men",
+    "season": "Season 2",
+    "slots": 3,
+    "start": ["civilian"],
+    "texture": "res://assets/textures/locations/muir_island.webp",
+    "end_of_turn": {
+      "text": "Ein anderer Held an diesem oder einem Nachbarort zieht 1 Karte.",
+      "effects": [{"op": "nearby_other_draw"}]
+    }
+  },
+  {
+    "id": "x_jet",
+    "name": "X-Jet",
+    "expansion": "X-Men",
+    "season": "Season 2",
+    "slots": 3,
+    "start": ["civilian"],
+    "texture": "res://assets/textures/locations/x_jet.webp",
+    "end_of_turn": {
+      "text": "Bewege dich zu einem beliebigen anderen Ort.",
+      "effects": [{"op": "move_hero", "where": "choose_any"}]
+    }
+  },
+  {
+    "id": "weapon_x_facility",
+    "name": "Weapon X Facility",
+    "expansion": "X-Men",
+    "season": "Season 2",
+    "slots": 4,
+    "start": ["thug", "thug"],
+    "texture": "res://assets/textures/locations/weapon_x_facility.webp",
+    "end_of_turn": {
+      "text": "Lege 1 Handkarte unter dein Deck und erhalte 2 Angriffsmarker.",
+      "effects": [{"op": "discard_for_attack", "amount": 2}]
+    }
+  }
+]

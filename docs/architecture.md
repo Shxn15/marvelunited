@@ -68,6 +68,7 @@ scripts/view/            presentation: board, HUD, menus, animations
   tutorial/              tutorial coach: stages each step with training commands, frames the HUD
   rules/                 rule book: chapters and terms (data/rules.json), villain rules, search
   glossary.gd            explains the rule-book terms found in card, threat and location texts
+  villain_markers.gd     tokens a villain's rules put on tiles and pawns (VillainBehaviour.board_markers)
   replay/                replay viewer: plays a recorded match (GameState.spectator locks input)
   menu/online_lobby.gd   prepared online lobby (no connection yet)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
@@ -144,7 +145,7 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 | Check | What it guards |
 | --- | --- |
 | `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases, no single-character op in a shared file |
-| `tests/replay_test.gd` | 1,887 seeded bot games (all villains, paced and unpaced, Gauntlet) must match `tests/replay_expected.txt` exactly |
+| `tests/replay_test.gd` | 2,139 seeded bot games (all villains, paced and unpaced, Gauntlet; Season 2 villains last) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
 | `tests/state_codec_test.gd` | a saved full state (StateCodec) restores to a table that plays on identically, for every villain, solo and Gauntlet |
 | `tests/restart_test.gd` | restart and return to the menu during the villain's animation: no script error, the new match starts |

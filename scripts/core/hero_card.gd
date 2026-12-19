@@ -10,6 +10,8 @@ var symbols: Array = []
 var special_text := ""
 var special_effects: Array = []
 var art := ""  # Kartenfront mit Aktionsstreifen
+## "Starting Hand" on the back: the card lies on top of the deck after shuffling.
+var starting_hand := false
 
 
 static func from_dict(d: Dictionary, p_owner_id: String) -> HeroCard:
@@ -22,6 +24,7 @@ static func from_dict(d: Dictionary, p_owner_id: String) -> HeroCard:
 	c.special_text = str(special.get("text", ""))
 	c.special_effects = special.get("effects", []).duplicate(true)
 	c.art = str(d.get("art", ""))
+	c.starting_hand = bool(d.get("starting_hand", false))
 	return c
 
 

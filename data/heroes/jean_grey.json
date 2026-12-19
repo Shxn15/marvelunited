@@ -1,0 +1,154 @@
+{
+  "id": "jean_grey",
+  "name": "Jean Grey",
+  "color": "#d8452f",
+  "model": "",
+  "texture": "",
+  "description": "Jean Grey",
+  "aliases": [
+    "Marvel Girl",
+    "Phoenix"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "jean_grey_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/01.webp"
+    },
+    {
+      "id": "jean_grey_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/02.webp"
+    },
+    {
+      "id": "jean_grey_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/03.webp"
+    },
+    {
+      "id": "jean_grey_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/04.webp"
+    },
+    {
+      "id": "jean_grey_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/05.webp"
+    },
+    {
+      "id": "jean_grey_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/06.webp"
+    },
+    {
+      "id": "jean_grey_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/07.webp"
+    },
+    {
+      "id": "jean_grey_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/08.webp"
+    },
+    {
+      "id": "jean_grey_09",
+      "name": "Major Telekinesis",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/09.webp",
+      "special": {
+        "text": "Eine Heldentat und ein Angriff, beliebig verteilt auf deinen Ort und die Nachbarorte.",
+        "effects": [
+          {
+            "op": "major_telekinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jean_grey_10",
+      "name": "Major Telekinesis",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/10.webp",
+      "special": {
+        "text": "Eine Heldentat und ein Angriff, beliebig verteilt auf deinen Ort und die Nachbarorte.",
+        "effects": [
+          {
+            "op": "major_telekinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jean_grey_11",
+      "name": "Telepathy",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/11.webp",
+      "special": {
+        "text": "Tausche die vorherige Heldenkarte in der Storyline mit einer beliebigen anderen Heldenkarte in der Storyline.",
+        "effects": [
+          {
+            "op": "swap_previous_story"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jean_grey_12",
+      "name": "Telepathy",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/jean_grey/cards/12.webp",
+      "special": {
+        "text": "Tausche die vorherige Heldenkarte in der Storyline mit einer beliebigen anderen Heldenkarte in der Storyline.",
+        "effects": [
+          {
+            "op": "swap_previous_story"
+          }
+        ]
+      }
+    }
+  ],
+  "portrait_frame": "warm"
+}

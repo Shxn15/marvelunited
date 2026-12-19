@@ -69,6 +69,8 @@ func plays_on_reveal(op: String) -> bool:
 ##   "cover"     handler(game, hero, amount) -> bool  another hero may take the damage
 ##   "dodge"     handler(game, hero, amount) -> bool  the hit hero avoids or redirects it
 ##   "last_card" handler(game, hero) -> bool          the last hand card cannot be forced away
+##   "civilian"  handler(game, location, amount) -> bool  civilians about to be discarded
+##               there (amount < 0 = all) are offered protection; true = it handles the discard
 ## A handler that returns true has dealt with the damage (usually by queueing
 ## game._guard_step(hero, amount, id), which calls `step`). Lower priority runs first.
 ## Heroes carry their active guards in HeroState.guards until their next turn.
@@ -86,6 +88,8 @@ func guards(stage: String) -> Array:
 ##   "turn_start"  fn(game, hero)
 ##   "card_played" fn(game, hero, card)      after the play is logged, before on-play effects
 ##   "turn_end"    fn(game, hero, played)    before the last-card K.O. check
+##   "hero_moved"  fn(game, hero, origin, destination)  after any hero move
+##   "villain_turn_end" fn(game)              after a regular villain turn and its extra plans
 func register_hook(event: String, fn: Callable) -> void:
 	if not _hooks.has(event):
 		_hooks[event] = []

@@ -1,6 +1,6 @@
 # Marvel United – Storyline Heroes
 
-Wählt zwei bis vier der 57 Helden und spielt am selben Rechner gegen einen von **21 Schurken**. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 66 Helden und spielt am selben Rechner gegen einen von **25 Schurken**. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
@@ -27,6 +27,20 @@ Die Schurkenregeln folgen den Karten und Dashboards. Ergänzende Klärungen zu K
 **Leertaste** überspringt jeweils die aktuelle Einblendung oder den aktuellen Schritt mit seinen Animationen. Der nächste läuft in normalem Tempo. Halten überspringt keine weiteren Schritte. Bei einer Entscheidung bleibt die Karte sichtbar, bis ihr gewählt habt.
 
 **Kartenstapel** · Unten links liegt das Schurkendeck, rechts liegen die zwei bis vier Heldendecks in Zugreihenfolge. Mit den beiden Pfeilen klappt ihr die Seiten unabhängig voneinander ein und aus. Haltet die Maus über einen Stapel, um den Namen und die verbleibende Kartenanzahl zu sehen.
+
+## X-Men (Season 2)
+
+Neun Helden (Wolverine, Beast, Cyclops, Jean Grey, Storm, Professor X und die Anti-Helden Magneto, Mystique und Juggernaut), vier Schurken und acht Orte aus *Marvel United: X-Men*. In der Auswahl stehen sie unter dem Set **X-Men** und den Teams **X-Men** bzw. **Brotherhood of Mutants**, in der Galerie unter **Season 2**.
+
+- **Starthand:** Karten mit „Starting Hand“ auf der Rückseite liegen nach dem Mischen oben und sind sicher in der ersten Hand: Wolverine *Healing Factor*, Mystique beide *Metamorph*, Juggernaut *Protecting the Weaklings* (auch im Solomodus).
+- **Schergen mit „#Helden + X“** (Avalanche, Pyro, Toad, Destiny) erhalten ihre Lebenspunkte je nach Heldenzahl (`"health": {"base": 2, "per_hero": 1}`).
+- **Sabretooth:** Der Startspieler ist gejagt (Zielscheibe am Sockel, „ZIEL“ im HUD). Wird der Gejagte K.O., wandert der Marker vor dem BAM! weiter; kommt er beim Startspieler an, verliert ihr (zu zweit erst beim zweiten Mal). Jeder andere K.O. legt zusätzlich einen Masterplan verdeckt an. *Regenerative Factor* heilt am Ende seiner Züge.
+- **Juggernaut:** BAM! trifft alle Helden an den Orten, die er in diesem Zug verlassen, betreten oder durchquert hat. K.O. und Überlauf legen einen Masterplan verdeckt an. *Crimson Cosmo Armor* holt eine beseitigte *Avatar of Cyttorak* zurück; *Seal of Cyttorak* macht Spezialeffekte leer.
+- **Magneto:** Zu Beginn jedes Schurkenzugs kommt ein Zivilist an den gegenüberliegenden Ort; ist kein Zivilist mehr auf dem Brett, verliert ihr. **Cerebro benutzen** ersetzt die Rettungsmission: Heldentat + Bewegung im selben Zug legen ein Markerpaar (3 Paare). *Magneto's Helmet* hebt Spezialeffekte bis zum nächsten Schurkenzug auf.
+- **Mystique:** **Senator Kelly** (Marker am Ort) startet bei den Helden. Ein Held an seinem Ort fängt Schaden für ihn ab und darf ihn beim Bewegen mitnehmen; erleidet er Schaden, verliert ihr. K.O. und Überlauf schieben ihn gegen den Uhrzeigersinn und legen einen Masterplan verdeckt an; *Master Assassination* führt Mystique zu ihm.
+- **Orte:** Sentinel Space Station, Xavier Institute, Genosha, Hangar Bay, Asteroid M, Muir Island, X-Jet, Weapon X Facility.
+
+Vereinfachungen: Senator Kelly gilt nur für Schaden an seinem Ort als Held (nicht für Heldeneffekte wie *Goddess of Weather*). *Protecting the Weaklings* schützt vor dem Ablegen durch die X-Men-Schurken. Die Marker für Kelly, Hunted und Cerebro sind vorläufige Grafiken.
 
 ## Red Skull
 
@@ -238,7 +252,7 @@ tests/master_plan_test.gd Kartenbereiche, Decks, Markerwellen und Überläufe
 tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
 tests/mission_effects_test.gd Schergentreffer, Rettungen und grüner Kartenrand
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
-tests/replay_test.gd     1.887 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
+tests/replay_test.gd     2.139 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
 tests/planner_bot.gd     Planender Test-Bot (probiert Karten und Aktionen aus); planner_bot_test prüft ihn
 tests/balance_report.gd  Balance-Bericht: Siegquoten beider Bots je Schurke und Modus (Ergebnisse in docs/balance.md)
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
@@ -316,7 +330,7 @@ tools/run_tests.sh villains_test sim_test:taskmaster   # einzelne Tests, Argumen
 
 Karten gegen die Originaldrucke: `tests/hero_specials_test.gd` spielt jede der 134 verschiedenen Helden-Spezialfähigkeiten in einer passenden Situation und vergleicht das Ergebnis mit dem gedruckten Kartentext. `python3 tools/check_card_symbols.py` (Pillow) erkennt die Aktionssymbole auf allen Heldenkarten-Scans und meldet jede Abweichung von den Daten. `tests/modes_campaign_test.gd` spielt komplette Infinity-Gauntlet-Kampagnen bis zum Thanos-Finale und Sinister-Six-Partien mit allen Teamgrößen, `tests/solo_mode_test.gd` den Solo-Modus gegen jeden Schurken und `tests/tutorial_test.gd` das Tutorial vom ersten Schritt bis zum Sieg.
 
-Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 1.887 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
+Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 2.139 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
 
 Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.
 
@@ -369,7 +383,7 @@ Das Spiel startet mit einem Hauptmenü:
 
 **Online:** eine vorbereitete Lobby im Stil des Hauptmenüs (Profil mit Spielername, offene Lobbys, eigene Lobby mit vier Plätzen, Chat). Sie verbindet sich noch nicht; die Knöpfe dafür sind deaktiviert. Aktionen sind schon heute einfache Dictionaries (`GameController.perform`), die ein Server weiterreichen kann.
 
-**Galerie:** im Stil des Hauptmenüs, in Türkis. Oben wechselst du zwischen Helden und Schurken und suchst nach Namen, links filterst du nach Season (**Alle**, **Season 1**; ein Charakter-JSON kann mit `"season"` eine andere nennen). Der Spot links zeigt die Figur unter dem Mauszeiger groß. Ein Klick öffnet die bekannten Reiter (Profil, Karten, Ausrüstung bzw. Masterplan, Gefahren, Dashboard, Aufbau). Die Karten kippen unter dem Mauszeiger mit Holo-Schimmer; Spezialkarten zeigen dabei ihren Text auf Deutsch wie im Spiel. Esc führt zurück.
+**Galerie:** im Stil des Hauptmenüs, in Türkis. Oben wechselst du zwischen Helden und Schurken und suchst nach Namen, links filterst du nach Season (**Alle**, **Season 1**, **Season 2** mit den X-Men, **Season 3**; ein Charakter-JSON kann mit `"season"` eine andere nennen). Der Spot links zeigt die Figur unter dem Mauszeiger groß. Ein Klick öffnet die bekannten Reiter (Profil, Karten, Ausrüstung bzw. Masterplan, Gefahren, Dashboard, Aufbau). Die Karten kippen unter dem Mauszeiger mit Holo-Schimmer; Spezialkarten zeigen dabei ihren Text auf Deutsch wie im Spiel. Esc führt zurück.
 
 **Einstellungen:** ein Fenster mit fünf Reitern – Anzeige, Audio, Kamera, Spieltisch, Spielhilfen (die früheren WIP-Einstellungen). Änderungen gelten sofort, nur Fenstermodus und Auflösung warten auf **Übernehmen**. Im Spiel wirken Kamera- und Spieltisch-Einstellungen direkt aufs Brett.
 

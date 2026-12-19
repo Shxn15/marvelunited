@@ -1,0 +1,169 @@
+{
+  "id": "juggernaut_hero",
+  "name": "Juggernaut",
+  "color": "#c2542b",
+  "model": "",
+  "texture": "",
+  "description": "Juggernaut",
+  "aliases": [
+    "Cain Marko"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "juggernaut_hero_01",
+      "name": "Double Agent Juggernaut",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/01.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt: Betrittst du in deinem Zug einen Ort mit einem Schergen, darfst du die oberste Masterplan-Karte aufdecken.",
+        "effects": [
+          {
+            "op": "double_agent"
+          }
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_hero_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/02.webp"
+    },
+    {
+      "id": "juggernaut_hero_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/03.webp"
+    },
+    {
+      "id": "juggernaut_hero_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/04.webp"
+    },
+    {
+      "id": "juggernaut_hero_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/05.webp"
+    },
+    {
+      "id": "juggernaut_hero_06",
+      "name": "Protecting the Weaklings",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/06.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt: Soll ein Zivilist an deinem Ort abgelegt werden, darfst du stattdessen 1 Schaden erleiden.",
+        "effects": [
+          {
+            "op": "protect_weaklings"
+          }
+        ]
+      },
+      "starting_hand": true
+    },
+    {
+      "id": "juggernaut_hero_07",
+      "name": "Charge",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/07.webp",
+      "special": {
+        "text": "Bewegung, danach ein Angriff.",
+        "effects": [
+          {
+            "op": "charge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_hero_08",
+      "name": "Charge",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/08.webp",
+      "special": {
+        "text": "Bewegung, danach ein Angriff.",
+        "effects": [
+          {
+            "op": "charge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_hero_09",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/09.webp"
+    },
+    {
+      "id": "juggernaut_hero_10",
+      "name": "Juggernaut Armor",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/10.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_hero_11",
+      "name": "Juggernaut Armor",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/11.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_hero_12",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/juggernaut_hero/cards/12.webp"
+    }
+  ],
+  "portrait_frame": "warm"
+}

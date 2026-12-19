@@ -1,0 +1,163 @@
+{
+  "id": "beast",
+  "name": "Beast",
+  "color": "#2f6fb5",
+  "model": "",
+  "texture": "",
+  "description": "Beast",
+  "aliases": [
+    "Hank McCoy",
+    "Henry McCoy"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "beast_01",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/beast/cards/01.webp"
+    },
+    {
+      "id": "beast_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/beast/cards/02.webp"
+    },
+    {
+      "id": "beast_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/beast/cards/03.webp"
+    },
+    {
+      "id": "beast_04",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast/cards/04.webp"
+    },
+    {
+      "id": "beast_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast/cards/05.webp"
+    },
+    {
+      "id": "beast_06",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast/cards/06.webp"
+    },
+    {
+      "id": "beast_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/beast/cards/07.webp"
+    },
+    {
+      "id": "beast_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/beast/cards/08.webp"
+    },
+    {
+      "id": "beast_09",
+      "name": "Regenerating Factor",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast/cards/09.webp",
+      "special": {
+        "text": "Du darfst Karten ziehen, bis du 3 auf der Hand hast.",
+        "effects": [
+          {
+            "op": "draw_to_hand_size",
+            "limit": 3,
+            "title": "Regenerating Factor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "beast_10",
+      "name": "Regenerating Factor",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/beast/cards/10.webp",
+      "special": {
+        "text": "Du darfst Karten ziehen, bis du 3 auf der Hand hast.",
+        "effects": [
+          {
+            "op": "draw_to_hand_size",
+            "limit": 3,
+            "title": "Regenerating Factor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "beast_11",
+      "name": "Genius Intelligence",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast/cards/11.webp",
+      "special": {
+        "text": "In diesem Zug darfst du Heldentat-Symbole als Joker behandeln.",
+        "effects": [
+          {
+            "op": "treat_as_wild",
+            "symbol": "heroic",
+            "title": "Genius Intelligence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "beast_12",
+      "name": "Genius Intelligence",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast/cards/12.webp",
+      "special": {
+        "text": "In diesem Zug darfst du Heldentat-Symbole als Joker behandeln.",
+        "effects": [
+          {
+            "op": "treat_as_wild",
+            "symbol": "heroic",
+            "title": "Genius Intelligence"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -102,7 +102,7 @@ func _check_invariants(game: GameController) -> void:
 		for index in loc.marked_slots:
 			assert(loc.tokens[index] == Sym.CIVILIAN)
 	for h in game.heroes:
-		var total: int = h.hand.size() + h.deck.size()
+		var total: int = h.hand.size() + h.deck.size() + h.removed.size()
 		for e in game.storyline:
 			if e["type"] == "hero" and e["hero"] == h:
 				total += 1

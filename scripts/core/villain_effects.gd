@@ -19,6 +19,7 @@ const VILLAIN_RULES := [
 	preload("res://scripts/core/villains/killmonger.gd"),
 	preload("res://scripts/core/villains/kingpin.gd"),
 	preload("res://scripts/core/villains/loki.gd"),
+	preload("res://scripts/core/villains/magneto.gd"),
 	preload("res://scripts/core/villains/modok.gd"),
 	preload("res://scripts/core/villains/proxima_midnight.gd"),
 	preload("res://scripts/core/villains/red_skull.gd"),

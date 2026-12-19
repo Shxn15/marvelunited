@@ -38,9 +38,12 @@ func _run() -> void:
 	assert(g.tiles.has(all_heroes.back()))
 	# Let the portraits requested by the scroll finish loading.
 	await create_timer(1.5).timeout
-	assert(g.season_buttons.size() == 2 and g.season_buttons[0].button_pressed)
+	assert(g.season_buttons.size() == 3 and g.season_buttons[0].button_pressed)
 	g.season_buttons[1].pressed.emit()
-	assert(g.season == "Season 1" and g.shown_ids.size() == g._ids(false, "").size())
+	assert(g.season == "Season 1" and g.shown_ids.size() == g._ids(false, "Season 1").size())
+	g.season_buttons[2].pressed.emit()
+	assert(g.season == "Season 2" and g.shown_ids.size() == 9)
+	g.season_buttons[1].pressed.emit()
 	assert(RosterCatalog.season({"season": "Season 2"}) == "Season 2" and RosterCatalog.season({}) == "Season 1")
 	g._search.text = "iron"
 	g._search.text_changed.emit("iron")

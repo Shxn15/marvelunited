@@ -7,6 +7,7 @@ extends RefCounted
 ## here first. source() finds the card for texts, so rule code names no card.
 
 const RULES := {
+	"blank_specials": "Wer hier den Zug beginnt, spielt seine Karte ohne Spezialeffekt (hero_turn, game_state).",
 	"block_civilian": "Gerettete Zivilisten zählen nicht für die Mission (mission_rules).",
 	"block_thug": "Besiegte Handlanger zählen nicht für die Mission (mission_rules).",
 	"broken_illusion": "Erst mit dieser Bedrohung kann Mysterio Schaden erleiden (villains/mysterio.gd).",
@@ -25,6 +26,7 @@ const RULES := {
 	"face_down": "Karten werden hier verdeckt gespielt (hero_turn, play_preview, villains/modok.gd).",
 	"fenris": "Fenris Wolf: Ziel von Helas Überlauf und Wiederbelebung (villains/hela.gd).",
 	"ignore_symbol": "Ein Symbol der gespielten Karte entfällt (hero_turn, play_preview).",
+	"hiding_in_plain_sight": "Schaden am Schurken trifft den nächsten Schergen im Uhrzeigersinn (villains/mystique.gd).",
 	"illusion": "Ziel der Masterplan-Bewegung \"illusion\" von Loki (villain_rules).",
 	"local_shield": "Steht der Schurke hier, ist er geschützt (villain_plan).",
 	"masterful_fighter": "Der erste Treffer pro Zug entfällt (mission_rules).",

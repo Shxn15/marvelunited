@@ -401,6 +401,9 @@ static func move_hero(g: GameController, h: HeroState, to: int, note := "") -> v
 	h.location = to
 	g.log_msg("  %s bewegt sich nach %s%s." % [h.name, g.locations[to].name, note])
 	HeroEffects.on_hero_moved(g, h, origin, to)
+	g.villain.behaviour.on_hero_moved(g, h, origin, to)
+	for hook: Callable in g.effects.hooks("hero_moved"):
+		hook.call(g, h, origin, to)
 
 
 static func _action_reaches(g: GameController, target: int, symbol: String, kind: String) -> bool:

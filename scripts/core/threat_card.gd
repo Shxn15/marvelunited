@@ -28,14 +28,16 @@ var cleared := false
 var art := ""
 
 
-static func from_dict(d: Dictionary) -> ThreatCard:
+## health: a number, or {"base": b, "per_hero": p} for b + p × heroes (Henchmen like
+## Avalanche: "#heroes + 2"). hero_count 0 counts only the base.
+static func from_dict(d: Dictionary, hero_count := 0) -> ThreatCard:
 	var t := ThreatCard.new()
 	t.id = str(d.get("id", ""))
 	t.name = str(d.get("name", t.id))
 	t.heroic_cost = int(d.get("heroic_cost", 0))
 	t.henchman = bool(d.get("henchman", false))
 	if t.henchman:
-		t.requirements = {Sym.ATTACK: int(d.get("health", 1))}
+		t.requirements = {Sym.ATTACK: health_for(d.get("health", 1), hero_count)}
 	else:
 		t.requirements = d.get("requirements", {Sym.HEROIC: 3}).duplicate()
 	for k in t.requirements.keys():
@@ -46,6 +48,12 @@ static func from_dict(d: Dictionary) -> ThreatCard:
 	t.passives = d.get("passives", []).duplicate()
 	t.art = str(d.get("art", ""))
 	return t
+
+
+static func health_for(value: Variant, hero_count: int) -> int:
+	if value is Dictionary:
+		return maxi(1, int(value.get("base", 0)) + int(value.get("per_hero", 0)) * hero_count)
+	return int(value)
 
 
 func is_active() -> bool:

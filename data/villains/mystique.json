@@ -1,0 +1,320 @@
+{
+  "id": "mystique",
+  "name": "Mystique",
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "color": "#3c8fb0",
+  "dashboard": "res://assets/textures/mystique/dashboard.webp",
+  "dashboard_back": "res://assets/textures/mystique/dashboard_back.webp",
+  "back": "res://assets/textures/mystique/back.webp",
+  "description": "Senator Kelly gilt als Held: Ein Held an seinem Ort fängt Schaden für ihn ab und kann ihn beim Bewegen mitnehmen. Erleidet er Schaden, verliert ihr.",
+  "setup_text": "Senator Kelly startet am Ort der Helden.",
+  "ko_text": "Bei K.O. kein BAM!: Senator Kelly geht 1 Ort gegen den Uhrzeigersinn, ein Masterplan wird verdeckt angelegt.",
+  "health": {
+    "2": 4,
+    "3": 6,
+    "4": 9
+  },
+  "bam": {
+    "text": "1 Held an Mystiques Ort erleidet 2 Schaden.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Senator Kelly geht 1 Ort gegen den Uhrzeigersinn. Ein Masterplan wird verdeckt angelegt.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "mystique_1",
+      "name": "Mystique",
+      "art": "res://assets/textures/mystique/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mystique_2",
+      "name": "Mystique",
+      "art": "res://assets/textures/mystique/2.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mystique_3",
+      "name": "Mystique",
+      "art": "res://assets/textures/mystique/3.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "mystique_4",
+      "name": "Mystique",
+      "art": "res://assets/textures/mystique/4.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mystique_5",
+      "name": "Metamorph",
+      "art": "res://assets/textures/mystique/5.webp",
+      "move": 3,
+      "bam": true,
+      "special": {
+        "text": "1 Zivilist an jeden Ort ohne Zivilisten. Bis zum nächsten Schurkenzug trifft Schaden an Mystique den nächsten Schergen im Uhrzeigersinn (falls vorhanden).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "metamorph"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mystique_6",
+      "name": "Metamorph",
+      "art": "res://assets/textures/mystique/6.webp",
+      "move": 3,
+      "bam": true,
+      "special": {
+        "text": "1 Zivilist an jeden Ort ohne Zivilisten. Bis zum nächsten Schurkenzug trifft Schaden an Mystique den nächsten Schergen im Uhrzeigersinn (falls vorhanden).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "metamorph"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mystique_7",
+      "name": "Mystique",
+      "art": "res://assets/textures/mystique/7.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "mystique_8",
+      "name": "Mystique",
+      "art": "res://assets/textures/mystique/8.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mystique_9",
+      "name": "Master Assassination",
+      "art": "res://assets/textures/mystique/9.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Master Assassination · Zum Ort von Senator Kelly."
+    },
+    {
+      "id": "mystique_10",
+      "name": "Master Assassination",
+      "art": "res://assets/textures/mystique/10.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Master Assassination · Zum Ort von Senator Kelly."
+    },
+    {
+      "id": "mystique_11",
+      "name": "Master Assassination",
+      "art": "res://assets/textures/mystique/11.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Master Assassination · Zum Ort von Senator Kelly."
+    },
+    {
+      "id": "mystique_12",
+      "name": "Master Assassination",
+      "art": "res://assets/textures/mystique/12.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Master Assassination · Zum Ort von Senator Kelly."
+    }
+  ],
+  "threats": [
+    {
+      "id": "hiding_in_plain_sight_1",
+      "name": "Hiding in Plain Sight",
+      "art": "res://assets/textures/mystique/threat1.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, trifft Schaden an Mystique den nächsten Schergen im Uhrzeigersinn (falls vorhanden).",
+      "passives": [
+        "hiding_in_plain_sight"
+      ]
+    },
+    {
+      "id": "hiding_in_plain_sight_2",
+      "name": "Hiding in Plain Sight",
+      "art": "res://assets/textures/mystique/threat2.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, trifft Schaden an Mystique den nächsten Schergen im Uhrzeigersinn (falls vorhanden).",
+      "passives": [
+        "hiding_in_plain_sight"
+      ]
+    },
+    {
+      "id": "mystique_avalanche",
+      "name": "Avalanche",
+      "art": "res://assets/textures/mystique/threat3.webp",
+      "trigger": "bam",
+      "text": "BAM!: Lege 1 Zivilisten hier und an jedem Nachbarort ab. An jedem dieser Orte ohne Zivilisten erleidet 1 Held 1 Schaden.",
+      "henchman": true,
+      "health": {
+        "base": 2,
+        "per_hero": 1
+      },
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "avalanche"
+        }
+      ]
+    },
+    {
+      "id": "mystique_destiny",
+      "name": "Destiny",
+      "art": "res://assets/textures/mystique/threat4.webp",
+      "trigger": "villain_arrives",
+      "text": "Kommt Mystique hier an: Senator Kelly geht 1 Ort gegen den Uhrzeigersinn. Die Helden können das verhindern, indem sie einen Masterplan verdeckt anlegen.",
+      "henchman": true,
+      "health": {
+        "base": 1,
+        "per_hero": 1
+      },
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "destiny"
+        }
+      ]
+    },
+    {
+      "id": "mystique_pyro",
+      "name": "Pyro",
+      "art": "res://assets/textures/mystique/threat5.webp",
+      "trigger": "bam",
+      "text": "BAM!: Je 1 Held hier und an jedem Nachbarort erleidet 1 Schaden.",
+      "henchman": true,
+      "health": {
+        "base": 2,
+        "per_hero": 1
+      },
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "pyro"
+        }
+      ]
+    },
+    {
+      "id": "mystique_toad",
+      "name": "Toad",
+      "art": "res://assets/textures/mystique/threat6.webp",
+      "trigger": "bam",
+      "text": "BAM!: Toad springt, wenn möglich, zum nächsten Ort ohne Bedrohung im Uhrzeigersinn. Dann erleidet 1 Held an Toads Ort 1 Schaden.",
+      "henchman": true,
+      "health": {
+        "base": 2,
+        "per_hero": 1
+      },
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "toad"
+        }
+      ]
+    }
+  ]
+}

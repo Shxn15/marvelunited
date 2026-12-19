@@ -41,6 +41,10 @@ var plan_luck_hero: HeroState
 var effect_titles: Dictionary = {}
 var next_spawn_guard: HeroState
 var plan_spawn_guard: HeroState
+## A location the next master plan cannot add civilians or thugs to (-1 = none),
+## chosen when the special is played; plan_spawn_block holds it while that plan resolves.
+var next_spawn_block := -1
+var plan_spawn_block := -1
 var next_psionic_field := false
 var next_bam_cancel := false
 var plan_bam_cancel := false
@@ -147,6 +151,16 @@ func can_damage_villain() -> bool:
 		return false
 	return VillainPlan.can_take_damage(villain_damageable, villain, locations, crisis_tokens) \
 		and (villain.health > 1 or not has_threat_rule("no_win"))
+
+
+## Special effects on hero cards count as blank: on the active hero's tile ("blank_specials",
+## checked when the card is played) or by a villain rule (also lasting storyline effects).
+func specials_blank(hero: HeroState = null) -> bool:
+	if villain.behaviour.blocks_specials(self):
+		return true
+	var h := hero if hero != null else active_hero()
+	return h != null and phase in [Phase.HERO_PLAY, Phase.HERO_ACTIONS] and h == active_hero() \
+		and locations[h.location].has_passive("blank_specials")
 
 
 func has_threat_rule(rule: String) -> bool:

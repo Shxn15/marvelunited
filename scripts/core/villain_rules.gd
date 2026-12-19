@@ -150,7 +150,10 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 			var largest := 0
 			for loc in g.locations:
 				largest = maxi(largest, present(g, loc.index).size())
-			distance = next_location(g, start, func(loc): return present(g, loc.index).size() == largest)
+			distance = next_location(g, start, func(loc): return present(g, loc.index).size() == largest, direction)
+		"marked":
+			var target := v.behaviour.movement_target(g, card)
+			distance = 0 if target < 0 else posmod((target - start) * direction, n)
 		"hunt":
 			var maximum := most_civilians(g)
 			var options := []

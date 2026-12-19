@@ -157,7 +157,7 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 				if loc.threat != null:
 					g.crisis_tokens.erase(loc.threat)
 				loc.hidden_threat = null
-				loc.threat = ThreatCard.from_dict(definitions[n])
+				loc.threat = ThreatCard.from_dict(definitions[n], g.heroes.size())
 		"clear_threat":
 			loc.hidden_threat = null
 			if loc.threat != null:

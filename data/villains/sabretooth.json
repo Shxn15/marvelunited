@@ -1,0 +1,372 @@
+{
+  "id": "sabretooth",
+  "name": "Sabretooth",
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "color": "#d9822b",
+  "dashboard": "res://assets/textures/sabretooth/dashboard.webp",
+  "dashboard_back": "res://assets/textures/sabretooth/dashboard_back.webp",
+  "back": "res://assets/textures/sabretooth/back.webp",
+  "description": "Der Startspieler ist der gejagte Held. Kehrt der Hunted-Marker zu ihm zurück, verliert ihr (bei zwei Helden erst beim zweiten Mal).",
+  "setup_text": "Der Startspieler erhält den Hunted-Marker.",
+  "ko_text": "K.O. des Gejagten: Der Hunted-Marker wandert weiter, dann BAM!. Jeder andere K.O.: BAM! und ein verdeckter Masterplan.",
+  "health": {
+    "2": 5,
+    "3": 7,
+    "4": 10
+  },
+  "bam": {
+    "text": "2 Schaden an 1 Helden an Sabretooths Ort – am gejagten Helden, wenn er dort ist.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Der gejagte Held erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "sabretooth_1",
+      "name": "Regenerative Factor",
+      "art": "res://assets/textures/sabretooth/1.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, erhält Sabretooth am Ende seiner Züge 1 Leben (höchstens bis zum Startwert).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "regenerate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_2",
+      "name": "Regenerative Factor",
+      "art": "res://assets/textures/sabretooth/2.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, erhält Sabretooth am Ende seiner Züge 1 Leben (höchstens bis zum Startwert).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "regenerate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_3",
+      "name": "Sabretooth",
+      "art": "res://assets/textures/sabretooth/3.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_4",
+      "name": "Regenerative Factor",
+      "art": "res://assets/textures/sabretooth/4.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, erhält Sabretooth am Ende seiner Züge 1 Leben (höchstens bis zum Startwert).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "regenerate"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_5",
+      "name": "Sabretooth",
+      "art": "res://assets/textures/sabretooth/5.webp",
+      "move": 0,
+      "bam": true,
+      "direction": -1,
+      "movement": "charge",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_6",
+      "name": "Sabretooth",
+      "art": "res://assets/textures/sabretooth/6.webp",
+      "move": 0,
+      "bam": true,
+      "direction": -1,
+      "movement": "charge",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_7",
+      "name": "Hunter Senses",
+      "art": "res://assets/textures/sabretooth/7.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Hunter Senses · Zum Ort des gejagten Helden.",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_8",
+      "name": "Hunter Senses",
+      "art": "res://assets/textures/sabretooth/8.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Hunter Senses · Zum Ort des gejagten Helden.",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_9",
+      "name": "Hunter Senses",
+      "art": "res://assets/textures/sabretooth/9.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Hunter Senses · Zum Ort des gejagten Helden.",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_10",
+      "name": "Hunter Senses",
+      "art": "res://assets/textures/sabretooth/10.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Hunter Senses · Zum Ort des gejagten Helden.",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_11",
+      "name": "Hunter Senses",
+      "art": "res://assets/textures/sabretooth/11.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Hunter Senses · Zum Ort des gejagten Helden.",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "sabretooth_12",
+      "name": "Hunter Senses",
+      "art": "res://assets/textures/sabretooth/12.webp",
+      "move": 0,
+      "bam": true,
+      "movement": "marked",
+      "movement_text": "Hunter Senses · Zum Ort des gejagten Helden.",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "killing_spree_1",
+      "name": "Killing Spree",
+      "art": "res://assets/textures/sabretooth/threat1.webp",
+      "trigger": "villain_arrives",
+      "text": "Lege alle Zivilisten hier ab. Je 1 Held an beiden Nachbarorten erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "killing_spree"
+        }
+      ]
+    },
+    {
+      "id": "killing_spree_2",
+      "name": "Killing Spree",
+      "art": "res://assets/textures/sabretooth/threat2.webp",
+      "trigger": "villain_arrives",
+      "text": "Lege alle Zivilisten hier ab. Je 1 Held an beiden Nachbarorten erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "killing_spree"
+        }
+      ]
+    },
+    {
+      "id": "killing_spree_3",
+      "name": "Killing Spree",
+      "art": "res://assets/textures/sabretooth/threat3.webp",
+      "trigger": "villain_arrives",
+      "text": "Lege alle Zivilisten hier ab. Je 1 Held an beiden Nachbarorten erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "killing_spree"
+        }
+      ]
+    },
+    {
+      "id": "killing_spree_4",
+      "name": "Killing Spree",
+      "art": "res://assets/textures/sabretooth/threat4.webp",
+      "trigger": "villain_arrives",
+      "text": "Lege alle Zivilisten hier ab. Je 1 Held an beiden Nachbarorten erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "killing_spree"
+        }
+      ]
+    },
+    {
+      "id": "killing_spree_5",
+      "name": "Killing Spree",
+      "art": "res://assets/textures/sabretooth/threat5.webp",
+      "trigger": "villain_arrives",
+      "text": "Lege alle Zivilisten hier ab. Je 1 Held an beiden Nachbarorten erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "killing_spree"
+        }
+      ]
+    },
+    {
+      "id": "killing_spree_6",
+      "name": "Killing Spree",
+      "art": "res://assets/textures/sabretooth/threat6.webp",
+      "trigger": "villain_arrives",
+      "text": "Lege alle Zivilisten hier ab. Je 1 Held an beiden Nachbarorten erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "killing_spree"
+        }
+      ]
+    }
+  ]
+}

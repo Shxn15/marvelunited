@@ -59,7 +59,7 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	# 3) Bedrohungen mischen, je eine pro Ort
 	var threats: Array = []
 	for td in vdef.get("threats", []):
-		threats.append(ThreatCard.from_dict(td))
+		threats.append(ThreatCard.from_dict(td, hero_ids.size()))
 	_shuffle(threats)
 	for i in locations.size():
 		if i < threats.size():
@@ -75,6 +75,7 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 		var h := HeroState.from_dict(db.heroes[hero_ids[i]], i)
 		challenges.prepare_deck(h)
 		h.deck.shuffle(rng)
+		h.starting_hand_on_top()
 		h.location = start_loc
 		if not solo_mode():
 			villain.behaviour.prepare_hand(self, h, int(scenario.get("starting_hand", 3)))
@@ -169,6 +170,8 @@ func process() -> void:
 			break
 	if _collecting_placements and (game_over or not pending.is_empty()):
 		_publish_placements()
+	if not game_over and villain != null and not training_mode():
+		villain.behaviour.check_plot(self)
 	_processing = false
 	changed.emit()
 
@@ -276,6 +279,10 @@ func _resolve_revealed_plan(card: MasterPlanCard) -> void:
 
 func _end_plan() -> void:
 	VillainTurn._end_plan(self)
+
+
+func _villain_turn_end() -> void:
+	VillainTurn.villain_turn_end(self)
 
 
 func _villain_move(card: MasterPlanCard) -> void:

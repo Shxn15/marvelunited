@@ -29,7 +29,7 @@ static func available(game: GameController, loc: LocationState, hero: HeroState)
 		"search_deck":
 			return not hero.deck.is_empty()
 		"swap_storyline":
-			return not hero.hand.is_empty() and not _own_cards(game, hero).is_empty()
+			return hero.hand.size() > (1 if effect.get("discard", false) else 0) and not _own_cards(game, hero).is_empty()
 		"discard_for_crisis":
 			return not hero.hand.is_empty() and not _crisis_targets(game).is_empty()
 		"relocate_tokens":
@@ -92,10 +92,26 @@ static func _own_cards(game: GameController, hero: HeroState) -> Array:
 	return result
 
 
-static func _swap_storyline(game: GameController, _params: Dictionary, ctx: Dictionary) -> void:
+static func _swap_storyline(game: GameController, params: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var targets := _own_cards(game, hero)
 	if targets.is_empty():
+		return
+	if params.get("discard", false):
+		# Sentinel Space Station: a hand card goes under the deck first (optional).
+		if hero.hand.size() < 2:
+			return
+		var options: Array = [{"label":"Nicht tauschen", "value":-1}]
+		for i in hero.hand.size():
+			options.append(_card_option(hero.hand[i], i))
+		var pay := func(i: int):
+			if i < 0:
+				return
+			var card: HeroCard = hero.hand.pop_at(i)
+			hero.deck.put_bottom(card)
+			game.log_msg("  %s legt „%s“ unter das Deck." % [hero.name, card.name])
+			_swap_storyline(game, {}, ctx)
+		game.ask("Welche Handkarte unter das Deck legen, um zu tauschen?", options, pay, hero, "option")
 		return
 	var pick_hand := func(hand_index: int):
 		var swap := func(story_index: int):

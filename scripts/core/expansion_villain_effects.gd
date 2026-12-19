@@ -49,6 +49,21 @@ static func discard(g: GameController, loc: LocationState, token: String, all :=
 	return n
 
 
+## Discards `amount` civilians at `loc` (< 0 = all) unless a hero protects them
+## (EffectLibrary guards, stage "civilian"); the protection resolves the discard itself.
+static func discard_civilians(g: GameController, loc: LocationState, amount: int) -> void:
+	if loc.count(Sym.CIVILIAN) == 0 or amount == 0:
+		return
+	for guard: Dictionary in g.effects.guards("civilian"):
+		if guard.handler.call(g, loc, amount):
+			return
+	if amount < 0:
+		discard(g, loc, Sym.CIVILIAN, true)
+	else:
+		for i in amount:
+			discard(g, loc, Sym.CIVILIAN)
+
+
 static func place_threat(g: GameController, origin: int, passive := "") -> void:
 	var v: VillainState = g.villain
 	var distance := Rules.next_location(g, origin, func(l): return not l.has_active_threat())

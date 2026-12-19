@@ -1,0 +1,162 @@
+{
+  "id": "wolverine",
+  "name": "Wolverine",
+  "color": "#f2b41c",
+  "model": "",
+  "texture": "",
+  "description": "Wolverine",
+  "aliases": [
+    "Logan",
+    "James Howlett"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "wolverine_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/01.webp"
+    },
+    {
+      "id": "wolverine_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/02.webp"
+    },
+    {
+      "id": "wolverine_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/03.webp"
+    },
+    {
+      "id": "wolverine_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/04.webp"
+    },
+    {
+      "id": "wolverine_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/05.webp"
+    },
+    {
+      "id": "wolverine_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/06.webp"
+    },
+    {
+      "id": "wolverine_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/07.webp"
+    },
+    {
+      "id": "wolverine_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/08.webp"
+    },
+    {
+      "id": "wolverine_09",
+      "name": "Healing Factor",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/09.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt: Hast du am Ende eines Schurkenzugs weniger als 3 Handkarten, darfst du 1 Karte ziehen.",
+        "effects": [
+          {
+            "op": "healing_factor"
+          }
+        ]
+      },
+      "starting_hand": true
+    },
+    {
+      "id": "wolverine_10",
+      "name": "Adamantium Claws",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/10.webp",
+      "special": {
+        "text": "Zwei zusätzliche Angriffsaktionen.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wolverine_11",
+      "name": "Adamantium Claws",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/11.webp",
+      "special": {
+        "text": "Zwei zusätzliche Angriffsaktionen.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wolverine_12",
+      "name": "Adamantium Claws",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/wolverine/cards/12.webp",
+      "special": {
+        "text": "Zwei zusätzliche Angriffsaktionen.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 2
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -22,7 +22,8 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
      `season` (`"Season 2"`; ohne Angabe gilt Season 1), optional `portrait_frame: "warm"`.
    - `deck`: zwölf Karten (`count` für Kopien), je `id`, `name`, `symbols`
      (`move`, `attack`, `heroic`, `wild`), `art`, optional `special` mit deutschem `text`
-     und `effects` (Effekt-Operationen).
+     und `effects` (Effekt-Operationen) und `starting_hand: true` für Karten mit
+     „Starting Hand“ auf der Rückseite (liegen nach dem Mischen oben).
 3. **Fähigkeiten:** Erst vorhandene Operationen nutzen (siehe README, „Effekte“, und
    `hero_effects.gd`). Eine Operation, die nur dieser Held hat, kommt in
    `scripts/core/heroes/<id>.gd` mit `static func register_into(library)` und wird in
@@ -51,7 +52,10 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
    `threat1.webp` … `threat6.webp`, `dashboard.webp`, `back.webp`.
 2. `data/villains/<id>.json`: `health` für 2/3/4 Helden (Solo nutzt 3), `bam`, `overflow`,
    zwölf `master_plan`-Karten, sechs `threats`, Regelwerte wie im README unter
-   „Neuer Schurke“ beschrieben.
+   „Neuer Schurke“ beschrieben. Schergen mit „#Helden + X“ Leben:
+   `"health": {"base": X, "per_hero": 1}`. Bewegung `"movement": "marked"` zieht zu dem
+   Ort, den `movement_target()` der Regeldatei nennt (Hunted-Held, Senator Kelly);
+   `most_heroes` und `charge` beachten `direction`.
 3. Sonderregeln nur in `scripts/core/villains/<id>.gd` (erweitert `VillainBehaviour`,
    wird über die ID automatisch geladen). Ein fehlender Einstiegspunkt kommt mit
    neutralem Standard nach `villain_behaviour.gd`. Effekt-Operationen, die nur dieser
@@ -83,5 +87,5 @@ unter **Spieltisch** eine Auswahl.
 
 ## Season
 
-Eine Season ist nur das Feld `season` an Held oder Schurke. Die Galerie bildet die
+Eine Season ist nur das Feld `season` an Held, Schurke oder Ort. Die Galerie bildet die
 Seasons-Liste links aus den Daten, „Alle“ steht immer oben.

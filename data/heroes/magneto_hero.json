@@ -1,0 +1,155 @@
+{
+  "id": "magneto_hero",
+  "name": "Magneto",
+  "color": "#c8302b",
+  "model": "",
+  "texture": "",
+  "description": "Magneto",
+  "aliases": [
+    "Erik Lehnsherr",
+    "Max Eisenhardt"
+  ],
+  "teams": [
+    "X-Men",
+    "Brotherhood of Mutants"
+  ],
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "magneto_hero_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/01.webp"
+    },
+    {
+      "id": "magneto_hero_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/02.webp"
+    },
+    {
+      "id": "magneto_hero_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/03.webp"
+    },
+    {
+      "id": "magneto_hero_04",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/04.webp"
+    },
+    {
+      "id": "magneto_hero_05",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/05.webp"
+    },
+    {
+      "id": "magneto_hero_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/06.webp"
+    },
+    {
+      "id": "magneto_hero_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/07.webp"
+    },
+    {
+      "id": "magneto_hero_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/08.webp"
+    },
+    {
+      "id": "magneto_hero_09",
+      "name": "Genius Intelligence",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/09.webp",
+      "special": {
+        "text": "In diesem Zug darfst du Bewegung-Symbole als Joker behandeln.",
+        "effects": [
+          {
+            "op": "treat_as_wild",
+            "symbol": "move",
+            "title": "Genius Intelligence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magneto_hero_10",
+      "name": "Prodigal Intelligence",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/magneto_hero/cards/10.webp",
+      "special": {
+        "text": "In diesem Zug darfst du alle Symbole als Joker behandeln.",
+        "effects": [
+          {
+            "op": "treat_as_wild",
+            "symbol": "all",
+            "title": "Prodigal Intelligence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magneto_hero_11",
+      "name": "Magnetokinesis",
+      "symbols": [],
+      "art": "res://assets/heroes/magneto_hero/cards/11.webp",
+      "special": {
+        "text": "Verteile drei Angriffe beliebig auf deinen Ort und die Nachbarorte.",
+        "effects": [
+          {
+            "op": "split_nearby_attack",
+            "amount": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "magneto_hero_12",
+      "name": "Magnetokinesis",
+      "symbols": [],
+      "art": "res://assets/heroes/magneto_hero/cards/12.webp",
+      "special": {
+        "text": "Verteile drei Angriffe beliebig auf deinen Ort und die Nachbarorte.",
+        "effects": [
+          {
+            "op": "split_nearby_attack",
+            "amount": 3
+          }
+        ]
+      }
+    }
+  ],
+  "portrait_frame": "warm"
+}

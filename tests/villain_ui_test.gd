@@ -65,8 +65,15 @@ func run() -> void:
 	await process_frame
 	assert(menu._play.disabled and menu._foe_ids.size() >= 18 and menu._foes.size() <= 84)
 	assert(menu._hero_page.visible and not menu._foe_page.visible and menu._next.disabled)
-	_click(menu._tiles.iron_man)
-	_click(menu._tiles.black_widow)
+	# The roster outgrew one screen: search brings each hero into view.
+	for hero in ["Iron Man", "Black Widow"]:
+		menu._hero_search.text = hero
+		menu._apply_hero_filters()
+		await process_frame
+		_click(menu._tiles[hero.to_snake_case()])
+	menu._hero_search.text = ""
+	menu._apply_hero_filters()
+	await process_frame
 	# Two-step selection: the villain page follows the hero page.
 	assert(not menu._next.disabled)
 	_click(menu._next)

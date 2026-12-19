@@ -1,0 +1,179 @@
+{
+  "id": "professor_x",
+  "name": "Professor X",
+  "color": "#c9a227",
+  "model": "",
+  "texture": "",
+  "description": "Professor X",
+  "aliases": [
+    "Charles Xavier",
+    "Professor Xavier"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "professor_x_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/01.webp"
+    },
+    {
+      "id": "professor_x_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/02.webp"
+    },
+    {
+      "id": "professor_x_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/03.webp"
+    },
+    {
+      "id": "professor_x_04",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/04.webp"
+    },
+    {
+      "id": "professor_x_05",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/05.webp"
+    },
+    {
+      "id": "professor_x_06",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/06.webp"
+    },
+    {
+      "id": "professor_x_07",
+      "name": "Mind Alteration",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/07.webp",
+      "special": {
+        "text": "Verwandle bis zu 2 Handlanger an deinem Ort in Zivilisten.",
+        "effects": [
+          {
+            "op": "mind_alteration",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "professor_x_08",
+      "name": "Genius Intelligence",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/08.webp",
+      "special": {
+        "text": "In diesem Zug darfst du Heldentat-Symbole als Joker behandeln.",
+        "effects": [
+          {
+            "op": "treat_as_wild",
+            "symbol": "heroic",
+            "title": "Genius Intelligence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "professor_x_09",
+      "name": "Leadership",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/09.webp",
+      "special": {
+        "text": "Gib einem anderen Helden zwei Heldentat-Marker aus dem Vorrat.",
+        "effects": [
+          {
+            "op": "give_other_tokens",
+            "tokens": {
+              "heroic": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "professor_x_10",
+      "name": "Genius Intelligence",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/10.webp",
+      "special": {
+        "text": "In diesem Zug darfst du Angriff-Symbole als Joker behandeln.",
+        "effects": [
+          {
+            "op": "treat_as_wild",
+            "symbol": "attack",
+            "title": "Genius Intelligence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "professor_x_11",
+      "name": "Leadership",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/11.webp",
+      "special": {
+        "text": "Gib einem anderen Helden zwei Angriff-Marker aus dem Vorrat.",
+        "effects": [
+          {
+            "op": "give_other_tokens",
+            "tokens": {
+              "attack": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "professor_x_12",
+      "name": "Telepathy",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/professor_x/cards/12.webp",
+      "special": {
+        "text": "Wähle einen anderen Helden: Er darf beliebig viele Handkarten mit seinen Karten in der Storyline tauschen.",
+        "effects": [
+          {
+            "op": "telepathic_swap"
+          }
+        ]
+      }
+    }
+  ]
+}

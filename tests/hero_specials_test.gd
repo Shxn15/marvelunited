@@ -6,6 +6,7 @@ extends SceneTree
 ## Choices pick the option whose label contains a preferred word, else the first.
 
 const Lasting := preload("res://tests/special_lasting_checks.gd")
+const XMen := preload("res://tests/x_men_specials.gd")
 var db := ContentDB.new()
 var original: Dictionary
 var checked := 0
@@ -518,8 +519,8 @@ func _check_card(id: String, card: HeroCard) -> void:
 		"psionic_field", "empathic_manipulation", "avatar_of_life", "cat_luck", "spymaster", "orb_agamotto", "immortality", "toony_essence", "toony_web", "martial_artist", "moon_knight_suit", "dora_milaje", "quantum_leap", "morphogenetics", "chaos_magic":
 			ok = Lasting.lasting(self, g, h, other, card, op)
 		_:
-			ok = false
-			why = "keine Prüfung für " + op
+			why = XMen.check(self, g, h, other, card, p)
+			ok = why.is_empty()
 	if not ok:
 		failures.append("%s · %s (%s) %s\n    %s" % [id, card.name, op, why, "\n    ".join(g.log_lines.slice(-7))])
 	g.abandon()

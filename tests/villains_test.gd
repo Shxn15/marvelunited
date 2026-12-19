@@ -6,6 +6,9 @@ var g: GameController
 
 func _init() -> void:
 	db.load_all()
+	# The fixtures were measured on the locations before Season 2.
+	db.scenario.location_pool = preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
+		func(id: String) -> bool: return db.locations[id].get("season", "") != "Season 2")
 	for id in ["red_skull","taskmaster"]:
 		var definition: Dictionary = db.villains[id]
 		var red: bool = id == "red_skull"

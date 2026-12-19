@@ -13,6 +13,8 @@ var description := ""
 var warm_frame := false
 var deck: Deck
 var hand: Array = []  # HeroCard
+## Cards removed from the game by an effect (they are out of hand, deck and storyline).
+var removed: Array = []
 var location := 0
 var ko := false
 var ko_tokens := 0
@@ -52,6 +54,15 @@ func draw_cards(n: int) -> int:
 		hand.append(c)
 		drawn += 1
 	return drawn
+
+
+## Cards marked "Starting Hand" go on top of the shuffled deck (rulebook, setup 7),
+## so the opening draw takes them. Their order among themselves is kept.
+func starting_hand_on_top() -> void:
+	var first: Array = deck.cards.filter(func(c: HeroCard) -> bool: return c.starting_hand)
+	if first.is_empty():
+		return
+	deck.cards = first + deck.cards.filter(func(c: HeroCard) -> bool: return not c.starting_hand)
 
 
 func has_guard(id: String) -> bool:

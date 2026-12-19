@@ -13,6 +13,8 @@ const Campaign := preload("res://scripts/core/gauntlet.gd")
 const EXPECTED := "res://tests/replay_expected.txt"
 const SEEDS := 30
 const MAX_STEPS := 4000
+const SEASON_TWO := "Season 2"
+const LocationPool := preload("res://scripts/core/location_pool.gd")
 const CAMPAIGN_FINAL := {"opponents": ["black_dwarf", "ebony_maw", "proxima_midnight"],
 	"stones": ["stone_mind", "stone_power", "stone_reality", "stone_space", "stone_soul"],
 	"unlocked": [1, 2, 3, 4, 7]}
@@ -60,21 +62,33 @@ func _play_all() -> PackedStringArray:
 	# New seasons follow the original roster, preserving every legacy seed.
 	var later := villains.filter(func(id): return db.villains[id].get("season", "Season 1") != "Season 1")
 	villains = villains.filter(func(id): return id not in later) + later
+	# Season 2 (X-Men) came after Season 3's Scarlet Witch: its villains play last, with the
+	# whole roster and every location. All earlier games keep the heroes and locations
+	# they had, so their digests stay comparable.
+	var season_two := villains.filter(func(id): return db.villains[id].get("season", "") == SEASON_TWO)
+	villains = villains.filter(func(id): return id not in season_two) + season_two
+	var all_heroes := heroes
+	heroes = heroes.filter(func(id): return db.heroes[id].get("season", "") != SEASON_TWO)
+	var legacy_pool: Array = LocationPool.enabled_ids(db, []).filter(func(id): return db.locations[id].get("season", "") != SEASON_TWO)
 	var lines: PackedStringArray = []
+	var newer: PackedStringArray = []
 	var hero_cursor := 0
 	for villain_index in villains.size():
 		var villain_id: String = villains[villain_index]
+		var roster: Array = all_heroes if villain_id in season_two else heroes
 		for s in SEEDS:
 			var team: Array = []
 			for i in 2 + s % 3:
-				team.append(heroes[(hero_cursor + i * 7) % heroes.size()])
+				team.append(roster[(hero_cursor + i * 7) % roster.size()])
 			hero_cursor += 1
 			for paced in [false, true]:
 				db.scenario = original.duplicate(true)
 				db.scenario.villain = villain_id
 				db.scenario.heroes = team
+				if villain_id not in season_two:
+					db.scenario.location_pool = legacy_pool.duplicate()
 				var label := "%s/%d/%s" % [villain_id, s, "paced" if paced else "rules"]
-				lines.append(_play(db, 1000 + s * 31 + villain_index, paced, label))
+				(newer if villain_id in season_two else lines).append(_play(db, 1000 + s * 31 + villain_index, paced, label))
 	# Gauntlet campaign: a first match against every candidate, then the finale.
 	var campaign: Array = []
 	for villain_id in Campaign.candidates(db, {}):
@@ -85,20 +99,25 @@ func _play_all() -> PackedStringArray:
 		if villain_id in additions:
 			campaign.append([{}, villain_id])
 	for villain_id in Campaign.candidates(db, {}):
-		if villain_id in later:
+		if villain_id in later and villain_id not in season_two:
+			campaign.append([{}, villain_id])
+	for villain_id in Campaign.candidates(db, {}):
+		if villain_id in season_two:
 			campaign.append([{}, villain_id])
 	for k in campaign.size():
 		var entry: Array = campaign[k]
+		var roster: Array = all_heroes if entry[1] in season_two else heroes
 		for s in 3:
 			db.scenario = original.duplicate(true)
-			var team: Array = [heroes[(k * 5) % heroes.size()], heroes[(k * 5 + 11) % heroes.size()],
-				heroes[(k * 5 + 23) % heroes.size()]]
+			var team: Array = [roster[(k * 5) % roster.size()], roster[(k * 5 + 11) % roster.size()],
+				roster[(k * 5 + 23) % roster.size()]]
 			db.scenario.heroes = team.slice(0, 2 + s % 2)
 			var label := "gauntlet/%s/%d" % [entry[1], s]
 			if not Campaign.configure(db, entry[0], entry[1]):
-				lines.append(label + " not configurable")
+				(newer if entry[1] in season_two else lines).append(label + " not configurable")
 				continue
-			lines.append(_play(db, 7000 + k * 13 + s, s == 1, label))
+			(newer if entry[1] in season_two else lines).append(_play(db, 7000 + k * 13 + s, s == 1, label))
+	lines.append_array(newer)
 	return lines
 
 

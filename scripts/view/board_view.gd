@@ -218,6 +218,7 @@ func sync(animate := true) -> void:
 	for i in location_views.size():
 		location_views[i].refresh(game.locations[i], int(game.crisis_tokens.get(game.locations[i], 0)))
 	preload("res://scripts/view/challenge_markers.gd").sync(game, location_views, hero_pucks)
+	preload("res://scripts/view/villain_markers.gd").sync(game, location_views, hero_pucks)
 	_core.refresh(game)
 	villain_puck.visible = _villain_visible(_inspect)
 	if not game.villain.in_play and game.villain.absent_on_dashboard:

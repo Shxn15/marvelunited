@@ -1,0 +1,350 @@
+{
+  "id": "juggernaut",
+  "name": "Juggernaut",
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "color": "#c2542b",
+  "dashboard": "res://assets/textures/juggernaut/dashboard.webp",
+  "back": "res://assets/textures/juggernaut/back.webp",
+  "description": "Sein BAM! trifft alle Helden an den Orten, die er in diesem Zug verlassen, betreten oder durchquert hat. Ein K.O. löst kein BAM! aus, sondern legt einen Masterplan verdeckt an.",
+  "ko_text": "Bei K.O. kein BAM!: Ein Masterplan wird verdeckt in die Storyline gelegt.",
+  "health": {
+    "2": 8,
+    "3": 8,
+    "4": 8
+  },
+  "bam": {
+    "text": "Jeder Held an den Orten, die Juggernaut in diesem Zug verlassen, betreten oder durchquert hat, erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "path"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held an Juggernauts Ort erleidet 1 Schaden. Ein Masterplan wird verdeckt angelegt.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "villain",
+        "amount": 1
+      },
+      {
+        "op": "blind_plan"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "juggernaut_1",
+      "name": "Juggernaut",
+      "art": "res://assets/textures/juggernaut/1.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_2",
+      "name": "Juggernaut",
+      "art": "res://assets/textures/juggernaut/2.webp",
+      "move": 2,
+      "bam": true,
+      "direction": -1,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_3",
+      "name": "Crimson Cosmo Armor",
+      "art": "res://assets/textures/juggernaut/3.webp",
+      "move": 2,
+      "bam": true,
+      "special": {
+        "text": "Ist eine Avatar of Cyttorak beseitigt, kommt eine davon am nächsten Ort ohne Bedrohung im Uhrzeigersinn zurück ins Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "armor_cw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_4",
+      "name": "Crimson Cosmo Armor",
+      "art": "res://assets/textures/juggernaut/4.webp",
+      "move": 2,
+      "bam": true,
+      "direction": -1,
+      "special": {
+        "text": "Ist eine Avatar of Cyttorak beseitigt, kommt eine davon am nächsten Ort ohne Bedrohung gegen den Uhrzeigersinn zurück ins Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "armor_ccw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_5",
+      "name": "Juggernaut",
+      "art": "res://assets/textures/juggernaut/5.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_6",
+      "name": "Juggernaut",
+      "art": "res://assets/textures/juggernaut/6.webp",
+      "move": 3,
+      "bam": true,
+      "direction": -1,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_7",
+      "name": "Juggernaut",
+      "art": "res://assets/textures/juggernaut/7.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_8",
+      "name": "Juggernaut",
+      "art": "res://assets/textures/juggernaut/8.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_9",
+      "name": "Juggernaut",
+      "art": "res://assets/textures/juggernaut/9.webp",
+      "move": 4,
+      "bam": true,
+      "direction": -1,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_10",
+      "name": "Juggernaut",
+      "art": "res://assets/textures/juggernaut/10.webp",
+      "move": 4,
+      "bam": true,
+      "direction": -1,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_11",
+      "name": "Unstoppable Charge",
+      "art": "res://assets/textures/juggernaut/11.webp",
+      "move": 0,
+      "bam": false,
+      "movement": "most_heroes",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Helden.",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held an Juggernauts Ort erleidet 1 Schaden.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "villain",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "juggernaut_12",
+      "name": "Unstoppable Charge",
+      "art": "res://assets/textures/juggernaut/12.webp",
+      "move": 0,
+      "bam": false,
+      "direction": -1,
+      "movement": "most_heroes",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort mit den meisten Helden.",
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held an Juggernauts Ort erleidet 1 Schaden.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "villain",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "avatar_of_cyttorak_1",
+      "name": "Avatar of Cyttorak",
+      "art": "res://assets/textures/juggernaut/threat1.webp",
+      "trigger": "constant",
+      "text": "Solange mindestens eine Avatar of Cyttorak im Spiel ist, ignoriert Juggernaut in jedem Heldenzug 1 Schaden.",
+      "passives": [
+        "super_tough"
+      ]
+    },
+    {
+      "id": "power_of_cyttorak_1",
+      "name": "Power of Cyttorak",
+      "art": "res://assets/textures/juggernaut/threat2.webp",
+      "trigger": "constant",
+      "text": "Helden an diesem Ort erleiden bei Schaden 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ]
+    },
+    {
+      "id": "seal_of_cyttorak_1",
+      "name": "Seal of Cyttorak",
+      "art": "res://assets/textures/juggernaut/threat3.webp",
+      "trigger": "hero_starts",
+      "text": "Beginnt ein Held seinen Zug hier, gelten die Spezialeffekte seiner Karten in diesem Zug als leer.",
+      "passives": [
+        "blank_specials"
+      ]
+    },
+    {
+      "id": "avatar_of_cyttorak_2",
+      "name": "Avatar of Cyttorak",
+      "art": "res://assets/textures/juggernaut/threat4.webp",
+      "trigger": "constant",
+      "text": "Solange mindestens eine Avatar of Cyttorak im Spiel ist, ignoriert Juggernaut in jedem Heldenzug 1 Schaden.",
+      "passives": [
+        "super_tough"
+      ]
+    },
+    {
+      "id": "power_of_cyttorak_2",
+      "name": "Power of Cyttorak",
+      "art": "res://assets/textures/juggernaut/threat5.webp",
+      "trigger": "constant",
+      "text": "Helden an diesem Ort erleiden bei Schaden 1 zusätzlichen Schaden.",
+      "passives": [
+        "extra_damage"
+      ]
+    },
+    {
+      "id": "seal_of_cyttorak_2",
+      "name": "Seal of Cyttorak",
+      "art": "res://assets/textures/juggernaut/threat6.webp",
+      "trigger": "hero_starts",
+      "text": "Beginnt ein Held seinen Zug hier, gelten die Spezialeffekte seiner Karten in diesem Zug als leer.",
+      "passives": [
+        "blank_specials"
+      ]
+    }
+  ]
+}

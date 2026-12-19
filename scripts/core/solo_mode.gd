@@ -28,6 +28,9 @@ static func setup(g: GameController) -> void:
 		cards.append_array(h.deck.cards)
 	var deck := Deck.new(cards)
 	deck.shuffle(g.rng)
+	# Starting Hand cards of all three heroes are in the opening hand.
+	var first: Array = deck.cards.filter(func(c: HeroCard) -> bool: return c.starting_hand)
+	deck.cards = first + deck.cards.filter(func(c: HeroCard) -> bool: return not c.starting_hand)
 	var hand: Array = []
 	var tokens: Dictionary = g.heroes[0].tokens
 	for h: HeroState in g.heroes:

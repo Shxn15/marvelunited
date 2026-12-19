@@ -1,0 +1,362 @@
+{
+  "id": "magneto",
+  "name": "Magneto",
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "color": "#c8302b",
+  "dashboard": "res://assets/textures/magneto/dashboard.webp",
+  "dashboard_back": "res://assets/textures/magneto/dashboard_back.webp",
+  "back": "res://assets/textures/magneto/back.webp",
+  "description": "Zu Beginn jedes Schurkenzugs kommt 1 Zivilist an den Ort gegenüber von Magneto. Ist kein Zivilist mehr auf dem Brett, verliert ihr. „Cerebro benutzen“ ersetzt die Rettungsmission.",
+  "setup_text": "„Cerebro benutzen“ ersetzt die Mission „Zivilisten retten“: Heldentat plus Bewegung in einem Zug legen ein Markerpaar auf die Karte (3 Paare).",
+  "health": {
+    "2": 5,
+    "3": 7,
+    "4": 10
+  },
+  "bam": {
+    "text": "1 Handlanger an Magnetos Ort, jeder Held dort erleidet 1 Schaden. Jeder Held hier und an den Nachbarorten legt 1 Aktionsmarker ab.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Alle Zivilisten an diesem Ort und an beiden Nachbarorten werden zu Handlangern.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "magneto_1",
+      "name": "Magneto",
+      "art": "res://assets/textures/magneto/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "magneto_2",
+      "name": "Magneto's Helmet",
+      "art": "res://assets/textures/magneto/2.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Bis zum nächsten Schurkenzug gelten alle Spezialeffekte auf Heldenkarten als aufgehoben. Magneto und seine Schergen ignorieren in jedem Heldenzug den ersten Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "helmet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magneto_3",
+      "name": "Organic Iron Manipulation",
+      "art": "res://assets/textures/magneto/3.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "center": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held erhält 1 Krise. Danach erleidet jeder Held so viel Schaden, wie er Krisen hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "iron"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magneto_4",
+      "name": "Magneto",
+      "art": "res://assets/textures/magneto/4.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "magneto_5",
+      "name": "Magneto",
+      "art": "res://assets/textures/magneto/5.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "magneto_6",
+      "name": "Magneto",
+      "art": "res://assets/textures/magneto/6.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "magneto_7",
+      "name": "Magneto",
+      "art": "res://assets/textures/magneto/7.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "magneto_8",
+      "name": "Magneto's Helmet",
+      "art": "res://assets/textures/magneto/8.webp",
+      "move": 2,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Bis zum nächsten Schurkenzug gelten alle Spezialeffekte auf Heldenkarten als aufgehoben. Magneto und seine Schergen ignorieren in jedem Heldenzug den ersten Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "helmet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magneto_9",
+      "name": "Organic Iron Manipulation",
+      "art": "res://assets/textures/magneto/9.webp",
+      "move": 2,
+      "bam": false,
+      "spawn": {
+        "center": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held erhält 1 Krise. Danach erleidet jeder Held so viel Schaden, wie er Krisen hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "iron"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magneto_10",
+      "name": "Magneto",
+      "art": "res://assets/textures/magneto/10.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "magneto_11",
+      "name": "Magneto",
+      "art": "res://assets/textures/magneto/11.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "magneto_12",
+      "name": "Magneto",
+      "art": "res://assets/textures/magneto/12.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "magnetic_force_field_1",
+      "name": "Magnetic Force Field",
+      "art": "res://assets/textures/magneto/threat1.webp",
+      "trigger": "constant",
+      "text": "Solange Magneto an diesem oder einem Nachbarort ist, kann er keinen Schaden erleiden.",
+      "requirements": {
+        "heroic": 4
+      },
+      "passives": [
+        "nearby_shield"
+      ]
+    },
+    {
+      "id": "magnetic_force_field_2",
+      "name": "Magnetic Force Field",
+      "art": "res://assets/textures/magneto/threat2.webp",
+      "trigger": "constant",
+      "text": "Solange Magneto an diesem oder einem Nachbarort ist, kann er keinen Schaden erleiden.",
+      "requirements": {
+        "heroic": 4
+      },
+      "passives": [
+        "nearby_shield"
+      ]
+    },
+    {
+      "id": "magneto_blob",
+      "name": "Blob",
+      "art": "res://assets/textures/magneto/threat3.webp",
+      "trigger": "bam",
+      "text": "BAM!: Lege 1 Zivilisten hier ab. 1 Held hier erleidet 1 Schaden und erhält 1 Krise. Wer sich mit Bewegung von hier wegbewegt, braucht 2 Bewegungen.",
+      "henchman": true,
+      "health": 5,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "blob"
+        }
+      ],
+      "passives": [
+        "entangling_trap"
+      ]
+    },
+    {
+      "id": "magneto_mastermind",
+      "name": "Mastermind",
+      "art": "res://assets/textures/magneto/threat4.webp",
+      "trigger": "bam",
+      "text": "BAM!: Helden hier und an den Nachbarorten decken je 1 zufällige Handkarte auf. Pro Angriffssymbol darauf wird 1 Zivilist an ihrem Ort abgelegt.",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "mastermind"
+        }
+      ]
+    },
+    {
+      "id": "magneto_quicksilver",
+      "name": "Quicksilver",
+      "art": "res://assets/textures/magneto/threat5.webp",
+      "trigger": "bam",
+      "text": "BAM!: Der Held mit den meisten Handkarten erleidet 1 Schaden (bei Gleichstand wählen die Helden).",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "quicksilver"
+        }
+      ]
+    },
+    {
+      "id": "magneto_scarlet_witch",
+      "name": "Scarlet Witch",
+      "art": "res://assets/textures/magneto/threat6.webp",
+      "trigger": "bam",
+      "text": "BAM!: Jeder Held hier entfernt 1 zufällige Handkarte aus dem Spiel.",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "scarlet_witch"
+        }
+      ]
+    }
+  ]
+}

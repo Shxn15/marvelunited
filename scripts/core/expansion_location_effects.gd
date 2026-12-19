@@ -1,6 +1,6 @@
 extends RefCounted
 ## Location-specific optional effects. All choices use the controller journal.
-const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two"]
+const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two", "gain_token_choice", "strike_anywhere", "nearby_other_draw"]
 
 
 static func register_into(library: EffectLibrary) -> void:
@@ -76,7 +76,28 @@ static func available(game: GameController, loc: LocationState, hero: HeroState,
 			return game.villain.id == str(effect.get("villain", "")) and game.villain.location != loc.index
 		"swap_two_story_cards":
 			return _story_options(game).size() >= 2
+		"strike_anywhere":
+			return not _strike_targets(game).is_empty()
+		"nearby_other_draw":
+			return not _nearby_drawers(game, hero, loc.index).is_empty()
 	return true
+
+
+## Asteroid M: thugs and henchmen anywhere, one damage.
+static func _strike_targets(game: GameController) -> Array:
+	var result := []
+	for loc in game.locations:
+		if loc.count(Sym.THUG) > 0 and game._person_cost(loc, Sym.THUG) <= 1:
+			result.append({"label":loc.name + " · Handlanger", "value":{"location":loc.index, "kind":"thug"}, "location":loc.index})
+		if game.can_hit_henchman(loc):
+			result.append({"label":loc.name + " · " + loc.threat.name, "value":{"location":loc.index, "kind":"henchman"}, "location":loc.index})
+	return result
+
+
+## Muir Island: other heroes here or next door who can draw.
+static func _nearby_drawers(game: GameController, hero: HeroState, here: int) -> Array:
+	var places: Array = [here] + game.neighbors(here)
+	return _other_heroes(game, hero).filter(func(o): return o.value.location in places and not o.value.deck.is_empty())
 
 
 static func _gain(game: GameController, hero: HeroState, symbol: String, amount := 1) -> void:
@@ -264,6 +285,20 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 			var loc: LocationState = game.locations[here]
 			if loc.has_active_threat() and loc.threat.trigger == "villain_arrives":
 				game._add_steps([game._trigger_threat.bind(loc)])
+		"gain_token_choice":
+			var options := []
+			for symbol in p.get("symbols", Sym.ACTIONS):
+				options.append({"label":Sym.label(symbol), "value":symbol})
+			game.ask("Welchen Aktionsmarker erhalten?", options, func(symbol: String): _gain(game, hero, symbol), hero, "token")
+		"strike_anywhere":
+			var hit := func(target: Dictionary):
+				HeroEffects._hit(game, int(target.location), str(target.kind), 1)
+			game.ask("Wem 1 Schaden zufügen?", _strike_targets(game), hit, hero, "option")
+		"nearby_other_draw":
+			var draw := func(other: HeroState):
+				other.draw_cards(1)
+				game.log_msg("  %s zieht 1 Karte." % other.name)
+			game.ask("Welcher Held zieht 1 Karte?", _nearby_drawers(game, hero, here), draw, hero, "hero")
 		"swap_two_story_cards":
 			var first := func(i: int):
 				var second := func(j: int):

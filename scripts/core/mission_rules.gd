@@ -44,6 +44,13 @@ static func _record_rescue_civilian(g: GameController, loc_index: int, slot: int
 static func contribute_threat(g: GameController, loc: LocationState, symbol: String) -> bool:
 	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or not loc.threat.needs(symbol) or (loc.threat.henchman and not g.can_hit_henchman(loc)):
 		return false
+	if loc.threat.henchman and symbol == Sym.ATTACK and g.villain.behaviour.ignores_first_damage(g) and not g.villain.resolving:
+		var shielded: Array = g.turn.get("henchmen_shielded", [])
+		if loc.threat not in shielded:
+			shielded.append(loc.threat)
+			g.turn["henchmen_shielded"] = shielded
+			g.log_msg("  %s ignoriert den ersten Treffer." % loc.threat.name)
+			return false
 	var done := loc.threat.contribute(symbol)
 	if loc.threat.henchman and symbol == Sym.ATTACK:
 		var hero := g.active_hero()
@@ -57,7 +64,7 @@ static func _threat_cleared(g: GameController, loc: LocationState) -> void:
 	if g.villain != null and not g.villain.cleared_threats.is_empty():
 		for data in g.db.villains[g.villain.id].threats:
 			if data.id == loc.threat.id:
-				g.villain.threat_deck.append(ThreatCard.from_dict(data))
+				g.villain.threat_deck.append(ThreatCard.from_dict(data, g.heroes.size()))
 				if g.villain.cleared_threats == "shuffle_back":
 					g._shuffle(g.villain.threat_deck)
 				break
@@ -80,7 +87,9 @@ static func damage_villain(g: GameController, amount: int) -> void:
 			return
 	if tile.has_passive("wings") and not g.turn.get("precision_shot", false):
 		amount = 1
-	if not g.turn.get("precision_shot", false) and not g.turn.get("armor_used", false) and (g.has_threat_rule("super_tough") or g.locations[g.villain.location].has_passive("masterful_fighter")):
+	if g.villain.behaviour.redirect_villain_damage(g, amount):
+		return
+	if not g.turn.get("precision_shot", false) and not g.turn.get("armor_used", false) and (g.has_threat_rule("super_tough") or g.locations[g.villain.location].has_passive("masterful_fighter") or g.villain.behaviour.ignores_first_damage(g)):
 		g.turn["armor_used"] = true
 		amount -= 1
 		g.log_msg("  %s ignoriert den ersten Treffer." % g.villain.name)

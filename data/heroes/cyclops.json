@@ -1,0 +1,153 @@
+{
+  "id": "cyclops",
+  "name": "Cyclops",
+  "color": "#1f4f8f",
+  "model": "",
+  "texture": "",
+  "description": "Cyclops",
+  "aliases": [
+    "Scott Summers"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "cyclops_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/01.webp"
+    },
+    {
+      "id": "cyclops_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/02.webp"
+    },
+    {
+      "id": "cyclops_03",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/03.webp"
+    },
+    {
+      "id": "cyclops_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/04.webp"
+    },
+    {
+      "id": "cyclops_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/05.webp"
+    },
+    {
+      "id": "cyclops_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/06.webp"
+    },
+    {
+      "id": "cyclops_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/07.webp"
+    },
+    {
+      "id": "cyclops_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/08.webp"
+    },
+    {
+      "id": "cyclops_09",
+      "name": "Leadership",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/09.webp",
+      "special": {
+        "text": "Gib einem anderen Helden einen Joker-Marker aus dem Vorrat.",
+        "effects": [
+          {
+            "op": "give_other_wild"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_10",
+      "name": "Leadership",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/10.webp",
+      "special": {
+        "text": "Gib einem anderen Helden einen Joker-Marker aus dem Vorrat.",
+        "effects": [
+          {
+            "op": "give_other_wild"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_11",
+      "name": "Optic Blasts",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/11.webp",
+      "special": {
+        "text": "Führe je einen Angriff an beiden Nachbarorten aus.",
+        "effects": [
+          {
+            "op": "adjacent_attacks",
+            "title": "Optic Blasts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_12",
+      "name": "Optic Blasts",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cyclops/cards/12.webp",
+      "special": {
+        "text": "Führe je einen Angriff an beiden Nachbarorten aus.",
+        "effects": [
+          {
+            "op": "adjacent_attacks",
+            "title": "Optic Blasts"
+          }
+        ]
+      }
+    }
+  ]
+}

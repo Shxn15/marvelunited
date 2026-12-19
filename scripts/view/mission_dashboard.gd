@@ -6,10 +6,14 @@ extends Node3D
 const TOKENS := {
 	Sym.THUG: preload("res://assets/textures/tokens/thug.svg"),
 	Sym.CIVILIAN: preload("res://assets/textures/tokens/civilian.svg"),
-	"threat": preload("res://assets/textures/tokens/threat.svg")
+	"threat": preload("res://assets/textures/tokens/threat.svg"),
+	"cerebro": preload("res://assets/textures/tokens/cerebro.svg"),
 }
 const ORDER := [Sym.THUG, Sym.CIVILIAN, "threat"]
 const TITLES := ["HANDLANGER", "ZIVILISTEN", "BEDROHUNGEN"]
+## Missions that take another mission's place (Magneto: Use Cerebro replaces the rescue).
+const STAND_IN := {"cerebro": Sym.CIVILIAN}
+const STAND_IN_TITLES := {"cerebro": "CEREBRO"}
 const REWARDS := ["Schurke zieht nach je 2\nHeldenkarten", "Helden können den\nSchurken angreifen", "Alle Helden ziehen\n1 Karte"]
 const PRINT := Color(1, 1, 1, 0.22)
 const CARD_SIZE := Vector3(2.42,0.072,3.23)
@@ -69,13 +73,13 @@ func build(game: GameController) -> void:
 		BoardMesh.plate(self,Vector3(1.95,0.02,0.78),Vector3(x,-0.035,2.1),0.09,Color("#279556"))
 		BoardMesh.label(self,"ERFÜLLT",Vector3(x,0,2.1),0.39,1.8,Color.WHITE)
 	for m in game.missions:
-		if m.counter in ORDER:
+		if m.counter in ORDER or STAND_IN.has(m.counter):
 			_build_mission(m)
 	refresh(game)
 
 
 func _build_mission(m: Dictionary) -> void:
-	var col := ORDER.find(m.counter)
+	var col := ORDER.find(STAND_IN.get(m.counter, m.counter))
 	var card := Node3D.new()
 	add_child(card)
 	card.position = Vector3((col-1)*2.50,0.02,2.67)
@@ -86,7 +90,7 @@ func _build_mission(m: Dictionary) -> void:
 		return
 	BoardMesh.plate(card,CARD_SIZE,Vector3.ZERO,CARD_CUT,Color.WHITE,
 		load("res://assets/textures/dashboard/%s.svg" % m.counter))
-	BoardMesh.label(card,TITLES[col],Vector3(0,0.052,-0.88),0.31,1.97,TableStyle.INK)
+	BoardMesh.label(card,STAND_IN_TITLES.get(m.counter, TITLES[col]),Vector3(0,0.052,-0.88),0.31,1.97,TableStyle.INK)
 	var columns := 2 if m.slots == 4 else 3
 	var markers := []
 	var step := 0.84 if columns == 2 else 0.635

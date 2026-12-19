@@ -1,0 +1,155 @@
+{
+  "id": "storm",
+  "name": "Storm",
+  "color": "#8a9bb0",
+  "model": "",
+  "texture": "",
+  "description": "Storm",
+  "aliases": [
+    "Ororo Munroe"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "storm_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/storm/cards/01.webp"
+    },
+    {
+      "id": "storm_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/storm/cards/02.webp"
+    },
+    {
+      "id": "storm_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/storm/cards/03.webp"
+    },
+    {
+      "id": "storm_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/storm/cards/04.webp"
+    },
+    {
+      "id": "storm_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/storm/cards/05.webp"
+    },
+    {
+      "id": "storm_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/storm/cards/06.webp"
+    },
+    {
+      "id": "storm_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/storm/cards/07.webp"
+    },
+    {
+      "id": "storm_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/storm/cards/08.webp"
+    },
+    {
+      "id": "storm_09",
+      "name": "Atmokinesis",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/storm/cards/09.webp",
+      "special": {
+        "text": "Führe zwei Angriffe an einem beliebigen Ort aus.",
+        "effects": [
+          {
+            "op": "anywhere_attack",
+            "amount": 2,
+            "title": "Atmokinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "storm_10",
+      "name": "Atmokinesis",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/storm/cards/10.webp",
+      "special": {
+        "text": "Führe zwei Angriffe an einem beliebigen Ort aus.",
+        "effects": [
+          {
+            "op": "anywhere_attack",
+            "amount": 2,
+            "title": "Atmokinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "storm_11",
+      "name": "Goddess of Weather",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/storm/cards/11.webp",
+      "special": {
+        "text": "Versetze beliebige Helden an andere Orte.",
+        "effects": [
+          {
+            "op": "relocate_heroes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "storm_12",
+      "name": "Goddess of Weather",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/storm/cards/12.webp",
+      "special": {
+        "text": "Versetze beliebige Helden an andere Orte.",
+        "effects": [
+          {
+            "op": "relocate_heroes"
+          }
+        ]
+      }
+    }
+  ]
+}

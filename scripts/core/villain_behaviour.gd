@@ -118,3 +118,56 @@ func plan_returned(_g: GameController, _entry: Dictionary) -> void:
 
 func on_clear(_g: GameController) -> void:
 	pass
+
+
+## Destination of a master plan with "movement": "marked" (a token this villain
+## tracks, e.g. a hunted hero or a protected person); -1 = stay.
+func movement_target(_g: GameController, _card: MasterPlanCard) -> int:
+	return -1
+
+
+## The villain arrived after `distance` steps in `direction` from `origin`.
+func on_villain_moved(_g: GameController, _origin: int, _distance: int, _direction: int) -> void:
+	pass
+
+
+## Start of a regular villain turn (not an extra plan), before the plan is drawn.
+func on_villain_turn(_g: GameController) -> void:
+	pass
+
+
+## Special effects on hero cards count as blank (the played card and lasting ones).
+func blocks_specials(_g: GameController) -> bool:
+	return false
+
+
+## The villain and its henchmen ignore the first damage of each hero turn.
+func ignores_first_damage(_g: GameController) -> bool:
+	return false
+
+
+## Damage to the villain goes elsewhere. Return true when handled here.
+func redirect_villain_damage(_g: GameController, _amount: int) -> bool:
+	return false
+
+
+## A hero moved, for any reason.
+func on_hero_moved(_g: GameController, _hero: HeroState, _origin: int, _destination: int) -> void:
+	pass
+
+
+## Markers the board shows: [{"location": index, "art": token name}] on a tile or
+## [{"hero": index, "art": token name}] on a pawn (assets/textures/tokens/<art>.svg).
+func board_markers(_g: GameController) -> Array:
+	return []
+
+
+## End of a regular villain turn, after its extra plans.
+func on_villain_turn_end(_g: GameController) -> void:
+	pass
+
+
+## Checked whenever the rule queue pauses: a Villainous Plot without a track ends the
+## match here (call g._lose).
+func check_plot(_g: GameController) -> void:
+	pass

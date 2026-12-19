@@ -1,0 +1,154 @@
+{
+  "id": "mystique_hero",
+  "name": "Mystique",
+  "color": "#3c7d9e",
+  "model": "",
+  "texture": "",
+  "description": "Mystique",
+  "aliases": [
+    "Raven Darkhölme"
+  ],
+  "teams": [
+    "X-Men",
+    "Brotherhood of Mutants"
+  ],
+  "expansion": "X-Men",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "mystique_hero_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/01.webp"
+    },
+    {
+      "id": "mystique_hero_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/02.webp"
+    },
+    {
+      "id": "mystique_hero_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/03.webp"
+    },
+    {
+      "id": "mystique_hero_04",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/04.webp"
+    },
+    {
+      "id": "mystique_hero_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/05.webp"
+    },
+    {
+      "id": "mystique_hero_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/06.webp"
+    },
+    {
+      "id": "mystique_hero_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/07.webp"
+    },
+    {
+      "id": "mystique_hero_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/08.webp"
+    },
+    {
+      "id": "mystique_hero_09",
+      "name": "Spymaster",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/09.webp",
+      "special": {
+        "text": "Der nächste gespielte Masterplan kann an deinem Ort oder einem der beiden Nachbarorte (deine Wahl) keine Zivilisten oder Handlanger hinzufügen.",
+        "effects": [
+          {
+            "op": "spymaster_nearby"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mystique_hero_10",
+      "name": "Spymaster",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/10.webp",
+      "special": {
+        "text": "Der nächste gespielte Masterplan kann an deinem Ort oder einem der beiden Nachbarorte (deine Wahl) keine Zivilisten oder Handlanger hinzufügen.",
+        "effects": [
+          {
+            "op": "spymaster_nearby"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mystique_hero_11",
+      "name": "Metamorph",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/11.webp",
+      "special": {
+        "text": "Im nächsten Schurkenzug darfst du Schaden, der dir zugefügt wird, auf einen Schergen oder Handlanger an deinem Ort umleiten.",
+        "effects": [
+          {
+            "op": "metamorph"
+          }
+        ]
+      },
+      "starting_hand": true
+    },
+    {
+      "id": "mystique_hero_12",
+      "name": "Metamorph",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/mystique_hero/cards/12.webp",
+      "special": {
+        "text": "Im nächsten Schurkenzug darfst du Schaden, der dir zugefügt wird, auf einen Schergen oder Handlanger an deinem Ort umleiten.",
+        "effects": [
+          {
+            "op": "metamorph"
+          }
+        ]
+      },
+      "starting_hand": true
+    }
+  ]
+}

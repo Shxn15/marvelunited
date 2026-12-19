@@ -128,6 +128,9 @@ static func play_card(g: GameController, index: int) -> void:
 		g.log_msg("  %s spielt verdeckt.%s" % [h.name, shared])
 		g.villain.behaviour.on_storyline_flipped(g)
 		return
+	if card.has_special() and g.specials_blank():
+		g.turn.special_used = true
+		g.log_msg("  Der Spezialeffekt von \"%s\" gilt als leer." % card.name)
 	if g.locations[h.location].has_passive("ignore_symbol"):
 		var options := []
 		for sym in Sym.ALL:
@@ -139,7 +142,7 @@ static func play_card(g: GameController, index: int) -> void:
 	g.log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
 	for hook: Callable in g.effects.hooks("card_played"):
 		hook.call(g, h, card)
-	if card.special_effects.size() == 1 and g.effects.plays_on_reveal(str(card.special_effects[0].get("op"))):
+	if not g.turn.special_used and card.special_effects.size() == 1 and g.effects.plays_on_reveal(str(card.special_effects[0].get("op"))):
 		g.turn["special_used"] = true
 		g.challenges.observe(g, "special")
 		g.log_msg("  Aktiver Spezialeffekt: " + card.special_text)

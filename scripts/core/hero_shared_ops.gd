@@ -11,6 +11,20 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("anywhere_attack", _anywhere_attack)
 	library.register("draw_to_hand_size", _draw_to_hand_size)
 	library.register("split_nearby_attack", _split_nearby_attack)
+	library.register("treat_as_wild", _treat_as_wild, true)
+
+
+## Genius Intelligence: this turn the symbols of one kind ("all" = every kind) count as wild.
+static func _treat_as_wild(game: GameController, p: Dictionary, _ctx: Dictionary) -> void:
+	var kind := str(p.get("symbol", "all"))
+	var turned := 0
+	for symbol in Sym.ACTIONS:
+		if kind == "all" or kind == symbol:
+			turned += int(game.turn.pool.get(symbol, 0))
+			game.turn.pool[Sym.WILD] = int(game.turn.pool.get(Sym.WILD, 0)) + int(game.turn.pool.get(symbol, 0))
+			game.turn.pool[symbol] = 0
+	game.turn["treat_as_wild"] = kind
+	game.log_msg("  %s · %d Symbol(e) gelten als Joker." % [str(p.get("title", "Genius Intelligence")), turned])
 
 
 static func _energy(game: GameController, p: Dictionary, ctx: Dictionary) -> void:

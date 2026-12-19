@@ -10,7 +10,18 @@ const VillainRules := preload("res://scripts/core/villain_rules.gd")
 static func _villain_turn(g: GameController) -> void:
 	g.hero_cards_since_villain = 0
 	g.villain_delay = 0
+	g.villain.behaviour.on_villain_turn(g)
 	_play_plan(g)
+	g._add_steps([g._villain_turn_end])
+
+
+## After the plan of a regular villain turn and every extra plan it caused.
+static func villain_turn_end(g: GameController) -> void:
+	if g.game_over:
+		return
+	g.villain.behaviour.on_villain_turn_end(g)
+	for hook: Callable in g.effects.hooks("villain_turn_end"):
+		hook.call(g)
 
 
 static func _draw_plan(g: GameController) -> MasterPlanCard:
@@ -40,6 +51,7 @@ static func blind_plan(g: GameController) -> void:
 		return
 	g.skip_next_plan = false
 	g.next_spawn_guard = null
+	g.next_spawn_block = -1
 	g.next_psionic_field = false
 	g.next_bam_cancel = false
 	g.storyline.append({"type":"villain", "card":card, "facedown":true})
@@ -75,6 +87,7 @@ static func _play_plan(g: GameController) -> void:
 	if g.skip_next_plan:
 		g.skip_next_plan = false
 		g.next_spawn_guard = null
+		g.next_spawn_block = -1
 		g.next_psionic_field = false
 		g.next_bam_cancel = false
 		g.turn_started.emit(g.villain.id, g.villain.name)
@@ -103,6 +116,8 @@ static func _play_plan(g: GameController) -> void:
 static func _resolve_revealed_plan(g: GameController, card: MasterPlanCard) -> void:
 	g.plan_spawn_guard = g.next_spawn_guard
 	g.next_spawn_guard = null
+	g.plan_spawn_block = g.next_spawn_block
+	g.next_spawn_block = -1
 	g.plan_psionic_field = g.next_psionic_field
 	g.next_psionic_field = false
 	g.plan_bam_cancel = g.next_bam_cancel
@@ -132,6 +147,7 @@ static func _resolve_revealed_plan(g: GameController, card: MasterPlanCard) -> v
 
 static func _end_plan(g: GameController) -> void:
 	g.plan_spawn_guard = null
+	g.plan_spawn_block = -1
 	g.plan_psionic_field = false
 	g.plan_bam_cancel = false
 	g.psionic_protected.clear()
@@ -154,6 +170,7 @@ static func _arrive(g: GameController, destination: int, distance: int, directio
 	g.villain.location = destination
 	g.villain.steps_moved = distance
 	var loc: LocationState = g.locations[destination]
+	g.villain.behaviour.on_villain_moved(g, origin, distance, direction)
 	g.cue({"kind":"move","from":origin,"steps":distance,"direction":direction,"message":message})
 	if distance > 0:
 		g.log_msg("  %s bewegt sich %d Ort(e) nach %s." % [g.villain.name, distance, loc.name])
@@ -233,7 +250,9 @@ static func _villain_special(g: GameController, card: MasterPlanCard) -> void:
 
 
 static func _blocks_plan_spawn(g: GameController, loc_index: int, token: String) -> bool:
-	return g.plan_spawn_guard != null and g.plan_spawn_guard.location == loc_index and token in [Sym.THUG, Sym.CIVILIAN]
+	if token not in [Sym.THUG, Sym.CIVILIAN]:
+		return false
+	return (g.plan_spawn_guard != null and g.plan_spawn_guard.location == loc_index) or g.plan_spawn_block == loc_index
 
 
 static func place_token(g: GameController, loc_index: int, token: String, spawn_key := "", overflowed: Dictionary = {}) -> void:
