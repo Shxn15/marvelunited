@@ -11,7 +11,7 @@ const VillainRules := preload("res://scripts/core/villain_rules.gd")
 ## files) are asked at three points: "cover" (another hero takes the damage),
 ## "dodge" (the hit hero avoids or redirects it) and "last_card".
 static func damage_hero(g: GameController, h: HeroState, amount: int) -> void:
-	if h.ko or amount <= 0:
+	if h.ko or g.protected_from_plan(h) or amount <= 0:
 		return
 	if h.invulnerable:
 		g.log_msg("  %s ist unverwundbar." % h.name)
@@ -55,6 +55,13 @@ static func _deal_hero_damage(g: GameController, h: HeroState, amount: int) -> v
 	g.cue({"kind":"damage","actor":h,"amount":amount})
 	g.log_msg("  %s erleidet %d Schaden." % [h.name, amount])
 	MatchStats.on_damage(g, h, amount)
+	for guard: Dictionary in g.effects.guards("discard"):
+		if guard.handler.call(g, h, amount):
+			return
+	discard_sequence(g, h, amount)
+
+
+static func discard_sequence(g: GameController, h: HeroState, amount: int) -> void:
 	var steps: Array = []
 	for i in amount:
 		steps.append(g._discard_for_damage.bind(h, i + 1, amount))
@@ -118,6 +125,8 @@ static func _knock_out(g: GameController, h: HeroState) -> void:
 	g.log_msg("  [color=#ff6666][b]%s ist K.O.![/b][/color]" % h.name)
 	MatchStats.on_knock_out(g, h)
 	if g.solo_mode():
+		if not g.score.is_empty():
+			g.villain.behaviour.on_knock_out(g, h)
 		g._lose("%s ist K.O. – im S.H.I.E.L.D.-Solomodus endet die Partie sofort." % h.name)
 		return
 	VillainRules.on_ko(g, h)

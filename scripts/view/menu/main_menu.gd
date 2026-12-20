@@ -246,6 +246,11 @@ func open_online() -> void:
 	lobby.setup()
 
 
+func play_score_attack() -> void:
+	selection.enter_mode("score", "deadpool")
+	leave()
+
+
 func play_sinister_six() -> void:
 	selection.enter_mode("play", "sinister_six")
 	leave()

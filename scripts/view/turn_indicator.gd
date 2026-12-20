@@ -61,6 +61,8 @@ func refresh(game: GameController) -> void:
 		portrait.scale = Vector2.ONE * 0.54
 		_portrait_slot.add_child(portrait)
 		_name.text = hero.name.to_upper()
+		if game.chaos.seats != 0:
+			_name.text += "  ·  P%d" % (1 + posmod(hero.index + game.chaos.seats, game.heroes.size()))
 		_name.add_theme_color_override("font_color", hero.color.lightened(0.3))
 	_place.call_deferred()
 

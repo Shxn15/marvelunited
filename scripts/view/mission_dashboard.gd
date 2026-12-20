@@ -39,7 +39,9 @@ func build(game: GameController) -> void:
 		var tint := Color("#ffcd78") if game.gauntlet.finale else Color("#aeaeb9")
 		frame.get_surface_override_material(0).albedo_color = tint
 	var v := game.villain
-	if not v.dashboard.is_empty() and ResourceLoader.exists(v.dashboard):
+	if not game.score.is_empty():
+		insert = preload("res://scripts/view/deadpool/score_dashboard.gd").build(self, load(v.dashboard))
+	elif not v.dashboard.is_empty() and ResourceLoader.exists(v.dashboard):
 		insert = BoardMesh.plate(self,Vector3(INSERT_SIZE.x,0.08,INSERT_SIZE.y),Vector3(0,-0.01,-1.47),
 			0.07,Color.WHITE,load(v.dashboard))
 	else:
@@ -69,6 +71,9 @@ func build(game: GameController) -> void:
 			reward = "PLAN B\nSofortiger Sieg"
 		if col == 1 and v.invulnerable:
 			reward = "Obersten Masterplan\nentfernen"
+		var special := v.behaviour.reward_override(game, col + 1)
+		if not special.is_empty():
+			reward = special.replace(" steht ", " steht\n").replace(" ist ", "\nist ").replace(" Missionen", "\nMissionen")
 		rewards.append(BoardMesh.label(self,reward,Vector3(x,-0.035,0.68),0.225,2.02,TableStyle.INK))
 		BoardMesh.plate(self,Vector3(1.95,0.02,0.78),Vector3(x,-0.035,2.1),0.09,Color("#279556"))
 		BoardMesh.label(self,"ERFÜLLT",Vector3(x,0,2.1),0.39,1.8,Color.WHITE)
@@ -120,6 +125,8 @@ func _plan_b(card: Node3D, m: Dictionary) -> void:
 
 func refresh(game: GameController) -> void:
 	health.text = str(game.villain.health)
+	if not game.score.is_empty():
+		insert.get_node("Total").text = str(game.points())
 	if scenario_token:
 		var count := int(game.villain.behaviour.dashboard_counter(game).get("count", 0))
 		scenario_token.visible = count > 0

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="288" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#ff6967"/><stop offset=".43" stop-color="#ff2539"/><stop offset="1" stop-color="#a5072a"/>
+    </linearGradient>
+    <linearGradient id="lacquer" x2=".4" y2="1">
+      <stop stop-color="#2b3447"/><stop offset=".46" stop-color="#0d1523"/><stop offset="1" stop-color="#020611"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="50" r="44" fill="#050a18"/>
+  <circle cx="48" cy="47" r="44" fill="#f3f5ff" stroke="#070c1e" stroke-width="3"/>
+  <circle cx="48" cy="47" r="40" fill="url(#red)" stroke="#070c1e" stroke-width="2"/>
+  <path fill="url(#lacquer)" stroke="#08091b" stroke-width="2.6" d="M42 15Q17 18 15 46Q16 72 42 79ZM54 15Q80 18 81 47Q80 73 54 79Z"/>
+  <path d="M14 28Q23 9 44 10L33 13Q23 17 14 28Z" fill="#fffbed" opacity=".8"/>
+  <path d="M55 17Q76 21 79 42Q75 26 55 17ZM39 17Q19 22 17 42Q22 26 39 17Z" fill="#56617b"/>
+  <path d="M20 38L39 49Q30 60 23 48Z" fill="#fff"/>
+  <path d="M22 44Q31 54 38 49Q29 60 22 44Z" fill="#a5deff"/>
+  <path d="M66 79Q78 74 84 58Q80 64 77 69Z" fill="#f65658"/>
+  <path d="M76 37L57 49Q67 60 74 47Z" fill="#ffffff"/>
+  <path d="M74 43Q66 54 58 49Q67 60 74 43Z" fill="#a5deff"/>
+</svg>

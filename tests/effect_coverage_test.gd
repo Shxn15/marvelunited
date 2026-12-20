@@ -69,6 +69,9 @@ func _hero(id: String, card: HeroCard) -> void:
 	var g := _fresh("ultron",id)
 	var h := g.active_hero()
 	h.location = 0
+	# Throw Clumsily needs a second hero at the same location.
+	if card.special_effects.front().op == "clumsy_throw":
+		g.heroes[1].location = 0
 	g.villain.location = 0
 	g.villain_damageable = true
 	for loc in g.locations:

@@ -62,6 +62,10 @@ static func contribute_threat(g: GameController, loc: LocationState, symbol: Str
 
 static func _threat_cleared(g: GameController, loc: LocationState) -> void:
 	g.crisis_tokens.erase(loc.threat)
+	if not g.score.is_empty():
+		g.score.clears += 1
+		if loc.threat.points == 10:
+			g.score.jackpots += 1
 	if g.villain != null and not g.villain.cleared_threats.is_empty():
 		for data in g.db.villains[g.villain.id].threats:
 			if data.id == loc.threat.id:
@@ -143,6 +147,10 @@ static func complete_mission(g: GameController, m: Dictionary) -> void:
 	g.villain.behaviour.on_mission(g)
 	if g.missions_completed == 3 and g.gauntlet.enabled and not g.gauntlet.finale:
 		g.gauntlet.unlock(g, g.gauntlet.bonus)
+	var override := g.villain.behaviour.reward_override(g, g.missions_completed)
+	if not override.is_empty():
+		g.log_msg("  " + override)
+		return
 	var rewards: Array = g.scenario.get("mission_rewards", [])
 	var idx := g.missions_completed - 1
 	if idx == 1 and g.villain != null and g.villain.invulnerable:
@@ -164,6 +172,9 @@ static func complete_mission(g: GameController, m: Dictionary) -> void:
 static func reward_text(g: GameController, number: int) -> String:
 	if g.challenges.plan_b and number == 3:
 		return "Plan B erfüllt. Sofortiger Sieg!"
+	var override := g.villain.behaviour.reward_override(g, number)
+	if not override.is_empty():
+		return override
 	var index := number - 1
 	var text := ""
 	if index == 1 and g.villain != null and g.villain.invulnerable:

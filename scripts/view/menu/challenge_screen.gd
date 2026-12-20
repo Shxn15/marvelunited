@@ -9,6 +9,7 @@ const MODULES := [
 	["plan_b", "PLAN B", "GUARDIANS OF THE GALAXY REMIX", "Erledigt 12 Handlanger, rettet 12 Zivilisten und beseitigt 6 Bedrohungen. Erfüllt ihr alle drei Missionen, gewinnt ihr sofort. Ihr könnt auch wie gewohnt den Schurken besiegen.", ["thug", "civilian", "threat"]],
 	["endangered_locations", "GEFÄHRDETE ORTE", "RISE OF THE BLACK PANTHER", "Jeder Held wählt zu Beginn einen eigenen Ort. Bei einem Überlauf dort erleidet der zugehörige Held 1 Schaden, egal wo er gerade steht. Gleiche Nummern verbinden Held und Ort.", ["risk1", "risk2", "risk3", "risk4"]],
 	["secret_identity", "GEHEIMIDENTITÄT", "ENTER THE SPIDER-VERSE", "Ein Journalist sieht deine Aktion? Du erhältst 1 Foto pro Zug, außer bei Bewegung. Mit einer Heldentat versetzt du ihn an einen Nachbarort. Bei 3 Fotos erleidest du 1 Schaden und spielst die nächste Karte verdeckt.", ["journalist", "exposure"]],
+	["deadpool_chaos", "DEADPOOL-CHAOS", "DEADPOOL", "Endet dein Zug bei Deadpool, zieht ihr vor dem Ortseffekt eine Chaoskarte. Beim Schurken gilt das nach der Bewegung und dem Ankunftseffekt. Erst zieht Deadpool weiter, dann wirkt die Karte.", []],
 	["solo", "S.H.I.E.L.D. SOLO", "OFFIZIELLER SOLOMODUS", "Ein Spieler führt drei Helden: ein gemeinsames Deck, fünf Karten Starthand, jede Runde die Karte eines beliebigen Helden. Wird ein Held K.O., ist die Partie verloren.", ["crisis"]]
 ]
 var _draft: Dictionary
@@ -48,17 +49,17 @@ func setup(settings: Dictionary, accept: Callable) -> void:
 	for i in MODULES.size():
 		var entry: Array = MODULES[i]
 		var card := _card(entry[0], Rect2(74 + i * (w + 13), 397, w, 310), i + 4)
-		Kit.label(card, entry[2], Rect2(22, 22, w - 140, 23), 15, Kit.GOLD)
-		Kit.label(card, entry[1], Rect2(21, 50, w - 40, 52), 32, Kit.WHITE, Kit.Draft.title)
-		Kit.body(card, entry[3], Rect2(22, 106, w - 44, 150), 15, Kit.WHITE)
+		Kit.Draft.fit(Kit.label(card, "", Rect2(16, 20, w - 100, 25), 13, Kit.GOLD), entry[2], 13)
+		Kit.Draft.fit(Kit.label(card, "", Rect2(16, 46, w - 32, 46), 29, Kit.WHITE, Kit.Draft.title), entry[1], 29)
+		Kit.body(card, entry[3], Rect2(16, 96, w - 32, 154), 14, Kit.WHITE)
 		for j in entry[4].size():
 			var icon := load("res://assets/textures/tokens/%s.svg" % entry[4][j]) as Texture2D
-			HudSkin.picture(card, icon, Rect2(22 + j * 42, 256, 38, 38)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			HudSkin.picture(card, icon, Rect2(14 + j * 30, 261, 27, 27)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		if ResourceLoader.exists("res://assets/textures/challenges/%s.webp" % entry[0]):
-			var art := Kit.button(card, "KARTE ANSEHEN", Rect2(w - 176, 256, 154, 38), 14, "flat")
+			var art := Kit.button(card, "KARTE ANSEHEN", Rect2(w - 138, 256, 126, 38), 12, "flat")
 			art.pressed.connect(_show_print.bind(entry[0]))
 	Kit.box(_canvas, Rect2(74, 719, 1448, 48), Kit.DEEP, Color.TRANSPARENT, 6)
-	Kit.body(_canvas, "Plan B setzt die drei Basismissionen voraus und pausiert in der Kampagne und bei den Sinister Six. Mit S.H.I.E.L.D. Solo wählst du genau drei Helden.", Rect2(97, 732, 1400, 29), 17)
+	Kit.body(_canvas, "Plan B setzt die drei Basismissionen voraus und pausiert bei Thanos, Sinister Six und Deadpool. Mit S.H.I.E.L.D. Solo wählst du genau drei Helden.", Rect2(97, 732, 1400, 29), 17)
 	Kit.button(_canvas, "ZURÜCK", Rect2(74, 794, 186, 62), 21, "flat").pressed.connect(queue_free)
 	Kit.button(_canvas, "ZURÜCKSETZEN", Rect2(276, 794, 220, 62), 20).pressed.connect(func():
 		_draft.clear()
@@ -75,7 +76,7 @@ func _card(key: String, rect: Rect2, i: int) -> Button:
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var rim := Kit.box(b, Rect2(Vector2.ZERO, rect.size), Color("#10345688"), Kit.GOLD, 9)
 	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var flag := Kit.label(b, "", Rect2(rect.size.x - 115, 18, 88, 30), 20, Kit.GOLD, Kit.Draft.title, true)
+	var flag := Kit.label(b, "", Rect2(rect.size.x - 85, 16, 75, 30), 20, Kit.GOLD, Kit.Draft.title, true)
 	flag.visible = i >= 4
 	_items[key] = [rim, flag]
 	Kit.appear(b, 0.035 * i)

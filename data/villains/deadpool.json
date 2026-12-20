@@ -1,0 +1,341 @@
+{
+  "id": "deadpool",
+  "name": "Deadpool",
+  "color": "#ee354a",
+  "health": {
+    "2": 4,
+    "3": 6,
+    "4": 8
+  },
+  "dashboard": "res://assets/textures/deadpool/dashboard.webp",
+  "back": "res://assets/textures/deadpool/back.webp",
+  "description": "Schon unter Druck und ab sofort angreifbar. Bei 0 Leben heilt er sich vollständig und verzögert seinen nächsten Zug um 1 Karte. Übersteht seinen Stapel und sammelt Punkte!",
+  "bam": {
+    "text": "Jeder Held hier erleidet 2 Schaden. Wer nicht „Aua!“ ruft, erleidet 1 weiteren Schaden.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held dort erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "deadpool_1",
+      "name": "Passt perfekt zu einem Taco!",
+      "art": "res://assets/textures/deadpool/1.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "movement": "survey",
+      "movement_text": "Wer hat zuletzt aus seinem Glas getrunken?",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_2",
+      "name": "Einmal rundum austeilen",
+      "art": "res://assets/textures/deadpool/2.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn.",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_3",
+      "name": "Hände gewaschen?",
+      "art": "res://assets/textures/deadpool/3.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "movement": "survey",
+      "movement_text": "Wer war zuletzt auf der Toilette?",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_4",
+      "name": "Heute schon Glück gehabt?",
+      "art": "res://assets/textures/deadpool/4.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "movement": "survey",
+      "movement_text": "Wer hat zuletzt gewürfelt?",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_5",
+      "name": "Einmal rundum Schmerzen",
+      "art": "res://assets/textures/deadpool/5.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden gegen den Uhrzeigersinn.",
+      "direction": -1
+    },
+    {
+      "id": "deadpool_6",
+      "name": "Psst! Hey, du da!",
+      "art": "res://assets/textures/deadpool/6.webp",
+      "bam": false,
+      "special": {
+        "text": "Der Vorleser erhält 1 Bewegungsmarker. Der Held links von ihm erleidet 1 Schaden. An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "reader"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "movement": "survey",
+      "movement_text": "Wer liest gerade diese Karte vor?",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_7",
+      "name": "Rieche ich da ein K.O.?",
+      "art": "res://assets/textures/deadpool/7.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "movement": "fewest",
+      "movement_text": "Zum Helden mit den wenigsten Handkarten.",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_8",
+      "name": "Rieche ich da ein K.O.?",
+      "art": "res://assets/textures/deadpool/8.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "movement": "fewest",
+      "movement_text": "Zum Helden mit den wenigsten Handkarten.",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_9",
+      "name": "Mal gewinnt man …",
+      "art": "res://assets/textures/deadpool/9.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "movement": "survey",
+      "movement_text": "Wer hat zuletzt ein Spiel gegen die anderen gewonnen?",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_10",
+      "name": "Chimichanga gefällig?",
+      "art": "res://assets/textures/deadpool/10.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "movement": "survey",
+      "movement_text": "Wer hat zuletzt etwas gegessen?",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_11",
+      "name": "Keine Zeit für Kartentexte",
+      "art": "res://assets/textures/deadpool/11.webp",
+      "bam": false,
+      "special": {
+        "text": "An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "movement": "none",
+      "movement_text": "Keine Bewegung.",
+      "direction": 1
+    },
+    {
+      "id": "deadpool_12",
+      "name": "Déjà-vu?",
+      "art": "res://assets/textures/deadpool/12.webp",
+      "bam": false,
+      "special": {
+        "text": "An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "movement": "none",
+      "movement_text": "Keine Bewegung.",
+      "direction": 1
+    }
+  ],
+  "threats": [
+    {
+      "id": "deadpool_threat_1",
+      "name": "Spending Your Time",
+      "art": "res://assets/textures/deadpool/threat1.webp",
+      "text": "Wie die Zeit vergeht …",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "points": 5
+    },
+    {
+      "id": "deadpool_threat_2",
+      "name": "Wasting Your Efforts",
+      "art": "res://assets/textures/deadpool/threat2.webp",
+      "text": "Na, fühlst du dich schon heldenhaft?",
+      "requirements": {
+        "heroic": 4
+      },
+      "points": 5
+    },
+    {
+      "id": "deadpool_threat_3",
+      "name": "Wasting Your Energy",
+      "art": "res://assets/textures/deadpool/threat3.webp",
+      "text": "Boxst du gerade gegen Luft?",
+      "requirements": {
+        "attack": 4
+      },
+      "points": 5
+    },
+    {
+      "id": "deadpool_threat_4",
+      "name": "Wasting Your Moves",
+      "art": "res://assets/textures/deadpool/threat4.webp",
+      "text": "Warum läufst du auf der Stelle?",
+      "requirements": {
+        "move": 3
+      },
+      "points": 5
+    },
+    {
+      "id": "deadpool_threat_5",
+      "name": "Wasting Your Time",
+      "art": "res://assets/textures/deadpool/threat5.webp",
+      "text": "Oh, eine langweilige Bedrohung.",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "points": 5
+    },
+    {
+      "id": "deadpool_threat_6",
+      "name": "Wasting Your Wilds",
+      "art": "res://assets/textures/deadpool/threat6.webp",
+      "text": "Nur Joker. Beim Beseitigen 10 Punkte statt 5.",
+      "requirements": {
+        "wild": 4
+      },
+      "points": 10
+    }
+  ],
+  "expansion": "Deadpool",
+  "season": "Season 2",
+  "mode": "score",
+  "campaign_only": true,
+  "ko_text": "Der Held scheidet aus. Ihr verliert 10 Punkte. Du spielst mit einem neuen Helden weiter.",
+  "setup_text": "Deadpool steht unter Druck. 2 Heldenkarten pro Schurkenzug. Ihr könnt ihn sofort angreifen.",
+  "plot": {
+    "text": "Nach dem letzten Masterplan zählt die Punktzahl. Deadpool kann nicht besiegt werden."
+  }
+}

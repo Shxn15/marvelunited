@@ -213,4 +213,4 @@ func _check_expansion_locations() -> void:
 		assert(not l.end_of_turn_effects.is_empty())
 		for effect in l.end_of_turn_effects:
 			assert(library.has_op(effect.op))
-	assert(count == 52)
+	assert(count == 53)

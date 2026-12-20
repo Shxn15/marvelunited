@@ -84,7 +84,13 @@ func _campaign(team: Array, seed_value: int, stats: Dictionary) -> void:
 		var run := g.gauntlet
 		assert(run.enabled and run.finale == final_game and g.villain.id == opponent)
 		assert(g.locations.all(func(l: LocationState) -> bool: return l.id in Campaign.locations(db, final_game)))
-		assert(run.stones.size() == stones_before)
+		# setup resolves the opening plan. An immediate defeat (e.g. all
+		# locations in crisis) already awards the three stones in this deck.
+		var expected: Array = state.get("stones", []).duplicate()
+		assert(expected.size() == stones_before)
+		if g.game_over and not g.won and not final_game:
+			expected.append_array(run.deck_stones)
+		assert(run.stones == expected)
 		_play(g)
 		stats.battles += 1
 		assert(run.stones.size() >= stones_before and run.stones.size() <= 6)

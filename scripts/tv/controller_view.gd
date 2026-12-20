@@ -165,6 +165,9 @@ func _match(g: GameController) -> Dictionary:
 		"locations":[], "missions":[], "hand":[], "actions":[], "options":[], "symbols":{},
 		"prompt":"", "undo":-1, "end":-1, "local":-1, "warning":"", "log":[],
 		"villainTurn":g.phase == GameController.Phase.VILLAIN}
+	if not g.score.is_empty():
+		result.points = g.points()
+		result.rank = g.score_rank()
 	for line: String in g.log_lines.slice(maxi(0, g.log_lines.size()-6)):
 		result.log.append(line.strip_edges())
 	for loc: LocationState in g.locations:
@@ -204,6 +207,8 @@ func _place(g: GameController, loc: LocationState) -> Dictionary:
 	var tile := {"name":loc.name, "image":media.location(loc), "people":[], "threat":"",
 		"detail":loc.end_of_turn_text, "progress":"", "civilian":loc.count(Sym.CIVILIAN),
 		"thug":loc.count(Sym.THUG), "crisis":int(g.crisis_tokens.get(loc, 0)), "slots":loc.slots}
+	if g.chaos.at(g, loc.index):
+		tile.chaos = true
 	if loc.has_active_threat():
 		tile.threat = loc.threat.name
 		tile.detail = loc.threat.trigger_text() + " · " + loc.threat.text

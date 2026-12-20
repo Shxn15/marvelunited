@@ -18,6 +18,8 @@ var id := ""
 var name := ""
 var henchman := false
 var heroic_cost := 0
+var required_mission := ""
+var points := 5
 var requirements: Dictionary = {}
 var progress: Dictionary = {}
 var trigger := "constant"
@@ -34,6 +36,8 @@ static func from_dict(d: Dictionary, hero_count := 0) -> ThreatCard:
 	var t := ThreatCard.new()
 	t.id = str(d.get("id", ""))
 	t.name = str(d.get("name", t.id))
+	t.required_mission = str(d.get("required_mission", ""))
+	t.points = int(d.get("points", 5))
 	t.heroic_cost = int(d.get("heroic_cost", 0))
 	t.henchman = bool(d.get("henchman", false))
 	if t.henchman:

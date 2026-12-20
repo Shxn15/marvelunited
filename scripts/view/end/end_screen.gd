@@ -50,7 +50,8 @@ func _build(game: GameController) -> void:
 	game_tutorial = game.tutorial_mode()
 	_load_report(game)
 	var won := game.won
-	var accent := Kit.WIN if won else Kit.LOSS
+	var scoring := not game.score.is_empty()
+	var accent := Kit.WIN if won or scoring else Kit.LOSS
 	var sky := MenuSky.add(self, 0.42)
 	sky.self_modulate.a = 0.93
 	var burst := Parts.Burst.new()
@@ -61,12 +62,17 @@ func _build(game: GameController) -> void:
 	burst.offset_top = -200
 	burst.create_tween().tween_property(burst, "power", 1.0, 0.6).set_delay(0.15)
 	var bits := Parts.Particles.new()
-	bits.colors = [Kit.GOLD, Kit.WHITE, Color("#59c9ff"), Kit.SCARLET] if won else [Color("#ff6a3c"), Color("#ffb347"), Kit.LOSS]
-	bits.rising = not won
+	bits.colors = [Kit.GOLD, Kit.WHITE, Color("#59c9ff"), Kit.SCARLET] if won or scoring else [Color("#ff6a3c"), Color("#ffb347"), Kit.LOSS]
+	bits.rising = not (won or scoring)
 	add_child(bits)
 	bits.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_canvas = Layout.make_canvas(self)
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.22)
+	if scoring:
+		preload("res://scripts/view/deadpool/score_final.gd").present(_canvas, game)
+		_career_panel()
+		_buttons(game)
+		return
 	var title := "SIEG!" if won else "NIEDERLAGE"
 	var line := game.game_over_reason
 	if game.gauntlet.enabled:

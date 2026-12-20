@@ -132,6 +132,8 @@ func _rich(parent: Control) -> RichTextLabel:
 func refresh() -> void:
 	if game == null:
 		return
+	if score_view:
+		score_view.refresh(game)
 	if six_view:
 		six_view.refresh()
 	if gauntlet_view:
@@ -223,6 +225,8 @@ func _refresh_turn() -> void:
 			state = "    K.O."
 		elif other.invulnerable:
 			state += "    GESCHÜTZT"
+		if game.chaos.seats != 0:
+			state += "   ·   P%d" % (1 + posmod(other.index + game.chaos.seats, game.heroes.size()))
 		var heading := TableStyle.title(other.name.to_upper()+state,17,TableStyle.GOLD if active else TableStyle.PAPER)
 		heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vb.add_child(heading)

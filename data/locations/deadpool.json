@@ -1,0 +1,21 @@
+[
+  {
+    "id": "deadpools_apartment",
+    "name": "Deadpools Wohnung",
+    "slots": 2,
+    "start": [],
+    "texture": "res://assets/textures/locations/deadpools_apartment.webp",
+    "end_of_turn": {
+      "text": "Wenn außer deinem Helden nichts hier ist, darfst du 2 Karten ziehen.",
+      "effects": [
+        {
+          "op": "draw",
+          "amount": 2,
+          "alone": true
+        }
+      ]
+    },
+    "expansion": "Deadpool",
+    "season": "Season 2"
+  }
+]

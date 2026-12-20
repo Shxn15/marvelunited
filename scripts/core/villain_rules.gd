@@ -28,7 +28,7 @@ static func bam_shielded(g: GameController, h: HeroState) -> bool:
 
 
 static func add_crisis(g: GameController, target: Variant, amount := 1) -> void:
-	if target is HeroState and bam_shielded(g, target):
+	if target is HeroState and (bam_shielded(g, target) or g.protected_from_plan(target)):
 		return
 	if target is LocationState:
 		target = g.villain.behaviour.crisis_target(g, target)
@@ -59,7 +59,7 @@ static func remove_crisis(g: GameController, target: Variant) -> void:
 
 
 static func present(g: GameController, index: int) -> Array:
-	return g.heroes_at(index).filter(func(h): return not h.ko and not h.eliminated)
+	return g.heroes_at(index).filter(func(h): return not h.ko and not h.eliminated and not g.protected_from_plan(h))
 
 
 static func next_location(g: GameController, start: int, predicate: Callable, direction := 1) -> int:
@@ -156,6 +156,8 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 		var title := str(g.effect_titles.get("skip_villain_move", ""))
 		g.log_msg("  %s verhindert die Schurkenbewegung." % title)
 		g._arrive(start, 0, direction, "%s verhindert die Bewegung." % title)
+		return
+	if v.behaviour.choose_move(g, card):
 		return
 	match card.movement:
 		"most_heroes":

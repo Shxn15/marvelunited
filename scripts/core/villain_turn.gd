@@ -29,7 +29,9 @@ static func villain_turn_end(g: GameController) -> void:
 
 static func _draw_plan(g: GameController) -> MasterPlanCard:
 	var card: MasterPlanCard = g.villain.deck.draw()
-	if card == null:
+	if card == null and not g.score.is_empty():
+		g.finish_score("Der Masterplan ist erschöpft")
+	elif card == null:
 		g._lose("%s muss eine Masterplan-Karte ziehen, aber das Deck ist leer." % g.villain.name)
 	return card
 
@@ -53,12 +55,16 @@ static func blind_plan(g: GameController) -> void:
 	if card == null:
 		return
 	g.skip_next_plan = false
+	g.next_resistance.clear()
 	g.next_spawn_guard = null
 	g.next_spawn_block = -1
 	g.next_psionic_field = false
 	g.next_bam_cancel = false
 	g.storyline.append({"type":"villain", "card":card, "facedown":true})
 	g.log_msg("  Ein Masterplan wird verdeckt angelegt.")
+	if not g.score.is_empty() and not _has_normal_plans(g) and not g.villain.resolving:
+		g.finish_score("Der letzte Masterplan liegt verdeckt aus")
+		return
 	g.cue({"kind":"notice", "title":g.villain.name, "message":"Ein zusätzlicher Masterplan wird verdeckt angelegt."})
 
 
@@ -89,6 +95,7 @@ static func _play_plan(g: GameController) -> void:
 		return
 	if g.skip_next_plan:
 		g.skip_next_plan = false
+		g.next_resistance.clear()
 		g.next_spawn_guard = null
 		g.next_spawn_block = -1
 		g.next_psionic_field = false
@@ -117,6 +124,8 @@ static func _play_plan(g: GameController) -> void:
 
 
 static func _resolve_revealed_plan(g: GameController, card: MasterPlanCard) -> void:
+	g.plan_resistance = g.next_resistance
+	g.next_resistance = []
 	g.plan_spawn_guard = g.next_spawn_guard
 	g.next_spawn_guard = null
 	g.plan_spawn_block = g.next_spawn_block
@@ -155,7 +164,11 @@ static func _end_plan(g: GameController) -> void:
 	g.plan_bam_cancel = false
 	g.psionic_protected.clear()
 	g.villain.resolving = false
-	if g.villain.invulnerable and not _has_normal_plans(g):
+	g.plan_resistance.clear()
+	g.resolving_special = false
+	if not g.score.is_empty() and not _has_normal_plans(g):
+		g.finish_score("Deadpool hat genug und zieht ab")
+	elif g.villain.invulnerable and not _has_normal_plans(g):
 		g._win("%ss letzter Masterplan ist überstanden." % g.villain.name)
 	elif g.villain.extra_plans > 0:
 		g.villain.extra_plans -= 1
@@ -184,6 +197,13 @@ static func _arrive(g: GameController, destination: int, distance: int, directio
 	if loc.has_active_threat() and loc.threat.trigger == "villain_arrives":
 		g.log_msg("  Bedrohung \"%s\" wird ausgelöst." % loc.threat.name)
 		g._add_steps([g._trigger_threat.bind(loc)])
+	after_arrival(g, destination, distance)
+
+
+static func after_arrival(g: GameController, destination: int, distance: int) -> void:
+	for hook: Callable in g.effects.hooks("villain_arrived"):
+		hook.call(g, destination)
+	g.chaos.arrival(g, destination, distance)
 
 
 static func _villain_bam(g: GameController, card: MasterPlanCard) -> void:
@@ -273,7 +293,10 @@ static func _villain_special(g: GameController, card: MasterPlanCard) -> void:
 		return
 	g.cue({"kind":"effect","title":card.name,"location":g.villain.location,"message":card.special_text,"art":card.art,"trigger":"special"})
 	g.log_msg("  Spezialeffekt: %s" % card.special_text)
+	g.resolving_special = not g.plan_resistance.is_empty()
 	g.queue_effects(card.special_effects, {"location": g.villain.location})
+	if g.resolving_special:
+		g._add_steps([func(): g.resolving_special = false])
 
 
 static func _blocks_plan_spawn(g: GameController, loc_index: int, token: String) -> bool:

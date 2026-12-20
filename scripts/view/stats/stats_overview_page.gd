@@ -58,10 +58,10 @@ static func _form(page: Control, rows: Array) -> void:
 			Kit.label(empty, "–", Rect2(0, 6, 88, 30), 20, Color(Kit.PALE, 0.4), null, true)
 			continue
 		var r: Dictionary = recent[i]
-		var color: Color = Kit.WIN if r.won else Kit.LOSS
+		var color: Color = Kit.GOLD if r.scored else Kit.WIN if r.won else Kit.LOSS
 		var pip := Kit.box(page, rect, Color(color, 0.22), color, 8)
-		Kit.label(pip, "SIEG" if r.won else "NIEDERL.", Rect2(0, 10, 88, 24), 16, color, null, true)
-		pip.tooltip_text = "%s gegen %s\n%s · %s" % ["Sieg" if r.won else "Niederlage", _name(page, r.villain), MatchStats.date(r.date), MatchStats.duration(r.seconds)]
+		Kit.label(pip, "%d PKT." % r.points if r.scored else "SIEG" if r.won else "NIEDERL.", Rect2(0, 10, 88, 24), 16, color, null, true)
+		pip.tooltip_text = "%s gegen %s\n%s · %s" % ["%d Punkte" % r.points if r.scored else "Sieg" if r.won else "Niederlage", _name(page, r.villain), MatchStats.date(r.date), MatchStats.duration(r.seconds)]
 		pip.mouse_filter = Control.MOUSE_FILTER_PASS
 		Kit.appear(pip, 0.3 + i * 0.04, 10)
 

@@ -51,7 +51,7 @@ static func _can_free_hostage(g: GameController, h: HeroState) -> bool:
 static func _threat_cost(g: GameController, loc: LocationState, sym: String) -> int:
 	if sym == Sym.ATTACK and g.turn.get("no_attack_actions", false):
 		return 0
-	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or sym not in Sym.ACTIONS:
+	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or sym not in Sym.ALL:
 		return 0
 	if loc.threat.henchman:
 		if sym == Sym.HEROIC:
@@ -188,7 +188,7 @@ static func get_actions(g: GameController) -> Array:
 		if _can_clear_crisis(g, loc, sym):
 			actions.append({"kind":"clear_crisis", "symbol":sym, "label":"Krise entfernen · " + Sym.label(sym)})
 	if loc.has_active_threat():
-		for s in Sym.ACTIONS:
+		for s in Sym.ALL:
 			var cost := _threat_cost(g, loc, s)
 			if cost > 0 and remaining(g, s) + remaining(g, Sym.WILD) >= cost:
 				var lbl := "%s: Bedrohung \"%s\"" % [Sym.label(s), loc.threat.name]
@@ -203,7 +203,7 @@ static func get_actions(g: GameController) -> Array:
 			actions.append({"kind":"remote_action", "symbol":symbol, "label":"Fernaktion · Ziel wählen"})
 	if special_unavailable_reason(g).is_empty():
 		actions.append({"kind": "special", "label": "Spezial · " + g.turn["card"].special_text})
-	if LocationEffects.available(g, loc, h):
+	if not g.chaos.at(g, h.location) and LocationEffects.available(g, loc, h):
 		actions.append({"kind": "end_turn", "use_location": true, "label": "Zugende · " + loc.end_of_turn_text})
 	actions.append({"kind": "end_turn", "use_location": false, "label": "Zug beenden"})
 	return actions
@@ -390,7 +390,9 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			g.phase = GameController.Phase.VILLAIN  # Eingaben sperren, bis der naechste Zug beginnt
 			var loc: LocationState = g.locations[h.location]
 			g._add_steps([VillainRules.finish_effects.bind(g, h)])
-			if bool(a.get("use_location", false)) and LocationEffects.available(g, loc, h):
+			if g.chaos.at(g, h.location):
+				g._add_steps([g.chaos.encounter.bind(g, true, h), g.chaos.offer_location.bind(g, h)])
+			elif bool(a.get("use_location", false)) and LocationEffects.available(g, loc, h):
 				g._add_steps([g._use_location.bind(loc, h)])
 			g._add_steps([g._finish_hero_turn.bind(true)])
 		_:
@@ -405,6 +407,8 @@ static func _use_location(g: GameController, loc: LocationState, h: HeroState) -
 
 static func move_hero(g: GameController, h: HeroState, to: int, note := "") -> void:
 	if to == g.villain.behaviour.blocked_location(g):
+		return
+	if g.protected_from_plan(h):
 		return
 	var origin := h.location
 	h.location = to

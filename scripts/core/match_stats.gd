@@ -33,6 +33,7 @@ static func normalize(rows: Array) -> Array:
 		result.append({
 			"id": str(r.get("id", "")), "date": str(r.get("date", "")), "heroes": heroes,
 			"villain": str(r.get("villain", "")), "locations": r.get("locations", []),
+			"scored": bool(r.get("scored", false)), "points": int(r.get("points", 0)),
 			"won": bool(r.get("won", false)), "seconds": int(r.get("seconds", 0)),
 			"thugs": int(r.get("thugs", 0)), "rescued": int(r.get("rescued", 0)),
 			"missions": int(r.get("missions", 0)), "reason": str(r.get("reason", "")),
@@ -44,7 +45,7 @@ static func normalize(rows: Array) -> Array:
 
 
 static func totals(rows: Array) -> Dictionary:
-	var t := {"matches": rows.size(), "wins": 0, "losses": 0, "seconds": 0, "rescued": 0, "thugs": 0,
+	var t := {"matches": rows.size(), "scored": 0, "wins": 0, "losses": 0, "seconds": 0, "rescued": 0, "thugs": 0,
 		"missions": 0, "fastest_win": 0, "duo_wins": 0, "squad_wins": 0, "best_rescued": 0, "best_thugs": 0}
 	var villains := {}
 	var heroes := {}
@@ -57,6 +58,9 @@ static func totals(rows: Array) -> Dictionary:
 		t.best_thugs = maxi(t.best_thugs, r.thugs)
 		for h in r.heroes:
 			heroes[h] = true
+		if r.get("scored", false):
+			t.scored += 1
+			continue
 		if r.won:
 			t.wins += 1
 			villains[r.villain] = true
@@ -66,8 +70,8 @@ static func totals(rows: Array) -> Dictionary:
 				t.duo_wins += 1
 			if r.team >= 4:
 				t.squad_wins += 1
-	t.losses = t.matches - t.wins
-	t.rate = 100.0 * t.wins / maxi(1, t.matches)
+	t.losses = t.matches - t.wins - t.scored
+	t.rate = 100.0 * t.wins / maxi(1, t.matches - t.scored)
 	t.villains_beaten = villains.size()
 	t.heroes_played = heroes.size()
 	t.hours = int(t.seconds / 3600.0)
@@ -83,6 +87,8 @@ static func streaks(rows: Array) -> Dictionary:
 	var best := 0
 	var run := 0
 	for r in rows:
+		if r.get("scored", false):
+			continue
 		run = run + 1 if r.won else 0
 		best = maxi(best, run)
 	return {"best": best, "current": run}

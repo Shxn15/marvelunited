@@ -61,10 +61,12 @@ static func _seen(g: GameController) -> Dictionary:
 	for loc in g.locations:
 		if loc.hidden_threat != null:
 			hidden.append([loc, loc.hidden_threat])
-	return {"rng": g.rng.state, "decks": decks, "threats": threats, "hidden": hidden, "top": g.revealed_top_plan()}
+	return {"chaos":g.chaos.draws, "rng": g.rng.state, "decks": decks, "threats": threats, "hidden": hidden, "top": g.revealed_top_plan()}
 
 
 static func _revealed(g: GameController, seen: Dictionary) -> String:
+	if g.chaos.draws != int(seen.chaos):
+		return "Eine Chaoskarte wurde aufgedeckt."
 	if g.rng.state != int(seen.rng):
 		return "Der Zufall hat entschieden (z. B. gemischt)."
 	for entry in seen.decks:

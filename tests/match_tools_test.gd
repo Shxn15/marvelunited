@@ -99,8 +99,10 @@ func _run() -> void:
 	# --- A finished match carries its replay.
 	db.scenario.villain = "ultron"
 	db.scenario["heroes"] = ["iron_man", "black_widow"]
+	# Keep the initial Ultron hand and location setup stable as sets are added.
+	db.scenario["location_pool"] = preload("res://tests/base_match.gd").LOCATIONS.duplicate()
 	var played := GameController.new()
-	played.setup(db, 77)
+	played.setup(db, 16)
 	# --- Only offered actions are played and journaled.
 	assert(played.phase == GameController.Phase.HERO_PLAY and played.journal.is_empty())
 	for illegal: Dictionary in [{"kind": "play", "index": 99}, {"kind": "attack_villain"}, {"kind": "move", "to": 3}, {"kind": "cheat"}]:

@@ -23,6 +23,9 @@ static func _marker(on: Node3D, key: String, at: Vector3, size: float, art: Stri
 
 
 static func sync(g: GameController, tiles: Array, pawns: Array) -> void:
+	if g.chaos.enabled:
+		for i in tiles.size():
+			_chaos(tiles[i], g.chaos.at(g, i), g.db.chaos.back)
 	var rules := g.challenges
 	if not rules.secret and not rules.endangered:
 		return
@@ -36,3 +39,27 @@ static func sync(g: GameController, tiles: Array, pawns: Array) -> void:
 		var count := int(rules.exposure.get(h, 0))
 		_marker(pawns[h.index], "Risk", Vector3(0.54,0.23,0.38), 0.64, "risk%d" % (h.index + 1) if h in rules.links.values() else "")
 		_marker(pawns[h.index], "Photo", Vector3(-0.25,0.27,0.79), 0.55, "exposure" if count else "", "%d/3" % count)
+
+
+static func _chaos(tile: Node3D, here: bool, path: String) -> void:
+	var pawn := tile.get_node_or_null("ChaosPawn") as Node3D
+	if not here:
+		if pawn:
+			pawn.hide()
+		return
+	if pawn and pawn.visible:
+		return
+	if not pawn:
+		pawn = Node3D.new()
+		pawn.name = "ChaosPawn"
+		tile.add_child(pawn)
+		pawn.rotation.y = -0.14
+		BoardMesh.disc(pawn, 0.63, 0.09, 0.0, Color("#610d35"))
+		BoardMesh.disc(pawn, 0.58, 0.09, 0.06, Color("#ff3896"))
+		BoardMesh.decal(pawn, Vector2(0.85, 1.12), Vector3(0, 0.13, 0), load(path))
+	pawn.show()
+	pawn.position = Vector3(-2.51, 1.6, -0.78)
+	pawn.scale = Vector3.ONE * 0.24
+	var t := pawn.create_tween().set_parallel()
+	t.tween_property(pawn, "scale", Vector3.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(pawn, "position:y", 0.2, 0.33).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)

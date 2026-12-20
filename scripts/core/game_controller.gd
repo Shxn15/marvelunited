@@ -97,6 +97,7 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	VillainRules.setup(self, threats, start_loc)
 	gauntlet.setup(self)
 	challenges.setup(self)
+	chaos.setup(self)
 	var start_name: String = locations[villain.location].name if villain.in_play else "der Brettmitte"
 	log_msg("[b]Spielaufbau abgeschlossen.[/b] %s startet in %s." % [villain.name, start_name])
 
@@ -217,6 +218,19 @@ static func story_symbols(entry: Dictionary) -> Array:
 	for sym in entry.get("covered", []):
 		symbols.erase(sym)
 	return symbols
+
+
+func finish_score(reason: String) -> void:
+	if game_over:
+		return
+	game_over = true
+	won = false
+	game_over_reason = "%s · %d Punkte · %s" % [reason, points(), score_rank()]
+	phase = Phase.GAME_OVER
+	_queue.clear()
+	pending = {}
+	log_msg("[color=#ffd54f][b]WERTUNG[/b] %s[/color]" % game_over_reason)
+	game_ended.emit(false, game_over_reason)
 
 
 func _lose(reason: String) -> void:

@@ -124,7 +124,7 @@ function render(keepScroll = false) {
     return
   }
   if (page === 'end') {
-    app.innerHTML = `<div class="center">${img('logo','big-logo')}<h1>${state.won?'Sieg!':'Niederlage'}</h1>
+    app.innerHTML = `<div class="center">${img('logo','big-logo')}<h1>${state.points!=null ? esc(state.rank) : state.won?'Sieg!':'Niederlage'}</h1>
       <p>${esc(state.prompt)}</p>${button('Neues Team',command(state.back),'primary')}</div>`
     return
   }
@@ -193,7 +193,7 @@ function header(inHand) {
     ${h?`<div class="piles"><small>Hand · Deck</small>${h.hand} &nbsp; / &nbsp; ${h.deck}</div>`:''}
     <div class="nav">${change?action('toggle',inHand?'Brett':'Hand'):''}${state.undo>=0?button('↶ Zurück',command(state.undo)):''}
       ${action('log','Verlauf')}</div>
-    ${h?`<div class="enemy"><span><small>${f.six||f.immortal?'':`${f.hp} LP · `}${f.plans} Pläne</small>${esc(f.name)}</span>${face(f,true)}</div>`:''}
+    ${h?`<div class="enemy"><span><small>${f.six||f.immortal?'':`${f.hp} LP · `}${f.plans} Pläne</small>${esc(f.name)}${state.points!=null?' · '+state.points+' Pkt.':''}</span>${face(f,true)}</div>`:''}
   </header>`
 }
 
@@ -336,7 +336,7 @@ function board() {
     if (target.length) tag = target.length>1 ? `${target.length} Ziele` : target[0].kind==='move'?`×${target[0].cost}`:'✓'
     return `<button class="place ${here?'here':''} ${target.length?'eligible':''}" style="--x:${x}%;--y:${y}%"
       data-place="${i}" aria-label="${esc(loc.name)}${here?', hier':''}" ${acting && !target.length?'disabled':''}>
-      ${img(loc.image,'place-art')}<span class="place-name">${esc(loc.name)}</span>
+      ${img(loc.image,'place-art')}<span class="place-name">${loc.chaos?"CHAOS · ":""}${esc(loc.name)}</span>
       <span class="tokens">${tokens}${loc.threat?img('threat'):''}</span>
       <span class="pawns">${people}</span>${tag?`<b class="target-tag">${tag}</b>`:''}</button>`
   }).join('')

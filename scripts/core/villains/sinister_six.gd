@@ -128,6 +128,7 @@ func _move(g: GameController, m: Member, card: MasterPlanCard, i: int, count: in
 	g.log_msg("  %s · %s · %s" % [activation, m.name, message])
 	g.cue({"kind":"six_move","id":m.id,"from":origin,"steps":distance,"location":m.location,
 		"message":message,"number":activation,"row":card.order.find(m.id)})
+	VillainTurn.after_arrival(g, m.location, distance)
 
 
 func _place(g: GameController, m: Member, token: String, overflowed: Dictionary) -> void:

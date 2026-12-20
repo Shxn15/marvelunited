@@ -85,6 +85,7 @@ var _actions_box: VBoxContainer
 const LocationInspector := preload("res://scripts/view/location_inspector.gd")
 var _tooltip: LocationInspector
 var _tooltip_text: RichTextLabel
+var score_view
 var six_view
 var gauntlet_view
 ## End of match screen (end_screen.gd); hidden until the match is decided.

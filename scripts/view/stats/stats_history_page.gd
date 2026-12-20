@@ -3,7 +3,7 @@ extends RefCounted
 ## Personal bests are marked REKORD.
 
 const Kit := preload("res://scripts/view/stats/stats_kit.gd")
-const FILTERS := ["ALLE", "SIEGE", "NIEDERLAGEN"]
+const FILTERS := ["ALLE", "SIEGE", "NIEDERLAGEN", "PUNKTEJAGD"]
 
 
 static func build(screen: Control, page: Control) -> void:
@@ -14,7 +14,7 @@ static func build(screen: Control, page: Control) -> void:
 	for i in FILTERS.size():
 		var b := Kit.button(page, FILTERS[i], Rect2(i * 168, 0, 160, 50), 18, "gold" if i == 0 else "flat")
 		buttons.append(b)
-	var count := Kit.label(page, "", Rect2(560, 10, 600, 32), 20, Kit.PALE)
+	var count := Kit.label(page, "", Rect2(700, 10, 600, 32), 20, Kit.PALE)
 	var render := func(mode: int):
 		for i in buttons.size():
 			Kit.Draft.style(buttons[i], 18, "gold" if i == mode else "flat")
@@ -33,7 +33,9 @@ static func _fill(screen: Control, list: Control, mode: int, count: Label) -> vo
 	if mode == 1:
 		rows = rows.filter(func(r: Dictionary) -> bool: return r.won)
 	elif mode == 2:
-		rows = rows.filter(func(r: Dictionary) -> bool: return not r.won)
+		rows = rows.filter(func(r: Dictionary) -> bool: return not r.won and not r.scored)
+	elif mode == 3:
+		rows = rows.filter(func(r: Dictionary) -> bool: return r.scored)
 	count.text = "%d PARTIEN" % rows.size()
 	if rows.is_empty():
 		var box := Kit.box(list, Rect2(0, 0, 1520, 200), Kit.PANEL, Color(Kit.RIM, 0.7), 14)
@@ -56,10 +58,10 @@ static func _fill(screen: Control, list: Control, mode: int, count: Label) -> vo
 static func _card(screen: Control, r: Dictionary, t: Dictionary) -> Control:
 	var card := Control.new()
 	card.custom_minimum_size = Vector2(1500, 104)
-	var color: Color = Kit.WIN if r.won else Kit.LOSS
+	var color: Color = Kit.GOLD if r.scored else Kit.WIN if r.won else Kit.LOSS
 	Kit.box(card, Rect2(0, 0, 1500, 104), Kit.PANEL, Color(color, 0.55), 12)
 	var stripe := Kit.box(card, Rect2(0, 0, 150, 104), Color(color, 0.2), color, 12)
-	Kit.label(stripe, "SIEG" if r.won else "NIEDERLAGE", Rect2(0, 22, 150, 34), 26 if r.won else 21, color, Kit.Draft.title, true)
+	Kit.label(stripe, "%d PKT." % r.points if r.scored else "SIEG" if r.won else "NIEDERLAGE", Rect2(0, 22, 150, 34), 26 if r.won else 21, color, Kit.Draft.title, true)
 	Kit.body(stripe, MatchStats.date(r.date), Rect2(8, 60, 134, 22), 12).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Kit.portrait(card, r.villain, Rect2(166, 8, 66, 88))
 	Kit.label(card, "GEGEN " + screen.actor_name(r.villain).to_upper(), Rect2(246, 12, 380, 32), 24, Kit.WHITE)

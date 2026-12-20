@@ -1,0 +1,172 @@
+{
+  "id": "bob_hero",
+  "name": "Bob, Agent of Hydra",
+  "color": "#3ea658",
+  "description": "Erledige Missionen auf Umwegen. Deine Hilfe kann den nächsten Schurkenzug vorziehen.",
+  "aliases": [
+    "Bob",
+    "Hydra-Agent Bob"
+  ],
+  "teams": [
+    "Hydra"
+  ],
+  "deck": [
+    {
+      "id": "bob_hero_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/01.webp"
+    },
+    {
+      "id": "bob_hero_02",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/02.webp"
+    },
+    {
+      "id": "bob_hero_03",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/03.webp"
+    },
+    {
+      "id": "bob_hero_04",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/04.webp"
+    },
+    {
+      "id": "bob_hero_05",
+      "name": "Doppeljoker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/05.webp"
+    },
+    {
+      "id": "bob_hero_06",
+      "name": "Plan Z",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/06.webp",
+      "special": {
+        "text": "Lege 2 Zivilisten, 2 Handlanger oder 1 Bedrohungsmarker aus dem Vorrat auf die passende Mission. Der nächste Schurkenzug kommt 1 Karte früher.",
+        "effects": [
+          {
+            "op": "plan_z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bob_hero_07",
+      "name": "Run Away!",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/07.webp",
+      "special": {
+        "text": "Pflicht: Endet eine Schurkenbewegung an deinem Ort, musst du bis zum Beginn deines nächsten Zugs 1 Ort im Uhrzeigersinn weiterziehen.",
+        "effects": [
+          {
+            "op": "run_away"
+          }
+        ],
+        "mandatory": true
+      }
+    },
+    {
+      "id": "bob_hero_08",
+      "name": "Accidentally Heroic",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/08.webp",
+      "special": {
+        "text": "Beseitige die Bedrohung an deinem Ort. Lege danach alle Handkarten unter dein Deck.",
+        "effects": [
+          {
+            "op": "accidentally_heroic"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bob_hero_09",
+      "name": "I Wish I Joined A.I.M. Instead",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/09.webp",
+      "special": {
+        "text": "Erhalte 1 Joker-Marker. Jeder andere Held muss 1 Aktionsmarker ablegen, falls vorhanden.",
+        "effects": [
+          {
+            "op": "join_aim"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bob_hero_10",
+      "name": "Deadpool’s Pet",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/10.webp",
+      "special": {
+        "text": "Bis zu deinem nächsten Zug darfst du Held Deadpool an deiner Stelle die geforderte Anzahl Karten abwerfen lassen.",
+        "effects": [
+          {
+            "op": "pool_pet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bob_hero_11",
+      "name": "Messing Up Stuff",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/11.webp",
+      "special": {
+        "text": "2 Joker-Aktionen. Lege einen Masterplan verdeckt an die Storyline oder gib jedem Helden 1 Krisenmarker, falls Kriseneffekte im Spiel sind.",
+        "effects": [
+          {
+            "op": "messing_up"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bob_hero_12",
+      "name": "Throw Clumsily",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/bob_hero/cards/12.webp",
+      "special": {
+        "text": "Gib einem anderen Helden an deinem Ort 2 Angriffsmarker. Der nächste Schurkenzug kommt 1 Karte früher.",
+        "effects": [
+          {
+            "op": "clumsy_throw"
+          }
+        ]
+      }
+    }
+  ],
+  "reinforcement_wave": 1,
+  "expansion": "Deadpool",
+  "season": "Season 2"
+}

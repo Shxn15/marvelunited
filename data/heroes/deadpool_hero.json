@@ -1,0 +1,204 @@
+{
+  "id": "deadpool_hero",
+  "name": "Deadpool",
+  "color": "#e43a40",
+  "description": "Durchbrich die vierte Wand, wähle eine Chaoskarte und regeneriere dich zwischen den Zügen.",
+  "aliases": [
+    "Wade Wilson"
+  ],
+  "teams": [
+    "X-Force",
+    "Deadpool Corps"
+  ],
+  "deck": [
+    {
+      "id": "deadpool_hero_01",
+      "name": "Breaking the Fourth Wall",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/01.webp",
+      "special": {
+        "text": "Pflicht: Ziehe 2 Chaoskarten. Wähle 1 davon und führe sie aus.",
+        "effects": [
+          {
+            "op": "fourth_wall"
+          }
+        ],
+        "mandatory": true
+      }
+    },
+    {
+      "id": "deadpool_hero_02",
+      "name": "Breaking the Fourth Wall",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/02.webp",
+      "special": {
+        "text": "Pflicht: Ziehe 2 Chaoskarten. Wähle 1 davon und führe sie aus.",
+        "effects": [
+          {
+            "op": "fourth_wall"
+          }
+        ],
+        "mandatory": true
+      }
+    },
+    {
+      "id": "deadpool_hero_03",
+      "name": "Regenerative Healing Factor",
+      "starting_hand": true,
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/03.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du am Ende jedes Schurkenzugs bei weniger als 3 Handkarten 1 Karte ziehen.",
+        "effects": [
+          {
+            "op": "healing_factor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadpool_hero_04",
+      "name": "Resistance to Everything",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/04.webp",
+      "special": {
+        "text": "Die Spezialeffekte des nächsten ausgespielten Masterplans betreffen dich nicht.",
+        "effects": [
+          {
+            "op": "plan_resistance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadpool_hero_05",
+      "name": "Fight Through the Pain",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/05.webp",
+      "special": {
+        "text": "Erhalte 1 Angriffsmarker. Bis zum Beginn deines nächsten Zugs darfst du einmal 1 Schaden ignorieren.",
+        "effects": [
+          {
+            "op": "fight_pain"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadpool_hero_06",
+      "name": "Fight Through the Pain",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/06.webp",
+      "special": {
+        "text": "Erhalte 1 Angriffsmarker. Bis zum Beginn deines nächsten Zugs darfst du einmal 1 Schaden ignorieren.",
+        "effects": [
+          {
+            "op": "fight_pain"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadpool_hero_07",
+      "name": "Maximum Effort",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/07.webp",
+      "special": {
+        "text": "3 Angriffe gegen ein einziges Ziel an deinem Ort.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 3,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadpool_hero_08",
+      "name": "Maximum Effort",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/08.webp",
+      "special": {
+        "text": "3 Angriffe gegen ein einziges Ziel an deinem Ort.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 3,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadpool_hero_09",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/09.webp"
+    },
+    {
+      "id": "deadpool_hero_10",
+      "name": "Unpredictable",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/10.webp",
+      "special": {
+        "text": "Erhalte 1 Joker-Marker. Spiele in deinem nächsten Zug eine zufällige Heldenkarte.",
+        "effects": [
+          {
+            "op": "unpredictable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadpool_hero_11",
+      "name": "Unpredictable",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/11.webp",
+      "special": {
+        "text": "Erhalte 1 Joker-Marker. Spiele in deinem nächsten Zug eine zufällige Heldenkarte.",
+        "effects": [
+          {
+            "op": "unpredictable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadpool_hero_12",
+      "name": "Doppeljoker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/deadpool_hero/cards/12.webp"
+    }
+  ],
+  "reinforcement_wave": 1,
+  "expansion": "Deadpool",
+  "season": "Season 2",
+  "portrait_frame": "warm",
+  "redirect_discards": true
+}

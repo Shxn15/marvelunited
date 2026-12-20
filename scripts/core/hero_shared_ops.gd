@@ -5,6 +5,8 @@ extends RefCounted
 
 
 static func register_into(library: EffectLibrary) -> void:
+	library.register("plan_resistance", _resist, true)
+	library.register("unpredictable", _random_next)
 	library.register("energy_projection", _energy)
 	library.register("local_attack", _local_attack)
 	library.register("defeat_all_thugs", _defeat_all_thugs)
@@ -163,3 +165,14 @@ static func _swap_previous_story(game: GameController, _p: Dictionary, ctx: Dict
 				game.turn.pool[symbol] = maxi(0, int(game.turn.pool.get(symbol, 0)) + after.count(symbol) - before.count(symbol))
 		game.log_msg("  Telepathy · %s tauscht die vorherige Heldenkarte mit #%d." % [hero.name, i + 1])
 	game.ask("Telepathy · Mit welcher Heldenkarte tauschen?", options, swap, hero, "storyline")
+
+
+static func _resist(g: GameController, _p: Dictionary, ctx: Dictionary) -> void:
+	if ctx.hero not in g.next_resistance:
+		g.next_resistance.append(ctx.hero)
+
+
+static func _random_next(g: GameController, _p: Dictionary, ctx: Dictionary) -> void:
+	ctx.hero.tokens[Sym.WILD] += 1
+	ctx.hero.random_next = true
+	g.log_msg("  %s erhält 1 Joker. Nächste Karte zufällig." % ctx.hero.name)

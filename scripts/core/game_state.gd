@@ -123,6 +123,37 @@ var _replaying := false
 var undo_stack: Array = []
 ## WIP match summary bookkeeping (MatchStats): {hero index: {"damage", "ko"}}.
 var stats: Dictionary = {}
+var score: Dictionary = {}
+var chaos := preload("res://scripts/core/chaos_deck.gd").new()
+var next_resistance: Array = []
+var plan_resistance: Array = []
+var resolving_special := false
+
+
+func protected_from_plan(h: HeroState) -> bool:
+	return resolving_special and h in plan_resistance
+
+
+func points() -> int:
+	if score.is_empty():
+		return 0
+	return rescued_total + defeated_total + 5 * int(score.clears) + 5 * int(score.jackpots) - 10 * int(score.eliminated)
+
+
+func score_rank() -> String:
+	var total := points()
+	if total >= 50:
+		return "BETRÜGER"
+	if total >= 40:
+		return "LEGEN… DÄR!"
+	if total >= 25:
+		return "GROSSER HELD"
+	if total >= 10:
+		return "STRASSENNIVEAU"
+	if total >= 0:
+		return "TEILNAHMEURKUNDE"
+	return "EPISCHER FEHLSCHLAG"
+
 
 
 func _shuffle(arr: Array) -> void:
@@ -180,7 +211,10 @@ func has_threat_rule(rule: String) -> bool:
 
 
 func can_hit_henchman(loc: LocationState) -> bool:
-	return loc.has_active_threat() and loc.threat.henchman and not has_threat_rule("protect_henchmen")
+	if not loc.has_active_threat() or not loc.threat.henchman or has_threat_rule("protect_henchmen"):
+		return false
+	var required := loc.threat.required_mission
+	return required.is_empty() or missions.any(func(m): return m.counter == required and m.complete)
 
 
 func previous_hero_entry(before_index: int) -> Dictionary:

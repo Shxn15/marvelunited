@@ -148,6 +148,12 @@ func _show_foe_page() -> void:
 	if MenuFlow.return_team(self):
 		return
 	_choosing_foe = true
+	if _mode == "score":
+		_play.disabled = false
+		_launch()
+		if not _launching:
+			_choosing_foe = false
+		return
 	_preview_id = _villain
 	_hero_page.hide()
 	_foe_page.show()

@@ -1,0 +1,176 @@
+{
+  "expansion": "Deadpool",
+  "season": "Season 2",
+  "back": "res://assets/textures/chaos/back.webp",
+  "challenge": "res://assets/textures/challenges/deadpool_chaos.webp",
+  "cards": [
+    {
+      "id": "dice",
+      "name": "Saving Throw",
+      "steps": "roll",
+      "text": "Würfelt für alle. Der höchste Wurf zieht 1 Karte, der niedrigste erleidet 1 Schaden.",
+      "art": "res://assets/textures/chaos/01.webp"
+    },
+    {
+      "id": "carpool",
+      "name": "Carpool",
+      "steps": 3,
+      "text": "Deadpool nimmt alle Helden und Schurken mit zum gegenüberliegenden Ort.",
+      "art": "res://assets/textures/chaos/02.webp"
+    },
+    {
+      "id": "surprise",
+      "name": "Surprise Party!",
+      "steps": 0,
+      "text": "Alle kommen hierher. Jeder Held zieht 1 Karte, jeder Schurke erhält 2 Leben, auch über das Maximum.",
+      "art": "res://assets/textures/chaos/03.webp"
+    },
+    {
+      "id": "alumni",
+      "name": "Ex X-Men",
+      "steps": 0,
+      "text": "Wer je bei den X-Men war, zieht 1 Karte. Alle anderen Helden erleiden 1 Schaden.",
+      "art": "res://assets/textures/chaos/04.webp"
+    },
+    {
+      "id": "smash",
+      "name": "Hulkpool",
+      "steps": 1,
+      "text": "Je 2 Schaden für Helden und Schurken hier. Entferne hier alle Zivilisten und Handlanger.",
+      "art": "res://assets/textures/chaos/05.webp"
+    },
+    {
+      "id": "out",
+      "name": "Outta the Way, Nerds!",
+      "steps": 0,
+      "text": "Schicke alle Helden und Schurken an diesem Ort zum gegenüberliegenden Ort.",
+      "art": "res://assets/textures/chaos/06.webp"
+    },
+    {
+      "id": "party",
+      "name": "(Dead)pool Party",
+      "steps": 1,
+      "text": "Wer zuletzt auf einer Poolparty war, zieht 1 Karte. Wer noch nie dort war, erleidet 1 Schaden.",
+      "art": "res://assets/textures/chaos/07.webp"
+    },
+    {
+      "id": "lady",
+      "name": "Lady Deadpool",
+      "steps": 3,
+      "text": "Heldinnen erhalten 1 Joker, Schurkinnen 1 Leben. Männliche Figuren erleiden 1 Schaden. Alle anderen dürfen sich frei bewegen.",
+      "art": "res://assets/textures/chaos/08.webp"
+    },
+    {
+      "id": "pets",
+      "name": "Dogpool",
+      "steps": 3,
+      "text": "Hund, Katze und Pferd geben je 1 Angriffs-, Heldentat- bzw. Bewegungsmarker. Andere Tiere geben 1 Karte. Ohne Tier erleidest du 1 Schaden.",
+      "art": "res://assets/textures/chaos/09.webp"
+    },
+    {
+      "id": "zombies",
+      "name": "Headpool",
+      "steps": 2,
+      "text": "Wer noch nie ein Zombiespiel gespielt hat, wirft 1 Karte ab. Haben alle schon gespielt, erleidet der Schurke 1 Schaden.",
+      "art": "res://assets/textures/chaos/10.webp"
+    },
+    {
+      "id": "comic",
+      "name": "See You in the Funny Pages",
+      "steps": 1,
+      "text": "Wer zuletzt einen Comic gelesen hat, zieht bei einem Deadpool-Comic 2 Karten. Sonst erleidet der Held 1 Schaden.",
+      "art": "res://assets/textures/chaos/11.webp"
+    },
+    {
+      "id": "parents",
+      "name": "Kidpool",
+      "steps": 1,
+      "text": "Eltern mit Kindern unter 10 Jahren erhalten je 1 Bewegungs-, Heldentat- oder Angriffsmarker ihrer Wahl.",
+      "art": "res://assets/textures/chaos/12.webp"
+    },
+    {
+      "id": "mayhem",
+      "name": "Time for Some Ultra Violence!",
+      "steps": 2,
+      "text": "Alle Helden, Schergen und Schurken erleiden je 1 Schaden.",
+      "art": "res://assets/textures/chaos/13.webp"
+    },
+    {
+      "id": "flick",
+      "name": "Play Pool",
+      "steps": 0,
+      "text": "Schnippe einen Angriffsmarker. Die erste getroffene Figur erleidet 2 Schaden. Verfehlst du sie, erleidest du 1 Schaden.",
+      "art": "res://assets/textures/chaos/14.webp"
+    },
+    {
+      "id": "visit",
+      "name": "In-Laws Came to Visit",
+      "steps": 1,
+      "text": "Lege hier 2 Zivilisten dazu.",
+      "art": "res://assets/textures/chaos/15.webp"
+    },
+    {
+      "id": "bets",
+      "name": "Bettingpool",
+      "steps": 2,
+      "text": "Tippt auf gerade oder ungerade Bewegung des Schurken. Richtige Tipps bringen 1 Joker. Bewegt er sich nicht, verlieren alle ihre Aktionsmarker.",
+      "art": "res://assets/textures/chaos/16.webp"
+    },
+    {
+      "id": "comedy",
+      "name": "Laughter Is the Best Medicine",
+      "steps": 3,
+      "text": "Wer zuletzt bei einer Comedyshow war, zieht 1 Karte. Wer noch nie dort war, erleidet 1 Schaden.",
+      "art": "res://assets/textures/chaos/17.webp"
+    },
+    {
+      "id": "seats",
+      "name": "Musical Chairs!",
+      "steps": 1,
+      "text": "Übernehmt ab jetzt die Figur der Person rechts von euch. Die Zugfolge der Figuren bleibt gleich.",
+      "art": "res://assets/textures/chaos/18.webp"
+    },
+    {
+      "id": "ticket",
+      "name": "No Ticket",
+      "steps": 0,
+      "text": "Entferne alle Zivilisten und Handlanger an diesem Ort.",
+      "art": "res://assets/textures/chaos/19.webp"
+    },
+    {
+      "id": "nothing",
+      "name": "Need Some “Me Time”",
+      "steps": 2,
+      "text": "Nichts passiert. Wirklich. Entspann dich!",
+      "art": "res://assets/textures/chaos/20.webp"
+    },
+    {
+      "id": "talk",
+      "name": "A Little More Conversation…",
+      "steps": 2,
+      "text": "Jeder Held legt, wenn möglich, 1 Aktionsmarker ab. Entfernt anschließend 1 Krise aus dem Spiel, falls vorhanden.",
+      "art": "res://assets/textures/chaos/21.webp"
+    },
+    {
+      "id": "clock",
+      "name": "Rock Around the Clock",
+      "steps": 0,
+      "text": "Bewege alle Helden und Schurken 1 Ort im Uhrzeigersinn.",
+      "art": "res://assets/textures/chaos/22.webp"
+    },
+    {
+      "id": "catch",
+      "name": "Let’s Play Catch!",
+      "steps": 3,
+      "text": "Wirf einem Mitspieler einen Joker-Marker über deine Schulter zu. Fängt er ihn in der Luft, darf er ihn behalten.",
+      "art": "res://assets/textures/chaos/23.webp"
+    },
+    {
+      "id": "pay",
+      "name": "Pay-per-Kill",
+      "steps": 2,
+      "text": "Im Heldenzug trifft es einen Schergen oder Schurken für 2 Schaden. Im Schurkenzug erleidet jeder Held 1 Schaden.",
+      "art": "res://assets/textures/chaos/24.webp"
+    }
+  ]
+}

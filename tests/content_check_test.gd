@@ -103,7 +103,7 @@ func _villains() -> void:
 				if not Passives.known(str(passive)):
 					_fail("Bedrohung %s: Passiv %s fehlt in scripts/core/passives.gd" % [t.get("id"), passive])
 			for s in t.get("requirements", {}):
-				if not s in Sym.ACTIONS + ["crisis"]:
+				if not s in Sym.ALL + ["crisis"]:
 					_fail("Bedrohung %s: unbekannte Kosten %s" % [t.get("id"), s])
 		_ops("BAM! " + id, v.get("bam", {}).get("effects", []))
 		_ops("Überlauf " + id, v.get("overflow", {}).get("effects", []))

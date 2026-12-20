@@ -131,6 +131,8 @@ func _run() -> void:
 				await _play(flip)
 				hud.story_bar.set_revealing(false)
 				await _delay(0.26)
+			"chaos", "chaos_setup", "regenerate":
+				await preload("res://scripts/view/deadpool/chaos_show.gd").play(self, e)
 			"stone":
 				if plan:
 					plan.clear()

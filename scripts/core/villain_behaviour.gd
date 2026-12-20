@@ -182,3 +182,15 @@ func limit_villain_damage(_g: GameController, amount: int) -> int:
 ## The villain took `amount` damage.
 func on_villain_damaged(_g: GameController, _amount: int) -> void:
 	pass
+
+
+func reward_override(_g: GameController, _number: int) -> String:
+	return ""
+
+
+func choose_move(_g: GameController, _card: MasterPlanCard) -> bool:
+	return false
+
+
+func replace_eliminated(_g: GameController, _old: HeroState) -> bool:
+	return false

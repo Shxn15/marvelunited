@@ -16,7 +16,7 @@ const MAX_STEPS := 4000
 ## Releases after the original roster, in the order they were added. A release's games
 ## play after all earlier ones, with the heroes and locations available at that point,
 ## so adding a release leaves every earlier digest as it was.
-const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team"]
+const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool"]
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 const CAMPAIGN_FINAL := {"opponents": ["black_dwarf", "ebony_maw", "proxima_midnight"],
 	"stones": ["stone_mind", "stone_power", "stone_reality", "stone_space", "stone_soul"],
@@ -119,6 +119,14 @@ func _play_all() -> PackedStringArray:
 		var entry: Array = campaign[k]
 		var release := _release(db.villains[entry[1]])
 		var roster: Array = rosters[release]
+		# Thanos recruits from the full database. His existing fixtures were
+		# recorded with all sets up through X-Men Blue Team.
+		var all_heroes := db.heroes
+		if entry[1] == Campaign.FINAL_OPPONENT:
+			db.heroes = all_heroes.duplicate()
+			for id in all_heroes:
+				if _release(all_heroes[id]) > RELEASES.find("X-Men Blue Team") + 1:
+					db.heroes.erase(id)
 		for s in 3:
 			db.scenario = original.duplicate(true)
 			var team: Array = [roster[(k * 5) % roster.size()], roster[(k * 5 + 11) % roster.size()],
@@ -129,6 +137,7 @@ func _play_all() -> PackedStringArray:
 				(buckets[release - 1] if release > 0 else lines).append(label + " not configurable")
 				continue
 			(buckets[release - 1] if release > 0 else lines).append(_play(db, 7000 + k * 13 + s, s == 1, label))
+		db.heroes = all_heroes
 	for bucket: PackedStringArray in buckets:
 		lines.append_array(bucket)
 	return lines

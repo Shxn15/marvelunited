@@ -23,6 +23,10 @@ static func available(game: GameController, loc: LocationState, hero: HeroState)
 	if loc.end_of_turn_effects.size() != 1:
 		return true
 	var effect: Dictionary = loc.end_of_turn_effects.front()
+	if effect.get("alone", false):
+		return loc.tokens.is_empty() and game.heroes_at(loc.index).size() == 1 and not game.villain_at(loc.index) \
+			and not game.crisis_tokens.has(loc) and not game.challenges.press.has(loc) and not game.chaos.at(game, loc.index) \
+			and loc.plan_number == 0 and not hero.deck.is_empty()
 	match effect.get("op", ""):
 		"draw_to":
 			return hero.hand.size() < int(effect.amount) and not hero.deck.is_empty()

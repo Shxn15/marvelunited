@@ -74,6 +74,16 @@
 			"id": "bedienung",
 			"title": "Bedienung",
 			"text": "Karte spielen: Handkarte anklicken. Bewegen: Figur auf einen leuchtenden Ort ziehen oder den grünen Pfeil und dann das Ziel klicken. Retten und kämpfen: auf den Marker am Ort klicken. Kamera: ziehen zum Drehen, Mausrad zum Zoomen, WASD zum Verschieben, R setzt zurück. Esc öffnet das Pause-Menü, F1 dieses Regelbuch, Strg+Z nimmt die letzte Aktion im eigenen Zug zurück, Leertaste überspringt Einblendungen."
+		},
+		{
+			"id": "deadpool",
+			"title": "Deadpool · Punktejagd",
+			"text": "Startet unter Kampagnen mit einem Team eurer Wahl. Deadpool zieht von Beginn an nach zwei Heldenkarten und ist sofort angreifbar. Verliert er sein letztes Leben, heilt er sich vollständig und sein nächster Zug verzögert sich um eine Heldenkarte. Ein Held, der K. o. geht, scheidet aus. Wählt zu Beginn seines nächsten Zuges einen Ersatz am selben Ort.\n\nNach dem letzten Masterplan zählt jeder gerettete Zivilist und jeder besiegte Handlanger 1 Punkt. Eine beseitigte Bedrohung bringt 5 Punkte, „Verschwendung eurer Joker“ stattdessen 10. Jeder ausgeschiedene Held kostet 10 Punkte. Mit 50 Punkten oder mehr nennt euch Deadpool Betrüger."
+		},
+		{
+			"id": "deadpool_chaos",
+			"title": "Deadpool · Chaos & Pflichtkarten",
+			"text": "Schaltet Deadpool-Chaos bei den Herausforderungen ein. Der Pfeil bestimmt den Startort. Endet ein Heldenzug bei der Chaosfigur, wird vor dem Ortseffekt eine Chaoskarte gezogen. Endet eine Schurkenbewegung dort, kommt sie nach dem Ankunftseffekt. Erst bewegt sich die Chaosfigur, danach gilt der Kartentext. Bei Aufgaben am Tisch gebt ihr das Ergebnis selbst an.\n\nSchwarze Textfelder auf Heldenkarten sind verpflichtend. Deadpool und Lady Deadpool beginnen mit „Regenerative Healing Factor“."
 		}
 	],
 	"terms": [

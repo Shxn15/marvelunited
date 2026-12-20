@@ -5,6 +5,9 @@ extends RefCounted
 ## Ops several heroes share that no hero file calls directly.
 const SharedOps := preload("res://scripts/core/hero_shared_ops.gd")
 const HERO_RULES := [
+	preload("res://scripts/core/heroes/bob_hero.gd"),
+	preload("res://scripts/core/heroes/deadpool_hero.gd"),
+	preload("res://scripts/core/heroes/lady_deadpool.gd"),
 	preload("res://scripts/core/heroes/adam_warlock.gd"),
 	preload("res://scripts/core/heroes/ant_man.gd"),
 	preload("res://scripts/core/heroes/black_cat.gd"),
@@ -78,6 +81,22 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 		if effect.get("op") in ["local_attack","great_power","anywhere_attack","remote_attack"] and can_redirect_attack(game, hero):
 			continue
 		match str(effect.get("op", "")):
+			"clumsy_throw":
+				if not game.heroes_at(hero.location).any(func(h): return h != hero and not h.ko):
+					return "Kein anderer Held an deinem Ort."
+			"accidentally_heroic":
+				var loc: LocationState = game.locations[hero.location]
+				if not loc.has_active_threat() or loc.threat.needs(Sym.WILD) or game.villain.behaviour.protects_threats(game):
+					return "Hier kann keine Bedrohung direkt beseitigt werden."
+			"rescuing_charles":
+				if not game.locations.any(func(l): return l.index != hero.location and l.count(Sym.CIVILIAN) and l.index != game.villain.behaviour.blocked_location(game)):
+					return "Kein anderer Ort mit Zivilisten erreichbar."
+			"plan_z":
+				if not game.missions.any(func(m): return not m.complete):
+					return "Keine offene Mission."
+			"rescue_civilians":
+				if effect.get("where") == "here" and game.locations[hero.location].count(Sym.CIVILIAN) == 0:
+					return "An deinem Ort ist kein Zivilist."
 			"give_other_wild", "give_other_token", "move_other_adjacent":
 				if not game.heroes.any(func(h): return h != hero and not h.ko):
 					return "Kein anderer aktiver Held verfügbar."

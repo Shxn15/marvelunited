@@ -34,6 +34,11 @@ static func show_menu(s: Node) -> void:
 ## mode: "play", "training" or "gauntlet" (WEITER returns the team to the campaign).
 static func enter_mode(s: Node, mode: String, villain := "") -> void:
 	s._mode = mode
+	if villain.is_empty() and s._db.villains.get(s._villain, {}).get("mode") == "score":
+		for id in s._db.villains:
+			if not s._db.villains[id].get("campaign_only", false):
+				villain = id
+				break
 	# S.H.I.E.L.D. solo (a challenge): one player, always three heroes.
 	var solo := SoloMode.chosen(s._db.scenario)
 	for n in s._sizes:
@@ -53,7 +58,7 @@ static func _label_launch(s: Node) -> void:
 	var solo := SoloMode.chosen(s._db.scenario)
 	s._play_title.text = "TRAINING" if training else "SOLO SPIELEN" if solo else "SPIELEN"
 	s._training.visible = not training
-	s._next.tooltip_text = "Zurück zur Kampagne" if s._mode == "gauntlet" else "Zur Schurkenauswahl"
+	s._next.tooltip_text = "Deadpool starten" if s._mode == "score" else "Zurück zur Kampagne" if s._mode == "gauntlet" else "Zur Schurkenauswahl"
 
 
 ## WEITER in campaign mode: hand the team back to the Infinity Gauntlet screen.

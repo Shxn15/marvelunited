@@ -38,6 +38,9 @@ func setup() -> void:
 	hero_decks.setup(game,false)
 	hero_decks.expansion_changed.connect(_align_end_actions)
 	_align_end_actions()
+	if not game.score.is_empty():
+		score_view = preload("res://scripts/view/deadpool/score_strip.gd").new()
+		_root.add_child(score_view)
 	if game.gauntlet.enabled:
 		gauntlet_view = preload("res://scripts/view/gauntlet_hud.gd").new()
 		_root.add_child(gauntlet_view)

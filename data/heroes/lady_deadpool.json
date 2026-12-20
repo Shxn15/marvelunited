@@ -1,0 +1,204 @@
+{
+  "id": "lady_deadpool",
+  "name": "Lady Deadpool",
+  "color": "#da405a",
+  "description": "Eile Zivilisten zu Hilfe und räume dabei den gesamten Ort auf.",
+  "aliases": [
+    "Wanda Wilson"
+  ],
+  "teams": [
+    "Deadpool Corps"
+  ],
+  "deck": [
+    {
+      "id": "lady_deadpool_01",
+      "name": "Regenerative Healing Factor",
+      "starting_hand": true,
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/01.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du am Ende jedes Schurkenzugs bei weniger als 3 Handkarten 1 Karte ziehen.",
+        "effects": [
+          {
+            "op": "healing_factor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_02",
+      "name": "Rescuing Charles",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/02.webp",
+      "special": {
+        "text": "Bewege dich zu einem Ort mit Zivilisten. Rette dort 1 Zivilisten und besiege alle Handlanger.",
+        "effects": [
+          {
+            "op": "rescuing_charles"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_03",
+      "name": "Rescuing Charles",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/03.webp",
+      "special": {
+        "text": "Bewege dich zu einem Ort mit Zivilisten. Rette dort 1 Zivilisten und besiege alle Handlanger.",
+        "effects": [
+          {
+            "op": "rescuing_charles"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_04",
+      "name": "Resistance to Everything",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/04.webp",
+      "special": {
+        "text": "Die Spezialeffekte des nächsten ausgespielten Masterplans betreffen dich nicht.",
+        "effects": [
+          {
+            "op": "plan_resistance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_05",
+      "name": "Totally Unpredictable",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/05.webp",
+      "special": {
+        "text": "Erhalte 1 Joker-Marker. Spiele in deinem nächsten Zug eine zufällige Heldenkarte.",
+        "effects": [
+          {
+            "op": "unpredictable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_06",
+      "name": "Totally Unpredictable",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/06.webp",
+      "special": {
+        "text": "Erhalte 1 Joker-Marker. Spiele in deinem nächsten Zug eine zufällige Heldenkarte.",
+        "effects": [
+          {
+            "op": "unpredictable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_07",
+      "name": "Master Assassin",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/07.webp",
+      "special": {
+        "text": "3 Angriffe gegen ein einziges Ziel an deinem Ort.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 3,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_08",
+      "name": "Master Assassin",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/08.webp",
+      "special": {
+        "text": "3 Angriffe gegen ein einziges Ziel an deinem Ort.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 3,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_09",
+      "name": "Merc with a Mouth with Lipgloss",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/09.webp",
+      "special": {
+        "text": "Rette an deinem Ort 1 Zivilisten.",
+        "effects": [
+          {
+            "op": "rescue_civilians",
+            "where": "here",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_10",
+      "name": "Merc with a Mouth with Lipgloss",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/10.webp",
+      "special": {
+        "text": "Rette an deinem Ort 1 Zivilisten.",
+        "effects": [
+          {
+            "op": "rescue_civilians",
+            "where": "here",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "lady_deadpool_11",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/11.webp"
+    },
+    {
+      "id": "lady_deadpool_12",
+      "name": "Doppeljoker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/lady_deadpool/cards/12.webp"
+    }
+  ],
+  "reinforcement_wave": 1,
+  "expansion": "Deadpool",
+  "season": "Season 2",
+  "portrait_frame": "warm"
+}

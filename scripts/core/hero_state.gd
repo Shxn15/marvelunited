@@ -20,6 +20,7 @@ var ko := false
 var ko_tokens := 0
 var eliminated := false
 var invulnerable := false
+var random_next := false
 ## Lasting effects from specials until this hero's next turn (EffectLibrary guards),
 ## e.g. {"dora_milaje": true}.
 var guards: Dictionary = {}

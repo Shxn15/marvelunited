@@ -12,9 +12,12 @@ var locations: Dictionary = {}
 ## 3D maps under the board (data/maps): scene, sky, traffic, music playlist.
 var maps: Dictionary = {}
 var scenario: Dictionary = {}
+var chaos: Dictionary = {}
 
 
 func load_all(root: String = DATA_ROOT) -> void:
+	if FileAccess.file_exists(root + "/chaos.json"):
+		chaos = _load_json(root + "/chaos.json")
 	heroes = _load_dir(root + "/heroes")
 	villains = _load_dir(root + "/villains")
 	locations = _load_dir(root + "/locations")

@@ -518,6 +518,8 @@ func _check_card(id: String, card: HeroCard) -> void:
 			why = "%d Handlanger besiegt statt %d" % [defeated, card.symbols.count(Sym.ATTACK) + 2]
 		"psionic_field", "empathic_manipulation", "avatar_of_life", "cat_luck", "spymaster", "orb_agamotto", "immortality", "toony_essence", "toony_web", "martial_artist", "moon_knight_suit", "dora_milaje", "quantum_leap", "morphogenetics", "chaos_magic":
 			ok = Lasting.lasting(self, g, h, other, card, op)
+		"plan_z", "run_away", "accidentally_heroic", "join_aim", "pool_pet", "messing_up", "clumsy_throw", "fourth_wall", "plan_resistance", "fight_pain", "unpredictable", "rescuing_charles", "rescue_civilians":
+			ok = preload("res://tests/deadpool_specials.gd").check(self, g, h, other, card, op)
 		_:
 			why = XMen.check(self, g, h, other, card, p)
 			ok = why.is_empty()

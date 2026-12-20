@@ -16,6 +16,8 @@ static func start(g: GameController) -> void:
 	if g.gauntlet.finale and g.active_hero().eliminated:
 		g.gauntlet.reinforce(g)
 		return
+	if g.active_hero().eliminated and g.villain.behaviour.replace_eliminated(g, g.active_hero()):
+		return
 	while g.active_hero().eliminated:
 		g.current_hero = (g.current_hero + 1) % g.heroes.size()
 	var h := g.active_hero()
@@ -82,8 +84,9 @@ static func draw_for_turn(g: GameController) -> void:
 	g.turn["no_sharing"] = loc.has_passive("no_sharing")
 	if g.forced_pick.has(h):
 		g._add_steps([g._forced_card])
-	elif g.gauntlet.random_cards or (g.villain.hero_crisis_play in ["random", "random_all"] and g.crisis_tokens.has(h)) \
+	elif h.random_next or g.gauntlet.random_cards or (g.villain.hero_crisis_play in ["random", "random_all"] and g.crisis_tokens.has(h)) \
 			or g.locations[h.location].has_passive("random_play"):
+		h.random_next = false
 		g._add_steps([g._random_card])
 	if not g.solo_mode() and not g.villain.threats_before_draw and _starts_on_threat(loc):
 		g._add_steps([g._trigger_threat.bind(loc)])
@@ -173,7 +176,7 @@ static func play_card(g: GameController, index: int) -> void:
 	g.log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
 	for hook: Callable in g.effects.hooks("card_played"):
 		hook.call(g, h, card)
-	if not g.turn.special_used and card.special_effects.size() == 1 and g.effects.plays_on_reveal(str(card.special_effects[0].get("op"))):
+	if not g.turn.special_used and (card.mandatory or (card.special_effects.size() == 1 and g.effects.plays_on_reveal(str(card.special_effects[0].get("op"))))):
 		g.turn["special_used"] = true
 		g.challenges.observe(g, "special")
 		g.log_msg("  Aktiver Spezialeffekt: " + card.special_text)

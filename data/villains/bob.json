@@ -1,0 +1,384 @@
+{
+  "id": "bob",
+  "name": "Bob, Agent of Hydra",
+  "attack_hint": "Nach allen drei Missionen angreifbar",
+  "color": "#57b54f",
+  "health": {
+    "2": 1,
+    "3": 1,
+    "4": 1
+  },
+  "dashboard": "res://assets/textures/bob/dashboard.webp",
+  "back": "res://assets/textures/bob/back.webp",
+  "description": "Bob steht nie unter Druck. Er kann erst Schaden erleiden, wenn ihr alle 3 Missionen erfüllt habt.",
+  "bam": {
+    "text": "Keine Helden hier? Erhöhe die Altersvorsorge um 1. Sonst sinkt sie um 1 je Held hier.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Erhöhe die Altersvorsorge um 1.",
+    "effects": [
+      {
+        "op": "advance_plot",
+        "amount": 1
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "bob_1",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/1.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "move": 0
+    },
+    {
+      "id": "bob_2",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/2.webp",
+      "bam": true,
+      "special": {
+        "text": "An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "move": 0
+    },
+    {
+      "id": "bob_3",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/3.webp",
+      "bam": true,
+      "special": {
+        "text": "Entferne alle Zivilisten hier. +1 Ersparnis pro Zivilist. An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "cash_c"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "move": 1
+    },
+    {
+      "id": "bob_4",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/4.webp",
+      "bam": true,
+      "special": {
+        "text": "Entferne alle Handlanger hier. +1 Ersparnis pro Handlanger. An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "cash_t"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "move": 1
+    },
+    {
+      "id": "bob_5",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/5.webp",
+      "bam": true,
+      "special": {
+        "text": "1 Schaden am Schergen hier. Ohne Schergen trifft es jeden Helden hier. An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "hit"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "move": 2
+    },
+    {
+      "id": "bob_6",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/6.webp",
+      "bam": true,
+      "special": {
+        "text": "Entferne alle Handlanger hier. +1 Ersparnis pro Handlanger. An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "cash_t"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "move": 2
+    },
+    {
+      "id": "bob_7",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/7.webp",
+      "bam": true,
+      "special": {
+        "text": "Entferne alle Zivilisten hier. +1 Ersparnis pro Zivilist. An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "cash_c"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "move": 3
+    },
+    {
+      "id": "bob_8",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/8.webp",
+      "bam": true,
+      "special": {
+        "text": "1 Schaden an jedem Helden an benachbarten Orten. An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "adjacent"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "move": 3
+    },
+    {
+      "id": "bob_9",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/9.webp",
+      "bam": true,
+      "special": {
+        "text": "+1 Ersparnis pro Held hier. An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "save_here"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "move": 4
+    },
+    {
+      "id": "bob_10",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/10.webp",
+      "bam": true,
+      "special": {
+        "text": "Ist hier kein Held, +1 Ersparnis. An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "empty"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "move": 4
+    },
+    {
+      "id": "bob_11",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/11.webp",
+      "bam": true,
+      "special": {
+        "text": "1 Schaden an jedem Helden hier. An jeden Ort kommt 1 Zivilist.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "here"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "civilian"
+          }
+        ]
+      },
+      "move": 5
+    },
+    {
+      "id": "bob_12",
+      "name": "Retirement Plan",
+      "art": "res://assets/textures/bob/12.webp",
+      "bam": true,
+      "special": {
+        "text": "+1 Ersparnis pro Held an benachbarten Orten. An jeden Ort kommt 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "save_near"
+          },
+          {
+            "op": "spawn",
+            "where": "all",
+            "token": "thug"
+          }
+        ]
+      },
+      "move": 5
+    }
+  ],
+  "threats": [
+    {
+      "id": "bob_threat_1",
+      "name": "Green Goblin",
+      "art": "res://assets/textures/bob/threat1.webp",
+      "text": "1 Schaden an 1 Helden pro Nachbarort. Erst nach der Rettungsmission verwundbar.",
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "neighbor_hit"
+        }
+      ],
+      "required_mission": "civilian"
+    },
+    {
+      "id": "bob_threat_2",
+      "name": "Kingpin",
+      "art": "res://assets/textures/bob/threat2.webp",
+      "text": "1 Schaden an 1 Helden an jedem Ort mit Handlangern.",
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "thug_hit"
+        }
+      ],
+      "required_mission": ""
+    },
+    {
+      "id": "bob_threat_3",
+      "name": "M.O.D.O.K.",
+      "art": "res://assets/textures/bob/threat3.webp",
+      "text": "Drehe die letzte offene Heldenkarte in der Storyline um.",
+      "trigger": "bam",
+      "henchman": true,
+      "health": 5,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "flip"
+        }
+      ],
+      "required_mission": ""
+    },
+    {
+      "id": "bob_threat_4",
+      "name": "Red Skull",
+      "art": "res://assets/textures/bob/threat4.webp",
+      "text": "1 Schaden an jedem Helden hier. Erst nach der Handlangermission verwundbar.",
+      "trigger": "bam",
+      "henchman": true,
+      "health": 5,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "here"
+        }
+      ],
+      "required_mission": "thug"
+    },
+    {
+      "id": "bob_threat_5",
+      "name": "Taskmaster",
+      "art": "res://assets/textures/bob/threat5.webp",
+      "text": "1 Krise am nächsten krisenfreien Ort im Uhrzeigersinn sperrt den Ortseffekt. Erst nach der Bedrohungsmission verwundbar.",
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "block"
+        }
+      ],
+      "required_mission": "threat"
+    },
+    {
+      "id": "bob_threat_6",
+      "name": "Tiger Shark",
+      "art": "res://assets/textures/bob/threat6.webp",
+      "text": "2 Schaden an 1 Helden hier.",
+      "trigger": "bam",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "shark"
+        }
+      ],
+      "required_mission": ""
+    }
+  ],
+  "expansion": "Deadpool",
+  "season": "Season 2",
+  "plot": {
+    "name": "Altersvorsorge",
+    "max": 12,
+    "track": {"origin":[632,222],"first":[632,283],"columns":6,"step":[63,61]},
+    "text": "Bei 12 Ersparnissen geht Bob in Rente und ihr verliert."
+  }
+}

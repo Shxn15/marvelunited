@@ -267,7 +267,14 @@ func eliminate(g: GameController, h: HeroState) -> void:
 
 func reinforce(g: GameController) -> void:
 	var choices := []
-	for id in g.db.heroes:
+	# Existing saves store the position of a choice, not its hero ID. Append
+	# subsequent releases without shifting the original alphabetical roster.
+	var pool := g.db.heroes.keys()
+	pool.sort_custom(func(a, b):
+		var wa := int(g.db.heroes[a].get("reinforcement_wave", 0))
+		var wb := int(g.db.heroes[b].get("reinforcement_wave", 0))
+		return wa < wb if wa != wb else a < b)
+	for id in pool:
 		if not fallen.has(id) and not g.heroes.any(func(h): return h.id == id):
 			choices.append({"label":g.db.heroes[id].name, "value":id})
 	if choices.is_empty():
@@ -284,6 +291,7 @@ func reinforce(g: GameController) -> void:
 				if g.challenges.links[tile] == g.active_hero():
 					g.challenges.links[tile] = h
 			h.deck.shuffle(g.rng)
+			h.starting_hand_on_top()
 			h.location = index
 			h.ko = true # The ordinary recovery step draws four, without a fifth draw.
 			g.heroes[g.current_hero] = h

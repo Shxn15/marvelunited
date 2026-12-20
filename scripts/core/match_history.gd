@@ -22,6 +22,7 @@ static func row(game: GameController, won: bool) -> Dictionary:
 	var locations: Array = game.locations.map(func(loc): return loc.id)
 	return {"id":match_id(game),"date":Time.get_datetime_string_from_system(),"heroes":heroes,"villain":game.villain.id,"locations":locations,"won":won,"seconds":int(game.elapsed_ms()/1000.0),"thugs":game.defeated_total,"rescued":game.rescued_total,
 		# Since the statistics screen (MatchStats): older rows lack these fields.
+		"scored":not game.score.is_empty(),"points":game.points(),
 		"missions":game.missions_completed,"reason":game.game_over_reason,"team":heroes.size(),
 		"villain_hp":game.villain.health,"villain_max":game.villain.max_health,
 		# Everything the replay viewer needs to play the match again, and a fingerprint
@@ -91,5 +92,5 @@ static func duration(seconds: int) -> String:
 	return "%d h %02d min" % [int(seconds/3600.0),int(seconds/60.0)%60]
 
 static func summary(rows: Array) -> String:
-	var wins := rows.filter(func(r): return r.won).size()
-	return "%d Partien · %d Siege · %d Niederlagen · %.0f %% Siegquote" % [rows.size(),wins,rows.size()-wins,100.0*wins/maxi(1,rows.size())]
+	var t := MatchStats.totals(MatchStats.normalize(rows))
+	return "%d Partien · %d Siege · %d Niederlagen · %.0f %% Siegquote" % [t.matches,t.wins,t.losses,t.rate]

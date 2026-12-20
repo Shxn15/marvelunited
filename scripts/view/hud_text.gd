@@ -31,12 +31,14 @@ static func villain_summary(game: GameController) -> Dictionary:
 		s = "Auf dem Dashboard" if v.absent_on_dashboard else "Außerhalb des Spiels"
 	elif v.hostages:
 		s = "Entführte schützen Green Goblin · %d" % v.hostages
+	elif not game.score.is_empty():
+		s = "Bei 0 Leben regeneriert er sich. Ihr gewinnt eine Heldenkarte Zeit."
 	elif game.can_damage_villain():
 		s += "[color=#81e6a3]Verwundbar[/color]"
 	elif game.villain_damageable:
 		s += "Durch Ortskrisen geschützt" if v.protected_by_location_crises else "Durch eine Bedrohung geschützt"
 	else:
-		s += "Nach zwei Missionen angreifbar"
+		s += str(game.db.villains[v.id].get("attack_hint", "Nach zwei Missionen angreifbar"))
 	if v.plot_max > 0:
 		s += "\n[color=#ff8d8a]%s  %d / %d[/color]      Masterplan  %d Karten" % [v.plot_name, v.plot_value, v.plot_max, v.deck.size()]
 	else:
@@ -48,6 +50,9 @@ static func villain_summary(game: GameController) -> Dictionary:
 	var tooltip := "%s\n%s" % [v.bam_text,v.overflow_text]
 	if v.protected_by_location_crises:
 		s += "\n[color=#82d6ff][b]KRISEN[/b][/color]   " + v.description
+	if not game.score.is_empty():
+		tooltip += "\n%d Rettungen · %d Handlanger · %d Bedrohungen · %d ausgeschieden" % [game.rescued_total, game.defeated_total, game.score.clears, game.score.eliminated]
+		tooltip += "\n%d Punkte · %s" % [game.points(), game.score_rank()]
 	var overview := "%s\nMasterplan: %d Karten\nNächster Schurkenzug: %d / %d\nBAM!: %s\nÜberlauf: %s" % [v.name, v.deck.size(), game.hero_cards_since_villain, game.effective_villain_interval(), v.bam_text, v.overflow_text]
 	if v.show_description:
 		s += "\n" + v.description
