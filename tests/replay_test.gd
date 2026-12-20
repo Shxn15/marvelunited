@@ -16,7 +16,7 @@ const MAX_STEPS := 4000
 ## Releases after the original roster, in the order they were added. A release's games
 ## play after all earlier ones, with the heroes and locations available at that point,
 ## so adding a release leaves every earlier digest as it was.
-const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool"]
+const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse"]
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 const CAMPAIGN_FINAL := {"opponents": ["black_dwarf", "ebony_maw", "proxima_midnight"],
 	"stones": ["stone_mind", "stone_power", "stone_reality", "stone_space", "stone_soul"],
@@ -86,6 +86,14 @@ func _play_all() -> PackedStringArray:
 		var villain_id: String = villains[villain_index]
 		var release := _release(db.villains[villain_id])
 		var roster: Array = rosters[release]
+		# A replacement hero is picked by index after a score-mode K.O.
+		# Preserve the roster which was available for that release.
+		var complete_roster := db.heroes
+		if db.villains[villain_id].get("mode") == "score":
+			db.heroes = complete_roster.duplicate()
+			for id in complete_roster:
+				if _release(complete_roster[id]) > release:
+					db.heroes.erase(id)
 		for s in SEEDS:
 			var team: Array = []
 			for i in 2 + s % 3:
@@ -99,6 +107,7 @@ func _play_all() -> PackedStringArray:
 					db.scenario.location_pool = pools[release].duplicate()
 				var label := "%s/%d/%s" % [villain_id, s, "paced" if paced else "rules"]
 				(buckets[release - 1] if release > 0 else lines).append(_play(db, 1000 + s * 31 + villain_index, paced, label))
+		db.heroes = complete_roster
 	# Gauntlet campaign: a first match against every candidate, then the finale.
 	var campaign: Array = []
 	for villain_id in Campaign.candidates(db, {}):

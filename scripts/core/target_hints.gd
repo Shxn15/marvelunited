@@ -14,7 +14,7 @@ const FOR_SYMBOL := {
 }
 const KINDS := {
 	"attack_thug": "thug", "rescue": "civilian", "attack_villain": "villain", "heroic_hit": "villain",
-	"six_attack": "villain", "weak_spot": "villain", "free_hostage": "hostage",
+	"attack_rider": "henchman", "six_attack": "villain", "weak_spot": "villain", "free_hostage": "hostage",
 	"clear_crisis": "crisis", "reveal_threat": "threat",
 }
 

@@ -5,6 +5,7 @@ extends RefCounted
 ## Ops several heroes share that no hero file calls directly.
 const SharedOps := preload("res://scripts/core/hero_shared_ops.gd")
 const HERO_RULES := [
+	preload("res://scripts/core/heroes/apocalypse_hero.gd"),
 	preload("res://scripts/core/heroes/bob_hero.gd"),
 	preload("res://scripts/core/heroes/deadpool_hero.gd"),
 	preload("res://scripts/core/heroes/lady_deadpool.gd"),
@@ -154,6 +155,9 @@ static func _targets(game: GameController, loc_index: int, damage: int) -> Array
 		options.append({"label":"Handlanger","value":"thug"})
 	if game.can_hit_henchman(loc):
 		options.append({"label":loc.threat.name,"value":"henchman"})
+	if game.riders:
+		for rider: ThreatCard in game.riders.at(loc_index):
+			options.append({"label":rider.name,"value":"rider/" + rider.id})
 	if game.six:
 		for m in game.six.at(loc_index, true):
 			options.append({"label":m.name,"value":"six/" + m.id})
@@ -163,6 +167,9 @@ static func _targets(game: GameController, loc_index: int, damage: int) -> Array
 
 static func _hit(game: GameController, loc_index: int, kind: String, amount: int) -> void:
 	var loc: LocationState = game.locations[loc_index]
+	if kind.begins_with("rider/") and game.riders:
+		game.riders.hit(game, kind.get_slice("/", 1), loc_index, amount)
+		return
 	if kind.begins_with("six/") and game.six:
 		var id := kind.get_slice("/", 1)
 		if game.six.members[id].location == loc_index:
@@ -486,8 +493,34 @@ static func _neutron_targets(game: GameController, hero: HeroState) -> Array:
 				options.append({"label":m.name,"value":"six/" + m.id})
 	if game.villain.location == hero.location and game.can_damage_villain() and game.villain.health > 1:
 		options.append({"label":game.villain.name,"value":"villain"})
+	if game.riders:
+		for t: ThreatCard in game.riders.at(loc.index):
+			if t.remaining_health() > 1:
+				options.append({"label":t.name,"value":"rider/"+t.id})
 	if game.can_hit_henchman(loc) and loc.threat.remaining_health() > 1:
 		options.append({"label":loc.threat.name,"value":"henchman"})
 	return options
 
 
+static func damage_everything_else(game: GameController, hero: HeroState) -> void:
+	var i := hero.location
+	var loc: LocationState = game.locations[i]
+	for n in loc.count(Sym.CIVILIAN):
+		loc.remove_token(Sym.CIVILIAN)
+	var steps := []
+	for n in loc.count(Sym.THUG):
+		steps.append(_hit.bind(game,i,"thug",1))
+	if game.can_hit_henchman(loc):
+		steps.append(_hit.bind(game,i,"henchman",1))
+	if game.riders:
+		for rider: ThreatCard in game.riders.at(i):
+			steps.append(game.riders.hit.bind(game, rider.id, i, 1))
+	for other in game.heroes:
+		if other != hero and not other.ko and other.location == i:
+			steps.append(game.damage_hero.bind(other,1))
+	if game.six:
+		for m in game.six.at(i, true):
+			steps.append(game.six.hit.bind(game, m.id, 1))
+	if game.villain.location == i and game.can_damage_villain():
+		steps.append(_hit.bind(game,i,"villain",1))
+	game._add_steps(steps)

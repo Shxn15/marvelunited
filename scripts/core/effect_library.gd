@@ -43,6 +43,7 @@ func _init() -> void:
 	register("set_villain_damageable", _set_villain_damageable)
 	register("log", _log_effect)
 	preload("res://scripts/core/gauntlet_effects.gd").register_into(self)
+	preload("res://scripts/core/horsemen_locations.gd").register_into(self)
 	LocationEffects.register_into(self)
 	HeroEffects.register_into(self)
 	VillainEffects.register_into(self)

@@ -27,6 +27,8 @@ static func _places(game: GameController, excluded := -1, needs_room := false) -
 static func _threats(game: GameController, needs_token := false) -> Array:
 	if game.villain.behaviour.protects_threats(game):
 		return []
+	if game.riders:
+		return [] if needs_token else _henchmen(game)
 	var result := []
 	for loc in game.locations:
 		if not loc.has_active_threat() or (needs_token and loc.threat.henchman):
@@ -119,8 +121,8 @@ static func p_tokens(hero: HeroState, kinds: Array) -> int:
 static func _henchmen(game: GameController) -> Array:
 	var result := []
 	for loc in game.locations:
-		if loc.has_active_threat() and loc.threat.henchman:
-			result.append({"label":loc.name + " · " + loc.threat.name, "value":loc.index, "location":loc.index})
+		for t: ThreatCard in game.henchmen_at(loc):
+			result.append({"label":loc.name + " · " + t.name, "value":t if game.riders else loc.index, "location":loc.index})
 	return result
 
 
@@ -130,7 +132,10 @@ static func _strike_targets(game: GameController) -> Array:
 	for loc in game.locations:
 		if loc.count(Sym.THUG) > 0 and game._person_cost(loc, Sym.THUG) <= 1:
 			result.append({"label":loc.name + " · Handlanger", "value":{"location":loc.index, "kind":"thug"}, "location":loc.index})
-		if game.can_hit_henchman(loc):
+		if game.riders:
+			for t: ThreatCard in game.henchmen_at(loc):
+				result.append({"label":loc.name + " · " + t.name, "value":{"location":loc.index,"kind":"rider/"+t.id},"location":loc.index})
+		elif game.can_hit_henchman(loc):
 			result.append({"label":loc.name + " · " + loc.threat.name, "value":{"location":loc.index, "kind":"henchman"}, "location":loc.index})
 	return result
 
@@ -344,7 +349,10 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 				game.log_msg("  Der nächste Schurkenzug wird um 1 Karte verzögert."))
 		"discard_defeat_henchman":
 			_pay_cards(game, hero, 1, func() -> void:
-				var defeat := func(i: int) -> void:
+				var defeat := func(i: Variant) -> void:
+					if i is ThreatCard:
+						game.riders.defeat(game, i, false)
+						return
 					var loc: LocationState = game.locations[i]
 					loc.threat.cleared = true
 					game.crisis_tokens.erase(loc.threat)
@@ -361,12 +369,15 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 				_contribute(game, hero, true)
 		"sacrifice_for_threat":
 			var choose_hero := func(other: HeroState):
-				var clear := func(i: int):
+				var clear := func(i: Variant):
 					while not other.hand.is_empty():
 						_discard(game, other, 0)
-					var loc: LocationState = game.locations[i]
-					loc.threat.cleared = true
-					game._threat_cleared(loc)
+					if i is ThreatCard:
+						game.riders.defeat(game, i)
+					else:
+						var loc: LocationState = game.locations[i]
+						loc.threat.cleared = true
+						game._threat_cleared(loc)
 					game._knock_out(other)
 				game.ask("Welche Bedrohung sofort beseitigen?", _threats(game), clear, hero, "location")
 			game.ask("Welchen anderen Helden K.O. setzen?", _other_heroes(game, hero, true), choose_hero, hero, "hero")

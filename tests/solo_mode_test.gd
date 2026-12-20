@@ -59,11 +59,13 @@ func _run() -> void:
 	while not game.pending.is_empty():
 		game.resolve_choice(0)
 	assert(game.game_over or game.phase == GameController.Phase.HERO_PLAY)
+	game.abandon()
 	# Any K.O. loses at once.
 	var ko := _game(db, "ultron", 11)
 	ko.heroes[1].hand.clear()
 	ko._knock_out(ko.heroes[1])
 	assert(ko.game_over and not ko.won and "Solomodus" in ko.game_over_reason)
+	ko.abandon()
 	# Chosen as a challenge, like Plan B or Secret Identity.
 	db.scenario = base.duplicate(true)
 	db.scenario["heroes"] = ["captain_america", "iron_man", "hulk"]
@@ -79,6 +81,7 @@ func _run() -> void:
 	var normal := GameController.new()
 	normal.setup(db, 7)
 	assert(not normal.solo_mode() and not is_same(normal.heroes[0].hand, normal.heroes[1].hand))
+	normal.abandon()
 	# Bot games against every regular villain.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99

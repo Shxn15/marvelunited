@@ -84,6 +84,21 @@
 			"id": "deadpool_chaos",
 			"title": "Deadpool · Chaos & Pflichtkarten",
 			"text": "Schaltet Deadpool-Chaos bei den Herausforderungen ein. Der Pfeil bestimmt den Startort. Endet ein Heldenzug bei der Chaosfigur, wird vor dem Ortseffekt eine Chaoskarte gezogen. Endet eine Schurkenbewegung dort, kommt sie nach dem Ankunftseffekt. Erst bewegt sich die Chaosfigur, danach gilt der Kartentext. Bei Aufgaben am Tisch gebt ihr das Ergebnis selbst an.\n\nSchwarze Textfelder auf Heldenkarten sind verpflichtend. Deadpool und Lady Deadpool beginnen mit „Regenerative Healing Factor“."
+		},
+		{
+			"id": "horsemen",
+			"title": "Die vier Reiter · Vorspiel",
+			"text": "Unter Kampagnen könnt ihr mit dem Vorspiel beginnen oder Apocalypse direkt herausfordern. Im Vorspiel spielt ihr ohne Missionen. Als Herausforderungen sind nur die Schwierigkeitsgrade erlaubt. Famine, War, Pestilence und Death sind unverwundbar und ziehen nach je zwei Heldenkarten. Bei zwei Spielern bleiben jedem Reiter zwei zufällige Pläne, sonst drei.\n\nEin Krisenmarker belegt einen Platz am Ort. Entfernt ihn dort mit einem Angriff oder einer Heldentat. Für Zivilisten, Handlanger und Krisen geht ihr bei einem vollen Ort im Uhrzeigersinn weiter.\n\nDen ersten drei Reitern genügt ein K. o. oder es sind am Ende des Schurkenzugs mindestens drei Orte voll. Death braucht zwei K. o. Wer bei Death ausfällt, verliert die eigenen Aktionsmarker und kehrt erst im Finale zurück. Übersteht ihr den letzten Plan eines Reiters, ohne dass er sein Ziel erreicht, ist er besiegt."
+		},
+		{
+			"id": "apocalypse",
+			"title": "Apocalypse · Der Wettlauf",
+			"text": "Im Finale behaltet ihr dasselbe Team und die persönlichen Aktionsmarker. Besiegte Reiter starten geschwächt. Verteilt vor dem Kartenziehen ihre Prämien. Famine bringt eine Heldentat, War einen Angriff, Pestilence eine Bewegung und Death einen Joker. Jeder erfolgreiche Reiter mischt eine zusätzliche „Unleashed“-Karte ein. Beim Direktstart sind alle vier Reiter normal stark und es gibt keine Zusatzkarten.\n\nBeide Leisten starten bei 0. Jede erfüllte Mission bringt +2 Überleben. Nach zwei Missionen bringt jeder Schaden an Apocalypse +1 Überleben. Sobald ihr dann in Führung liegt, gewinnt ihr sofort. Gleichstand reicht nicht.\n\nDie Apokalypse steigt bei jedem K. o. und jedem Überfluss um 1. Am Ende eines Schurkenzugs, in dem mindestens ein Held Schaden erlitten hat, steigt sie einmal um 1. Bei 16 verliert ihr. Als Held startet Apocalypse mit „Immortality“."
+		},
+		{
+			"id": "unleashed",
+			"title": "Apocalypse · Figuren und BAM!",
+			"text": "Greift Reiter an ihrem aktuellen Standort an. Ihre Bedrohung bleibt beim Bewegen liegen. Entfernt beim Sieg Figur und Karte zusammen.\n\nBei BAM! handelt zuerst Apocalypse. Dann folgen von links nach rechts die ersten zwei noch aktiven Reiter der abgebildeten Reihenfolge. „Calling the Horsemen“ aktiviert alle, beginnend bei der nächstgelegenen Bedrohung und dann im Uhrzeigersinn. Anschließend kehrt ein zufällig ausgewählter besiegter Reiter geschwächt zurück.\n\n„Unleashed“ aktiviert das BAM! des abgebildeten Reiters. Wurde er besiegt, kehrt er stattdessen geschwächt mit seiner Karte am nächsten freien Ort ohne Bedrohung im Uhrzeigersinn zurück. Die nächste Karte beginnt sofort einen eigenen Schurkenzug."
 		}
 	],
 	"terms": [

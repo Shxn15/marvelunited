@@ -249,6 +249,10 @@ func _release(pos: Vector2) -> void:
 				game.perform(action)
 				return
 		return
+	var rider := _rider_at(pos)
+	if not rider.is_empty() and game._pool_has(Sym.ATTACK):
+		game.perform({"kind":"attack_rider","id":rider,"symbol":Sym.ATTACK})
+		return
 	for id in six_pucks:
 		if _over_puck(pos, six_pucks[id]):
 			var choices := game.get_actions().filter(func(a): return a.get("id") == id)

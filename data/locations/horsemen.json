@@ -1,0 +1,38 @@
+[
+  {
+    "id": "starlight_citadel",
+    "name": "Starlight Citadel",
+    "slots": 2,
+    "start": [],
+    "texture": "res://assets/textures/locations/starlight_citadel.webp",
+    "exchange_after": 1,
+    "end_of_turn": {
+      "text": "Nach der ersten Mission jederzeit gegen einen Ort außerhalb des Spiels austauschbar. Alles hier bleibt am neuen Ort.",
+      "effects": []
+    },
+    "expansion": "The Horsemen of Apocalypse",
+    "season": "Season 2"
+  },
+  {
+    "id": "apocalypse_pyramid",
+    "name": "Apocalypse’s Pyramid",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/apocalypse_pyramid.webp",
+    "armor": 1,
+    "end_of_turn": {
+      "text": "Du MUSST 1 Handkarte unter dein Deck legen.",
+      "effects": [
+        {
+          "op": "pyramid_discard"
+        }
+      ],
+      "mandatory": true
+    },
+    "expansion": "The Horsemen of Apocalypse",
+    "season": "Season 2"
+  }
+]

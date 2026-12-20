@@ -68,6 +68,10 @@ func _build(game: GameController) -> void:
 	bits.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_canvas = Layout.make_canvas(self)
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.22)
+	if game.prelude and game.prelude.finished:
+		preload("res://scripts/view/horsemen/recap.gd").present(_canvas,game)
+		_buttons(game)
+		return
 	if scoring:
 		preload("res://scripts/view/deadpool/score_final.gd").present(_canvas, game)
 		_career_panel()
@@ -288,7 +292,7 @@ func _buttons(game: GameController) -> void:
 	var menu := Kit.button(_canvas, "HAUPTMENÜ", Rect2(900, 818, 250, 62), 21, "flat")
 	menu.name = "MainMenu"
 	menu.pressed.connect(func() -> void: menu_requested.emit())
-	var caption := "NOCHMAL SPIELEN"
+	var caption := "ZUM FINALE" if game.prelude and game.prelude.finished else "NOCHMAL SPIELEN"
 	if game.gauntlet.enabled:
 		caption = "NÄCHSTE PARTIE" if game.gauntlet.can_continue() else "NEUE KAMPAGNE"
 	next_button = Kit.button(_canvas, caption + "   »", Rect2(1170, 818, 390, 62), 24, "gold")

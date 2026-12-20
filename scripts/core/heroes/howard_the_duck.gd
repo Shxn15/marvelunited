@@ -16,6 +16,9 @@ static func _neutron_disintegrator(game: GameController, _p: Dictionary, ctx: Di
 		if kind.begins_with("six/"):
 			var id := kind.get_slice("/", 1)
 			game.six.hit(game, id, game.six.members[id].health - 1)
+		elif kind.begins_with("rider/"):
+			var id := kind.get_slice("/",1)
+			game.riders.hit(game,id,hero.location,game.riders.cards[id].remaining_health()-1)
 		elif kind == "villain":
 			var damage: int = game.villain.health - 1
 			game.damage_villain(damage)
@@ -36,6 +39,9 @@ static func _nice_duck(game: GameController, _p: Dictionary, ctx: Dictionary) ->
 			steps.append(HeroEffects._hit.bind(game,hero.location,"thug",2))
 	if game.can_hit_henchman(loc):
 		steps.append(HeroEffects._hit.bind(game,hero.location,"henchman",2))
+	if game.riders:
+		for rider: ThreatCard in game.riders.at(hero.location):
+			steps.append(game.riders.hit.bind(game,rider.id,hero.location,2))
 	if game.six:
 		for m in game.six.at(hero.location, true):
 			steps.append(game.six.hit.bind(game, m.id, 2))

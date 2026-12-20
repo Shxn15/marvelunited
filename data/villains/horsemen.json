@@ -1,0 +1,360 @@
+{
+  "id": "horsemen",
+  "name": "The Horsemen of Apocalypse",
+  "mode": "prelude",
+  "color": "#599bca",
+  "health": {
+    "default": 0
+  },
+  "master_plan": [
+    {
+      "id": "famine_1",
+      "name": "Spreading Destruction",
+      "art": "res://assets/textures/horsemen/famine/1.webp",
+      "move": 4,
+      "special": {
+        "text": "1 Zivilist pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "famine_2",
+      "name": "Fear Rising",
+      "art": "res://assets/textures/horsemen/famine/2.webp",
+      "move": 3,
+      "special": {
+        "text": "1 Zivilist pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "famine_3",
+      "name": "Shedding Chaos",
+      "art": "res://assets/textures/horsemen/famine/3.webp",
+      "move": 2,
+      "special": {
+        "text": "1 Zivilist pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "famine_4",
+      "name": "Horsemen Calling",
+      "art": "res://assets/textures/horsemen/famine/4.webp",
+      "move": 0,
+      "special": {
+        "text": "1 Zivilist an jedem Ort mit mindestens einem freien Platz.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "war_1",
+      "name": "Spreading Destruction",
+      "art": "res://assets/textures/horsemen/war/1.webp",
+      "move": 3,
+      "special": {
+        "text": "1 Handlanger pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "war_2",
+      "name": "Fear Rising",
+      "art": "res://assets/textures/horsemen/war/2.webp",
+      "move": 2,
+      "special": {
+        "text": "1 Handlanger pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "war_3",
+      "name": "Shedding Chaos",
+      "art": "res://assets/textures/horsemen/war/3.webp",
+      "move": 4,
+      "special": {
+        "text": "1 Handlanger pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "war_4",
+      "name": "Horsemen Calling",
+      "art": "res://assets/textures/horsemen/war/4.webp",
+      "move": 0,
+      "special": {
+        "text": "1 Handlanger an jedem Ort mit mindestens einem freien Platz.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pestilence_1",
+      "name": "Spreading Destruction",
+      "art": "res://assets/textures/horsemen/pestilence/1.webp",
+      "move": 2,
+      "special": {
+        "text": "1 Krise pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pestilence_2",
+      "name": "Fear Rising",
+      "art": "res://assets/textures/horsemen/pestilence/2.webp",
+      "move": 4,
+      "special": {
+        "text": "1 Krise pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pestilence_3",
+      "name": "Shedding Chaos",
+      "art": "res://assets/textures/horsemen/pestilence/3.webp",
+      "move": 3,
+      "special": {
+        "text": "1 Krise pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pestilence_4",
+      "name": "Horsemen Calling",
+      "art": "res://assets/textures/horsemen/pestilence/4.webp",
+      "move": 0,
+      "special": {
+        "text": "1 Krise an jedem Ort mit mindestens einem freien Platz.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "death_1",
+      "name": "Spreading Destruction",
+      "art": "res://assets/textures/horsemen/death/1.webp",
+      "movement": "charge",
+      "direction": 1,
+      "movement_text": "Zum nächsten Ort mit Helden",
+      "special": {
+        "text": "1 Schaden an jedem Helden hier pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "death_2",
+      "name": "Fear Rising",
+      "art": "res://assets/textures/horsemen/death/2.webp",
+      "movement": "charge",
+      "direction": -1,
+      "movement_text": "Zum nächsten Ort mit Helden",
+      "special": {
+        "text": "1 Schaden an jedem Helden hier pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "death_3",
+      "name": "Shedding Chaos",
+      "art": "res://assets/textures/horsemen/death/3.webp",
+      "movement": "charge",
+      "direction": 1,
+      "movement_text": "Zum nächsten Ort mit Helden",
+      "special": {
+        "text": "1 Schaden an jedem Helden hier pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen) und pro gleichnamiger Bedrohung im Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    },
+    {
+      "id": "death_4",
+      "name": "Horsemen Calling",
+      "art": "res://assets/textures/horsemen/death/4.webp",
+      "movement": "charge",
+      "direction": -1,
+      "movement_text": "Zum nächsten Ort mit Helden",
+      "special": {
+        "text": "1 Schaden an jedem Helden hier pro gleichnamigem Masterplan in der Storyline (diesen eingeschlossen).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "omen"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "omen_1",
+      "name": "Spreading Destruction",
+      "art": "res://assets/textures/horsemen/threat1.webp",
+      "requirements": {
+        "heroic": 2
+      },
+      "text": "Verstärkt jeden Masterplan „Spreading Destruction“ um 1."
+    },
+    {
+      "id": "omen_2",
+      "name": "Fear Rising",
+      "art": "res://assets/textures/horsemen/threat2.webp",
+      "requirements": {
+        "heroic": 2
+      },
+      "text": "Verstärkt jeden Masterplan „Fear Rising“ um 1."
+    },
+    {
+      "id": "omen_3",
+      "name": "Shedding Chaos",
+      "art": "res://assets/textures/horsemen/threat3.webp",
+      "requirements": {
+        "heroic": 2
+      },
+      "text": "Verstärkt jeden Masterplan „Shedding Chaos“ um 1."
+    },
+    {
+      "id": "omen_4",
+      "name": "Spreading Destruction",
+      "art": "res://assets/textures/horsemen/threat4.webp",
+      "requirements": {
+        "heroic": 2
+      },
+      "text": "Verstärkt jeden Masterplan „Spreading Destruction“ um 1."
+    },
+    {
+      "id": "omen_5",
+      "name": "Fear Rising",
+      "art": "res://assets/textures/horsemen/threat5.webp",
+      "requirements": {
+        "heroic": 2
+      },
+      "text": "Verstärkt jeden Masterplan „Fear Rising“ um 1."
+    },
+    {
+      "id": "omen_6",
+      "name": "Shedding Chaos",
+      "art": "res://assets/textures/horsemen/threat6.webp",
+      "requirements": {
+        "heroic": 2
+      },
+      "text": "Verstärkt jeden Masterplan „Shedding Chaos“ um 1."
+    }
+  ],
+  "expansion": "The Horsemen of Apocalypse",
+  "season": "Season 2",
+  "invulnerable": true,
+  "ko_text": "Ein K. o. vollendet sofort den Plan von Famine, War oder Pestilence. Bei Death scheidet der Held ohne Aktionsmarker bis zum Finale aus. Das zweite K. o. vollendet Deaths Plan.",
+  "description": "Keine Missionen. Alle zwei Heldenkarten wird ein Plan aufgedeckt. Stoppt die vier Reiter nacheinander, bevor ihre Pläne gelingen.",
+  "attack_hint": "Reiter sind unverwundbar",
+  "riders": [
+    {
+      "id": "famine",
+      "name": "Famine",
+      "back": "res://assets/textures/horsemen/famine/back.webp",
+      "reward": "heroic"
+    },
+    {
+      "id": "war",
+      "name": "War",
+      "back": "res://assets/textures/horsemen/war/back.webp",
+      "reward": "attack"
+    },
+    {
+      "id": "pestilence",
+      "name": "Pestilence",
+      "back": "res://assets/textures/horsemen/pestilence/back.webp",
+      "reward": "move"
+    },
+    {
+      "id": "death",
+      "name": "Death",
+      "back": "res://assets/textures/horsemen/death/back.webp",
+      "reward": "wild"
+    }
+  ],
+  "bam": {
+    "text": "Bei K. o. gilt stattdessen der Plan des aktiven Reiters.",
+    "effects": []
+  },
+  "overflow": {
+    "text": "Lege den Marker auf den nächsten freien Platz im Uhrzeigersinn.",
+    "clockwise": true,
+    "effects": []
+  },
+  "back": "res://assets/textures/horsemen/famine/back.webp",
+  "dashboard": "res://assets/textures/horsemen/dashboard.webp",
+  "campaign_only": true,
+  "final_opponent": "apocalypse"
+}

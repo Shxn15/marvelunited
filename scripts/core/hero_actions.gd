@@ -62,7 +62,7 @@ static func _threat_cost(g: GameController, loc: LocationState, sym: String) -> 
 
 
 static func _can_clear_crisis(g: GameController, loc: LocationState, symbol: String) -> bool:
-	return g.villain.protected_by_location_crises and loc.tokens.is_empty() \
+	return (g.prelude != null or (g.villain.protected_by_location_crises and loc.tokens.is_empty())) \
 		and g.crisis_tokens.has(loc) and symbol in [Sym.ATTACK, Sym.HEROIC] and _pool_has(g, symbol)
 
 
@@ -203,9 +203,9 @@ static func get_actions(g: GameController) -> Array:
 			actions.append({"kind":"remote_action", "symbol":symbol, "label":"Fernaktion · Ziel wählen"})
 	if special_unavailable_reason(g).is_empty():
 		actions.append({"kind": "special", "label": "Spezial · " + g.turn["card"].special_text})
-	if not g.chaos.at(g, h.location) and LocationEffects.available(g, loc, h):
+	if not loc.mandatory and not g.chaos.at(g, h.location) and LocationEffects.available(g, loc, h):
 		actions.append({"kind": "end_turn", "use_location": true, "label": "Zugende · " + loc.end_of_turn_text})
-	actions.append({"kind": "end_turn", "use_location": false, "label": "Zug beenden"})
+	actions.append({"kind": "end_turn", "use_location": false, "label": "Zug beenden · Pflichtabwurf" if loc.mandatory and loc.end_of_turn_available() else "Zug beenden"})
 	return actions
 
 
@@ -392,7 +392,7 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			g._add_steps([VillainRules.finish_effects.bind(g, h)])
 			if g.chaos.at(g, h.location):
 				g._add_steps([g.chaos.encounter.bind(g, true, h), g.chaos.offer_location.bind(g, h)])
-			elif bool(a.get("use_location", false)) and LocationEffects.available(g, loc, h):
+			elif (loc.mandatory or bool(a.get("use_location", false))) and LocationEffects.available(g, loc, h):
 				g._add_steps([g._use_location.bind(loc, h)])
 			g._add_steps([g._finish_hero_turn.bind(true)])
 		_:
@@ -429,7 +429,7 @@ static func _action_reaches(g: GameController, target: int, symbol: String, kind
 		return true
 	if not g.turn.get("elongation", false) or symbol != Sym.ATTACK or not g.is_adjacent(h.location, target):
 		return false
-	return kind in ["attack_thug", "attack_villain"] or (kind == "threat" and g.locations[target].has_active_threat() and g.locations[target].threat.henchman)
+	return kind in ["attack_thug", "attack_villain", "attack_rider"] or (kind == "threat" and g.locations[target].has_active_threat() and g.locations[target].threat.henchman)
 
 
 static func _remote_action_options(g: GameController, symbol: String) -> Array:
@@ -451,6 +451,8 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 		if g.six and symbol == Sym.ATTACK and _action_reaches(g, index, symbol, "attack_villain"):
 			for a in g.six.actions(g, index, true):
 				options.append({"label":loc.name + " · " + a.label,"value":a})
+		if symbol == Sym.ATTACK and g.riders and _action_reaches(g, index, symbol, "attack_rider") and not g.riders.at(index).is_empty():
+			options.append({"label":loc.name + " · Reiter", "value":{"kind":"attack_rider","location":index}})
 		if symbol == Sym.ATTACK and _action_reaches(g, index,symbol,"attack_villain") and g.villain.location == index and g.can_damage_villain():
 			options.append({"label":loc.name + " · " + g.villain.name,"value":{"kind":"attack_villain","location":index}})
 		if symbol == Sym.HEROIC and g.villain.behaviour.heroic_damage() and _action_reaches(g,index,symbol,"heroic_hit") and g.villain.location == index and g.can_damage_villain():

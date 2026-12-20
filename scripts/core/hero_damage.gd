@@ -42,10 +42,10 @@ static func _apply_hero_damage(g: GameController, h: HeroState, amount: int) -> 
 
 
 ## The damage itself: discards, crisis on hit, the cue for the view.
-static func _deal_hero_damage(g: GameController, h: HeroState, amount: int) -> void:
-	if h.ko or h.invulnerable or amount <= 0:
+static func _deal_hero_damage(g: GameController, h: HeroState, amount: int, unavoidable := false) -> void:
+	if h.ko or (h.invulnerable and not unavoidable) or amount <= 0:
 		return
-	if protects_last_card(g, h):
+	if not unavoidable and protects_last_card(g, h):
 		amount = mini(amount, maxi(0, h.hand.size() - 1))
 		if amount <= 0:
 			g.log_msg("  Die letzte Handkarte ist geschützt.")
@@ -55,6 +55,12 @@ static func _deal_hero_damage(g: GameController, h: HeroState, amount: int) -> v
 	g.cue({"kind":"damage","actor":h,"amount":amount})
 	g.log_msg("  %s erleidet %d Schaden." % [h.name, amount])
 	MatchStats.on_damage(g, h, amount)
+	if g.riders and g.riders.in_turn:
+		g.riders.damaged = true
+	if unavoidable:
+		for i in amount:
+			g._add_steps([g._discard_for_damage.bind(h, i + 1, amount, true)])
+		return
 	for guard: Dictionary in g.effects.guards("discard"):
 		if guard.handler.call(g, h, amount):
 			return
@@ -76,8 +82,8 @@ static func protects_last_card(g: GameController, h: HeroState) -> bool:
 
 
 ## step/steps: which discard of one damage this is ("1 of 2"); the view shows it.
-static func _discard_for_damage(g: GameController, h: HeroState, step := 1, steps := 1) -> void:
-	if h.ko or h.hand.is_empty() or (protects_last_card(g, h) and h.hand.size() == 1):
+static func _discard_for_damage(g: GameController, h: HeroState, step := 1, steps := 1, unavoidable := false) -> void:
+	if h.ko or h.hand.is_empty() or (not unavoidable and protects_last_card(g, h) and h.hand.size() == 1):
 		return
 	var options: Array = []
 	for i in h.hand.size():

@@ -85,6 +85,7 @@ var _actions_box: VBoxContainer
 const LocationInspector := preload("res://scripts/view/location_inspector.gd")
 var _tooltip: LocationInspector
 var _tooltip_text: RichTextLabel
+var horsemen_view
 var score_view
 var six_view
 var gauntlet_view

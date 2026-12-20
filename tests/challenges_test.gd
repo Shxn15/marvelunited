@@ -219,7 +219,7 @@ func _modes() -> void:
 	for villain in db.villains:
 		var config := {"plan_b":true,"difficulty":Rules.LEVELS[i%4],"secret_identity":true,"endangered_locations":true}
 		var g := _game(villain, config, ["doctor_strange","black_cat","groot"], false, 284+i)
-		assert(g.challenges.plan_b == (villain not in ["sinister_six", "deadpool"]))
+		assert(g.challenges.plan_b == (villain not in ["sinister_six", "deadpool", "horsemen", "apocalypse"]))
 		for step in 2000:
 			if g.game_over:
 				break

@@ -15,7 +15,11 @@ static func for_villain(id: String) -> VillainBehaviour:
 	return VillainBehaviour.new()
 
 
-## Setup after the threats were shuffled and dealt and the master plan was shuffled.
+## Remove any scenario-specific cards before shuffling the master plan.
+func before_shuffle(_g: GameController) -> void:
+	pass
+
+
 func setup(_g: GameController, _threats: Array, _start: int) -> void:
 	pass
 

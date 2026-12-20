@@ -92,6 +92,12 @@ static func damage_villain(g: GameController, amount: int) -> void:
 			return
 	if tile.has_passive("wings") and not g.turn.get("precision_shot", false):
 		amount = 1
+	if tile.armor > 0 and not g.villain.resolving and not g.turn.is_empty() and not g.turn.get("tile_armor_used", false):
+		g.turn["tile_armor_used"] = true
+		amount -= tile.armor
+		g.log_msg("  %s verhindert 1 Schaden." % tile.name)
+		if amount <= 0:
+			return
 	if g.villain.behaviour.redirect_villain_damage(g, amount):
 		return
 	amount = g.villain.behaviour.limit_villain_damage(g, amount)

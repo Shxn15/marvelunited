@@ -147,7 +147,10 @@ func _test_blank_specials() -> void:
 
 
 func _test_sabretooth() -> void:
-	var g := _game("sabretooth", ["wolverine", "beast", "storm"])
+	# Keep the original setup. A changed shuffle can KO the hunted hero before this test starts.
+	var pool: Array = preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
+		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse"])
+	var g := _game("sabretooth", ["wolverine", "beast", "storm"], 7, pool)
 	_settle(g)
 	var rules: VillainBehaviour = g.villain.behaviour
 	rules.hunted = 0

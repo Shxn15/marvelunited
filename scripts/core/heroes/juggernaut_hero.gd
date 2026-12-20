@@ -32,7 +32,7 @@ static func _entered(game: GameController, h: HeroState, _origin: int, destinati
 	if game.phase != GameController.Phase.HERO_ACTIONS or h != game.active_hero():
 		return
 	var loc: LocationState = game.locations[destination]
-	if loc.has_active_threat() and loc.threat.henchman and _faceup(game, h, "double_agent"):
+	if not game.henchmen_at(loc).is_empty() and _faceup(game, h, "double_agent"):
 		HeroEffects._reveal_top_plan(game, "Double Agent Juggernaut")
 
 

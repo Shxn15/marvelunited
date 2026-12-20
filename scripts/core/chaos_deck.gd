@@ -72,6 +72,9 @@ func encounter(g: GameController, hero_turn: bool, who: HeroState) -> void:
 func offer_location(g: GameController, h: HeroState) -> void:
 	var loc: LocationState = g.locations[h.location]
 	if not h.ko and LocationEffects.available(g, loc, h):
+		if loc.mandatory:
+			g._add_steps([g._use_location.bind(loc, h)])
+			return
 		var choose := func(use: bool) -> void:
 			if use:
 				g._add_steps([g._use_location.bind(loc, h)])
@@ -122,7 +125,10 @@ func _effect(g: GameController, key: String, loc: LocationState, hero_turn: bool
 				g._add_steps([_empty.bind(g, loc)])
 			else:
 				for place: LocationState in g.locations:
-					if g.can_hit_henchman(place):
+					if g.riders:
+						for t: ThreatCard in g.henchmen_at(place):
+							g._add_steps([g.riders.hit.bind(g, t.id, place.index, 1)])
+					elif g.can_hit_henchman(place):
 						g._add_steps([HeroEffects._hit.bind(g, place.index, "henchman", 1)])
 		"visit":
 			g.queue_effects([{"op":"spawn", "token":Sym.CIVILIAN, "amount":2}], {"location":loc.index})

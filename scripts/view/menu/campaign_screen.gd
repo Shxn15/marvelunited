@@ -1,5 +1,5 @@
 extends Control
-## Campaigns: OFFIZIELL (Infinity Gauntlet, Sinister Six) and INOFFIZIELL
+## Campaigns and special encounters, official and community
 ## (still empty). Opened from the main menu; Esc or ZURÜCK closes it.
 
 const Kit := preload("res://scripts/view/stats/stats_kit.gd")
@@ -58,48 +58,81 @@ func _official() -> void:
 	Kit.body(_page, "Aus den offiziellen Erweiterungen. Wählt eine Kampagne und stellt euer Team zusammen.", Rect2(28, 32, 900, 24), 15)
 	var state := Campaign.load_point()
 	var progress := "Noch nicht begonnen" if state.is_empty() else ("Kampf %d von 4 · Thanos hat %d / 6 Steine" % [state.opponents.size() + 1, state.stones.size()] if state.opponents.size() < 3 else "Bereit fürs Finale gegen Thanos")
-	_card(Rect2(0, 76, 494, 690), "thanos", "THE INFINITY GAUNTLET", "KAMPAGNE · 4 KÄMPFE",
+	_card(Rect2(0, 76, 368, 690), "thanos", "THE INFINITY GAUNTLET", "KAMPAGNE · 4 KÄMPFE",
 		"Drei Kämpfe gegen Schurken eurer Wahl, dann das Finale gegen Thanos. Haltet ihn davon ab, alle sechs Infinity-Steine zu sammeln, und schaltet unterwegs Power-ups frei.",
 		progress, "WEITERKÄMPFEN" if not state.is_empty() else "KAMPAGNE STARTEN", menu.open_gauntlet, 0.05, _stones(state),
 		[["skull", "4 Kämpfe", "3 freie Gegner, dann Thanos"], ["streak", "6 Steine", "Thanos darf nicht alle bekommen"], ["hero", "7 Power-ups", "für Aktionen und Missionen"]])
-	_card(Rect2(513, 76, 494, 690), "sinister_six", "RETURN OF THE SINISTER SIX", "SONDERMODUS · 1 PARTIE",
+	_card(Rect2(384, 76, 368, 690), "sinister_six", "RETURN OF THE SINISTER SIX", "SONDERMODUS · 1 PARTIE",
 		"Alle sechs Gegner gleichzeitig: 16 Masterpläne, sechs Schwachstellen und keine Missionen. Besiegt jedes Mitglied, bevor sie die Stadt übernehmen.",
 		"Team wählen und direkt loslegen", "TEAM WÄHLEN", menu.play_sinister_six, 0.12, null,
 		[["skull", "6 Gegner", "alle gleichzeitig auf dem Brett"], ["matches", "16 Masterpläne", "ein gemeinsamer Stapel"], ["rate", "6 Schwachstellen", "statt Missionen"]])
-	_card(Rect2(1026, 76, 494, 690), "deadpool", "DEADPOOL", "PUNKTEJAGD · 1 PARTIE",
+	_card(Rect2(768, 76, 368, 690), "deadpool", "DEADPOOL", "PUNKTEJAGD · 1 PARTIE",
 		"„Mein Lebensbalken? Reine Deko.“ Bei 0 Leben heilt sich Deadpool und ihr habt eine Karte länger Zeit. Sammelt Punkte, bis sein letzter Masterplan durch ist.",
 		"50 Punkte? Dann habt ihr geschummelt!", "TEAM WÄHLEN", menu.play_score_attack, 0.19, null,
 		[["civilian", "+1", "pro Rettung oder Handlanger"], ["mission", "+5 / +10", "pro Bedrohung, 10 bei Jokerkosten"], ["skull", "−10", "pro ausgeschiedenem Helden"]])
 
+	_horsemen()
+
+
+func _horsemen() -> void:
+	var card := Kit.box(_page, Rect2(1152,76,368,690), Kit.PANEL, Color(Kit.GOLD,0.6),16)
+	var art := HudSkin.picture(card,preload("res://assets/gui/horsemen/alloy.webp"),Rect2(10,10,348,224))
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.clip_contents = true
+	var portrait := Kit.portrait(card,"apocalypse",Rect2(17,21,126,180))
+	portrait.pivot_offset = portrait.size * 0.5
+	Kit.label(card,"KAMPAGNE  /  1–2 PARTIEN",Rect2(153,28,203,22),13,Kit.GOLD)
+	Kit.label(card,"THE HORSEMEN\nOF APOCALYPSE",Rect2(150,53,206,96),24,Kit.WHITE,Kit.Draft.title)
+	Kit.body(card,"Zwei Wege ins Finale",Rect2(154,154,200,40),15,Kit.PALE)
+	for n in 4:
+		var file: String = menu.selection._db.villains.horsemen.riders[n].back
+		var face := HudSkin.picture(card,load(file),Rect2(22+n*82,210,76,101))
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		face.clip_contents = true
+		Kit.appear(face,0.18+n*0.065,14)
+	Kit.body(card,"Stoppt die Reiter nacheinander. Jeder besiegte Reiter startet geschwächt ins Finale und bringt euch einen Aktionsmarker.", Rect2(21,326,326,116),16,Kit.WHITE)
+	Kit.body(card,"Im Finale müsst ihr 2 Missionen erfüllen und mit Überleben die Apokalypse überholen.", Rect2(21,444,326,74),15,Kit.PALE)
+	var first := Kit.button(card,"MIT VORSPIEL",Rect2(20,526,328,62),22,"gold")
+	first.name = "Prelude"
+	first.tooltip_text = "Ohne Missionen. Nur der Schwierigkeitsgrad ist als Herausforderung aktiv."
+	first.pressed.connect(menu.play_horsemen.bind(true))
+	var direct := Kit.button(card,"DIREKT INS FINALE",Rect2(20,598,328,62),22,"ruby")
+	direct.name = "Survival"
+	direct.tooltip_text = "Alle vier Reiter starten in voller Stärke."
+	direct.pressed.connect(menu.play_horsemen.bind(false))
+	Kit.appear(card,0.22,26)
+
 
 func _card(rect: Rect2, art: String, title: String, kicker: String, text: String, progress: String, action: String, run: Callable, delay: float, extra: Control, facts: Array) -> void:
 	var card := Kit.box(_page, rect, Kit.PANEL, Color(Kit.GOLD, 0.45), 16)
-	var picture := Kit.portrait(card, art, Rect2(22, 24, 162, 216))
+	var picture := Kit.portrait(card, art, Rect2(16, 23, 126, 180))
 	picture.pivot_offset = picture.size * 0.5
-	Kit.Draft.fit(Kit.label(card, "", Rect2(202, 25, 274, 24), 15, Kit.GOLD), kicker, 15)
-	var heading := Kit.label(card, title, Rect2(200, 50, 278, 115), 33, Kit.WHITE, Kit.Draft.title)
+	Kit.Draft.fit(Kit.label(card, "", Rect2(152, 25, 199, 24), 15, Kit.GOLD), kicker, 15)
+	var heading := Kit.label(card, title, Rect2(150, 50, 206, 120), 24, Kit.WHITE, Kit.Draft.title)
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	Kit.body(card, text, Rect2(24, 258, 446, 102), 17, Kit.WHITE)
-	Kit.Draft.fit(Kit.label(card, "", Rect2(24, 358, 446, 30), 16, Kit.PALE), progress.to_upper(), 16)
+	Kit.body(card, text, Rect2(20, 230, 328, 129), 16, Kit.WHITE)
+	Kit.Draft.fit(Kit.label(card, "", Rect2(20, 364, 328, 30), 16, Kit.PALE), progress.to_upper(), 16)
 	if extra != null:
-		Layout.place(card, extra, Rect2(202, 183, 270, 44))
+		Layout.place(card, extra, Rect2(149, 176, 205, 40))
+		extra.scale = Vector2.ONE * 0.74
 	elif run == menu.play_score_attack:
-		var sticker := HudSkin.picture(card, preload("res://assets/gui/deadpool/tape.svg"), Rect2(198, 161, 274, 69))
+		var sticker := HudSkin.picture(card, preload("res://assets/gui/deadpool/tape.svg"), Rect2(146, 146, 205, 52))
 		sticker.pivot_offset = sticker.size * 0.5
 		sticker.rotation = -0.045
-		var text_on_tape := Kit.label(sticker, "UNBESIEGBAR. SORRY!", Rect2(15, 16, 244, 44), 23, Kit.INK, Kit.Draft.title, true)
+		var text_on_tape := Kit.label(sticker, "UNBESIEGBAR. SORRY!", Rect2(11, 12, 182, 33), 17, Kit.INK, Kit.Draft.title, true)
 		text_on_tape.rotation = -0.025
 		var t := sticker.create_tween()
 		t.tween_property(sticker, "scale", Vector2.ONE, 0.28).from(Vector2.ONE * 0.01).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.39)
-	var w := 142.0
+	var w := 104.0
 	for i in facts.size():
 		var f: Array = facts[i]
-		var chip := Kit.box(card, Rect2(24 + i * (w + 10), 406, w, 169), Kit.DEEP, Color(Kit.RIM, 0.6), 10)
-		Kit.icon(chip, f[0], Rect2(49, 13, 44, 44))
+		var chip := Kit.box(card, Rect2(20 + i * (w + 8), 406, w, 173), Kit.DEEP, Color(Kit.RIM, 0.6), 10)
+		Kit.icon(chip, f[0], Rect2(30, 12, 44, 44))
 		Kit.Draft.fit(Kit.label(chip, "", Rect2(6, 62, w - 12, 31), 22, Kit.WHITE, Kit.Draft.title, true), f[1].to_upper(), 22)
-		Kit.body(chip, f[2], Rect2(8, 96, w - 16, 63), 13).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		Kit.body(chip, f[2], Rect2(5, 96, w - 10, 72), 13).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Kit.appear(chip, delay + 0.2 + i * 0.06, 10)
-	var go := Kit.button(card, action, Rect2(24, 598, 446, 66), 24, "ruby")
+	var go := Kit.button(card, action, Rect2(20, 598, 328, 62), 24, "ruby")
+	go.name = art.capitalize().replace(" ", "") + "Start"
 	go.pressed.connect(run)
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.mouse_entered.connect(func(): picture.create_tween().tween_property(picture, "scale", Vector2.ONE * 1.03, 0.2))

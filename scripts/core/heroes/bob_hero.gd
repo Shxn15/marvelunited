@@ -44,6 +44,15 @@ static func _flee(g: GameController, destination: int) -> void:
 static func _clear(g: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var h: HeroState = ctx.hero
 	var tile: LocationState = g.locations[h.location]
+	if g.riders:
+		var targets := []
+		for t: ThreatCard in g.henchmen_at(tile):
+			targets.append({"label":t.name,"value":t,"art":t.art})
+		var remove := func(t: ThreatCard) -> void:
+			g.riders.defeat(g, t)
+			g._add_steps([_discard_all.bind(g, h)])
+		g.ask("Welchen Reiter hier besiegen?", targets, remove, h)
+		return
 	if not tile.has_active_threat() or tile.threat.needs(Sym.WILD) or g.villain.behaviour.protects_threats(g):
 		return
 	tile.threat.cleared = true

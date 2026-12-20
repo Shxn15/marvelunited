@@ -23,6 +23,7 @@ var _prev := TextureButton.new()
 var _next := TextureButton.new()
 var _number: Label
 var _mark: TextureRect
+var _actor_title: Label
 var _life: Label
 var _deck: Label
 var _game: GameController
@@ -86,8 +87,8 @@ func _build_status(parent: Control, villain: VillainState) -> void:
 	parent.add_child(portrait)
 	var extended := villain.plot_max > 0 or villain.protected_by_location_crises or villain.ko_limit > 0 \
 		or villain.behaviour.has_hud_counter()
-	HudSkin.label(parent,villain.name.to_upper(),Rect2(104,9 if extended else 16,85,27),TableStyle.fit(villain.name.to_upper(),HudSkin.heading,20,85),Color("#ffb6a2"))
-	HudSkin.picture(parent,HudSkin.art("life"),Rect2(102,35 if extended else 45,29,26))
+	_actor_title = HudSkin.label(parent,villain.name.to_upper(),Rect2(104,9 if extended else 16,85,27),TableStyle.fit(villain.name.to_upper(),HudSkin.heading,20,85),Color("#ffb6a2"))
+	HudSkin.picture(parent,preload("res://assets/gui/horsemen/sigil.svg") if _game.riders or _game.prelude else HudSkin.art("life"),Rect2(102,35 if extended else 45,29,26))
 	_life = HudSkin.label(parent,"",Rect2(136,30 if extended else 39,51,34),26)
 	plot = HudSkin.label(parent,"",Rect2(96,61,92,21),15,TableStyle.GOLD)
 	if villain.protected_by_location_crises:
@@ -154,6 +155,12 @@ func _layout() -> void:
 
 
 func refresh(summary: Dictionary) -> void:
+	if _game.prelude and portrait.actor_id != _game.villain.texture:
+		portrait.actor_id = _game.villain.texture
+		portrait.photo = load(_game.villain.texture)
+		portrait.queue_redraw()
+		_actor_title.text = _game.villain.name.to_upper()
+		_actor_title.add_theme_font_size_override("font_size",TableStyle.fit(_actor_title.text,HudSkin.heading,20,85))
 	portrait.tooltip_text = summary.overview
 	_life.text = summary.life
 	_deck.text = summary.master_count

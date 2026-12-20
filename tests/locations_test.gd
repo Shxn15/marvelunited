@@ -210,7 +210,7 @@ func _check_expansion_locations() -> void:
 		var l := LocationState.from_dict(entry, 0)
 		assert(l.slots >= 2 and l.slots <= 5 and l.start_tokens.size() <= l.slots)
 		assert(ResourceLoader.exists(l.texture))
-		assert(not l.end_of_turn_effects.is_empty())
+		assert(not l.end_of_turn_effects.is_empty() or l.exchange_after > 0)
 		for effect in l.end_of_turn_effects:
 			assert(library.has_op(effect.op))
-	assert(count == 53)
+	assert(count == 55)

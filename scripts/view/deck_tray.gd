@@ -157,7 +157,10 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([center+Vector2(0,-29),center+Vector2(16,-9),center+Vector2(0,12),center+Vector2(-16,-9)]), TableStyle.GOLD)
 			draw_string(TableStyle.name_font,box.position+Vector2(0,83),"STEIN",HORIZONTAL_ALIGNMENT_CENTER,CARD.x,16,TableStyle.GOLD)
 		else:
-			if actor.id != _cover_ids[i]:
+			if _hostile and _game.prelude and _cover_ids[i] != actor.texture:
+				_cover_ids[i] = actor.texture
+				covers[i] = load(actor.texture)
+			elif not (_hostile and _game.prelude) and actor.id != _cover_ids[i]:
 				_cover_ids[i] = actor.id
 				covers[i] = TableStyle.hud_portrait(actor.id)
 			var revealed: MasterPlanCard = _game.revealed_top_plan() if _hostile else null

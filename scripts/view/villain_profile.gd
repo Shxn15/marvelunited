@@ -19,6 +19,10 @@ func build() -> void:
 
 
 static func health_text(actor: Dictionary, team_size: int) -> String:
+	if actor.get("mode") == "prelude":
+		return "4 REITER  /  JE %d PLÄNE" % (2 if team_size == 2 else 3)
+	if actor.get("mode") == "survival":
+		return "ÜBERLEBEN  /  %d HELDEN" % team_size
 	if actor.has("members"):
 		return "%d GEGNER  /  JE %d LP" % [actor.members.size(),team_size]
 	if actor.get("invulnerable",false):

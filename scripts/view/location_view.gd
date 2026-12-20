@@ -21,6 +21,7 @@ const FREE_TEXT := {
 }
 
 var index := 0
+var tile_id := ""
 var threat_card: MeshInstance3D
 var _displayed_threat: ThreatCard
 var _hidden_card: MeshInstance3D
@@ -51,6 +52,7 @@ static func corners() -> Array[Vector3]:
 
 
 func build(loc: LocationState) -> void:
+	tile_id = loc.id
 	index = loc.index
 	BoardMesh.contact(self, Vector2(SIZE.x,SIZE.z), Vector3(0.02,-0.249,0.12), 0.11, 0.40, 0.9)
 	BoardMesh.plate(self, SIZE, Vector3(0,-0.157,0), 0.12, Color("#24334b"))

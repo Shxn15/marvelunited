@@ -25,6 +25,8 @@ var heroes: Array = []      # HeroState, in Zugreihenfolge
 var locations: Array = []   # LocationState, Index steigt im Uhrzeigersinn
 var villain: VillainState
 var six: SixEncounter
+var riders: Variant
+var prelude: Variant
 var gauntlet := preload("res://scripts/core/gauntlet.gd").new()
 var challenges := preload("res://scripts/core/match_challenges.gd").new()
 var storyline: Array = []   # {"type": "hero"/"villain", "card": ..., "hero": HeroState}
@@ -210,8 +212,14 @@ func has_threat_rule(rule: String) -> bool:
 	return locations.any(func(l): return l.has_passive(rule))
 
 
+func henchmen_at(loc: LocationState) -> Array:
+	if riders:
+		return riders.at(loc.index)
+	return [loc.threat] if loc.has_active_threat() and loc.threat.henchman else []
+
+
 func can_hit_henchman(loc: LocationState) -> bool:
-	if not loc.has_active_threat() or not loc.threat.henchman or has_threat_rule("protect_henchmen"):
+	if riders or not loc.has_active_threat() or not loc.threat.henchman or has_threat_rule("protect_henchmen"):
 		return false
 	var required := loc.threat.required_mission
 	return required.is_empty() or missions.any(func(m): return m.counter == required and m.complete)

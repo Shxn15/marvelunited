@@ -16,8 +16,8 @@ static func _hunter_skills(game: GameController, _p: Dictionary, ctx: Dictionary
 	if game.villain.in_play:
 		options.append({"label":game.villain.name,"value":{"kind":"villain"}})
 	for loc in game.locations:
-		if loc.has_active_threat() and loc.threat.henchman:
-			options.append({"label":loc.name + " · " + loc.threat.name,"value":{"kind":"henchman","location":loc.index,"id":loc.threat.id}})
+		for t: ThreatCard in game.henchmen_at(loc):
+			options.append({"label":loc.name + " · " + t.name,"value":{"kind":"henchman","location":loc.index,"id":t.id}})
 		for slot in loc.tokens.size():
 			if loc.tokens[slot] == Sym.THUG:
 				options.append({"label":"%s · Handlanger %d" % [loc.name, slot + 1],"value":{"kind":"thug","location":loc.index,"slot":slot}})

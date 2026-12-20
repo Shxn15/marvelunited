@@ -18,7 +18,7 @@ static func register_into(library: EffectLibrary) -> void:
 
 
 static func available(game: GameController, loc: LocationState, hero: HeroState) -> bool:
-	if not loc.end_of_turn_available():
+	if loc.exchange_after > 0 or not loc.end_of_turn_available():
 		return false
 	if loc.end_of_turn_effects.size() != 1:
 		return true

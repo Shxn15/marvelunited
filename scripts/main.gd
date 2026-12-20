@@ -55,6 +55,8 @@ func _ready() -> void:
 		db.scenario["location_pool"] = _session.restart_location_pool.duplicate()
 		if _session.restart_campaign.has("gauntlet"):
 			db.scenario["gauntlet"] = _session.restart_campaign.gauntlet.duplicate(true)
+		if _session.restart_campaign.has("horsemen_result"):
+			db.scenario["horsemen_result"] = _session.restart_campaign.horsemen_result.duplicate(true)
 		_session.restart_campaign.clear()
 		_session.restart_location_pool.clear()
 		_session.restart_ids.clear()
@@ -140,7 +142,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			if not game.gauntlet.save_point(_session.next_gauntlet):
 				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
 		_session.clear_autosave()
-		if animate_turns and not game.training_mode():
+		if animate_turns and not game.training_mode() and not (game.prelude and game.prelude.finished):
 			MatchHistory.record(game,won))
 	board.setup(game)
 	hud.setup()
@@ -237,7 +239,7 @@ func _on_location_clicked(index: int) -> void:
 	if game.pending.get("kind", "") == "location":
 		var opts: Array = game.pending["options"]
 		for i in opts.size():
-			if int(opts[i]["value"]) == index:
+			if int(opts[i].get("location", opts[i].value)) == index:
 				game.resolve_choice(i)
 				return
 		return
@@ -264,6 +266,11 @@ func _restart_same() -> void:
 	# The training room may have swapped heroes since the start.
 	_session.restart_ids = game.heroes.map(func(h: HeroState) -> String: return h.id) if game.training_mode() else game.scenario.heroes.duplicate()
 	_session.restart_villain = game.villain.id
+	if game.prelude and game.prelude.finished:
+		_session.restart_villain = game.db.villains[game.villain.id].final_opponent
+		_session.restart_campaign = {"horsemen_result":game.prelude.result(game)}
+	elif game.scenario.has("horsemen_result"):
+		_session.restart_campaign = {"horsemen_result":game.scenario.horsemen_result.duplicate(true)}
 	_session.restart_challenges = game.scenario.get("challenges", {}).duplicate(true)
 	_session.restart_training = game.training_mode()
 	_session.restart_solo = game.solo_mode()

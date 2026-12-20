@@ -1,0 +1,196 @@
+{
+  "id": "apocalypse_hero",
+  "name": "Apocalypse",
+  "color": "#67c8f3",
+  "description": "Brich die Regeln der Sterblichkeit. Die dunklen Karten wirken zwingend und werden am Zugende umgedreht.",
+  "aliases": [
+    "En Sabah Nur"
+  ],
+  "teams": [
+    "Four Horsemen"
+  ],
+  "deck": [
+    {
+      "id": "apocalypse_hero_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/01.webp"
+    },
+    {
+      "id": "apocalypse_hero_02",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/02.webp"
+    },
+    {
+      "id": "apocalypse_hero_03",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/03.webp"
+    },
+    {
+      "id": "apocalypse_hero_04",
+      "name": "Doppeljoker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/04.webp"
+    },
+    {
+      "id": "apocalypse_hero_05",
+      "name": "Immortality",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/05.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Ziehe 1 Karte. Solange diese Karte offen in der Storyline liegt, löst dein K. o. weder BAM! noch den Ersatzeffekt des Schurken aus.",
+        "effects": [
+          {
+            "op": "eternal_mutant"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_hero_06",
+      "name": "Survival of the Fittest",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/06.webp",
+      "special": {
+        "text": "Du MUSST allem anderen an deinem Ort 1 Schaden zufügen. Entferne alle Zivilisten dort. Drehe diese Karte am Ende deines Zuges um.",
+        "mandatory": true,
+        "effects": [
+          {
+            "op": "ancient_power",
+            "power": "survival"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_hero_07",
+      "name": "Survival of the Fittest",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/07.webp",
+      "special": {
+        "text": "Du MUSST allem anderen an deinem Ort 1 Schaden zufügen. Entferne alle Zivilisten dort. Drehe diese Karte am Ende deines Zuges um.",
+        "mandatory": true,
+        "effects": [
+          {
+            "op": "ancient_power",
+            "power": "survival"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_hero_08",
+      "name": "Survival of the Fittest",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/08.webp",
+      "special": {
+        "text": "Du MUSST allem anderen an deinem Ort 1 Schaden zufügen. Entferne alle Zivilisten dort. Drehe diese Karte am Ende deines Zuges um.",
+        "mandatory": true,
+        "effects": [
+          {
+            "op": "ancient_power",
+            "power": "survival"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_hero_09",
+      "name": "Celestial Energy Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/09.webp",
+      "special": {
+        "text": "Du MUSST 2 Joker-Marker nehmen. Drehe diese Karte am Ende deines Zuges um.",
+        "mandatory": true,
+        "effects": [
+          {
+            "op": "ancient_power",
+            "power": "celestial"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_hero_10",
+      "name": "Celestial Energy Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/10.webp",
+      "special": {
+        "text": "Du MUSST 2 Joker-Marker nehmen. Drehe diese Karte am Ende deines Zuges um.",
+        "mandatory": true,
+        "effects": [
+          {
+            "op": "ancient_power",
+            "power": "celestial"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_hero_11",
+      "name": "Self Molecular Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/11.webp",
+      "special": {
+        "text": "Du MUSST nach Möglichkeit 2 Karten ziehen. Drehe diese Karte am Ende deines Zuges um.",
+        "mandatory": true,
+        "effects": [
+          {
+            "op": "ancient_power",
+            "power": "molecular"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_hero_12",
+      "name": "Self Molecular Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/apocalypse_hero/cards/12.webp",
+      "special": {
+        "text": "Du MUSST nach Möglichkeit 2 Karten ziehen. Drehe diese Karte am Ende deines Zuges um.",
+        "mandatory": true,
+        "effects": [
+          {
+            "op": "ancient_power",
+            "power": "molecular"
+          }
+        ]
+      }
+    }
+  ],
+  "reinforcement_wave": 2,
+  "expansion": "The Horsemen of Apocalypse",
+  "season": "Season 2"
+}

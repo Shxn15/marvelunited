@@ -56,6 +56,7 @@ var hero_pucks: Array = []
 var _hero_ids: Array = []
 var villain_puck: Puck
 var six_pucks := {}
+var rider_pucks := {}
 var camera: Camera3D
 var rotation_multiplier := 1.0
 var pan_multiplier := 1.0
@@ -115,7 +116,9 @@ func _light(angles: Vector3, color: Color, energy: float, shadows: bool) -> void
 
 
 func _build_core() -> void:
-	if game.six:
+	if game.riders or game.prelude:
+		_core = load("res://scripts/view/horsemen/dashboard.gd").new()
+	elif game.six:
 		_core = load("res://scripts/view/six_dashboard.gd").new()
 	else:
 		_core = MissionDashboard.new()
@@ -153,6 +156,8 @@ func _show_location(idx: int) -> void:
 	for hero in game.heroes:
 		hero_pucks[hero.index].visible = not hero.eliminated and (idx == -1 or hero.location == idx)
 	villain_puck.visible = _villain_visible(idx)
+	for id in rider_pucks:
+		rider_pucks[id].visible = game.riders.pawns.has(id) and (idx == -1 or game.riders.pawns[id] == idx)
 	for id in six_pucks:
 		var m: SixEncounter.Member = game.six.members[id]
 		six_pucks[id].visible = idx == -1 or (m.location == idx if m.health > 0 else idx == DASHBOARD)
@@ -190,6 +195,14 @@ func _over_puck(pixel: Vector2, pawn: Puck) -> bool:
 	return Geometry2D.get_closest_point_to_segment(pixel, base, head).distance_to(pixel) < radius
 
 
+func _rider_at(pixel: Vector2) -> String:
+	if game.riders:
+		for rider: ThreatCard in game.riders.at(game.active_hero().location):
+			if _over_puck(pixel, rider_pucks[rider.id]):
+				return rider.id
+	return ""
+
+
 func _marker_at(pixel: Vector2) -> int:
 	var lv: LocationView = location_views[game.active_hero().location]
 	if not lv.visible:
@@ -201,7 +214,7 @@ func _highlight() -> void:
 	var targets := game.move_targets() if moving else {}
 	if game.pending.get("kind") == "location":
 		for opt in game.pending.options:
-			targets[opt.value] = 0
+			targets[opt.get("location", opt.value)] = 0
 	var allowed := []
 	if not moving:
 		var previewing := not preview_actions.is_empty()
@@ -355,6 +368,7 @@ func _preview_at(pos: Vector2) -> void:
 			"rescue": match_target = slot >= 0 and game.locations[hero.location].tokens[slot] == Sym.CIVILIAN
 			"attack_thug": match_target = slot >= 0 and game._can_remove(game.locations[hero.location], Sym.THUG, Sym.ATTACK, slot)
 			"attack_villain", "heroic_hit": match_target = _over_puck(pos, villain_puck)
+			"attack_rider": match_target = not _rider_at(pos).is_empty()
 			"weak_spot", "six_attack": match_target = _over_puck(pos, six_pucks[a.id])
 			"threat", "reveal_threat": match_target = idx == hero.location and tile.over_threat(point)
 			"clear_crisis": match_target = idx == hero.location and tile.over_crisis(point)

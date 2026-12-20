@@ -31,6 +31,12 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 		rng.randomize()
 	initial_seed = rng.seed
 	scenario = db.scenario
+	var vdef: Dictionary = db.villains[scenario.get("villain", "")]
+	if vdef.get("mode") == "prelude":
+		scenario = scenario.duplicate(true)
+		var level: String = scenario.get("challenges", {}).get("difficulty", "standard")
+		scenario.challenges = {"difficulty":level, "solo":solo_mode()}
+		scenario.missions = []
 	villain_interval = int(scenario.get("villain_interval", 3))
 
 	# 1) Orte zufaellig waehlen und Startmarker platzieren
@@ -43,6 +49,12 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 		pool = fixed.duplicate()
 	else:
 		_shuffle(pool)
+	var opposite: Array = vdef.get("opposite_locations", [])
+	if not opposite.is_empty():
+		for id in opposite:
+			pool.erase(id)
+		pool.push_front(opposite[0])
+		pool.insert(3, opposite[1])
 	var count := mini(int(scenario.get("location_count", 6)), pool.size())
 	for i in count:
 		var loc := LocationState.from_dict(db.locations[pool[i]], i)
@@ -52,7 +64,6 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 
 	# 2) Schurke + Lebenspunkte je nach Heldenanzahl
 	var hero_ids: Array = scenario.get("heroes", [])
-	var vdef: Dictionary = db.villains[scenario.get("villain", "")]
 	villain = VillainState.from_dict(vdef, hero_ids.size())
 	challenges.configure(scenario, vdef)
 
@@ -66,8 +77,9 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 			locations[i].threat = threats[i]
 
 	# 4) Masterplan mischen, Schurke an zufaelligen Ort
+	villain.behaviour.before_shuffle(self)
 	villain.deck.shuffle(rng)
-	villain.location = rng.randi_range(0, locations.size() - 1)
+	villain.location = rng.randi_range(0, locations.size() - 1) if opposite.is_empty() else 0
 
 	# 5) Helden gegenueber vom Schurken, Decks mischen, Starthand ziehen
 	var start_loc := (villain.location + locations.size() / 2) % locations.size()
@@ -528,8 +540,8 @@ func protects_last_card(h: HeroState) -> bool:
 	return HeroDamage.protects_last_card(self, h)
 
 
-func _discard_for_damage(h: HeroState, step := 1, steps := 1) -> void:
-	HeroDamage._discard_for_damage(self, h, step, steps)
+func _discard_for_damage(h: HeroState, step := 1, steps := 1, unavoidable := false) -> void:
+	HeroDamage._discard_for_damage(self, h, step, steps, unavoidable)
 
 
 func _discard_card(index: int, h: HeroState) -> void:

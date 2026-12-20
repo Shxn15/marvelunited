@@ -191,8 +191,8 @@ static func choose_hit(g: GameController, who: HeroState, flick: bool) -> void:
 		options.append({"label":"Verfehlt · 1 Schaden für mich", "value":null})
 		options.append_array(_options(g.chaos.heroes(g)))
 	for loc: LocationState in g.locations:
-		if loc.has_active_threat() and loc.threat.henchman:
-			options.append({"label":loc.threat.name + " · " + loc.name,"value":loc})
+		for t: ThreatCard in g.henchmen_at(loc):
+			options.append({"label":t.name + " · " + loc.name,"value":t if g.riders else loc})
 	for v in g.chaos.foes(g):
 		options.append({"label":v.name, "value":v})
 	var hit := func(target: Variant) -> void:
@@ -200,6 +200,8 @@ static func choose_hit(g: GameController, who: HeroState, flick: bool) -> void:
 			g.damage_hero(who, 1)
 		elif target is HeroState:
 			g.damage_hero(target, 2)
+		elif target is ThreatCard:
+			g.riders.hit(g, target.id, g.riders.pawns[target.id], 2)
 		elif target is LocationState:
 			HeroEffects._hit(g, target.index, "henchman", 2)
 		else:

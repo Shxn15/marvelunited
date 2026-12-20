@@ -1,0 +1,533 @@
+{
+  "id": "apocalypse",
+  "name": "Apocalypse",
+  "mode": "survival",
+  "opposite_locations": [
+    "apocalypse_pyramid",
+    "starlight_citadel"
+  ],
+  "color": "#599bca",
+  "health": {
+    "default": 0
+  },
+  "master_plan": [
+    {
+      "id": "apocalypse_1",
+      "name": "BAM! · Famine › War › Death › Pestilence",
+      "move": 1,
+      "art": "res://assets/textures/apocalypse/1.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "bam": true,
+      "order": [
+        "famine",
+        "war",
+        "death",
+        "pestilence"
+      ]
+    },
+    {
+      "id": "apocalypse_2",
+      "name": "BAM! · War › Death › Pestilence › Famine",
+      "move": 1,
+      "art": "res://assets/textures/apocalypse/2.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "bam": true,
+      "order": [
+        "war",
+        "death",
+        "pestilence",
+        "famine"
+      ]
+    },
+    {
+      "id": "apocalypse_3",
+      "name": "BAM! · Pestilence › Famine › War › Death",
+      "move": 2,
+      "art": "res://assets/textures/apocalypse/3.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "bam": true,
+      "order": [
+        "pestilence",
+        "famine",
+        "war",
+        "death"
+      ]
+    },
+    {
+      "id": "apocalypse_4",
+      "name": "BAM! · Death › War › Famine › Pestilence",
+      "move": 2,
+      "art": "res://assets/textures/apocalypse/4.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "bam": true,
+      "order": [
+        "death",
+        "war",
+        "famine",
+        "pestilence"
+      ]
+    },
+    {
+      "id": "apocalypse_5",
+      "name": "Calling the Horsemen",
+      "move": 0,
+      "art": "res://assets/textures/apocalypse/5.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "movement": "marked",
+      "movement_text": "Zu Apocalypse’s Pyramid",
+      "special_before_spawn": true,
+      "special": {
+        "text": "Alle Reiter aktivieren ihr BAM! im Uhrzeigersinn. Bringe danach einen zufälligen besiegten Reiter geschwächt zum nächsten Ort ohne Bedrohung zurück.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "calling"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_6",
+      "name": "Calling the Horsemen",
+      "move": 0,
+      "art": "res://assets/textures/apocalypse/6.webp",
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "movement": "marked",
+      "movement_text": "Zu Apocalypse’s Pyramid",
+      "special_before_spawn": true,
+      "special": {
+        "text": "Alle Reiter aktivieren ihr BAM! im Uhrzeigersinn. Bringe danach einen zufälligen besiegten Reiter geschwächt zum nächsten Ort ohne Bedrohung zurück.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "calling"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_7",
+      "name": "Age of Apocalypse Begins",
+      "move": 3,
+      "art": "res://assets/textures/apocalypse/7.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special_before_spawn": true,
+      "special": {
+        "text": "Versetze Apocalypse und 1 Helden an seinem Ort zur Pyramide. Dieser Held erleidet 2 Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "abduct"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_8",
+      "name": "BAM! · Pestilence › Death › War › Famine",
+      "move": 4,
+      "art": "res://assets/textures/apocalypse/8.webp",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "bam": true,
+      "order": [
+        "pestilence",
+        "death",
+        "war",
+        "famine"
+      ]
+    },
+    {
+      "id": "apocalypse_9",
+      "name": "BAM! · Famine › Pestilence › Death › War",
+      "move": 4,
+      "art": "res://assets/textures/apocalypse/9.webp",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "bam": true,
+      "order": [
+        "famine",
+        "pestilence",
+        "death",
+        "war"
+      ]
+    },
+    {
+      "id": "apocalypse_10",
+      "name": "BAM! · War › Famine › Pestilence › Death",
+      "move": 5,
+      "art": "res://assets/textures/apocalypse/10.webp",
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "bam": true,
+      "order": [
+        "war",
+        "famine",
+        "pestilence",
+        "death"
+      ]
+    },
+    {
+      "id": "apocalypse_11",
+      "name": "Survival of the Fittest",
+      "move": 0,
+      "art": "res://assets/textures/apocalypse/11.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit einem Helden",
+      "direction": 1,
+      "special_before_spawn": true,
+      "special": {
+        "text": "Versetze Apocalypse und 1 Helden an seinem Ort zur Pyramide. Dieser Held erleidet 2 Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "abduct"
+          }
+        ]
+      }
+    },
+    {
+      "id": "apocalypse_12",
+      "name": "Survival of the Fittest",
+      "move": 0,
+      "art": "res://assets/textures/apocalypse/12.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit einem Helden",
+      "direction": -1,
+      "special_before_spawn": true,
+      "special": {
+        "text": "Versetze Apocalypse und 1 Helden an seinem Ort zur Pyramide. Dieser Held erleidet 2 Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "abduct"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unleashed_famine",
+      "name": "Famine Unleashed",
+      "movement": "none",
+      "art": "res://assets/textures/apocalypse/unleashed_famine.webp",
+      "special": {
+        "text": "Famine im Spiel? BAM! von Famine auslösen. Famine besiegt? Bringe Famine geschwächt am nächsten Ort im Uhrzeigersinn ohne Bedrohung zurück. Dann folgt ein weiterer Masterplan.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "unleashed_famine"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unleashed_war",
+      "name": "War Unleashed",
+      "movement": "none",
+      "art": "res://assets/textures/apocalypse/unleashed_war.webp",
+      "special": {
+        "text": "War im Spiel? BAM! von War auslösen. War besiegt? Bringe War geschwächt am nächsten Ort im Uhrzeigersinn ohne Bedrohung zurück. Dann folgt ein weiterer Masterplan.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "unleashed_war"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unleashed_pestilence",
+      "name": "Pestilence Unleashed",
+      "movement": "none",
+      "art": "res://assets/textures/apocalypse/unleashed_pestilence.webp",
+      "special": {
+        "text": "Pestilence im Spiel? BAM! von Pestilence auslösen. Pestilence besiegt? Bringe Pestilence geschwächt am nächsten Ort im Uhrzeigersinn ohne Bedrohung zurück. Dann folgt ein weiterer Masterplan.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "unleashed_pestilence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unleashed_death",
+      "name": "Death Unleashed",
+      "movement": "none",
+      "art": "res://assets/textures/apocalypse/unleashed_death.webp",
+      "special": {
+        "text": "Death im Spiel? BAM! von Death auslösen. Death besiegt? Bringe Death geschwächt am nächsten Ort im Uhrzeigersinn ohne Bedrohung zurück. Dann folgt ein weiterer Masterplan.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "unleashed_death"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "war",
+      "name": "War",
+      "henchman": true,
+      "health": 5,
+      "trigger": "bam",
+      "text": "Zum nächsten Ort mit Handlangern, falls möglich. 1 Schaden an 1 Helden dort. Dann verteilt an jedem Ort so viel Schaden auf die Helden, wie dort Handlanger sind.",
+      "art": "res://assets/textures/apocalypse/threat1.webp",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "war"
+        }
+      ]
+    },
+    {
+      "id": "famine",
+      "name": "Famine",
+      "henchman": true,
+      "health": 5,
+      "trigger": "bam",
+      "text": "Zum nächsten Ort mit Zivilisten, falls möglich. 1 Schaden an 1 Helden dort. Dann verteilt an jedem Ort so viel Schaden auf die Helden, wie dort Zivilisten sind.",
+      "art": "res://assets/textures/apocalypse/threat2.webp",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "famine"
+        }
+      ]
+    },
+    {
+      "id": "death",
+      "name": "Death",
+      "henchman": true,
+      "health": 6,
+      "trigger": "bam",
+      "text": "Zum nächsten Ort mit Helden. 2 unvermeidbare Schaden an 1 Helden dort.",
+      "art": "res://assets/textures/apocalypse/threat3.webp",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "death"
+        }
+      ]
+    },
+    {
+      "id": "pestilence",
+      "name": "Pestilence",
+      "henchman": true,
+      "health": 5,
+      "trigger": "bam",
+      "text": "Zum nächsten Ort ohne Zivilisten und Handlanger. 1 Schaden an jeden Helden dort und an jedem benachbarten Ort.",
+      "art": "res://assets/textures/apocalypse/threat4.webp",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "pestilence"
+        }
+      ]
+    }
+  ],
+  "expansion": "The Horsemen of Apocalypse",
+  "season": "Season 2",
+  "dashboard": "res://assets/textures/apocalypse/dashboard.webp",
+  "dashboard_back": "res://assets/textures/apocalypse/dashboard_back.webp",
+  "back": "res://assets/textures/apocalypse/back.webp",
+  "attack_hint": "Nach 2 Missionen in Überleben umwandeln",
+  "first_card": "apocalypse_7",
+  "description": "Schließt 2 Missionen ab und überholt mit Überleben die Apokalypse, bevor sie 16 erreicht.",
+  "ko_text": "Jedes K. o. erhöht die Apokalypse um 1 statt BAM! auszulösen.",
+  "bam": {
+    "text": "Je 1 Schaden an 1 Helden hier und an jedem benachbarten Ort.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "strike"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Apokalypse steigt um 1.",
+    "effects": [
+      {
+        "op": "advance_plot",
+        "amount": 1
+      }
+    ]
+  },
+  "plot": {
+    "name": "Apokalypse",
+    "max": 16,
+    "text": "Bei 16 verliert ihr. Schaden in einem Schurkenzug, K. o. und Überläufe treiben die Apokalypse voran."
+  },
+  "weakened": [
+    {
+      "id": "war",
+      "name": "War (Geschwächt)",
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam",
+      "text": "Zum nächsten Ort mit Handlangern, falls möglich. 1 Schaden an 1 Helden dort. Dann je 1 Schaden an 1 Helden an jedem Ort mit Handlangern.",
+      "art": "res://assets/textures/apocalypse/weak1.webp",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "war"
+        }
+      ]
+    },
+    {
+      "id": "famine",
+      "name": "Famine (Geschwächt)",
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam",
+      "text": "Zum nächsten Ort mit Zivilisten, falls möglich. 1 Schaden an 1 Helden dort. Dann je 1 Schaden an 1 Helden an jedem Ort mit Zivilisten.",
+      "art": "res://assets/textures/apocalypse/weak2.webp",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "famine"
+        }
+      ]
+    },
+    {
+      "id": "death",
+      "name": "Death (Geschwächt)",
+      "henchman": true,
+      "health": 5,
+      "trigger": "bam",
+      "text": "Zum nächsten Ort mit Helden. 2 Schaden an 1 Helden dort.",
+      "art": "res://assets/textures/apocalypse/weak3.webp",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "death"
+        }
+      ]
+    },
+    {
+      "id": "pestilence",
+      "name": "Pestilence (Geschwächt)",
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam",
+      "text": "Zum nächsten Ort ohne Zivilisten und Handlanger. 1 Schaden an 1 Helden dort und an jedem benachbarten Ort.",
+      "art": "res://assets/textures/apocalypse/weak4.webp",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "pestilence"
+        }
+      ]
+    }
+  ],
+  "campaign_only": true
+}

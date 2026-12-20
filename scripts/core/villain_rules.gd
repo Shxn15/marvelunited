@@ -30,6 +30,10 @@ static func bam_shielded(g: GameController, h: HeroState) -> bool:
 static func add_crisis(g: GameController, target: Variant, amount := 1) -> void:
 	if target is HeroState and (bam_shielded(g, target) or g.protected_from_plan(target)):
 		return
+	if target is LocationState and g.prelude and amount > 1:
+		for i in amount:
+			add_crisis(g,target)
+		return
 	if target is LocationState:
 		target = g.villain.behaviour.crisis_target(g, target)
 		amount = g.villain.behaviour.location_crisis_amount(g, target, amount)
@@ -221,6 +225,9 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 
 
 static func on_ko(g: GameController, h: HeroState) -> void:
+	for hook: Callable in g.effects.hooks("ko_response"):
+		if hook.call(g, h):
+			return
 	var v: VillainState = g.villain
 	if v.ko_limit > 0:
 		h.ko_tokens += 1

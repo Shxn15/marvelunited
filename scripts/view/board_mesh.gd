@@ -145,3 +145,21 @@ static func glow(parent: Node3D, size: Vector2, pos: Vector3, cut: float, thickn
 	mesh.visible = false
 	parent.add_child(mesh)
 	return mesh
+
+
+static func hex_face(parent: Node3D, ratio: float, width: float, y: float, tint: Color, art: Texture2D = null) -> MeshInstance3D:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(1,5):
+		for n: int in [0,i,i+1]:
+			var p := Vector2.RIGHT.rotated(n * TAU / 6) * 0.496
+			surface.set_normal(Vector3.UP)
+			surface.set_uv(Vector2(p.x,p.y / ratio) + Vector2.ONE * 0.5)
+			surface.add_vertex(Vector3(p.x * width, 0, p.y * width))
+	var piece := MeshInstance3D.new()
+	piece.mesh = surface.commit()
+	piece.position = Vector3(0,y,0)
+	piece.set_surface_override_material(0, ink(tint,art))
+	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(piece)
+	return piece

@@ -83,6 +83,18 @@ static func villain_summary(game: GameController) -> Dictionary:
 		overview += "\nKrise bei %s: %d" % [target.name, game.crisis_tokens[target]]
 	for mission in game.missions:
 		overview += "\n%s: %d/%d" % [mission.name,mission.progress,mission.slots]
+	if game.riders:
+		life = str(game.riders.survival)
+		hp_label = "ÜBERLEBEN   " + life
+		plot = "APOK.  %d/16" % v.plot_value
+		s = "%s · Apokalypse %d/16\n" % [hp_label,v.plot_value] + v.description
+		overview += "\n" + hp_label
+		for id in game.riders.pawns:
+			overview += "\n%s · %d LP · %s" % [game.riders.cards[id].name,game.riders.cards[id].remaining_health(),game.locations[game.riders.pawns[id]].name]
+	elif game.prelude:
+		master_count = "%d/%d" % [v.deck.size(),2 if game.heroes.size() == 2 else 3]
+		plot = "%d / 4" % (game.prelude.current+1)
+		s = game.prelude.goal() + "\n" + v.description
 	return {"life": life, "master_count": master_count, "plot": plot, "hp_label": hp_label, "info": s, "tooltip": tooltip, "overview": overview}
 
 

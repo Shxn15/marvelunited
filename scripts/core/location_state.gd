@@ -15,6 +15,9 @@ var blocked_slots := 0
 var end_blocked := false
 var occupied := false
 var hidden_threat: ThreatCard
+var armor := 0
+var mandatory := false
+var exchange_after := 0
 var end_of_turn_text := ""
 var end_of_turn_effects: Array = []
 var texture := ""
@@ -29,6 +32,9 @@ static func from_dict(d: Dictionary, p_index: int) -> LocationState:
 	l.slots = int(d.get("slots", 4))
 	l.start_tokens = d.get("start", []).duplicate()
 	var eot: Dictionary = d.get("end_of_turn", {})
+	l.armor = int(d.get("armor", 0))
+	l.exchange_after = int(d.get("exchange_after", 0))
+	l.mandatory = bool(eot.get("mandatory", false))
 	l.end_of_turn_text = str(eot.get("text", ""))
 	l.end_of_turn_effects = eot.get("effects", []).duplicate(true)
 	l.texture = str(d.get("texture", ""))

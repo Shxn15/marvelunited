@@ -124,6 +124,8 @@ static func _play_plan(g: GameController) -> void:
 
 
 static func _resolve_revealed_plan(g: GameController, card: MasterPlanCard) -> void:
+	if g.riders:
+		g.riders.revealed(card)
 	g.plan_resistance = g.next_resistance
 	g.next_resistance = []
 	g.plan_spawn_guard = g.next_spawn_guard
@@ -166,9 +168,14 @@ static func _end_plan(g: GameController) -> void:
 	g.villain.resolving = false
 	g.plan_resistance.clear()
 	g.resolving_special = false
-	if not g.score.is_empty() and not _has_normal_plans(g):
+	if g.riders and g.riders.unleashed:
+		# Close the current turn before starting another, even for an extra
+		# master plan drawn during a hero action.
+		if g._villain_turn_end not in g._queue:
+			g._add_steps([g._villain_turn_end])
+	elif not g.score.is_empty() and not _has_normal_plans(g):
 		g.finish_score("Deadpool hat genug und zieht ab")
-	elif g.villain.invulnerable and not _has_normal_plans(g):
+	elif g.villain.invulnerable and not g.prelude and not _has_normal_plans(g):
 		g._win("%ss letzter Masterplan ist überstanden." % g.villain.name)
 	elif g.villain.extra_plans > 0:
 		g.villain.extra_plans -= 1
@@ -177,7 +184,7 @@ static func _end_plan(g: GameController) -> void:
 
 static func _villain_move(g: GameController, card: MasterPlanCard) -> void:
 	# A stone has no movement icon, including no "move zero" arrival.
-	if card.movement != "stone":
+	if card.movement != "stone" and not (g.riders and g.riders.unleashed):
 		VillainRules.move(g, card)
 
 
@@ -221,7 +228,9 @@ static func trigger_bam(g: GameController, include_threats: bool) -> void:
 		g.log_msg("  [color=#ffd54f][b]BAM![/b][/color] %s" % g.villain.bam_text)
 		g.cue({"kind":"bam","message":g.villain.bam_text,"printed":include_threats})
 		g.queue_effects(g.villain.bam_effects, {"location": g.villain.location, "printed":include_threats})
-	if include_threats:
+	if include_threats and g.riders:
+		g._add_steps([g.riders.ordered_bam.bind(g)])
+	elif include_threats:
 		# Snapshot before resolving the dashboard (Green Goblin may add a new threat).
 		var first := 0 if g.villain.bam_threats_from_board_start else g.villain.location
 		for offset in g.locations.size():

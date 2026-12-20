@@ -91,6 +91,8 @@ func prepare() -> void:
 				if e.has("before"):
 					hud.story_bar.show_health(e.before)
 			"henchman_hit":
+				if e.get("moving",false):
+					continue
 				var tile: LocationView = board.location_views[e.location]
 				if is_instance_valid(tile._life):
 					tile.threat_card.show()
@@ -131,6 +133,8 @@ func _run() -> void:
 				await _play(flip)
 				hud.story_bar.set_revealing(false)
 				await _delay(0.26)
+			"rider_move", "rider_enter":
+				await preload("res://scripts/view/horsemen/arrival.gd").play(self,e)
 			"chaos", "chaos_setup", "regenerate":
 				await preload("res://scripts/view/deadpool/chaos_show.gd").play(self, e)
 			"stone":
@@ -159,7 +163,10 @@ func _run() -> void:
 				else:
 					await _placement(e)
 			"thug_hit","henchman_hit":
-				await _strike(e)
+				if e.get("moving",false):
+					await preload("res://scripts/view/horsemen/arrival.gd").hit(self,e)
+				else:
+					await _strike(e)
 			"rescue":
 				await _rescue(e)
 			"heroic_drop":

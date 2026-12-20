@@ -246,6 +246,11 @@ func open_online() -> void:
 	lobby.setup()
 
 
+func play_horsemen(prelude: bool) -> void:
+	selection.enter_mode("prelude" if prelude else "survival", "horsemen" if prelude else "apocalypse")
+	leave()
+
+
 func play_score_attack() -> void:
 	selection.enter_mode("score", "deadpool")
 	leave()

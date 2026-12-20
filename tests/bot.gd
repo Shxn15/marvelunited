@@ -16,7 +16,7 @@ static func choose(game: GameController, actions: Array, rng: RandomNumberGenera
 				score += 100
 			"weak_spot", "reveal_threat", "clear_crisis", "free_hostage":
 				score += 80
-			"threat":
+			"threat", "attack_rider":
 				score += 60
 			"attack_thug", "rescue":
 				score += 50

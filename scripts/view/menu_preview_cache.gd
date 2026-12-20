@@ -45,8 +45,11 @@ func pump(launching: bool, hover_request_path: String) -> void:
 		_preview_pending.erase(path)
 	if launching:
 		return
-	var budget := PREVIEW_CONCURRENCY
-	while not _preview_queue.is_empty() and _preview_pending.size() < PREVIEW_CONCURRENCY and budget > 0:
+	# Godot 4.3's dummy texture storage does not support concurrent uploads.
+	# Keep the six workers in rendered builds, serialize only the headless queue.
+	var limit := 1 if DisplayServer.get_name() == "headless" else PREVIEW_CONCURRENCY
+	var budget := limit
+	while not _preview_queue.is_empty() and _preview_pending.size() < limit and budget > 0:
 		var job: Dictionary = _preview_queue.front()
 		var path: String = job.path
 		if _preview_pending.has(path) or path == hover_request_path:

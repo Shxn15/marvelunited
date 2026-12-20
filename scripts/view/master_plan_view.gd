@@ -66,17 +66,19 @@ func take(plan: MasterPlanCard, villain: VillainState, deck: DeckTray) -> void:
 	size = Vector2(WIDTH,_height)
 	caption.position = Vector2(11,_height + 44)
 	stages.clear()
-	if not card.order.is_empty():
+	if not card.order.is_empty() and not card.bam:
 		stages.append_array(["move","bam"] if card.activate_all else ["move","bam","add"])
-	elif card.movement != "stone":
+	elif card.movement not in ["stone","none"]:
 		stages.append("move")
-	if card.bam and card.order.is_empty():
+	if card.bam:
 		stages.append("bam")
+	if card.special_before_spawn and not card.special_effects.is_empty():
+		stages.append("special")
 	if not card.spawn.get("center",[]).is_empty():
 		stages.append("center")
 	if not card.spawn.get("left",[]).is_empty() or not card.spawn.get("right",[]).is_empty():
 		stages.append("sides")
-	if not card.special_effects.is_empty():
+	if not card.special_before_spawn and not card.special_effects.is_empty():
 		stages.append("special")
 	paused = false
 	deal = 0.0

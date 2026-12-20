@@ -129,8 +129,9 @@ static func _cryokinesis(game: GameController, _p: Dictionary, ctx: Dictionary) 
 	if game.villain.in_play and game.villain.location == hero.location and game.villain not in game.stunned:
 		options.append({"label":game.villain.name, "value":game.villain})
 	var loc: LocationState = game.locations[hero.location]
-	if loc.has_active_threat() and loc.threat.henchman and loc.threat not in game.stunned:
-		options.append({"label":loc.threat.name, "value":loc.threat})
+	for t: ThreatCard in game.henchmen_at(loc):
+		if t not in game.stunned:
+			options.append({"label":t.name, "value":t})
 	var stun := func(target: Object) -> void:
 		game.stunned.append(target)
 		game.log_msg("  Cryokinesis · %s ist betäubt." % target.name)

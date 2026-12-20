@@ -330,6 +330,8 @@ func _refresh_draft() -> void:
 	_next_hint.text = "02   /   SCHURKE WÄHLEN" if missing == 0 else caption
 	if _mode == "score" and missing == 0:
 		_next_hint.text = "DEADPOOL STARTEN"
+	if _mode in ["prelude","survival"] and missing == 0:
+		_next_hint.text = "VORSPIEL STARTEN" if _mode == "prelude" else "APOCALYPSE STARTEN"
 	_team_status.text = "TEAM BEREIT" if missing == 0 else "%d / %d HELDEN" % [_selected.size(),_count]
 	_team_status.add_theme_color_override("font_color", Draft.GOLD if missing == 0 else Draft.WHITE)
 	var names := PackedStringArray()

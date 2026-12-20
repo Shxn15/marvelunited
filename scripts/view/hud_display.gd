@@ -132,6 +132,8 @@ func _rich(parent: Control) -> RichTextLabel:
 func refresh() -> void:
 	if game == null:
 		return
+	if horsemen_view:
+		horsemen_view.refresh(game)
 	if score_view:
 		score_view.refresh(game)
 	if six_view:
@@ -176,6 +178,9 @@ func _refresh_villain() -> void:
 
 
 func _refresh_missions() -> void:
+	if game.prelude:
+		_missions_title.text = game.prelude.goal()
+		return
 	if game.six:
 		_missions_title.text = "SCHWACHSTELLEN"
 		return
@@ -307,6 +312,15 @@ func _refresh_actions_and_hand() -> void:
 		for a in game.get_actions():
 			if a.kind == "end_turn":
 				_end_button(a)
+			elif a.kind == "exchange_location":
+				var swap := Button.new()
+				swap.name = "ExchangeLocation"
+				swap.custom_minimum_size = Vector2(185,47)
+				HudSkin.button(swap, "btn_paper", 16, HudSkin.INK)
+				swap.text = "ORT AUSTAUSCHEN"
+				swap.tooltip_text = game.locations[a.index].end_of_turn_text
+				swap.pressed.connect(game.perform.bind(a))
+				_end_actions.add_child(swap)
 		_undo_button()
 		_show_hand_readonly(h)
 

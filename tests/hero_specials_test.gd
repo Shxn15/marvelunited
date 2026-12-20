@@ -159,6 +159,26 @@ func _check_card(id: String, card: HeroCard) -> void:
 	var ok := true
 	var why := ""
 	match op:
+		"eternal_mutant":
+			var before := h.hand.size()
+			ok = _play(g, card) and h.hand.size() == before + 1
+			var line_count := g.log_lines.size()
+			g._knock_out(h)
+			ok = ok and g.log_lines.slice(line_count).any(func(s): return "Immortality" in s)
+		"ancient_power":
+			var before := h.hand.size()
+			var other_before := other.hand.size()
+			_fill(g,0,2,2)
+			ok = card.mandatory and _play(g, card)
+			match p.power:
+				"survival":
+					ok = ok and g.locations[0].tokens.is_empty() and other.hand.size() == other_before - 1
+				"celestial":
+					ok = ok and h.tokens[Sym.WILD] == 2
+				"molecular":
+					ok = ok and h.hand.size() == before + 2
+			var entry: Dictionary = g.turn.entry
+			ok = ok and _do(g, "end_turn") and entry.get("facedown", false)
 		"bonus_actions":
 			var hand_before := h.hand.size()
 			var before := {}

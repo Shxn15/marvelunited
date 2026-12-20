@@ -401,6 +401,10 @@ func _check_draft(s: HeroRoster) -> void:
 	assert(s._slots[2].locked and not s._slots[2].ghost and not s._next.disabled)
 	s._toggle("hulk")
 	s._toggle("captain_america")
+	# The gallery target can be outside the virtualized first page.
+	s._hero_search.text = "tony stark"
+	s._apply_hero_filters()
+	assert(s._tiles.has("iron_man"))
 	s._tiles.iron_man.inspect.emit()
 	assert(s._gallery_pending.size() == 12)
 	s._close_gallery()

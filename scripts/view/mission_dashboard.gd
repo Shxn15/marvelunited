@@ -53,7 +53,7 @@ func build(game: GameController) -> void:
 	health = BoardMesh.label(self, "11", Vector3(-3.44,0.105,-0.63),0.48,0.65,Color.WHITE)
 	health.outline_size = 20
 	health.outline_modulate = TableStyle.INK
-	if v.invulnerable:
+	if v.invulnerable or game.riders:
 		life.hide()
 		health.hide()
 	var counter := v.behaviour.dashboard_counter(game)
