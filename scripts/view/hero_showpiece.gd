@@ -1,4 +1,6 @@
 extends Control
+
+static var studio_profile := preload("res://design/studio.tres")
 ## Animated portrait. Preview texture immediately, then only request the
 ## highlighted original. Never wait for disk I/O or publish an obsolete image.
 const Cache := preload("res://scripts/view/menu_preview_cache.gd")
@@ -115,16 +117,16 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree() or not _plate:
 		return
 	_age += delta
-	_arrival = move_toward(_arrival, 0, delta * 4.4)
+	_arrival = move_toward(_arrival, 0, delta * studio_profile.einblendtempo)
 	_flash = move_toward(_flash, 0, delta * 2.75)
 	var r := _arrival * _arrival
 	var pulse := _flash * _flash
 	var offset := get_local_mouse_position() - (REST + _plate.size * 0.5)
 	var tilt := (1.-smoothstep(135.,300.,offset.length())) * clampf(offset.x / 34., -5., 5.)
-	_angle = lerpf(_angle, -12.0 + tilt, 1.0-exp(-10.*delta))
+	_angle = lerpf(_angle, studio_profile.portraet_neigung + tilt, 1.0-exp(-10.*delta))
 	_foil.set_shader_parameter("yaw", _angle - 9.0*r)
 	_foil.set_shader_parameter("reveal", r)
 	_foil.set_shader_parameter("lock_in", pulse)
 	_light.set_shader_parameter("lock_in", pulse)
-	_plate.position = REST + Vector2(14*r, -4.5+cos(_age*TAU/6.)*4.5 + 6*r)
+	_plate.position = REST + Vector2(14*r, (cos(_age*TAU/6.)-1.0)*studio_profile.schweben + 6*r)
 	_plate.scale = Vector2.ONE * (1.0 - 0.042*r + 0.032*pulse)

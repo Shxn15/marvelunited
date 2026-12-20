@@ -15,6 +15,7 @@ mkdir -p "$LOG_DIR"
 # Every test script and the line it prints after all its assertions ran.
 declare -A MARKERS=(
   [board_test]=BOARD_TEST_OK
+  [studio_test]=STUDIO_OK
   [table_ui_test]=TABLE_UI_OK
   [tutorial_test]=TUTORIAL_OK
   [tv_controller_test]=TV_CONTROLLER_OK

@@ -1,4 +1,6 @@
 extends Control
+
+static var studio_profile := preload("res://design/studio.tres")
 ## Main menu: the first screen. SPIELEN leads to the hero and villain selection,
 ## KAMPAGNE to the campaigns, TRAININGSRAUM to the selection in training mode.
 ## It lies over the selection (hero_selection.gd), which stays loaded underneath,
@@ -100,9 +102,9 @@ func _big_button(rect: Rect2, title: String, subtitle: String, icon: String, sty
 		var c := Kit.INK if dark else Kit.WHITE
 		b.draw_polyline(PackedVector2Array([Vector2(rect.size.x - 54, 34), Vector2(rect.size.x - 40, 48), Vector2(rect.size.x - 54, 62)]), c, 5, true))
 	b.mouse_entered.connect(func():
-		b.create_tween().tween_property(b, "position:x", rect.position.x + 14, 0.14).set_trans(Tween.TRANS_CUBIC))
+		b.create_tween().tween_property(b, "position:x", rect.position.x + studio_profile.hover_versatz, studio_profile.hover_dauer).set_trans(Tween.TRANS_CUBIC))
 	b.mouse_exited.connect(func():
-		b.create_tween().tween_property(b, "position:x", rect.position.x, 0.14).set_trans(Tween.TRANS_CUBIC))
+		b.create_tween().tween_property(b, "position:x", rect.position.x, studio_profile.hover_dauer).set_trans(Tween.TRANS_CUBIC))
 	return b
 
 
@@ -174,10 +176,10 @@ func present() -> void:
 	for i in _entries.size():
 		var node := _entries[i]
 		var target := node.position
-		node.position = target + Vector2(-40 if target.x < 800 else 40, 0)
+		node.position = target + Vector2(-studio_profile.einflug_weg if target.x < 800 else studio_profile.einflug_weg, 0)
 		node.modulate.a = 0.0
 		var t := node.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		t.tween_property(node, "position", target, 0.42).set_delay(0.05 + i * 0.05)
+		t.tween_property(node, "position", target, studio_profile.einflug_dauer).set_delay(0.05 + i * 0.05)
 		t.tween_property(node, "modulate:a", 1.0, 0.35).set_delay(0.05 + i * 0.05)
 
 

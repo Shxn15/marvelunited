@@ -1,5 +1,7 @@
 class_name PlayAnimator
 extends RefCounted
+
+static var studio_profile := preload("res://design/studio.tres")
 ## WIP "Ausspielanimation" (WipSettings.PLAY_ANIMATION): the played card lifts off and
 ## flies into the storyline, then the symbols of the new and of the previous hero card
 ## fly to the action buttons and a special glows briefly. A face-down card flies with
@@ -78,8 +80,8 @@ func play(entry: Dictionary, launch: Dictionary) -> void:
 	flight.from_rotation = float(launch.get("rotation", 0.0)) if launch.get("card") == card else 0.0
 	flight.to = Rect2(slot.get_center() - landing * 0.5, landing)
 	flight.to_rotation = _rng.randf_range(-0.07, 0.07)
-	flight.duration = timing.card
-	flight.arc = _rng.randf_range(-46.0, 46.0)
+	flight.duration = timing.card * studio_profile.flugzeit_faktor
+	flight.arc = _rng.randf_range(-studio_profile.flugbogen, studio_profile.flugbogen)
 	var front: Texture2D = launch.get("front") if launch.get("card") == card else ActionArt.front(card)
 	if facedown or front == null:
 		var cover := TableStyle.hud_portrait(hero.id)
@@ -90,7 +92,7 @@ func play(entry: Dictionary, launch: Dictionary) -> void:
 	flight.landed = bar.land.bind(number)
 	bar.hold(number)
 	hud.flights.add(flight)
-	var start: float = timing.card * 0.8
+	var start: float = flight.duration * 0.8
 	var lane := 0
 	for source in _symbol_sources(entry, number):
 		for i in source.symbols.size():

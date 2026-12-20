@@ -1,5 +1,7 @@
 class_name BoardView
 extends BoardInput
+
+static var studio_profile := preload("res://design/studio.tres")
 ## Nur die Kamera umkreist den Tisch. Plättchen, Figuren, Marker und
 ## Aufdrucke behalten beim Betrachten ihre Position in der Welt.
 ## Pointer and keyboard input of the board are in board_input.gd.
@@ -121,10 +123,22 @@ func location_position(i: int) -> Vector3:
 	return Vector3(p.x, 0, p.y)
 
 
+var _key_light: DirectionalLight3D
+var _rim_light: DirectionalLight3D
+
+
+func _apply_studio() -> void:
+	camera.fov = studio_profile.sichtfeld
+	_classic.ambient_light_energy = studio_profile.umgebungslicht
+	_world.environment.ambient_light_energy = studio_profile.umgebungslicht
+	_key_light.light_energy = studio_profile.hauptlicht
+	_rim_light.light_energy = studio_profile.gegenlicht
+
+
 func _build_environment() -> void:
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	camera.fov = CALM_FOV
+	camera.fov = studio_profile.sichtfeld
 	camera.current = true
 	add_child(camera)
 
@@ -133,8 +147,8 @@ func _build_environment() -> void:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color("#081220")
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("#dce8ff")
-	e.ambient_light_energy = 0.54
+	e.ambient_light_color = studio_profile.umgebungsfarbe
+	e.ambient_light_energy = studio_profile.umgebungslicht
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.sky = Sky.new()
 	var sky := ProceduralSkyMaterial.new()
@@ -147,8 +161,9 @@ func _build_environment() -> void:
 	_classic = e
 	env.environment = e
 	add_child(env)
-	_light(Vector3(-48, -32, 0), Color("#fff3e4"), 1.03, true)
-	_light(Vector3(-24, 144, 0), Color("#a5eaff"), 1.25, false)
+	_key_light = _light(Vector3(-48, -32, 0), studio_profile.hauptfarbe, studio_profile.hauptlicht, true)
+	_rim_light = _light(Vector3(-24, 144, 0), studio_profile.gegenfarbe, studio_profile.gegenlicht, false)
+	studio_profile.changed.connect(_apply_studio)
 
 	var table := MeshInstance3D.new()
 	var plane := PlaneMesh.new()

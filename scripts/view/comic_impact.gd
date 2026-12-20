@@ -1,5 +1,7 @@
 class_name ComicImpact
 extends Node2D
+
+static var studio_profile := preload("res://design/studio.tres")
 ## Short-lived ink and smoke on the table. Project the wave from the X/Z
 ## plane every frame, so it stays attached while the player turns the camera.
 
@@ -27,10 +29,10 @@ static func play(hud: Control, cam: Camera3D, at: Vector3, type: Kind, reach: fl
 	fx.camera = cam
 	fx.origin = at
 	fx.kind = type
-	fx.radius = reach
+	fx.radius = reach * studio_profile.effekt_radius
 	fx.accent = tint
 	fx.bam_visual = visual
-	fx.duration = [0.56,0.42,0.25,1.05,0.78][type]
+	fx.duration = [0.56,0.42,0.25,1.05,0.78][type] * studio_profile.effekt_dauer
 	fx.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hud.add_child(fx)
 	hud.move_child(fx,0)

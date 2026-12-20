@@ -40,7 +40,6 @@ const DRAG_THRESHOLD := 6.0  # Pixel, ab denen ein Klick als Ziehen zaehlt
 const MANUAL_CAMERA_GRACE_MS := 3000
 const ROTATE_SPEED := 0.008
 const PITCH_SPEED := 0.25
-const CALM_FOV := 25.0
 const CALM_PAN_SPEED := 42.0
 const CALM_PAN_LIMIT := 22.0
 
@@ -108,13 +107,14 @@ func set_traffic_enabled(enabled: bool) -> void:
 			traffic.call("set_movement_enabled", enabled)
 
 
-func _light(angles: Vector3, color: Color, energy: float, shadows: bool) -> void:
+func _light(angles: Vector3, color: Color, energy: float, shadows: bool) -> DirectionalLight3D:
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = angles
 	light.light_color = color
 	light.light_energy = energy
 	light.shadow_enabled = shadows
 	add_child(light)
+	return light
 
 
 func _build_core() -> void:
@@ -516,7 +516,7 @@ func _apply_screen_offset() -> void:
 	var stable_units := maxf(2.0 * radius / maxf(1.0, free.x), 2.0 * radius * sin(deg_to_rad(PITCH_DEFAULT)) / maxf(1.0, free.y))
 	stable_units *= 1.12 * _distance / DIST_DEFAULT
 	var frame_height := stable_units * vp.y
-	var camera_distance := frame_height / (2.0 * tan(deg_to_rad(CALM_FOV) * 0.5))
+	var camera_distance := frame_height / (2.0 * tan(deg_to_rad(camera.fov) * 0.5))
 	camera.position = _focus + camera.global_transform.basis.z * camera_distance
 	camera.h_offset = shift_px.x * stable_units
 	camera.v_offset = -shift_px.y * stable_units

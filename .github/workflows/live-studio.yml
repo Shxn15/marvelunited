@@ -1,0 +1,50 @@
+name: MU Studio on Windows
+on:
+  push:
+    branches: [codex/live-test]
+    paths:
+      - 'Live-Test.cmd'
+      - 'addons/mu_studio/**'
+      - 'tools/*sync*'
+      - '.github/workflows/live-studio.yml'
+      - 'editor_previews/**'
+      - 'scripts/view/studio*'
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Live-Test.cmd
+          sparse-checkout-cone-mode: false
+      - name: Install dedicated test clone twice
+        shell: cmd
+        env:
+          MU_TEST_INSTALL: '1'
+        run: |
+          call Live-Test.cmd
+          if errorlevel 1 exit /b 1
+          call Live-Test.cmd
+          if errorlevel 1 exit /b 1
+      - name: Check Git, editor import and seven previews
+        shell: pwsh
+        run: |
+          $base = 'https://github.com/godotengine/godot-builds/releases/download/4.8-stable'
+          Invoke-WebRequest "$base/Godot_v4.8-stable_win64.exe.zip" -OutFile engine.zip
+          Expand-Archive engine.zip -DestinationPath engine
+          $env:PYTHONUTF8 = "1"
+          $env:GODOT = (Get-ChildItem engine/*console.exe).FullName
+          Set-Location "$env:LOCALAPPDATA/MarvelUnited-Live/Projekt"
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Unexpected revision' }
+          if (!(Test-Path .git/mu-live-v1)) { throw 'Installation marker missing' }
+          & $env:GODOT --headless --editor --import 2>&1 | Tee-Object "$env:RUNNER_TEMP/import.log"
+          if ($LASTEXITCODE -or (Select-String 'SCRIPT ERROR:|^ERROR:' "$env:RUNNER_TEMP/import.log")) { throw 'Import failed' }
+          if (git status --porcelain) { git status --short; throw 'Dirty after import' }
+          python tools/test_live_sync.py
+          if ($LASTEXITCODE) { throw 'Sync failed' }
+          & $env:GODOT --headless --script res://tests/studio_test.gd 2>&1 | Tee-Object "$env:RUNNER_TEMP/studio.log"
+          if ($LASTEXITCODE -or !(Select-String 'STUDIO_OK' "$env:RUNNER_TEMP/studio.log")) { throw 'Studio test failed' }

@@ -1,5 +1,7 @@
 # Marvel United – Storyline Heroes
 
+[MU Studio · Windows-Einrichtung und Live-Test](docs/live-test.md)
+
 Wählt zwei bis vier der 77 Helden und spielt am selben Rechner gegen einen von **27 Schurken**. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
