@@ -118,7 +118,7 @@ Step by step (German): [adding_content.md](adding_content.md).
 | Villain | `data/villains/<id>.json` (health, BAM!, overflow, limits, switches, master plan, threats) | a mechanic only this villain has: `scripts/core/villains/<id>.gd` overriding `VillainBehaviour` hooks; ops only it uses: `static func register_into` there, listed in `VillainEffects.VILLAIN_RULES` |
 | Location | `data/locations/*.json` (slots, start tokens, end-of-turn effect) | a new op in `location_effects.gd` or `expansion_location_effects.gd` |
 | Map (3D board) | `data/maps/<id>.json` (scene, sky, panorama, traffic, music) | the scene under `maps/<id>/` |
-| Art | `assets/...` (raw uploads stay in `uploads/`, which Godot ignores) | none |
+| Art | `assets/...` (raw uploads stay in `uploads/`, which Godot ignores; editable HUD design sources in `design/hud/`, also ignored) | none |
 
 Engine and view code never compare with a hero or villain id. If a new villain needs a
 moment the hooks do not cover, add a hook with a neutral default to
