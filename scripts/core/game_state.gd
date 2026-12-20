@@ -188,7 +188,19 @@ func effective_villain_interval() -> int:
 
 
 func villain_at(index: int) -> bool:
-	return not six.at(index).is_empty() if six else villain.in_play and villain.location == index
+	if six:
+		return not six.at(index).is_empty()
+	return villain.in_play and villain.location == index or not companions_at(index).is_empty()
+
+
+## The villain's further figures (VillainCompanion) still standing at `index`.
+func companions_at(index: int) -> Array:
+	return villain.behaviour.companions(self).filter(func(c: VillainCompanion) -> bool: return c.location == index and c.health > 0)
+
+
+func can_damage_companion(c: VillainCompanion) -> bool:
+	return c.health > 0 and VillainPlan.can_take_damage(villain_damageable, villain, locations, crisis_tokens) \
+		and villain.behaviour.companion_damageable(self, c)
 
 
 func can_damage_villain() -> bool:

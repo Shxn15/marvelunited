@@ -288,6 +288,7 @@ func show_choices(actions: Array, group := "threat") -> void:
 			"free_hostage": b.text = "Entführten retten"
 			"attack_thug": b.text = "Handlanger besiegen"
 			"attack_villain": b.text = game.villain.name + " angreifen"
+			"attack_companion": b.text = str(action.name) + " angreifen"
 			"threat": b.text = game.locations[game.active_hero().location].threat.name
 			"clear_crisis": b.text = "Krise entfernen"
 		if action.kind in ["attack_thug","rescue","free_hostage","threat"] and action.get("cost",1) > 1:
@@ -309,8 +310,8 @@ func _target_icon(btn: Button, action: Dictionary, group: String) -> void:
 			"rescue", "free_hostage": icon = LocationView.TOKENS[Sym.CIVILIAN]
 			"clear_crisis": icon = preload("res://assets/textures/tokens/crisis.svg")
 			"journalist": icon = preload("res://assets/textures/tokens/journalist.svg")
-			"threat","attack_villain","heroic_hit","six_attack","weak_spot":
-				var portrait := HudSkin.Portrait.new(action.get("id",game.villain.id),true)
+			"threat","attack_villain","heroic_hit","six_attack","weak_spot","attack_companion":
+				var portrait := HudSkin.Portrait.new(action.get("art",action.get("id",game.villain.id)),true)
 				portrait.position = Vector2(8,4)
 				portrait.scale = Vector2.ONE * 0.445
 				btn.add_child(portrait)

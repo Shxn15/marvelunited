@@ -175,6 +175,9 @@ static func get_actions(g: GameController) -> Array:
 			actions.append({"kind":"attack_thug", "slot":slot, "cost":_paid_person_cost(g, loc, Sym.THUG, slot), "label":"Angriff · Handlanger besiegen"})
 		if g.villain.location == h.location and g.can_damage_villain():
 			actions.append({"kind": "attack_villain", "label": "Angriff: %s %d Schaden" % [g.villain.name, _hunter_multiplier(g, loc, "villain")]})
+		for c: VillainCompanion in g.companions_at(h.location):
+			if g.can_damage_companion(c):
+				actions.append(_companion_attack(c))
 	if _pool_has(g, Sym.HEROIC):
 		if g.challenges.secret and not g.challenges.press.is_empty():
 			actions.append({"kind":"journalist", "label":"Journalist versetzen"})
@@ -341,6 +344,12 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			if g.villain.behaviour.heroic_damage() and g.villain.location == target and _action_reaches(g, target, Sym.HEROIC, a.kind) and _pool_has(g, Sym.HEROIC) and g.can_damage_villain():
 				_pay(g, Sym.HEROIC, wild)
 				g.damage_villain(1)
+		"attack_companion":
+			var target := int(a.get("location", h.location))
+			for c: VillainCompanion in g.companions_at(target):
+				if c.id == str(a.get("id", "")) and _pool_has(g, Sym.ATTACK) and g.can_damage_companion(c) and _action_reaches(g, target, Sym.ATTACK, a.kind):
+					g.log_msg("  Angriff%s:" % _pay(g, Sym.ATTACK, wild))
+					g.villain.behaviour.damage_companion(g, c, 1)
 		"attack_villain":
 			var target := int(a.get("location", h.location))
 			if _pool_has(g, Sym.ATTACK) and g.villain.location == target and _action_reaches(g, target, Sym.ATTACK, a.kind) and g.can_damage_villain():
@@ -429,7 +438,7 @@ static func _action_reaches(g: GameController, target: int, symbol: String, kind
 		return true
 	if not g.turn.get("elongation", false) or symbol != Sym.ATTACK or not g.is_adjacent(h.location, target):
 		return false
-	return kind in ["attack_thug", "attack_villain", "attack_rider"] or (kind == "threat" and g.locations[target].has_active_threat() and g.locations[target].threat.henchman)
+	return kind in ["attack_thug", "attack_villain", "attack_rider", "attack_companion"] or (kind == "threat" and g.locations[target].has_active_threat() and g.locations[target].threat.henchman)
 
 
 static func _remote_action_options(g: GameController, symbol: String) -> Array:
@@ -455,6 +464,12 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 			options.append({"label":loc.name + " · Reiter", "value":{"kind":"attack_rider","location":index}})
 		if symbol == Sym.ATTACK and _action_reaches(g, index,symbol,"attack_villain") and g.villain.location == index and g.can_damage_villain():
 			options.append({"label":loc.name + " · " + g.villain.name,"value":{"kind":"attack_villain","location":index}})
+		if symbol == Sym.ATTACK and _action_reaches(g, index, symbol, "attack_companion"):
+			for c: VillainCompanion in g.companions_at(index):
+				if g.can_damage_companion(c):
+					var attack := _companion_attack(c)
+					attack.location = index
+					options.append({"label":loc.name + " · " + c.name, "value":attack})
 		if symbol == Sym.HEROIC and g.villain.behaviour.heroic_damage() and _action_reaches(g,index,symbol,"heroic_hit") and g.villain.location == index and g.can_damage_villain():
 			options.append({"label":loc.name + " · " + g.villain.name,"value":{"kind":"heroic_hit","location":index}})
 		if symbol == Sym.HEROIC and _action_reaches(g, index,symbol,"free_hostage") and g.villain.location == index and g.villain.hostages > 0 and budget >= 2:
@@ -468,3 +483,5 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 	return options
 
 
+static func _companion_attack(c: VillainCompanion) -> Dictionary:
+	return {"kind":"attack_companion", "id":c.id, "name":c.name, "symbol":Sym.ATTACK, "art":c.art, "label":"Angriff: %s 1 Schaden" % c.name}

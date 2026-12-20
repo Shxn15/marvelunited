@@ -1,0 +1,176 @@
+{
+  "id": "angel",
+  "name": "Angel",
+  "color": "#7fa6b8",
+  "model": "",
+  "texture": "",
+  "description": "Angel",
+  "aliases": [
+    "Warren Worthington"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men First Class",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "angel_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/angel/cards/01.webp"
+    },
+    {
+      "id": "angel_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/angel/cards/02.webp"
+    },
+    {
+      "id": "angel_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/angel/cards/03.webp"
+    },
+    {
+      "id": "angel_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/angel/cards/04.webp"
+    },
+    {
+      "id": "angel_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/angel/cards/05.webp"
+    },
+    {
+      "id": "angel_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/angel/cards/06.webp"
+    },
+    {
+      "id": "angel_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/angel/cards/07.webp"
+    },
+    {
+      "id": "angel_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/angel/cards/08.webp"
+    },
+    {
+      "id": "angel_09",
+      "name": "Worthington Industries Resources",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/angel/cards/09.webp",
+      "special": {
+        "text": "Verteile zwei Heldentat-Marker aus dem Vorrat auf einen oder mehrere Helden.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "step": "1/2 · ",
+            "target": "choose_hero",
+            "tokens": {
+              "heroic": 1
+            }
+          },
+          {
+            "op": "gain_tokens",
+            "step": "2/2 · ",
+            "target": "choose_hero",
+            "tokens": {
+              "heroic": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "angel_10",
+      "name": "Worthington Industries Resources",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/angel/cards/10.webp",
+      "special": {
+        "text": "Verteile zwei Heldentat-Marker aus dem Vorrat auf einen oder mehrere Helden.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "step": "1/2 · ",
+            "target": "choose_hero",
+            "tokens": {
+              "heroic": 1
+            }
+          },
+          {
+            "op": "gain_tokens",
+            "step": "2/2 · ",
+            "target": "choose_hero",
+            "tokens": {
+              "heroic": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "angel_11",
+      "name": "Attack from Above",
+      "symbols": [],
+      "art": "res://assets/heroes/angel/cards/11.webp",
+      "special": {
+        "text": "Bewege dich an einen beliebigen Ort und besiege dort zwei Handlanger.",
+        "effects": [
+          {
+            "op": "attack_from_above",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "angel_12",
+      "name": "Attack from Above",
+      "symbols": [],
+      "art": "res://assets/heroes/angel/cards/12.webp",
+      "special": {
+        "text": "Bewege dich an einen beliebigen Ort und besiege dort zwei Handlanger.",
+        "effects": [
+          {
+            "op": "attack_from_above",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

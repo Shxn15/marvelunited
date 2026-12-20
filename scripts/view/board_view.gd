@@ -45,12 +45,22 @@ func setup(p_game: GameController) -> void:
 			hp.name = "RiderLife"
 			hp.outline_size = 24
 			hp.outline_modulate = TableStyle.INK
+	for c: VillainCompanion in game.villain.behaviour.companions(game):
+		var pawn: Puck = PUCK_SCENE.instantiate()
+		add_child(pawn)
+		pawn.configure(c.name, c.color, "", "", c.art, true)
+		var life := BoardMesh.label(pawn, str(c.health), Vector3(0.52,0.28,0.32),0.49,0.48,Color.WHITE)
+		life.name = "CompanionLife"
+		life.outline_size = 24
+		life.outline_modulate = TableStyle.INK
+		companion_pucks[c.id] = pawn
 	villain_puck = PUCK_SCENE.instantiate()
 	add_child(villain_puck)
 	if game.prelude:
 		villain_puck.configure(game.villain.name, game.villain.color, "", "", "horsemen/" + game.prelude.stages[game.prelude.current].id, true)
 	elif not game.six:
-		villain_puck.configure(game.villain.name, game.villain.color, game.villain.model, game.villain.texture, game.villain.id, true)
+		villain_puck.configure(game.villain.name, game.villain.color, game.villain.model, game.villain.texture,
+			game.villain.pawn_art if not game.villain.pawn_art.is_empty() else game.villain.id, true)
 	else:
 		villain_puck.hide()
 
@@ -245,6 +255,10 @@ func sync(animate := true) -> void:
 		rider_pucks[id].visible = tile >= 0 and (_inspect == -1 or _inspect == tile)
 		if tile >= 0:
 			rider_pucks[id].get_node("RiderLife").text = str(game.riders.cards[id].remaining_health())
+	for c: VillainCompanion in game.villain.behaviour.companions(game):
+		if companion_pucks.has(c.id):
+			companion_pucks[c.id].visible = c.health > 0 and (_inspect == -1 or _inspect == c.location)
+			companion_pucks[c.id].get_node("CompanionLife").text = str(c.health)
 	villain_puck.visible = _villain_visible(_inspect)
 	if not game.villain.in_play and game.villain.absent_on_dashboard:
 		villain_puck.move_to(_core.position + Vector3(-2.37,0.09,-1.62),false)
@@ -286,6 +300,9 @@ func _place_pucks(anim: bool, villain_at := -1) -> void:
 		for id in rider_pucks:
 			if game.riders.pawns.get(id, -1) == i:
 				group.append(rider_pucks[id])
+		for c: VillainCompanion in game.companions_at(i):
+			if companion_pucks.has(c.id):
+				group.append(companion_pucks[c.id])
 		for j in group.size():
 			var p: Puck = group[j]
 			var offset := FigureLayout.offset(j, group.size())

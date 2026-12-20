@@ -24,6 +24,8 @@ scripts/core/            rules engine, no rendering
   tutorial_setup.gd      scenario of the interactive tutorial (data/tutorial.json)
   villain_rules.gd       shared villain rules: setup order, movement types, K.O. limits
   villain_behaviour.gd   hooks for villain mechanics that need code
+  villain_companion.gd   a further villain figure with own location and health (e.g. Scarlet
+                         Witch beside Quicksilver), listed by VillainBehaviour.companions
   villains/<id>.gd       one file per villain with own mechanics (extends VillainBehaviour)
                          and the effect ops only it uses (VillainEffects.VILLAIN_RULES)
   passives.gd            every threat passive with its rule; content_check_test checks data and code
@@ -145,7 +147,7 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 | Check | What it guards |
 | --- | --- |
 | `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases, no single-character op in a shared file |
-| `tests/replay_test.gd` | 2,265 seeded bot games (all villains, paced and unpaced, Gauntlet; later sets in `RELEASES` order last) must match `tests/replay_expected.txt` exactly |
+| `tests/replay_test.gd` | 2,571 seeded bot games (all villains, paced and unpaced, Gauntlet; later sets in `RELEASES` order last) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
 | `tests/state_codec_test.gd` | a saved full state (StateCodec) restores to a table that plays on identically, for every villain, solo and Gauntlet |
 | `tests/restart_test.gd` | restart and return to the menu during the villain's animation: no script error, the new match starts |

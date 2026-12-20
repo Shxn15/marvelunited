@@ -78,6 +78,7 @@ static func _threat_cleared(g: GameController, loc: LocationState) -> void:
 		g._add_steps([g.gauntlet.assign_threat.bind(g, loc.index)])
 	else:
 		_mission_progress(g, "threat",loc.index,-1)
+	g.villain.behaviour.on_threat_cleared(g, loc.threat)
 	g.villain.behaviour.on_clear(g)
 
 
@@ -121,7 +122,9 @@ static func damage_villain(g: GameController, amount: int) -> void:
 	g.log_msg("  %s erleidet %d Schaden (%d/%d)." % [g.villain.name, amount, g.villain.health, g.villain.max_health])
 	g.villain.behaviour.on_villain_damaged(g, amount)
 	if g.villain.health <= 0:
-		g._win("%s wurde besiegt!" % g.villain.name)
+		# A pair falls only together (VillainBehaviour.defeat_wins).
+		if g.villain.behaviour.defeat_wins(g):
+			g._win("%s wurde besiegt!" % g.villain.name)
 	elif tile.has_passive("wings"):
 		g._add_steps([g._arrive.bind((tile.index + g.locations.size()/2) % g.locations.size(), 0, 1, tile.threat.name)])
 	elif g.locations[g.villain.location].has_passive("trickster"):

@@ -149,7 +149,7 @@ func _test_blank_specials() -> void:
 func _test_sabretooth() -> void:
 	# Keep the original setup. A changed shuffle can KO the hunted hero before this test starts.
 	var pool: Array = preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
-		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse"])
+		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class"])
 	var g := _game("sabretooth", ["wolverine", "beast", "storm"], 7, pool)
 	_settle(g)
 	var rules: VillainBehaviour = g.villain.behaviour
@@ -430,7 +430,10 @@ func _test_blue_team() -> void:
 		assert(db.heroes[id].expansion == "X-Men Blue Team" and db.heroes[id].season == "Season 2", id)
 	var hero_game := _game("ultron", ["mister_sinister_hero", "rogue"], 4)
 	assert("Master Geneticist" in hero_game.heroes[0].hand.map(func(c: HeroCard) -> String: return c.name))
-	var g := _game("mister_sinister", ["gambit", "jubilee", "banshee"], 9)
+	# The pool of the Blue Team release, so later sets do not change the shuffle.
+	var pool: Array = preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
+		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class"])
+	var g := _game("mister_sinister", ["gambit", "jubilee", "banshee"], 9, pool)
 	_settle(g)
 	var rules: VillainBehaviour = g.villain.behaviour
 	for hero: HeroState in g.heroes:
@@ -457,7 +460,7 @@ func _test_blue_team() -> void:
 	rules.take(g, g.heroes[2])
 	assert(g.game_over and not g.won)
 	# Telepathy threat: specials stay blank until the hero's next turn.
-	g = _game("mister_sinister", ["gambit", "jubilee"], 11)
+	g = _game("mister_sinister", ["gambit", "jubilee"], 11, pool)
 	_settle(g)
 	_to_play(g)
 	var active := g.active_hero()

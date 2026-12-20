@@ -1,0 +1,376 @@
+{
+  "id": "scarlet_witch_quicksilver",
+  "name": "Scarlet Witch & Quicksilver",
+  "expansion": "X-Men First Class",
+  "season": "Season 2",
+  "color": "#7fbf3f",
+  "dashboard": "res://assets/textures/scarlet_witch_quicksilver/dashboard.webp",
+  "dashboard_back": "res://assets/textures/scarlet_witch_quicksilver/dashboard_back.webp",
+  "back": "res://assets/textures/scarlet_witch_quicksilver/back.webp",
+  "description": "Zwei Gegner mit eigenen Leben: Quicksilver (Figur des Masterplans) und Scarlet Witch. Wer besiegt ist, bleibt im Spiel und handelt weiter. Ihr gewinnt erst, wenn beide gleichzeitig besiegt sind.",
+  "setup_text": "Scarlet Witch und Quicksilver beginnen am selben Ort. Handlanger und Zivilisten kommen an Quicksilvers Ort und dessen Nachbarorte.",
+  "ko_text": "Bei K.O. kein BAM!: ein Masterplan wird verdeckt an die Storyline gelegt.",
+  "pawn": {
+    "name": "Quicksilver",
+    "art": "scarlet_witch_quicksilver/quicksilver"
+  },
+  "companion": {
+    "id": "scarlet_witch",
+    "name": "Scarlet Witch",
+    "color": "#d8323f",
+    "art": "scarlet_witch_quicksilver/scarlet_witch",
+    "health": {
+      "2": 2,
+      "3": 3,
+      "4": 4
+    }
+  },
+  "health": {
+    "2": 3,
+    "3": 4,
+    "4": 6
+  },
+  "bam": {
+    "text": "Scarlet Witch: 1 Schaden an jeden Helden an ihrem Ort und den Nachbarorten. Quicksilver: 1 Schaden an jeden Helden an jedem Ort, den er in diesem Zug verlassen, betreten oder durchquert hat.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Einen Masterplan verdeckt an die Storyline anlegen.",
+    "effects": [
+      {
+        "op": "blind_plan"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "scarlet_witch_quicksilver_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/1.webp",
+      "move": 1,
+      "companion_move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_2",
+      "name": "Masterplan 2",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/2.webp",
+      "move": 2,
+      "companion_move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_3",
+      "name": "Masterplan 3",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/3.webp",
+      "move": 2,
+      "companion_move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_4",
+      "name": "Masterplan 4",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/4.webp",
+      "move": 3,
+      "companion_move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/5.webp",
+      "move": 3,
+      "companion_move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/6.webp",
+      "move": 4,
+      "companion_move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/7.webp",
+      "move": 4,
+      "companion_move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/8.webp",
+      "move": 5,
+      "companion_move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_9",
+      "name": "Reality Warping",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/9.webp",
+      "movement": "none",
+      "movement_text": "Scarlet Witch und Quicksilver kehren mit vollem Leben an ihren Startort zurück.",
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Verdeckte Masterpläne kommen zurück ins Deck, das gemischt wird. Scarlet Witch und Quicksilver kehren mit vollem Leben an ihren Startort zurück, die Helden an ihren Startort. Wer weniger als 3 Handkarten hat, nimmt seine frühesten Karten aus der Storyline auf die Hand, bis er 3 hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "reality_warping"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_10",
+      "name": "Reality Warping",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/10.webp",
+      "movement": "none",
+      "movement_text": "Scarlet Witch und Quicksilver kehren mit vollem Leben an ihren Startort zurück.",
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Verdeckte Masterpläne kommen zurück ins Deck, das gemischt wird. Scarlet Witch und Quicksilver kehren mit vollem Leben an ihren Startort zurück, die Helden an ihren Startort. Wer weniger als 3 Handkarten hat, nimmt seine frühesten Karten aus der Storyline auf die Hand, bis er 3 hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "reality_warping"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_11",
+      "name": "Superhuman Speed",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/11.webp",
+      "move": 6,
+      "companion_move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held erleidet 1 Schaden. Bis zum nächsten Schurkenzug kann Quicksilver keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "all",
+            "amount": 1
+          },
+          {
+            "op": "villain_rule",
+            "rule": "superhuman_speed"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scarlet_witch_quicksilver_12",
+      "name": "Superhuman Speed",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/12.webp",
+      "move": 6,
+      "companion_move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held erleidet 1 Schaden. Bis zum nächsten Schurkenzug kann Quicksilver keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "all",
+            "amount": 1
+          },
+          {
+            "op": "villain_rule",
+            "rule": "superhuman_speed"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "chaos_magic_1",
+      "name": "Chaos Magic",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/threat1.webp",
+      "trigger": "hero_starts",
+      "requirements": {
+        "heroic": 4
+      },
+      "text": "Wer hier den Zug beginnt, spielt eine zufällige Karte. Danach kommt 1 Heldentat-Marker aus dem Vorrat auf diese Karte.",
+      "passives": [
+        "random_play"
+      ],
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "chaos_magic"
+        }
+      ]
+    },
+    {
+      "id": "sibling_bond_1",
+      "name": "Sibling Bond",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/threat2.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "text": "Solange diese Bedrohung im Spiel ist, bleiben Scarlet Witch und Quicksilver mit 1 Leben stehen, statt besiegt zu werden.",
+      "passives": [
+        "no_win"
+      ]
+    },
+    {
+      "id": "troubled_loyalty_1",
+      "name": "Troubled Loyalty",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/threat3.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 4
+      },
+      "text": "Wird diese Bedrohung beseitigt, verzögert sich der nächste Schurkenzug um 1 Karte."
+    },
+    {
+      "id": "chaos_magic_2",
+      "name": "Chaos Magic",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/threat4.webp",
+      "trigger": "hero_starts",
+      "requirements": {
+        "heroic": 4
+      },
+      "text": "Wer hier den Zug beginnt, spielt eine zufällige Karte. Danach kommt 1 Heldentat-Marker aus dem Vorrat auf diese Karte.",
+      "passives": [
+        "random_play"
+      ],
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "chaos_magic"
+        }
+      ]
+    },
+    {
+      "id": "sibling_bond_2",
+      "name": "Sibling Bond",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/threat5.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "text": "Solange diese Bedrohung im Spiel ist, bleiben Scarlet Witch und Quicksilver mit 1 Leben stehen, statt besiegt zu werden.",
+      "passives": [
+        "no_win"
+      ]
+    },
+    {
+      "id": "troubled_loyalty_2",
+      "name": "Troubled Loyalty",
+      "art": "res://assets/textures/scarlet_witch_quicksilver/threat6.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 4
+      },
+      "text": "Wird diese Bedrohung beseitigt, verzögert sich der nächste Schurkenzug um 1 Karte."
+    }
+  ]
+}

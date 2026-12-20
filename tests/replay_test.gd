@@ -16,8 +16,11 @@ const MAX_STEPS := 4000
 ## Releases after the original roster, in the order they were added. A release's games
 ## play after all earlier ones, with the heroes and locations available at that point,
 ## so adding a release leaves every earlier digest as it was.
-const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse"]
+const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class"]
 const LocationPool := preload("res://scripts/core/location_pool.gd")
+## Games of earlier releases were recorded before this set's locations existed; effects
+## that offer every location in the database (e.g. the Pyramid exchange) must not see them.
+const LOCATIONS_HIDDEN_FROM := "X-Men First Class"
 const CAMPAIGN_FINAL := {"opponents": ["black_dwarf", "ebony_maw", "proxima_midnight"],
 	"stones": ["stone_mind", "stone_power", "stone_reality", "stone_space", "stone_soul"],
 	"unlocked": [1, 2, 3, 4, 7]}
@@ -89,6 +92,7 @@ func _play_all() -> PackedStringArray:
 		# A replacement hero is picked by index after a score-mode K.O.
 		# Preserve the roster which was available for that release.
 		var complete_roster := db.heroes
+		var all_locations := _hide_later_locations(db, release)
 		if db.villains[villain_id].get("mode") == "score":
 			db.heroes = complete_roster.duplicate()
 			for id in complete_roster:
@@ -108,6 +112,7 @@ func _play_all() -> PackedStringArray:
 				var label := "%s/%d/%s" % [villain_id, s, "paced" if paced else "rules"]
 				(buckets[release - 1] if release > 0 else lines).append(_play(db, 1000 + s * 31 + villain_index, paced, label))
 		db.heroes = complete_roster
+		db.locations = all_locations
 	# Gauntlet campaign: a first match against every candidate, then the finale.
 	var campaign: Array = []
 	for villain_id in Campaign.candidates(db, {}):
@@ -131,6 +136,7 @@ func _play_all() -> PackedStringArray:
 		# Thanos recruits from the full database. His existing fixtures were
 		# recorded with all sets up through X-Men Blue Team.
 		var all_heroes := db.heroes
+		var all_locations := _hide_later_locations(db, release)
 		if entry[1] == Campaign.FINAL_OPPONENT:
 			db.heroes = all_heroes.duplicate()
 			for id in all_heroes:
@@ -147,9 +153,24 @@ func _play_all() -> PackedStringArray:
 				continue
 			(buckets[release - 1] if release > 0 else lines).append(_play(db, 7000 + k * 13 + s, s == 1, label))
 		db.heroes = all_heroes
+		db.locations = all_locations
 	for bucket: PackedStringArray in buckets:
 		lines.append_array(bucket)
 	return lines
+
+
+## Hides the locations of LOCATIONS_HIDDEN_FROM and later sets from a game of an earlier
+## `release`; returns the complete dictionary to restore afterwards.
+func _hide_later_locations(db: ContentDB, release: int) -> Dictionary:
+	var complete := db.locations
+	var first := RELEASES.find(LOCATIONS_HIDDEN_FROM) + 1
+	if release >= first:
+		return complete
+	db.locations = {}
+	for id: String in complete:
+		if _release(complete[id]) < first:
+			db.locations[id] = complete[id]
+	return complete
 
 
 ## 0 for the original roster, else the 1-based position of the entry's set in RELEASES.

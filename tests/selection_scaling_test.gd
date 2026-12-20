@@ -376,7 +376,7 @@ func _check_draft(s: HeroRoster) -> void:
 	profile.action.pressed.emit()
 	assert(s._selected == ["beta_ray_bill","captain_america"])
 	assert(s._slots[0]._pulse == first_pulse and s._slots[1]._pulse.is_valid())
-	s._toggle("hulk")
+	s._toggle("black_widow")
 	assert(not s._next.disabled and s._random.disabled and s._slots[3].locked)
 	s._preview_hero("iron_man")
 	assert(profile.action.disabled and not s._slots[3].ghost)
@@ -387,7 +387,7 @@ func _check_draft(s: HeroRoster) -> void:
 		slot._animate(0.10)
 		assert(slot.scale != Vector2.ONE)
 	s._slots[0]._remove.pressed.emit()
-	assert(s._selected == ["captain_america","hulk"] and s._tiles.hulk.order == 2)
+	assert(s._selected == ["captain_america","black_widow"] and s._tiles.black_widow.order == 2)
 	assert(s._slots[0].hero == cap and s._slots[2].ghost and s._next.disabled)
 	# In 4.3 a killed tween can stay valid until the tree removes it.
 	# Check the actual seat state immediately and after the next tween tick.
@@ -399,7 +399,7 @@ func _check_draft(s: HeroRoster) -> void:
 		assert(slot._impact == 1.0 and slot.scale == Vector2.ONE)
 	s._set_count(2)
 	assert(s._slots[2].locked and not s._slots[2].ghost and not s._next.disabled)
-	s._toggle("hulk")
+	s._toggle("black_widow")
 	s._toggle("captain_america")
 	# The gallery target can be outside the virtualized first page.
 	s._hero_search.text = "tony stark"

@@ -12,7 +12,7 @@ static func choose(game: GameController, actions: Array, rng: RandomNumberGenera
 			"play":
 				var c: HeroCard = game.active_hero().hand[a["index"]]
 				score += c.symbols.size() * 2 + (1 if c.has_special() else 0)
-			"attack_villain", "six_attack":
+			"attack_villain", "six_attack", "attack_companion":
 				score += 100
 			"weak_spot", "reveal_threat", "clear_crisis", "free_hostage":
 				score += 80

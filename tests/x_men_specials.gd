@@ -214,5 +214,5 @@ static func check(t: SceneTree, g: GameController, h: HeroState, other: HeroStat
 			if not t._play(g, card) or g.forced_pick.get(other) != h:
 				return "kein Zugriff auf die nächste Karte"
 		_:
-			return "keine Prüfung für " + str(p.op)
+			return preload("res://tests/first_class_specials.gd").check(t, g, h, other, card, p)
 	return ""

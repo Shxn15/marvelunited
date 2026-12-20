@@ -1,0 +1,171 @@
+{
+  "id": "beast_first_class",
+  "name": "Beast (First Class)",
+  "color": "#3d6fb6",
+  "model": "",
+  "texture": "",
+  "description": "Beast (First Class)",
+  "aliases": [
+    "Hank McCoy",
+    "Henry McCoy"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men First Class",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "beast_first_class_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/01.webp"
+    },
+    {
+      "id": "beast_first_class_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/02.webp"
+    },
+    {
+      "id": "beast_first_class_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/03.webp"
+    },
+    {
+      "id": "beast_first_class_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/04.webp"
+    },
+    {
+      "id": "beast_first_class_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/05.webp"
+    },
+    {
+      "id": "beast_first_class_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/06.webp"
+    },
+    {
+      "id": "beast_first_class_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/07.webp"
+    },
+    {
+      "id": "beast_first_class_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/08.webp"
+    },
+    {
+      "id": "beast_first_class_09",
+      "name": "Brilliant Student",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/09.webp",
+      "special": {
+        "text": "Erhalte einen Bewegungs-, Heldentat- oder Angriffsmarker.",
+        "effects": [
+          {
+            "op": "gain_token_choice",
+            "symbols": [
+              "move",
+              "heroic",
+              "attack"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "beast_first_class_10",
+      "name": "Brilliant Student",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/10.webp",
+      "special": {
+        "text": "Erhalte einen Bewegungs-, Heldentat- oder Angriffsmarker.",
+        "effects": [
+          {
+            "op": "gain_token_choice",
+            "symbols": [
+              "move",
+              "heroic",
+              "attack"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "beast_first_class_11",
+      "name": "Star Athlete",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/11.webp",
+      "special": {
+        "text": "Eine zusätzliche Bewegung und eine Heldentat.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "move": 1,
+              "heroic": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "beast_first_class_12",
+      "name": "Star Athlete",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/beast_first_class/cards/12.webp",
+      "special": {
+        "text": "Eine zusätzliche Bewegung und ein zusätzlicher Angriff.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "move": 1,
+              "attack": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

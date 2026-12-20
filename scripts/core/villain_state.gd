@@ -37,6 +37,8 @@ var cleared_threats := ""
 var all_threatened_loss := false
 ## While off the board the villain waits on the dashboard (shown there).
 var absent_on_dashboard := false
+## Portrait id of the villain's own pawn ("pawn.art"), when it differs from the villain id.
+var pawn_art := ""
 ## Villain-specific rules that need code (scripts/core/villains/<id>.gd).
 var behaviour := VillainBehaviour.new()
 var description := ""
@@ -105,6 +107,10 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.cleared_threats = str(d.get("cleared_threats", ""))
 	v.all_threatened_loss = d.get("all_threatened_loss", false)
 	v.absent_on_dashboard = d.get("absent_on_dashboard", false)
+	# A pair names its pawn on the board (e.g. Quicksilver); the selection keeps both names.
+	var pawn: Dictionary = d.get("pawn", {})
+	v.pawn_art = str(pawn.get("art", ""))
+	v.name = str(pawn.get("name", v.name))
 	v.behaviour = VillainBehaviour.for_villain(v.id)
 	var plot: Dictionary = d.get("plot", {})
 	v.plot_health = plot.get("health", false)

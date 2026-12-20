@@ -57,6 +57,8 @@ var _hero_ids: Array = []
 var villain_puck: Puck
 var six_pucks := {}
 var rider_pucks := {}
+## Pawns of the villain's further figures (VillainBehaviour.companions), by id.
+var companion_pucks := {}
 var camera: Camera3D
 var rotation_multiplier := 1.0
 var pan_multiplier := 1.0
@@ -141,7 +143,7 @@ func reset_camera() -> void:
 	_pitch = PITCH_DEFAULT
 	_show_location(-1)
 	_figure_yaw = 0.0
-	for p in hero_pucks + [villain_puck] + six_pucks.values():
+	for p in hero_pucks + [villain_puck] + six_pucks.values() + companion_pucks.values():
 		p.face_yaw(_figure_yaw)
 
 
@@ -158,6 +160,9 @@ func _show_location(idx: int) -> void:
 	villain_puck.visible = _villain_visible(idx)
 	for id in rider_pucks:
 		rider_pucks[id].visible = game.riders.pawns.has(id) and (idx == -1 or game.riders.pawns[id] == idx)
+	for c: VillainCompanion in game.villain.behaviour.companions(game):
+		if companion_pucks.has(c.id):
+			companion_pucks[c.id].visible = c.health > 0 and (idx == -1 or c.location == idx)
 	for id in six_pucks:
 		var m: SixEncounter.Member = game.six.members[id]
 		six_pucks[id].visible = idx == -1 or (m.location == idx if m.health > 0 else idx == DASHBOARD)
@@ -200,6 +205,13 @@ func _rider_at(pixel: Vector2) -> String:
 		for rider: ThreatCard in game.riders.at(game.active_hero().location):
 			if _over_puck(pixel, rider_pucks[rider.id]):
 				return rider.id
+	return ""
+
+
+func _companion_at(pixel: Vector2) -> String:
+	for c: VillainCompanion in game.companions_at(game.active_hero().location):
+		if companion_pucks.has(c.id) and _over_puck(pixel, companion_pucks[c.id]):
+			return c.id
 	return ""
 
 
@@ -369,6 +381,7 @@ func _preview_at(pos: Vector2) -> void:
 			"attack_thug": match_target = slot >= 0 and game._can_remove(game.locations[hero.location], Sym.THUG, Sym.ATTACK, slot)
 			"attack_villain", "heroic_hit": match_target = _over_puck(pos, villain_puck)
 			"attack_rider": match_target = not _rider_at(pos).is_empty()
+			"attack_companion": match_target = _companion_at(pos) == a.id
 			"weak_spot", "six_attack": match_target = _over_puck(pos, six_pucks[a.id])
 			"threat", "reveal_threat": match_target = idx == hero.location and tile.over_threat(point)
 			"clear_crisis": match_target = idx == hero.location and tile.over_crisis(point)

@@ -68,6 +68,11 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
      `scripts/core/passives.gd`; ein neues Passiv kommt dort zuerst hinein
      (`content_check_test` prüft Daten und Code dagegen). Texte nennen die Karte über
      `Passives.card_name(game, id)`.
+   - **Zweite Figur** (Geschwisterpaar wie Scarlet Witch & Quicksilver): `pawn` (`name`, `art`)
+     benennt die eigene Figur des Schurken, die Regeldatei liefert weitere Figuren über
+     `companions()` (`VillainCompanion`: Ort, Leben, Porträt). Brett, Angriffsaktion und
+     Effekt-Angriffe kennen sie dann; Schaden regelt `damage_companion()`, den Sieg
+     `defeat_wins()`.
 4. `effect_coverage_test` spielt jeden Masterplan und jede Bedrohung einmal; eine eigene
    Regel bekommt einen gezielten Test (Vorbild: `tests/villains_test.gd`).
 

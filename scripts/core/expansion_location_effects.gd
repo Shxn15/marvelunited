@@ -1,6 +1,6 @@
 extends RefCounted
 ## Location-specific optional effects. All choices use the controller journal.
-const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two", "gain_token_choice", "strike_anywhere", "nearby_other_draw", "discard_for_delay", "discard_defeat_henchman", "pay_interrogate", "discard_for_tokens", "draw_then_discard", "mojo_show"]
+const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two", "gain_token_choice", "strike_anywhere", "nearby_other_draw", "discard_for_delay", "discard_defeat_henchman", "pay_interrogate", "discard_for_tokens", "draw_then_discard", "mojo_show", "civilian_strike", "school_support"]
 
 
 static func register_into(library: EffectLibrary) -> void:
@@ -94,6 +94,10 @@ static func available(game: GameController, loc: LocationState, hero: HeroState,
 			return not _strike_targets(game).is_empty()
 		"nearby_other_draw":
 			return not _nearby_drawers(game, hero, loc.index).is_empty()
+		"civilian_strike":
+			return loc.count(Sym.CIVILIAN) > 0 and not _nearby_strikes(game, loc.index).is_empty()
+		"school_support":
+			return not _other_heroes(game, hero, true).is_empty()
 	return true
 
 
@@ -124,6 +128,28 @@ static func _henchmen(game: GameController) -> Array:
 		for t: ThreatCard in game.henchmen_at(loc):
 			result.append({"label":loc.name + " · " + t.name, "value":t if game.riders else loc.index, "location":loc.index})
 	return result
+
+
+## Cape Citadel: thugs and henchmen here or next door, one damage.
+static func _nearby_strikes(game: GameController, here: int) -> Array:
+	var nearby: Array = [here] + game.neighbors(here)
+	return _strike_targets(game).filter(func(o: Dictionary) -> bool: return int(o.location) in nearby)
+
+
+## Xavier's School: the other hero draws up to 3 cards or takes one action token.
+static func _support(game: GameController, hero: HeroState, other: HeroState) -> void:
+	var options := []
+	if other.hand.size() < 3 and not other.deck.is_empty():
+		options.append({"label":"Karten ziehen bis 3", "value":""})
+	for symbol in [Sym.MOVE, Sym.HEROIC, Sym.ATTACK]:
+		options.append({"label":Sym.label(symbol) + "-Marker", "value":symbol})
+	var give := func(choice: String) -> void:
+		if choice.is_empty():
+			var n := other.draw_cards(3 - other.hand.size())
+			game.log_msg("  %s zieht %d Karte(n)." % [other.name, n])
+		else:
+			_gain(game, other, choice)
+	game.ask("%s · Karten oder Aktionsmarker?" % other.name, options, give, hero, "option")
 
 
 ## Asteroid M: thugs and henchmen anywhere, one damage.
@@ -404,6 +430,12 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 			var hit := func(target: Dictionary):
 				HeroEffects._hit(game, int(target.location), str(target.kind), 1)
 			game.ask("Wem 1 Schaden zufügen?", _strike_targets(game), hit, hero, "option")
+		"civilian_strike":
+			var strike := func(target: Dictionary):
+				HeroEffects._hit(game, int(target.location), str(target.kind), 1)
+			game.ask("Cape Citadel · Wem 1 Schaden zufügen?", _nearby_strikes(game, here), strike, hero, "option")
+		"school_support":
+			game.ask("Welcher Held erhält Unterstützung?", _other_heroes(game, hero, true), func(other: HeroState): _support(game, hero, other), hero, "hero")
 		"nearby_other_draw":
 			var draw := func(other: HeroState):
 				other.draw_cards(1)

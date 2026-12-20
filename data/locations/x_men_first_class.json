@@ -1,0 +1,65 @@
+[
+  {
+    "id": "island_m",
+    "name": "Island M",
+    "expansion": "X-Men First Class",
+    "season": "Season 2",
+    "slots": 4,
+    "start": [
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/island_m.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 Handkarte unter dein Deck legen, um 1 Joker-Marker zu erhalten.",
+      "effects": [
+        {
+          "op": "discard_for_tokens",
+          "tokens": {
+            "wild": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cape_citadel",
+    "name": "Cape Citadel",
+    "expansion": "X-Men First Class",
+    "season": "Season 2",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/cape_citadel.webp",
+    "end_of_turn": {
+      "text": "Ist hier mindestens 1 Zivilist, darfst du einem Handlanger oder Schergen hier oder an einem Nachbarort 1 Schaden zufügen.",
+      "effects": [
+        {
+          "op": "civilian_strike"
+        }
+      ]
+    }
+  },
+  {
+    "id": "xaviers_school",
+    "name": "Xavier's School for Gifted Youngsters",
+    "expansion": "X-Men First Class",
+    "season": "Season 2",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/xaviers_school.webp",
+    "end_of_turn": {
+      "text": "Ein anderer Held hier darf Karten ziehen, bis er 3 auf der Hand hat, oder 1 Bewegungs-, Heldentat- oder Angriffsmarker erhalten.",
+      "effects": [
+        {
+          "op": "school_support"
+        }
+      ]
+    }
+  }
+]

@@ -68,6 +68,21 @@ Fünf Helden (Archangel, Bishop, Colossus, Forge, Iceman), Sebastian Shaw mit de
 
 Der Betäubt-Marker wird bisher nur im Protokoll angezeigt.
 
+## X-Men First Class (Season 2)
+
+Fünf Helden (Angel, Beast, Cyclops und Iceman in ihren First-Class-Versionen sowie Marvel Girl), das Geschwisterpaar Scarlet Witch & Quicksilver als Schurke und drei Orte (Island M, Cape Citadel, Xavier's School for Gifted Youngsters). In der Auswahl stehen sie unter dem Set **X-Men First Class** und dem Team **X-Men**, in der Galerie unter **Season 2**.
+
+- **Angel:** *Worthington Industries Resources* verteilt zwei Heldentat-Marker; *Attack from Above* fliegt an einen beliebigen Ort und besiegt dort zwei Handlanger.
+- **Beast:** *Brilliant Student* gibt einen Bewegungs-, Heldentat- oder Angriffsmarker; *Star Athlete* zusätzliche Bewegung plus Heldentat bzw. Angriff.
+- **Cyclops:** *Precision Blast* greift am Nachbarort an; *Optic Blasts* fügt allem anderen am Ort 1 Schaden zu (auch den anderen Helden) und legt die Zivilisten dort ab.
+- **Iceman:** *Ice Slide* vereist den Ort bis zu seinem nächsten Zug: Helden verlassen ihn ohne Bewegung (eigener Knopf „Ice Slide · Ort verlassen“). *Freeze!* hält einen Schurken am Ort im nächsten Schurkenzug fest.
+- **Marvel Girl:** *Telekinesis* – eine Heldentat oder ein Angriff am eigenen oder einem Nachbarort.
+- **Scarlet Witch & Quicksilver** (Quicksilver 3/4/6, Scarlet Witch 2/3/4 Leben): Quicksilver ist die Schurkenfigur des Masterplans, Handlanger und Zivilisten kommen an seinen Ort und die Nachbarorte. Scarlet Witch ist eine zweite Figur mit eigenem Leben (Zahl am Sockel, Zeile im HUD) und eigener Bewegung pro Masterplan. Besiegte bleiben im Spiel und handeln weiter; ihr gewinnt erst, wenn beide gleichzeitig bei 0 stehen. BAM!: Scarlet Witch trifft ihren Ort und die Nachbarorte, Quicksilver jeden Ort, den er in diesem Zug verlassen, betreten oder durchquert hat. *Reality Warping* setzt beide mit vollem Leben an den Start zurück, *Superhuman Speed* schützt Quicksilver bis zum nächsten Schurkenzug. Bei K.O. und Überlauf wird ein Masterplan verdeckt angelegt.
+- **Bedrohungen:** *Chaos Magic* (zufällige Karte, danach füllt sich die Karte selbst mit Heldentaten), *Sibling Bond* (beide bleiben mit 1 Leben stehen), *Troubled Loyalty* (beseitigt: nächster Schurkenzug 1 Karte später).
+- **Orte:** Island M tauscht eine Handkarte gegen einen Joker-Marker, Cape Citadel fügt bei Zivilisten am Ort einem Handlanger oder Schergen hier oder nebenan 1 Schaden zu, Xavier's School lässt einen anderen Helden am Ort auf 3 Karten auffüllen oder einen Marker nehmen.
+
+Hinweise: Im Upload lagen die drei Bedrohungen doppelt (Dateien 4–6 gleichen 1–3); das Spiel nutzt deshalb jede der drei Karten zweimal. Die Begleitfigur ist allgemein gebaut (`VillainCompanion`, `VillainBehaviour.companions`) und steht weiteren Schurken-Paaren offen.
+
 ## Red Skull
 
 Red Skull hat bei zwei, drei oder vier Helden **4, 8 oder 11 Lebenspunkte**. Der transparente blaue Würfel zeigt die Furcht an. Erreicht er Feld **20**, verlieren die Helden.

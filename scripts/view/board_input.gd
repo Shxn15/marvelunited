@@ -249,6 +249,12 @@ func _release(pos: Vector2) -> void:
 				game.perform(action)
 				return
 		return
+	var companion := _companion_at(pos)
+	if not companion.is_empty():
+		for action in game.get_actions():
+			if action.kind == "attack_companion" and action.id == companion:
+				game.perform(action)
+				return
 	var rider := _rider_at(pos)
 	if not rider.is_empty() and game._pool_has(Sym.ATTACK):
 		game.perform({"kind":"attack_rider","id":rider,"symbol":Sym.ATTACK})

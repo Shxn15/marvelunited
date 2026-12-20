@@ -41,7 +41,7 @@ func enqueue(event: Dictionary) -> void:
 	# Keep presentation snapshots local. The rules emit a villain hit just
 	# before reducing health, and may finish the game in the very same step.
 	if event.kind == "heroic_drop" or \
-			(event.kind == "damage" and (event.actor == game.villain or event.actor is SixEncounter.Member)):
+			(event.kind == "damage" and (event.actor == game.villain or event.actor is SixEncounter.Member or event.actor is VillainCompanion)):
 		event = event.duplicate()
 		var hero := game.active_hero()
 		var tile: int = event.actor.location if event.kind == "damage" else event.location
@@ -174,8 +174,8 @@ func _run() -> void:
 			"transfer":
 				await _transfer(e)
 			"damage":
-				if e.actor is SixEncounter.Member or e.actor == game.villain:
-					var target: Puck = board.villain_puck if e.actor == game.villain else board.six_pucks[e.actor.id]
+				if e.actor is SixEncounter.Member or e.actor == game.villain or e.actor is VillainCompanion:
+					var target: Puck = board.villain_puck if e.actor == game.villain else (board.companion_pucks[e.actor.id] if e.actor is VillainCompanion else board.six_pucks[e.actor.id])
 					if target.is_moving():
 						target.move_to(target._move_target, false)
 					await _attack_target(e, board.location_views[e.actor.location], target, target.global_position + Vector3.UP * 0.83)

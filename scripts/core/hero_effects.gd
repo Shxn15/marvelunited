@@ -10,13 +10,15 @@ const HERO_RULES := [
 	preload("res://scripts/core/heroes/deadpool_hero.gd"),
 	preload("res://scripts/core/heroes/lady_deadpool.gd"),
 	preload("res://scripts/core/heroes/adam_warlock.gd"),
+	preload("res://scripts/core/heroes/angel.gd"),
 	preload("res://scripts/core/heroes/ant_man.gd"),
-	preload("res://scripts/core/heroes/black_cat.gd"),
 	preload("res://scripts/core/heroes/bishop.gd"),
+	preload("res://scripts/core/heroes/black_cat.gd"),
 	preload("res://scripts/core/heroes/blade.gd"),
 	preload("res://scripts/core/heroes/captain_america.gd"),
 	preload("res://scripts/core/heroes/colossus.gd"),
 	preload("res://scripts/core/heroes/cyclops.gd"),
+	preload("res://scripts/core/heroes/cyclops_first_class.gd"),
 	preload("res://scripts/core/heroes/doctor_strange.gd"),
 	preload("res://scripts/core/heroes/drax.gd"),
 	preload("res://scripts/core/heroes/elektra.gd"),
@@ -29,6 +31,7 @@ const HERO_RULES := [
 	preload("res://scripts/core/heroes/hawkeye.gd"),
 	preload("res://scripts/core/heroes/howard_the_duck.gd"),
 	preload("res://scripts/core/heroes/hulk.gd"),
+	preload("res://scripts/core/heroes/iceman_first_class.gd"),
 	preload("res://scripts/core/heroes/jean_grey.gd"),
 	preload("res://scripts/core/heroes/jessica_jones.gd"),
 	preload("res://scripts/core/heroes/jubilee.gd"),
@@ -36,11 +39,12 @@ const HERO_RULES := [
 	preload("res://scripts/core/heroes/korg.gd"),
 	preload("res://scripts/core/heroes/luke_cage.gd"),
 	preload("res://scripts/core/heroes/mantis.gd"),
+	preload("res://scripts/core/heroes/marvel_girl.gd"),
 	preload("res://scripts/core/heroes/miles_morales.gd"),
+	preload("res://scripts/core/heroes/mister_sinister_hero.gd"),
 	preload("res://scripts/core/heroes/mockingbird.gd"),
 	preload("res://scripts/core/heroes/moon_knight.gd"),
 	preload("res://scripts/core/heroes/ms_marvel.gd"),
-	preload("res://scripts/core/heroes/mister_sinister_hero.gd"),
 	preload("res://scripts/core/heroes/mystique_hero.gd"),
 	preload("res://scripts/core/heroes/nebula.gd"),
 	preload("res://scripts/core/heroes/nick_fury.gd"),
@@ -163,12 +167,20 @@ static func _targets(game: GameController, loc_index: int, damage: int) -> Array
 			options.append({"label":m.name,"value":"six/" + m.id})
 	if game.villain.location == loc_index and game.can_damage_villain():
 		options.append({"label":game.villain.name,"value":"villain"})
+	for c: VillainCompanion in game.companions_at(loc_index):
+		if game.can_damage_companion(c):
+			options.append({"label":c.name,"value":"companion/" + c.id})
 	return options
 
 static func _hit(game: GameController, loc_index: int, kind: String, amount: int) -> void:
 	var loc: LocationState = game.locations[loc_index]
 	if kind.begins_with("rider/") and game.riders:
 		game.riders.hit(game, kind.get_slice("/", 1), loc_index, amount)
+		return
+	if kind.begins_with("companion/"):
+		for c: VillainCompanion in game.companions_at(loc_index):
+			if c.id == kind.get_slice("/", 1) and game.can_damage_companion(c):
+				game.villain.behaviour.damage_companion(game, c, amount)
 		return
 	if kind.begins_with("six/") and game.six:
 		var id := kind.get_slice("/", 1)

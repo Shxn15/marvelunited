@@ -52,12 +52,16 @@ func _sets_and_decks() -> void:
 			var powers := h.deck.cards.filter(func(c): return c.has_special())
 			var original_cards := h.deck.cards.duplicate()
 			rules.prepare_deck(h)
-			assert(h.deck.size() == [12,11,11,10][i], h.id)
 			assert(powers.all(func(c): return c in h.deck.cards))
+			# Each level removes one plain Joker (n = 1) or Joker + Joker card (n = 2), if the deck has one.
+			var expected := 12
 			for n in [1,2]:
 				var matches := func(c): return c.symbols.size() == n and c.symbols.count(Sym.WILD) == n and not c.has_special()
+				var has_card := original_cards.any(matches)
 				var removed := original_cards.filter(matches).size() - h.deck.cards.filter(matches).size()
-				assert(removed == int(i == n or i == 3), h.id)
+				assert(removed == int(has_card and (i == n or i == 3)), h.id)
+				expected -= removed
+			assert(h.deck.size() == expected, h.id)
 	assert(db.heroes.has("scarlet_witch") and db.villains.has(WANDA))
 
 

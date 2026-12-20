@@ -1,0 +1,157 @@
+{
+  "id": "cyclops_first_class",
+  "name": "Cyclops (First Class)",
+  "color": "#e59a2c",
+  "model": "",
+  "texture": "",
+  "description": "Cyclops (First Class)",
+  "aliases": [
+    "Scott Summers"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men First Class",
+  "season": "Season 2",
+  "portrait_frame": "warm",
+  "deck": [
+    {
+      "id": "cyclops_first_class_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/01.webp"
+    },
+    {
+      "id": "cyclops_first_class_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/02.webp"
+    },
+    {
+      "id": "cyclops_first_class_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/03.webp"
+    },
+    {
+      "id": "cyclops_first_class_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/04.webp"
+    },
+    {
+      "id": "cyclops_first_class_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/05.webp"
+    },
+    {
+      "id": "cyclops_first_class_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/06.webp"
+    },
+    {
+      "id": "cyclops_first_class_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/07.webp"
+    },
+    {
+      "id": "cyclops_first_class_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/08.webp"
+    },
+    {
+      "id": "cyclops_first_class_09",
+      "name": "Precision Blast",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/09.webp",
+      "special": {
+        "text": "Führe einen Angriff an einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 1,
+            "where": "choose_adjacent",
+            "title": "Precision Blast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_first_class_10",
+      "name": "Precision Blast",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/10.webp",
+      "special": {
+        "text": "Führe einen Angriff an einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 1,
+            "where": "choose_adjacent",
+            "title": "Precision Blast"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_first_class_11",
+      "name": "Optic Blasts",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/11.webp",
+      "special": {
+        "text": "Füge allem anderen an deinem Ort 1 Schaden zu: Schurken, Schergen, Handlangern und anderen Helden. Lege alle Zivilisten hier ab.",
+        "effects": [
+          {
+            "op": "optic_blasts_all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_first_class_12",
+      "name": "Optic Blasts",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cyclops_first_class/cards/12.webp",
+      "special": {
+        "text": "Füge allem anderen an deinem Ort 1 Schaden zu: Schurken, Schergen, Handlangern und anderen Helden. Lege alle Zivilisten hier ab.",
+        "effects": [
+          {
+            "op": "optic_blasts_all"
+          }
+        ]
+      }
+    }
+  ]
+}

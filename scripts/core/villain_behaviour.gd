@@ -124,6 +124,11 @@ func on_clear(_g: GameController) -> void:
 	pass
 
 
+## The threat card `threat` was just cleared (before on_clear).
+func on_threat_cleared(_g: GameController, _threat: ThreatCard) -> void:
+	pass
+
+
 ## Destination of a master plan with "movement": "marked" (a token this villain
 ## tracks, e.g. a hunted hero or a protected person); -1 = stay.
 func movement_target(_g: GameController, _card: MasterPlanCard) -> int:
@@ -198,3 +203,24 @@ func choose_move(_g: GameController, _card: MasterPlanCard) -> bool:
 
 func replace_eliminated(_g: GameController, _old: HeroState) -> bool:
 	return false
+
+
+## Further villain figures beside the villain's own pawn (VillainCompanion), e.g. a
+## sibling with its own location and health. The board shows and the heroes attack them.
+func companions(_g: GameController) -> Array:
+	return []
+
+
+## Whether a companion can take damage now (besides the villain's own vulnerability).
+func companion_damageable(_g: GameController, _companion: VillainCompanion) -> bool:
+	return true
+
+
+## `amount` damage to a companion, from an attack or an effect.
+func damage_companion(_g: GameController, _companion: VillainCompanion, _amount: int) -> void:
+	pass
+
+
+## Whether the villain's health reaching 0 wins the match (a pair falls only together).
+func defeat_wins(_g: GameController) -> bool:
+	return true

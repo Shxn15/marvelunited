@@ -1,0 +1,159 @@
+{
+  "id": "marvel_girl",
+  "name": "Marvel Girl",
+  "color": "#e8612c",
+  "model": "",
+  "texture": "",
+  "description": "Marvel Girl",
+  "aliases": [
+    "Jean Grey"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men First Class",
+  "season": "Season 2",
+  "portrait_frame": "warm",
+  "deck": [
+    {
+      "id": "marvel_girl_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/01.webp"
+    },
+    {
+      "id": "marvel_girl_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/02.webp"
+    },
+    {
+      "id": "marvel_girl_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/03.webp"
+    },
+    {
+      "id": "marvel_girl_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/04.webp"
+    },
+    {
+      "id": "marvel_girl_05",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/05.webp"
+    },
+    {
+      "id": "marvel_girl_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/06.webp"
+    },
+    {
+      "id": "marvel_girl_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/07.webp"
+    },
+    {
+      "id": "marvel_girl_08",
+      "name": "Telekinesis",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/08.webp",
+      "special": {
+        "text": "Führe eine Heldentat oder einen Angriff an deinem Ort oder einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "telekinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "marvel_girl_09",
+      "name": "Telekinesis",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/09.webp",
+      "special": {
+        "text": "Führe eine Heldentat oder einen Angriff an deinem Ort oder einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "telekinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "marvel_girl_10",
+      "name": "Telekinesis",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/10.webp",
+      "special": {
+        "text": "Führe eine Heldentat oder einen Angriff an deinem Ort oder einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "telekinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "marvel_girl_11",
+      "name": "Telekinesis",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/11.webp",
+      "special": {
+        "text": "Führe eine Heldentat oder einen Angriff an deinem Ort oder einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "telekinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "marvel_girl_12",
+      "name": "Telekinesis",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/marvel_girl/cards/12.webp",
+      "special": {
+        "text": "Führe eine Heldentat oder einen Angriff an deinem Ort oder einem Nachbarort aus.",
+        "effects": [
+          {
+            "op": "telekinesis"
+          }
+        ]
+      }
+    }
+  ]
+}

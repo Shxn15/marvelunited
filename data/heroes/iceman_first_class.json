@@ -1,0 +1,151 @@
+{
+  "id": "iceman_first_class",
+  "name": "Iceman (First Class)",
+  "color": "#4fb3c8",
+  "model": "",
+  "texture": "",
+  "description": "Iceman (First Class)",
+  "aliases": [
+    "Bobby Drake"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men First Class",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "iceman_first_class_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/01.webp"
+    },
+    {
+      "id": "iceman_first_class_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/02.webp"
+    },
+    {
+      "id": "iceman_first_class_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/03.webp"
+    },
+    {
+      "id": "iceman_first_class_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/04.webp"
+    },
+    {
+      "id": "iceman_first_class_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/05.webp"
+    },
+    {
+      "id": "iceman_first_class_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/06.webp"
+    },
+    {
+      "id": "iceman_first_class_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/07.webp"
+    },
+    {
+      "id": "iceman_first_class_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/08.webp"
+    },
+    {
+      "id": "iceman_first_class_09",
+      "name": "Ice Slide",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/09.webp",
+      "special": {
+        "text": "Lege einen Eis-Marker an deinen Ort. Helden dürfen diesen Ort ohne Bewegung verlassen. Zu Beginn deines nächsten Zuges wird der Marker abgelegt.",
+        "effects": [
+          {
+            "op": "ice_slide"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iceman_first_class_10",
+      "name": "Ice Slide",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/10.webp",
+      "special": {
+        "text": "Lege einen Eis-Marker an deinen Ort. Helden dürfen diesen Ort ohne Bewegung verlassen. Zu Beginn deines nächsten Zuges wird der Marker abgelegt.",
+        "effects": [
+          {
+            "op": "ice_slide"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iceman_first_class_11",
+      "name": "Freeze!",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/11.webp",
+      "special": {
+        "text": "Hänge einen Eis-Marker an einen Schurken an deinem Ort. Im nächsten Schurkenzug kann er sich nicht bewegen, dann wird der Marker abgelegt.",
+        "effects": [
+          {
+            "op": "freeze_villain"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iceman_first_class_12",
+      "name": "Freeze!",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/iceman_first_class/cards/12.webp",
+      "special": {
+        "text": "Hänge einen Eis-Marker an einen Schurken an deinem Ort. Im nächsten Schurkenzug kann er sich nicht bewegen, dann wird der Marker abgelegt.",
+        "effects": [
+          {
+            "op": "freeze_villain"
+          }
+        ]
+      }
+    }
+  ]
+}
