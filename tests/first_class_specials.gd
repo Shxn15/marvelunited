@@ -57,5 +57,5 @@ static func check(t: SceneTree, g: GameController, h: HeroState, other: HeroStat
 			if not t._play(g, card) or t._thugs(g, 1) != 0:
 				return "Angriff am Nachbarort fehlt (%d Handlanger)" % t._thugs(g, 1)
 		_:
-			return "keine Prüfung für " + str(p.op)
+			return preload("res://tests/x_force_specials.gd").check(t, g, h, other, card, p)
 	return ""

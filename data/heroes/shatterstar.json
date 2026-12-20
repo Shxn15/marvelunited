@@ -1,0 +1,157 @@
+{
+  "id": "shatterstar",
+  "name": "Shatterstar",
+  "color": "#d0a85c",
+  "model": "",
+  "texture": "",
+  "description": "Shatterstar",
+  "aliases": [
+    "Gaveedra-Seven"
+  ],
+  "teams": [
+    "X-Force"
+  ],
+  "expansion": "X-Force",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "shatterstar_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/01.webp"
+    },
+    {
+      "id": "shatterstar_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/02.webp"
+    },
+    {
+      "id": "shatterstar_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/03.webp"
+    },
+    {
+      "id": "shatterstar_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/04.webp"
+    },
+    {
+      "id": "shatterstar_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/05.webp"
+    },
+    {
+      "id": "shatterstar_06",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/06.webp"
+    },
+    {
+      "id": "shatterstar_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/07.webp"
+    },
+    {
+      "id": "shatterstar_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/08.webp"
+    },
+    {
+      "id": "shatterstar_09",
+      "name": "Vibratory Shockwaves",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/09.webp",
+      "special": {
+        "text": "Du darfst 1 Handkarte unter dein Deck legen, um drei Angriffe beliebig auf deinen Ort und die Nachbarorte zu verteilen.",
+        "effects": [
+          {
+            "op": "vibratory_shockwaves",
+            "amount": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "shatterstar_10",
+      "name": "Vibratory Shockwaves",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/10.webp",
+      "special": {
+        "text": "Du darfst 1 Handkarte unter dein Deck legen, um drei Angriffe beliebig auf deinen Ort und die Nachbarorte zu verteilen.",
+        "effects": [
+          {
+            "op": "vibratory_shockwaves",
+            "amount": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "shatterstar_11",
+      "name": "Healing Factor",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/11.webp",
+      "special": {
+        "text": "Du darfst Karten ziehen, bis du 3 auf der Hand hast.",
+        "effects": [
+          {
+            "op": "draw_to_hand_size",
+            "limit": 3,
+            "title": "Healing Factor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shatterstar_12",
+      "name": "Healing Factor",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/shatterstar/cards/12.webp",
+      "special": {
+        "text": "Du darfst Karten ziehen, bis du 3 auf der Hand hast.",
+        "effects": [
+          {
+            "op": "draw_to_hand_size",
+            "limit": 3,
+            "title": "Healing Factor"
+          }
+        ]
+      }
+    }
+  ]
+}

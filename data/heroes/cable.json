@@ -1,0 +1,186 @@
+{
+  "id": "cable",
+  "name": "Cable",
+  "color": "#d9822b",
+  "model": "",
+  "texture": "",
+  "description": "Cable",
+  "aliases": [
+    "Nathan Summers"
+  ],
+  "teams": [
+    "X-Force"
+  ],
+  "expansion": "X-Force",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "cable_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cable/cards/01.webp"
+    },
+    {
+      "id": "cable_02",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cable/cards/02.webp"
+    },
+    {
+      "id": "cable_03",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cable/cards/03.webp"
+    },
+    {
+      "id": "cable_04",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/cable/cards/04.webp"
+    },
+    {
+      "id": "cable_05",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cable/cards/05.webp"
+    },
+    {
+      "id": "cable_06",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/cable/cards/06.webp"
+    },
+    {
+      "id": "cable_07",
+      "name": "Psychic Mastery",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cable/cards/07.webp",
+      "special": {
+        "text": "Jeder Held zieht 1 Karte. Danach legt jeder Held 1 Handkarte unter sein Deck.",
+        "effects": [
+          {
+            "op": "psychic_mastery"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cable_08",
+      "name": "Psychic Mastery",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cable/cards/08.webp",
+      "special": {
+        "text": "Jeder Held zieht 1 Karte. Danach legt jeder Held 1 Handkarte unter sein Deck.",
+        "effects": [
+          {
+            "op": "psychic_mastery"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cable_09",
+      "name": "Techno-Organic Physiology",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cable/cards/09.webp",
+      "special": {
+        "text": "Ein zusätzlicher Angriff. Du darfst Karten ziehen, bis du 3 auf der Hand hast.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 1
+            }
+          },
+          {
+            "op": "draw_to_hand_size",
+            "limit": 3,
+            "title": "Techno-Organic Physiology"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cable_10",
+      "name": "Techno-Organic Physiology",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cable/cards/10.webp",
+      "special": {
+        "text": "Ein zusätzlicher Angriff. Du darfst Karten ziehen, bis du 3 auf der Hand hast.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 1
+            }
+          },
+          {
+            "op": "draw_to_hand_size",
+            "limit": 3,
+            "title": "Techno-Organic Physiology"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cable_11",
+      "name": "Technoactive Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cable/cards/11.webp",
+      "special": {
+        "text": "Lege 1 Handkarte unter dein Deck, um zwei Jokeraktionen auszuführen.",
+        "effects": [
+          {
+            "op": "technoactive_manipulation",
+            "tokens": {
+              "wild": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cable_12",
+      "name": "Technoactive Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cable/cards/12.webp",
+      "special": {
+        "text": "Lege 1 Handkarte unter dein Deck, um zwei Jokeraktionen auszuführen.",
+        "effects": [
+          {
+            "op": "technoactive_manipulation",
+            "tokens": {
+              "wild": 2
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

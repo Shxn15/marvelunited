@@ -1,0 +1,97 @@
+[
+  {
+    "id": "adirondack_mountains",
+    "name": "Adirondack Mountains",
+    "expansion": "X-Force",
+    "season": "Season 2",
+    "slots": 3,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/adirondack_mountains.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 Angriffsmarker nehmen. Du darfst Aktionsmarker mit einem anderen Helden hier tauschen.",
+      "effects": [
+        {
+          "op": "gain_tokens",
+          "tokens": {
+            "attack": 1
+          }
+        },
+        {
+          "op": "exchange_tokens"
+        }
+      ]
+    }
+  },
+  {
+    "id": "stryfes_secret_base",
+    "name": "Stryfe's Secret Base",
+    "expansion": "X-Force",
+    "season": "Season 2",
+    "slots": 3,
+    "start": [
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/stryfes_secret_base.webp",
+    "end_of_turn": {
+      "text": "Du MUSST 1 Aktionsmarker abgeben (falls du einen hast).",
+      "effects": [
+        {
+          "op": "discard_token"
+        }
+      ],
+      "mandatory": true
+    }
+  },
+  {
+    "id": "murderworld",
+    "name": "Murderworld",
+    "expansion": "X-Force",
+    "season": "Season 2",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/murderworld.webp",
+    "end_of_turn": {
+      "text": "Du MUSST 1 Handkarte unter dein Deck legen.",
+      "effects": [
+        {
+          "op": "must_discard_card"
+        }
+      ],
+      "mandatory": true
+    }
+  },
+  {
+    "id": "morlock_tunnels",
+    "name": "Morlock Tunnels",
+    "expansion": "X-Force",
+    "season": "Season 2",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/morlock_tunnels.webp",
+    "end_of_turn": {
+      "text": "Du MUSST hier 1 Handlanger und 1 Zivilisten hinzufügen.",
+      "effects": [
+        {
+          "op": "spawn",
+          "token": "thug",
+          "where": "here"
+        },
+        {
+          "op": "spawn",
+          "token": "civilian",
+          "where": "here"
+        }
+      ],
+      "mandatory": true
+    }
+  }
+]

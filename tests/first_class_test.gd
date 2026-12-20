@@ -210,11 +210,13 @@ func _test_special_cards() -> void:
 	var early: HeroCard = hero.hand.pop_back()
 	g.storyline.push_front({"type": "hero", "card": early, "hero": hero})
 	hero.location = 3
+	var own := g.storyline.filter(func(e: Dictionary) -> bool: return e.type == "hero" and e.hero == hero).size()
+	var refill := mini(3, hero.hand.size() + own)
 	var deck := g.villain.deck.cards.size()
 	_reveal(g, _plan(g, 9))
 	assert(g.villain.health == g.villain.max_health and witch.health == witch.max_health)
 	assert(g.villain.location == rules.start and witch.location == rules.start)
-	assert(hero.location == rules.hero_start and early in hero.hand and hero.hand.size() == 3)
+	assert(hero.location == rules.hero_start and early in hero.hand and hero.hand.size() == refill)
 	assert(g.villain.deck.cards.size() == deck + 1, "facedown plan shuffled back")
 
 

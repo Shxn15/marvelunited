@@ -42,7 +42,7 @@ func _run() -> void:
 	g.season_buttons[1].pressed.emit()
 	assert(g.season == "Season 1" and g.shown_ids.size() == g._ids(false, "Season 1").size())
 	g.season_buttons[2].pressed.emit()
-	assert(g.season == "Season 2" and g.shown_ids.size() == 29)
+	assert(g.season == "Season 2" and g.shown_ids.size() == 33)
 	g.season_buttons[1].pressed.emit()
 	assert(RosterCatalog.season({"season": "Season 2"}) == "Season 2" and RosterCatalog.season({}) == "Season 1")
 	g._search.text = "iron"

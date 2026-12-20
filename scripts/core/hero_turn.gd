@@ -69,7 +69,7 @@ static func draw_for_turn(g: GameController) -> void:
 		var target := int(g.scenario.get("ko_draw", 4))
 		var n := h.draw_cards(maxi(0, target - h.hand.size()))
 		g.log_msg("  %s steht wieder auf und zieht %d Karte(n)." % [h.name, n])
-	elif g.locations[h.location].has_passive("no_draw_here"):
+	elif g.locations[h.location].has_passive("no_draw_here") or g.turn.get("skip_draw", false):
 		g.log_msg("  %s kann wegen \"%s\" keine Karte ziehen." % [h.name, g.locations[h.location].threat.name])
 	else:
 		if h.draw_cards(1) == 0:
@@ -144,6 +144,8 @@ static func play_card(g: GameController, index: int) -> void:
 	var prev := g.previous_hero_entry(g.storyline.size() - 1)
 	var shared := ""
 	var no_sharing := bool(g.turn.get("no_sharing", false))
+	# A start-of-turn threat may have chosen to cost one symbol of this play.
+	var ignore_one := bool(g.turn.get("ignore_symbol", false))
 	if not no_sharing and not prev.is_empty() and not prev.get("facedown", false):
 		for s in GameController.story_symbols(prev):
 			pool[s] = int(pool.get(s, 0)) + 1
@@ -165,12 +167,12 @@ static func play_card(g: GameController, index: int) -> void:
 	if card.has_special() and g.specials_blank():
 		g.turn.special_used = true
 		g.log_msg("  Der Spezialeffekt von \"%s\" gilt als leer." % card.name)
-	if g.locations[h.location].has_passive("ignore_symbol"):
+	if g.locations[h.location].has_passive("ignore_symbol") or ignore_one:
 		var options := []
 		for sym in Sym.ALL:
 			if pool[sym] > 0:
 				options.append({"value":sym,"label":Sym.label(sym)})
-		g.ask("%s · Welches Symbol ignorierst du?" % Passives.card_name(g, "ignore_symbol"),options,func(sym):
+		g.ask("%s · Welches Symbol ignorierst du?" % Passives.card_name(g, "ignore_symbol", g.locations[h.location].threat.name if g.locations[h.location].threat else ""),options,func(sym):
 			pool[sym] -= 1
 			g.turn.pool_spent[sym] = int(g.turn.pool_spent.get(sym, 0)) + 1,h)
 	g.log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])

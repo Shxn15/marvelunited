@@ -83,6 +83,19 @@ Fünf Helden (Angel, Beast, Cyclops und Iceman in ihren First-Class-Versionen so
 
 Hinweise: Im Upload lagen die drei Bedrohungen doppelt (Dateien 4–6 gleichen 1–3); das Spiel nutzt deshalb jede der drei Karten zweimal. Die Begleitfigur ist allgemein gebaut (`VillainCompanion`, `VillainBehaviour.companions`) und steht weiteren Schurken-Paaren offen.
 
+## X-Force (Season 2)
+
+Vier Helden (Cable, Cannonball, Domino, Shatterstar), Stryfe als Schurke und vier Orte (Adirondack Mountains, Stryfe's Secret Base, Murderworld, Morlock Tunnels). In der Auswahl stehen sie unter dem Set und dem Team **X-Force**, in der Galerie unter **Season 2**.
+
+- **Cable:** *Psychic Mastery* (alle ziehen 1 Karte, dann legt jeder 1 Handkarte unter sein Deck), *Techno-Organic Physiology* (zusätzlicher Angriff, Hand auf 3 auffüllen), *Technoactive Manipulation* (1 Handkarte unter das Deck für zwei Jokeraktionen).
+- **Cannonball:** *Blast Field* (Bewegungsmarker, kein Schaden bis zum nächsten Zug), *Energy Field Propulsion* (jede Bewegung in diesem Zug bringt 1 Angriffsmarker).
+- **Domino:** *Master Assassin* (drei Angriffe gegen ein einziges Ziel am Ort), *Probability Manipulation* (solange es ihre neueste Storyline-Karte ist, bewegt sich der Schurke im nächsten Schurkenzug nicht).
+- **Shatterstar:** *Vibratory Shockwaves* (1 Handkarte unter das Deck für drei Angriffe, verteilt auf den eigenen Ort und die Nachbarorte), *Healing Factor*.
+- **Stryfe** (5/9/12 Leben): *Dark Riders* – in jedem Heldenzug braucht der erste Handlanger zwei Angriffe. BAM! trifft die Helden an seinem Ort und bringt einen Handlanger an den nächsten Ort mit freiem Platz; Überlauf macht die Zivilisten des nächsten Ortes zu Handlangern. Sind alle Orte voll mit Handlangern, verliert ihr. *Psionic Mastery* macht Spezialeffekte bis zum nächsten Schurkenzug leer, *Telekinesis Mastery* zieht zu den meisten Helden (2 Schaden). Bedrohungen: 3× *Forcefields* (je 1 ignorierter Schaden pro Heldenzug, addieren sich) und 3× *Legacy Virus* (nicht ziehen oder 1 Symbol der gespielten Karte ignorieren).
+- **Orte:** Adirondack Mountains (Angriffsmarker, Marker mit einem Helden hier tauschen); Pflicht-Zugende: Stryfe's Secret Base (1 Aktionsmarker abgeben), Murderworld (1 Handkarte unter das Deck), Morlock Tunnels (je 1 Handlanger und Zivilist hierher).
+
+Vereinfachung: *Energy Field Propulsion* zählt jede Bewegung des Helden im eigenen Zug, auch durch Effekte. Für Stryfe lag keine Kartenrückseite bei; das Porträt stammt aus Masterplan 1.
+
 ## Red Skull
 
 Red Skull hat bei zwei, drei oder vier Helden **4, 8 oder 11 Lebenspunkte**. Der transparente blaue Würfel zeigt die Furcht an. Erreicht er Feld **20**, verlieren die Helden.

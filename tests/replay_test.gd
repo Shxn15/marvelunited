@@ -16,7 +16,7 @@ const MAX_STEPS := 4000
 ## Releases after the original roster, in the order they were added. A release's games
 ## play after all earlier ones, with the heroes and locations available at that point,
 ## so adding a release leaves every earlier digest as it was.
-const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class"]
+const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class", "X-Force"]
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 ## Games of earlier releases were recorded before this set's locations existed; effects
 ## that offer every location in the database (e.g. the Pyramid exchange) must not see them.
@@ -159,16 +159,16 @@ func _play_all() -> PackedStringArray:
 	return lines
 
 
-## Hides the locations of LOCATIONS_HIDDEN_FROM and later sets from a game of an earlier
-## `release`; returns the complete dictionary to restore afterwards.
+## Hides the locations of sets newer than `release` (from LOCATIONS_HIDDEN_FROM on) from
+## that game; returns the complete dictionary to restore afterwards.
 func _hide_later_locations(db: ContentDB, release: int) -> Dictionary:
 	var complete := db.locations
-	var first := RELEASES.find(LOCATIONS_HIDDEN_FROM) + 1
-	if release >= first:
+	var newest := maxi(release, RELEASES.find(LOCATIONS_HIDDEN_FROM))
+	if newest >= RELEASES.size():
 		return complete
 	db.locations = {}
 	for id: String in complete:
-		if _release(complete[id]) < first:
+		if _release(complete[id]) <= newest:
 			db.locations[id] = complete[id]
 	return complete
 

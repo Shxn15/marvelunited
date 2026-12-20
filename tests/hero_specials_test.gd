@@ -199,9 +199,11 @@ func _check_card(id: String, card: HeroCard) -> void:
 			ok = _play(g, card)
 			var expect := 0
 			for e in card.special_effects:
-				for s in e.tokens:
+				for s in e.get("tokens", {}):
 					expect += int(e.tokens[s])
 			ok = ok and target.total_tokens() == expect
+			if card.special_effects.any(func(e: Dictionary) -> bool: return e.op == "invulnerable"):
+				ok = ok and h.invulnerable
 			why = "Marker %d statt %d" % [target.total_tokens(), expect]
 		"draw":
 			var hand := h.hand.size()

@@ -1,0 +1,164 @@
+{
+  "id": "cannonball",
+  "name": "Cannonball",
+  "color": "#e0a030",
+  "model": "",
+  "texture": "",
+  "description": "Cannonball",
+  "aliases": [
+    "Sam Guthrie"
+  ],
+  "teams": [
+    "X-Force"
+  ],
+  "expansion": "X-Force",
+  "season": "Season 2",
+  "portrait_frame": "warm",
+  "deck": [
+    {
+      "id": "cannonball_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/01.webp"
+    },
+    {
+      "id": "cannonball_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/02.webp"
+    },
+    {
+      "id": "cannonball_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/03.webp"
+    },
+    {
+      "id": "cannonball_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/04.webp"
+    },
+    {
+      "id": "cannonball_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/05.webp"
+    },
+    {
+      "id": "cannonball_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/06.webp"
+    },
+    {
+      "id": "cannonball_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/07.webp"
+    },
+    {
+      "id": "cannonball_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/08.webp"
+    },
+    {
+      "id": "cannonball_09",
+      "name": "Blast Field",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/09.webp",
+      "special": {
+        "text": "Erhalte 1 Bewegungsmarker. Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "tokens": {
+              "move": 1
+            }
+          },
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cannonball_10",
+      "name": "Blast Field",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/10.webp",
+      "special": {
+        "text": "Erhalte 1 Bewegungsmarker. Bis zum Beginn deines nächsten Zuges kannst du keinen Schaden erleiden.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "tokens": {
+              "move": 1
+            }
+          },
+          {
+            "op": "invulnerable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cannonball_11",
+      "name": "Energy Field Propulsion",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/11.webp",
+      "special": {
+        "text": "In diesem Zug erhältst du für jede Bewegung 1 Angriffsmarker.",
+        "effects": [
+          {
+            "op": "energy_field_propulsion"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cannonball_12",
+      "name": "Energy Field Propulsion",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cannonball/cards/12.webp",
+      "special": {
+        "text": "In diesem Zug erhältst du für jede Bewegung 1 Angriffsmarker.",
+        "effects": [
+          {
+            "op": "energy_field_propulsion"
+          }
+        ]
+      }
+    }
+  ]
+}

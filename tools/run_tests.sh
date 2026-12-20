@@ -64,6 +64,7 @@ declare -A MARKERS=(
   [wip_features_test]=WIP_FEATURES_OK
   [x_men_test]=X_MEN_OK
   [first_class_test]=FIRST_CLASS_OK
+  [x_force_test]=X_FORCE_OK
   [wip_flow_test]=WIP_FLOW_OK
   [wip_rules_test]=WIP_RULES_OK
 )

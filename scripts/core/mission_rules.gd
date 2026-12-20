@@ -15,6 +15,7 @@ static func defeat_thug(g: GameController, loc_index: int) -> void:
 
 static func _record_defeat_thug(g: GameController, loc_index: int, slot: int) -> void:
 	g.defeated_total += 1
+	g.villain.behaviour.on_thug_defeated(g, loc_index)
 	g._update_hunter_slot(loc_index, slot)
 	if g.turn.get("thug_move_reward", false) and not g.villain.resolving and g.active_hero() != null:
 		g.active_hero().tokens[Sym.MOVE] += 1

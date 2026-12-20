@@ -1,0 +1,151 @@
+{
+  "id": "domino",
+  "name": "Domino",
+  "color": "#b05fa8",
+  "model": "",
+  "texture": "",
+  "description": "Domino",
+  "aliases": [
+    "Neena Thurman"
+  ],
+  "teams": [
+    "X-Force"
+  ],
+  "expansion": "X-Force",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "domino_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/domino/cards/01.webp"
+    },
+    {
+      "id": "domino_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/domino/cards/02.webp"
+    },
+    {
+      "id": "domino_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/domino/cards/03.webp"
+    },
+    {
+      "id": "domino_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/domino/cards/04.webp"
+    },
+    {
+      "id": "domino_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/domino/cards/05.webp"
+    },
+    {
+      "id": "domino_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/domino/cards/06.webp"
+    },
+    {
+      "id": "domino_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/domino/cards/07.webp"
+    },
+    {
+      "id": "domino_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/domino/cards/08.webp"
+    },
+    {
+      "id": "domino_09",
+      "name": "Master Assassin",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/domino/cards/09.webp",
+      "special": {
+        "text": "Drei Angriffe gegen einen einzigen Schurken oder Schergen an deinem Ort.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 3,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "domino_10",
+      "name": "Probability Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/domino/cards/10.webp",
+      "special": {
+        "text": "Ist dies die neueste Karte von Domino in der Storyline, können sich Schurken im nächsten Schurkenzug nicht bewegen.",
+        "effects": [
+          {
+            "op": "probability_manipulation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "domino_11",
+      "name": "Probability Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/domino/cards/11.webp",
+      "special": {
+        "text": "Ist dies die neueste Karte von Domino in der Storyline, können sich Schurken im nächsten Schurkenzug nicht bewegen.",
+        "effects": [
+          {
+            "op": "probability_manipulation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "domino_12",
+      "name": "Probability Manipulation",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/domino/cards/12.webp",
+      "special": {
+        "text": "Ist dies die neueste Karte von Domino in der Storyline, können sich Schurken im nächsten Schurkenzug nicht bewegen.",
+        "effects": [
+          {
+            "op": "probability_manipulation"
+          }
+        ]
+      }
+    }
+  ]
+}

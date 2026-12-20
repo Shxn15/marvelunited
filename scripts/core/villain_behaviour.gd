@@ -224,3 +224,14 @@ func damage_companion(_g: GameController, _companion: VillainCompanion, _amount:
 ## Whether the villain's health reaching 0 wins the match (a pair falls only together).
 func defeat_wins(_g: GameController) -> bool:
 	return true
+
+
+## How many attacks (thug) or heroic actions (civilian) a person token at `loc` costs;
+## `cost` is the printed value with the location's passives.
+func person_cost(_g: GameController, _loc: LocationState, _token: String, cost: int) -> int:
+	return cost
+
+
+## A thug was defeated at `index` (by an action or an effect).
+func on_thug_defeated(_g: GameController, _index: int) -> void:
+	pass

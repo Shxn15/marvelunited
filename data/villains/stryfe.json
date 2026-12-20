@@ -1,0 +1,332 @@
+{
+  "id": "stryfe",
+  "name": "Stryfe",
+  "expansion": "X-Force",
+  "season": "Season 2",
+  "color": "#5bb7e0",
+  "dashboard": "res://assets/textures/stryfe/dashboard.webp",
+  "back": "res://assets/textures/stryfe/back.tres",
+  "description": "Dark Riders: In jedem Heldenzug braucht der erste angegriffene Handlanger zwei Angriffe. Sind alle Orte vollständig mit Handlangern belegt, verliert ihr.",
+  "setup_text": "Dark Riders: In jedem Heldenzug kostet der erste Handlanger zwei Angriffe.",
+  "health": {
+    "2": 5,
+    "3": 9,
+    "4": 12
+  },
+  "threats_before_draw": true,
+  "bam": {
+    "text": "Jeder Held an Stryfes Ort erleidet 1 Schaden. Dann kommt 1 Handlanger an den nächsten Ort im Uhrzeigersinn mit freiem Platz.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "villain",
+        "amount": 1
+      },
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Am nächsten Ort im Uhrzeigersinn mit Zivilisten werden alle Zivilisten zu Handlangern.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "stryfe_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/stryfe/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "stryfe_2",
+      "name": "Psionic Mastery",
+      "art": "res://assets/textures/stryfe/2.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {},
+      "special": {
+        "text": "Bis zum Beginn des nächsten Schurkenzugs gelten alle Spezialeffekte auf Heldenkarten als leer.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "psionic_mastery"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stryfe_3",
+      "name": "Psionic Mastery",
+      "art": "res://assets/textures/stryfe/3.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {},
+      "special": {
+        "text": "Bis zum Beginn des nächsten Schurkenzugs gelten alle Spezialeffekte auf Heldenkarten als leer.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "psionic_mastery"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stryfe_4",
+      "name": "Masterplan 4",
+      "art": "res://assets/textures/stryfe/4.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "stryfe_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/stryfe/5.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "stryfe_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/stryfe/6.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "stryfe_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/stryfe/7.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "stryfe_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/stryfe/8.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "stryfe_9",
+      "name": "Masterplan 9",
+      "art": "res://assets/textures/stryfe/9.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "stryfe_10",
+      "name": "Masterplan 10",
+      "art": "res://assets/textures/stryfe/10.webp",
+      "move": 5,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "stryfe_11",
+      "name": "Telekinesis Mastery",
+      "art": "res://assets/textures/stryfe/11.webp",
+      "movement": "most_heroes",
+      "movement_text": "Zieht im Uhrzeigersinn zum nächsten Ort mit den meisten Helden.",
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held an Stryfes Ort erleidet 2 Schaden.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "villain",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "stryfe_12",
+      "name": "Telekinesis Mastery",
+      "art": "res://assets/textures/stryfe/12.webp",
+      "movement": "most_heroes",
+      "movement_text": "Zieht im Uhrzeigersinn zum nächsten Ort mit den meisten Helden.",
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held an Stryfes Ort erleidet 2 Schaden.",
+        "effects": [
+          {
+            "op": "damage_heroes",
+            "where": "villain",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "forcefields_1",
+      "name": "Forcefields",
+      "art": "res://assets/textures/stryfe/threat1.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, ignoriert Stryfe in jedem Heldenzug 1 Schaden (mehrere Forcefields addieren sich)."
+    },
+    {
+      "id": "forcefields_2",
+      "name": "Forcefields",
+      "art": "res://assets/textures/stryfe/threat2.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, ignoriert Stryfe in jedem Heldenzug 1 Schaden (mehrere Forcefields addieren sich)."
+    },
+    {
+      "id": "forcefields_3",
+      "name": "Forcefields",
+      "art": "res://assets/textures/stryfe/threat3.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, ignoriert Stryfe in jedem Heldenzug 1 Schaden (mehrere Forcefields addieren sich)."
+    },
+    {
+      "id": "legacy_virus_1",
+      "name": "Legacy Virus",
+      "art": "res://assets/textures/stryfe/threat4.webp",
+      "trigger": "hero_starts",
+      "text": "Wer hier den Zug beginnt, wählt: keine Karte ziehen oder 1 Aktionssymbol der gespielten Karte ignorieren.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "legacy_virus"
+        }
+      ]
+    },
+    {
+      "id": "legacy_virus_2",
+      "name": "Legacy Virus",
+      "art": "res://assets/textures/stryfe/threat5.webp",
+      "trigger": "hero_starts",
+      "text": "Wer hier den Zug beginnt, wählt: keine Karte ziehen oder 1 Aktionssymbol der gespielten Karte ignorieren.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "legacy_virus"
+        }
+      ]
+    },
+    {
+      "id": "legacy_virus_3",
+      "name": "Legacy Virus",
+      "art": "res://assets/textures/stryfe/threat6.webp",
+      "trigger": "hero_starts",
+      "text": "Wer hier den Zug beginnt, wählt: keine Karte ziehen oder 1 Aktionssymbol der gespielten Karte ignorieren.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "legacy_virus"
+        }
+      ]
+    }
+  ]
+}

@@ -149,7 +149,7 @@ func _test_blank_specials() -> void:
 func _test_sabretooth() -> void:
 	# Keep the original setup. A changed shuffle can KO the hunted hero before this test starts.
 	var pool: Array = preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
-		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class"])
+		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class","X-Force"])
 	var g := _game("sabretooth", ["wolverine", "beast", "storm"], 7, pool)
 	_settle(g)
 	var rules: VillainBehaviour = g.villain.behaviour
@@ -432,7 +432,7 @@ func _test_blue_team() -> void:
 	assert("Master Geneticist" in hero_game.heroes[0].hand.map(func(c: HeroCard) -> String: return c.name))
 	# The pool of the Blue Team release, so later sets do not change the shuffle.
 	var pool: Array = preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
-		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class"])
+		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class","X-Force"])
 	var g := _game("mister_sinister", ["gambit", "jubilee", "banshee"], 9, pool)
 	_settle(g)
 	var rules: VillainBehaviour = g.villain.behaviour

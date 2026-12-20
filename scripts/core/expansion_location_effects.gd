@@ -1,6 +1,6 @@
 extends RefCounted
 ## Location-specific optional effects. All choices use the controller journal.
-const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two", "gain_token_choice", "strike_anywhere", "nearby_other_draw", "discard_for_delay", "discard_defeat_henchman", "pay_interrogate", "discard_for_tokens", "draw_then_discard", "mojo_show", "civilian_strike", "school_support"]
+const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two", "gain_token_choice", "strike_anywhere", "nearby_other_draw", "discard_for_delay", "discard_defeat_henchman", "pay_interrogate", "discard_for_tokens", "draw_then_discard", "mojo_show", "civilian_strike", "school_support", "discard_token", "exchange_tokens", "must_discard_card"]
 
 
 static func register_into(library: EffectLibrary) -> void:
@@ -96,8 +96,12 @@ static func available(game: GameController, loc: LocationState, hero: HeroState,
 			return not _nearby_drawers(game, hero, loc.index).is_empty()
 		"civilian_strike":
 			return loc.count(Sym.CIVILIAN) > 0 and not _nearby_strikes(game, loc.index).is_empty()
-		"school_support":
+		"school_support", "exchange_tokens":
 			return not _other_heroes(game, hero, true).is_empty()
+		"discard_token":
+			return hero.total_tokens() > 0
+		"must_discard_card":
+			return not hero.hand.is_empty()
 	return true
 
 
@@ -134,6 +138,27 @@ static func _henchmen(game: GameController) -> Array:
 static func _nearby_strikes(game: GameController, here: int) -> Array:
 	var nearby: Array = [here] + game.neighbors(here)
 	return _strike_targets(game).filter(func(o: Dictionary) -> bool: return int(o.location) in nearby)
+
+
+## Adirondack Mountains: pass action tokens either way, one at a time, until done.
+static func _exchange(game: GameController, hero: HeroState, other: HeroState) -> void:
+	var options := []
+	for symbol in Sym.ALL:
+		if int(hero.tokens.get(symbol, 0)) > 0:
+			options.append({"label":"%s-Marker an %s geben" % [Sym.label(symbol), other.name], "value":{"from":hero, "to":other, "symbol":symbol}})
+		if int(other.tokens.get(symbol, 0)) > 0:
+			options.append({"label":"%s-Marker von %s nehmen" % [Sym.label(symbol), other.name], "value":{"from":other, "to":hero, "symbol":symbol}})
+	if options.is_empty():
+		return
+	options.append({"label":"Fertig", "value":{}})
+	game.ask("Aktionsmarker tauschen", options, func(move: Dictionary) -> void:
+		if move.is_empty():
+			return
+		var symbol: String = move.symbol
+		move.from.tokens[symbol] -= 1
+		move.to.tokens[symbol] = int(move.to.tokens.get(symbol, 0)) + 1
+		game.log_msg("  %s gibt %s 1 %s-Marker." % [move.from.name, move.to.name, Sym.label(symbol)])
+		_exchange(game, hero, other), hero, "option")
 
 
 ## Xavier's School: the other hero draws up to 3 cards or takes one action token.
@@ -434,6 +459,21 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 			var strike := func(target: Dictionary):
 				HeroEffects._hit(game, int(target.location), str(target.kind), 1)
 			game.ask("Cape Citadel · Wem 1 Schaden zufügen?", _nearby_strikes(game, here), strike, hero, "option")
+		"must_discard_card":
+			_must_discard(game, hero, game.locations[here].name)
+		"discard_token":
+			var options := []
+			for symbol in Sym.ALL:
+				if int(hero.tokens.get(symbol, 0)) > 0:
+					options.append({"label":Sym.label(symbol) + "-Marker", "value":symbol})
+			game.ask("%s · Welchen Aktionsmarker abgeben?" % game.locations[here].name, options, func(symbol: String) -> void:
+				hero.tokens[symbol] -= 1
+				game.log_msg("  %s gibt 1 %s-Marker ab." % [hero.name, Sym.label(symbol)]), hero, "token")
+		"exchange_tokens":
+			game.ask("Mit wem Aktionsmarker tauschen?", _other_heroes(game, hero, true) + [{"label":"Nicht tauschen", "value":null}],
+				func(other: Variant) -> void:
+					if other is HeroState:
+						_exchange(game, hero, other), hero, "hero")
 		"school_support":
 			game.ask("Welcher Held erhält Unterstützung?", _other_heroes(game, hero, true), func(other: HeroState): _support(game, hero, other), hero, "hero")
 		"nearby_other_draw":

@@ -67,7 +67,7 @@ static func _can_clear_crisis(g: GameController, loc: LocationState, symbol: Str
 
 
 static func _person_cost(g: GameController, loc: LocationState, token: String) -> int:
-	return ActionRules.person_cost(loc, token)
+	return g.villain.behaviour.person_cost(g, loc, token, ActionRules.person_cost(loc, token))
 
 
 static func _can_remove(g: GameController, loc: LocationState, token: String, sym: String, slot: int = -1) -> bool:
