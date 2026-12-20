@@ -1,6 +1,6 @@
 # Marvel United – Storyline Heroes
 
-Wählt zwei bis vier der 71 Helden und spielt am selben Rechner gegen einen von **26 Schurken**. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 77 Helden und spielt am selben Rechner gegen einen von **27 Schurken**. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
@@ -41,6 +41,19 @@ Neun Helden (Wolverine, Beast, Cyclops, Jean Grey, Storm, Professor X und die An
 - **Orte:** Sentinel Space Station, Xavier Institute, Genosha, Hangar Bay, Asteroid M, Muir Island, X-Jet, Weapon X Facility.
 
 Vereinfachungen: Senator Kelly gilt nur für Schaden an seinem Ort als Held (nicht für Heldeneffekte wie *Goddess of Weather*). *Protecting the Weaklings* schützt vor dem Ablegen durch die X-Men-Schurken. Die Marker für Kelly, Hunted und Cerebro sind vorläufige Grafiken.
+
+## X-Men Blue Team (Season 2)
+
+Sechs Helden (Banshee, Gambit, Jubilee, Psylocke, Rogue und Anti-Held Mister Sinister), Mister Sinister als Schurke und vier Orte (Excalibur Lighthouse, The Savage Land, Madripoor, Mojoverse). In der Auswahl stehen sie unter dem Set **X-Men Blue Team** (Team **X-Men**, Mister Sinister als Held unter **Marauders**), in der Galerie unter **Season 2**.
+
+- **Starthand:** Mister Sinister (Held) *Master Geneticist*: Beendet er seinen Zug bei anderen Helden, darf er einen DNA-Marker auf eine ihrer offenen Storyline-Karten legen. *Secret Agenda* gibt einen Marker aus, um den Spezialeffekt dieser Karte zu nutzen; *Master Manipulator* bestimmt die nächste Karte eines anderen Helden.
+- **Banshee, Psylocke** betäuben wie Iceman Schurken oder Schergen (*Stunning Waves*, *Psionic Blast*); Psylockes *Telepathy* entspricht der von Jean Grey.
+- **Gambit:** *Master Thief* (Joker-Marker plus je ein Marker von jedem anderen Helden), *Molecular Acceleration* (Marker ablegen, drei Angriffe am Nachbarort).
+- **Jubilee:** *Explosive Light Blasts* trifft bis zu drei verschiedene Ziele; *Psionic Shields* schützt vor dem nächsten BAM!, das sie treffen würde.
+- **Rogue:** *Ability Absorption* nutzt den Spezialeffekt, *Power Absorption* die Symbole einer offenen Karte eines anderen Helden; die Karte wird am Zugende umgedreht.
+- **Mister Sinister (Schurke, 5/8/11 Leben):** 12 DNA-Proben werden auf die Helden verteilt (Zähler am Sockel). Wer keine mehr hat, hat leere Spezialeffekte. BAM! zieht alle Helden einen Ort näher und nimmt eine Probe; sammelt er 9, verliert ihr. *Genius Geneticist* zieht zum nächsten Helden mit Proben.
+
+Vereinfachung: Bei *Secret Agenda* gewinnt im Spiel das ganze Team (kein Einzelsieg).
 
 ## X-Men Gold Team (Season 2)
 
@@ -265,7 +278,7 @@ tests/master_plan_test.gd Kartenbereiche, Decks, Markerwellen und Überläufe
 tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptszene
 tests/mission_effects_test.gd Schergentreffer, Rettungen und grüner Kartenrand
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
-tests/replay_test.gd     2.202 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
+tests/replay_test.gd     2.265 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
 tests/planner_bot.gd     Planender Test-Bot (probiert Karten und Aktionen aus); planner_bot_test prüft ihn
 tests/balance_report.gd  Balance-Bericht: Siegquoten beider Bots je Schurke und Modus (Ergebnisse in docs/balance.md)
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
@@ -343,7 +356,7 @@ tools/run_tests.sh villains_test sim_test:taskmaster   # einzelne Tests, Argumen
 
 Karten gegen die Originaldrucke: `tests/hero_specials_test.gd` spielt jede der 134 verschiedenen Helden-Spezialfähigkeiten in einer passenden Situation und vergleicht das Ergebnis mit dem gedruckten Kartentext. `python3 tools/check_card_symbols.py` (Pillow) erkennt die Aktionssymbole auf allen Heldenkarten-Scans und meldet jede Abweichung von den Daten. `tests/modes_campaign_test.gd` spielt komplette Infinity-Gauntlet-Kampagnen bis zum Thanos-Finale und Sinister-Six-Partien mit allen Teamgrößen, `tests/solo_mode_test.gd` den Solo-Modus gegen jeden Schurken und `tests/tutorial_test.gd` das Tutorial vom ersten Schritt bis zum Sieg.
 
-Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 2.202 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
+Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 2.265 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
 
 Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.
 

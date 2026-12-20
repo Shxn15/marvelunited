@@ -1,0 +1,345 @@
+{
+  "id": "mister_sinister",
+  "name": "Mister Sinister",
+  "expansion": "X-Men Blue Team",
+  "season": "Season 2",
+  "color": "#c8302b",
+  "dashboard": "res://assets/textures/mister_sinister/dashboard.webp",
+  "dashboard_back": "res://assets/textures/mister_sinister/dashboard_back.webp",
+  "back": "res://assets/textures/mister_sinister/back.webp",
+  "description": "Die Helden teilen sich 12 DNA-Proben. Wer keine mehr hat, hat leere Spezialeffekte. Sammelt Mister Sinister 9 Proben, verliert ihr.",
+  "setup_text": "Die 12 DNA-Proben werden gleichmäßig auf die Helden verteilt.",
+  "health": {
+    "2": 5,
+    "3": 8,
+    "4": 11
+  },
+  "bam": {
+    "text": "Jeder Held geht 1 Ort näher zu Mister Sinister. Dann nimmt er 1 Helden an seinem Ort 1 DNA-Probe ab.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Mister Sinister nimmt 1 Helden an diesem Ort 1 DNA-Probe ab.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "mister_sinister_1",
+      "name": "Mister Sinister",
+      "art": "res://assets/textures/mister_sinister/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_2",
+      "name": "Master Manipulator",
+      "art": "res://assets/textures/mister_sinister/2.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held mit 2 oder mehr Handkarten legt seine Hand ab (ohne K.O.) und zieht 1 Karte weniger nach.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "manipulator"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "mister_sinister_3",
+      "name": "Master Manipulator",
+      "art": "res://assets/textures/mister_sinister/3.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held mit 2 oder mehr Handkarten legt seine Hand ab (ohne K.O.) und zieht 1 Karte weniger nach.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "manipulator"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "mister_sinister_4",
+      "name": "Mister Sinister",
+      "art": "res://assets/textures/mister_sinister/4.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_5",
+      "name": "Mister Sinister",
+      "art": "res://assets/textures/mister_sinister/5.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_6",
+      "name": "Mister Sinister",
+      "art": "res://assets/textures/mister_sinister/6.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_7",
+      "name": "Mister Sinister",
+      "art": "res://assets/textures/mister_sinister/7.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_8",
+      "name": "Mister Sinister",
+      "art": "res://assets/textures/mister_sinister/8.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_9",
+      "name": "Mister Sinister",
+      "art": "res://assets/textures/mister_sinister/9.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_10",
+      "name": "Mister Sinister",
+      "art": "res://assets/textures/mister_sinister/10.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_11",
+      "name": "Genius Geneticist",
+      "art": "res://assets/textures/mister_sinister/11.webp",
+      "move": 0,
+      "bam": false,
+      "movement": "marked",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit einem Helden, der DNA-Proben hat.",
+      "special": {
+        "text": "Mister Sinister nimmt jedem Helden an seinem Ort 1 DNA-Probe ab.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "genius"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_12",
+      "name": "Genius Geneticist",
+      "art": "res://assets/textures/mister_sinister/12.webp",
+      "move": 0,
+      "bam": false,
+      "movement": "marked",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit einem Helden, der DNA-Proben hat.",
+      "special": {
+        "text": "Mister Sinister nimmt jedem Helden an seinem Ort 1 DNA-Probe ab.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "genius"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "sinister_manipulation_1",
+      "name": "Manipulation",
+      "art": "res://assets/textures/mister_sinister/threat1.webp",
+      "trigger": "hero_starts",
+      "text": "Wer hier den Zug beginnt, spielt eine zufällige Heldenkarte.",
+      "passives": [
+        "random_play"
+      ]
+    },
+    {
+      "id": "sinister_morphing_1",
+      "name": "Morphing",
+      "art": "res://assets/textures/mister_sinister/threat2.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, kann Mister Sinister keinen Schaden erleiden.",
+      "passives": [
+        "villain_invulnerable"
+      ]
+    },
+    {
+      "id": "sinister_telepathy_1",
+      "name": "Telepathy",
+      "art": "res://assets/textures/mister_sinister/threat3.webp",
+      "trigger": "hero_starts",
+      "text": "Wer hier den Zug beginnt, hat bis zum Beginn seines nächsten Zuges leere Spezialeffekte.",
+      "passives": [
+        "blank_specials_lasting"
+      ]
+    },
+    {
+      "id": "sinister_manipulation_2",
+      "name": "Manipulation",
+      "art": "res://assets/textures/mister_sinister/threat4.webp",
+      "trigger": "hero_starts",
+      "text": "Wer hier den Zug beginnt, spielt eine zufällige Heldenkarte.",
+      "passives": [
+        "random_play"
+      ]
+    },
+    {
+      "id": "sinister_morphing_2",
+      "name": "Morphing",
+      "art": "res://assets/textures/mister_sinister/threat5.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, kann Mister Sinister keinen Schaden erleiden.",
+      "passives": [
+        "villain_invulnerable"
+      ]
+    },
+    {
+      "id": "sinister_telepathy_2",
+      "name": "Telepathy",
+      "art": "res://assets/textures/mister_sinister/threat6.webp",
+      "trigger": "hero_starts",
+      "text": "Wer hier den Zug beginnt, hat bis zum Beginn seines nächsten Zuges leere Spezialeffekte.",
+      "passives": [
+        "blank_specials_lasting"
+      ]
+    }
+  ]
+}

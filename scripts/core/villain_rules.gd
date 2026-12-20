@@ -17,7 +17,19 @@ static func setup(g: GameController, threats: Array, start: int) -> void:
 		g.log_msg("  " + v.setup_text)
 
 
+## True when `h` ignores the direct effects of the BAM! now resolving (and spends the shield).
+static func bam_shielded(g: GameController, h: HeroState) -> bool:
+	if not g.bam_shield_active or h not in g.bam_shields:
+		return false
+	if h not in g.bam_shield_used:
+		g.bam_shield_used.append(h)
+	g.log_msg("  %s ignoriert die Auswirkungen des BAM!." % h.name)
+	return true
+
+
 static func add_crisis(g: GameController, target: Variant, amount := 1) -> void:
+	if target is HeroState and bam_shielded(g, target):
+		return
 	if target is LocationState:
 		target = g.villain.behaviour.crisis_target(g, target)
 		amount = g.villain.behaviour.location_crisis_amount(g, target, amount)

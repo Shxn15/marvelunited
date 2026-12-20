@@ -6,7 +6,9 @@ const Kit := preload("res://scripts/core/expansion_villain_effects.gd")
 const OPS := ["treat_as_wild", "adjacent_attacks", "major_telekinesis", "swap_previous_story", "double_agent",
 	"protect_weaklings", "charge", "spymaster_nearby", "metamorph", "mind_alteration", "give_other_tokens",
 	"telepathic_swap", "relocate_heroes", "healing_factor", "energy_absorption", "energy_resistance",
-	"fastball_special", "organic_steel_body", "intuitive_genius", "spirit_sight", "cryokinesis"]
+	"fastball_special", "organic_steel_body", "intuitive_genius", "spirit_sight", "cryokinesis",
+	"master_thief", "molecular_acceleration", "explosive_light_blasts", "psionic_shields",
+	"ability_absorption", "power_absorption", "master_geneticist", "secret_agenda", "master_manipulator"]
 
 
 static func check(t: SceneTree, g: GameController, h: HeroState, other: HeroState, card: HeroCard, p: Dictionary) -> String:
@@ -32,7 +34,8 @@ static func check(t: SceneTree, g: GameController, h: HeroState, other: HeroStat
 		"swap_previous_story":
 			t._story(g, other, [Sym.MOVE])
 			t._story(g, other, [Sym.ATTACK])
-			if not t._play(g, card) or g.remaining(Sym.ATTACK) != 0 or g.remaining(Sym.MOVE) != 1:
+			var moves := card.symbols.count(Sym.MOVE) + 1
+			if not t._play(g, card) or g.remaining(Sym.ATTACK) != card.symbols.count(Sym.ATTACK) or g.remaining(Sym.MOVE) != moves:
 				return "Bewegung %d, Angriff %d" % [g.remaining(Sym.MOVE), g.remaining(Sym.ATTACK)]
 		"double_agent":
 			g.locations[1].threat = ThreatCard.from_dict({"id": "fixture", "name": "Fixture", "henchman": true, "health": 3})
@@ -149,6 +152,67 @@ static func check(t: SceneTree, g: GameController, h: HeroState, other: HeroStat
 			g.villain.location = h.location
 			if not t._play(g, card) or g.villain not in g.stunned:
 				return "Schurke nicht betäubt"
+		"master_thief":
+			other.tokens[Sym.MOVE] = 1
+			if not t._play(g, card) or h.tokens[Sym.WILD] != 1 or h.tokens[Sym.MOVE] != 1 or other.tokens[Sym.MOVE] != 0:
+				return "Marker %s" % h.tokens
+		"molecular_acceleration":
+			h.tokens[Sym.HEROIC] = 1
+			t._fill(g, 1, 3)
+			t._prefer = ["heldentat", g.locations[1].name]
+			if not t._play(g, card) or h.tokens[Sym.HEROIC] != 0 or t._thugs(g, 1) != 0:
+				return "Handlanger %d" % t._thugs(g, 1)
+		"explosive_light_blasts":
+			t._fill(g, 0, 3)
+			g.villain.location = 0
+			t._prefer = ["handlanger"]
+			if not t._play(g, card) or t._thugs(g, 0) != 0:
+				return "Handlanger %d" % t._thugs(g, 0)
+		"psionic_shields":
+			if not t._play(g, card) or h not in g.bam_shields:
+				return "kein Schild"
+			var hand := h.hand.size()
+			g.villain.location = h.location
+			g.phase = GameController.Phase.VILLAIN
+			g.trigger_bam(false)
+			t._settle(g)
+			if h.hand.size() != hand or h in g.bam_shields:
+				return "Hand %d/%d" % [h.hand.size(), hand]
+		"ability_absorption":
+			var source := HeroCard.from_dict({"id": "fx", "name": "Fixture", "symbols": [], "special": {"text": "x", "effects": [{"op": "gain_tokens", "tokens": {"wild": 1}}]}}, other.id)
+			g.storyline.append({"type": "hero", "card": source, "hero": other})
+			var entry: Dictionary = g.storyline.back()
+			if not t._play(g, card) or h.tokens[Sym.WILD] != 1:
+				return "Spezialeffekt nicht genutzt"
+			g.perform({"kind": "end_turn", "use_location": false})
+			t._settle(g)
+			if not entry.get("facedown", false):
+				return "Karte nicht umgedreht"
+		"power_absorption":
+			t._story(g, other, [Sym.HEROIC, Sym.HEROIC])
+			t._story(g, other, [Sym.MOVE])
+			t._prefer = ["#1"]
+			if not t._play(g, card) or g.remaining(Sym.HEROIC) < 2:
+				return "Heldentaten %d" % g.remaining(Sym.HEROIC)
+		"master_geneticist":
+			var target: HeroCard = t._story(g, other, [Sym.MOVE])
+			other.location = h.location
+			if not t._play(g, card):
+				return "nicht gespielt"
+			g.perform({"kind": "end_turn", "use_location": false})
+			t._settle(g)
+			if not g.storyline.any(func(e: Dictionary) -> bool: return e.card == target and e.get("dna", false)):
+				return "kein DNA-Marker gelegt"
+		"secret_agenda":
+			var source := HeroCard.from_dict({"id": "fx", "name": "Fixture", "symbols": [], "special": {"text": "x", "effects": [{"op": "gain_tokens", "tokens": {"wild": 1}}]}}, other.id)
+			g.storyline.append({"type": "hero", "card": source, "hero": other, "dna": true})
+			var entry: Dictionary = g.storyline.back()
+			if not t._play(g, card) or h.tokens[Sym.WILD] != 1 or not entry.get("facedown", false) or entry.has("dna"):
+				return "Effekt %d, umgedreht %s" % [h.tokens[Sym.WILD], entry.get("facedown", false)]
+		"master_manipulator":
+			t._prefer = [other.name]
+			if not t._play(g, card) or g.forced_pick.get(other) != h:
+				return "kein Zugriff auf die nächste Karte"
 		_:
 			return "keine Prüfung für " + str(p.op)
 	return ""

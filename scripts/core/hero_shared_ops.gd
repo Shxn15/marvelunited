@@ -12,6 +12,8 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("draw_to_hand_size", _draw_to_hand_size)
 	library.register("split_nearby_attack", _split_nearby_attack)
 	library.register("treat_as_wild", _treat_as_wild, true)
+	library.register("cryokinesis", _cryokinesis)
+	library.register("swap_previous_story", _swap_previous_story)
 
 
 ## Genius Intelligence: this turn the symbols of one kind ("all" = every kind) count as wild.
@@ -115,3 +117,49 @@ static func _split_attack_step(game: GameController, hero: HeroState, indices: A
 		if amount > spent:
 			game._add_steps([_split_attack_step.bind(game, hero, indices, amount - spent)])
 	game.ask("Spezialangriff · Angriffsziel", options, hit, hero, "option")
+
+
+## Cryokinesis, Stunning Waves, Psionic Blast: the villain or a henchman at the hero's
+## location skips its BAM! in the next villain turn (GameState.stunned).
+static func _cryokinesis(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var options := []
+	if game.villain.in_play and game.villain.location == hero.location and game.villain not in game.stunned:
+		options.append({"label":game.villain.name, "value":game.villain})
+	var loc: LocationState = game.locations[hero.location]
+	if loc.has_active_threat() and loc.threat.henchman and loc.threat not in game.stunned:
+		options.append({"label":loc.threat.name, "value":loc.threat})
+	var stun := func(target: Object) -> void:
+		game.stunned.append(target)
+		game.log_msg("  Cryokinesis · %s ist betäubt." % target.name)
+	game.ask("Cryokinesis · Wen betäubst du?", options, stun, hero, "option")
+
+
+## Telepathy: the previous hero card trades places with any other hero card.
+static func _swap_previous_story(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var current: int = game.storyline.find(game.turn.get("entry", {}))
+	var previous := game.previous_hero_entry(current if current >= 0 else game.storyline.size())
+	var from: int = game.storyline.find(previous)
+	if from < 0:
+		game.log_msg("  Telepathy · keine vorherige Heldenkarte.")
+		return
+	var options := []
+	for i in game.storyline.size():
+		var entry: Dictionary = game.storyline[i]
+		if i != from and i != current and entry.type == "hero" and not entry.get("facedown", false):
+			options.append({"label":"#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value":i, "details":entry.card.describe()})
+	if options.is_empty():
+		game.log_msg("  Telepathy · keine andere Heldenkarte in der Storyline.")
+		return
+	var swap := func(i: int) -> void:
+		var before: Array = HeroEffects._shared_symbols(game)
+		var moved: Dictionary = game.storyline[from]
+		game.storyline[from] = game.storyline[i]
+		game.storyline[i] = moved
+		var after: Array = HeroEffects._shared_symbols(game)
+		if game.turn.has("pool"):
+			for symbol in Sym.ALL:
+				game.turn.pool[symbol] = maxi(0, int(game.turn.pool.get(symbol, 0)) + after.count(symbol) - before.count(symbol))
+		game.log_msg("  Telepathy · %s tauscht die vorherige Heldenkarte mit #%d." % [hero.name, i + 1])
+	game.ask("Telepathy · Mit welcher Heldenkarte tauschen?", options, swap, hero, "storyline")

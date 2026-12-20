@@ -281,6 +281,14 @@ func _end_plan() -> void:
 	VillainTurn._end_plan(self)
 
 
+func _forced_card() -> void:
+	HeroTurn.forced_card(self)
+
+
+func _end_bam_shield() -> void:
+	VillainTurn.end_bam_shield(self)
+
+
 func _villain_turn_end() -> void:
 	VillainTurn.villain_turn_end(self)
 

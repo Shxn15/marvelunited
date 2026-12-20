@@ -124,6 +124,12 @@ static func _update_hunter_slot(g: GameController, loc_index: int, slot: int) ->
 ## Kartensymbol vor Joker, erst danach gespeicherte Aktionsmarker verbrauchen.
 static func _pay(g: GameController, sym: String, prefer_wild := false) -> String:
 	g.challenges.observe(g, sym)
+	if sym in [Sym.HEROIC, Sym.ATTACK]:
+		# Heroic and attack actions per location this turn (Mojoverse).
+		var done: Dictionary = g.turn.get("performed_at", {})
+		var here := g.active_hero().location
+		done[here] = int(done.get(here, 0)) + 1
+		g.turn["performed_at"] = done
 	if sym == Sym.ATTACK:
 		g.turn["attack_action_used"] = true
 	return ActionRules.pay(g.turn, g.active_hero().tokens, sym, prefer_wild)

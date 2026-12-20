@@ -1,0 +1,154 @@
+{
+  "id": "jubilee",
+  "name": "Jubilee",
+  "color": "#e8a43a",
+  "model": "",
+  "texture": "",
+  "description": "Jubilee",
+  "aliases": [
+    "Jubilation Lee"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men Blue Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "jubilee_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/01.webp"
+    },
+    {
+      "id": "jubilee_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/02.webp"
+    },
+    {
+      "id": "jubilee_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/03.webp"
+    },
+    {
+      "id": "jubilee_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/04.webp"
+    },
+    {
+      "id": "jubilee_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/05.webp"
+    },
+    {
+      "id": "jubilee_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/06.webp"
+    },
+    {
+      "id": "jubilee_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/07.webp"
+    },
+    {
+      "id": "jubilee_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/08.webp"
+    },
+    {
+      "id": "jubilee_09",
+      "name": "Explosive Light Blasts",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/09.webp",
+      "special": {
+        "text": "Je ein Angriff gegen bis zu drei verschiedene Ziele an deinem Ort.",
+        "effects": [
+          {
+            "op": "explosive_light_blasts",
+            "targets": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "jubilee_10",
+      "name": "Explosive Light Blasts",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/10.webp",
+      "special": {
+        "text": "Je ein Angriff gegen bis zu drei verschiedene Ziele an deinem Ort.",
+        "effects": [
+          {
+            "op": "explosive_light_blasts",
+            "targets": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "jubilee_11",
+      "name": "Psionic Shields",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/11.webp",
+      "special": {
+        "text": "Ignoriere die direkten Auswirkungen des nächsten BAM! des Schurken, das dich treffen würde (andere Helden kann es weiter treffen).",
+        "effects": [
+          {
+            "op": "psionic_shields"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jubilee_12",
+      "name": "Psionic Shields",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/jubilee/cards/12.webp",
+      "special": {
+        "text": "Ignoriere die direkten Auswirkungen des nächsten BAM! des Schurken, das dich treffen würde (andere Helden kann es weiter treffen).",
+        "effects": [
+          {
+            "op": "psionic_shields"
+          }
+        ]
+      }
+    }
+  ],
+  "portrait_frame": "warm"
+}

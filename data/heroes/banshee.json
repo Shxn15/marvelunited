@@ -1,0 +1,166 @@
+{
+  "id": "banshee",
+  "name": "Banshee",
+  "color": "#e3b21f",
+  "model": "",
+  "texture": "",
+  "description": "Banshee",
+  "aliases": [
+    "Sean Cassidy"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men Blue Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "banshee_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/banshee/cards/01.webp"
+    },
+    {
+      "id": "banshee_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/banshee/cards/02.webp"
+    },
+    {
+      "id": "banshee_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/banshee/cards/03.webp"
+    },
+    {
+      "id": "banshee_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/banshee/cards/04.webp"
+    },
+    {
+      "id": "banshee_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/banshee/cards/05.webp"
+    },
+    {
+      "id": "banshee_06",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/banshee/cards/06.webp"
+    },
+    {
+      "id": "banshee_07",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/banshee/cards/07.webp"
+    },
+    {
+      "id": "banshee_08",
+      "name": "Stunning Waves",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/banshee/cards/08.webp",
+      "special": {
+        "text": "Lege einen Betäubt-Marker auf einen Schurken oder Schergen an deinem Ort. Im nächsten Schurkenzug entfällt sein BAM! und der Marker wird abgelegt.",
+        "effects": [
+          {
+            "op": "cryokinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "banshee_09",
+      "name": "Stunning Waves",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/banshee/cards/09.webp",
+      "special": {
+        "text": "Lege einen Betäubt-Marker auf einen Schurken oder Schergen an deinem Ort. Im nächsten Schurkenzug entfällt sein BAM! und der Marker wird abgelegt.",
+        "effects": [
+          {
+            "op": "cryokinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "banshee_10",
+      "name": "Sonic Blasts",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/banshee/cards/10.webp",
+      "special": {
+        "text": "Führe zwei Angriffe an einem benachbarten Ort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "where": "choose_adjacent",
+            "title": "Sonic Blasts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "banshee_11",
+      "name": "Sonic Blasts",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/banshee/cards/11.webp",
+      "special": {
+        "text": "Führe zwei Angriffe an einem benachbarten Ort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "where": "choose_adjacent",
+            "title": "Sonic Blasts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "banshee_12",
+      "name": "Sonic Blasts",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/banshee/cards/12.webp",
+      "special": {
+        "text": "Führe zwei Angriffe an einem benachbarten Ort aus.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "where": "choose_adjacent",
+            "title": "Sonic Blasts"
+          }
+        ]
+      }
+    }
+  ]
+}

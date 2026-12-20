@@ -1,0 +1,176 @@
+{
+  "id": "mister_sinister_hero",
+  "name": "Mister Sinister",
+  "color": "#c8302b",
+  "model": "",
+  "texture": "",
+  "description": "Mister Sinister",
+  "aliases": [
+    "Nathaniel Essex"
+  ],
+  "teams": [
+    "Marauders"
+  ],
+  "expansion": "X-Men Blue Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "mister_sinister_hero_01",
+      "name": "Master Geneticist",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/01.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt: Beendest du deinen Zug an einem Ort mit anderen Helden, darfst du 1 DNA-Marker auf eine ihrer offenen Karten in der Storyline ohne DNA-Marker legen.",
+        "effects": [
+          {
+            "op": "master_geneticist"
+          }
+        ]
+      },
+      "starting_hand": true
+    },
+    {
+      "id": "mister_sinister_hero_02",
+      "name": "Secret Agenda",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/02.webp",
+      "special": {
+        "text": "Entferne 1 DNA-Marker von einer offenen Heldenkarte, um ihren Spezialeffekt zu nutzen. Dann wird sie umgedreht. Gewinnen die Helden in diesem Zug, gewinnst nur du.",
+        "effects": [
+          {
+            "op": "secret_agenda"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_hero_03",
+      "name": "Secret Agenda",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/03.webp",
+      "special": {
+        "text": "Entferne 1 DNA-Marker von einer offenen Heldenkarte, um ihren Spezialeffekt zu nutzen. Dann wird sie umgedreht. Gewinnen die Helden in diesem Zug, gewinnst nur du.",
+        "effects": [
+          {
+            "op": "secret_agenda"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_hero_04",
+      "name": "Secret Agenda",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/04.webp",
+      "special": {
+        "text": "Entferne 1 DNA-Marker von einer offenen Heldenkarte, um ihren Spezialeffekt zu nutzen. Dann wird sie umgedreht. Gewinnen die Helden in diesem Zug, gewinnst nur du.",
+        "effects": [
+          {
+            "op": "secret_agenda"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_hero_05",
+      "name": "Master Manipulator",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/05.webp",
+      "special": {
+        "text": "Wähle einen anderen Helden. In seinem nächsten Zug bestimmst du, welche Karte er in die Storyline spielt (auch wenn er zufällig spielen müsste).",
+        "effects": [
+          {
+            "op": "master_manipulator"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_hero_06",
+      "name": "Master Manipulator",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/06.webp",
+      "special": {
+        "text": "Wähle einen anderen Helden. In seinem nächsten Zug bestimmst du, welche Karte er in die Storyline spielt (auch wenn er zufällig spielen müsste).",
+        "effects": [
+          {
+            "op": "master_manipulator"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_hero_07",
+      "name": "Master Manipulator",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/07.webp",
+      "special": {
+        "text": "Wähle einen anderen Helden. In seinem nächsten Zug bestimmst du, welche Karte er in die Storyline spielt (auch wenn er zufällig spielen müsste).",
+        "effects": [
+          {
+            "op": "master_manipulator"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_sinister_hero_08",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/08.webp"
+    },
+    {
+      "id": "mister_sinister_hero_09",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/09.webp"
+    },
+    {
+      "id": "mister_sinister_hero_10",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/10.webp"
+    },
+    {
+      "id": "mister_sinister_hero_11",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/11.webp"
+    },
+    {
+      "id": "mister_sinister_hero_12",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_sinister_hero/cards/12.webp"
+    }
+  ],
+  "portrait_frame": "warm"
+}

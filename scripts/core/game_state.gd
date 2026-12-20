@@ -49,6 +49,13 @@ var next_spawn_block := -1
 var effect_location := -1
 ## Villains and henchmen (ThreatCard) whose BAM! the next villain turn skips (Stunned).
 var stunned: Array = []
+## Heroes whose next card another hero chooses: {target HeroState: chooser HeroState}.
+var forced_pick: Dictionary = {}
+## Heroes who ignore the direct effects of the next villain BAM! that would affect them;
+## bam_shield_active while such a BAM! resolves, bam_shield_used who were spared by it.
+var bam_shields: Array = []
+var bam_shield_active := false
+var bam_shield_used: Array = []
 var plan_spawn_block := -1
 var next_psionic_field := false
 var next_bam_cancel := false
@@ -161,9 +168,9 @@ func can_damage_villain() -> bool:
 ## Special effects on hero cards count as blank: on the active hero's tile ("blank_specials",
 ## checked when the card is played) or by a villain rule (also lasting storyline effects).
 func specials_blank(hero: HeroState = null) -> bool:
-	if villain.behaviour.blocks_specials(self):
-		return true
 	var h := hero if hero != null else active_hero()
+	if villain.behaviour.blocks_specials(self, h) or (h != null and h.specials_blanked):
+		return true
 	return h != null and phase in [Phase.HERO_PLAY, Phase.HERO_ACTIONS] and h == active_hero() \
 		and locations[h.location].has_passive("blank_specials")
 

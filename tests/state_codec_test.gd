@@ -47,6 +47,9 @@ func _init() -> void:
 	assert(not StateCodec.decode(fresh, {"version": StateCodec.VERSION + 1, "objects": [], "containers": []}))
 	assert(not StateCodec.decode(fresh, {"version": StateCodec.VERSION, "objects": [{}, {"script": "res://missing.gd"}], "containers": []}))
 	assert(str(fresh.log_lines) + str(fresh.heroes.map(func(h: HeroState) -> int: return h.hand.size())) == before)
+	# A waiting choice's callback holds its table: release both.
+	busy.abandon()
+	fresh.abandon()
 	_choice_point(db, original)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	print("%d matches restored identically" % checked)

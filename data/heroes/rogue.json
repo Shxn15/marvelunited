@@ -1,0 +1,149 @@
+{
+  "id": "rogue",
+  "name": "Rogue",
+  "color": "#3f8f4a",
+  "model": "",
+  "texture": "",
+  "description": "Rogue",
+  "aliases": [
+    "Anna Marie"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men Blue Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "rogue_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/rogue/cards/01.webp"
+    },
+    {
+      "id": "rogue_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/rogue/cards/02.webp"
+    },
+    {
+      "id": "rogue_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/rogue/cards/03.webp"
+    },
+    {
+      "id": "rogue_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/rogue/cards/04.webp"
+    },
+    {
+      "id": "rogue_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/rogue/cards/05.webp"
+    },
+    {
+      "id": "rogue_06",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/rogue/cards/06.webp"
+    },
+    {
+      "id": "rogue_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/rogue/cards/07.webp"
+    },
+    {
+      "id": "rogue_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/rogue/cards/08.webp"
+    },
+    {
+      "id": "rogue_09",
+      "name": "Ability Absorption",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/rogue/cards/09.webp",
+      "special": {
+        "text": "Nutze den Spezialeffekt einer offenen Karte eines anderen Helden in der Storyline. Am Ende deines Zuges wird diese Karte umgedreht.",
+        "effects": [
+          {
+            "op": "ability_absorption"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rogue_10",
+      "name": "Power Absorption",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/rogue/cards/10.webp",
+      "special": {
+        "text": "Nutze die Aktionssymbole unten auf einer offenen Karte eines anderen Helden in der Storyline. Am Ende deines Zuges wird diese Karte umgedreht.",
+        "effects": [
+          {
+            "op": "power_absorption"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rogue_11",
+      "name": "Ability Absorption",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/rogue/cards/11.webp",
+      "special": {
+        "text": "Nutze den Spezialeffekt einer offenen Karte eines anderen Helden in der Storyline. Am Ende deines Zuges wird diese Karte umgedreht.",
+        "effects": [
+          {
+            "op": "ability_absorption"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rogue_12",
+      "name": "Power Absorption",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/rogue/cards/12.webp",
+      "special": {
+        "text": "Nutze die Aktionssymbole unten auf einer offenen Karte eines anderen Helden in der Storyline. Am Ende deines Zuges wird diese Karte umgedreht.",
+        "effects": [
+          {
+            "op": "power_absorption"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Location-specific optional effects. All choices use the controller journal.
-const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two", "gain_token_choice", "strike_anywhere", "nearby_other_draw", "discard_for_delay", "discard_defeat_henchman"]
+const OPS := ["gather_heroes", "cycle_hand", "draw_if_low", "add_people", "location_move_other", "move_group", "location_attack", "bridge_rescue", "trade_token_draw", "free_threat_token", "sacrifice_for_threat", "discard_for_attack", "wild_per_hero", "move_thanos", "swap_two_story_cards", "trade_token_two", "gain_token_choice", "strike_anywhere", "nearby_other_draw", "discard_for_delay", "discard_defeat_henchman", "pay_interrogate", "discard_for_tokens", "draw_then_discard", "mojo_show"]
 
 
 static func register_into(library: EffectLibrary) -> void:
@@ -70,6 +70,14 @@ static func available(game: GameController, loc: LocationState, hero: HeroState,
 			return hero.hand.size() >= int(effect.get("amount", 2))
 		"discard_defeat_henchman":
 			return not hero.hand.is_empty() and not _henchmen(game).is_empty()
+		"pay_interrogate":
+			return (not hero.hand.is_empty() or hero.total_tokens() > 0) and game._has_normal_plans()
+		"discard_for_tokens":
+			return not hero.hand.is_empty()
+		"draw_then_discard":
+			return not hero.hand.is_empty() or not hero.deck.is_empty()
+		"mojo_show":
+			return _performed(game, loc.index) >= int(effect.get("needed", 3)) or not hero.hand.is_empty()
 		"free_threat_token":
 			return (not effect.get("discard", false) or not hero.hand.is_empty()) and (not _threats(game, true).is_empty() or (not effect.get("discard", false) and Sym.ACTIONS.any(game.gauntlet.needs)))
 		"sacrifice_for_threat":
@@ -85,6 +93,18 @@ static func available(game: GameController, loc: LocationState, hero: HeroState,
 		"nearby_other_draw":
 			return not _nearby_drawers(game, hero, loc.index).is_empty()
 	return true
+
+
+## Heroic and attack actions the active hero paid at `index` this turn (HeroActions._pay).
+static func _performed(game: GameController, index: int) -> int:
+	return int(game.turn.get("performed_at", {}).get(index, 0))
+
+
+## A hand card that must go under the deck (no option to decline).
+static func _must_discard(game: GameController, hero: HeroState, title: String) -> void:
+	if hero.hand.is_empty():
+		return
+	game.ask(title + " · Handkarte unter das Deck legen", _hand_options(hero), func(i: int): _discard(game, hero, i), hero, "option")
 
 
 ## Action tokens of the kinds in `kinds` the hero holds.
@@ -287,6 +307,37 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 			game.ask("Wo einen Zivilisten hinzufügen?", _places(game, -1, true), add, hero, "location")
 		"trade_token_draw", "trade_token_two":
 			_trade(game, hero, op == "trade_token_draw", p.get("pay", Sym.ALL))
+		"pay_interrogate":
+			var options := []
+			if not hero.hand.is_empty():
+				options.append({"label":"Handkarte unter das Deck legen", "value":"card"})
+			for s in Sym.ALL:
+				if int(hero.tokens.get(s, 0)) > 0:
+					options.append({"label":"%s-Marker abgeben" % Sym.label(s), "value":s})
+			options.append({"label":"Nicht nutzen", "value":""})
+			var peek := func() -> void: game.queue_effects([{"op":"interrogate"}], ctx)
+			var pay := func(how: String):
+				if how == "card":
+					_pay_cards(game, hero, 1, peek, false)
+				elif not how.is_empty():
+					hero.tokens[how] -= 1
+					game.log_msg("  %s gibt einen %s-Marker ab." % [hero.name, Sym.label(how)])
+					peek.call()
+			game.ask("Excalibur Lighthouse · Wie bezahlst du?", options, pay, hero, "option")
+		"discard_for_tokens":
+			var tokens: Dictionary = p.get("tokens", {})
+			_pay_cards(game, hero, 1, func() -> void:
+				for s in tokens:
+					_gain(game, hero, s, int(tokens[s])))
+		"draw_then_discard":
+			if hero.draw_cards(1) > 0:
+				game.log_msg("  %s zieht 1 Karte." % hero.name)
+			_must_discard(game, hero, game.locations[here].name)
+		"mojo_show":
+			if _performed(game, here) >= int(p.get("needed", 3)):
+				_gain(game, hero, Sym.WILD)
+			else:
+				_must_discard(game, hero, game.locations[here].name)
 		"discard_for_delay":
 			_pay_cards(game, hero, int(p.get("amount", 2)), func() -> void:
 				game.villain_delay += 1

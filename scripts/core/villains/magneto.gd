@@ -60,7 +60,7 @@ func on_villain_turn(g: GameController) -> void:
 	g.place_token(opposite, Sym.CIVILIAN)
 
 
-func blocks_specials(_g: GameController) -> bool:
+func blocks_specials(_g: GameController, _hero: HeroState) -> bool:
 	return helmet
 
 

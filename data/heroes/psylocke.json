@@ -1,0 +1,151 @@
+{
+  "id": "psylocke",
+  "name": "Psylocke",
+  "color": "#8a4fb8",
+  "model": "",
+  "texture": "",
+  "description": "Psylocke",
+  "aliases": [
+    "Betsy Braddock"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men Blue Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "psylocke_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/01.webp"
+    },
+    {
+      "id": "psylocke_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/02.webp"
+    },
+    {
+      "id": "psylocke_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/03.webp"
+    },
+    {
+      "id": "psylocke_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/04.webp"
+    },
+    {
+      "id": "psylocke_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/05.webp"
+    },
+    {
+      "id": "psylocke_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/06.webp"
+    },
+    {
+      "id": "psylocke_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/07.webp"
+    },
+    {
+      "id": "psylocke_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/08.webp"
+    },
+    {
+      "id": "psylocke_09",
+      "name": "Telepathy",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/09.webp",
+      "special": {
+        "text": "Tausche die vorherige Heldenkarte in der Storyline mit einer beliebigen anderen Heldenkarte in der Storyline.",
+        "effects": [
+          {
+            "op": "swap_previous_story"
+          }
+        ]
+      }
+    },
+    {
+      "id": "psylocke_10",
+      "name": "Telepathy",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/10.webp",
+      "special": {
+        "text": "Tausche die vorherige Heldenkarte in der Storyline mit einer beliebigen anderen Heldenkarte in der Storyline.",
+        "effects": [
+          {
+            "op": "swap_previous_story"
+          }
+        ]
+      }
+    },
+    {
+      "id": "psylocke_11",
+      "name": "Psionic Blast",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/11.webp",
+      "special": {
+        "text": "Lege einen Betäubt-Marker auf einen Schurken oder Schergen an deinem Ort. Im nächsten Schurkenzug entfällt sein BAM! und der Marker wird abgelegt.",
+        "effects": [
+          {
+            "op": "cryokinesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "psylocke_12",
+      "name": "Psionic Blast",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/psylocke/cards/12.webp",
+      "special": {
+        "text": "Lege einen Betäubt-Marker auf einen Schurken oder Schergen an deinem Ort. Im nächsten Schurkenzug entfällt sein BAM! und der Marker wird abgelegt.",
+        "effects": [
+          {
+            "op": "cryokinesis"
+          }
+        ]
+      }
+    }
+  ]
+}

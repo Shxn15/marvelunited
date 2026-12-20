@@ -8,6 +8,7 @@ extends RefCounted
 
 const RULES := {
 	"blank_specials": "Wer hier den Zug beginnt, spielt seine Karte ohne Spezialeffekt (hero_turn, game_state).",
+	"blank_specials_lasting": "Wer hier den Zug beginnt, hat bis zum nächsten eigenen Zug leere Spezialeffekte (hero_turn, game_state).",
 	"block_civilian": "Gerettete Zivilisten zählen nicht für die Mission (mission_rules).",
 	"block_thug": "Besiegte Handlanger zählen nicht für die Mission (mission_rules).",
 	"broken_illusion": "Erst mit dieser Bedrohung kann Mysterio Schaden erleiden (villains/mysterio.gd).",
@@ -37,6 +38,7 @@ const RULES := {
 	"no_sharing": "Symbole der vorigen Karte werden nicht geteilt (hero_turn).",
 	"no_win": "Der Schurke kann nicht besiegt werden (game_controller, mission_rules).",
 	"protect_henchmen": "Schergen können nicht angegriffen werden (game_state).",
+	"random_play": "Wer hier den Zug beginnt, spielt eine zufällige Karte (hero_turn).",
 	"sandstorm": "Sandman kann je nach Storyline keinen Schaden erleiden (villains/sandman.gd).",
 	"super_tough": "Der erste Treffer pro Zug entfällt (mission_rules).",
 	"time_army": "Zugende an einem Ort mit Handlangern: 1 Schaden (villain_rules).",

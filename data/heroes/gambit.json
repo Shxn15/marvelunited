@@ -1,0 +1,153 @@
+{
+  "id": "gambit",
+  "name": "Gambit",
+  "color": "#d94a6e",
+  "model": "",
+  "texture": "",
+  "description": "Gambit",
+  "aliases": [
+    "Remy LeBeau"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "expansion": "X-Men Blue Team",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "gambit_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/gambit/cards/01.webp"
+    },
+    {
+      "id": "gambit_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/gambit/cards/02.webp"
+    },
+    {
+      "id": "gambit_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/gambit/cards/03.webp"
+    },
+    {
+      "id": "gambit_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/gambit/cards/04.webp"
+    },
+    {
+      "id": "gambit_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/gambit/cards/05.webp"
+    },
+    {
+      "id": "gambit_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/gambit/cards/06.webp"
+    },
+    {
+      "id": "gambit_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/gambit/cards/07.webp"
+    },
+    {
+      "id": "gambit_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/gambit/cards/08.webp"
+    },
+    {
+      "id": "gambit_09",
+      "name": "Master Thief",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/gambit/cards/09.webp",
+      "special": {
+        "text": "Erhalte 1 Joker-Marker und nimm jedem anderen Helden 1 Aktionsmarker deiner Wahl ab.",
+        "effects": [
+          {
+            "op": "master_thief"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gambit_10",
+      "name": "Master Thief",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/gambit/cards/10.webp",
+      "special": {
+        "text": "Erhalte 1 Joker-Marker und nimm jedem anderen Helden 1 Aktionsmarker deiner Wahl ab.",
+        "effects": [
+          {
+            "op": "master_thief"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gambit_11",
+      "name": "Molecular Acceleration",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/gambit/cards/11.webp",
+      "special": {
+        "text": "Lege einen beliebigen Aktionsmarker ab, um drei Angriffe an einem benachbarten Ort auszuführen.",
+        "effects": [
+          {
+            "op": "molecular_acceleration"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gambit_12",
+      "name": "Molecular Acceleration",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/gambit/cards/12.webp",
+      "special": {
+        "text": "Lege einen beliebigen Aktionsmarker ab, um drei Angriffe an einem benachbarten Ort auszuführen.",
+        "effects": [
+          {
+            "op": "molecular_acceleration"
+          }
+        ]
+      }
+    }
+  ],
+  "portrait_frame": "warm"
+}

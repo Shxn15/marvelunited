@@ -1,0 +1,89 @@
+[
+  {
+    "id": "excalibur_lighthouse",
+    "name": "Excalibur Lighthouse",
+    "expansion": "X-Men Blue Team",
+    "season": "Season 2",
+    "slots": 3,
+    "start": [
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/excalibur_lighthouse.webp",
+    "end_of_turn": {
+      "text": "Lege 1 Handkarte unter dein Deck oder gib 1 Aktionsmarker ab, um die oberste Masterplan-Karte anzusehen. Du darfst sie unter das Deck legen.",
+      "effects": [
+        {
+          "op": "pay_interrogate"
+        }
+      ]
+    }
+  },
+  {
+    "id": "savage_land",
+    "name": "The Savage Land",
+    "expansion": "X-Men Blue Team",
+    "season": "Season 2",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/savage_land.webp",
+    "end_of_turn": {
+      "text": "Lege 1 Handkarte unter dein Deck und erhalte 1 Angriffs- und 1 Bewegungsmarker.",
+      "effects": [
+        {
+          "op": "discard_for_tokens",
+          "tokens": {
+            "attack": 1,
+            "move": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "madripoor",
+    "name": "Madripoor",
+    "expansion": "X-Men Blue Team",
+    "season": "Season 2",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/madripoor.webp",
+    "end_of_turn": {
+      "text": "Ziehe 1 Karte (falls möglich). Dann musst du 1 Handkarte unter dein Deck legen.",
+      "effects": [
+        {
+          "op": "draw_then_discard"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mojoverse",
+    "name": "Mojoverse",
+    "expansion": "X-Men Blue Team",
+    "season": "Season 2",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/mojoverse.webp",
+    "end_of_turn": {
+      "text": "Hast du hier in diesem Zug 3 oder mehr Heldentaten/Angriffe ausgeführt, erhältst du 1 Joker-Marker. Sonst musst du 1 Handkarte unter dein Deck legen.",
+      "effects": [
+        {
+          "op": "mojo_show",
+          "needed": 3
+        }
+      ]
+    }
+  }
+]

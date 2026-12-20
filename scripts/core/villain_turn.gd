@@ -192,6 +192,9 @@ static func _villain_bam(g: GameController, card: MasterPlanCard) -> void:
 
 
 static func trigger_bam(g: GameController, include_threats: bool) -> void:
+	var shielded := not g.bam_shields.is_empty() and not g.bam_shield_active
+	if shielded:
+		g.bam_shield_active = true
 	if stunned(g, g.villain):
 		g.log_msg("  %s ist betäubt: das BAM! entfällt." % g.villain.name)
 	else:
@@ -209,6 +212,16 @@ static func trigger_bam(g: GameController, include_threats: bool) -> void:
 					continue
 				g.log_msg("  BAM! auf Bedrohung \"%s\" (%s)." % [loc.threat.name, loc.name])
 				g._add_steps([g._trigger_threat.bind(loc)])
+	if shielded:
+		g._add_steps([g._end_bam_shield])
+
+
+## After the BAM! that met a shield: the heroes it spared lose their shield.
+static func end_bam_shield(g: GameController) -> void:
+	g.bam_shield_active = false
+	for h in g.bam_shield_used:
+		g.bam_shields.erase(h)
+	g.bam_shield_used.clear()
 
 
 ## A Stunned villain or henchman skips its BAM! during the villain turn.

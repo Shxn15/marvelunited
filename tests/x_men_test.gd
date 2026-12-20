@@ -22,6 +22,7 @@ func _init() -> void:
 	_test_mystique()
 	_test_locations()
 	_test_gold_team()
+	_test_blue_team()
 	for g: GameController in games:
 		g.abandon()
 	games.clear()
@@ -418,3 +419,84 @@ func _test_gold_team() -> void:
 	_settle(g, [target.name, "·"])
 	assert(not target.has_active_threat())
 	assert(g.missions.filter(func(m: Dictionary) -> bool: return m.counter == "threat")[0].progress == threats)
+
+
+## X-Men Blue Team: Mister Sinister (villain and hero) and the new locations.
+func _test_blue_team() -> void:
+	for id in ["banshee", "gambit", "jubilee", "psylocke", "rogue", "mister_sinister_hero"]:
+		assert(db.heroes[id].expansion == "X-Men Blue Team" and db.heroes[id].season == "Season 2", id)
+	var hero_game := _game("ultron", ["mister_sinister_hero", "rogue"], 4)
+	assert("Master Geneticist" in hero_game.heroes[0].hand.map(func(c: HeroCard) -> String: return c.name))
+	var g := _game("mister_sinister", ["gambit", "jubilee", "banshee"], 9)
+	_settle(g)
+	var rules: VillainBehaviour = g.villain.behaviour
+	for hero: HeroState in g.heroes:
+		assert(rules.samples(hero) == 4, "12 samples shared by three heroes")
+	# A hero without DNA samples has blank specials.
+	var h: HeroState = g.heroes[0]
+	rules.dna[h] = 0
+	assert(g.specials_blank(h) and not g.specials_blank(g.heroes[1]))
+	rules.dna[h] = 2
+	# BAM!: everyone steps one location closer, then one sample is taken there.
+	_reset_heroes(g)
+	g.villain.location = 0
+	h.location = 2
+	g.heroes[1].location = 5
+	g.heroes[2].location = 0
+	var before: int = rules.collected
+	rules.effect(g, "bam", {})
+	_settle(g)
+	assert(h.location == 1 and g.heroes[1].location == 0 and g.heroes[2].location == 0)
+	assert(rules.collected == before + 1)
+	# Nine samples: the heroes lose.
+	rules.collected = 8
+	rules.dna[g.heroes[2]] = 1
+	rules.take(g, g.heroes[2])
+	assert(g.game_over and not g.won)
+	# Telepathy threat: specials stay blank until the hero's next turn.
+	g = _game("mister_sinister", ["gambit", "jubilee"], 11)
+	_settle(g)
+	_to_play(g)
+	var active := g.active_hero()
+	assert(not active.specials_blanked or g.locations[active.location].has_passive("blank_specials_lasting"))
+	# Master Manipulator (hero): the chooser picks the other hero's next card.
+	g.forced_pick[g.heroes[(g.current_hero + 1) % 2]] = active
+	g.perform({"kind": "play", "index": 0})
+	_settle(g)
+	_to_play(g)
+	assert(g.forced_pick.is_empty())
+	# Locations.
+	g = _game("ultron", ["gambit", "jubilee"], 7, ["excalibur_lighthouse", "savage_land", "madripoor", "mojoverse", "genosha", "x_jet"])
+	_settle(g)
+	_reset_heroes(g)
+	var by_id := {}
+	for loc: LocationState in g.locations:
+		by_id[loc.id] = loc
+		loc.threat = null
+	h = g.heroes[0]
+	var savage: LocationState = by_id.savage_land
+	h.location = savage.index
+	var tokens: int = h.total_tokens()
+	g.queue_effects(savage.end_of_turn_effects, {"hero": h, "location": h.location})
+	_settle(g, ["·"])
+	assert(h.total_tokens() == tokens + 2 and h.tokens[Sym.ATTACK] >= 1 and h.tokens[Sym.MOVE] >= 1)
+	var madripoor: LocationState = by_id.madripoor
+	h.location = madripoor.index
+	var hand: int = h.hand.size()
+	var deck: int = h.deck.size()
+	g.queue_effects(madripoor.end_of_turn_effects, {"hero": h, "location": h.location})
+	_settle(g)
+	assert(h.hand.size() == hand and h.deck.size() == deck)
+	var mojo: LocationState = by_id.mojoverse
+	h.location = mojo.index
+	g.turn = {"performed_at": {mojo.index: 3}}
+	var wild: int = h.tokens[Sym.WILD]
+	g.queue_effects(mojo.end_of_turn_effects, {"hero": h, "location": h.location})
+	_settle(g)
+	assert(h.tokens[Sym.WILD] == wild + 1)
+	g.turn = {}
+	hand = h.hand.size()
+	g.queue_effects(mojo.end_of_turn_effects, {"hero": h, "location": h.location})
+	_settle(g)
+	assert(h.hand.size() == hand - 1)
+	g.turn = {}

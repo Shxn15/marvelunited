@@ -136,8 +136,9 @@ func on_villain_turn(_g: GameController) -> void:
 	pass
 
 
-## Special effects on hero cards count as blank (the played card and lasting ones).
-func blocks_specials(_g: GameController) -> bool:
+## Special effects on the cards of `hero` count as blank (the played card and lasting
+## ones); `hero` may be null when no hero is meant.
+func blocks_specials(_g: GameController, _hero: HeroState) -> bool:
 	return false
 
 
@@ -157,7 +158,7 @@ func on_hero_moved(_g: GameController, _hero: HeroState, _origin: int, _destinat
 
 
 ## Markers the board shows: [{"location": index, "art": token name}] on a tile or
-## [{"hero": index, "art": token name}] on a pawn (assets/textures/tokens/<art>.svg).
+## [{"hero": index, "art": token name, "amount": optional label}] on a pawn (assets/textures/tokens/<art>.svg).
 func board_markers(_g: GameController) -> Array:
 	return []
 
