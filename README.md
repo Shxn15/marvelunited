@@ -132,7 +132,7 @@ Ant-Man, Black Widow, Captain America, Captain Marvel, Hulk, Iron Man und Wasp b
 
 ## Starten
 
-1. Godot **4.3** (oder neuer) installieren.
+1. Godot **4.8** installieren.
 2. In Godot den Ordner als Projekt importieren (`project.godot`) und F5 drücken.
 
 ### Steuerung
@@ -386,7 +386,7 @@ tools/run_tests.sh villains_test sim_test:taskmaster   # einzelne Tests, Argumen
 
 Karten gegen die Originaldrucke: `tests/hero_specials_test.gd` spielt jede der 134 verschiedenen Helden-Spezialfähigkeiten in einer passenden Situation und vergleicht das Ergebnis mit dem gedruckten Kartentext. `python3 tools/check_card_symbols.py` (Pillow) erkennt die Aktionssymbole auf allen Heldenkarten-Scans und meldet jede Abweichung von den Daten. `tests/modes_campaign_test.gd` spielt komplette Infinity-Gauntlet-Kampagnen bis zum Thanos-Finale und Sinister-Six-Partien mit allen Teamgrößen, `tests/solo_mode_test.gd` den Solo-Modus gegen jeden Schurken und `tests/tutorial_test.gd` das Tutorial vom ersten Schritt bis zum Sieg.
 
-Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 2.265 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript bei jedem Push auf `codex/code-cleanup` und bei jedem Pull Request aus.
+Das Skript prüft pro Test die Erfolgsmeldung und bricht bei Skriptfehlern ab. `tests/replay_test.gd` spielt 2.634 Bot-Partien mit festen Startwerten nach und vergleicht sie Zug für Zug mit `tests/replay_expected.txt`; so fällt jede unbeabsichtigte Änderung am Spielablauf auf. `python3 tools/check_code.py` prüft vorab die Code-Regeln (typisierte Funktionen, jeder Test in der Pipeline eingetragen). Die Logs landen in `build/test-logs/`. Die Windows-Pipeline führt dasselbe Skript aus, startet aber nur von Hand (Actions → Windows Build → Run workflow).
 
 Für einen reproduzierbaren Screenshot in einem grafischen Godot-Fenster kann ein Seed als letztes Argument übergeben werden. Für die Nahansichten ersetze `board` durch `heroes`, `villain` oder `dashboard`.
 

@@ -4,7 +4,7 @@
 #
 # Usage:   tools/run_tests.sh [test ...]      e.g. tools/run_tests.sh sim_test board_test
 #          A test name may carry user arguments after a colon: sim_test:red_skull
-# Env:     GODOT    Godot 4.3 executable (default: godot)
+# Env:     GODOT    Godot 4.8 executable (default: godot)
 #          LOG_DIR  folder for one log per test (default: build/test-logs)
 set -uo pipefail
 cd "$(dirname "$0")/.."

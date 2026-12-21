@@ -1,12 +1,8 @@
 name: Windows Build
 
+# Only by hand (Actions > Windows Build > Run workflow): changes reach the owner's PC
+# through the MU Studio sync, a build is needed only for an EXE to pass on.
 on:
-  push:
-    branches:
-      - codex/code-cleanup
-  pull_request:
-    branches:
-      - codex/code-cleanup
   workflow_dispatch:
 
 permissions:
@@ -23,8 +19,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      GODOT_VERSION: '4.3-stable'
-      GODOT_TEMPLATE_VERSION: '4.3.stable'
+      GODOT_VERSION: '4.8-stable'
+      GODOT_TEMPLATE_VERSION: '4.8.stable'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -104,4 +100,4 @@ jobs:
           name: Marvel-United-Windows-x64
           path: build/windows/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 2

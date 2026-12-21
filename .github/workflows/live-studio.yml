@@ -1,16 +1,7 @@
 name: MU Studio on Windows
+# Only by hand: run it after changes to the sync, the plugin or Live-Test.cmd.
 on:
-  push:
-    branches: [codex/live-test]
-    paths:
-      - 'Live-Test.cmd'
-      - 'addons/mu_studio/**'
-      - 'tools/*sync*'
-      - 'project.godot'
-      - '.gitattributes'
-      - '.github/workflows/live-studio.yml'
-      - 'editor_previews/**'
-      - 'scripts/view/studio*'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
