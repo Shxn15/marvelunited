@@ -18,6 +18,7 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
    optional `turn.webp` (Zugbanner) und `model.glb`. Rohdateien liegen vorher in `uploads/`.
 2. **Daten** `data/heroes/<id>.json` (Vorlage: `data/heroes/okoye.json`):
    - `id`, `name`, `color`, `teams` (Filter in der Auswahl), `expansion` (Set),
+     `mutant` (`true`, wenn Schurkenregeln den Helden als Mutanten zählen),
      `aliases` (weitere Suchnamen, z. B. `["Logan"]`),
      `season` (`"Season 2"`; ohne Angabe gilt Season 1), optional `portrait_frame: "warm"`.
    - `deck`: zwölf Karten (`count` für Kopien), je `id`, `name`, `symbols`

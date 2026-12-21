@@ -52,8 +52,9 @@ static func pay(turn: Dictionary, tokens: Dictionary, sym: String, prefer_wild :
 	var order := [turn.pool, tokens]
 	if exact_first and int(turn.pool.get(sym, 0)) == 0 and int(tokens.get(sym, 0)) > 0:
 		order.reverse()
+	var keys := [sym] if Sym.WILD in turn.get("barred", []) else [sym, Sym.WILD]
 	for source in order:
-		for key in [sym, Sym.WILD]:
+		for key: String in keys:
 			if int(source.get(key, 0)) <= 0:
 				continue
 			source[key] -= 1

@@ -364,7 +364,7 @@ func _build_overlay() -> void:
 	_overlay.visible = false
 	add_child(_overlay)
 	_overlay.next_requested.connect(func():
-		if game.gauntlet.enabled:
+		if game.gauntlet.enabled or PhoenixCampaign.active(game):
 			campaign_requested.emit()
 		else:
 			restart_requested.emit())

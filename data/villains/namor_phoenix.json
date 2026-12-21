@@ -1,0 +1,369 @@
+{
+  "id": "namor_phoenix",
+  "name": "Namor (Phoenix Five)",
+  "expansion": "Phoenix Five",
+  "season": "Season 2",
+  "color": "#59c9b9",
+  "dashboard": "res://assets/textures/namor_phoenix/dashboard.webp",
+  "back": "res://assets/textures/namor_phoenix/back.webp",
+  "description": "Orte mit Krisenmarkern verlieren ihren Zugende-Effekt. Geht ein Held K.O., gibt es kein BAM!; stattdessen kommt ein Masterplan verdeckt in die Storyline.",
+  "setup_text": "Hope trainieren ersetzt „Handlanger besiegen“: Bewegung und Angriff im selben Zug legen ein Markerpaar.",
+  "ko_text": "Ein K.O. legt einen Masterplan verdeckt an.",
+  "health": {
+    "2": 4,
+    "3": 4,
+    "4": 4
+  },
+  "threats_before_draw": true,
+  "bam": {
+    "text": "1 Held am Ort des Schurken erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "hit_one"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Alle Zivilisten an diesem Ort werden abgelegt, dann kommt 1 Krise dorthin.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "flood"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "namor_phoenix_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/namor_phoenix/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "namor_phoenix_2",
+      "name": "Flood",
+      "art": "res://assets/textures/namor_phoenix/2.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Alle Zivilisten an Namors Ort werden abgelegt, dann kommt 1 Krise dorthin.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "flood"
+          }
+        ]
+      }
+    },
+    {
+      "id": "namor_phoenix_3",
+      "name": "Masterplan 3",
+      "art": "res://assets/textures/namor_phoenix/3.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "namor_phoenix_4",
+      "name": "Masterplan 4",
+      "art": "res://assets/textures/namor_phoenix/4.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "namor_phoenix_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/namor_phoenix/5.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "namor_phoenix_6",
+      "name": "Flood",
+      "art": "res://assets/textures/namor_phoenix/6.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Alle Zivilisten an Namors Ort werden abgelegt, dann kommt 1 Krise dorthin.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "flood"
+          }
+        ]
+      }
+    },
+    {
+      "id": "namor_phoenix_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/namor_phoenix/7.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "namor_phoenix_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/namor_phoenix/8.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "namor_phoenix_9",
+      "name": "Imperius Rex",
+      "art": "res://assets/textures/namor_phoenix/9.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "1 Held an Namors Ort erleidet 1 Schaden für jede „Imperius Rex“-Karte in der Storyline (diese eingeschlossen).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "imperius"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "direction": 1
+    },
+    {
+      "id": "namor_phoenix_10",
+      "name": "Imperius Rex",
+      "art": "res://assets/textures/namor_phoenix/10.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "1 Held an Namors Ort erleidet 1 Schaden für jede „Imperius Rex“-Karte in der Storyline (diese eingeschlossen).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "imperius"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "direction": 1
+    },
+    {
+      "id": "namor_phoenix_11",
+      "name": "Imperius Rex",
+      "art": "res://assets/textures/namor_phoenix/11.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "1 Held an Namors Ort erleidet 1 Schaden für jede „Imperius Rex“-Karte in der Storyline (diese eingeschlossen).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "imperius"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "direction": -1
+    },
+    {
+      "id": "namor_phoenix_12",
+      "name": "Imperius Rex",
+      "art": "res://assets/textures/namor_phoenix/12.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "1 Held an Namors Ort erleidet 1 Schaden für jede „Imperius Rex“-Karte in der Storyline (diese eingeschlossen).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "imperius"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "direction": -1
+    }
+  ],
+  "threats": [
+    {
+      "id": "namor_phoenix_threat_1",
+      "name": "Underwater Battleground",
+      "art": "res://assets/textures/namor_phoenix/threat1.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "underwater"
+      ],
+      "text": "Solange hier Krisenmarker liegen, kann Namor hier keinen Schaden erleiden und Helden erleiden hier bei Schaden 1 zusätzlichen."
+    },
+    {
+      "id": "namor_phoenix_threat_2",
+      "name": "Underwater Battleground",
+      "art": "res://assets/textures/namor_phoenix/threat2.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "underwater"
+      ],
+      "text": "Solange hier Krisenmarker liegen, kann Namor hier keinen Schaden erleiden und Helden erleiden hier bei Schaden 1 zusätzlichen."
+    },
+    {
+      "id": "namor_phoenix_threat_3",
+      "name": "Underwater Battleground",
+      "art": "res://assets/textures/namor_phoenix/threat3.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "underwater"
+      ],
+      "text": "Solange hier Krisenmarker liegen, kann Namor hier keinen Schaden erleiden und Helden erleiden hier bei Schaden 1 zusätzlichen."
+    },
+    {
+      "id": "namor_phoenix_threat_4",
+      "name": "Underwater Battleground",
+      "art": "res://assets/textures/namor_phoenix/threat4.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "underwater"
+      ],
+      "text": "Solange hier Krisenmarker liegen, kann Namor hier keinen Schaden erleiden und Helden erleiden hier bei Schaden 1 zusätzlichen."
+    },
+    {
+      "id": "namor_phoenix_threat_5",
+      "name": "Underwater Battleground",
+      "art": "res://assets/textures/namor_phoenix/threat5.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "underwater"
+      ],
+      "text": "Solange hier Krisenmarker liegen, kann Namor hier keinen Schaden erleiden und Helden erleiden hier bei Schaden 1 zusätzlichen."
+    },
+    {
+      "id": "namor_phoenix_threat_6",
+      "name": "Underwater Battleground",
+      "art": "res://assets/textures/namor_phoenix/threat6.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "underwater"
+      ],
+      "text": "Solange hier Krisenmarker liegen, kann Namor hier keinen Schaden erleiden und Helden erleiden hier bei Schaden 1 zusätzlichen."
+    }
+  ]
+}

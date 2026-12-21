@@ -98,6 +98,18 @@ Vier Helden (Cable, Cannonball, Domino, Shatterstar), Stryfe als Schurke und vie
 
 Vereinfachung: *Energy Field Propulsion* zählt jede Bewegung des Helden im eigenen Zug, auch durch Effekte. Für Stryfe lag keine Kartenrückseite bei; das Porträt stammt aus Masterplan 1.
 
+## Phoenix Five (Season 2)
+
+Fünf Schurken (Colossus, Cyclops, Emma Frost, Magik und Namor, je 4 Leben) und die Heldin Hope Summers. Die fünf sind einzeln in der Schurkenauswahl spielbar und zusammen als Feldzug unter **KAMPAGNE → Phoenix Five**.
+
+- **Hope trainieren** ersetzt die Handlanger-Mission: Eine Bewegungs- und eine Angriffsaktion im selben Zug (Knopf „Hope trainieren“) legen ein Markerpaar auf die Mission, drei Paare erfüllen sie. Handlanger lassen sich weiter besiegen, zählen aber für keine Mission.
+- **K.O.:** kein BAM!, stattdessen kommt ein Masterplan verdeckt in die Storyline.
+- **Kampagne:** Vor jedem Kampf wählt ihr Gegner, Team und Orte. Pro besiegtem Schurken hat der nächste 1 Leben mehr, eine zufällige Bedrohung wird durch eine Karte *Phoenix Force* ersetzt (nie am Startort der Helden), und das BAM! des Besiegten kommt dazu: erst der aktuelle Schurke, dann die Besiegten, zuletzt Besiegte zuerst. Die Dashboards liegen dafür übereinander, von den Besiegten ist nur die BAM!-Zeile zu sehen. Colossus und beide Cyclops sind als Helden erst spielbar, wenn ihre Phoenix-Version besiegt ist. Eine Niederlage beendet die Kampagne, der fünfte Sieg gewinnt sie.
+- **Colossus:** BAM! lässt ihn bis zum nächsten Schurkenzug den ersten Schaden jedes Heldenzugs ignorieren; Überlauf legt einen weiteren Masterplan verdeckt an. **Cyclops:** trifft die Nachbarorte, Überlauf gibt ihm Leben über den Startwert hinaus; zwei Bedrohungsarten geben Mutanten bzw. allen anderen 1 zusätzlichen Schaden. **Emma Frost:** Krisen lassen Helden eine zufällige Karte spielen (danach sind die Krisen weg); *Altering Perceptions* sperrt eine Aktionsart für den Zug. **Magik:** Wer K.O. geht, wird verbannt und am selben Ort durch einen neuen Helden ersetzt, beim vierten K.O. ist die Partie verloren. **Namor:** Orte mit Krise verlieren ihren Zugende-Effekt; *Underwater Battleground* schützt ihn dort, solange Krisen liegen.
+- **Hope Summers:** *Denying* (der nächste Masterplan wird verdeckt und ohne Effekt gespielt, der darauf folgende verlässt das Spiel, Hopes Karte wird umgedreht), *Embracing Destiny* (1 Handkarte, bei der ersten Karte dieses Namens 2, beseitigt die Bedrohung an ihrem Ort).
+
+Hinweise: Welche Helden als Mutanten zählen, steht als `mutant` in den Heldendaten; eine offizielle Liste gibt es nicht (Scarlet Witch, Quicksilver, Mister Sinister, Juggernaut und Deadpool zählen hier nicht dazu). Für die sechs *Phoenix Force*-Karten und die Missionskarte „Hope trainieren“ lagen keine Scans bei: Die Bedrohungen erscheinen als Textkarte, die Mission nutzt die vorhandene rote Missionskarte mit den Aktionssymbolen.
+
 ## Red Skull
 
 Red Skull hat bei zwei, drei oder vier Helden **4, 8 oder 11 Lebenspunkte**. Der transparente blaue Würfel zeigt die Furcht an. Erreicht er Feld **20**, verlieren die Helden.
@@ -421,7 +433,7 @@ Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Portr�
 Das Spiel startet mit einem Hauptmenü:
 
 - **SPIELEN** führt in die Helden- und Schurkenauswahl, **TRAININGSRAUM** in dieselbe Auswahl, deren Startknopf dann eine Trainingspartie startet.
-- **KAMPAGNE** öffnet die Kampagnen mit den Tabs **Offiziell** (The Infinity Gauntlet, Return of the Sinister Six) und **Inoffiziell** (noch leer).
+- **KAMPAGNE** öffnet die Kampagnen mit den Tabs **Offiziell** (Phoenix Five, The Infinity Gauntlet, Return of the Sinister Six, Deadpool, The Horsemen of Apocalypse; die Pfeile blättern) und **Inoffiziell** (noch leer).
 - **HERAUSFORDERUNGEN** wählt Schwierigkeit und Zusatzregeln: Plan B, Gefährdete Orte, Geheimidentität und S.H.I.E.L.D. Solo.
 - **TUTORIAL** startet eine geführte Partie gegen Ultron, **ONLINE** öffnet die vorbereitete Lobby.
 - Darunter: Fortsetzen, Statistiken, Galerie, Optionen, TV-Modus. Rechts: Gegner des Tages (wechselt täglich, „Herausfordern“ wählt ihn direkt vor), Karriere-Stufe mit nächstem Ziel und der Stand der Infinity-Gauntlet-Kampagne.

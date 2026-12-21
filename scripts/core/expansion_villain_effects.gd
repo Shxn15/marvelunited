@@ -4,7 +4,7 @@ const Rules := preload("res://scripts/core/villain_rules.gd")
 ## Ops several villains share. An op only one villain uses lives in its own rule file
 ## (scripts/core/villains/<id>.gd) and uses the helpers below.
 const OPS := [
-	"blind_plan", "crisis_here", "discard_people", "hit_active", "hit_any", "hit_one", "hit_one_twice", "location_crisis", "printed_bam",
+	"blind_plan", "crisis_here", "discard_people", "discard_to_one", "hit_active", "hit_any", "hit_one", "hit_one_twice", "location_crisis", "printed_bam",
 ]
 
 
@@ -64,6 +64,23 @@ static func discard_civilians(g: GameController, loc: LocationState, amount: int
 			discard(g, loc, Sym.CIVILIAN)
 
 
+## The hero puts hand cards under the deck until one is left.
+static func discard_to_one(h: HeroState, g: GameController) -> void:
+	if h.ko or h.hand.size() <= 1:
+		return
+	var drop := func(i: int) -> void:
+		g._discard_card(i, h)
+		discard_to_one(h, g)
+	g.ask("%s legt %d Handkarte(n) unter das Deck" % [h.name, h.hand.size() - 1], hand_options(h), drop, h)
+
+
+static func hand_options(h: HeroState) -> Array:
+	var options := []
+	for i in h.hand.size():
+		options.append({"label": h.hand[i].name + " · " + Sym.list_text(h.hand[i].symbols), "value": i, "card_index": i})
+	return options
+
+
 static func place_threat(g: GameController, origin: int, passive := "") -> void:
 	var v: VillainState = g.villain
 	var distance := Rules.next_location(g, origin, func(l): return not l.has_active_threat())
@@ -114,6 +131,7 @@ static func execute(g: GameController, _params: Dictionary, ctx: Dictionary, op:
 		"hit_active": g.damage_hero(ctx.hero, 1)
 		"crisis_here": choose(g, here, 1, true)
 		"location_crisis": g.add_crisis(loc)
+		"discard_to_one": discard_to_one(ctx.hero, g)
 		"printed_bam": g.trigger_bam(true)
 		"blind_plan": g.blind_plan()
 		"discard_people":

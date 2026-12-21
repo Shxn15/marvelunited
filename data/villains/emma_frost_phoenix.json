@@ -1,0 +1,347 @@
+{
+  "id": "emma_frost_phoenix",
+  "name": "Emma Frost (Phoenix Five)",
+  "expansion": "Phoenix Five",
+  "season": "Season 2",
+  "color": "#f0c25a",
+  "dashboard": "res://assets/textures/emma_frost_phoenix/dashboard.webp",
+  "back": "res://assets/textures/emma_frost_phoenix/back.webp",
+  "description": "Wer zu Beginn seines Zuges Krisenmarker hat, spielt eine zufällige Heldenkarte und legt dann alle seine Krisenmarker ab. Geht ein Held K.O., gibt es kein BAM!; stattdessen kommt ein Masterplan verdeckt in die Storyline.",
+  "setup_text": "Hope trainieren ersetzt „Handlanger besiegen“: Bewegung und Angriff im selben Zug legen ein Markerpaar.",
+  "ko_text": "Ein K.O. legt einen Masterplan verdeckt an.",
+  "health": {
+    "2": 4,
+    "3": 4,
+    "4": 4
+  },
+  "threats_before_draw": true,
+  "hero_crisis_play": "random_all",
+  "bam": {
+    "text": "Jeder Held am Ort des Schurken und je 1 Held an jedem Nachbarort erhält 1 Krise.",
+    "visual": "crisis",
+    "effects": [
+      {
+        "op": "phoenix_telepathy"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held an diesem Ort erhält 1 Krise.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "emma_frost_phoenix_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/emma_frost_phoenix/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {}
+    },
+    {
+      "id": "emma_frost_phoenix_2",
+      "name": "Hunger for Power",
+      "art": "res://assets/textures/emma_frost_phoenix/2.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Emma Frost erhält 1 Leben für jede Bedrohung an ihrem Ort und an den Nachbarorten (auch über den Startwert hinaus).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "hunger"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_3",
+      "name": "Hunger for Power",
+      "art": "res://assets/textures/emma_frost_phoenix/3.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Emma Frost erhält 1 Leben für jede Bedrohung an ihrem Ort und an den Nachbarorten (auch über den Startwert hinaus).",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "hunger"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_4",
+      "name": "I Know Your Sins",
+      "art": "res://assets/textures/emma_frost_phoenix/4.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held entfernt die oberste Karte seines Decks aus dieser Partie.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "sins"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_5",
+      "name": "I Know Your Sins",
+      "art": "res://assets/textures/emma_frost_phoenix/5.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held entfernt die oberste Karte seines Decks aus dieser Partie.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "sins"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/emma_frost_phoenix/6.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/emma_frost_phoenix/7.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/emma_frost_phoenix/8.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_9",
+      "name": "Masterplan 9",
+      "art": "res://assets/textures/emma_frost_phoenix/9.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_10",
+      "name": "Masterplan 10",
+      "art": "res://assets/textures/emma_frost_phoenix/10.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_11",
+      "name": "Masterplan 11",
+      "art": "res://assets/textures/emma_frost_phoenix/11.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "emma_frost_phoenix_12",
+      "name": "Masterplan 12",
+      "art": "res://assets/textures/emma_frost_phoenix/12.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "emma_frost_phoenix_threat_1",
+      "name": "Altering Perceptions",
+      "art": "res://assets/textures/emma_frost_phoenix/threat1.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 2,
+        "attack": 1
+      },
+      "passives": [
+        "no_move_actions"
+      ],
+      "text": "Wer hier den Zug beginnt, kann in diesem Zug keine Bewegungs-Aktionen ausführen."
+    },
+    {
+      "id": "emma_frost_phoenix_threat_2",
+      "name": "Altering Perceptions",
+      "art": "res://assets/textures/emma_frost_phoenix/threat2.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "attack": 2
+      },
+      "passives": [
+        "no_heroic_actions"
+      ],
+      "text": "Wer hier den Zug beginnt, kann in diesem Zug keine Heldentat-Aktionen ausführen."
+    },
+    {
+      "id": "emma_frost_phoenix_threat_3",
+      "name": "Altering Perceptions",
+      "art": "res://assets/textures/emma_frost_phoenix/threat3.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 2
+      },
+      "passives": [
+        "no_attack_actions"
+      ],
+      "text": "Wer hier den Zug beginnt, kann in diesem Zug keine Angriffs-Aktionen ausführen."
+    },
+    {
+      "id": "emma_frost_phoenix_threat_4",
+      "name": "Altering Perceptions",
+      "art": "res://assets/textures/emma_frost_phoenix/threat4.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "no_wild_actions"
+      ],
+      "text": "Wer hier den Zug beginnt, kann in diesem Zug keine Joker-Aktionen ausführen."
+    },
+    {
+      "id": "emma_frost_phoenix_threat_5",
+      "name": "Enhanced Telepathic Powers",
+      "art": "res://assets/textures/emma_frost_phoenix/threat5.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "end_crisis"
+      ],
+      "text": "Wer hier den Zug beendet, erhält 1 Krise."
+    },
+    {
+      "id": "emma_frost_phoenix_threat_6",
+      "name": "Psionic Blasts",
+      "art": "res://assets/textures/emma_frost_phoenix/threat6.webp",
+      "trigger": "hero_starts",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "text": "Wer hier den Zug beginnt, legt vor dem Ziehen Karten ab, bis nur noch 1 auf der Hand ist.",
+      "effects": [
+        {
+          "op": "discard_to_one"
+        }
+      ]
+    }
+  ]
+}

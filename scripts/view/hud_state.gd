@@ -47,10 +47,12 @@ const HAND_H := 320
 const LOG_W := 460
 const MISSION_ICONS := {
 	"civilian": LocationView.TOKENS[Sym.CIVILIAN], "thug": LocationView.TOKENS[Sym.THUG],
-	"threat": preload("res://assets/textures/tokens/threat.svg")
+	"threat": preload("res://assets/textures/tokens/threat.svg"),
+	"train_hope": preload("res://assets/textures/actions/move.svg")
 }
 const MISSION_COLORS := {
-	"civilian": Color("#5fc6ff"), "thug": Color("#ff6767"), "threat": Color("#d989ef")
+	"civilian": Color("#5fc6ff"), "thug": Color("#ff6767"), "threat": Color("#d989ef"),
+	"train_hope": Color("#ff6767")
 }
 
 var game: GameController

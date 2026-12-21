@@ -5,6 +5,7 @@ extends Node3D
 
 const SIZE := Vector3(6.42, 0.19, 6.42)
 const PRINT_SIZE := 6.30
+const TEXT_CARD := "res://assets/gui/hud/panel_dark.png"
 const THREAT_SIZE := Vector2(4.24, 3.04)
 const THREAT_Z := 3.03
 const TOKEN_Y := 0.131
@@ -81,7 +82,7 @@ func build(loc: LocationState) -> void:
 		_tokens.append(token)
 		_glows.append(BoardMesh.glow(self,Vector2.ONE*TOKEN_SIDE,Vector3(x,TOKEN_Y+0.006,z),0.095,0.05,0.27))
 
-	if loc.threat and not loc.threat.art.is_empty() and ResourceLoader.exists(loc.threat.art):
+	if loc.threat and _printable(loc.threat):
 		_build_threat(loc.threat)
 	_icon = BoardMesh.plate(self, Vector3(0.76,0.09,0.76), Vector3(-2.64,0.071,2.43),
 		0.091, Color.WHITE, preload("res://assets/textures/tokens/threat.svg"))
@@ -103,10 +104,28 @@ func build(loc: LocationState) -> void:
 	_cost.visible = false
 
 
+## A card without a scan is printed from its text (e.g. the Phoenix Force cards).
+static func _printable(t: ThreatCard) -> bool:
+	return t.art.is_empty() or ResourceLoader.exists(t.art)
+
+
+static func _wrapped(text: String, width: int) -> String:
+	var lines := PackedStringArray([""])
+	for word in text.split(" "):
+		if lines[-1].length() + word.length() + 1 > width:
+			lines.append("")
+		lines[-1] = (lines[-1] + " " + word).strip_edges()
+	return "\n".join(lines)
+
+
 func _build_threat(t: ThreatCard) -> void:
 	_displayed_threat = t
 	threat_card = BoardMesh.plate(self,Vector3(THREAT_SIZE.x,0.068,THREAT_SIZE.y),
-		Vector3(0,0.049,THREAT_Z),0.075,Color.WHITE,load(t.art))
+		Vector3(0,0.049,THREAT_Z),0.075,Color.WHITE,load(t.art if not t.art.is_empty() else TEXT_CARD))
+	if t.art.is_empty():
+		BoardMesh.label(threat_card,t.name.to_upper(),Vector3(0,0.045,-1.12),0.40,THREAT_SIZE.x*0.86,TableStyle.GOLD)
+		var text := BoardMesh.label(threat_card,_wrapped(t.text,44),Vector3(0,0.045,-0.21),0.25,THREAT_SIZE.x*0.88,Color.WHITE)
+		text.line_spacing = -6
 	BoardMesh.contact(threat_card,THREAT_SIZE,Vector3(0.025,-0.038,0.04),0.07,0.14,0.88)
 	BoardMesh.contact(threat_card,THREAT_SIZE,Vector3(0.03,-0.29,0.09),0.07,0.25,0.8)
 	_threat_glow = BoardMesh.glow(threat_card,THREAT_SIZE,Vector3(0,0.047,0),0.075,0.047,0.23)
@@ -128,6 +147,9 @@ func _build_threat(t: ThreatCard) -> void:
 		var marker := BoardMesh.decal(threat_card,Vector2(width*0.94,1.04),
 			Vector3((i-(actions.size()-1)*0.5)*width,0.068,0.91),ActionArt.ICONS[actions[i]])
 		_stamps.append(marker)
+		if t.art.is_empty():
+			var printed := BoardMesh.decal(threat_card,Vector2(width*0.8,0.88),marker.position-Vector3(0,0.02,0),ActionArt.ICONS[actions[i]])
+			printed.material_override.albedo_color = Color(1,1,1,0.6)
 
 
 ## All current henchman layouts put the face and upper body in the left
@@ -182,7 +204,7 @@ func refresh(loc: LocationState, crises := 0) -> void:
 		_threat_glow = null
 		_stamps.clear()
 		_displayed_threat = loc.threat
-		if loc.threat != null and not loc.threat.art.is_empty() and ResourceLoader.exists(loc.threat.art):
+		if loc.threat != null and _printable(loc.threat):
 			_build_threat(loc.threat)
 	for i in _tokens.size():
 		var marker := _tokens[i]

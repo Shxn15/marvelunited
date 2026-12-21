@@ -54,6 +54,9 @@ func setup(db: ContentDB, start: Callable) -> void:
 	if _session and _session.open_gauntlet:
 		_session.open_gauntlet = false
 		_open_gauntlet.call_deferred()
+	if _session and _session.open_phoenix:
+		_session.open_phoenix = false
+		open_phoenix.call_deferred()
 
 
 func _build_header(page: Control, foe: bool) -> void:
@@ -257,6 +260,11 @@ func _open_gauntlet() -> void:
 	if _gallery or _launching:
 		return
 	MenuFlow.open_gauntlet(self)
+
+
+func open_phoenix() -> void:
+	if not _gallery and not _launching:
+		MenuFlow.open_phoenix(self)
 
 
 func _process(_delta: float) -> void:

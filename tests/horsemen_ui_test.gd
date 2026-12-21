@@ -29,6 +29,9 @@ func _run() -> void:
 		menu._campaigns()
 		var campaign: Control = menu.get_node("CampaignScreen")
 		await create_timer(0.82).timeout
+		# The fifth card lies behind the arrow.
+		campaign._page.find_child("Later",true,false).pressed.emit()
+		await create_timer(0.5).timeout
 		var start: Button = campaign._page.find_child("Prelude" if prelude else "Survival",true,false)
 		assert(start and start.is_visible_in_tree() and start.get_global_rect().end.x <= root.get_visible_rect().end.x+1)
 		start.pressed.emit()

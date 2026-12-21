@@ -32,6 +32,7 @@ const HERO_RULES := [
 	preload("res://scripts/core/heroes/ghost_spider.gd"),
 	preload("res://scripts/core/heroes/groot.gd"),
 	preload("res://scripts/core/heroes/hawkeye.gd"),
+	preload("res://scripts/core/heroes/hope_summers.gd"),
 	preload("res://scripts/core/heroes/howard_the_duck.gd"),
 	preload("res://scripts/core/heroes/hulk.gd"),
 	preload("res://scripts/core/heroes/iceman_first_class.gd"),
@@ -97,6 +98,10 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 				var loc: LocationState = game.locations[hero.location]
 				if not loc.has_active_threat() or loc.threat.needs(Sym.WILD) or game.villain.behaviour.protects_threats(game):
 					return "Hier kann keine Bedrohung direkt beseitigt werden."
+			"embracing_destiny":
+				var reason: String = preload("res://scripts/core/heroes/hope_summers.gd").destiny_blocked(game, hero)
+				if not reason.is_empty():
+					return reason
 			"rescuing_charles":
 				if not game.locations.any(func(l): return l.index != hero.location and l.count(Sym.CIVILIAN) and l.index != game.villain.behaviour.blocked_location(game)):
 					return "Kein anderer Ort mit Zivilisten erreichbar."

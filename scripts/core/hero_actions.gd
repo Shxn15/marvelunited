@@ -12,18 +12,25 @@ const VillainRules := preload("res://scripts/core/villain_rules.gd")
 static func remaining(g: GameController, sym: String) -> int:
 	if g.phase != GameController.Phase.HERO_ACTIONS:
 		return 0
+	if sym == Sym.WILD and barred(g, sym):
+		return 0
 	return ActionRules.remaining(g.turn, g.active_hero().tokens, sym)
 
 
+## Whether the active hero cannot perform `sym` actions this turn (Passives no_*_actions).
+static func barred(g: GameController, sym: String) -> bool:
+	return sym in g.turn.get("barred", []) or (sym == Sym.ATTACK and g.turn.get("no_attack_actions", false))
+
+
 static func _pool_has(g: GameController, sym: String) -> bool:
-	if sym == Sym.ATTACK and g.turn.get("no_attack_actions", false):
+	if barred(g, sym):
 		return false
 	return remaining(g, sym) + remaining(g, Sym.WILD) > 0
 
 
 ## Jeder verlassene Ort zählt. Eine Falle kann die längere Route billiger machen.
 static func move_targets(g: GameController) -> Dictionary:
-	if g.is_busy() or g.phase != GameController.Phase.HERO_ACTIONS:
+	if g.is_busy() or g.phase != GameController.Phase.HERO_ACTIONS or barred(g, Sym.MOVE):
 		return {}
 	var budget := remaining(g, Sym.MOVE) + remaining(g, Sym.WILD)
 	var blocked := g.villain.behaviour.blocked_location(g)
@@ -45,11 +52,11 @@ static func move_targets(g: GameController) -> Dictionary:
 
 
 static func _can_free_hostage(g: GameController, h: HeroState) -> bool:
-	return g.villain.hostages > 0 and g.villain.location == h.location and remaining(g, Sym.HEROIC) + remaining(g, Sym.WILD) >= 2
+	return not barred(g, Sym.HEROIC) and g.villain.hostages > 0 and g.villain.location == h.location and remaining(g, Sym.HEROIC) + remaining(g, Sym.WILD) >= 2
 
 
 static func _threat_cost(g: GameController, loc: LocationState, sym: String) -> int:
-	if sym == Sym.ATTACK and g.turn.get("no_attack_actions", false):
+	if barred(g, sym):
 		return 0
 	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or sym not in Sym.ALL:
 		return 0
@@ -71,7 +78,7 @@ static func _person_cost(g: GameController, loc: LocationState, token: String) -
 
 
 static func _can_remove(g: GameController, loc: LocationState, token: String, sym: String, slot: int = -1) -> bool:
-	if sym == Sym.ATTACK and g.turn.get("no_attack_actions", false):
+	if barred(g, sym):
 		return false
 	if slot < 0:
 		slot = _preferred_person_slot(g, loc, token)
@@ -122,7 +129,7 @@ static func _update_hunter_slot(g: GameController, loc_index: int, slot: int) ->
 
 
 ## Kartensymbol vor Joker, erst danach gespeicherte Aktionsmarker verbrauchen.
-static func _pay(g: GameController, sym: String, prefer_wild := false) -> String:
+static func _pay(g: GameController, sym: String, prefer_wild := false, exact_first := false) -> String:
 	g.challenges.observe(g, sym)
 	if sym in [Sym.HEROIC, Sym.ATTACK]:
 		# Heroic and attack actions per location this turn (Mojoverse).
@@ -132,7 +139,7 @@ static func _pay(g: GameController, sym: String, prefer_wild := false) -> String
 		g.turn["performed_at"] = done
 	if sym == Sym.ATTACK:
 		g.turn["attack_action_used"] = true
-	return ActionRules.pay(g.turn, g.active_hero().tokens, sym, prefer_wild)
+	return ActionRules.pay(g.turn, g.active_hero().tokens, sym, prefer_wild, exact_first)
 
 
 ## A special action must have a legal target and must not silently disappear.
@@ -447,7 +454,7 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 		return options
 	var h := g.active_hero()
 	var budget := remaining(g, symbol) + remaining(g, Sym.WILD)
-	if budget <= 0:
+	if budget <= 0 or barred(g, symbol):
 		return options
 	for loc in g.locations:
 		var index: int = loc.index

@@ -83,6 +83,8 @@ var _gallery_pending: Array[Dictionary] = []
 var _launching := false
 var _catalog := RosterCatalog.new()
 var _hidden_heroes: Array = []
+## Heroes the campaign in progress does not allow yet (Phoenix Five).
+var _banned_heroes: Array = []
 var hero_visibility_path := "user://hero_visibility.cfg"
 var _hero_search: LineEdit
 var _foe_search: LineEdit

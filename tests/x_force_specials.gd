@@ -49,6 +49,35 @@ static func check(t: SceneTree, g: GameController, h: HeroState, other: HeroStat
 			t._prefer = ["·", "handlanger"]
 			if not t._play(g, card) or t._thugs(g, 0) + t._thugs(g, 1) + t._thugs(g, 5) != 0 or h.hand.size() != hand - 1:
 				return "Handlanger %d, Hand %d" % [t._thugs(g, 0) + t._thugs(g, 1) + t._thugs(g, 5), h.hand.size()]
+		"denying":
+			# The next plan is face down, the one after it leaves the game, the card flips.
+			if not t._play(g, card) or not g.skip_next_plan:
+				return "nächster Masterplan nicht gesperrt"
+			var plans := g.villain.deck.size()
+			g._add_steps([g._play_plan])
+			g.process()
+			t._settle(g)
+			var own: Array = g.storyline.filter(func(e: Dictionary) -> bool: return e.card == card)
+			if g.villain.deck.size() != plans - 2 or not own[0].get("facedown", false) or not g.storyline.back().get("facedown", false):
+				return "Masterpläne %d statt %d, Karte verdeckt: %s" % [g.villain.deck.size(), plans - 2, own[0].get("facedown", false)]
+		"embracing_destiny":
+			# Two hand cards for the first copy in the storyline, one with another copy.
+			for copies in [1, 2]:
+				var loc: LocationState = g.locations[h.location]
+				loc.threat = ThreatCard.from_dict({"id": "x", "name": "X", "requirements": {"attack": 3}})
+				while h.hand.size() < 4:
+					h.hand.append(h.deck.draw())
+				if copies == 1 and not t._play(g, card):
+					return "nicht gespielt"
+				if copies == 2:
+					t._story(g, h, [Sym.MOVE])
+					g.storyline.back().card = card
+					g.turn.special_used = false
+					if not t._do(g, "special"):
+						return "zweite Karte ohne Effekt"
+				var expected := 4 - (2 if copies == 1 else 1)
+				if loc.has_active_threat() or h.hand.size() != expected:
+					return "Karte %d: Bedrohung aktiv %s, Hand %d statt %d" % [copies, loc.has_active_threat(), h.hand.size(), expected]
 		_:
 			return "keine Prüfung für " + str(p.op)
 	return ""

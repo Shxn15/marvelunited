@@ -55,6 +55,8 @@ func _ready() -> void:
 		db.scenario["location_pool"] = _session.restart_location_pool.duplicate()
 		if _session.restart_campaign.has("gauntlet"):
 			db.scenario["gauntlet"] = _session.restart_campaign.gauntlet.duplicate(true)
+		if _session.restart_campaign.has("phoenix"):
+			db.scenario["phoenix"] = _session.restart_campaign.phoenix.duplicate(true)
 		if _session.restart_campaign.has("horsemen_result"):
 			db.scenario["horsemen_result"] = _session.restart_campaign.horsemen_result.duplicate(true)
 		_session.restart_campaign.clear()
@@ -141,6 +143,10 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			_session.next_gauntlet = game.gauntlet.checkpoint(game)
 			if not game.gauntlet.save_point(_session.next_gauntlet):
 				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
+		if PhoenixCampaign.active(game):
+			_session.next_phoenix = PhoenixCampaign.checkpoint(game)
+			if not PhoenixCampaign.save_point(_session.next_phoenix):
+				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
 		_session.clear_autosave()
 		if animate_turns and not game.training_mode() and not (game.prelude and game.prelude.finished):
 			MatchHistory.record(game,won))
@@ -174,7 +180,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	board.threat_clicked.connect(hud.dock.show_choices)
 	hud.inspect_requested.connect(board.inspect_location)
 	hud.campaign_requested.connect(func():
-		_session.open_gauntlet = true
+		_session.open_gauntlet = game.gauntlet.enabled
+		_session.open_phoenix = PhoenixCampaign.active(game)
 		get_tree().reload_current_scene.call_deferred())
 	hud.restart_requested.connect(_restart_same)
 	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
@@ -263,6 +270,10 @@ func _restart_same() -> void:
 		if game.game_over:
 			return
 		_session.restart_campaign = {"gauntlet":game.scenario.gauntlet.duplicate(true)}
+	if PhoenixCampaign.active(game):
+		if game.game_over:
+			return
+		_session.restart_campaign = {"phoenix":game.scenario.phoenix.duplicate(true)}
 	# The training room may have swapped heroes since the start.
 	_session.restart_ids = game.heroes.map(func(h: HeroState) -> String: return h.id) if game.training_mode() else game.scenario.heroes.duplicate()
 	_session.restart_villain = game.villain.id

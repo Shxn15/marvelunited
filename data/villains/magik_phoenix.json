@@ -1,0 +1,342 @@
+{
+  "id": "magik_phoenix",
+  "name": "Magik (Phoenix Five)",
+  "expansion": "Phoenix Five",
+  "season": "Season 2",
+  "color": "#f2a531",
+  "dashboard": "res://assets/textures/magik_phoenix/dashboard.webp",
+  "back": "res://assets/textures/magik_phoenix/back.webp",
+  "description": "K.O. gegangene Helden werden aus der Partie verbannt: Aktionsmarker ablegen, ein neuer Held springt ein. Beim vierten K.O. verlieren die Helden. Geht ein Held K.O., gibt es kein BAM!; stattdessen kommt ein Masterplan verdeckt in die Storyline.",
+  "setup_text": "Hope trainieren ersetzt „Handlanger besiegen“: Bewegung und Angriff im selben Zug legen ein Markerpaar.",
+  "ko_text": "Ein K.O. legt einen Masterplan verdeckt an.",
+  "health": {
+    "2": 4,
+    "3": 4,
+    "4": 4
+  },
+  "threats_before_draw": true,
+  "ko_limit": {
+    "base": 4
+  },
+  "bam": {
+    "text": "Jeder Held am Ort des Schurken erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "villain",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held dort erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "magik_phoenix_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/magik_phoenix/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {}
+    },
+    {
+      "id": "magik_phoenix_2",
+      "name": "Limbo Is My Playground",
+      "art": "res://assets/textures/magik_phoenix/2.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held an einem Ort mit einer Bedrohung legt 1 Handkarte unter sein Deck.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "playground"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_3",
+      "name": "Limbo Is My Playground",
+      "art": "res://assets/textures/magik_phoenix/3.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held an einem Ort mit einer Bedrohung legt 1 Handkarte unter sein Deck.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "playground"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_4",
+      "name": "Masterplan 4",
+      "art": "res://assets/textures/magik_phoenix/4.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/magik_phoenix/5.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/magik_phoenix/6.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/magik_phoenix/7.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_8",
+      "name": "Demons Rise",
+      "art": "res://assets/textures/magik_phoenix/8.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {},
+      "special": {
+        "text": "Beseitigte „Limbo Demons“ kehren an die nächsten Orte im Uhrzeigersinn ohne Bedrohung zurück.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "demons_rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_9",
+      "name": "Masterplan 9",
+      "art": "res://assets/textures/magik_phoenix/9.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_10",
+      "name": "Demons Rise",
+      "art": "res://assets/textures/magik_phoenix/10.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {},
+      "special": {
+        "text": "Beseitigte „Limbo Demons“ kehren an die nächsten Orte im Uhrzeigersinn ohne Bedrohung zurück.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "demons_rise"
+          }
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_11",
+      "name": "Masterplan 11",
+      "art": "res://assets/textures/magik_phoenix/11.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "magik_phoenix_12",
+      "name": "Masterplan 12",
+      "art": "res://assets/textures/magik_phoenix/12.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "magik_phoenix_threat_1",
+      "name": "Demonic Interference",
+      "art": "res://assets/textures/magik_phoenix/threat1.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "blank_specials"
+      ],
+      "text": "Wer hier den Zug beginnt, spielt seine Karte ohne Spezialeffekt."
+    },
+    {
+      "id": "magik_phoenix_threat_2",
+      "name": "Limbo Demons",
+      "art": "res://assets/textures/magik_phoenix/threat2.webp",
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam",
+      "text": "BAM!: Jeder Held hier erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "magik_phoenix_threat_3",
+      "name": "Limbo Prison",
+      "art": "res://assets/textures/magik_phoenix/threat3.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "explosive_trap",
+        "entangling_trap"
+      ],
+      "text": "Einen Zivilisten hier zu retten kostet 2 Heldentaten. Von hier wegzuziehen kostet 2 Bewegungen."
+    },
+    {
+      "id": "magik_phoenix_threat_4",
+      "name": "Demonic Interference",
+      "art": "res://assets/textures/magik_phoenix/threat4.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "blank_specials"
+      ],
+      "text": "Wer hier den Zug beginnt, spielt seine Karte ohne Spezialeffekt."
+    },
+    {
+      "id": "magik_phoenix_threat_5",
+      "name": "Limbo Demons",
+      "art": "res://assets/textures/magik_phoenix/threat5.webp",
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam",
+      "text": "BAM!: Jeder Held hier erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "magik_phoenix_threat_6",
+      "name": "Limbo Prison",
+      "art": "res://assets/textures/magik_phoenix/threat6.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "explosive_trap",
+        "entangling_trap"
+      ],
+      "text": "Einen Zivilisten hier zu retten kostet 2 Heldentaten. Von hier wegzuziehen kostet 2 Bewegungen."
+    }
+  ]
+}

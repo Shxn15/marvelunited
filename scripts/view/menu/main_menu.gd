@@ -45,7 +45,7 @@ func _build() -> void:
 	_entries.append(line)
 	var main := [
 		["SPIELEN", "Team wählen, Schurke wählen, los geht's", "attack", "gold", _play],
-		["KAMPAGNE", "Infinity Gauntlet und weitere Feldzüge", "skull", "", _campaigns],
+		["KAMPAGNE", "Phoenix Five, Infinity Gauntlet und mehr", "skull", "", _campaigns],
 		["TRAININGSRAUM", "Situationen frei aufbauen und üben", "hero", "", _training],
 	]
 	for i in main.size():
@@ -220,6 +220,11 @@ func _campaigns() -> void:
 ## Opens the Infinity Gauntlet screen on top of the menu.
 func open_gauntlet() -> void:
 	selection._open_gauntlet()
+
+
+## Opens the Phoenix Five screen on top of the menu.
+func open_phoenix() -> void:
+	selection.open_phoenix()
 
 
 ## Interactive tutorial: a guided match against Ultron (tutorial_setup.gd).

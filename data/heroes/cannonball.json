@@ -11,6 +11,7 @@
   "teams": [
     "X-Force"
   ],
+  "mutant": true,
   "expansion": "X-Force",
   "season": "Season 2",
   "portrait_frame": "warm",

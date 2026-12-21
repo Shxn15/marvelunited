@@ -1,0 +1,87 @@
+{
+  "villains": [
+    "colossus_phoenix",
+    "cyclops_phoenix",
+    "emma_frost_phoenix",
+    "magik_phoenix",
+    "namor_phoenix"
+  ],
+  "threats": [
+    {
+      "id": "phoenix_force_1",
+      "name": "Phoenix Force",
+      "trigger": "hero_starts",
+      "requirements": {
+        "wild": 3
+      },
+      "text": "Wer hier den Zug beginnt, legt vor dem Ziehen Karten ab, bis nur noch 1 auf der Hand ist. Nur Joker beseitigen diese Bedrohung.",
+      "effects": [
+        {
+          "op": "discard_to_one"
+        }
+      ]
+    },
+    {
+      "id": "phoenix_force_2",
+      "name": "Phoenix Force",
+      "trigger": "hero_starts",
+      "requirements": {
+        "wild": 3
+      },
+      "text": "Wer hier den Zug beginnt, legt vor dem Ziehen Karten ab, bis nur noch 1 auf der Hand ist. Nur Joker beseitigen diese Bedrohung.",
+      "effects": [
+        {
+          "op": "discard_to_one"
+        }
+      ]
+    },
+    {
+      "id": "phoenix_force_3",
+      "name": "Phoenix Force",
+      "trigger": "constant",
+      "requirements": {
+        "wild": 3
+      },
+      "text": "Wer hier den Zug beginnt, behandelt in diesem Zug alle Spezialeffekte seiner Karten als leer. Nur Joker beseitigen diese Bedrohung.",
+      "passives": [
+        "blank_specials_turn"
+      ]
+    },
+    {
+      "id": "phoenix_force_4",
+      "name": "Phoenix Force",
+      "trigger": "constant",
+      "requirements": {
+        "wild": 3
+      },
+      "text": "Wer hier den Zug beginnt, behandelt in diesem Zug alle Spezialeffekte seiner Karten als leer. Nur Joker beseitigen diese Bedrohung.",
+      "passives": [
+        "blank_specials_turn"
+      ]
+    },
+    {
+      "id": "phoenix_force_5",
+      "name": "Phoenix Force",
+      "trigger": "constant",
+      "requirements": {
+        "wild": 3
+      },
+      "text": "Wer hier den Zug beginnt, ignoriert in diesem Zug 1 Aktionssymbol am unteren Rand der Heldenkarten. Nur Joker beseitigen diese Bedrohung.",
+      "passives": [
+        "ignore_symbol"
+      ]
+    },
+    {
+      "id": "phoenix_force_6",
+      "name": "Phoenix Force",
+      "trigger": "constant",
+      "requirements": {
+        "wild": 3
+      },
+      "text": "Wer hier den Zug beginnt, ignoriert in diesem Zug 1 Aktionssymbol am unteren Rand der Heldenkarten. Nur Joker beseitigen diese Bedrohung.",
+      "passives": [
+        "ignore_symbol"
+      ]
+    }
+  ]
+}

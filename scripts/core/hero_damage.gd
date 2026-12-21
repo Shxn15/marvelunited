@@ -16,13 +16,25 @@ static func damage_hero(g: GameController, h: HeroState, amount: int) -> void:
 	if h.invulnerable:
 		g.log_msg("  %s ist unverwundbar." % h.name)
 		return
-	var loc: LocationState = g.locations[h.location]
-	if loc.has_passive("extra_damage") or (loc.has_passive("traps") and loc.tokens.is_empty()):
-		amount += 1
+	amount += extra_damage(g, h)
 	for guard: Dictionary in g.effects.guards("cover"):
 		if guard.handler.call(g, h, amount):
 			return
 	_apply_hero_damage(g, h, amount)
+
+
+## What the threat at the hero's location adds to any damage there.
+static func extra_damage(g: GameController, h: HeroState) -> int:
+	var loc: LocationState = g.locations[h.location]
+	if loc.has_passive("extra_damage") or (loc.has_passive("traps") and loc.tokens.is_empty()) \
+			or loc.has_passive("extra_damage_mutants" if h.mutant else "extra_damage_humans") or flooded(g, loc):
+		return 1
+	return 0
+
+
+## Underwater: the threat works only while crisis tokens lie at its location.
+static func flooded(g: GameController, loc: LocationState) -> bool:
+	return loc.has_passive("underwater") and g.crisis_tokens.has(loc)
 
 
 ## Damage that passed the covering heroes (a cover guard calls this for the hero it chose).

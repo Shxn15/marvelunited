@@ -11,6 +11,9 @@ var autosave_path := AUTOSAVE_PATH
 const AUDIO_CONFIG := "user://sound_settings.cfg"
 var next_gauntlet: Dictionary = {}
 var open_gauntlet := false
+## The same for the Phoenix Five campaign (phoenix_campaign.gd).
+var next_phoenix: Dictionary = {}
+var open_phoenix := false
 var restart_challenges := {}
 var restart_campaign: Dictionary = {}
 var restart_ids: Array = []

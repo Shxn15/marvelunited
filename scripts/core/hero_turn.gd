@@ -39,6 +39,9 @@ static func start(g: GameController) -> void:
 	h.specials_blanked = g.locations[h.location].has_passive("blank_specials_lasting")
 	if h.specials_blanked:
 		g.log_msg("  %s · die Spezialeffekte von %s gelten bis zum nächsten Zug als leer." % [Passives.card_name(g, "blank_specials_lasting"), h.name])
+	h.specials_blanked_turn = g.locations[h.location].has_passive("blank_specials_turn")
+	if h.specials_blanked_turn:
+		g.log_msg("  %s · alle Spezialeffekte von %s gelten in diesem Zug als leer." % [Passives.card_name(g, "blank_specials_turn"), h.name])
 	g.effect_location = -1
 	for hook: Callable in g.effects.hooks("turn_start"):
 		hook.call(g, h)
@@ -152,6 +155,7 @@ static func play_card(g: GameController, index: int) -> void:
 		shared = " + Symbole von \"%s\" (%s)" % [prev["card"].name, Sym.list_text(GameController.story_symbols(prev))]
 	g.turn = {"hero": h, "card": card, "entry": entry, "pool": pool, "spent": {}, "pool_spent": {}, "special_used": not card.has_special()}
 	g.turn["no_sharing"] = no_sharing
+	g.turn["barred"] = barred_symbols(g.locations[h.location])
 	g.phase = GameController.Phase.HERO_ACTIONS
 	# Solo: the active hero is only known now, so its start-of-turn threat follows the play.
 	var start_tile: LocationState = g.locations[h.location]
@@ -185,12 +189,18 @@ static func play_card(g: GameController, index: int) -> void:
 		g.queue_effects(card.special_effects, {"hero":h,"location":h.location})
 
 
+## Actions a hero who starts the turn at `loc` cannot perform this turn.
+static func barred_symbols(loc: LocationState) -> Array:
+	return Sym.ALL.filter(func(sym: String) -> bool: return loc.has_passive("no_%s_actions" % sym))
+
+
 static func finish(g: GameController, played: bool) -> void:
 	var h := g.active_hero()
 	if g.six:
 		g.six.protected_this_turn = false
 	for hook: Callable in g.effects.hooks("turn_end"):
 		hook.call(g, h, played)
+	h.specials_blanked_turn = false
 	# Wer seine letzte Karte gespielt hat, fuehrt den Zug komplett aus und ist dann K.O.
 	if played and h.hand.is_empty() and not h.ko:
 		g._knock_out(h)

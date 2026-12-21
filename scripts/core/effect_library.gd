@@ -91,6 +91,7 @@ func guards(stage: String) -> Array:
 ##   "turn_end"    fn(game, hero, played)    before the last-card K.O. check
 ##   "hero_moved"  fn(game, hero, origin, destination)  after any hero move
 ##   "villain_turn_end" fn(game)              after a regular villain turn and its extra plans
+##   "plan_skipped" fn(game)                  a master plan was played face down without effect
 func register_hook(event: String, fn: Callable) -> void:
 	if not _hooks.has(event):
 		_hooks[event] = []

@@ -21,6 +21,8 @@ static func at_risk(g: GameController) -> Dictionary:
 	if g.villain.in_play and g.six == null:
 		var ctx := {"location": g.villain.location, "printed": true}
 		_scan(g, g.villain.bam_effects, ctx, risks, "bam", "BAM! am Ort von %s" % g.villain.name)
+		for bam: Dictionary in g.villain.behaviour.inherited_bams(g):
+			_scan(g, bam.effects, ctx, risks, "bam", "BAM! von %s" % bam.name)
 	for loc: LocationState in g.locations:
 		if not loc.has_active_threat():
 			continue
@@ -77,10 +79,7 @@ static func _heroes(g: GameController, locations: Array) -> Array:
 
 ## Damage after the location rules that add one, as HeroDamage.damage_hero applies them.
 static func _amount(g: GameController, hero: HeroState, amount: int) -> int:
-	var loc: LocationState = g.locations[hero.location]
-	if loc.has_passive("extra_damage") or (loc.has_passive("traps") and loc.tokens.is_empty()):
-		amount += 1
-	return amount
+	return amount + HeroDamage.extra_damage(g, hero)
 
 
 static func _add(risks: Dictionary, hero: HeroState, amount: int, source: String, reason: String) -> void:

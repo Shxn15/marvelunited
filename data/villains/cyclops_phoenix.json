@@ -1,0 +1,346 @@
+{
+  "id": "cyclops_phoenix",
+  "name": "Cyclops (Phoenix Five)",
+  "expansion": "Phoenix Five",
+  "season": "Season 2",
+  "color": "#ff3a2a",
+  "dashboard": "res://assets/textures/cyclops_phoenix/dashboard.webp",
+  "back": "res://assets/textures/cyclops_phoenix/back.webp",
+  "description": "Phoenix Five: Hope trainieren ersetzt die Handlanger-Mission. Geht ein Held K.O., gibt es kein BAM!; stattdessen kommt ein Masterplan verdeckt in die Storyline.",
+  "setup_text": "Hope trainieren ersetzt „Handlanger besiegen“: Bewegung und Angriff im selben Zug legen ein Markerpaar.",
+  "ko_text": "Ein K.O. legt einen Masterplan verdeckt an.",
+  "health": {
+    "2": 4,
+    "3": 4,
+    "4": 4
+  },
+  "threats_before_draw": true,
+  "hero_ids": [
+    "cyclops",
+    "cyclops_first_class"
+  ],
+  "bam": {
+    "text": "Jeder Held an den beiden Nachbarorten des Schurken erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "adjacent",
+        "amount": 1
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Cyclops erhält 1 Leben (auch über den Startwert hinaus).",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "gain_health"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "cyclops_phoenix_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/cyclops_phoenix/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {}
+    },
+    {
+      "id": "cyclops_phoenix_2",
+      "name": "Only the Guilty Run",
+      "art": "res://assets/textures/cyclops_phoenix/2.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held, der nicht an Cyclops’ Ort ist, erleidet 1 Schaden. Helden am gegenüberliegenden Ort erleiden stattdessen 2.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "guilty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_3",
+      "name": "Only the Guilty Run",
+      "art": "res://assets/textures/cyclops_phoenix/3.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held, der nicht an Cyclops’ Ort ist, erleidet 1 Schaden. Helden am gegenüberliegenden Ort erleiden stattdessen 2.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "guilty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_4",
+      "name": "Phoenix Power",
+      "art": "res://assets/textures/cyclops_phoenix/4.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held wird 1 Ort weit von Cyclops weg bewegt. Dann erleidet jeder Held am gegenüberliegenden Ort 1 Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "phoenix_power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_5",
+      "name": "Phoenix Power",
+      "art": "res://assets/textures/cyclops_phoenix/5.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Jeder Held wird 1 Ort weit von Cyclops weg bewegt. Dann erleidet jeder Held am gegenüberliegenden Ort 1 Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "phoenix_power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/cyclops_phoenix/6.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/cyclops_phoenix/7.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/cyclops_phoenix/8.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_9",
+      "name": "Masterplan 9",
+      "art": "res://assets/textures/cyclops_phoenix/9.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_10",
+      "name": "Masterplan 10",
+      "art": "res://assets/textures/cyclops_phoenix/10.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_11",
+      "name": "Masterplan 11",
+      "art": "res://assets/textures/cyclops_phoenix/11.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cyclops_phoenix_12",
+      "name": "Masterplan 12",
+      "art": "res://assets/textures/cyclops_phoenix/12.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "cyclops_phoenix_threat_1",
+      "name": "Building a Better World",
+      "art": "res://assets/textures/cyclops_phoenix/threat1.webp",
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      },
+      "text": "Endet Cyclops’ Bewegung hier: je 1 Zivilist kommt hierher und an beide Nachbarorte.",
+      "effects": [
+        {
+          "op": "spawn",
+          "where": "here_and_adjacent",
+          "token": "civilian"
+        }
+      ]
+    },
+    {
+      "id": "cyclops_phoenix_threat_2",
+      "name": "Next Step in Evolution",
+      "art": "res://assets/textures/cyclops_phoenix/threat2.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "extra_damage_humans"
+      ],
+      "text": "Helden, die keine Mutanten sind, erleiden hier bei Schaden 1 zusätzlichen Schaden."
+    },
+    {
+      "id": "cyclops_phoenix_threat_3",
+      "name": "No Mercy for Traitors",
+      "art": "res://assets/textures/cyclops_phoenix/threat3.webp",
+      "trigger": "constant",
+      "requirements": {
+        "attack": 3
+      },
+      "passives": [
+        "extra_damage_mutants"
+      ],
+      "text": "Mutanten erleiden hier bei Schaden 1 zusätzlichen Schaden."
+    },
+    {
+      "id": "cyclops_phoenix_threat_4",
+      "name": "Building a Better World",
+      "art": "res://assets/textures/cyclops_phoenix/threat4.webp",
+      "trigger": "villain_arrives",
+      "requirements": {
+        "heroic": 3
+      },
+      "text": "Endet Cyclops’ Bewegung hier: je 1 Zivilist kommt hierher und an beide Nachbarorte.",
+      "effects": [
+        {
+          "op": "spawn",
+          "where": "here_and_adjacent",
+          "token": "civilian"
+        }
+      ]
+    },
+    {
+      "id": "cyclops_phoenix_threat_5",
+      "name": "Next Step in Evolution",
+      "art": "res://assets/textures/cyclops_phoenix/threat5.webp",
+      "trigger": "constant",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      },
+      "passives": [
+        "extra_damage_humans"
+      ],
+      "text": "Helden, die keine Mutanten sind, erleiden hier bei Schaden 1 zusätzlichen Schaden."
+    },
+    {
+      "id": "cyclops_phoenix_threat_6",
+      "name": "No Mercy for Traitors",
+      "art": "res://assets/textures/cyclops_phoenix/threat6.webp",
+      "trigger": "constant",
+      "requirements": {
+        "attack": 3
+      },
+      "passives": [
+        "extra_damage_mutants"
+      ],
+      "text": "Mutanten erleiden hier bei Schaden 1 zusätzlichen Schaden."
+    }
+  ]
+}

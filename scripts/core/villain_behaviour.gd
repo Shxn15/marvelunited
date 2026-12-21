@@ -156,6 +156,17 @@ func ignores_first_damage(_g: GameController) -> bool:
 	return false
 
 
+## The same for the villain's henchmen; they share the villain's protection by default.
+func henchmen_ignore_first_damage(g: GameController) -> bool:
+	return ignores_first_damage(g)
+
+
+## Further BAM! lines resolved after the villain's own (villains defeated earlier in a
+## campaign): [{"id", "name", "text", "effects"}] in order.
+func inherited_bams(_g: GameController) -> Array:
+	return []
+
+
 ## Damage to the villain goes elsewhere. Return true when handled here.
 func redirect_villain_damage(_g: GameController, _amount: int) -> bool:
 	return false

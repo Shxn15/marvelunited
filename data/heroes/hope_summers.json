@@ -1,0 +1,152 @@
+{
+  "id": "hope_summers",
+  "name": "Hope Summers",
+  "color": "#4d9a4f",
+  "model": "",
+  "texture": "",
+  "description": "Hope Summers",
+  "aliases": [
+    "Mutant Messiah"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "mutant": true,
+  "expansion": "Phoenix Five",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "hope_summers_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/01.webp"
+    },
+    {
+      "id": "hope_summers_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/02.webp"
+    },
+    {
+      "id": "hope_summers_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/03.webp"
+    },
+    {
+      "id": "hope_summers_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/04.webp"
+    },
+    {
+      "id": "hope_summers_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/05.webp"
+    },
+    {
+      "id": "hope_summers_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/06.webp"
+    },
+    {
+      "id": "hope_summers_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/07.webp"
+    },
+    {
+      "id": "hope_summers_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/08.webp"
+    },
+    {
+      "id": "hope_summers_09",
+      "name": "Denying",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/09.webp",
+      "special": {
+        "text": "Der nächste Masterplan wird verdeckt und ohne Effekt gespielt. Danach die oberste Karte des Masterplan-Decks aus dem Spiel entfernen und diese Karte umdrehen.",
+        "effects": [
+          {
+            "op": "denying"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hope_summers_10",
+      "name": "Embracing Destiny",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/10.webp",
+      "special": {
+        "text": "Lege 1 Handkarte unter dein Deck, um die Bedrohung an deinem Ort zu beseitigen. Ist dies die erste „Embracing Destiny“-Karte in der Storyline, lege stattdessen 2 ab.",
+        "effects": [
+          {
+            "op": "embracing_destiny"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hope_summers_11",
+      "name": "Embracing Destiny",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/11.webp",
+      "special": {
+        "text": "Lege 1 Handkarte unter dein Deck, um die Bedrohung an deinem Ort zu beseitigen. Ist dies die erste „Embracing Destiny“-Karte in der Storyline, lege stattdessen 2 ab.",
+        "effects": [
+          {
+            "op": "embracing_destiny"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hope_summers_12",
+      "name": "Embracing Destiny",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/hope_summers/cards/12.webp",
+      "special": {
+        "text": "Lege 1 Handkarte unter dein Deck, um die Bedrohung an deinem Ort zu beseitigen. Ist dies die erste „Embracing Destiny“-Karte in der Storyline, lege stattdessen 2 ab.",
+        "effects": [
+          {
+            "op": "embracing_destiny"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -54,6 +54,7 @@ static func blind_plan(g: GameController) -> void:
 	var card := _draw_plan(g)
 	if card == null:
 		return
+	var denied := g.skip_next_plan
 	g.skip_next_plan = false
 	g.next_resistance.clear()
 	g.next_spawn_guard = null
@@ -62,10 +63,18 @@ static func blind_plan(g: GameController) -> void:
 	g.next_bam_cancel = false
 	g.storyline.append({"type":"villain", "card":card, "facedown":true})
 	g.log_msg("  Ein Masterplan wird verdeckt angelegt.")
+	if denied:
+		plan_skipped(g)
 	if not g.score.is_empty() and not _has_normal_plans(g) and not g.villain.resolving:
 		g.finish_score("Der letzte Masterplan liegt verdeckt aus")
 		return
 	g.cue({"kind":"notice", "title":g.villain.name, "message":"Ein zusätzlicher Masterplan wird verdeckt angelegt."})
+
+
+## A plan was played face down because of skip_next_plan.
+static func plan_skipped(g: GameController) -> void:
+	for hook: Callable in g.effects.hooks("plan_skipped"):
+		hook.call(g)
 
 
 static func request_plan(g: GameController) -> void:
@@ -105,6 +114,7 @@ static func _play_plan(g: GameController) -> void:
 		var title := str(g.effect_titles.get("skip_next_plan", ""))
 		g.log_msg("  %s · Masterplan verdeckt, ohne Effekt." % title)
 		g.cue({"kind":"notice", "title":title, "message":"Der Masterplan wird verdeckt gespielt."})
+		plan_skipped(g)
 		g._add_steps([g._end_plan])
 		return
 	if g.plan_luck_hero != null:
@@ -228,6 +238,8 @@ static func trigger_bam(g: GameController, include_threats: bool) -> void:
 		g.log_msg("  [color=#ffd54f][b]BAM![/b][/color] %s" % g.villain.bam_text)
 		g.cue({"kind":"bam","message":g.villain.bam_text,"printed":include_threats})
 		g.queue_effects(g.villain.bam_effects, {"location": g.villain.location, "printed":include_threats})
+		for bam: Dictionary in g.villain.behaviour.inherited_bams(g):
+			g._add_steps([_inherited_bam.bind(g, bam, include_threats)])
 	if include_threats and g.riders:
 		g._add_steps([g.riders.ordered_bam.bind(g)])
 	elif include_threats:
@@ -243,6 +255,13 @@ static func trigger_bam(g: GameController, include_threats: bool) -> void:
 				g._add_steps([g._trigger_threat.bind(loc)])
 	if shielded:
 		g._add_steps([g._end_bam_shield])
+
+
+## The BAM! line of a villain defeated earlier; "the villain" on it is the current one.
+static func _inherited_bam(g: GameController, bam: Dictionary, printed: bool) -> void:
+	g.log_msg("  [color=#ffd54f][b]BAM![/b][/color] %s · %s" % [bam.name, bam.text])
+	g.cue({"kind":"bam","message":bam.text,"printed":printed,"inherited":bam.name})
+	g.queue_effects(bam.effects, {"location": g.villain.location, "printed":printed})
 
 
 ## After the BAM! that met a shield: the heroes it spared lose their shield.

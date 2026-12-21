@@ -46,7 +46,7 @@ var _play_target: Label
 func _apply_hero_filters() -> void:
 	if _launching:
 		return
-	var ids := _catalog.sorted_ids(_db.heroes,"hero",_hero_search.text,SelectionLayout.selected_filter_value(_team_filter),SelectionLayout.selected_filter_value(_pack_filter),_hero_favorites.button_pressed,_sort_filter.selected).filter(func(id): return not _hidden_heroes.has(id))
+	var ids := _catalog.sorted_ids(_db.heroes,"hero",_hero_search.text,SelectionLayout.selected_filter_value(_team_filter),SelectionLayout.selected_filter_value(_pack_filter),_hero_favorites.button_pressed,_sort_filter.selected).filter(func(id): return not _unavailable(id))
 	if ids != _hero_ids:
 		_hero_ids = ids
 		_clear_tiles(_tiles,_hero_content)
@@ -59,6 +59,20 @@ func _apply_hero_filters() -> void:
 	if _shown_id not in ids:
 		_shown_id = str(ids.front()) if not ids.is_empty() else ""
 	_refresh()
+
+
+## Hidden by the player or not yet allowed by the running campaign.
+func _unavailable(id: String) -> bool:
+	return _hidden_heroes.has(id) or _banned_heroes.has(id)
+
+
+func set_banned(ids: Array) -> void:
+	if ids == _banned_heroes:
+		return
+	_banned_heroes = ids.duplicate()
+	for id: String in ids:
+		_selected.erase(id)
+	_apply_hero_filters()
 
 
 func _filtered_foes() -> Array:
@@ -270,7 +284,7 @@ func _toggle(id: String) -> void:
 	if _launching or _gallery or not _db.heroes.has(id):
 		return
 	var added := not _selected.has(id)
-	if added and (_selected.size() >= _count or id in _hidden_heroes):
+	if added and (_selected.size() >= _count or _unavailable(id)):
 		return
 	if _session != null:
 		_session.sound("click")
@@ -294,7 +308,7 @@ func _summary(id: String) -> Breakdown:
 
 
 func _preview_hero(id: String) -> void:
-	if _launching or _gallery or _choosing_foe or id == _shown_id or id in _hidden_heroes:
+	if _launching or _gallery or _choosing_foe or id == _shown_id or _unavailable(id):
 		return
 	# Keep the preview while crossing the gap to the profile controls.
 	var previous := _shown_id

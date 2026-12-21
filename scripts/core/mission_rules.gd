@@ -45,7 +45,7 @@ static func _record_rescue_civilian(g: GameController, loc_index: int, slot: int
 static func contribute_threat(g: GameController, loc: LocationState, symbol: String) -> bool:
 	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or not loc.threat.needs(symbol) or (loc.threat.henchman and not g.can_hit_henchman(loc)):
 		return false
-	var tough: bool = g.villain.behaviour.ignores_first_damage(g) or loc.threat.passives.has("ignores_first_hit")
+	var tough: bool = g.villain.behaviour.henchmen_ignore_first_damage(g) or loc.threat.passives.has("ignores_first_hit")
 	if loc.threat.henchman and symbol == Sym.ATTACK and tough and not g.villain.resolving:
 		var shielded: Array = g.turn.get("henchmen_shielded", [])
 		if loc.threat not in shielded:

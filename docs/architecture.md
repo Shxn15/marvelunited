@@ -36,6 +36,8 @@ scripts/core/            rules engine, no rendering
   heroes/<id>.gd         one file per hero with own special abilities
   effect_library.gd      registry: effect ops (with on-play flag), hero guards (damage stages)
                          and hero turn hooks
+  phoenix_villain.gd     shared rules of the five Phoenix Five villains (Train Hope, inherited
+                         BAM!s); phoenix_campaign.gd keeps the progress between their matches
   *_effects.gd           villain, location and Gauntlet effect ops
   *_state.gd, *_card.gd  data models built from the JSON
   play_preview.gd        WIP: what playing a hand card would give (get_actions on a hypothetical turn)
@@ -60,6 +62,7 @@ scripts/view/            presentation: board, HUD, menus, animations
   menu/                  main menu (over the selection), campaigns, Infinity Gauntlet parts,
                          menu-style confirm, menu_sky (one-pass menu background);
                          menu_flow.gd hands over between them
+  phoenix/               Phoenix Five: campaign screen and the stacked villain dashboards
   stats/                 statistics screen from the main menu: overview, heroes, villain
                          album, chronicle, achievements (stats_screen.gd builds it)
   gallery/               gallery screen (seasons, heroes/villains, detail tabs) and the
@@ -147,7 +150,7 @@ kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 | Check | What it guards |
 | --- | --- |
 | `python3 tools/check_code.py` | typed function signatures, every test registered, no character special cases, no single-character op in a shared file |
-| `tests/replay_test.gd` | 2,634 seeded bot games (all villains, paced and unpaced, Gauntlet; later sets in `RELEASES` order last) must match `tests/replay_expected.txt` exactly |
+| `tests/replay_test.gd` | 2,949 seeded bot games (all villains, paced and unpaced, Gauntlet; later sets in `RELEASES` order last) must match `tests/replay_expected.txt` exactly |
 | `tools/run_tests.sh` | all test scripts plus Red Skull and Taskmaster simulations |
 | `tests/state_codec_test.gd` | a saved full state (StateCodec) restores to a table that plays on identically, for every villain, solo and Gauntlet |
 | `tests/restart_test.gd` | restart and return to the menu during the villain's animation: no script error, the new match starts |

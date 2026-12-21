@@ -84,6 +84,10 @@ func _build(game: GameController) -> void:
 		if not run.can_continue():
 			title = "KAMPAGNE GEWONNEN" if won else "KAMPAGNE VERLOREN"
 		line += "   ·   Steine %d / 6   ·   Power-ups %d" % [run.stones.size(), run.unlocked.size()]
+	if PhoenixCampaign.active(game):
+		if PhoenixCampaign.checkpoint(game).is_empty():
+			title = "KAMPAGNE GEWONNEN" if won else "KAMPAGNE VERLOREN"
+		line += "   ·   Phoenix Five: Kampf %d von 5" % PhoenixCampaign.battle(game)
 	Parts.slam(_canvas, title, Rect2(100, 22, 1400, 150), 128 if title.length() < 12 else 96, accent, 0.12, _canvas)
 	var reason := Kit.body(_canvas, line, Rect2(250, 170, 1100, 50), 19, Kit.WHITE)
 	reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -295,6 +299,8 @@ func _buttons(game: GameController) -> void:
 	var caption := "ZUM FINALE" if game.prelude and game.prelude.finished else "NOCHMAL SPIELEN"
 	if game.gauntlet.enabled:
 		caption = "NÄCHSTE PARTIE" if game.gauntlet.can_continue() else "NEUE KAMPAGNE"
+	if PhoenixCampaign.active(game):
+		caption = "NEUE KAMPAGNE" if PhoenixCampaign.checkpoint(game).is_empty() else "NÄCHSTER KAMPF"
 	next_button = Kit.button(_canvas, caption + "   »", Rect2(1170, 818, 390, 62), 24, "gold")
 	next_button.name = "Next"
 	next_button.pressed.connect(func() -> void:

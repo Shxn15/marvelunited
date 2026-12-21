@@ -11,6 +11,7 @@
   "teams": [
     "X-Men"
   ],
+  "mutant": true,
   "expansion": "X-Men First Class",
   "season": "Season 2",
   "portrait_frame": "warm",

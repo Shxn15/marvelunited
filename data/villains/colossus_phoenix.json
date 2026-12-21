@@ -1,0 +1,354 @@
+{
+  "id": "colossus_phoenix",
+  "name": "Colossus (Phoenix Five)",
+  "expansion": "Phoenix Five",
+  "season": "Season 2",
+  "color": "#c23b32",
+  "dashboard": "res://assets/textures/colossus_phoenix/dashboard.webp",
+  "back": "res://assets/textures/colossus_phoenix/back.webp",
+  "description": "Phoenix Five: Hope trainieren ersetzt die Handlanger-Mission. Geht ein Held K.O., gibt es kein BAM!; stattdessen kommt ein Masterplan verdeckt in die Storyline.",
+  "setup_text": "Hope trainieren ersetzt „Handlanger besiegen“: Bewegung und Angriff im selben Zug legen ein Markerpaar.",
+  "ko_text": "Ein K.O. legt einen Masterplan verdeckt an.",
+  "health": {
+    "2": 4,
+    "3": 4,
+    "4": 4
+  },
+  "threats_before_draw": true,
+  "hero_ids": [
+    "colossus"
+  ],
+  "bam": {
+    "text": "Bis zum nächsten Schurkenzug wird in jedem Heldenzug der erste Schaden ignoriert.",
+    "effects": [
+      {
+        "op": "phoenix_armor"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Ein weiterer Masterplan kommt verdeckt in die Storyline.",
+    "effects": [
+      {
+        "op": "blind_plan"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "colossus_phoenix_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/colossus_phoenix/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {}
+    },
+    {
+      "id": "colossus_phoenix_2",
+      "name": "Masterplan 2",
+      "art": "res://assets/textures/colossus_phoenix/2.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "colossus_phoenix_3",
+      "name": "Masterplan 3",
+      "art": "res://assets/textures/colossus_phoenix/3.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "colossus_phoenix_4",
+      "name": "Masterplan 4",
+      "art": "res://assets/textures/colossus_phoenix/4.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "colossus_phoenix_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/colossus_phoenix/5.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "colossus_phoenix_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/colossus_phoenix/6.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "colossus_phoenix_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/colossus_phoenix/7.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "colossus_phoenix_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/colossus_phoenix/8.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "colossus_phoenix_9",
+      "name": "Restraining Power",
+      "art": "res://assets/textures/colossus_phoenix/9.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Der Held mit den meisten Handkarten an Colossus’ Ort legt Karten ab, bis er nur noch 1 auf der Hand hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "restrain"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "direction": 1
+    },
+    {
+      "id": "colossus_phoenix_10",
+      "name": "Restraining Power",
+      "art": "res://assets/textures/colossus_phoenix/10.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Der Held mit den meisten Handkarten an Colossus’ Ort legt Karten ab, bis er nur noch 1 auf der Hand hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "restrain"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "direction": 1
+    },
+    {
+      "id": "colossus_phoenix_11",
+      "name": "Restraining Power",
+      "art": "res://assets/textures/colossus_phoenix/11.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Der Held mit den meisten Handkarten an Colossus’ Ort legt Karten ab, bis er nur noch 1 auf der Hand hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "restrain"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "direction": -1
+    },
+    {
+      "id": "colossus_phoenix_12",
+      "name": "Restraining Power",
+      "art": "res://assets/textures/colossus_phoenix/12.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {},
+      "special": {
+        "text": "Der Held mit den meisten Handkarten an Colossus’ Ort legt Karten ab, bis er nur noch 1 auf der Hand hat.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "restrain"
+          }
+        ]
+      },
+      "movement": "charge",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort mit Helden.",
+      "direction": -1
+    }
+  ],
+  "threats": [
+    {
+      "id": "colossus_phoenix_threat_1",
+      "name": "Avatar of Cyttorak",
+      "art": "res://assets/textures/colossus_phoenix/threat1.webp",
+      "trigger": "villain_arrives",
+      "text": "Endet Colossus’ Bewegung hier: 2 Schaden für 1 Helden hier und 1 Schaden für jeden anderen Helden hier.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "cyttorak"
+        }
+      ]
+    },
+    {
+      "id": "colossus_phoenix_threat_2",
+      "name": "Avatar of Cyttorak",
+      "art": "res://assets/textures/colossus_phoenix/threat2.webp",
+      "trigger": "villain_arrives",
+      "text": "Endet Colossus’ Bewegung hier: 2 Schaden für 1 Helden hier und 1 Schaden für jeden anderen Helden hier.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "cyttorak"
+        }
+      ]
+    },
+    {
+      "id": "colossus_phoenix_threat_3",
+      "name": "Avatar of Cyttorak",
+      "art": "res://assets/textures/colossus_phoenix/threat3.webp",
+      "trigger": "villain_arrives",
+      "text": "Endet Colossus’ Bewegung hier: 2 Schaden für 1 Helden hier und 1 Schaden für jeden anderen Helden hier.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "cyttorak"
+        }
+      ]
+    },
+    {
+      "id": "colossus_phoenix_threat_4",
+      "name": "Avatar of Cyttorak",
+      "art": "res://assets/textures/colossus_phoenix/threat4.webp",
+      "trigger": "villain_arrives",
+      "text": "Endet Colossus’ Bewegung hier: 2 Schaden für 1 Helden hier und 1 Schaden für jeden anderen Helden hier.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "cyttorak"
+        }
+      ]
+    },
+    {
+      "id": "colossus_phoenix_threat_5",
+      "name": "Avatar of Cyttorak",
+      "art": "res://assets/textures/colossus_phoenix/threat5.webp",
+      "trigger": "villain_arrives",
+      "text": "Endet Colossus’ Bewegung hier: 2 Schaden für 1 Helden hier und 1 Schaden für jeden anderen Helden hier.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "cyttorak"
+        }
+      ]
+    },
+    {
+      "id": "colossus_phoenix_threat_6",
+      "name": "Avatar of Cyttorak",
+      "art": "res://assets/textures/colossus_phoenix/threat6.webp",
+      "trigger": "villain_arrives",
+      "text": "Endet Colossus’ Bewegung hier: 2 Schaden für 1 Helden hier und 1 Schaden für jeden anderen Helden hier.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "cyttorak"
+        }
+      ]
+    }
+  ]
+}

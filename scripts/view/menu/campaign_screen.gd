@@ -12,6 +12,9 @@ var menu: Control
 var _canvas: Control
 var _page: Control
 var _tabs: Array[Button] = []
+## The row of campaign cards; the arrows and the mouse wheel move it.
+var _strip: ScrollContainer
+var _row: Control
 
 
 func setup(p_menu: Control) -> void:
@@ -56,17 +59,19 @@ func open_tab(index: int) -> void:
 func _official() -> void:
 	Kit.heading(_page, "OFFIZIELLE KAMPAGNEN", Vector2(0, 0), 500)
 	Kit.body(_page, "Aus den offiziellen Erweiterungen. Wählt eine Kampagne und stellt euer Team zusammen.", Rect2(28, 32, 900, 24), 15)
+	_build_strip()
+	_phoenix()
 	var state := Campaign.load_point()
 	var progress := "Noch nicht begonnen" if state.is_empty() else ("Kampf %d von 4 · Thanos hat %d / 6 Steine" % [state.opponents.size() + 1, state.stones.size()] if state.opponents.size() < 3 else "Bereit fürs Finale gegen Thanos")
-	_card(Rect2(0, 76, 368, 690), "thanos", "THE INFINITY GAUNTLET", "KAMPAGNE · 4 KÄMPFE",
+	_card(Rect2(384, 0, 368, 690), "thanos", "THE INFINITY GAUNTLET", "KAMPAGNE · 4 KÄMPFE",
 		"Drei Kämpfe gegen Schurken eurer Wahl, dann das Finale gegen Thanos. Haltet ihn davon ab, alle sechs Infinity-Steine zu sammeln, und schaltet unterwegs Power-ups frei.",
 		progress, "WEITERKÄMPFEN" if not state.is_empty() else "KAMPAGNE STARTEN", menu.open_gauntlet, 0.05, _stones(state),
 		[["skull", "4 Kämpfe", "3 freie Gegner, dann Thanos"], ["streak", "6 Steine", "Thanos darf nicht alle bekommen"], ["hero", "7 Power-ups", "für Aktionen und Missionen"]])
-	_card(Rect2(384, 76, 368, 690), "sinister_six", "RETURN OF THE SINISTER SIX", "SONDERMODUS · 1 PARTIE",
+	_card(Rect2(768, 0, 368, 690), "sinister_six", "RETURN OF THE SINISTER SIX", "SONDERMODUS · 1 PARTIE",
 		"Alle sechs Gegner gleichzeitig: 16 Masterpläne, sechs Schwachstellen und keine Missionen. Besiegt jedes Mitglied, bevor sie die Stadt übernehmen.",
 		"Team wählen und direkt loslegen", "TEAM WÄHLEN", menu.play_sinister_six, 0.12, null,
 		[["skull", "6 Gegner", "alle gleichzeitig auf dem Brett"], ["matches", "16 Masterpläne", "ein gemeinsamer Stapel"], ["rate", "6 Schwachstellen", "statt Missionen"]])
-	_card(Rect2(768, 76, 368, 690), "deadpool", "DEADPOOL", "PUNKTEJAGD · 1 PARTIE",
+	_card(Rect2(1152, 0, 368, 690), "deadpool", "DEADPOOL", "PUNKTEJAGD · 1 PARTIE",
 		"„Mein Lebensbalken? Reine Deko.“ Bei 0 Leben heilt sich Deadpool und ihr habt eine Karte länger Zeit. Sammelt Punkte, bis sein letzter Masterplan durch ist.",
 		"50 Punkte? Dann habt ihr geschummelt!", "TEAM WÄHLEN", menu.play_score_attack, 0.19, null,
 		[["civilian", "+1", "pro Rettung oder Handlanger"], ["mission", "+5 / +10", "pro Bedrohung, 10 bei Jokerkosten"], ["skull", "−10", "pro ausgeschiedenem Helden"]])
@@ -74,8 +79,49 @@ func _official() -> void:
 	_horsemen()
 
 
+## Five cards in a row, four of them visible at a time.
+func _build_strip() -> void:
+	_strip = ScrollContainer.new()
+	_strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_strip.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	Layout.place(_page, _strip, Rect2(0, 76, 1520, 690))
+	_row = Control.new()
+	_row.custom_minimum_size = Vector2(1904, 690)
+	_row.mouse_filter = Control.MOUSE_FILTER_PASS
+	_strip.add_child(_row)
+	var ends := {"‹": 0, "›": 384}
+	for sign: String in ends:
+		var arrow := Kit.button(_page, sign, Rect2(1392 if sign == "‹" else 1460, 8, 60, 50), 30)
+		arrow.name = "Earlier" if sign == "‹" else "Later"
+		arrow.tooltip_text = "Zurückblättern" if sign == "‹" else "Weitere Kampagnen"
+		arrow.pressed.connect(func():
+			create_tween().tween_property(_strip, "scroll_horizontal", ends[sign], 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT))
+
+
+func _phoenix() -> void:
+	var db: ContentDB = menu.selection._db
+	var state := PhoenixCampaign.load_point()
+	var done := PhoenixCampaign.defeated(state)
+	var faces := HBoxContainer.new()
+	faces.add_theme_constant_override("separation", 5)
+	for id: String in PhoenixCampaign.villains(db):
+		var face := TextureRect.new()
+		face.texture = load(db.villains[id].back)
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		face.custom_minimum_size = Vector2(48, 56)
+		face.modulate = Color(0.35, 0.4, 0.5) if done.has(id) else Color.WHITE
+		face.tooltip_text = str(db.villains[id].name) + (" · besiegt" if done.has(id) else "")
+		faces.add_child(face)
+	_card(Rect2(0, 0, 368, 690), "cyclops_phoenix", "PHOENIX FIVE", "KAMPAGNE · 5 KÄMPFE",
+		"Colossus, Cyclops, Emma Frost, Magik und Namor nacheinander, in eurer Reihenfolge. Jeder Besiegte gibt seine Phoenix-Kraft an die übrigen weiter. Eine Niederlage beendet die Kampagne.",
+		"Kampf %d von 5 · %d besiegt" % [done.size() + 1, done.size()] if not state.is_empty() else "Noch nicht begonnen",
+		"WEITERKÄMPFEN" if not state.is_empty() else "KAMPAGNE STARTEN", menu.open_phoenix, 0.02, faces,
+		[["skull", "5 Kämpfe", "gegen jeden der Phoenix Five"], ["streak", "+1 BAM!", "pro besiegtem Schurken"], ["hero", "Hope", "trainieren statt Handlanger besiegen"]])
+
+
 func _horsemen() -> void:
-	var card := Kit.box(_page, Rect2(1152,76,368,690), Kit.PANEL, Color(Kit.GOLD,0.6),16)
+	var card := Kit.box(_row, Rect2(1536,0,368,690), Kit.PANEL, Color(Kit.GOLD,0.6),16)
 	var art := HudSkin.picture(card,preload("res://assets/gui/horsemen/alloy.webp"),Rect2(10,10,348,224))
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.clip_contents = true
@@ -104,7 +150,7 @@ func _horsemen() -> void:
 
 
 func _card(rect: Rect2, art: String, title: String, kicker: String, text: String, progress: String, action: String, run: Callable, delay: float, extra: Control, facts: Array) -> void:
-	var card := Kit.box(_page, rect, Kit.PANEL, Color(Kit.GOLD, 0.45), 16)
+	var card := Kit.box(_row, rect, Kit.PANEL, Color(Kit.GOLD, 0.45), 16)
 	var picture := Kit.portrait(card, art, Rect2(16, 23, 126, 180))
 	picture.pivot_offset = picture.size * 0.5
 	Kit.Draft.fit(Kit.label(card, "", Rect2(152, 25, 199, 24), 15, Kit.GOLD), kicker, 15)

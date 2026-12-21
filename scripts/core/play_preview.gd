@@ -38,7 +38,8 @@ static func preview(g: GameController, index: int) -> Dictionary:
 	for sym in own + shared:
 		pool[sym] = int(pool.get(sym, 0)) + 1
 	var turn := {"hero": hero, "card": card, "entry": entry, "pool": pool.duplicate(), "spent": {},
-		"pool_spent": {}, "special_used": facedown or not card.has_special() or g.specials_blank(hero), "no_sharing": no_sharing}
+		"pool_spent": {}, "special_used": facedown or not card.has_special() or g.specials_blank(hero), "no_sharing": no_sharing,
+		"barred": HeroTurn.barred_symbols(loc)}
 	return {"card": card, "own": own, "shared": shared, "pool": pool, "facedown": facedown,
 		"ignore_one": (loc.has_passive("ignore_symbol") or g.turn.get("ignore_symbol", false)) and not facedown, "actions": actions_for(g, turn)}
 

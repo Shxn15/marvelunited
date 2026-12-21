@@ -191,6 +191,7 @@
     }
   ],
   "reinforcement_wave": 2,
+  "mutant": true,
   "expansion": "The Horsemen of Apocalypse",
   "season": "Season 2"
 }

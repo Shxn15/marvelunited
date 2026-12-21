@@ -27,6 +27,10 @@ var guards: Dictionary = {}
 ## Started the turn on a threat that blanks specials until the next own turn
 ## (passive "blank_specials_lasting").
 var specials_blanked := false
+## The same for the current own turn only (passive "blank_specials_turn").
+var specials_blanked_turn := false
+## Counts as a mutant for villain rules (data: mutant).
+var mutant := false
 var tokens := {Sym.MOVE: 0, Sym.ATTACK: 0, Sym.HEROIC: 0, Sym.WILD: 0}
 
 
@@ -40,6 +44,7 @@ static func from_dict(d: Dictionary, p_index: int) -> HeroState:
 	h.texture = str(d.get("texture", ""))
 	h.description = str(d.get("description", ""))
 	h.warm_frame = str(d.get("portrait_frame", "")) == "warm"
+	h.mutant = bool(d.get("mutant", false))
 	var cards: Array = []
 	for entry in d.get("deck", []):
 		for i in int(entry.get("count", 1)):

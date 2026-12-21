@@ -214,7 +214,7 @@ func can_damage_villain() -> bool:
 ## checked when the card is played) or by a villain rule (also lasting storyline effects).
 func specials_blank(hero: HeroState = null) -> bool:
 	var h := hero if hero != null else active_hero()
-	if villain.behaviour.blocks_specials(self, h) or (h != null and h.specials_blanked):
+	if villain.behaviour.blocks_specials(self, h) or (h != null and (h.specials_blanked or h.specials_blanked_turn)):
 		return true
 	return h != null and phase in [Phase.HERO_PLAY, Phase.HERO_ACTIONS] and h == active_hero() \
 		and locations[h.location].has_passive("blank_specials")

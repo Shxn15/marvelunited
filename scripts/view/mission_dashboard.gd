@@ -8,12 +8,18 @@ const TOKENS := {
 	Sym.CIVILIAN: preload("res://assets/textures/tokens/civilian.svg"),
 	"threat": preload("res://assets/textures/tokens/threat.svg"),
 	"cerebro": preload("res://assets/textures/tokens/cerebro.svg"),
+	"train_hope": preload("res://assets/textures/actions/attack.svg"),
 }
+## Missions whose slots take a pair of markers: the second marker, left of the first.
+const PARTNERS := {"train_hope": preload("res://assets/textures/actions/move.svg")}
 const ORDER := [Sym.THUG, Sym.CIVILIAN, "threat"]
 const TITLES := ["HANDLANGER", "ZIVILISTEN", "BEDROHUNGEN"]
-## Missions that take another mission's place (Magneto: Use Cerebro replaces the rescue).
-const STAND_IN := {"cerebro": Sym.CIVILIAN}
-const STAND_IN_TITLES := {"cerebro": "CEREBRO"}
+## Missions that take another mission's place (Magneto: Use Cerebro replaces the rescue;
+## Phoenix Five: Train Hope replaces the thugs).
+const STAND_IN := {"cerebro": Sym.CIVILIAN, "train_hope": Sym.THUG}
+const STAND_IN_TITLES := {"cerebro": "CEREBRO", "train_hope": "HOPE TRAINIEREN"}
+## Mission card print, where it differs from the counter's name.
+const PRINTS := {"train_hope": Sym.THUG}
 const REWARDS := ["Schurke zieht nach je 2\nHeldenkarten", "Helden können den\nSchurken angreifen", "Alle Helden ziehen\n1 Karte"]
 const PRINT := Color(1, 1, 1, 0.22)
 const CARD_SIZE := Vector3(2.42,0.072,3.23)
@@ -31,6 +37,15 @@ var plot_positions: Array[Vector3] = []
 
 
 func build(game: GameController) -> void:
+	var life_at := _build_villain(game)
+	_build_plot(game.villain)
+	_build_life(game, life_at)
+	_build_missions(game)
+	refresh(game)
+
+
+## The base and the villain's dashboard on it. Returns the middle of the heart box.
+func _build_villain(game: GameController) -> Vector3:
 	BoardMesh.contact(self, Vector2(8.6,6.20), Vector3(0,-0.245,0.12), 0.65,0.32,0.9)
 	var frame := BoardMesh.plate(self,Vector3(8.64,0.14,6.04),Vector3(0,-0.13,0),0.50,
 		Color.WHITE,preload("res://assets/textures/dashboard/frame.svg"))
@@ -46,11 +61,15 @@ func build(game: GameController) -> void:
 			0.07,Color.WHITE,load(v.dashboard))
 	else:
 		BoardMesh.label(self, v.name.to_upper(), Vector3(0,0,-1.6), 0.85,6.0,Color.WHITE)
-	_build_plot(v)
-	var life := BoardMesh.decal(self,Vector2(0.86,0.86),Vector3(-3.16,0.07,-0.35),
+	return Vector3(-3.16,0.07,-0.35)
+
+
+func _build_life(game: GameController, at: Vector3) -> void:
+	var v := game.villain
+	var life := BoardMesh.decal(self,Vector2(0.86,0.86),at,
 		preload("res://assets/textures/tokens/life.svg"))
 	life.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	health = BoardMesh.label(self, "11", Vector3(-3.44,0.105,-0.63),0.48,0.65,Color.WHITE)
+	health = BoardMesh.label(self, "11", at + Vector3(-0.28,0.035,-0.28),0.48,0.65,Color.WHITE)
 	health.outline_size = 20
 	health.outline_modulate = TableStyle.INK
 	if v.invulnerable or game.riders:
@@ -64,6 +83,10 @@ func build(game: GameController) -> void:
 		scenario_count = BoardMesh.label(scenario_token,"",Vector3(0.42,0.05,0.1),0.38,0.74,Color.WHITE)
 		scenario_count.outline_size = 18
 		scenario_count.outline_modulate = TableStyle.INK
+
+
+func _build_missions(game: GameController) -> void:
+	var v := game.villain
 	for col in ORDER.size():
 		var x := (col-1)*2.5
 		var reward: String = REWARDS[col]
@@ -80,7 +103,6 @@ func build(game: GameController) -> void:
 	for m in game.missions:
 		if m.counter in ORDER or STAND_IN.has(m.counter):
 			_build_mission(m)
-	refresh(game)
 
 
 func _build_mission(m: Dictionary) -> void:
@@ -94,8 +116,11 @@ func _build_mission(m: Dictionary) -> void:
 		_plan_b(card, m)
 		return
 	BoardMesh.plate(card,CARD_SIZE,Vector3.ZERO,CARD_CUT,Color.WHITE,
-		load("res://assets/textures/dashboard/%s.svg" % m.counter))
+		load("res://assets/textures/dashboard/%s.svg" % PRINTS.get(m.counter, m.counter)))
 	BoardMesh.label(card,STAND_IN_TITLES.get(m.counter, TITLES[col]),Vector3(0,0.052,-0.88),0.31,1.97,TableStyle.INK)
+	if PARTNERS.has(m.counter):
+		slots[m.counter] = _pairs(card, m)
+		return
 	var columns := 2 if m.slots == 4 else 3
 	var markers := []
 	var step := 0.84 if columns == 2 else 0.635
@@ -106,6 +131,30 @@ func _build_mission(m: Dictionary) -> void:
 		BoardMesh.plate(card,Vector3(side,0.012,side),at,0.065,Color("#fffdf8"))
 		markers.append(BoardMesh.decal(card,Vector2.ONE*side,at+Vector3.UP*0.02,TOKENS[m.counter]))
 	slots[m.counter] = markers
+
+
+## One row per slot with two markers; the second hangs on the first (see stamp()).
+func _pairs(card: Node3D, m: Dictionary) -> Array:
+	var markers := []
+	var side := 0.60
+	for i in m.slots:
+		var z: float = -0.33 + i * 0.66
+		var pair := []
+		for x: float in [0.36, -0.36]:
+			var at := Vector3(x, 0.055, z)
+			BoardMesh.plate(card, Vector3(side,0.012,side), at, 0.065, Color("#fffdf8"))
+			pair.append(BoardMesh.decal(card, Vector2.ONE * side * 0.92, at + Vector3.UP * 0.02,
+				TOKENS[m.counter] if x > 0 else PARTNERS[m.counter]))
+		pair[0].set_meta("partner", pair[1])
+		markers.append(pair[0])
+	return markers
+
+
+## Shows a slot of a mission as filled or as print only.
+func stamp(marker: MeshInstance3D, filled: bool) -> void:
+	marker.material_override.albedo_color = Color.WHITE if filled else PRINT
+	if marker.has_meta("partner"):
+		stamp(marker.get_meta("partner"), filled)
 
 
 func _plan_b(card: Node3D, m: Dictionary) -> void:
@@ -139,8 +188,7 @@ func refresh(game: GameController) -> void:
 			continue
 		cards[m.counter].visible = not m.complete
 		for i in m.slots:
-			var marker: MeshInstance3D = slots[m.counter][i]
-			marker.material_override.albedo_color = Color.WHITE if i < m.progress else PRINT
+			stamp(slots[m.counter][i], i < m.progress)
 
 
 func _build_plot(v: VillainState) -> void:

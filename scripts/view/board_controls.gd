@@ -122,6 +122,8 @@ func _build_core() -> void:
 		_core = load("res://scripts/view/horsemen/dashboard.gd").new()
 	elif game.six:
 		_core = load("res://scripts/view/six_dashboard.gd").new()
+	elif game.villain.behaviour is PhoenixVillain:
+		_core = load("res://scripts/view/phoenix/dashboard.gd").new()
 	else:
 		_core = MissionDashboard.new()
 	_core.position.z = 0.53

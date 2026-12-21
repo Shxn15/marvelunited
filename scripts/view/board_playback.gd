@@ -113,7 +113,7 @@ func prepare() -> void:
 			"transfer":
 				var dash := board._core
 				dash.cards[e.token].show()
-				dash.slots[e.token][e.progress-1].material_override.albedo_color = MissionDashboard.PRINT
+				dash.stamp(dash.slots[e.token][e.progress-1], false)
 
 
 func _run() -> void:
