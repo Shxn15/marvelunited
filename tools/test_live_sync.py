@@ -95,4 +95,10 @@ def test(base):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="mu_live_") as directory:
+        result = subprocess.run(
+            [GODOT, "--headless", "--path", ROOT, "--script", "res://tools/sync_path_probe.gd",
+             "--", Path(directory).as_posix()], capture_output=True, timeout=30, encoding="utf-8"
+        )
+        assert result.returncode == 0 and "MU_SYNC_PATHS_OK" in result.stdout, result.stdout + result.stderr
+        print("MU_SYNC_PATHS_OK")
         test(Path(directory))

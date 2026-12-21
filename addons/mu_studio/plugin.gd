@@ -20,10 +20,12 @@ var pending := {}
 var blocked := false
 var restart := false
 var skip_result := false
+var verify_startup := false
 
 
 func _enter_tree() -> void:
 	print("MU Studio · Editor bereit")
+	verify_startup = OS.get_cmdline_user_args().has("--mu-sync-verify")
 	panel = VBoxContainer.new()
 	panel.name = "MUStudio"
 	tab = add_control_to_bottom_panel(panel, "MU Studio")
@@ -78,14 +80,16 @@ func _enable_live() -> void:
 	toggle.disabled = true
 	manual.disabled = true
 	set_process(false)
-	var root := ProjectSettings.globalize_path("res://").simplify_path().trim_suffix("/")
-	var expected := OS.get_environment("LOCALAPPDATA").path_join("MarvelUnited-Live/Projekt").simplify_path()
-	if OS.get_name() != "Windows" or root.nocasecmp_to(expected) != 0 or not FileAccess.file_exists(root.path_join(Sync.MARKER)):
-		_message("Lokales Studio · Auto-Sync nur in der Kopie von Live-Test.cmd")
+	var root := Sync.normalize_path(ProjectSettings.globalize_path("res://"))
+	var problem := Sync.installation_problem(root, OS.get_environment("LOCALAPPDATA"), OS.get_name())
+	if not problem.is_empty():
+		_message("Lokales Studio · " + problem, "Geöffnet: " + root)
+		_finish_verify(false)
 		return
 	var git := Sync.windows_git()
 	if git.is_empty():
 		_message("Git fehlt. GitHub Desktop installieren und Godot neu starten.")
+		_finish_verify(false)
 		return
 	sync = Sync.new(root, git)
 	toggle.disabled = false
@@ -132,10 +136,16 @@ func _process(_delta: float) -> void:
 			_stop(result.stop, result.get("detail", ""))
 		elif result.has("retry"):
 			_message(result.retry if toggle.button_pressed else "Abruf fehlgeschlagen.", result.detail)
+			_finish_verify(false)
 		elif result.previous == result.target:
 			_message("Aktuell · " + result.target.left(8) + " · " + Time.get_time_string_from_system())
+			_finish_verify(toggle.button_pressed and not toggle.disabled and not timer.is_stopped())
 		else:
 			pending = result
+			# Verification uses a freshly updated clone and must not change its files.
+			_finish_verify(false)
+			if verify_startup:
+				pending.clear()
 	if pending.is_empty():
 		set_process(false)
 		return
@@ -177,6 +187,18 @@ func _stop(reason: String, detail: String = "") -> void:
 	blocked = true
 	_message("Angehalten · " + reason, detail)
 	tab.text = "MU Studio · Stopp"
+	_finish_verify(false)
+
+
+# Explicit CI-only startup check: exercise the real editor, timer and Git worker.
+func _finish_verify(success: bool) -> void:
+	if not verify_startup:
+		return
+	if success:
+		print("MU_AUTO_SYNC_OK " + status.text)
+	else:
+		printerr("MU_AUTO_SYNC_FAILED " + status.tooltip_text)
+	get_tree().quit.call_deferred(0 if success else 1)
 
 
 func _message(message: String, detail: String = "") -> void:

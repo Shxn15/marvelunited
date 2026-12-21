@@ -12,13 +12,34 @@ var origin: String
 
 
 func _init(folder: String, executable: String, source: String = ORIGIN) -> void:
-	root = folder.simplify_path().trim_suffix("/")
+	root = normalize_path(folder)
 	git = executable
 	origin = source
 
 
+# simplify_path alone leaves backslashes untouched in mixed Windows paths.
+static func normalize_path(path: String) -> String:
+	return path.replace("\\", "/").simplify_path().trim_suffix("/")
+
+
+static func installation_problem(folder: String, local_app_data: String, platform: String) -> String:
+	if platform != "Windows":
+		return "Auto-Sync ist für Windows eingerichtet."
+	if local_app_data.is_empty():
+		return "Windows-Variable LOCALAPPDATA fehlt."
+	var expected := normalize_path(local_app_data.path_join("MarvelUnited-Live/Projekt"))
+	if normalize_path(folder).nocasecmp_to(expected) != 0:
+		return "Falscher Projektordner. Erwartet: " + expected
+	var marker := normalize_path(folder).path_join(MARKER)
+	if not FileAccess.file_exists(marker):
+		return "Installationsmarker fehlt: " + marker
+	if FileAccess.get_file_as_string(marker).strip_edges() != BRANCH:
+		return "Installationsmarker hat nicht den erwarteten Branch."
+	return ""
+
+
 static func windows_git() -> String:
-	var local := OS.get_environment("LOCALAPPDATA")
+	var local := normalize_path(OS.get_environment("LOCALAPPDATA"))
 	var desktop := local.path_join("GitHubDesktop")
 	var versions := DirAccess.get_directories_at(desktop) if DirAccess.dir_exists_absolute(desktop) else PackedStringArray()
 	versions.reverse()
@@ -27,7 +48,7 @@ static func windows_git() -> String:
 		if version.begins_with("app-") and FileAccess.file_exists(bundled):
 			return bundled
 	for folder in [OS.get_environment("ProgramFiles"), local.path_join("Programs")]:
-		var path: String = folder.path_join("Git/cmd/git.exe")
+		var path: String = normalize_path(folder).path_join("Git/cmd/git.exe")
 		if FileAccess.file_exists(path):
 			return path
 	return ""
