@@ -1,1 +1,2 @@
 Live-Test.cmd whitespace=cr-at-eol -text
+project.godot text eol=lf

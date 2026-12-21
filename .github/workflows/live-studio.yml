@@ -6,6 +6,8 @@ on:
       - 'Live-Test.cmd'
       - 'addons/mu_studio/**'
       - 'tools/*sync*'
+      - 'project.godot'
+      - '.gitattributes'
       - '.github/workflows/live-studio.yml'
       - 'editor_previews/**'
       - 'scripts/view/studio*'
@@ -44,9 +46,9 @@ jobs:
           & $env:GODOT --headless --editor --import 2>&1 | Tee-Object "$env:RUNNER_TEMP/import.log"
           if ($LASTEXITCODE -or (Select-String 'SCRIPT ERROR:|^ERROR:' "$env:RUNNER_TEMP/import.log")) { throw 'Import failed' }
           if (git status --porcelain) { git status --short; throw 'Dirty after import' }
-          # A successful import alone does not mean the editor enabled Auto-Sync.
-          & $env:GODOT --headless --editor --path . -- --mu-sync-verify 2>&1 | Tee-Object "$env:RUNNER_TEMP/auto-sync.log"
-          if ($LASTEXITCODE -or !(Select-String 'MU_AUTO_SYNC_OK' "$env:RUNNER_TEMP/auto-sync.log")) { throw 'Editor Auto-Sync not active' }
+          # Reopen, actively save, verify sync, and check for byte changes after each exit.
+          python -u tools/test_sync_editor.py
+          if ($LASTEXITCODE) { throw 'Editor save/Auto-Sync regression' }
           python tools/test_live_sync.py
           if ($LASTEXITCODE) { throw 'Sync failed' }
           & $env:GODOT --headless --script res://tests/studio_test.gd 2>&1 | Tee-Object "$env:RUNNER_TEMP/studio.log"

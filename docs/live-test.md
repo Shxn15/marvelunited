@@ -14,13 +14,13 @@ Die Installation braucht keine Administratorrechte und richtet keinen Hintergrun
 
 ## Bestehende Live-Test-Kopie einmalig aktualisieren
 
-Falls der Schalter nach der ersten Installation ausgegraut ist, schließe Godot vollständig.
+Falls der Schalter nach der ersten Installation ausgegraut ist oder Auto-Sync wegen `project.godot` anhält, schließe Godot vollständig.
 Öffne GitHub Desktop und wähle **File → Add Local Repository…**.
 Füge den Ordner `%LOCALAPPDATA%\MarvelUnited-Live\Projekt` hinzu (Windows kann die Variable im Dateidialog auflösen).
 Wähle die hinzugefügte Testkopie. Kontrolliere **Current branch = codex/live-test** und **No local changes**.
-Klicke **Fetch origin**, danach **Pull origin**, sofern angeboten. Falls GitHub Desktop eigene Änderungen oder abweichende Commits meldet, halte an und sichere deine Arbeit.
+Falls ausschließlich `project.godot` als geändert angezeigt wird, prüfe den Diff. Bei der automatischen Godot-4.8-Formatierung wurden nur der Standardkommentar und die Reihenfolge der bestehenden Einstellungen geändert. Wenn du selbst keine Einstellungen geändert hast, kannst du diesen Formatierungs-Diff nach dem Schließen Godots einmalig mit **Discard Changes…** zurücksetzen. Bewahre bewusste Änderungen separat auf. Klicke **Fetch origin**, danach **Pull origin**, sofern angeboten. Falls GitHub Desktop eigene Änderungen oder abweichende Commits meldet, halte an und sichere deine Arbeit.
 Öffne anschließend das vorhandene Live-Test-Projekt in Godot 4.8 erneut.
-Eine Neuinstallation und ein erneuter Download aller Spielinhalte sind unnötig.
+Eine Neuinstallation und ein erneuter Download aller Spielinhalte sind unnötig. Die Projektdatei ist im Ausgabeformat von Godot 4.8 gespeichert. Git prüft weiterhin sämtliche Änderungen einschließlich `project.godot`.
 
 Mit aktiviertem Schalter und **Aktuell · <Commit-ID>** ist die automatische Prüfung bereit. Bei einer deaktivierten Erkennung fahre mit der Maus über die Meldung. Der Tooltip zeigt den konkreten Grund und den geöffneten Ordner.
 
@@ -55,4 +55,4 @@ Das Plugin prüft auch von Godot gemeldete ungespeicherte Szenen und Skripte. Fr
 
 ## Entwicklerchecks
 
-Nach dem Import mit Godot 4.8 prüfen `python tools/test_live_sync.py` (einschließlich Windows-Pfadtest) und `godot --headless --script res://tests/studio_test.gd` den Transport bzw. die Vorschauen. Der Git-Test verwendet temporäre lokale Repositories. Die Windows-CI startet zusätzlich den echten Editor mit `--mu-sync-verify` und verlangt einen erfolgreichen GitHub-Abruf bei eingeschaltetem Timer. Für Python kann die Umgebungsvariable `GODOT` auf die Konsolen-EXE zeigen. Für die Spieltests gelten weiterhin `python3 tools/check_code.py` und `bash tools/run_tests.sh`. Das Live-Projekt trägt eigene 4.8-Einstellungen. Diese dürfen nicht ungeprüft in die 4.3-Buildkonfiguration übernommen werden.
+Nach dem Import mit Godot 4.8 prüfen `python tools/test_live_sync.py` (einschließlich Windows-Pfadtest) und `godot --headless --script res://tests/studio_test.gd` den Transport bzw. die Vorschauen. Der Git-Test verwendet temporäre lokale Repositories. Die Windows-CI öffnet und speichert das Projekt mit `tools/test_sync_editor.py` zweimal im Headless-Editor und versucht denselben Test zweimal mit grafischem Editor. Jeder erfolgreiche Durchlauf verlangt byte-identische Projektdateien, einen sauberen Git-Status und einen erfolgreichen GitHub-Abruf bei eingeschaltetem Timer. Fehlende Grafikunterstützung auf dem Testrechner wird ausdrücklich gemeldet. Für Python kann die Umgebungsvariable `GODOT` auf die Konsolen-EXE zeigen. Für die Spieltests gelten weiterhin `python3 tools/check_code.py` und `bash tools/run_tests.sh`. Das Live-Projekt trägt eigene 4.8-Einstellungen. Diese dürfen nicht ungeprüft in die 4.3-Buildkonfiguration übernommen werden.

@@ -51,7 +51,13 @@ func _enter_tree() -> void:
 	timer.timeout.connect(_check)
 	add_child(timer)
 	toggle.toggled.connect(_toggle)
-	_enable_live()
+	if OS.get_cmdline_user_args().has("--mu-project-save-verify"):
+		# Allow the editor to finish opening before the explicit test save.
+		toggle.disabled = true
+		manual.disabled = true
+		get_tree().create_timer(1.0).timeout.connect(_enable_live)
+	else:
+		_enable_live()
 
 
 func _button(container: Container, caption: String, action: Callable) -> Button:
@@ -80,6 +86,16 @@ func _enable_live() -> void:
 	toggle.disabled = true
 	manual.disabled = true
 	set_process(false)
+	# CI explicitly asks the editor to exercise the same serializer as Project Settings.
+	# In ordinary sessions this never writes project.godot.
+	if OS.get_cmdline_user_args().has("--mu-project-save-verify"):
+		if EditorInterface.get_resource_filesystem().is_scanning():
+			get_tree().create_timer(0.25).timeout.connect(_enable_live)
+			return
+		var ok := _verify_project_save()
+		if not ok or not verify_startup:
+			get_tree().quit.call_deferred(0 if ok else 1)
+			return
 	var root := Sync.normalize_path(ProjectSettings.globalize_path("res://"))
 	var problem := Sync.installation_problem(root, OS.get_environment("LOCALAPPDATA"), OS.get_name())
 	if not problem.is_empty():
@@ -95,6 +111,19 @@ func _enable_live() -> void:
 	toggle.disabled = false
 	manual.disabled = false
 	toggle.button_pressed = true
+
+
+func _verify_project_save() -> bool:
+	var path := ProjectSettings.globalize_path("res://project.godot")
+	var before := FileAccess.get_file_as_bytes(path)
+	if before.is_empty() or ProjectSettings.save() != OK:
+		printerr("MU_PROJECT_SAVE_FAILED · project.godot nicht lesbar oder speicherbar")
+		return false
+	if FileAccess.get_file_as_bytes(path) != before:
+		printerr("MU_PROJECT_SAVE_FAILED · Godot hat project.godot umgeschrieben")
+		return false
+	print("MU_PROJECT_SAVE_OK · project.godot byte-identisch · " + DisplayServer.get_name())
+	return true
 
 
 func _toggle(active: bool) -> void:

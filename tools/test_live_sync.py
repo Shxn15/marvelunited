@@ -85,6 +85,21 @@ def test(base):
     (local / "ignored.txt").unlink()
     commit(remote, "project.godot", "new settings")
     assert probe(expected="head")["restart"]
+    # Project settings are still tracked, even if an editor may serialize them.
+    settings_head = commit(remote, "project.godot", '[display]\nwindow/size/viewport_width=1600')
+    assert probe(expected="head")["head"] == settings_head
+    incoming = commit(remote, "project.godot", '[display]\nwindow/size/viewport_width=1920')
+    project_file = local / "project.godot"
+    personal = b'[display]\nwindow/size/viewport_width=1280\n'
+    project_file.write_bytes(personal)
+    assert "project.godot" in probe()["stop"]
+    git(local, "add", "project.godot")
+    assert "project.godot" in probe()["stop"]
+    assert project_file.read_bytes() == personal
+    assert git(local, "rev-parse", "HEAD") == settings_head
+    git(local, "restore", "--staged", "--worktree", "project.godot")
+    assert probe(expected="head")["head"] == incoming
+    print("MU_PROJECT_EDITS_PROTECTED")
     unique = commit(local, "local.txt", "mine")
     commit(remote, "scene.txt", "diverged")
     probe()
