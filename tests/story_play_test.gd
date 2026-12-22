@@ -267,6 +267,9 @@ func _check_modes() -> void:
 	hud.play_animator.play(entry, {})
 	var flight: FlightLayer.Flight = flights._flights[0]
 	assert(not flight.paper is PlayedCard and not flight.steer.is_valid() and is_equal_approx(flight.duration, 0.45))
+	# Its clock is the old one, too: a long first frame counts in full.
+	flights._process(0.1)
+	assert(is_equal_approx(flight.elapsed, 0.1))
 	flights.finish_all()
 	assert(bar.cards.get_child(-1).scale.x > 1.1)
 	WipSettings.set_enabled(WipSettings.STORY_PLAY, true)

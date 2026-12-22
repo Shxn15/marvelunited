@@ -43,7 +43,8 @@ func _slam() -> void:
 	# Loading the print has made this frame a long one; that is no part of the flight.
 	if not skipping:
 		await frame_passed
-	_sound("card_swish",studio_profile.aufdecken_wusch,1.12)
+	if not skipping:
+		_sound("card_swish",studio_profile.aufdecken_wusch,1.12)
 	var clock := create_tween()
 	clock.tween_method(slam.at,0.0,slam.length(),slam.length())
 	await _play(clock)

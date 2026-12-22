@@ -32,8 +32,9 @@ class Flight extends RefCounted:
 	var frames := 0
 	var finished := false
 
-## The first two frames of a flight count at most this long. The frame that builds it is often
-## a long one, because its print is loaded then, and must not swallow the beginning.
+## The first two frames of a card that is thrown (PlayedCard, DrawnCard) count at most this
+## long. The frame that builds the flight is often a long one, because its print is loaded
+## then, and must not swallow the beginning.
 const FIRST := 1.0 / 60.0
 
 var _flights: Array[Flight] = []
@@ -79,7 +80,7 @@ func _process(delta: float) -> void:
 	if _flights.is_empty():
 		return
 	for flight in _flights.duplicate():
-		flight.elapsed += in_flight(delta, flight.frames)
+		flight.elapsed += in_flight(delta, flight.frames) if flight.steer.is_valid() else delta
 		flight.frames += 1
 		if flight.elapsed >= flight.delay + flight.duration:
 			_flights.erase(flight)
@@ -99,7 +100,7 @@ func _land(flight: Flight) -> void:
 		flight.landed.call()
 
 
-## The time that counts for a flight after so many frames.
+## The time that counts for a thrown card after so many frames.
 static func in_flight(delta: float, frames: int) -> float:
 	return minf(delta, FIRST) if frames < 2 else delta
 
