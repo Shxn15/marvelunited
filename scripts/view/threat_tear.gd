@@ -1,8 +1,8 @@
 class_name ThreatTear
 extends Node3D
 ## WIP "Besiegte Bedrohungen zerreißen": the beaten card takes the blow, tears in two and
-## both halves whirl off the table. Pure decoration on its own clock: the rules and the next
-## step never wait for it, so the turn does not get longer.
+## both halves whirl off the table; pieces that lay on it jump off. Pure decoration on its
+## own clock: the rules and the next step never wait for it, so the turn does not get longer.
 
 static var studio_profile := preload("res://design/studio.tres")
 const PAPER := Color("#f4f1e4")
@@ -17,6 +17,9 @@ const THICK := 0.05
 const MID := 1.06
 
 var _halves: Array[Node3D] = []
+## The pieces of the symbols, and where each of them lay.
+var _loose: Array[Node3D] = []
+var _lay: Array[Transform3D] = []
 var _way := Vector3.RIGHT
 var _age := 0.0
 
@@ -35,7 +38,16 @@ static func play(board: BoardView, tile: LocationView) -> ThreatTear:
 		var half := _half(line, side, ink)
 		tear.add_child(half)
 		tear._halves.append(half)
-	for part in card.get_children():
+	for part: Node in card.get_children():
+		if not part is Node3D:
+			continue
+		if tile.has_pieces() and part in tile._stamps:
+			if part.visible:
+				var piece := part.duplicate() as Node3D
+				tear.add_child(piece)
+				tear._loose.append(piece)
+				tear._lay.append(piece.transform)
+			continue
 		# Symbols and the life marker go with their half; long texts are printed across both.
 		var sits: bool = part is MeshInstance3D and part.material_override is StandardMaterial3D
 		if part.visible and (sits or part is Label3D and absf(part.position.x) > 0.1):
@@ -126,3 +138,12 @@ func _pose(t: float) -> void:
 		# Whirling like thrown playing cards: the print stays in sight.
 		half.rotation = Vector3(0.5 * sin(PI * fly) * side, -side * (0.2 * open + 4.6 * fly), side * (0.3 * open * (1.0 - fly) - 0.35 * sin(PI * fly)))
 		half.scale = Vector3.ONE * (1.0 + 0.035 * press) * (1.0 - 0.4 * smoothstep(0.6, 1.0, fly))
+	var jump := clampf((t - HOLD) / (1.0 - HOLD), 0.0, 1.0)
+	for i in _loose.size():
+		# Thrown up by the blow, each to its own side, turning over on the way.
+		var fan := (i - (_loose.size() - 1) * 0.5) * 0.5
+		var way := away.rotated(Vector3.UP, -fan if away.z > 0.0 else fan)
+		var axis := Vector3(0.9, 0.35 * (1 if i % 2 == 0 else -1), 0.3).normalized()
+		_loose[i].transform = _lay[i].translated(way * (5.4 + 0.7 * (i % 2)) * jump + Vector3.UP * (5.6 + 0.8 * ((i + 1) % 2)) * jump * (1.0 - jump * 0.95))
+		_loose[i].rotate_object_local(axis, (4.6 + i) * jump)
+		_loose[i].scale = Vector3.ONE * (1.0 - 0.55 * smoothstep(0.6, 1.0, jump))

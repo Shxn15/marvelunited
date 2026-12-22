@@ -286,7 +286,8 @@ func _check_tear(along: bool) -> void:
 		await _watch(func() -> bool:
 			if not tears.call().is_empty():
 				seen.tear = true
-				assert(not card.visible and tears.call()[0].get_child_count() == 2)
+				var tear: ThreatTear = tears.call()[0]
+				assert(not card.visible and tear._halves.size() == 2 and tear._loose.size() == (0 if henchman else 1))
 			else:
 				assert(seen.tear or card.visible)
 			return shown.call())

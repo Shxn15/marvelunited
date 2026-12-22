@@ -51,6 +51,9 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
 
 1. Bilder nach `assets/textures/<id>/`: `1.webp` … `12.webp` (Masterpläne),
    `threat1.webp` … `threat6.webp`, `dashboard.webp`, `back.webp`.
+   In `data/threat_fields.json` steht für jede Bedrohungskarte die Mitte ihrer
+   aufgedruckten Symbolfelder von links nach rechts, in Tausendsteln der Kartenbreite und
+   -höhe: Dort landen die Spielsteine. `threat_pieces_test` nennt Karten ohne Eintrag.
 2. `data/villains/<id>.json`: `health` für 2/3/4 Helden (Solo nutzt 3), `bam`, `overflow`,
    zwölf `master_plan`-Karten, sechs `threats`, Regelwerte wie im README unter
    „Neuer Schurke“ beschrieben. Schergen mit „#Helden + X“ Leben:

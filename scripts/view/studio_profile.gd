@@ -89,6 +89,22 @@ extends Resource
 @export_range(0, 0.4, 0.01) var nachfedern_hoehe: float = 0.1
 ## Back to where it was taken, over the way to a neighbouring location.
 @export_range(0.1, 1.2, 0.01, "suffix:s") var zurueck_dauer: float = 0.42
+@export_group("Symbole auf Bedrohungen")
+## From the hero to the field, the stamp included.
+@export_range(0.1, 1.0, 0.01, "suffix:s") var stein_dauer: float = 0.3
+@export_range(0, 4, 0.05) var stein_bogen: float = 1.2
+## Lean and turn on the way; the piece always lands straight.
+@export_range(0, 80, 1, "degrees") var stein_neigung: float = 30.0
+@export_range(-180, 180, 1, "degrees") var stein_drehung: float = -50.0
+## The tokens of the civilians and thugs are 0.09 thick.
+@export_range(0.02, 0.3, 0.01) var stein_dicke: float = 0.09
+@export_range(-40, 6, 1, "suffix:dB") var stein_lautstaerke: float = -5.0
+## Glittering of a single symbol.
+@export_range(0, 1, 0.05) var stein_glitzern: float = 0.8
+@export_range(0.1, 1.0, 0.01, "suffix:s") var stein_glitzern_dauer: float = 0.34
+## How high the far edge of the card jumps, and until it is down again.
+@export_range(0, 0.6, 0.01) var karte_zucken: float = 0.15
+@export_range(0.04, 0.4, 0.01, "suffix:s") var karte_zucken_dauer: float = 0.12
 @export_group("Aktionen ohne Wartezeit")
 ## How much faster an animation runs while the next one waits for the same figure or token.
 @export_range(1.0, 3.0, 0.05) var fluss_tempo: float = 1.6

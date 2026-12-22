@@ -229,7 +229,10 @@ func _heroic_drop(e: Dictionary) -> void:
 	var index := int(e.stamp)
 	if not is_instance_valid(loc.threat_card) or index < 0 or index >= loc._stamps.size():
 		return
-	var stamp := loc._stamps[index]
+	if loc.has_pieces():
+		await _drop_piece(e, loc, index)
+		return
+	var stamp := loc._stamps[index] as MeshInstance3D
 	var plane := stamp.mesh as PlaneMesh
 	var end := stamp.global_position + Vector3.UP*0.012
 	if e.get("symbol") == Sym.ATTACK:
@@ -252,6 +255,38 @@ func _heroic_drop(e: Dictionary) -> void:
 	else:
 		ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.RIPPLE,0.72,TableStyle.GOLD)
 	await _delay(0.12 if tears else 0.20, e)
+	if e.cleared:
+		_remove_threat(e, loc)
+
+
+## WIP "Symbole als Spielsteine": the piece is stamped onto its field and the card jumps. One
+## symbol only glitters; the great effect is kept for the beaten card.
+func _drop_piece(e: Dictionary, loc: LocationView, field: int) -> void:
+	var hero: Puck = board.hero_pucks[e.attacker] if e.has("attacker") else null
+	var drop := SymbolDrop.launch(board, loc, field, hero)
+	var flight := create_tween()
+	flight.tween_property(drop, "way", 1.0, studio_profile.stein_dauer)
+	await _play(flight, e)
+	drop.queue_free()
+	loc._stamps[field].show()
+	_note(e, "landed")
+	var at := loc.piece_at_rest(field).origin + Vector3.UP * studio_profile.stein_dicke
+	var color: Color = ActionArt.COLORS.get(e.get("symbol", ""), TableStyle.GOLD)
+	if not skipping:
+		var session := ReleaseSessionService.lookup(self)
+		if session != null:
+			session.sound("symbol_set", studio_profile.stein_lautstaerke)
+		loc.jolt(field)
+		if e.cleared:
+			_punch()
+			ComicImpact.play(hud._root, board.camera, at, ComicImpact.Kind.STRIKE, 1.7, color)
+		else:
+			loc.glint(field)
+			ComicImpact.play(hud._root, board.camera, at, ComicImpact.Kind.GLINT, 0.74, color)
+	if e.cleared and WipSettings.enabled(WipSettings.THREAT_TEAR):
+		await _delay(0.08, e)
+		_tear(loc)
+	await _delay(0.12, e)
 	if e.cleared:
 		_remove_threat(e, loc)
 

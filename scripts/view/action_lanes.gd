@@ -71,7 +71,8 @@ func add(event: Dictionary) -> void:
 				_claim_card(lane, true)
 				_claim_hero(lane, int(e.hero))
 		"heroic_drop":
-			var blow: bool = e.get("symbol") == Sym.ATTACK
+			# A piece is put down; only on a card with pictures a fist is a blow of the hero.
+			var blow: bool = e.get("symbol") == Sym.ATTACK and not board.location_views[e.location].has_pieces()
 			_claim_card(lane, blow or e.cleared)
 			if blow:
 				_claim_hero(lane, int(e.get("attacker", -1)))

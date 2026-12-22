@@ -47,6 +47,14 @@ SOUNDS = {
         {"tone": (455, 420), "start": 0.136, "attack": 0.001, "decay": 0.014, "level": 0.15},
         {"noise": (2100, 1700), "q": 0.8, "start": 0.136, "attack": 0.0005, "decay": 0.004, "level": 0.16},
     ]},
+    # A symbol is stamped onto a threat card: a short, dry thump with the slap of cardboard.
+    "symbol_set": {"length": 0.20, "peak": 0.88, "soft": 3400, "drive": 1.8, "layers": [
+        {"tone": (190, 108), "start": 0.0, "attack": 0.0015, "decay": 0.034, "glide": 0.06, "level": 0.72},
+        {"tone": (392, 326), "start": 0.0, "attack": 0.001, "decay": 0.022, "level": 0.85},
+        {"tone": (690, 610), "start": 0.0, "attack": 0.0008, "decay": 0.010, "level": 0.5},
+        {"noise": (1700, 900), "q": 0.8, "start": 0.0, "attack": 0.0006, "decay": 0.012, "level": 2.1},
+        {"noise": (3900, 2700), "q": 0.7, "start": 0.0, "attack": 0.0004, "decay": 0.005, "level": 1.3},
+    ]},
 }
 
 

@@ -138,7 +138,9 @@ func _settle() -> void:
 	assert(not g.waiting and not scene.playback.running)
 
 
+## The hero's strike. A card with pieces has none (threat_pieces_test.gd).
 func _combat() -> void:
+	WipSettings.set_enabled(WipSettings.THREAT_STONES, false)
 	g.perform({"kind":"play","index":0})
 	hud.flights.finish_all()
 	hero.location = g.villain.location

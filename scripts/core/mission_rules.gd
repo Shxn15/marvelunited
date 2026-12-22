@@ -42,7 +42,7 @@ static func _record_rescue_civilian(g: GameController, loc_index: int, slot: int
 
 ## Both paid attacks and card effects pass through here. Snapshot each hit
 ## before a multi-hit special can reduce the same henchman to zero.
-static func contribute_threat(g: GameController, loc: LocationState, symbol: String) -> bool:
+static func contribute_threat(g: GameController, loc: LocationState, symbol: String, field := -1) -> bool:
 	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or not loc.threat.needs(symbol) or (loc.threat.henchman and not g.can_hit_henchman(loc)):
 		return false
 	var tough: bool = g.villain.behaviour.henchmen_ignore_first_damage(g) or loc.threat.passives.has("ignores_first_hit")
@@ -53,7 +53,7 @@ static func contribute_threat(g: GameController, loc: LocationState, symbol: Str
 			g.turn["henchmen_shielded"] = shielded
 			g.log_msg("  %s ignoriert den ersten Treffer." % loc.threat.name)
 			return false
-	var done := loc.threat.contribute(symbol)
+	var done := loc.threat.contribute(symbol, field)
 	if loc.threat.henchman and symbol == Sym.ATTACK:
 		var hero := g.active_hero()
 		g.cue({"kind":"henchman_hit","location":loc.index,"health":loc.threat.remaining_health(),

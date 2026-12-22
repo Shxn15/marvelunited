@@ -36,6 +36,7 @@ const FAN := "comic_hand"
 const ACTION_FLOW := "action_flow"
 const CARD_FEEL := "card_feel"
 const PAWN_GRAB := "pawn_grab"
+const THREAT_STONES := "threat_stones"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -50,6 +51,8 @@ const FEEL := [
 		"hint": "Runde Ecken, Neigung mit Schimmer, Umdrehen beim Nachziehen."},
 	{"key": PAWN_GRAB, "label": "Figuren anfassen",
 		"hint": "Anheben, an der Maus schwingen lassen, mit Klack absetzen."},
+	{"key": THREAT_STONES, "label": "Symbole als Spielsteine",
+		"hint": "Auf Bedrohungen landen 3D-Steine genau auf ihrem Feld."},
 	{"key": ACTION_FLOW, "label": "Aktionen ohne Wartezeit",
 		"hint": "Sofort weiterklicken, die letzte Animation läuft dabei zu Ende."},
 ]

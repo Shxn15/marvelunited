@@ -84,9 +84,9 @@ func _crisis(g: GameController, tile: LocationState) -> void:
 	if not tile.has_active_threat() or g.game_over:
 		return
 	var t := tile.threat
-	var stamp := int(t.progress.crisis)
-	var cleared := t.contribute("crisis")
-	g.log_msg("  %s · Darkhold-Seite %d/3 Krisen." % [tile.name, stamp + 1])
+	var stamp := t.next_field("crisis")
+	var cleared := t.contribute("crisis", stamp)
+	g.log_msg("  %s · Darkhold-Seite %d/3 Krisen." % [tile.name, t.progress.crisis])
 	g.cue({"kind":"heroic_drop", "location":tile.index, "stamp":stamp, "symbol":"crisis", "cleared":cleared})
 	if cleared:
 		_heal(g, 2)

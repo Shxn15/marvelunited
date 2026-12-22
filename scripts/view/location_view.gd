@@ -3,11 +3,14 @@ extends Node3D
 ## Das Druckbild enthält bereits Name, freie Plätze und Zugende-Effekt.
 ## Das untere Viertel wird wie am Tisch von der Bedrohung überdeckt.
 
+static var studio_profile := preload("res://design/studio.tres")
 const SIZE := Vector3(6.42, 0.19, 6.42)
 const PRINT_SIZE := 6.30
 const TEXT_CARD := "res://assets/gui/hud/panel_dark.png"
 const THREAT_SIZE := Vector2(4.24, 3.04)
 const THREAT_Z := 3.03
+## Height of the print above the middle of the card.
+const THREAT_TOP := 0.034
 const TOKEN_Y := 0.131
 const TOKEN_SIDE := 0.77
 const TOKENS := {
@@ -26,7 +29,12 @@ var tile_id := ""
 var threat_card: MeshInstance3D
 var _displayed_threat: ThreatCard
 var _hidden_card: MeshInstance3D
-var _stamps: Array[MeshInstance3D] = []
+## One symbol per printed field, on show once it is covered: a piece (WIP "Symbole als
+## Spielsteine") or a flat picture.
+var _stamps: Array[Node3D] = []
+var _places := PackedVector2Array()
+var _pieces := false
+var _twitch: CardTwitch
 var _life: Label3D
 var _threat_glow: MeshInstance3D
 var _rim: StandardMaterial3D
@@ -90,6 +98,7 @@ func build(loc: LocationState) -> void:
 		_tokens.append(token)
 		_glows.append(BoardMesh.glow(self,Vector2.ONE*TOKEN_SIDE,Vector3(x,TOKEN_Y+0.006,z),0.095,0.05,0.27))
 
+	_pieces = WipSettings.enabled(WipSettings.THREAT_STONES)
 	if loc.threat and _printable(loc.threat):
 		_build_threat(loc.threat)
 	_icon = BoardMesh.plate(self, Vector3(0.76,0.09,0.76), Vector3(-2.64,0.071,2.43),
@@ -151,18 +160,63 @@ func _build_threat(t: ThreatCard) -> void:
 		_life.outline_size = 18
 		_life.outline_modulate = TableStyle.INK
 		return
-	var actions := []
-	for sym in t.requirements:
-		for i in int(t.requirements[sym]):
-			actions.append(sym)
+	_places = ThreatFields.places(t)
+	var actions := t.fields()
+	if _pieces:
+		_twitch = CardTwitch.new()
+		threat_card.add_child(_twitch)
+		for i in actions.size():
+			var piece := SymbolShape.piece(actions[i], studio_profile.stein_dicke)
+			threat_card.add_child(piece)
+			SymbolShape.shadow(piece, actions[i], Vector3(0.025,0.003,0.04), 0.09, 0.82)
+			_stamps.append(piece)
+			if t.art.is_empty():
+				_print_symbol(actions[i], SymbolShape.side(actions[i]), Vector3(_places[i].x,THREAT_TOP+0.002,_places[i].y))
+		return
 	var width := THREAT_SIZE.x * 0.98 / maxf(actions.size(),1)
 	for i in actions.size():
 		var marker := BoardMesh.decal(threat_card,Vector2(width*0.94,1.04),
 			Vector3((i-(actions.size()-1)*0.5)*width,0.068,0.91),ActionArt.ICONS[actions[i]])
 		_stamps.append(marker)
 		if t.art.is_empty():
-			var printed := BoardMesh.decal(threat_card,Vector2(width*0.8,0.88),marker.position-Vector3(0,0.02,0),ActionArt.ICONS[actions[i]])
-			printed.material_override.albedo_color = Color(1,1,1,0.6)
+			_print_symbol(actions[i], Vector2(width*0.8,0.88), marker.position-Vector3(0,0.02,0))
+
+
+## A card without a scan: the empty field.
+func _print_symbol(symbol: String, size: Vector2, at: Vector3) -> void:
+	BoardMesh.decal(threat_card,size,at,ActionArt.ICONS[symbol]).material_override.albedo_color = Color(1,1,1,0.6)
+
+
+func symbol_on(field: int) -> String:
+	return _displayed_threat.fields()[field]
+
+
+## Where the piece on `field` lies, seen from the table: next to the others or on top of them.
+func piece_at_rest(field: int) -> Transform3D:
+	return threat_card.global_transform * _lie(field, _displayed_threat.covered())
+
+
+func _lie(field: int, order: Array[int]) -> Transform3D:
+	return ThreatFields.lie(_places, field, order, studio_profile.stein_dicke).translated(Vector3.UP * THREAT_TOP)
+
+
+## WIP "Symbole als Spielsteine": the symbols on this card are pieces, not pictures.
+func has_pieces() -> bool:
+	return _twitch != null
+
+
+## A piece has been slammed onto `field`.
+func jolt(field: int) -> void:
+	_twitch.hit(_places[field])
+
+
+## A light runs over the new piece.
+func glint(field: int) -> void:
+	var print_side: ShaderMaterial = _stamps[field].get_surface_override_material(0)
+	var run := _stamps[field].create_tween()
+	print_side.set_shader_parameter("glint_strength", 0.75 * studio_profile.stein_glitzern)
+	run.tween_method(func(t: float) -> void: print_side.set_shader_parameter("glint", t), 0.0, 1.0, studio_profile.stein_glitzern_dauer)
+	run.tween_callback(print_side.set_shader_parameter.bind("glint_strength", 0.0))
 
 
 ## All current henchman layouts put the face and upper body in the left
@@ -209,13 +263,16 @@ func refresh(loc: LocationState, crises := 0) -> void:
 		BoardMesh.label(_hidden_card, "1 AKTION ZUM AUFDECKEN", Vector3(0,0.06,0.73), 0.38, 3.64, Color.WHITE)
 	if _hidden_card:
 		_hidden_card.visible = loc.hidden_threat != null
-	if loc.threat != _displayed_threat and not card_held:
+	var pieces := WipSettings.enabled(WipSettings.THREAT_STONES)
+	if (loc.threat != _displayed_threat or pieces != _pieces) and not card_held:
+		_pieces = pieces
 		if is_instance_valid(threat_card):
 			threat_card.hide()
 			threat_card.queue_free()
 		threat_card = null
 		_life = null
 		_threat_glow = null
+		_twitch = null
 		_stamps.clear()
 		_displayed_threat = loc.threat
 		if loc.threat != null and _printable(loc.threat):
@@ -237,14 +294,15 @@ func refresh(loc: LocationState, crises := 0) -> void:
 	set_crisis_count(crises)
 	if not active:
 		return
-	if t.henchman and _life:
-		_life.text = str(t.remaining_health())
-	var stamp := 0
-	for k in t.requirements:
-		for j in int(t.requirements[k]):
-			if stamp < _stamps.size():
-				_stamps[stamp].visible = j < int(t.progress[k])
-			stamp += 1
+	if t.henchman:
+		if _life:
+			_life.text = str(t.remaining_health())
+		return
+	var covered := t.covered()
+	for i in _stamps.size():
+		_stamps[i].visible = i in covered
+		if _pieces and _stamps[i].visible:
+			_stamps[i].transform = _lie(i, covered)
 
 
 func contains(point: Vector3) -> bool:

@@ -22,6 +22,9 @@ var required_mission := ""
 var points := 5
 var requirements: Dictionary = {}
 var progress: Dictionary = {}
+## The printed fields that were covered, in this order. The rules only count symbols; this
+## remembers where they lie on the table (see covered()).
+var placed: Array[int] = []
 var trigger := "constant"
 var text := ""
 var effects: Array = []
@@ -68,10 +71,47 @@ func needs(symbol: String) -> bool:
 	return is_active() and requirements.has(symbol) and int(progress[symbol]) < int(requirements[symbol])
 
 
+## The symbol of every printed field, from left to right.
+func fields() -> Array[String]:
+	var symbols: Array[String] = []
+	for symbol: String in requirements:
+		for i in int(requirements[symbol]):
+			symbols.append(symbol)
+	return symbols
+
+
+## The fields with a symbol on them, in the order they were covered. `progress` decides how
+## many: a rule may take symbols off again, and older saves do not know the places.
+func covered() -> Array[int]:
+	var symbols := fields()
+	var left := progress.duplicate()
+	var result: Array[int] = []
+	for field: int in placed + Array(range(symbols.size())):
+		if field < symbols.size() and field not in result and int(left[symbols[field]]) > 0:
+			left[symbols[field]] -= 1
+			result.append(field)
+	return result
+
+
+## Where the next `symbol` goes: the field the player chose, otherwise the first free one.
+## -1 without a free field.
+func next_field(symbol: String, chosen := -1) -> int:
+	var symbols := fields()
+	var taken := covered()
+	for field: int in [chosen] + Array(range(symbols.size())):
+		if field >= 0 and field < symbols.size() and symbols[field] == symbol and field not in taken:
+			return field
+	return -1
+
+
 ## Legt einen Marker / verursacht 1 Schaden. Gibt true zurueck, wenn die Bedrohung beseitigt ist.
-func contribute(symbol: String) -> bool:
+func contribute(symbol: String, field := -1) -> bool:
 	if not needs(symbol):
 		return false
+	if not henchman:
+		var place := next_field(symbol, field)
+		placed = covered()
+		placed.append(place)
 	progress[symbol] = int(progress[symbol]) + 1
 	for k in requirements.keys():
 		if int(progress[k]) < int(requirements[k]):

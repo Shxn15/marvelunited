@@ -336,11 +336,7 @@ static func _heroic_at(game: GameController, hero: HeroState, i: int, amount: in
 					loc.threat.cleared = true
 					game._threat_cleared(loc)
 				else:
-					var stamp := int(loc.threat.progress[Sym.HEROIC])
-					for key in loc.threat.requirements:
-						if key == Sym.HEROIC:
-							break
-						stamp += int(loc.threat.requirements[key])
+					var stamp := loc.threat.next_field(Sym.HEROIC)
 					var done: bool = game.contribute_threat(loc, Sym.HEROIC)
 					game.cue({"kind":"heroic_drop","location":i,"stamp":stamp,"cleared":done,"symbol":Sym.HEROIC})
 					if done:

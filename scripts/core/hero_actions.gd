@@ -389,20 +389,17 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 					loc.threat.cleared = true
 					g._threat_cleared(loc)
 					return
-				var stamp := int(loc.threat.progress[s])
-				for key in loc.threat.requirements:
-					if key == s:
-						break
-					stamp += int(loc.threat.requirements[key])
+				var stamp := loc.threat.next_field(s, int(a.get("field", -1)))
 				var multiplier := _hunter_multiplier(g, loc, "henchman") if loc.threat.henchman and s == Sym.ATTACK else 1
-				var done := g.contribute_threat(loc, s)
+				var done := g.contribute_threat(loc, s, stamp)
 				if multiplier == 2 and not done:
 					done = g.contribute_threat(loc, s)
 				if not loc.threat.henchman:
 					g.cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp,"cleared":done,"symbol":s})
 				if s == Sym.HEROIC and not done and not loc.threat.henchman and g.turn.get("double_threat_heroic", false):
-					done = g.contribute_threat(loc, s)
-					g.cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp + 1,"cleared":done,"symbol":s})
+					stamp = loc.threat.next_field(s)
+					done = g.contribute_threat(loc, s, stamp)
+					g.cue({"kind":"heroic_drop","location":loc.index,"stamp":stamp,"cleared":done,"symbol":s})
 				g.log_msg("  %s%s auf \"%s\" (%s)." % [Sym.label(s), src, loc.threat.name, loc.threat.progress_text()])
 				if done:
 					g._threat_cleared(loc)

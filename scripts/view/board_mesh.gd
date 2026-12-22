@@ -12,6 +12,14 @@ static func ink(color: Color, texture: Texture2D = null) -> StandardMaterial3D:
 	return mat
 
 
+## The edge of a card, tile or token.
+static func cardboard(color: Color) -> StandardMaterial3D:
+	var edge := StandardMaterial3D.new()
+	edge.albedo_color = color.darkened(0.23)
+	edge.metallic = 0.32
+	return edge
+
+
 static func plate_border(size: Vector3, cut: float) -> PackedVector3Array:
 	var w := size.x * 0.5
 	var d := size.z * 0.5
@@ -49,10 +57,7 @@ static func plate(parent: Node3D, size: Vector3, pos: Vector3, cut: float, color
 				surface.set_normal(normal)
 				surface.add_vertex(v)
 		surface.commit(mesh)
-		var edge := StandardMaterial3D.new()
-		edge.albedo_color = color.darkened(0.23)
-		edge.metallic = 0.32
-		mesh.surface_set_material(1, edge)
+		mesh.surface_set_material(1, cardboard(color))
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.set_surface_override_material(0, ink(color, texture))

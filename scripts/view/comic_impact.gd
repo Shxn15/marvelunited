@@ -5,7 +5,7 @@ static var studio_profile := preload("res://design/studio.tres")
 ## Short-lived ink and smoke on the table. Project the wave from the X/Z
 ## plane every frame, so it stays attached while the player turns the camera.
 
-enum Kind { STRIKE, LAND, RIPPLE, BAM, FULL }
+enum Kind { STRIKE, LAND, RIPPLE, BAM, FULL, GLINT }
 const INK := Color("#17223a")
 const FLASH := Color("#fff9d6")
 const BAM_ICON := preload("res://assets/textures/tokens/bam.svg")
@@ -34,7 +34,7 @@ static func play(hud: Control, cam: Camera3D, at: Vector3, type: Kind, reach: fl
 	fx.radius = reach * studio_profile.effekt_radius
 	fx.accent = tint
 	fx.bam_visual = visual
-	fx.duration = [0.56,0.42,0.25,1.05,0.78][type] * studio_profile.effekt_dauer
+	fx.duration = [0.56,0.42,0.25,1.05,0.78,0.5][type] * studio_profile.effekt_dauer
 	fx.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hud.add_child(fx)
 	hud.move_child(fx,0)
@@ -65,6 +65,9 @@ func _draw() -> void:
 		draw_string_outline(TableStyle.display_font,pos-Vector2(50,0),"VOLL",HORIZONTAL_ALIGNMENT_CENTER,100,24,7,INK)
 		draw_string(TableStyle.display_font,pos-Vector2(50,0),"VOLL",HORIZONTAL_ALIGNMENT_CENTER,100,24,TableStyle.GOLD)
 		return
+	if kind == Kind.GLINT:
+		_glint(t)
+		return
 	var reach := 1.0 - pow(1.0-t,4.0)
 	var pitch := clampf(absf(camera.global_basis.z.y),0.25,1.0)
 	# Two broken pressure fronts, with a much faster, bright leading edge.
@@ -93,6 +96,26 @@ func _draw() -> void:
 		var at := c + Vector2(-60,r*(0.16-0.60*rise))
 		draw_string_outline(TableStyle.display_font,at,damage_text,HORIZONTAL_ALIGNMENT_CENTER,120,size,maxi(6,size/6),INK)
 		draw_string(TableStyle.display_font,at,damage_text,HORIZONTAL_ALIGNMENT_CENTER,120,size,FLASH)
+
+
+## A few small stars around the rim, one after the other.
+func _glint(t: float) -> void:
+	self_modulate.a = studio_profile.stein_glitzern
+	var unit := camera.unproject_position(origin).distance_to(camera.unproject_position(origin+camera.global_basis.x))
+	for i in 5:
+		var life := clampf((t-i*0.13)/0.48,0,1)
+		if life <= 0.0 or life >= 1.0:
+			continue
+		var angle := 2.4*i+0.9
+		var place := origin+Vector3(cos(angle),0.05,sin(angle)*0.66)*radius
+		var size := unit*(0.15+0.05*sin(i*2.7))*sin(PI*life)
+		var shape := PackedVector2Array()
+		for j in 8:
+			shape.append(Vector2.RIGHT.rotated(TAU*j/8.0+0.5*life)*size*(1.0 if j%2 == 0 else 0.2))
+		draw_set_transform(camera.unproject_position(place))
+		draw_circle(Vector2.ZERO,size*0.62,Color(accent,0.34),true,-1,true)
+		draw_colored_polygon(shape,FLASH)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _star(c: Vector2, r: float) -> void:

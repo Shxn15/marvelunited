@@ -517,8 +517,8 @@ func _record_rescue_civilian(loc_index: int, slot: int) -> void:
 	MissionRules._record_rescue_civilian(self, loc_index, slot)
 
 
-func contribute_threat(loc: LocationState, symbol: String) -> bool:
-	return MissionRules.contribute_threat(self, loc, symbol)
+func contribute_threat(loc: LocationState, symbol: String, field := -1) -> bool:
+	return MissionRules.contribute_threat(self, loc, symbol, field)
 
 
 func _threat_cleared(loc: LocationState) -> void:
