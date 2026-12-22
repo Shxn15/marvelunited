@@ -36,6 +36,14 @@ func blocks_damage(g: GameController) -> bool:
 	return false
 
 
+func bam_targets(g: GameController) -> Array:
+	var center: int = (g.villain.location + g.locations.size() / 2) % g.locations.size()
+	var targets: Array = []
+	for i: int in [center] + g.neighbors(center):
+		targets.append_array(g.VillainRules.present(g, i))
+	return targets
+
+
 func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 	match key:
 		"arc":

@@ -33,3 +33,32 @@ extends Resource
 @export_range(0, 0.4, 0.01) var swoosh_zoom: float = 0.12
 ## Strength of the flash in the new hero's colour, on the cards only.
 @export_range(0, 1, 0.02) var swoosh_farbe: float = 0.85
+@export_group("Figuren")
+## Walking to a neighbouring location, take-off to rest; longer ways take a little longer.
+@export_range(0.2, 1.2, 0.02, "suffix:s") var laufen_dauer: float = 0.46
+@export_range(0, 3, 0.05) var laufen_hoehe: float = 1.1
+## Stagger, fall and impact of a knocked-out hero.
+@export_range(0.3, 2.0, 0.05, "suffix:s") var ko_dauer: float = 0.8
+@export_range(0.2, 1.5, 0.05, "suffix:s") var aufstehen_dauer: float = 0.55
+@export_group("BAM!")
+## The villain draws back for this long, then stamps.
+@export_range(0.04, 0.4, 0.01, "suffix:s") var bam_ausholen: float = 0.1
+## The picture stands still in the impact.
+@export_range(0, 0.25, 0.01, "suffix:s") var bam_standbild: float = 0.07
+## The whole blow, drawing back included.
+@export_range(0.5, 2.0, 0.05, "suffix:s") var bam_dauer: float = 0.95
+@export_range(0.4, 2.0, 0.05) var bam_symbolgroesse: float = 1.0
+## How far the heroes who are hit slide back, in table units (a figure is 1.6 wide).
+@export_range(0, 2, 0.05) var bam_rueckstoss: float = 0.75
+## Pause after the blow from the second BAM! of a villain on; the first waits until it is read.
+@export_range(0, 2, 0.05, "suffix:s") var bam_lesepause: float = 0.3
+## Every shake of the picture; 0 switches them off.
+@export_range(0, 2, 0.05) var wackeln_staerke: float = 1.0
+@export_group("Besiegt")
+@export_range(0.2, 1.5, 0.05, "suffix:s") var riss_dauer: float = 0.65
+## The villain's last hit, from the hero's swing until the end screen.
+@export_range(1.0, 4.0, 0.05, "suffix:s") var finale_dauer: float = 2.0
+## Speed during the slow motion; 1 is no slow motion.
+@export_range(0.05, 1.0, 0.01) var finale_zeitlupe: float = 0.15
+## How close the camera comes: 0 stays, 0.8 fills the picture with the location.
+@export_range(0, 0.8, 0.02) var finale_kamera: float = 0.6

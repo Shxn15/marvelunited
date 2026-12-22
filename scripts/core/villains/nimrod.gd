@@ -105,6 +105,10 @@ func bam_damage(value: int) -> int:
 	return 3 if value >= red else 2 if value >= yellow else 1
 
 
+func bam_targets(g: GameController) -> Array:
+	return g.VillainRules.present(g, g.villain.location)
+
+
 func effect(g: GameController, key: String, _ctx: Dictionary) -> void:
 	var v := g.villain
 	match key:

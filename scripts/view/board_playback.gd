@@ -1,6 +1,8 @@
 class_name BoardPlayback
 extends PlaybackEvents
 const SixPlayback := preload("res://scripts/view/six_playback.gd")
+## Cues after which damage no longer belongs to the last BAM! of the villain.
+const ENDS_BAM := ["reveal", "move", "effect", "six_move", "rider_move", "rider_enter", "sentinel_move", "chaos", "stone"]
 ## A step is one part of the print together with its consequences. Only
 ## resume the controller after all visible results have reached their targets.
 
@@ -8,6 +10,8 @@ const SixPlayback := preload("res://scripts/view/six_playback.gd")
 func on_turn(actor_id: String, _name: String) -> void:
 	villain_turn = actor_id == game.villain.id
 	skipping = false
+	held.drop()
+	_striker = null
 	if plan:
 		plan.clear()
 	if _panel:
@@ -15,7 +19,10 @@ func on_turn(actor_id: String, _name: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not villain_turn or not event is InputEventKey or event.keycode != KEY_SPACE:
+	if finale and event is InputEventMouseButton and event.pressed:
+		skip_step()
+		return
+	if not can_skip() or not event is InputEventKey or event.keycode != KEY_SPACE:
 		return
 	# Consume key repeats and releases, including while a choice has focus.
 	get_viewport().set_input_as_handled()
@@ -24,16 +31,22 @@ func _input(event: InputEvent) -> void:
 	skip_step()
 
 
+## The villain's turn and the winning hit; the short animations of a hero's turn just run.
+func can_skip() -> bool:
+	return villain_turn or finale
+
+
 ## Shared with the TV controller. Neither input can skip a pending choice.
 func skip_step() -> void:
-	if not villain_turn:
+	if not can_skip():
 		return
 	if hud.banner.visible:
 		hud.banner.finish()
 	elif game.waiting and game.pending.is_empty():
 		skipping = true
-		for child in hud._root.get_children():
-			if child is ComicImpact:
+		board.settle_figures()
+		for child in hud._root.get_children() + board.get_children():
+			if child is ComicImpact or child is ThreatTear:
 				child.hide()
 
 
@@ -122,11 +135,16 @@ func _run() -> void:
 	while hud.banner.visible:
 		await frame_passed
 	while not events.is_empty():
+		while board.hero_falling() and not skipping:
+			await frame_passed
 		var e: Dictionary = events.pop_front()
+		if e.kind in ENDS_BAM or e.has("spawn_key"):
+			_striker = null
 		match e.kind:
 			"reveal":
 				if not plan:
 					plan = MasterPlanView.new()
+					plan.held = held
 					hud._root.add_child(plan)
 					plan.position = Vector2(22,Hud.TOP_H+18)
 				plan.take(e.card,game.villain,hud.villain_deck)
@@ -189,6 +207,9 @@ func _run() -> void:
 			"damage":
 				if e.actor is SixEncounter.Member or e.actor == game.villain or e.actor is VillainCompanion:
 					var target: Puck = board.villain_puck if e.actor == game.villain else (board.companion_pucks[e.actor.id] if e.actor is VillainCompanion else board.six_pucks[e.actor.id])
+					if WipSettings.enabled(WipSettings.FINAL_BLOW) and FinalBlow.wins(game, e):
+						await _win_match(e, target)
+						continue
 					if target.is_moving():
 						target.move_to(target._move_target, false)
 					var center := target.global_position + Vector3.UP * (0.83 * target.scale.y)
@@ -196,6 +217,7 @@ func _run() -> void:
 					if e.actor is VillainCompanion and e.actor.health == 0:
 						target.hide()
 				elif not skipping:
+					_late_hit(e.actor)
 					var session := ReleaseSessionService.lookup(self)
 					if session != null:
 						session.sound("hit")

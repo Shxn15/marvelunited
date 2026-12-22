@@ -10,6 +10,10 @@ func on_knock_out(g: GameController, hero: HeroState) -> bool:
 	return true
 
 
+func bam_targets(g: GameController) -> Array:
+	return Rules.present(g, g.villain.location) if g.villain.steps_moved > 0 else []
+
+
 ## Effect ops only this villain uses (listed in VillainEffects.VILLAIN_RULES).
 static func register_into(library: EffectLibrary) -> void:
 	library.register("rhino_bam", _op_rhino_bam)

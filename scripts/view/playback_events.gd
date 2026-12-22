@@ -1,9 +1,20 @@
 class_name PlaybackEvents
 extends PlaybackStage
 const TableStrike := preload("res://scripts/view/table_strike.gd")
+const BamBlow := preload("res://scripts/view/bam_blow.gd")
+const FinalBlow := preload("res://scripts/view/final_blow.gd")
 ## One animation per presentation cue: BAM!, effects, villain moves, placements,
 ## landings, token flights, rescues, strikes, redirects, missions and plot counters.
 ## BoardPlayback (board_playback.gd) queues the cues and runs them in order on top of this.
+
+## BAM! texts shown before in this match: only the first one waits until it is read.
+var _known_bams := {}
+## The figure whose BAM! blow is still resolving, and the heroes it has thrown back.
+var _striker: Puck
+var _thrown: Array = []
+## The hit that wins the match is playing / has been played (WIP "Letzter Treffer").
+var finale := false
+var finale_done := false
 
 
 func _move(e: Dictionary) -> void:
@@ -53,8 +64,12 @@ func _bam(e: Dictionary) -> void:
 	var title := game.villain.name + "  ·  BAM!" if e.printed else "K.O. löst BAM! aus"
 	var message: String = e.message
 	if not game.villain.in_play:
-		_show(title,BAM,"Kang ist abwesend. An jedem Ort erscheint ein Handlanger.",true,"BAM!")
-		await _delay(2.2)
+		message = "Kang ist abwesend. An jedem Ort erscheint ein Handlanger."
+		_show(title,BAM,message,true,"BAM!")
+		if WipSettings.enabled(WipSettings.BAM_BLOW):
+			await _blow(e, null, ACCENT, "", title, message)
+		else:
+			await _delay(2.2)
 		return
 	if not _hero_present(index):
 		message += " Kein Held vor Ort."
@@ -62,11 +77,50 @@ func _bam(e: Dictionary) -> void:
 		plan.focus("bam" if e.printed else "",title,message)
 	else:
 		_show(title,BAM,message,true,game.locations[index].name)
+	if WipSettings.enabled(WipSettings.BAM_BLOW):
+		board.focus_event(index)
+		_highlight_location(index,ACCENT)
+		await _blow(e, board.villain_puck, game.villain.color, game.villain.bam_visual, title, message)
+		board.location_views[index].set_highlight(false)
+		return
 	await _delay(0.62)
 	if not skipping:
 		ComicImpact.play(hud._root,board.camera,board.villain_puck.global_position+Vector3.UP*0.85,
 			ComicImpact.Kind.BAM,1.95,game.villain.color,game.villain.bam_visual)
 	await _pulse(index,maxf(1.15,_reading_time(message)-0.62))
+
+
+## WIP "BAM! als Schlag des Schurken": the blow and the pause after it. The text shows from
+## the start and keeps standing. The first BAM! of a villain waits until it is read, later
+## ones go on soon. Without a figure (the villain is away) only the text remains.
+func _blow(e: Dictionary, pawn: Puck, tint: Color, visual: String, title: String, message: String) -> void:
+	var reading := _reading_time(message)
+	var source := "%s %s" % [e.get("id", game.villain.name), e.get("inherited", pawn != null)]
+	var pause: float = studio_profile.bam_lesepause
+	if not _known_bams.has(source):
+		_known_bams[source] = true
+		pause = maxf(pause, reading - studio_profile.bam_dauer)
+	held.keep(title, message, reading)
+	_striker = pawn
+	_thrown = BamHits.sure(game, e)
+	if pawn != null:
+		await BamBlow.play(self, pawn, tint, visual, _thrown.map(func(h: HeroState) -> Puck: return board.hero_pucks[h.index]))
+	else:
+		var session := ReleaseSessionService.lookup(self)
+		if session != null:
+			session.sound("bam")
+		await _delay(studio_profile.bam_dauer)
+	await _delay(pause)
+	if skipping:
+		held.drop()
+
+
+## Who is hit was decided only after the blow (a choice, a protection): thrown back now.
+func _late_hit(hero: HeroState) -> void:
+	if not is_instance_valid(_striker) or hero in _thrown or skipping:
+		return
+	_thrown.append(hero)
+	BamBlow.throw_back(_striker, board.hero_pucks[hero.index])
 
 
 func _effect(e: Dictionary) -> void:
@@ -386,6 +440,7 @@ func _strike(e: Dictionary) -> void:
 	var hero: Puck = board.hero_pucks[e.hero] if e.hero >= 0 else null
 	var swing := TableStrike.new()
 	var strike := create_tween()
+	var tears: bool = on_card and e.cleared and WipSettings.enabled(WipSettings.THREAT_TEAR)
 	swing.approach(strike, hero, loc, start, 0.83)
 	strike.tween_callback(func():
 		_punch()
@@ -402,6 +457,8 @@ func _strike(e: Dictionary) -> void:
 		strike.tween_property(life,"scale",original*1.52,0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		strike.parallel().tween_property(life,"modulate",Color.WHITE,0.23)
 		strike.parallel().tween_property(life,"scale",original,0.17).from(original*1.52).set_delay(0.06).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if tears:
+			strike.parallel().tween_callback(_tear.bind(loc)).set_delay(0.08)
 	else:
 		strike.tween_property(flyer,"global_position",start+Vector3.UP*7.0,0.17).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		strike.parallel().tween_property(flyer,"rotation:z",-0.65,0.17)
@@ -410,10 +467,20 @@ func _strike(e: Dictionary) -> void:
 	if flyer:
 		flyer.queue_free()
 	if on_card and e.cleared:
-		await _delay(0.19)
+		await _delay(0.10 if tears else 0.19)
 		loc.threat_card.hide()
 		loc._icon.hide()
 		loc._check.show()
+
+
+## WIP: the halves fly on by themselves while the next step already starts.
+func _tear(loc: LocationView) -> void:
+	if skipping:
+		return
+	ThreatTear.play(board, loc)
+	var session := ReleaseSessionService.lookup(self)
+	if session != null:
+		session.sound("whoosh", -3.0, 1.45)
 
 
 func _heroic_drop(e: Dictionary) -> void:
@@ -432,8 +499,17 @@ func _heroic_drop(e: Dictionary) -> void:
 	await _play(fall)
 	flyer.queue_free()
 	stamp.show()
-	ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.RIPPLE,0.72,TableStyle.GOLD)
-	await _delay(0.20)
+	var tears: bool = e.cleared and WipSettings.enabled(WipSettings.THREAT_TEAR)
+	if tears:
+		# The last symbol is the blow that tears the card.
+		if not skipping:
+			_punch()
+			ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.STRIKE,1.5,TableStyle.GOLD)
+		await _delay(0.08)
+		_tear(loc)
+	else:
+		ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.RIPPLE,0.72,TableStyle.GOLD)
+	await _delay(0.12 if tears else 0.20)
 	if e.cleared:
 		loc.threat_card.hide()
 		loc._icon.hide()
@@ -461,3 +537,14 @@ func _attack_target(e: Dictionary, tile: LocationView, target: Node3D, at: Vecto
 	swing.recoil(strike, target, 0.35 if enemy else 0.16)
 	swing.recover(strike)
 	await _play(strike)
+
+
+## WIP "Letzter Treffer in Zeitlupe": nothing is left to read or to wait for after it.
+func _win_match(e: Dictionary, pawn: Puck) -> void:
+	skipping = false
+	finale = true
+	await FinalBlow.play(self, e, pawn)
+	finale = false
+	finale_done = true
+	if pawn == board.villain_puck:
+		board.villain_gone = true

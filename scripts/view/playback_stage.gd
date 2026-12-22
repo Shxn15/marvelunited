@@ -8,6 +8,7 @@ const LIFE := preload("res://assets/textures/tokens/life.svg")
 const CRISIS := preload("res://assets/textures/tokens/crisis.svg")
 const ACCENT := Color("#ff694c")
 const PlaybackText := preload("res://scripts/view/playback_text.gd")
+static var studio_profile := preload("res://design/studio.tres")
 
 var board: BoardView
 var hud: Hud
@@ -24,6 +25,12 @@ var _caption: Label
 var _stage: Label
 var _slide: Tween
 var _visible_crises := 0
+## The BAM! text that stays while the game goes on, and the title and text shown below it.
+var held := HeldText.new()
+var _below: Array[Label] = []
+var _shown: Array = []
+## Largest height of the panel: the villain's deck stands below it.
+const ROOM := 660.0
 
 ## Emitted every frame while this node is in the scene. Playback waits on it, not on
 ## SceneTree.process_frame: when the table is left (restart, menu) the node stops
@@ -31,7 +38,8 @@ var _visible_crises := 0
 signal frame_passed
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	held.advance(delta)
 	frame_passed.emit()
 
 
@@ -142,7 +150,7 @@ func _show(title: String, texture: Texture2D, caption: String, slide := false, s
 		var column := VBoxContainer.new()
 		column.add_theme_constant_override("separation",9)
 		_panel.add_child(column)
-		column.minimum_size_changed.connect(_panel.reset_size.call_deferred)
+		column.minimum_size_changed.connect(_fit.call_deferred)
 		_stage = TableStyle.title("",16,TableStyle.MUTED)
 		_stage.add_theme_font_override("font",TableStyle.name_font)
 		_heading = TableStyle.title("",23,TableStyle.GOLD)
@@ -150,13 +158,27 @@ func _show(title: String, texture: Texture2D, caption: String, slide := false, s
 		_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_caption = TableStyle.title("",17)
 		_caption.add_theme_font_override("font", TableStyle.body_font)
-		for node in [_stage,_heading,_icon,_caption]:
+		_below = [TableStyle.title("",19,TableStyle.GOLD), TableStyle.title("",17)]
+		_below[1].add_theme_font_override("font", TableStyle.body_font)
+		for node in [_stage,_heading,_icon,_caption] + _below:
 			column.add_child(node)
 			if node is Label:
 				node.custom_minimum_size.x = 236
 				node.size.x = 236
 				node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_stage.text = stage.to_upper()
+	_shown = [title, texture, caption, false, stage]
+	var stands := held.stands(caption)
+	_below[0].text = title.to_upper()
+	_below[1].text = caption
+	for label in _below:
+		label.visible = stands and not label.text.is_empty()
+	if stands:
+		title = held.title
+		caption = held.text
+		texture = BAM
+		slide = false
+	else:
+		_stage.text = stage.to_upper()
 	_heading.text = title.to_upper()
 	_caption.text = caption
 	_caption.visible = not caption.is_empty()
@@ -174,6 +196,14 @@ func _show(title: String, texture: Texture2D, caption: String, slide := false, s
 		_panel.position.x = -105
 		_slide = create_tween()
 		_slide.tween_property(_panel,"position:x",18,0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## Two long texts do not fit below each other: then the new one takes the place.
+func _fit() -> void:
+	_panel.reset_size()
+	if _below[1].visible and _panel.size.y > ROOM:
+		held.drop()
+		_show.callv(_shown)
 
 
 ## WIP overflow explanation: the occupied slots of the full location glow red and a

@@ -188,6 +188,13 @@ func _activate(g: GameController, id: String) -> void:
 	g.queue_effects(t.effects, {"threat":t,"location":pawns[id]})
 
 
+func bam_targets(g: GameController) -> Array:
+	var targets: Array = []
+	for i: int in [g.villain.location] + g.neighbors(g.villain.location):
+		targets.append_array(BamHits.only(g.VillainRules.present(g, i)))
+	return targets
+
+
 func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 	match key:
 		"strike":

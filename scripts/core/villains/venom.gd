@@ -17,6 +17,10 @@ func hud_counter(g: GameController) -> String:
 	return "LIMIT  %d" % g.villain.crisis_limit
 
 
+func bam_targets(g: GameController) -> Array:
+	return Rules.present(g, g.villain.location)
+
+
 ## Effect ops only this villain uses (listed in VillainEffects.VILLAIN_RULES).
 static func register_into(library: EffectLibrary) -> void:
 	library.register("crisis_any", _op_crisis_any)

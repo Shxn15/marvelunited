@@ -34,6 +34,10 @@ func plan_returned(g: GameController, entry: Dictionary) -> void:
 			g._win("%s wurde besiegt!" % g.villain.name)
 
 
+func bam_targets(g: GameController) -> Array:
+	return Rules.present(g, g.villain.location)
+
+
 ## Effect ops only this villain uses (listed in VillainEffects.VILLAIN_RULES).
 static func register_into(library: EffectLibrary) -> void:
 	library.register("draw_threat", _op_draw_threat)

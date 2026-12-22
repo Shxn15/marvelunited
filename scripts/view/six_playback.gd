@@ -28,10 +28,13 @@ static func play(p: PlaybackEvents, e: Dictionary) -> void:
 			for index in e.targets:
 				p._highlight_location(index,m.color)
 			board.focus_event(e.location)
-			await p._delay(0.3)
-			if not p.skipping:
-				ComicImpact.play(p.hud._root,board.camera,pawn.global_position+Vector3.UP*0.84,ComicImpact.Kind.BAM,1.65,m.color)
-			await p._delay(p._reading_time(e.message))
+			if WipSettings.enabled(WipSettings.BAM_BLOW):
+				await p._blow(e,pawn,m.color,"",title,e.message)
+			else:
+				await p._delay(0.3)
+				if not p.skipping:
+					ComicImpact.play(p.hud._root,board.camera,pawn.global_position+Vector3.UP*0.84,ComicImpact.Kind.BAM,1.65,m.color)
+				await p._delay(p._reading_time(e.message))
 			for index in e.targets:
 				board.location_views[index].set_highlight(false)
 		"weak_spot":
@@ -53,6 +56,9 @@ static func play(p: PlaybackEvents, e: Dictionary) -> void:
 				dash.cards[m.id].hide()
 				await p._delay(0.65)
 		"six_defeat":
+			if p.finale_done:
+				# The winning hit has already hurled the last one off the table.
+				return
 			p._show(m.name,TableStyle.hud_portrait(m.id),e.message,true,"BESIEGT")
 			var end: Vector3 = board.to_local(dash.target(m.id))
 			var flight := p.create_tween()

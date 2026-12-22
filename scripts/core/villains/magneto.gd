@@ -73,6 +73,10 @@ func check_plot(g: GameController) -> void:
 		g._lose("Kein Zivilist ist mehr auf dem Spielbrett.")
 
 
+func bam_targets(g: GameController) -> Array:
+	return g.VillainRules.present(g, g.villain.location)
+
+
 func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 	var loc: LocationState = Kit.location(g, ctx)
 	match key:

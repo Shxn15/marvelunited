@@ -21,6 +21,8 @@ var show_damage := false
 var damage_text := "−1"
 var elapsed := 0.0
 var duration := 0.55
+## Below 1 for slow motion.
+var speed := 1.0
 var _birth_frame := Engine.get_process_frames()
 
 
@@ -43,7 +45,7 @@ func _process(delta: float) -> void:
 	# A tween callback may spawn the impact during this very frame. The
 	# preceding frame time belongs to the swing, not to the flash.
 	if Engine.get_process_frames() != _birth_frame:
-		elapsed += delta
+		elapsed += delta * speed
 	if elapsed >= duration or not is_instance_valid(camera):
 		queue_free()
 	else:

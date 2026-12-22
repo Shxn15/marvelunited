@@ -8,6 +8,26 @@ extends Node3D
 const MODEL_HEIGHT := 1.93      # Zielhoehe eines Modells in Welt-Einheiten
 const BASE_HEIGHT_SCALE := 0.35  # Sockel = flachgedrueckter Puck
 
+static var studio_profile := preload("res://design/studio.tres")
+## A knocked-out figure lies on its back and is darkened.
+const KO_TILT := -80.0 * PI / 180.0
+const KO_HEIGHT := 0.25
+const KO_DARK := 0.55
+## WIP "K.O. mit Sturz": knocked over sideways, resting on the rim of its base and its head,
+## the middle of the body over its own place. Seen from the front it clearly lies there.
+const FALLEN := Vector3(-99.0 * PI / 180.0, 1.95, 0.0)
+const FALLEN_AT := Vector3(0.84, 0.72, -0.33)
+const SHADOW_AT := Vector3(0, 0.001, 0)
+const SHADOW_STRENGTH := 0.86
+## Way from one location to the next. Shorter than HOP_FROM is only making room.
+const NEXT_TILE := 9.4
+const HOP_FROM := 2.4
+## Part of a hop after which the figure touches down; the rest is the bounce.
+const TOUCH := 0.78
+## The same for a fall: end of the stagger, then the back hits the table.
+const TOPPLE := 0.42
+const CRASH := 0.8
+
 @onready var body: MeshInstance3D = $Body
 @onready var name_label: Label3D = $NameLabel
 
@@ -15,11 +35,19 @@ var display_name := ""
 var color := Color("#2f7bff")
 var _material := StandardMaterial3D.new()
 var _model_root: Node3D = null   # Drehpunkt fuer K.O. / Blickrichtung
+var _plate := Transform3D.IDENTITY   # Sockel der stehenden Figur
 var _model_meshes: Array = []
 var _ko_overlay := StandardMaterial3D.new()
 var _tween: Tween
 var _move_target := Vector3.ZERO
 var _has_move_target := false
+var _shadow: MeshInstance3D
+## Falling down or getting up. Independent of _tween: a figure can do both at once.
+var _pose_tween: Tween
+var _down := false
+## The figure has touched the table again: after a hop, after a fall or on getting up.
+var _landed := false
+var _crashed := false
 
 
 func configure(p_name: String, p_color: Color, model_path := "", texture_path := "", actor_id := "", enemy := false) -> void:
@@ -71,7 +99,8 @@ func _attach_model(model: Node3D, centered_base: bool) -> void:
 	# Puck wird zum flachen Sockel in Figurenfarbe
 	body.scale = Vector3(1.86, BASE_HEIGHT_SCALE, 1.86)
 	body.position.y = body.mesh.get_aabb().size.y * BASE_HEIGHT_SCALE * 0.5
-	BoardMesh.contact(self, Vector2(1.46,1.46), Vector3(0,0.001,0), 0.73, 0.25, 0.86)
+	_plate = body.transform
+	_shadow = BoardMesh.contact(self, Vector2(1.46,1.46), SHADOW_AT, 0.73, 0.25, SHADOW_STRENGTH)
 	BoardMesh.disc(self, 0.72, 0.026, 0.014, Color("#091322"))
 	name_label.visible = false
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -126,17 +155,142 @@ func _relative_transform(root: Node3D, node: Node3D) -> Transform3D:
 	return root.transform * xf
 
 
-func set_ko(ko: bool) -> void:
-	# K.O.: Figur "hinlegen" und abdunkeln.
-	if _model_root != null:
-		_model_root.rotation.x = deg_to_rad(-80) if ko else 0.0
-		_model_root.position.y = 0.25 if ko else 0.0
-		for m in _model_meshes:
-			(m as MeshInstance3D).material_overlay = _ko_overlay if ko else null
-	else:
-		body.rotation = Vector3(0, 0, deg_to_rad(80)) if ko else Vector3.ZERO
+## K.O.: the figure lies down and darkens. With `animate` it staggers and falls
+## (WipSettings.KNOCK_OUT) or gets up again; otherwise it lies there at once.
+func set_ko(ko: bool, animate := false) -> void:
 	_material.albedo_color = color.darkened(0.6) if ko else color
 	name_label.text = display_name + (" (K.O.)" if ko else "")
+	var turning := _pose_tween != null and _pose_tween.is_valid()
+	if ko == _down and turning:
+		return
+	if turning:
+		_pose_tween.kill()
+	_pose_tween = null
+	if ko == _down or not animate or _model_root == null:
+		_lie(ko)
+		return
+	_down = ko
+	_crashed = false
+	_pose_tween = create_tween()
+	_pose_tween.tween_method(_fall_frame if ko else _rise_frame, 0.0, 1.0,
+		studio_profile.ko_dauer if ko else studio_profile.aufstehen_dauer)
+	_pose_tween.tween_callback(_lie.bind(ko))
+
+
+func _lie(ko: bool) -> void:
+	_down = ko
+	if _model_root == null:
+		body.rotation = Vector3(0, 0, deg_to_rad(80)) if ko else Vector3.ZERO
+		return
+	if ko and WipSettings.enabled(WipSettings.KNOCK_OUT):
+		_topple(FALLEN, FALLEN_AT)
+	else:
+		_topple(Vector3.ZERO, Vector3.ZERO)
+		if ko:
+			_model_root.rotation.x = KO_TILT
+			_model_root.position.y = KO_HEIGHT
+	_darken(KO_DARK if ko else 0.0)
+
+
+## Tips the figure over together with its base.
+func _topple(turn: Vector3, at: Vector3) -> void:
+	_model_root.rotation = turn
+	_model_root.position = at
+	body.transform = Transform3D(Basis.from_euler(turn), at) * _plate
+
+
+func _darken(amount: float) -> void:
+	_ko_overlay.albedo_color.a = amount
+	for m in _model_meshes:
+		(m as MeshInstance3D).material_overlay = _ko_overlay if amount > 0.0 else null
+
+
+## Sways twice, wider each time, turns away and tips over faster and faster, hits the
+## table and rocks once.
+func _fall_frame(t: float) -> void:
+	var sway := minf(1.0, t / TOPPLE)
+	var drop := pow(clampf((t - TOPPLE) / (CRASH - TOPPLE), 0.0, 1.0), 2.0)
+	var twist := smoothstep(TOPPLE * 0.75, CRASH, t)
+	var rock := sin(PI * clampf((t - CRASH) / (1.0 - CRASH), 0.0, 1.0))
+	var reel := sin(TAU * sway * 1.25) * (0.10 + 0.16 * sway) * (1.0 - twist)
+	_topple(Vector3(lerpf(0.0, FALLEN.x, drop) + 0.2 * rock, FALLEN.y * twist, reel),
+		Vector3(-0.5 * reel, 0.0, 0.0).lerp(FALLEN_AT, drop) + Vector3.UP * (0.12 * rock + 0.25 * sin(PI * drop)))
+	_darken(maxf(0.001, KO_DARK * smoothstep(TOPPLE * 0.6, CRASH, t)))
+	if t >= CRASH and not _crashed:
+		_crashed = true
+		_noise("hit", -9.0, 0.62)
+
+
+## Jumps up, turns to the front in the air and lands with a small bounce.
+func _rise_frame(t: float) -> void:
+	var u := minf(1.0, t / TOUCH)
+	var up := 1.0 - pow(1.0 - u, 2.2)
+	var bounce := sin(PI * clampf((t - TOUCH) / (1.0 - TOUCH), 0.0, 1.0))
+	_topple(Vector3(FALLEN.x * (1.0 - up) + 0.1 * sin(PI * smoothstep(0.6, 1.0, t)), FALLEN.y * (1.0 - up), 0.0),
+		FALLEN_AT * (1.0 - up) + Vector3.UP * (0.62 * sin(PI * u) + 0.05 * bounce))
+	_darken(maxf(0.001, KO_DARK * (1.0 - smoothstep(0.1, 0.8, t))))
+	if t >= TOUCH and not _crashed:
+		_crashed = true
+		_noise("click", -13.0, 0.66)
+
+
+## True until a knocked-out figure has hit the table.
+func is_falling() -> bool:
+	return _down and not _crashed and _pose_tween != null and _pose_tween.is_valid()
+
+
+## Ends every running animation of the figure: it stands or lies where it belongs.
+func settle() -> void:
+	if is_moving():
+		move_to(_move_target, false)
+	if _pose_tween != null and _pose_tween.is_valid():
+		_pose_tween.kill()
+		_lie(_down)
+
+
+## For animations: `height` above its place, leaning by `lean` (radians around X and Z)
+## and flattened by `squash`. The contact shadow stays on the table and shrinks while the
+## figure is up. pose() without arguments stands it back on its foot.
+func pose(height := 0.0, lean := Vector2.ZERO, squash := 0.0) -> void:
+	position.y = _move_target.y + height
+	rotation.x = lean.x
+	rotation.z = lean.y
+	if _model_root == null:
+		return
+	_model_root.scale = Vector3(1.0 + squash * 0.7, 1.0 - squash, 1.0 + squash * 0.7)
+	if absf(height) < 0.001 and lean.is_zero_approx():
+		_shadow.transform = Transform3D(Basis.IDENTITY, SHADOW_AT)
+		_shadow.material_override.set_shader_parameter("strength", SHADOW_STRENGTH)
+		return
+	_drop_shadow(height)
+
+
+## Free flight of a figure that was thrown: `at` is its foot, `turn` its attitude (global).
+func fly(at: Vector3, turn: Basis) -> void:
+	global_position = at
+	global_basis = turn
+	if _model_root != null:
+		_drop_shadow(position.y - _move_target.y)
+
+
+func _drop_shadow(height: float) -> void:
+	var up := clampf(height / 1.3, 0.0, 1.0)
+	_shadow.global_transform = Transform3D(Basis.from_scale(global_basis.get_scale() * (1.0 - 0.45 * up)),
+		global_position - Vector3.UP * (height - SHADOW_AT.y))
+	_shadow.material_override.set_shader_parameter("strength", SHADOW_STRENGTH * (1.0 - 0.25 * up))
+
+
+## Lean that tips the head towards `direction` on the table.
+func lean_to(direction: Vector3) -> Vector2:
+	var local := direction.rotated(Vector3.UP, -rotation.y)
+	return Vector2(local.z, -local.x)
+
+
+## A little different every time.
+func _noise(key: String, offset_db: float, pitch: float) -> void:
+	var session := ReleaseSessionService.lookup(self)
+	if session != null:
+		session.sound(key, offset_db + randf_range(-1.5, 0.5), pitch * randf_range(0.93, 1.07))
 
 
 func set_active(active: bool) -> void:
@@ -166,11 +320,61 @@ func move_to(pos: Vector3, animate := true) -> void:
 	_move_target = pos
 	_has_move_target = true
 	if not animate or position.distance_to(pos) < 0.01:
-		position = pos
+		_stand()
 		return
 	var planar_distance := Vector2(pos.x - position.x, pos.z - position.z).length()
+	# Set down by hand: also a figure that is already up, dragged or caught in a hop.
+	if WipSettings.enabled(WipSettings.PAWN_HOP) and visible and (planar_distance > HOP_FROM or position.y - pos.y > 0.05):
+		var reach := minf(1.4, planar_distance / NEXT_TILE)
+		_landed = false
+		_tween = create_tween()
+		_tween.tween_method(_hop_frame.bind(position, pos, reach), 0.0, 1.0,
+			studio_profile.laufen_dauer * (0.55 + 0.45 * reach))
+		_tween.tween_callback(_stand)
+		return
 	# A short, continuous swish across the board, no wind-up or jump.
 	var duration := clampf(0.12 + planar_distance * 0.018, 0.16, 0.34)
+	pose(position.y - pos.y)
 	_tween = create_tween()
 	_tween.tween_property(self, "position", pos, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_tween.tween_callback(func(): position = pos)
+	_tween.tween_callback(_stand)
+
+
+func _stand() -> void:
+	position = _move_target
+	pose()
+
+
+## Up, across in a small arc and down, with a tiny bounce. Held by the head, the foot trails.
+func _hop_frame(t: float, from: Vector3, to: Vector3, reach: float) -> void:
+	var u := minf(1.0, t / TOUCH)
+	var bounce := maxf(0.0, (t - TOUCH) / (1.0 - TOUCH))
+	var along := 1.0 - pow(1.0 - pow(u, 1.3), 2.0)
+	position.x = lerpf(from.x, to.x, along)
+	position.z = lerpf(from.z, to.z, along)
+	var height: float = studio_profile.laufen_hoehe * minf(1.2, reach) * 4.0 * u * (1.0 - u)
+	height += (from.y - to.y) * (1.0 - u * u) + 0.09 * sin(PI * bounce)
+	var way := Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
+	pose(height, lean_to(way) * (0.17 * minf(1.0, reach) * sin(PI * u) - 0.03 * sin(PI * bounce)))
+	if t >= TOUCH and not _landed:
+		_landed = true
+		_noise("click", -12.0, 0.66)
+
+
+## A blow drives the figure `distance` back along `direction`; it wobbles and returns.
+func knock(direction: Vector3, distance: float, seconds: float) -> void:
+	if is_moving():
+		move_to(_move_target, false)
+	var away := Vector3(direction.x, 0.0, direction.z).normalized()
+	_tween = create_tween()
+	_tween.tween_method(_knock_frame.bind(away, distance), 0.0, 1.0, seconds)
+	_tween.tween_callback(_stand)
+
+
+func _knock_frame(t: float, away: Vector3, distance: float) -> void:
+	var out := 1.0 - pow(1.0 - minf(1.0, t / 0.2), 3.0)
+	var shift := away * (distance * out * (1.0 - smoothstep(0.42, 1.0, t)))
+	position.x = _move_target.x + shift.x
+	position.z = _move_target.z + shift.z
+	var wobble := 0.42 * minf(1.0, distance) * sin(t * 21.0) * exp(-4.2 * t)
+	pose(0.2 * minf(1.0, distance) * sin(PI * minf(1.0, t / 0.24)), lean_to(away) * wobble)

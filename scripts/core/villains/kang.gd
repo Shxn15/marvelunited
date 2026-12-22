@@ -18,6 +18,14 @@ func has_hud_counter() -> bool:
 	return true
 
 
+func bam_targets(g: GameController) -> Array:
+	var targets: Array = []
+	if g.villain.in_play:
+		for i: int in [g.villain.location] + g.neighbors(g.villain.location):
+			targets.append_array(Rules.present(g, i))
+	return targets
+
+
 ## Effect ops only this villain uses (listed in VillainEffects.VILLAIN_RULES).
 static func register_into(library: EffectLibrary) -> void:
 	library.register("kang_bam", _op_kang_bam)

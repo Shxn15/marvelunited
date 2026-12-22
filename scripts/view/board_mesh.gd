@@ -110,7 +110,7 @@ static func decal(parent: Node3D, size: Vector2, pos: Vector3, texture: Texture2
 
 
 ## Kurze Kontaktschatten bleiben auch auf den unbeleuchteten Druckflächen sichtbar.
-static func contact(parent: Node3D, size: Vector2, pos: Vector3, corner: float, falloff: float, opacity: float) -> void:
+static func contact(parent: Node3D, size: Vector2, pos: Vector3, corner: float, falloff: float, opacity: float) -> MeshInstance3D:
 	var shadow := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = size + Vector2.ONE * falloff * 2
@@ -125,6 +125,7 @@ static func contact(parent: Node3D, size: Vector2, pos: Vector3, corner: float, 
 	material.set_shader_parameter("strength",opacity)
 	shadow.material_override = material
 	parent.add_child(shadow)
+	return shadow
 
 
 ## Weltgebundener Leuchtrand. Funktioniert auch ohne Postprocessing auf OpenGL.

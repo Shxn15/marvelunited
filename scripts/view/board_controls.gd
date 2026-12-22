@@ -97,6 +97,8 @@ var _park: Node3D
 var _table: MeshInstance3D
 var _world: WorldEnvironment
 var _classic: Environment
+## The villain's figure was knocked off the table by the last hit (FinalBlow).
+var villain_gone := false
 
 
 func set_traffic_enabled(enabled: bool) -> void:
@@ -173,6 +175,8 @@ func _show_location(idx: int) -> void:
 
 
 func _villain_visible(idx: int) -> bool:
+	if villain_gone and game.game_over:
+		return false
 	if not game.villain.in_play:
 		return game.villain.absent_on_dashboard and idx == -1
 	return idx == -1 or game.villain.location == idx
@@ -456,8 +460,12 @@ func _update_busy_rotation(event: InputEventMouseMotion) -> void:
 
 func _hold_pawn() -> void:
 	var at := world_point(_cursor,0.84)
-	at.y = 0.32
+	# WIP hop: held above the table with its shadow below, so that it can be set down.
+	var held := WipSettings.enabled(WipSettings.PAWN_HOP)
+	at.y = 0.018 if held else 0.32
 	_grab.move_to(at,false)
+	if held:
+		_grab.pose(0.302)
 
 
 func _limit_focus(point: Vector3) -> Vector3:

@@ -84,6 +84,10 @@ func redirect_villain_damage(g: GameController, amount: int) -> bool:
 	return false
 
 
+func bam_targets(g: GameController) -> Array:
+	return BamHits.only(Rules.present(g, g.villain.location))
+
+
 func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 	var loc: LocationState = Kit.location(g, ctx)
 	match key:

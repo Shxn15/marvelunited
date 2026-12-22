@@ -23,6 +23,11 @@ const MISSION_CELEBRATION := "mission_celebration"
 const HERO_SWAP := "hero_swap"
 const TURN_FRAME := "turn_frame"
 const TURN_PLATE := "turn_plate"
+const PAWN_HOP := "pawn_hop"
+const KNOCK_OUT := "knock_out_fall"
+const FINAL_BLOW := "final_blow"
+const THREAT_TEAR := "threat_tear"
+const BAM_BLOW := "bam_blow"
 const OVERFLOW := "overflow_callout"
 const SUMMARY := "match_summary"
 const FAN := "comic_hand"
@@ -60,6 +65,16 @@ const FEATURES := [
 		"hint": "Pulsierender Rahmen in der Farbe des Helden, der am Zug ist."},
 	{"key": TURN_PLATE, "label": "Namensschild „… ist am Zug“",
 		"hint": "Schild oben in der Mitte. Das Spielbrett macht dafür Platz."},
+	{"key": PAWN_HOP, "label": "Figuren ziehen im Bogen",
+		"hint": "Kurz abheben, kleiner Bogen, Landung mit leisem Klack. Aus: Sie rutschen flach über den Tisch."},
+	{"key": KNOCK_OUT, "label": "K.O. mit Sturz",
+		"hint": "Der Held taumelt, kippt um und steht später sichtbar wieder auf. Aus: Er liegt sofort."},
+	{"key": BAM_BLOW, "label": "BAM! als Schlag des Schurken",
+		"hint": "Der Schurke stampft auf, Getroffene rutschen zurück. Ab dem zweiten BAM! kürzere Lesepause."},
+	{"key": THREAT_TEAR, "label": "Besiegte Bedrohungen zerreißen",
+		"hint": "Die Karte reißt durch und fliegt vom Brett. Aus: Sie verschwindet einfach."},
+	{"key": FINAL_BLOW, "label": "Letzter Treffer in Zeitlupe",
+		"hint": "Die Kamera fährt heran, der Schurke fliegt vom Brett. Erst dann kommt der Endbildschirm."},
 	{"key": OVERFLOW, "label": "Überlauf erklären",
 		"hint": "Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“."},
 	{"key": SUMMARY, "label": "Auswertung am Spielende",

@@ -29,6 +29,13 @@ func on_knock_out(g: GameController, _hero: HeroState) -> bool:
 	return true
 
 
+func bam_targets(g: GameController) -> Array:
+	var targets: Array = []
+	for i: int in (path if not path.is_empty() else [g.villain.location]):
+		targets.append_array(Rules.present(g, i))
+	return targets
+
+
 func effect(g: GameController, key: String, _ctx: Dictionary) -> void:
 	match key:
 		"path":

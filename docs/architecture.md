@@ -43,6 +43,7 @@ scripts/core/            rules engine, no rendering
   play_preview.gd        WIP: what playing a hand card would give (get_actions on a hypothetical turn)
   target_hints.gd        WIP: targets the remaining symbols reach after moving; symbols still usable
   danger_forecast.gd     WIP: heroes who would take damage soon, read from the effect data
+  bam_hits.gd            WIP: heroes a BAM! is sure to hit, known when its cue arrives
   turn_undo.gd           WIP: undo inside the own turn, stopped by new information
   state_snapshot.gd      WIP: in-place copy and restore of the match state, for undo
   match_stats.gd         WIP: damage and K.O. per hero for the end-of-match summary
@@ -79,10 +80,13 @@ scripts/view/            presentation: board, HUD, menus, animations
   board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
   playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights
+  puck.gd                figure: model, hop, fall and getting up, pose(), knock(), settle()
+  board_lens.gd          camera push and shake an animation adds to the player's own view
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
   discard_stage.gd ...   one view helper per WIP improvement (flight_layer, play_animator,
                          villain_countdown, end_turn_guard, mission_celebration, hand_swoosh,
-                         turn_indicator, overflow_callout, match_summary)
+                         turn_indicator, bam_blow with bam_symbol and held_text, threat_tear,
+                         final_blow, overflow_callout, match_summary)
   studio_profile.gd      shared presentation values (duration, blur, strength ...), stored in
                          design/studio.tres; every ranged float is a live slider in MU Studio
 scripts/main.gd          wires selection, match, HUD and board
@@ -147,10 +151,20 @@ hero's turn banner waits for a hand-over click at the PC, but not while a phone 
 A moving hand or figure is presentation only: during the hero swap the new cards lie at
 their places for input from the start (`offset_transform_visual_only`), and a press ends
 the movement before the click is delivered.
-`tests/wip_rules_test.gd` covers the rule side; `tests/wip_features_test.gd` (points 0-6)
-and `tests/wip_flow_test.gd` (points 7-14, partly with the real playback) check each
-improvement on and off in the scene, on the helpers of `tests/wip_scene.gd`. New HUD texts avoid the bundled typeface's broken
-kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
+Every animation ends exactly at rest, also when `skip_step()` seeks to its end in one step:
+`Puck.settle()` puts a figure at its place, `BoardLens.clear()` returns the camera. Slow
+motion is the tempo of one animation's own clock, never `Engine.time_scale`.
+The BAM! blow throws the heroes back before the rules deal the damage one by one:
+`BamHits.sure()` names those who cannot avoid it, from the printed effects or, where the
+damage is code, from the hook `VillainBehaviour.bam_targets()`. A hero who may still choose
+or be protected moves only with the damage cue.
+`tests/wip_rules_test.gd` covers the rule side; `tests/wip_features_test.gd` (points 0-6),
+`tests/wip_flow_test.gd` (points 7-12, 18 and 19, partly with the real playback) and
+`tests/impact_flow_test.gd` (points 13-17, run through and skipped) check each improvement
+on and off in the scene, on the helpers of `tests/wip_scene.gd`. `tests/bam_hits_test.gd`
+compares the BAM! forecast with the damage that follows, for every villain. New HUD texts
+avoid the bundled typeface's broken kerning pairs (e.g. "Wä", "aß"); `wip_features_test`
+checks them.
 
 ## Checks
 

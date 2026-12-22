@@ -2,6 +2,11 @@ class_name BoardView
 extends BoardInput
 
 static var studio_profile := preload("res://design/studio.tres")
+## Camera push and shake of a running animation.
+var lens := BoardLens.new()
+## True while something hides the table (the turn banner, set by main.gd).
+var curtain := Callable()
+var _late_ko := false
 ## Nur die Kamera umkreist den Tisch. Plättchen, Figuren, Marker und
 ## Aufdrucke behalten beim Betrachten ihre Position in der Welt.
 ## Pointer and keyboard input of the board are in board_input.gd.
@@ -239,9 +244,23 @@ func _process(delta: float) -> void:
 		_pitch = maxf(_pitch, PARK_PITCH_MIN)
 	var pitch_rad := deg_to_rad(_pitch)
 	var axis := Vector3(sin(_yaw) * cos(pitch_rad), sin(pitch_rad), cos(_yaw) * cos(pitch_rad))
+	# An animation may borrow the camera; the player's own view waits unchanged.
+	var own_focus := _focus
+	var own_distance := _distance
+	lens.advance(delta)
+	_focus = lens.focus(own_focus)
+	_distance = lens.distance(own_distance)
 	camera.position = _focus + axis * (float(map_def.get("camera_distance", 96.0)) if _park != null else 32.0)
 	camera.look_at(_focus, Vector3.UP)
 	_apply_screen_offset()
+	_focus = own_focus
+	_distance = own_distance
+	# The same swing on the screen, however close the player is.
+	var jolt := lens.shift() * _distance / DIST_DEFAULT
+	camera.h_offset += jolt.x
+	camera.v_offset += jolt.y
+	if _late_ko and not curtain.call():
+		_sync_ko(true)
 
 	if _grab != null and _dragged:
 		_hold_pawn()
@@ -314,11 +333,37 @@ func sync(animate := true) -> void:
 		var count := int(game.crisis_tokens.get(h,0))
 		tag.visible = count > 0
 		tag.get_child(0).text = str(count) if count > 1 else ""
-		p.set_ko(h.ko)
+	_sync_ko(animate and _initialized)
+	for h in game.heroes:
+		var p: Puck = hero_pucks[h.index]
 		p.set_active(game.phase in [GameController.Phase.HERO_PLAY, GameController.Phase.HERO_ACTIONS] and h == game.active_hero())
 	_initialized = true
 	if game.waiting:
 		_show_queued_attacks()
+
+
+## WIP "K.O. mit Sturz": a hero falls and gets up in sight, not behind the turn banner.
+func _sync_ko(animate: bool) -> void:
+	animate = animate and WipSettings.enabled(WipSettings.KNOCK_OUT)
+	_late_ko = animate and curtain.is_valid() and curtain.call()
+	if _late_ko:
+		return
+	for h in game.heroes:
+		(hero_pucks[h.index] as Puck).set_ko(h.ko, animate)
+
+
+func figures() -> Array:
+	return hero_pucks + [villain_puck] + six_pucks.values() + companion_pucks.values() + rider_pucks.values()
+
+
+func hero_falling() -> bool:
+	return hero_pucks.any(func(p: Puck) -> bool: return p.is_falling())
+
+
+## Ends all running figure animations at their places (a skipped playback step).
+func settle_figures() -> void:
+	for p: Puck in figures():
+		p.settle()
 
 
 func _place_pucks(anim: bool, villain_at := -1) -> void:

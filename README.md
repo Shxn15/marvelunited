@@ -188,8 +188,13 @@ Die experimentellen Verbesserungen lassen sich einzeln schalten: im Spiel und im
 10. **Heldenwechsel mit Swoosh:** Das große Banner fliegt durch und verschwindet von selbst. Es zieht die alte Kartenhand mit; die neue kommt von der anderen Seite, wird scharf und blitzt kurz in der Farbe ihres Helden auf. Ein Klick überspringt den Flug und trifft trotzdem seine Karte. Aus: Das Banner wartet beim Wechsel zu einem anderen Helden auf einen Klick (im TV-Modus mit gekoppeltem Handy nicht, weil dort ein Spieler alle Helden steuert).
 11. **Leuchtrahmen** (standardmäßig aus): pulsierender Rahmen in Heldenfarbe um den Bildschirm.
 12. **Namensschild** (standardmäßig aus): „… ist am Zug“ oben in der Mitte; das Brett macht dafür Platz.
-13. **Überlauf erklären:** Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“ mit der Folge.
-14. **Auswertung am Spielende:** Dauer, Schaden, K.O. und Karten pro Held, Missionen und die gespeicherte Statistik.
+13. **Figuren ziehen im Bogen:** Sie heben kurz ab, fliegen in einem kleinen Bogen und landen mit winzigem Abprall und leisem Klack. Der Schatten bleibt am Tisch. Aus: Sie rutschen flach.
+14. **K.O. mit Sturz:** Der Held taumelt, kippt um, schlägt auf und wird dabei dunkler. Zu Beginn seines Zuges springt er sichtbar wieder auf. Aus: Er liegt ohne Übergang da.
+15. **BAM! als Schlag des Schurken:** Er holt aus und stampft auf. Im Aufprall steht das Bild kurz still, das Symbol knallt heraus, eine Druckwelle in seiner Farbe läuft über den Ort. Nur Helden, die wirklich Schaden nehmen, rutschen zurück. Der Text steht von Anfang an da und bleibt stehen, während es weitergeht. Nur beim ersten BAM! eines Schurken in einer Partie wartet das Spiel, bis er gelesen ist. Aus: Symbol ohne Bewegung und jedes Mal die volle Lesezeit.
+16. **Besiegte Bedrohungen zerreißen:** Der letzte Treffer reißt die Karte durch, die Hälften fliegen vom Brett. Der Zug dauert dadurch nicht länger. Aus: Die Karte verschwindet einfach.
+17. **Letzter Treffer in Zeitlupe:** Die Kamera fährt heran, der Schurke hebt in Zeitlupe ab und fliegt vom Brett. Erst danach erscheint der Endbildschirm. Leertaste oder Klick überspringt das Finale. Aus: ein Treffer wie jeder andere.
+18. **Überlauf erklären:** Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“ mit der Folge.
+19. **Auswertung am Spielende:** Dauer, Schaden, K.O. und Karten pro Held, Missionen und die gespeicherte Statistik.
 
 ## Ortskarten
 

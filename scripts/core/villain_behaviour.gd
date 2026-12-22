@@ -167,6 +167,13 @@ func inherited_bams(_g: GameController) -> Array:
 	return []
 
 
+## Heroes the villain's own BAM! rule is sure to hit, for BamHits (the view throws them back
+## in one blow). Only villains whose BAM! damage is code need it; printed effects are read
+## from the data.
+func bam_targets(_g: GameController) -> Array:
+	return []
+
+
 ## Damage to the villain goes elsewhere. Return true when handled here.
 func redirect_villain_damage(_g: GameController, _amount: int) -> bool:
 	return false

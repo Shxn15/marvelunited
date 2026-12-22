@@ -34,6 +34,10 @@ func choose_move(g: GameController, card: MasterPlanCard) -> bool:
 	return true
 
 
+func bam_targets(g: GameController) -> Array:
+	return g.VillainRules.present(g, g.villain.location)
+
+
 func effect(g: GameController, key: String, _ctx: Dictionary) -> void:
 	if key == "reader":
 		if reader < 0:

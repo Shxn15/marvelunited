@@ -71,6 +71,8 @@ declare -A MARKERS=(
   [phoenix_five_test]=PHOENIX_FIVE_OK
   [phoenix_five_ui_test]=PHOENIX_FIVE_UI_OK
   [wip_flow_test]=WIP_FLOW_OK
+  [bam_hits_test]=BAM_HITS_OK
+  [impact_flow_test]=IMPACT_FLOW_OK
   [wip_rules_test]=WIP_RULES_OK
 )
 # Default run: every test, plus 200 seeded bot games each for Red Skull and Taskmaster.

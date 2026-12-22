@@ -80,13 +80,15 @@ func set_sound_volume(value: float) -> void:
 	sound("click")
 
 ## offset_db: quieter (negative) or louder than the common effect level.
-func sound(key: String, offset_db := 0.0) -> void:
+## `pitch` also changes the length: below 1 deeper and longer.
+func sound(key: String, offset_db := 0.0, pitch := 1.0) -> void:
 	if _players.is_empty() or sound_volume <= 0.0 or not _sounds.has(key):
 		return
 	var player := _players[_voice]
 	_voice = (_voice + 1) % _players.size()
 	player.stream = _sounds[key]
 	player.volume_db = linear_to_db(sound_volume) - 8.0 + offset_db
+	player.pitch_scale = pitch
 	player.play()
 
 func _load_punches() -> void:
@@ -130,7 +132,9 @@ func on_log(line: String) -> void:
 	if "Mission erfuellt" in line:
 		sound("mission")
 	elif "BAM!" in line:
-		sound("bam")
+		# The blow (BamBlow) makes its own noise, in the impact.
+		if not WipSettings.enabled(WipSettings.BAM_BLOW):
+			sound("bam")
 	elif "gerettet." in line:
 		sound("rescue")
 	elif " spielt " in line:

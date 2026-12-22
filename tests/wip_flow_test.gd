@@ -1,5 +1,5 @@
 extends "res://tests/wip_scene.gd"
-## WIP improvements 7-14 (WipSettings): end-of-turn warning, undo, hero swap, turn frame
+## WIP improvements 7-12, 18 and 19 (WipSettings): end-of-turn warning, undo, hero swap, turn frame
 ## and name plate, match summary, and with the real playback the mission celebration and
 ## the overflow explanation, each on and off. Off must keep the previous behaviour.
 ## godot --headless --path . --script res://tests/wip_flow_test.gd

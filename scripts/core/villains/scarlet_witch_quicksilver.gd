@@ -91,6 +91,10 @@ func _current_plan(g: GameController) -> MasterPlanCard:
 	return null
 
 
+func bam_targets(g: GameController) -> Array:
+	return _heroes_in(g, [witch.location] + g.neighbors(witch.location) + path)
+
+
 func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 	match key:
 		"bam":

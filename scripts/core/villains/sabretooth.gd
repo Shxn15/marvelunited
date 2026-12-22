@@ -48,6 +48,12 @@ func on_knock_out(g: GameController, hero: HeroState) -> bool:
 	return false
 
 
+func bam_targets(g: GameController) -> Array:
+	var here := Rules.present(g, g.villain.location)
+	var prey := hunted_hero(g)
+	return [prey] if prey in here else BamHits.only(here)
+
+
 func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 	var loc: LocationState = Kit.location(g, ctx)
 	match key:

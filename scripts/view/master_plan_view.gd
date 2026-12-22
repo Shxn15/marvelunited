@@ -7,6 +7,9 @@ const WIDTH := 256.0
 const PRINT := Vector2(190,266) # reference coordinates of the three card layouts
 const INK := Color("#071528")
 const GOLD := Color("#ffcf42")
+const BELOW_GAP := 34.0
+## Largest height of print and texts: the villain's deck stands below them.
+const ROOM := 670.0
 const PALE := Color("#fff9d8")
 const LEFT := [Vector2(5,230),Vector2(25,190),Vector2(68,210),Vector2(47,252)]
 const RIGHT := [Vector2(121,210),Vector2(162,190),Vector2(183,231),Vector2(141,252)]
@@ -21,6 +24,10 @@ var card: MasterPlanCard
 var active := ""
 var stages: Array[String] = []
 var caption: Label
+## A BAM! text that keeps standing on top while the next steps show theirs below it.
+var held := HeldText.new()
+var _below: Label
+var _below_title := ""
 var paused := false:
 	set(value):
 		paused = value
@@ -30,6 +37,7 @@ var deal := 0.0:
 		deal = value
 		if caption:
 			caption.visible = deal >= 1.0
+			_below.visible = caption.visible and not _below.text.is_empty()
 		queue_redraw()
 var _front: Texture2D
 var _back: Texture2D
@@ -44,15 +52,27 @@ var _regions: Array[PackedVector2Array] = []
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	caption = TableStyle.title("",16)
-	caption.add_theme_font_override("font",TableStyle.body_font)
-	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caption.size.x = WIDTH - 22
-	caption.add_theme_constant_override("line_spacing",1)
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caption.resized.connect(queue_redraw)
-	add_child(caption)
+	caption = _text()
+	_below = _text()
 	hide()
+
+
+func _text() -> Label:
+	var label := TableStyle.title("",16)
+	label.add_theme_font_override("font",TableStyle.body_font)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size.x = WIDTH - 22
+	label.add_theme_constant_override("line_spacing",1)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.resized.connect(_arrange)
+	add_child(label)
+	return label
+
+
+func _arrange() -> void:
+	if _below != null:
+		_below.position = Vector2(11,caption.position.y + caption.size.y + BELOW_GAP)
+	queue_redraw()
 
 
 func take(plan: MasterPlanCard, villain: VillainState, deck: DeckTray) -> void:
@@ -82,6 +102,7 @@ func take(plan: MasterPlanCard, villain: VillainState, deck: DeckTray) -> void:
 		stages.append("special")
 	paused = false
 	deal = 0.0
+	held.drop()
 	focus("", "Masterplan",card.name)
 	show()
 
@@ -142,10 +163,28 @@ func six_focus(key: String, title: String, message: String, row: int) -> void:
 
 
 func describe(heading: String, message: String) -> void:
-	_title = heading.to_upper()
-	caption.text = message
+	_set_texts(heading, message, held.stands(message))
+	if _below.visible and _bottom() > ROOM:
+		# Two long texts: the new one takes the place.
+		held.drop()
+		_set_texts(heading, message, false)
+
+
+func _set_texts(heading: String, message: String, stands: bool) -> void:
+	_title = (held.title if stands else heading).to_upper()
+	caption.text = held.text if stands else message
 	caption.size.y = 0
-	queue_redraw()
+	_below_title = heading.to_upper()
+	_below.text = message if stands else ""
+	_below.visible = stands and caption.visible
+	_below.size.y = 0
+	_arrange()
+
+
+func _bottom() -> float:
+	if _below.visible:
+		return _below.position.y + _below.size.y + 43
+	return caption.position.y + maxf(46.0,caption.size.y) + 43
 
 
 func _arrow() -> PackedVector2Array:
@@ -180,7 +219,7 @@ func _draw() -> void:
 	edge.border_color = Color("#84abca")
 	edge.shadow_color = Color(0.01,0.02,0.07,0.65)
 	edge.shadow_size = 9
-	var bottom := caption.position.y + maxf(46.0,caption.size.y) + 43
+	var bottom := _bottom()
 	draw_style_box(edge,Rect2(-4,-4,WIDTH+8,bottom+4))
 	if _front:
 		draw_texture_rect(_front,Rect2(Vector2.ZERO,size),false)
@@ -247,6 +286,11 @@ func _footer(bottom: float) -> void:
 	draw_string(TableStyle.display_font,Vector2(11,y+31),_title,HORIZONTAL_ALIGNMENT_LEFT,width,fs,GOLD)
 	if idx >= 0:
 		draw_string(TableStyle.name_font,Vector2(WIDTH-57,y+30),"%d / %d" % [idx+1,stages.size()],HORIZONTAL_ALIGNMENT_RIGHT,45,15,TableStyle.MUTED)
+	if _below.visible:
+		var above := _below.position.y
+		draw_rect(Rect2(11,above-29,WIDTH-22,1),Color(GOLD,0.35))
+		draw_string(TableStyle.display_font,Vector2(11,above-4),_below_title,HORIZONTAL_ALIGNMENT_LEFT,WIDTH-22,
+			TableStyle.fit(_below_title,TableStyle.display_font,18,WIDTH-22),GOLD)
 	if paused:
 		draw_string(TableStyle.name_font,Vector2(11,bottom-13),"DEINE ENTSCHEIDUNG",HORIZONTAL_ALIGNMENT_LEFT,-1,15,GOLD)
 	else:

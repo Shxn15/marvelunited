@@ -74,6 +74,9 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
      `companions()` (`VillainCompanion`: Ort, Leben, Porträt). Brett, Angriffsaktion und
      Effekt-Angriffe kennen sie dann; Schaden regelt `damage_companion()`, den Sieg
      `defeat_wins()`.
+   - **BAM! mit eigenem Schaden** (im Code statt als `damage_heroes`): `bam_targets()` nennt
+     die Helden, die er sicher trifft. Sie rutschen beim Schlag des Schurken zurück;
+     `bam_hits_test` vergleicht die Angabe mit dem Schaden.
 4. `effect_coverage_test` spielt jeden Masterplan und jede Bedrohung einmal; eine eigene
    Regel bekommt einen gezielten Test (Vorbild: `tests/villains_test.gd`).
 
