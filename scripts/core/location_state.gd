@@ -6,8 +6,9 @@ var index := 0
 var id := ""
 var name := ""
 var slots := 4
+var extra_slots := 0
 var start_tokens: Array = []
-var tokens: Array = []  # Sym.CIVILIAN / Sym.THUG
+var tokens: Array = []  # Sym.CIVILIAN / Sym.THUG / Sym.DOOMBOT
 var threat: ThreatCard = null
 var plan_number := 0
 var marked_slots: Array[int] = []
@@ -43,7 +44,19 @@ static func from_dict(d: Dictionary, p_index: int) -> LocationState:
 
 
 func count(token: String) -> int:
-	return tokens.count(token)
+	return tokens.count(token) + (tokens.count(Sym.DOOMBOT) if token == Sym.THUG else 0)
+
+
+## Keep the actual piece for art and supply. A rule asking for a thug accepts both.
+func matches(slot: int, token: String) -> bool:
+	return slot >= 0 and slot < tokens.size() and (tokens[slot] == token or (token == Sym.THUG and tokens[slot] == Sym.DOOMBOT))
+
+
+func find_token(token: String) -> int:
+	var slot := tokens.find(token)
+	if slot < 0 and token == Sym.THUG:
+		return tokens.find(Sym.DOOMBOT)
+	return slot
 
 
 func free_slots() -> int:
@@ -59,8 +72,8 @@ func add_token(token: String) -> bool:
 
 
 func remove_token(token: String, slot := -1) -> bool:
-	var i := tokens.find(token) if slot < 0 else slot
-	if i < 0 or i >= tokens.size() or tokens[i] != token:
+	var i := find_token(token) if slot < 0 else slot
+	if not matches(i, token):
 		return false
 	tokens.remove_at(i)
 	marked_slots.erase(i)

@@ -22,10 +22,12 @@ static func can_queue_rapid_attack(g: GameController, slot: int) -> bool:
 	if h.index != g._rapid_attack_hero or h.location != g._rapid_attack_location:
 		return false
 	var loc: LocationState = g.locations[h.location]
-	if slot < 0 or slot >= loc.tokens.size() or loc.tokens[slot] != Sym.THUG or slot in g.rapid_attack_slots:
+	if not loc.matches(slot, Sym.THUG) or slot in g.rapid_attack_slots:
 		return false
-	var cost := g._person_cost(loc, Sym.THUG)
-	return g.remaining(Sym.ATTACK) + g.remaining(Sym.WILD) >= cost * (g.rapid_attack_slots.size() + 1)
+	var cost := g._person_cost(loc, loc.tokens[slot])
+	for other in g.rapid_attack_slots:
+		cost += g._person_cost(loc, loc.tokens[other])
+	return g.remaining(Sym.ATTACK) + g.remaining(Sym.WILD) >= cost
 
 
 static func queue_rapid_attack_from_previous_slot(g: GameController, slot: int) -> bool:
@@ -53,7 +55,7 @@ static func _drain_rapid_attacks(g: GameController) -> void:
 			break
 		var slot: int = g.rapid_attack_slots.pop_front()
 		var loc: LocationState = g.locations[g._rapid_attack_location]
-		if slot < 0 or slot >= loc.tokens.size() or loc.tokens[slot] != Sym.THUG or not g._can_remove(loc, Sym.THUG, Sym.ATTACK):
+		if not loc.matches(slot, Sym.THUG) or not g._can_remove(loc, Sym.THUG, Sym.ATTACK, slot):
 			break
 		for i in g.rapid_attack_slots.size():
 			if g.rapid_attack_slots[i] > slot:

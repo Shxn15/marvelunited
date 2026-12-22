@@ -163,6 +163,8 @@ static func _resolve_revealed_plan(g: GameController, card: MasterPlanCard) -> v
 	g.log_msg("[color=#ff8a80][b]Schurkenzug:[/b] %s spielt \"%s\".[/color]" % [g.villain.name, card.name])
 	g.villain_card_played.emit(card)
 	g.cue({"kind":"reveal","card":card})
+	for hook: Callable in g.effects.hooks("plan_revealed"):
+		g._add_steps([hook.bind(g)])
 	if g.six:
 		g.six.plan(g, card)
 		return
@@ -334,7 +336,7 @@ static func _villain_special(g: GameController, card: MasterPlanCard) -> void:
 
 
 static func _blocks_plan_spawn(g: GameController, loc_index: int, token: String) -> bool:
-	if token not in [Sym.THUG, Sym.CIVILIAN]:
+	if token not in [Sym.THUG, Sym.DOOMBOT, Sym.CIVILIAN]:
 		return false
 	return (g.plan_spawn_guard != null and g.plan_spawn_guard.location == loc_index) or g.plan_spawn_block == loc_index
 
@@ -342,6 +344,15 @@ static func _blocks_plan_spawn(g: GameController, loc_index: int, token: String)
 static func place_token(g: GameController, loc_index: int, token: String, spawn_key := "", overflowed: Dictionary = {}) -> void:
 	if g.game_over or _blocks_plan_spawn(g, loc_index, token):
 		return
+	# Group identical placements at a location (one bonus per source, never recursive).
+	var bonus_key := "bonus_%d_%s" % [loc_index, token]
+	if not overflowed.has(bonus_key):
+		var extra := g.villain.behaviour.extra_placements(g, loc_index, token)
+		if extra > 0:
+			overflowed[bonus_key] = true
+			for i in extra:
+				g._add_steps([g.place_token.bind(loc_index, token, spawn_key, overflowed)])
+	token = g.villain.behaviour.placement_piece(g, token)
 	var origin := loc_index
 	if g.villain.overflow_clockwise:
 		for step in g.locations.size():
@@ -362,10 +373,14 @@ static func place_token(g: GameController, loc_index: int, token: String, spawn_
 			g._lose("Alle Orte sind vollständig belegt.")
 	else:
 		if not g.villain.overflow_only.is_empty() and token != g.villain.overflow_only:
+			if g.challenges.takeover_limit:
+				g.challenges.takeover(g, token)
 			return
 		var per_token := g.villain.overflow_counts_each_token(token, loc)
 		var key: Variant = loc if g.villain.behaviour.changes_ring() else loc_index
 		if not per_token and overflowed.has(key):
+			if g.challenges.takeover_limit:
+				g.challenges.takeover(g, token)
 			return
 		if not per_token:
 			overflowed[key] = true
@@ -373,6 +388,8 @@ static func place_token(g: GameController, loc_index: int, token: String, spawn_
 		g.cue({"kind":"overflow", "location":loc_index, "token":token, "message":g.villain.overflow_text, "spawn_key":spawn_key, "origin":origin})
 		g.challenges.overflow(g, loc, overflowed)
 		g.queue_effects(g.villain.overflow_effects, {"location": loc_index, "token":token})
+		if g.challenges.takeover_limit:
+			g._add_steps([g.challenges.takeover.bind(g, token)])
 
 
 static func advance_plot(g: GameController, amount: int) -> void:
@@ -387,7 +404,7 @@ static func advance_plot(g: GameController, amount: int) -> void:
 
 
 static func revealed_top_plan(g: GameController) -> MasterPlanCard:
-	if g.villain == null or g.villain.deck.is_empty():
+	if g.villain == null or g.villain.protected_plan_deck or g.villain.deck.is_empty():
 		return null
 	for entry in g.storyline:
 		if entry.get("type") == "hero" and not entry.get("facedown", false):

@@ -1,0 +1,394 @@
+{
+  "id": "doctor_doom",
+  "name": "Doctor Doom",
+  "expansion": "Fantastic Four",
+  "season": "Season 2",
+  "color": "#54ac46",
+  "dashboard": "res://assets/textures/doctor_doom/dashboard.webp",
+  "back": "res://assets/textures/doctor_doom/back.webp",
+  "description": "Doombots an Dooms Ort schützen ihn. Sie zählen als Handlanger. Einmal pro Zug darfst du 1 Aktion für das Ablegen einer eigenen Krise opfern. Helden dürfen das Masterplan-Deck nicht beeinflussen.",
+  "health": {
+    "2": 5,
+    "3": 7,
+    "4": 9
+  },
+  "bam": {
+    "text": "Jeder Held an Dooms Ort erleidet 1 Schaden. Jeder Held an einem Ort mit Doombots erleidet zusätzlich 1 Schaden. Die Doom-Leiste steigt um 2.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Pro fehlendem Platz steigt die Doom-Leiste um 1.",
+    "per_token": "always",
+    "effects": [
+      {
+        "op": "advance_plot",
+        "amount": 1
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "doctor_doom_1",
+      "name": "You'll Rue the Day You Ever Heard the Name Victor von Doom!",
+      "art": "res://assets/textures/doctor_doom/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "doombot"
+        ],
+        "center": [
+          "doombot"
+        ],
+        "right": [
+          "doombot"
+        ]
+      },
+      "special": {
+        "text": "1 Held erhält 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "crisis"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "doctor_doom_2",
+      "name": "My Robots Are the Most Sophisticated",
+      "art": "res://assets/textures/doctor_doom/2.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {},
+      "special": {
+        "text": "Ersetze alle Zivilisten an Dooms Ort durch Doombots.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "robots"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "doctor_doom_3",
+      "name": "You All Fell Into My Trap",
+      "art": "res://assets/textures/doctor_doom/3.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "doombot"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Die Doom-Leiste steigt um die Anzahl aller Krisen der Helden. Dann erhält 1 Held 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "trap"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "doctor_doom_4",
+      "name": "You'll Rue the Day You Ever Heard the Name Victor von Doom!",
+      "art": "res://assets/textures/doctor_doom/4.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "1 Held erhält 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "crisis"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "doctor_doom_5",
+      "name": "Few Men Are as Subtle as Doctor Doom",
+      "art": "res://assets/textures/doctor_doom/5.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "doombot"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held legt alle seine Aktionsmarker ab, falls vorhanden, oder erhält 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "tokens"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "doctor_doom_6",
+      "name": "Masterplan 6",
+      "art": "res://assets/textures/doctor_doom/6.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "doombot",
+          "doombot"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "doctor_doom_7",
+      "name": "Masterplan 7",
+      "art": "res://assets/textures/doctor_doom/7.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "doombot",
+          "doombot"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "doctor_doom_8",
+      "name": "You All Fell Into My Trap",
+      "art": "res://assets/textures/doctor_doom/8.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Die Doom-Leiste steigt um die Anzahl aller Krisen der Helden. Dann erhält 1 Held 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "trap"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "doctor_doom_9",
+      "name": "You All Fell Into My Trap",
+      "art": "res://assets/textures/doctor_doom/9.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "doombot"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Die Doom-Leiste steigt um die Anzahl aller Krisen der Helden. Dann erhält 1 Held 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "trap"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "doctor_doom_10",
+      "name": "You All Fell Into My Trap",
+      "art": "res://assets/textures/doctor_doom/10.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "center": [
+          "doombot"
+        ]
+      },
+      "special": {
+        "text": "Die Doom-Leiste steigt um die Anzahl aller Krisen der Helden. Dann erhält 1 Held 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "trap"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "doctor_doom_11",
+      "name": "You Must Surrender, Richards!",
+      "art": "res://assets/textures/doctor_doom/11.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held legt 1 Handkarte unter sein Deck oder erhält 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "card"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "doctor_doom_12",
+      "name": "This Is My Country, My Home",
+      "art": "res://assets/textures/doctor_doom/12.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "doombot"
+        ],
+        "center": [
+          "doombot"
+        ],
+        "right": [
+          "doombot"
+        ]
+      },
+      "movement": "marked",
+      "movement_text": "Ziehe nach Latveria."
+    }
+  ],
+  "threats": [
+    {
+      "id": "additional_armor_1",
+      "name": "Additional Armor",
+      "art": "res://assets/textures/doctor_doom/threat1.webp",
+      "trigger": "constant",
+      "text": "Jeder Doombot hier und an beiden Nachbarorten benötigt 2 Schaden, um besiegt zu werden."
+    },
+    {
+      "id": "auto_assembly_2",
+      "name": "Auto Assembly",
+      "art": "res://assets/textures/doctor_doom/threat2.webp",
+      "trigger": "constant",
+      "text": "Wenn hier oder an einem Nachbarort Doombots hinzukommen, kommt dort 1 weiterer Doombot hinzu."
+    },
+    {
+      "id": "self_destruct_3",
+      "name": "Self-Destruct Protocol",
+      "art": "res://assets/textures/doctor_doom/threat3.webp",
+      "trigger": "constant",
+      "text": "Wird hier oder an einem Nachbarort ein Doombot besiegt, erleidet jeder Held am Ort des Doombots 1 Schaden."
+    },
+    {
+      "id": "additional_armor_4",
+      "name": "Additional Armor",
+      "art": "res://assets/textures/doctor_doom/threat4.webp",
+      "trigger": "constant",
+      "text": "Jeder Doombot hier und an beiden Nachbarorten benötigt 2 Schaden, um besiegt zu werden."
+    },
+    {
+      "id": "auto_assembly_5",
+      "name": "Auto Assembly",
+      "art": "res://assets/textures/doctor_doom/threat5.webp",
+      "trigger": "constant",
+      "text": "Wenn hier oder an einem Nachbarort Doombots hinzukommen, kommt dort 1 weiterer Doombot hinzu."
+    },
+    {
+      "id": "self_destruct_6",
+      "name": "Self-Destruct Protocol",
+      "art": "res://assets/textures/doctor_doom/threat6.webp",
+      "trigger": "constant",
+      "text": "Wird hier oder an einem Nachbarort ein Doombot besiegt, erleidet jeder Held am Ort des Doombots 1 Schaden."
+    }
+  ],
+  "dashboard_back": "res://assets/textures/doctor_doom/dashboard_back.webp",
+  "starting_location": "latveria",
+  "protected_plan_deck": true,
+  "doombot_supply": 8,
+  "setup_text": "Doctor Doom beginnt in Latveria ohne Bedrohung. Ersetze die 3 Handlanger dort durch Doombots.",
+  "plot": {
+    "name": "Doom",
+    "max": 20,
+    "text": "Bei 20 verlieren die Helden.",
+    "track": {
+      "origin": [
+        298,
+        282
+      ],
+      "first": [
+        298,
+        338
+      ],
+      "step": [
+        69.25,
+        56
+      ],
+      "columns": 10
+    }
+  },
+  "crisis_action": "hero"
+}

@@ -1,0 +1,157 @@
+{
+  "id": "human_torch",
+  "name": "Human Torch",
+  "color": "#ff7737",
+  "model": "",
+  "texture": "",
+  "description": "Human Torch",
+  "aliases": [
+    "Johnny Storm"
+  ],
+  "teams": [
+    "Fantastic Four"
+  ],
+  "mutant": false,
+  "expansion": "Fantastic Four",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "human_torch_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/01.webp"
+    },
+    {
+      "id": "human_torch_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/02.webp"
+    },
+    {
+      "id": "human_torch_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/03.webp"
+    },
+    {
+      "id": "human_torch_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/04.webp"
+    },
+    {
+      "id": "human_torch_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/05.webp"
+    },
+    {
+      "id": "human_torch_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/06.webp"
+    },
+    {
+      "id": "human_torch_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/07.webp"
+    },
+    {
+      "id": "human_torch_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/08.webp"
+    },
+    {
+      "id": "human_torch_09",
+      "name": "Pyrogenesis",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/09.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du Heldentaten als Angriffe verwenden.",
+        "effects": [
+          {
+            "op": "pyrogenesis"
+          }
+        ]
+      }
+    },
+    {
+      "id": "human_torch_10",
+      "name": "Teamwork",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/10.webp",
+      "special": {
+        "text": "Führe die Aktionen aller Marker auf der Fantastic-Four-Karte aus. Lege dann 1 Bewegungsmarker aus dem Vorrat auf die Karte.",
+        "effects": [
+          {
+            "op": "teamwork",
+            "token": "move"
+          }
+        ]
+      }
+    },
+    {
+      "id": "human_torch_11",
+      "name": "Nova Flame",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/11.webp",
+      "special": {
+        "text": "Lege 1 Handkarte unter dein Deck. Alles andere an deinem Ort erleidet 2 Schaden. Lege dort alle Zivilisten ab.",
+        "effects": [
+          {
+            "op": "nova_flame"
+          }
+        ]
+      }
+    },
+    {
+      "id": "human_torch_12",
+      "name": "Teamwork",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/human_torch/cards/12.webp",
+      "special": {
+        "text": "Führe die Aktionen aller Marker auf der Fantastic-Four-Karte aus. Lege dann 1 Heldentatmarker aus dem Vorrat auf die Karte.",
+        "effects": [
+          {
+            "op": "teamwork",
+            "token": "heroic"
+          }
+        ]
+      }
+    }
+  ],
+  "team_card": "fantastic_four"
+}

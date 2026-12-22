@@ -75,7 +75,10 @@ static func draw_for_turn(g: GameController) -> void:
 	elif g.locations[h.location].has_passive("no_draw_here") or g.turn.get("skip_draw", false):
 		g.log_msg("  %s kann wegen \"%s\" keine Karte ziehen." % [h.name, g.locations[h.location].threat.name])
 	else:
-		if h.draw_cards(1) == 0:
+		var amount := 1
+		for hook: Callable in g.effects.hooks("draw_count"):
+			amount = int(hook.call(g, h, amount))
+		if h.draw_cards(amount) == 0:
 			g.log_msg("  Deck leer - keine Karte gezogen.")
 	if h.hand.is_empty():
 		g.log_msg("  %s hat keine Karte zum Spielen." % h.name)

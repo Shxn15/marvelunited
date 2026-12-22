@@ -20,7 +20,8 @@ def classify(path):
         for y in range(60):
             r, g, b = [c/255 for c in px[x, y]]
             hh, s, v = colorsys.rgb_to_hsv(r, g, b)
-            if s < 0.45 or v < 0.35:
+            # Pale green portions of printed wilds can fall below 45% saturation.
+            if s < 0.40 or v < 0.35:
                 continue
             deg = hh*360
             if 64 <= deg <= 165: kinds.append("g")

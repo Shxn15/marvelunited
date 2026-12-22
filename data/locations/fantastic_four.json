@@ -1,0 +1,98 @@
+[
+  {
+    "id": "baxter_building",
+    "name": "Baxter Building",
+    "expansion": "Fantastic Four",
+    "season": "Season 2",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/baxter_building.webp",
+    "end_of_turn": {
+      "text": "Ziehe 1 Karte. Ehemalige und aktuelle Mitglieder der Fantastic Four dürfen stattdessen 1 Bewegungs-, Heldentat- oder Angriffsmarker nehmen.",
+      "effects": [
+        {
+          "op": "baxter_building",
+          "alumni": [
+            "black_panther",
+            "hulk",
+            "luke_cage",
+            "spider_man",
+            "ghost_rider",
+            "she_hulk",
+            "wolverine",
+            "storm",
+            "ant_man",
+            "nova"
+          ]
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "mount_wundagore",
+    "name": "Mount Wundagore",
+    "expansion": "Fantastic Four",
+    "season": "Season 2",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/mount_wundagore.webp",
+    "end_of_turn": {
+      "text": "Alle Helden hier müssen ihre gesamte Hand ablegen und genauso viele Karten nachziehen. Dadurch geht niemand K.O.",
+      "effects": [
+        {
+          "op": "redraw_here"
+        }
+      ],
+      "mandatory": true
+    }
+  },
+  {
+    "id": "4_yancy_street",
+    "name": "4 Yancy Street",
+    "expansion": "Fantastic Four",
+    "season": "Season 2",
+    "slots": 3,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/4_yancy_street.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 Heldentat-Marker aus dem Vorrat als dauerhaften zusätzlichen Personenplatz hier ablegen.",
+      "effects": [
+        {
+          "op": "extra_person_slot"
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "latveria",
+    "name": "Latveria",
+    "expansion": "Fantastic Four",
+    "season": "Season 2",
+    "slots": 5,
+    "start": [
+      "thug",
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/latveria.webp",
+    "end_of_turn": {
+      "text": "Du musst für jeden Handlanger und jeden Doombot hier 1 Schaden erleiden.",
+      "effects": [
+        {
+          "op": "damage_per_thug"
+        }
+      ],
+      "mandatory": true
+    }
+  }
+]

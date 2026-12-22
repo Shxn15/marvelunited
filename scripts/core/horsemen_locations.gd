@@ -27,6 +27,10 @@ static func _exchange(g: GameController, a: Dictionary) -> void:
 	if offers.is_empty():
 		return
 	var loc: LocationState = g.locations[offers.front().index]
+	replace(g, loc)
+
+
+static func replace(g: GameController, loc: LocationState) -> void:
 	var options := []
 	for id: String in g.db.locations:
 		if not g.locations.any(func(l): return l.id == id):
@@ -39,6 +43,7 @@ static func _exchange(g: GameController, a: Dictionary) -> void:
 		g.log_msg("  %s wird durch %s ersetzt." % [loc.name,other.name])
 		for key in ["name","id","slots","start_tokens","texture","model","end_of_turn_text","end_of_turn_effects","exchange_after","mandatory","armor"]:
 			loc.set(key, other.get(key))
+		loc.slots += loc.extra_slots
 		g.cue({"kind":"notice","title":loc.name,"location":loc.index,"message":"Figuren und Marker bleiben an diesem Ort."})
 	, g.active_hero(), "option")
 

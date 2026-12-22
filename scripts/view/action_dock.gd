@@ -293,7 +293,7 @@ func show_choices(actions: Array, group := "threat") -> void:
 			"heroic_hit": b.text = "Heldentat gegen " + game.villain.name
 			"journalist": b.text = "Journalist versetzen"
 			"free_hostage": b.text = "Entführten retten"
-			"attack_thug": b.text = "Handlanger besiegen"
+			"attack_thug": b.text = Sym.label(_attack_piece(action)) + " besiegen"
 			"attack_villain": b.text = game.villain.name + " angreifen"
 			"attack_companion": b.text = str(action.name) + " angreifen"
 			"threat": b.text = game.locations[game.active_hero().location].threat.name
@@ -308,12 +308,17 @@ func show_choices(actions: Array, group := "threat") -> void:
 		_choices.add_child(b)
 
 
+func _attack_piece(action: Dictionary) -> String:
+	var tile: LocationState = game.locations[game.active_hero().location]
+	return Sym.DOOMBOT if tile.matches(int(action.get("slot", -1)), Sym.DOOMBOT) else Sym.THUG
+
+
 func _target_icon(btn: Button, action: Dictionary, group: String) -> void:
 	var icon: Texture2D = ActionArt.ICONS[ActionArt.action_symbol(action)]
 	# For direct board choices and wildcards, keep the payment symbol visible.
 	if group in Sym.ACTIONS:
 		match action.kind:
-			"attack_thug": icon = LocationView.TOKENS[Sym.THUG]
+			"attack_thug": icon = LocationView.TOKENS[_attack_piece(action)]
 			"rescue", "free_hostage": icon = LocationView.TOKENS[Sym.CIVILIAN]
 			"clear_crisis": icon = preload("res://assets/textures/tokens/crisis.svg")
 			"journalist": icon = preload("res://assets/textures/tokens/journalist.svg")

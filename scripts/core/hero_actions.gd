@@ -76,7 +76,8 @@ static func _can_clear_crisis(g: GameController, loc: LocationState, symbol: Str
 
 
 static func _person_cost(g: GameController, loc: LocationState, token: String) -> int:
-	return g.villain.behaviour.person_cost(g, loc, token, ActionRules.person_cost(loc, token))
+	var kind := Sym.THUG if token == Sym.DOOMBOT else token
+	return g.villain.behaviour.person_cost(g, loc, token, ActionRules.person_cost(loc, kind))
 
 
 static func _can_remove(g: GameController, loc: LocationState, token: String, sym: String, slot: int = -1) -> bool:
@@ -84,16 +85,16 @@ static func _can_remove(g: GameController, loc: LocationState, token: String, sy
 		return false
 	if slot < 0:
 		slot = _preferred_person_slot(g, loc, token)
-	return slot >= 0 and slot < loc.tokens.size() and loc.tokens[slot] == token and remaining(g, sym) + remaining(g, Sym.WILD) >= _paid_person_cost(g, loc, token, slot)
+	return loc.matches(slot, token) and remaining(g, sym) + remaining(g, Sym.WILD) >= _paid_person_cost(g, loc, token, slot)
 
 
 static func _preferred_person_slot(g: GameController, loc: LocationState, token: String) -> int:
 	var target: Dictionary = g.turn.get("hunter_target", {})
 	if token == Sym.THUG and target.get("kind") == "thug" and target.get("location") == loc.index:
 		var slot := int(target.get("slot", -1))
-		if slot >= 0 and slot < loc.tokens.size() and loc.tokens[slot] == token:
+		if loc.matches(slot, token):
 			return slot
-	return loc.tokens.find(token)
+	return loc.find_token(token)
 
 
 static func _hunter_multiplier(g: GameController, loc: LocationState, kind: String, slot: int = -1) -> int:
@@ -113,7 +114,7 @@ static func _hunter_multiplier(g: GameController, loc: LocationState, kind: Stri
 
 
 static func _paid_person_cost(g: GameController, loc: LocationState, token: String, slot: int) -> int:
-	var cost := _person_cost(g, loc, token)
+	var cost := _person_cost(g, loc, loc.tokens[slot] if loc.matches(slot, token) else token)
 	if token == Sym.THUG and _hunter_multiplier(g, loc, "thug", slot) == 2:
 		return ceili(cost / 2.0)
 	return cost
@@ -257,6 +258,9 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 	if g.phase != GameController.Phase.HERO_ACTIONS and a.get("kind") != "play":
 		return
 	var wild := bool(a.get("use_wild", false))
+	var remote := int(a.get("location", h.location))
+	var uses_reach: bool = remote != h.location and not g.turn.get("astral_projection", false) and remote != int(g.turn.get("reach_location", -1))
+	var spent_before := g.turn.get("spent", {}).duplicate() as Dictionary if uses_reach else {}
 	match str(a.get("kind", "")):
 		"play":
 			if g.phase == GameController.Phase.HERO_PLAY and int(a.index) >= 0 and int(a.index) < h.hand.size():
@@ -325,6 +329,9 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			var symbol := Sym.ATTACK if token == Sym.THUG else Sym.HEROIC
 			var slot := int(a.get("slot", _preferred_person_slot(g, loc, token)))
 			var cost := _paid_person_cost(g, loc, token, slot)
+			var piece: String = loc.tokens[slot] if loc.matches(slot, token) else token
+			if uses_reach and cost > 1 and _extended(g, target, symbol):
+				return
 			if slot >= 0 and _can_remove(g, loc, token, symbol, slot) and loc.remove_token(token, slot):
 				var src := ""
 				for step in cost:
@@ -332,8 +339,8 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 				g.log_msg("  %d × %s%s" % [cost, Sym.label(symbol), src])
 				if token == Sym.THUG:
 					g._rapid_removed_slot = slot
-					g.cue({"kind":"thug_hit","location":target,"slot":slot,"hero":h.index})
-					g._record_defeat_thug(target, slot)
+					MissionRules._hit_cue(g, target, slot, h.index, piece)
+					g._record_defeat_thug(target, slot, piece)
 				else:
 					g._record_rescue_civilian(target, slot)
 		"free_hostage":
@@ -426,6 +433,8 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			g._add_steps([g._finish_hero_turn.bind(true)])
 		_:
 			g.effects.run_action(g, a)
+	if uses_reach and spent_before != g.turn.get("spent", {}):
+		g.turn["reach_used"] = true
 
 
 static func _use_location(g: GameController, loc: LocationState, h: HeroState) -> void:
@@ -450,11 +459,24 @@ static func move_hero(g: GameController, h: HeroState, to: int, note := "") -> v
 		hook.call(g, h, origin, to)
 
 
+static func _has_reach(g: GameController, symbol: String) -> bool:
+	return symbol in [Sym.ATTACK, Sym.HEROIC] and not g.turn.get("reach_used", false) and not g.ongoing(g.active_hero(), "extended_reach").is_empty()
+
+
+static func _extended(g: GameController, index: int, symbol: String) -> bool:
+	if not _has_reach(g, symbol):
+		return false
+	var h := g.active_hero()
+	return g.is_adjacent(h.location, index) or int(g.ongoing(h, "extended_reach").range) < 0
+
+
 static func _action_reaches(g: GameController, target: int, symbol: String, kind: String) -> bool:
 	var h := g.active_hero()
 	if target < 0 or target >= g.locations.size():
 		return false
 	if target == h.location or g.turn.get("astral_projection", false):
+		return true
+	if _extended(g, target, symbol):
 		return true
 	if target == int(g.turn.get("reach_location", -1)) and symbol in [Sym.ATTACK, Sym.HEROIC]:
 		return true
@@ -465,7 +487,7 @@ static func _action_reaches(g: GameController, target: int, symbol: String, kind
 
 static func _remote_action_options(g: GameController, symbol: String) -> Array:
 	var options := []
-	if not g.turn.get("astral_projection", false) and not g.turn.get("elongation", false) and int(g.turn.get("reach_location", -1)) < 0:
+	if not g.turn.get("astral_projection", false) and not g.turn.get("elongation", false) and int(g.turn.get("reach_location", -1)) < 0 and not _has_reach(g, symbol):
 		return options
 	var h := g.active_hero()
 	var budget := remaining(g, symbol) + remaining(g, Sym.WILD)
@@ -475,9 +497,11 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 		var index: int = loc.index
 		if index == h.location:
 			continue
+		var unlimited: bool = g.turn.get("astral_projection", false) or index == int(g.turn.get("reach_location", -1))
+		var limit_one: bool = not unlimited and _extended(g, index, symbol)
 		var token := Sym.THUG if symbol == Sym.ATTACK else Sym.CIVILIAN
 		var kind := "attack_thug" if symbol == Sym.ATTACK else "rescue"
-		if symbol in [Sym.ATTACK, Sym.HEROIC] and _action_reaches(g, index, symbol, kind) and _can_remove(g, loc, token, symbol):
+		if symbol in [Sym.ATTACK, Sym.HEROIC] and _action_reaches(g, index, symbol, kind) and _can_remove(g, loc, token, symbol) and (not limit_one or _person_cost(g, loc, token) <= 1):
 			options.append({"label":loc.name + " · " + Sym.label(token), "value":{"kind":kind,"location":index}})
 		if g.six and symbol == Sym.ATTACK and _action_reaches(g, index, symbol, "attack_villain"):
 			for a in g.six.actions(g, index, true):
@@ -494,11 +518,11 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 					options.append({"label":loc.name + " · " + c.name, "value":attack})
 		if symbol == Sym.HEROIC and g.villain.behaviour.heroic_damage() and _action_reaches(g,index,symbol,"heroic_hit") and g.villain.location == index and g.can_damage_villain():
 			options.append({"label":loc.name + " · " + g.villain.name,"value":{"kind":"heroic_hit","location":index}})
-		if symbol == Sym.HEROIC and _action_reaches(g, index,symbol,"free_hostage") and g.villain.location == index and g.villain.hostages > 0 and budget >= 2:
+		if symbol == Sym.HEROIC and _action_reaches(g, index,symbol,"free_hostage") and g.villain.location == index and g.villain.hostages > 0 and budget >= 2 and not limit_one:
 			options.append({"label":loc.name + " · Entführten retten","value":{"kind":"free_hostage","location":index}})
 		if _action_reaches(g, index,symbol,"threat"):
 			var cost := _threat_cost(g, loc, symbol)
-			if cost > 0 and budget >= cost:
+			if cost > 0 and budget >= cost and (not limit_one or cost <= 1):
 				options.append({"label":loc.name + " · " + loc.threat.name,"value":{"kind":"threat","symbol":symbol,"location":index}})
 		if _action_reaches(g, index,symbol,"clear_crisis") and _can_clear_crisis(g, loc,symbol):
 			options.append({"label":loc.name + " · Krise entfernen","value":{"kind":"clear_crisis","symbol":symbol,"location":index}})

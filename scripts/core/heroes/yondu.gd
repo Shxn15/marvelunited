@@ -16,7 +16,7 @@ static func _turncoat(game: GameController, _p: Dictionary, ctx: Dictionary) -> 
 			return
 		for i in loc.tokens.size():
 			match loc.tokens[i]:
-				Sym.THUG:
+				Sym.THUG, Sym.DOOMBOT:
 					loc.tokens[i] = Sym.CIVILIAN
 				Sym.CIVILIAN:
 					loc.tokens[i] = Sym.THUG

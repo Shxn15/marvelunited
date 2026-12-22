@@ -1,0 +1,361 @@
+{
+  "id": "super_skrull",
+  "name": "Super-Skrull",
+  "expansion": "Fantastic Four",
+  "season": "Season 2",
+  "color": "#d1d94c",
+  "dashboard": "res://assets/textures/super_skrull/dashboard.webp",
+  "back": "res://assets/textures/super_skrull/back.webp",
+  "description": "Krisen auf dem Dashboard schützen Super-Skrull. Helden an seinem Ort können mit 1 Heldentat je 1 Krise entfernen. Hat jeder Held einen K.O.-Marker, verliert ihr.",
+  "health": {
+    "2": 2,
+    "3": 3,
+    "4": 4
+  },
+  "bam": {
+    "summary": "Alle Helden hier erleiden 1 Schaden. Dann kopiert Super-Skrull die Symbole der letzten Heldenkarte.",
+    "text": "Jeder Held an seinem Ort erleidet 1 Schaden. Dann wertet Super-Skrull die letzte Heldenkarte aus. Angriff trifft 1 Helden hier, Heldentat je 1 an den Nachbarorten. Bewegung zieht ihn weiter, Joker bringt 1 Krise, ein Spezialeffekt heilt 1 Leben.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Lege pro überlaufendem Ort 1 Masterplan verdeckt in die Storyline.",
+    "effects": [
+      {
+        "op": "blind_plan"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "super_skrull_1",
+      "name": "Masterplan 1",
+      "art": "res://assets/textures/super_skrull/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "super_skrull_2",
+      "name": "Masterplan 2",
+      "art": "res://assets/textures/super_skrull/2.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "super_skrull_3",
+      "name": "Masterplan 3",
+      "art": "res://assets/textures/super_skrull/3.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "super_skrull_4",
+      "name": "Masterplan 4",
+      "art": "res://assets/textures/super_skrull/4.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "super_skrull_5",
+      "name": "Masterplan 5",
+      "art": "res://assets/textures/super_skrull/5.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "super_skrull_6",
+      "name": "Matching Powers",
+      "art": "res://assets/textures/super_skrull/6.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Hat der nächste Masterplan ein BAM!, nutzt es die letzten zwei Heldenkarten.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "matching"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "super_skrull_7",
+      "name": "Matching Powers",
+      "art": "res://assets/textures/super_skrull/7.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Hat der nächste Masterplan ein BAM!, nutzt es die letzten zwei Heldenkarten.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "matching"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "super_skrull_8",
+      "name": "Masterplan 8",
+      "art": "res://assets/textures/super_skrull/8.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "super_skrull_9",
+      "name": "Masterplan 9",
+      "art": "res://assets/textures/super_skrull/9.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "super_skrull_10",
+      "name": "Masterplan 10",
+      "art": "res://assets/textures/super_skrull/10.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "super_skrull_11",
+      "name": "Skrull Challenge",
+      "art": "res://assets/textures/super_skrull/11.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {},
+      "movement": "marked",
+      "movement_text": "Ziehe im Uhrzeigersinn zum nächsten Ort mit einem Helden ohne K.O.-Marker."
+    },
+    {
+      "id": "super_skrull_12",
+      "name": "Skrull Challenge",
+      "art": "res://assets/textures/super_skrull/12.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {},
+      "movement": "marked",
+      "movement_text": "Ziehe im Uhrzeigersinn zum nächsten Ort mit einem Helden ohne K.O.-Marker."
+    }
+  ],
+  "threats": [
+    {
+      "id": "skrull_deception_1",
+      "name": "Skrull Deception",
+      "art": "res://assets/textures/super_skrull/threat1.webp",
+      "trigger": "constant",
+      "text": "Jeder Zivilist hier und an beiden Nachbarorten benötigt 2 Heldentaten zur Rettung.",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    },
+    {
+      "id": "skrull_decoys_2",
+      "name": "Skrull Decoys",
+      "art": "res://assets/textures/super_skrull/threat2.webp",
+      "trigger": "villain_arrives",
+      "text": "Liegt hier mindestens 1 Zivilist oder Handlanger, kommt 1 Krise auf Super-Skrulls Dashboard.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "decoys"
+        }
+      ],
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    },
+    {
+      "id": "skrull_decoys_3",
+      "name": "Skrull Decoys",
+      "art": "res://assets/textures/super_skrull/threat3.webp",
+      "trigger": "villain_arrives",
+      "text": "Liegt hier mindestens 1 Zivilist oder Handlanger, kommt 1 Krise auf Super-Skrulls Dashboard.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "decoys"
+        }
+      ],
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    },
+    {
+      "id": "skrull_spies_4",
+      "name": "Skrull Spies",
+      "art": "res://assets/textures/super_skrull/threat4.webp",
+      "trigger": "bam",
+      "text": "An jedem Ort mit Zivilisten erleidet 1 Held je 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "spies"
+        }
+      ],
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    },
+    {
+      "id": "skrull_warriors_5",
+      "name": "Skrull Warriors",
+      "art": "res://assets/textures/super_skrull/threat5.webp",
+      "trigger": "constant",
+      "text": "Jeder Handlanger hier und an beiden Nachbarorten benötigt 2 Schaden, um besiegt zu werden.",
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    },
+    {
+      "id": "skrulls_attack_6",
+      "name": "Skrulls Attack",
+      "art": "res://assets/textures/super_skrull/threat6.webp",
+      "trigger": "bam",
+      "text": "An jedem Ort mit Handlangern erleidet 1 Held je 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "attack"
+        }
+      ],
+      "requirements": {
+        "move": 1,
+        "heroic": 1,
+        "attack": 1
+      }
+    }
+  ],
+  "ko_text": "Lege 1 Masterplan verdeckt an. Der Held erhält seinen ersten K.O.-Marker. Haben alle einen, verliert ihr.",
+  "crisis_action": "dashboard"
+}

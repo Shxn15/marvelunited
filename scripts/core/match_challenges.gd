@@ -12,6 +12,8 @@ var links := {}
 var press := {}
 var exposure := {}
 var concealed := {}
+var takeover_limit := 0
+var excess: Array = []
 
 
 func configure(scenario: Dictionary, definition: Dictionary) -> void:
@@ -22,6 +24,8 @@ func configure(scenario: Dictionary, definition: Dictionary) -> void:
 	plan_b = rules.get("plan_b", false) and not definition.has("mode") and not scenario.has("gauntlet")
 	secret = rules.get("secret_identity", false)
 	endangered = rules.get("endangered_locations", false)
+	var limit := int(rules.get("takeover", 0))
+	takeover_limit = limit if limit in [6, 9] else 0
 
 
 func prepare_deck(h: HeroState) -> void:
@@ -70,6 +74,16 @@ func overflow(g: GameController, tile: LocationState, group: Dictionary) -> void
 	var h: HeroState = links[tile]
 	g.log_msg("  Überlauf in %s trifft %s." % [tile.name, h.name])
 	g._add_steps([g.damage_hero.bind(h, 1)])
+
+
+## The excess piece goes here only after this location's overflow has resolved.
+func takeover(g: GameController, token: String) -> void:
+	if takeover_limit == 0 or g.game_over:
+		return
+	excess.append(token)
+	g.log_msg("  Takeover · %s (%d/%d)." % [Sym.label(token), excess.size(), takeover_limit])
+	if excess.size() >= takeover_limit:
+		g._lose("Takeover · Alle %d Felder sind belegt." % takeover_limit)
 
 
 func observe(g: GameController, action: String) -> void:

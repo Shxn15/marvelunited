@@ -12,7 +12,7 @@ static func placements(card: MasterPlanCard, origin: int, count: int) -> Array[D
 	for key in MasterPlanCard.SPAWN_KEYS:
 		var tokens: Array = card.spawn.get(key, [])
 		var location := wrap_location(origin + int(offsets[key]), count)
-		for token in [Sym.THUG, Sym.CIVILIAN]:
+		for token in [Sym.THUG, Sym.DOOMBOT, Sym.CIVILIAN]:
 			for i in tokens.count(token):
 				result.append({"location": location, "token": token, "key": key})
 	return result

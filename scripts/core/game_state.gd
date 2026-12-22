@@ -27,6 +27,8 @@ var scenario: Dictionary = {}
 var heroes: Array = []      # HeroState, in Zugreihenfolge
 var locations: Array = []   # LocationState, Index steigt im Uhrzeigersinn
 var villain: VillainState
+var villain_start: LocationState
+var team_cards: Dictionary = {}  # team card id -> shared action tokens
 var sentinels: SentinelProtocol
 var six: SixEncounter
 var riders: Variant
@@ -243,6 +245,18 @@ func specials_blank(hero: HeroState = null) -> bool:
 		return true
 	return h != null and phase in [Phase.HERO_PLAY, Phase.HERO_ACTIONS] and h == active_hero() \
 		and locations[h.location].has_passive("blank_specials")
+
+
+## Active, face-up effects owned by this hero (including a card just played).
+func ongoing(h: HeroState, op: String) -> Dictionary:
+	if specials_blank(h):
+		return {}
+	for entry: Dictionary in storyline:
+		if entry.get("hero") == h and not entry.get("facedown", false):
+			for effect: Dictionary in entry.card.special_effects:
+				if effect.op == op:
+					return effect
+	return {}
 
 
 func has_threat_rule(rule: String) -> bool:

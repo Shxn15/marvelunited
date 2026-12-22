@@ -557,6 +557,8 @@ func _check_card(id: String, card: HeroCard) -> void:
 			ok = Lasting.lasting(self, g, h, other, card, op)
 		"plan_z", "run_away", "accidentally_heroic", "join_aim", "pool_pet", "messing_up", "clumsy_throw", "fourth_wall", "plan_resistance", "fight_pain", "unpredictable", "rescuing_charles", "rescue_civilians":
 			ok = preload("res://tests/deadpool_specials.gd").check(self, g, h, other, card, op)
+		"teamwork", "extended_reach", "rock_like_skin", "pain_is_for_lesser_men", "invisibility", "clobbering_time", "pyrogenesis", "nova_flame", "near_immortality", "dimensional_travel", "mine_is_the_power":
+			ok = preload("res://tests/fantastic_specials.gd").check(self, g, h, other, card, p)
 		_:
 			why = XMen.check(self, g, h, other, card, p)
 			ok = why.is_empty()

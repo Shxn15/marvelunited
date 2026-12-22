@@ -2,13 +2,32 @@
 
 [MU Studio · Windows-Einrichtung und Live-Test](docs/live-test.md)
 
-Wählt zwei bis vier der 77 Helden und spielt am selben Rechner gegen einen von **27 Schurken**. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 98 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
 Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
 
 **[TV-Modus mit einem Handy](docs/tv-modus.md)** · In der Heldenauswahl oder im Pause-Menü (Zahnrad oder Esc) den TV-Modus öffnen und den QR-Code im selben Heimnetz scannen. Im Querformat eine Karte zum Lesen halten und zum Ausspielen nach oben wischen. Dann ein Aktionssymbol und einen markierten Ort antippen.
+
+## Fantastic Four (Season 2)
+
+| Held | Garantierte Starthandkarte |
+| --- | --- |
+| Mister Fantastic | Plasticity |
+| Invisible Woman | Invisibility |
+| The Thing | Rock-Like Skin |
+| Human Torch | Pyrogenesis |
+| Silver Surfer | Cosmic Awareness |
+| Doctor Doom | Pain Is for Lesser Men |
+
+Sobald eines der vier Kernmitglieder mitspielt, liegt die **Fantastic-Four-Karte** über dem Schurken-Dashboard. Mit *Teamwork* könnt ihr die Aktionen aller ausliegenden Marker nutzen. Dann kommt der abgebildete Marker dazu. Die Marker bleiben für spätere Teamwork-Karten liegen. In der Galerie zeigt der Reiter **Teamkarte** die Karte in groß.
+
+**Doctor Doom** beginnt in Latveria mit drei Doombots und ohne Bedrohung. Solange mindestens ein Doombot bei ihm steht, ist er vor Schaden geschützt. Jeder Doombot zählt als Handlanger. Die acht Marker sind begrenzt. Marker auf einer offenen Mission oder der Takeover-Karte bleiben dort gebunden. Ist der Vorrat leer, setzt ihr einen normalen Handlanger ein. Die Galerie zeigt unter **Aufbau** den Marker und die Rückseite des Dashboards.
+
+**Super-Skrull** kopiert beim BAM! die Symbole der letzten Heldenkarte. Jede Krise auf dem Dashboard schützt ihn. An seinem Ort entfernt ihr mit einer Heldentat eine Krise. Hat jeder Held einen K.O.-Marker, verliert ihr.
+
+**Orte** im Set sind Baxter Building, Mount Wundagore, 4 Yancy Street und Latveria. Unter **Herausforderungen** könnt ihr **Takeover** mit neun Feldern oder **Brutal Takeover** mit sechs Feldern aktivieren. Nach dem Überlauf kommen überzählige Personenmarker auf die Karte. Ist das letzte Feld belegt, verlieren die Helden.
 
 ## Neue Schurken
 

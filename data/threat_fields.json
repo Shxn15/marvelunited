@@ -214,5 +214,17 @@
 	"vulture/threat_1.webp": [[169, 787], [493, 789], [817, 790]],
 	"vulture/threat_2.webp": [[169, 787], [493, 789], [817, 790]],
 	"vulture/threat_4.webp": [[166, 791], [490, 791], [813, 792]],
-	"vulture/threat_5.webp": [[166, 791], [490, 791], [813, 792]]
+	"vulture/threat_5.webp": [[166, 791], [490, 791], [813, 792]],
+	"doctor_doom/threat1.webp": [[166, 793], [490, 793], [814, 793]],
+	"doctor_doom/threat2.webp": [[166, 793], [490, 793], [814, 793]],
+	"doctor_doom/threat3.webp": [[166, 793], [490, 793], [814, 793]],
+	"doctor_doom/threat4.webp": [[166, 794], [490, 794], [814, 794]],
+	"doctor_doom/threat5.webp": [[166, 795], [490, 795], [814, 795]],
+	"doctor_doom/threat6.webp": [[166, 794], [490, 794], [814, 794]],
+	"super_skrull/threat1.webp": [[169, 794], [494, 794], [816, 794]],
+	"super_skrull/threat2.webp": [[169, 794], [494, 794], [816, 794]],
+	"super_skrull/threat3.webp": [[169, 794], [494, 794], [816, 794]],
+	"super_skrull/threat4.webp": [[169, 794], [494, 794], [816, 794]],
+	"super_skrull/threat5.webp": [[169, 794], [494, 794], [816, 794]],
+	"super_skrull/threat6.webp": [[169, 794], [494, 794], [816, 794]]
 }

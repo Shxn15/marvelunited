@@ -1,0 +1,158 @@
+{
+  "id": "the_thing",
+  "name": "The Thing",
+  "color": "#f58c39",
+  "model": "",
+  "texture": "",
+  "description": "The Thing",
+  "aliases": [
+    "Ben Grimm",
+    "Benjamin Grimm",
+    "Das Ding"
+  ],
+  "teams": [
+    "Fantastic Four"
+  ],
+  "mutant": false,
+  "expansion": "Fantastic Four",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "the_thing_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/01.webp"
+    },
+    {
+      "id": "the_thing_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/02.webp"
+    },
+    {
+      "id": "the_thing_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/03.webp"
+    },
+    {
+      "id": "the_thing_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/04.webp"
+    },
+    {
+      "id": "the_thing_05",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/05.webp"
+    },
+    {
+      "id": "the_thing_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/06.webp"
+    },
+    {
+      "id": "the_thing_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/07.webp"
+    },
+    {
+      "id": "the_thing_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/08.webp"
+    },
+    {
+      "id": "the_thing_09",
+      "name": "It's Clobberin’ Time!",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/09.webp",
+      "special": {
+        "text": "Führe 2 Angriffe gegen ein Ziel an deinem Ort aus, dann 2 Angriffe gegen ein anderes Ziel dort.",
+        "effects": [
+          {
+            "op": "clobbering_time"
+          }
+        ]
+      }
+    },
+    {
+      "id": "the_thing_10",
+      "name": "Rock-Like Skin",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/10.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du in jedem Schurkenzug 1 Schaden ignorieren.",
+        "effects": [
+          {
+            "op": "rock_like_skin"
+          }
+        ]
+      }
+    },
+    {
+      "id": "the_thing_11",
+      "name": "Teamwork",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/11.webp",
+      "special": {
+        "text": "Führe die Aktionen aller Marker auf der Fantastic-Four-Karte aus. Lege dann 1 Angriffsmarker aus dem Vorrat auf die Karte.",
+        "effects": [
+          {
+            "op": "teamwork",
+            "token": "attack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "the_thing_12",
+      "name": "Teamwork",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/the_thing/cards/12.webp",
+      "special": {
+        "text": "Führe die Aktionen aller Marker auf der Fantastic-Four-Karte aus. Lege dann 1 Angriffsmarker aus dem Vorrat auf die Karte.",
+        "effects": [
+          {
+            "op": "teamwork",
+            "token": "attack"
+          }
+        ]
+      }
+    }
+  ],
+  "team_card": "fantastic_four"
+}

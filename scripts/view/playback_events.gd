@@ -272,7 +272,7 @@ func _printed_placements() -> void:
 
 func _placement(e: Dictionary) -> void:
 	if game.six and plan and plan.visible and not plan.card.activate_all and game.six.acting != "":
-		var section := 0 if e.token == Sym.THUG else 1
+		var section := 0 if e.token in [Sym.THUG, Sym.DOOMBOT] else 1
 		plan.six_focus("add","Verstärkung",Sym.label(e.token),section)
 	if e.kind == "overflow":
 		_show("Überlauf",LocationView.TOKENS[e.token],

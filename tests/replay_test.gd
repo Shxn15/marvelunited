@@ -16,7 +16,7 @@ const MAX_STEPS := 4000
 ## Releases after the original roster, in the order they were added. A release's games
 ## play after all earlier ones, with the heroes and locations available at that point,
 ## so adding a release leaves every earlier digest as it was.
-const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class", "X-Force", "Phoenix Five", "Days of Future Past"]
+const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class", "X-Force", "Phoenix Five", "Days of Future Past", "Fantastic Four"]
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 ## Games of earlier releases were recorded before this set's locations existed; effects
 ## that offer every location in the database (e.g. the Pyramid exchange) must not see them.

@@ -1,0 +1,161 @@
+{
+  "id": "invisible_woman",
+  "name": "Invisible Woman",
+  "color": "#79d7ff",
+  "model": "",
+  "texture": "",
+  "description": "Invisible Woman",
+  "aliases": [
+    "Sue Storm",
+    "Susan Richards",
+    "Sue Richards"
+  ],
+  "teams": [
+    "Fantastic Four"
+  ],
+  "mutant": false,
+  "expansion": "Fantastic Four",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "invisible_woman_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/01.webp"
+    },
+    {
+      "id": "invisible_woman_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/02.webp"
+    },
+    {
+      "id": "invisible_woman_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/03.webp"
+    },
+    {
+      "id": "invisible_woman_04",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/04.webp"
+    },
+    {
+      "id": "invisible_woman_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/05.webp"
+    },
+    {
+      "id": "invisible_woman_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/06.webp"
+    },
+    {
+      "id": "invisible_woman_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/07.webp"
+    },
+    {
+      "id": "invisible_woman_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/08.webp"
+    },
+    {
+      "id": "invisible_woman_09",
+      "name": "Psionic Force Fields",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/09.webp",
+      "special": {
+        "text": "Du erhältst 2 Joker-Marker.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "tokens": {
+              "wild": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "invisible_woman_10",
+      "name": "Teamwork",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/10.webp",
+      "special": {
+        "text": "Führe die Aktionen aller Marker auf der Fantastic-Four-Karte aus. Lege dann 1 Bewegungsmarker aus dem Vorrat auf die Karte.",
+        "effects": [
+          {
+            "op": "teamwork",
+            "token": "move"
+          }
+        ]
+      }
+    },
+    {
+      "id": "invisible_woman_11",
+      "name": "Invisibility",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/11.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen ausliegt, darfst du beim Aufdecken eines Masterplans bis zu deinem nächsten Zug jeden Schaden verhindern. Dann musst du deine nächste Karte verdeckt spielen.",
+        "effects": [
+          {
+            "op": "invisibility"
+          }
+        ]
+      }
+    },
+    {
+      "id": "invisible_woman_12",
+      "name": "Teamwork",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/invisible_woman/cards/12.webp",
+      "special": {
+        "text": "Führe die Aktionen aller Marker auf der Fantastic-Four-Karte aus. Lege dann 1 Heldentatmarker aus dem Vorrat auf die Karte.",
+        "effects": [
+          {
+            "op": "teamwork",
+            "token": "heroic"
+          }
+        ]
+      }
+    }
+  ],
+  "team_card": "fantastic_four"
+}

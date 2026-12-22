@@ -5,6 +5,8 @@ extends RefCounted
 
 
 static func register_into(library: EffectLibrary) -> void:
+	library.register("extended_reach", ongoing, true)
+	library.register("teamwork", _teamwork)
 	library.register("plan_resistance", _resist, true)
 	library.register("unpredictable", _random_next)
 	library.register("energy_projection", _energy)
@@ -16,6 +18,24 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("treat_as_wild", _treat_as_wild, true)
 	library.register("cryokinesis", _cryokinesis)
 	library.register("swap_previous_story", _swap_previous_story)
+
+
+static func ongoing(g: GameController, _p: Dictionary, ctx: Dictionary) -> void:
+	g.log_msg("  %s · Der Effekt gilt, solange die Karte offen ausliegt." % ctx.hero.name)
+
+
+static func _teamwork(g: GameController, p: Dictionary, _ctx: Dictionary) -> void:
+	var key := str(p.get("card", "fantastic_four"))
+	if not g.team_cards.has(key):
+		return
+	var supply: Array = g.team_cards[key]
+	var bonus := {}
+	for s: String in supply:
+		bonus[s] = int(bonus.get(s, 0)) + 1
+	if not bonus.is_empty():
+		HeroEffects._bonus_actions(g, {"tokens":bonus}, {})
+	supply.append(p.token)
+	g.log_msg("  Teamwork · %s auf die Fantastic-Four-Karte gelegt." % Sym.label(p.token))
 
 
 ## Genius Intelligence: this turn the symbols of one kind ("all" = every kind) count as wild.

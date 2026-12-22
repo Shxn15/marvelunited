@@ -19,7 +19,7 @@ static func _hunter_skills(game: GameController, _p: Dictionary, ctx: Dictionary
 		for t: ThreatCard in game.henchmen_at(loc):
 			options.append({"label":loc.name + " · " + t.name,"value":{"kind":"henchman","location":loc.index,"id":t.id}})
 		for slot in loc.tokens.size():
-			if loc.tokens[slot] == Sym.THUG:
+			if loc.matches(slot, Sym.THUG):
 				options.append({"label":"%s · Handlanger %d" % [loc.name, slot + 1],"value":{"kind":"thug","location":loc.index,"slot":slot}})
 	var choose := func(target: Dictionary):
 		game.turn["hunter_target"] = target

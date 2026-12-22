@@ -5,6 +5,11 @@ extends RefCounted
 ## Ops several heroes share that no hero file calls directly.
 const SharedOps := preload("res://scripts/core/hero_shared_ops.gd")
 const HERO_RULES := [
+	preload("res://scripts/core/heroes/doctor_doom_hero.gd"),
+	preload("res://scripts/core/heroes/human_torch.gd"),
+	preload("res://scripts/core/heroes/invisible_woman.gd"),
+	preload("res://scripts/core/heroes/silver_surfer.gd"),
+	preload("res://scripts/core/heroes/the_thing.gd"),
 	preload("res://scripts/core/heroes/apocalypse_hero.gd"),
 	preload("res://scripts/core/heroes/bob_hero.gd"),
 	preload("res://scripts/core/heroes/deadpool_hero.gd"),
@@ -91,7 +96,18 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 	for effect in card.special_effects:
 		if effect.get("op") in ["local_attack","great_power","anywhere_attack","remote_attack"] and can_redirect_attack(game, hero):
 			continue
+		if game.villain.protected_plan_deck and effect.op in EffectLibrary.PLAN_OPS:
+			return "Dieses Masterplan-Deck ist geschützt."
 		match str(effect.get("op", "")):
+			"dimensional_travel":
+				if game.locations[hero.location] == game.villain_start:
+					return "Am Startort des Schurken ist kein Austausch erlaubt."
+			"nova_flame":
+				if hero.hand.is_empty():
+					return "Keine Handkarte zum Ablegen."
+			"clobbering_time":
+				if _targets(game, hero.location, 2).is_empty():
+					return "Kein angreifbares Ziel an deinem Ort."
 			"clumsy_throw":
 				if not game.heroes_at(hero.location).any(func(h): return h != hero and not h.ko):
 					return "Kein anderer Held an deinem Ort."
@@ -377,6 +393,8 @@ static func _one_move(game: GameController, hero: HeroState) -> void:
 
 
 static func _reveal_top_plan(game: GameController, title: String) -> MasterPlanCard:
+	if game.villain.protected_plan_deck:
+		return null
 	if game.villain.deck.is_empty():
 		game.log_msg("  Keine Masterplan-Karte im Deck.")
 		return null

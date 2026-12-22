@@ -14,6 +14,7 @@ const ALL := [MOVE, ATTACK, HEROIC, WILD]
 
 const CIVILIAN := "civilian"
 const THUG := "thug"
+const DOOMBOT := "doombot"
 
 const LABELS := {
 	"crisis": "Krise",
@@ -23,6 +24,7 @@ const LABELS := {
 	WILD: "Joker",
 	CIVILIAN: "Zivilist",
 	THUG: "Handlanger",
+	DOOMBOT: "Doombot",
 }
 
 const COLORS := {
@@ -32,6 +34,7 @@ const COLORS := {
 	WILD: Color("#ab47bc"),
 	CIVILIAN: Color("#53c5ff"),
 	THUG: Color("#ff4840"),
+	DOOMBOT: Color("#45bc70"),
 }
 
 

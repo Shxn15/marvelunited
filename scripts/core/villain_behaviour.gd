@@ -255,6 +255,16 @@ func person_cost(_g: GameController, _loc: LocationState, _token: String, cost: 
 	return cost
 
 
+## Resolve limited supplies before each drop.
+func placement_piece(_g: GameController, token: String) -> String:
+	return token
+
+
+## Number of additional pieces for one group of placements at this location.
+func extra_placements(_g: GameController, _index: int, _token: String) -> int:
+	return 0
+
+
 ## A thug was defeated at `index` (by an action or an effect).
-func on_thug_defeated(_g: GameController, _index: int) -> void:
+func on_thug_defeated(_g: GameController, _index: int, _piece := Sym.THUG) -> void:
 	pass

@@ -62,7 +62,7 @@ func add(event: Dictionary) -> void:
 	var e := lane.event
 	match e.kind:
 		"thug_hit":
-			_lift(lane, Sym.THUG)
+			_lift(lane, e.get("piece", Sym.THUG))
 			_claim_hero(lane, int(e.hero))
 		"henchman_hit":
 			if e.get("moving", false):

@@ -37,10 +37,11 @@ static func wave_text(game: GameController, wave: Array) -> String:
 	for i in destinations:
 		var tokens: Array = destinations[i]
 		var amounts := PackedStringArray()
-		for token in [Sym.THUG,Sym.CIVILIAN]:
+		for token in [Sym.THUG,Sym.DOOMBOT,Sym.CIVILIAN]:
 			var n := tokens.count(token)
 			if n > 0:
-				amounts.append("%d %s" % [n,"Zivilisten" if n > 1 and token == Sym.CIVILIAN else Sym.label(token)])
+				var plural := {Sym.CIVILIAN:"Zivilisten", Sym.DOOMBOT:"Doombots"}
+				amounts.append("%d %s" % [n, plural.get(token, Sym.label(token)) if n > 1 else Sym.label(token)])
 		var place: String = game.locations[i].name
 		if i == game.villain.location:
 			lines.append("%s am Ort von %s.\n%s" % [" + ".join(amounts),game.villain.name,place])

@@ -189,6 +189,8 @@ func refresh(game: GameController) -> void:
 		cards[m.counter].visible = not m.complete
 		for i in m.slots:
 			stamp(slots[m.counter][i], i < m.progress)
+			if m.counter == Sym.THUG:
+				slots[m.counter][i].material_override.albedo_texture = LocationView.TOKENS[Sym.DOOMBOT if i in m.get("bots", []) else Sym.THUG]
 
 
 func _build_plot(v: VillainState) -> void:

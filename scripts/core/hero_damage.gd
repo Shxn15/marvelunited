@@ -67,6 +67,8 @@ static func _deal_hero_damage(g: GameController, h: HeroState, amount: int, unav
 	g.cue({"kind":"damage","actor":h,"amount":amount})
 	g.log_msg("  %s erleidet %d Schaden." % [h.name, amount])
 	MatchStats.on_damage(g, h, amount)
+	for hook: Callable in g.effects.hooks("damaged"):
+		hook.call(g, h, amount)
 	if g.riders and g.riders.in_turn:
 		g.riders.damaged = true
 	if unavoidable:

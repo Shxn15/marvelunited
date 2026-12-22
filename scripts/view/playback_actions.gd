@@ -99,7 +99,7 @@ func _fly_token(e: Dictionary, card: Node3D, dest: MeshInstance3D) -> void:
 		start = loc.global_position + Vector3.UP * 0.5
 	var side := LocationView.TOKEN_SIDE
 	var flyer := BoardMesh.plate(board,Vector3(side,0.085,side),board.to_local(start),
-		0.07,Color.WHITE,MissionDashboard.TOKENS[e.token])
+		0.07,Color.WHITE,LocationView.TOKENS[e.piece] if e.has("piece") else MissionDashboard.TOKENS[e.token])
 	if partner:
 		BoardMesh.plate(flyer,Vector3(side,0.085,side),Vector3(-side*1.2,0,0),0.07,Color.WHITE,partner)
 	var end := dest.global_position+Vector3.UP*0.055
@@ -166,7 +166,7 @@ func _strike(e: Dictionary) -> void:
 		start = loc._tokens[e.slot].global_position + Vector3.UP*0.068
 		var side := LocationView.TOKEN_SIDE
 		flyer = BoardMesh.plate(board,Vector3(side,0.09,side),board.to_local(start-Vector3.UP*0.05),
-			0.09,Color.WHITE,LocationView.TOKENS[Sym.THUG])
+			0.09,Color.WHITE,LocationView.TOKENS[e.get("piece", Sym.THUG)])
 
 	# A ranged attack lands directly on the print. Never move a distant
 	# hero onto the target location for the sake of the animation.

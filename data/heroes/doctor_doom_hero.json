@@ -1,0 +1,155 @@
+{
+  "id": "doctor_doom_hero",
+  "name": "Doctor Doom",
+  "color": "#82b953",
+  "model": "",
+  "texture": "",
+  "description": "Doctor Doom",
+  "aliases": [
+    "Victor von Doom",
+    "Dr. Doom",
+    "Dr Doom"
+  ],
+  "teams": [
+    "Latveria"
+  ],
+  "mutant": false,
+  "expansion": "Fantastic Four",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "doctor_doom_hero_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/01.webp"
+    },
+    {
+      "id": "doctor_doom_hero_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/02.webp"
+    },
+    {
+      "id": "doctor_doom_hero_03",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/03.webp"
+    },
+    {
+      "id": "doctor_doom_hero_04",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/04.webp"
+    },
+    {
+      "id": "doctor_doom_hero_05",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/05.webp"
+    },
+    {
+      "id": "doctor_doom_hero_06",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/06.webp"
+    },
+    {
+      "id": "doctor_doom_hero_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/07.webp"
+    },
+    {
+      "id": "doctor_doom_hero_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/08.webp"
+    },
+    {
+      "id": "doctor_doom_hero_09",
+      "name": "Pain Is for Lesser Men",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/09.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen ausliegt, darfst du für jeden erlittenen Schaden im Schurkenzug 1 Bewegungs-, Heldentat- oder Angriffsmarker nehmen.",
+        "effects": [
+          {
+            "op": "pain_is_for_lesser_men"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_doom_hero_10",
+      "name": "Mine Is the Power!",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/10.webp",
+      "special": {
+        "text": "Nutze in diesem Zug die Symbole der 3 vorigen Heldenkarten statt nur der vorigen Karte. Drehe danach alle drei um.",
+        "effects": [
+          {
+            "op": "mine_is_the_power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_doom_hero_11",
+      "name": "Mine Is the Power!",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/11.webp",
+      "special": {
+        "text": "Nutze in diesem Zug die Symbole der 3 vorigen Heldenkarten statt nur der vorigen Karte. Drehe danach alle drei um.",
+        "effects": [
+          {
+            "op": "mine_is_the_power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "doctor_doom_hero_12",
+      "name": "Mine Is the Power!",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/doctor_doom_hero/cards/12.webp",
+      "special": {
+        "text": "Nutze in diesem Zug die Symbole der 3 vorigen Heldenkarten statt nur der vorigen Karte. Drehe danach alle drei um.",
+        "effects": [
+          {
+            "op": "mine_is_the_power"
+          }
+        ]
+      }
+    }
+  ],
+  "portrait_frame": "warm"
+}

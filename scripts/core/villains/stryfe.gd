@@ -29,7 +29,7 @@ func person_cost(g: GameController, _loc: LocationState, token: String, cost: in
 	return cost
 
 
-func on_thug_defeated(g: GameController, _index: int) -> void:
+func on_thug_defeated(g: GameController, _index: int, _piece := Sym.THUG) -> void:
 	if _hero_turn(g) and not g.turn.get(RIDERS, false):
 		g.turn[RIDERS] = true
 

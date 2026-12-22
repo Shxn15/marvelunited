@@ -270,6 +270,8 @@ func open(id: String, tab := 0, from_browse := false) -> void:
 	back.tooltip_text = "Zurück (Esc)"
 	back.pressed.connect(self.back)
 	var tabs := ["PROFIL", "KARTEN", "AUSRÜSTUNG"] if hero else ["MASTERPLAN", "GEFAHREN", "DASHBOARD"]
+	if hero and actor.has("team_card"):
+		tabs.append("TEAMKARTE")
 	if not hero and actor.has("members"):
 		tabs[1] = "SCHWACHSTELLEN"
 	if not hero and actor.has("dashboard_back"):

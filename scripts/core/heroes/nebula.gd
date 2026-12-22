@@ -25,6 +25,8 @@ static func _image_projection(game: GameController, _p: Dictionary, _ctx: Dictio
 
 
 static func _remove_top_real_plan(game: GameController) -> void:
+	if game.villain.protected_plan_deck:
+		return
 	for i in game.villain.deck.size():
 		var card: MasterPlanCard = game.villain.deck.cards[i]
 		if not game.gauntlet.marker(card):

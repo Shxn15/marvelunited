@@ -23,7 +23,8 @@ const FIELD_TINTS := {Sym.MOVE: Color("#55e52a"), Sym.HEROIC: Color("#ffa800"), 
 const AIM_TINT := Color("#ffcf5b")
 const TOKENS := {
 	Sym.CIVILIAN: preload("res://assets/textures/tokens/civilian.svg"),
-	Sym.THUG: preload("res://assets/textures/tokens/thug.svg")
+	Sym.THUG: preload("res://assets/textures/tokens/thug.svg"),
+	Sym.DOOMBOT: preload("res://assets/textures/tokens/doombot.svg")
 }
 const FREE_TEXT := {
 	"shield_hq": "Krise entfernen", "stark_labs": "Storyline tauschen",
@@ -66,7 +67,8 @@ var _blocks: Dictionary = {}
 var _count := 0
 var _gaps: Array[Vector3] = []
 var _slide := 0.0
-var _slide_from := PackedFloat32Array()
+var _slide_from := PackedVector3Array()
+var _homes := PackedVector3Array()
 ## An animation still needs the threat card on show: it is not replaced meanwhile.
 var card_held := false
 
@@ -77,6 +79,10 @@ static func corners() -> Array[Vector3]:
 	var edge := THREAT_Z + THREAT_SIZE.y * 0.5
 	return [Vector3(-w,0,-d), Vector3(w,0,-d), Vector3(-w,0,d), Vector3(w,0,d),
 		Vector3(-THREAT_SIZE.x*0.5,0,edge), Vector3(THREAT_SIZE.x*0.5,0,edge)]
+
+
+func fits(loc: LocationState) -> bool:
+	return tile_id == loc.id and _tokens.size() == maxi(loc.slots, loc.tokens.size())
 
 
 func build(loc: LocationState) -> void:
@@ -97,16 +103,24 @@ func build(loc: LocationState) -> void:
 			add_child(scene.instantiate())
 
 	# Bei 3, 4 und 5 Plätzen liegt die Reihe mittig bei 19,5 % der Kartenhöhe.
-	for i in loc.slots:
-		var x := token_x(i, loc.slots)
+	var printed := loc.slots - loc.extra_slots
+	for i in maxi(loc.slots, loc.tokens.size()):
+		var x := token_x(i, printed)
 		var z := -0.305 * PRINT_SIZE
+		if i >= printed:
+			var extra := i - printed
+			x = token_x(extra % 6, mini(6, maxi(loc.slots, loc.tokens.size()) - printed))
+			z += 0.87 * (1 + floori(extra / 6.0))
 		# Neutrale Einsätze verdecken auch nach einer Rettung die Startsymbole.
 		BoardMesh.plate(self, Vector3(0.79,0.014,0.79), Vector3(x,0.018,z), 0.098, Color("#edf6fb"))
 		BoardMesh.plate(self, Vector3(0.716,0.008,0.716), Vector3(x,0.031,z), 0.084, Color("#718399"))
+		if i >= printed and i < loc.slots:
+			BoardMesh.decal(self, Vector2.ONE * 0.65, Vector3(x,0.039,z), ActionArt.ICONS[Sym.HEROIC])
 		var token := BoardMesh.plate(self, Vector3(TOKEN_SIDE,0.09,TOKEN_SIDE),
 			Vector3(x,0.086,z), 0.09, Color("#191626"))
 		BoardMesh.contact(token, Vector2.ONE*TOKEN_SIDE, Vector3(0.025,-0.046,0.04),0.1,0.09,0.82)
 		_tokens.append(token)
+		_homes.append(token.position)
 		_glows.append(BoardMesh.glow(self,Vector2.ONE*TOKEN_SIDE,Vector3(x,TOKEN_Y+0.006,z),0.095,0.05,0.27))
 
 	_pieces = WipSettings.enabled(WipSettings.THREAT_STONES)
@@ -295,7 +309,7 @@ func _refresh_special_tokens(loc: LocationState) -> void:
 		_plan.visible = loc.plan_number > 0
 	for i in _tokens.size():
 		var pos := _tokens[i].position
-		var home := Vector3(token_x(i, _tokens.size()), pos.y, pos.z)
+		var home := _homes[i]
 		if i in loc.marked_slots and not _marks.has(i):
 			_marks[i] = BoardMesh.decal(self,Vector2.ONE*0.49,pos+Vector3(0,0.08,-0.41),
 				preload("res://assets/textures/tokens/crisis.svg"))
@@ -390,9 +404,9 @@ func _on_token(point: Vector3, place: Vector3) -> bool:
 func vacate(slot: int) -> Vector3:
 	var place := _tokens[slot].position
 	for i in range(slot, _count - 1):
-		_move_token(i, _tokens[i + 1].position.x)
+		_move_token(i, _tokens[i + 1].position)
 	if slot < _count - 1:
-		_move_token(_count - 1, place.x)
+		_move_token(_count - 1, place)
 	_count = maxi(0, _count - 1)
 	_gaps.append(place)
 	_slide = 0.0
@@ -404,11 +418,11 @@ func slide_row(step: float) -> bool:
 	if _slide <= 0.0:
 		_slide_from.clear()
 		for token in _tokens:
-			_slide_from.append(token.position.x)
+			_slide_from.append(token.position)
 	_slide = minf(1.0, _slide + step)
 	for i in _tokens.size():
-		var home := token_x(i, _tokens.size())
-		_move_token(i, home if _slide >= 1.0 else lerpf(_slide_from[i], home, smoothstep(0.0, 1.0, _slide)))
+		var home := _homes[i]
+		_move_token(i, home if _slide >= 1.0 else _slide_from[i].lerp(home, smoothstep(0.0, 1.0, _slide)))
 	if _slide < 1.0:
 		return false
 	_slide = 0.0
@@ -416,11 +430,12 @@ func slide_row(step: float) -> bool:
 	return true
 
 
-func _move_token(i: int, x: float) -> void:
-	_tokens[i].position.x = x
-	_glows[i].position.x = x
+func _move_token(i: int, point: Vector3) -> void:
+	var delta_pos := point - _tokens[i].position
+	_tokens[i].position = point
+	_glows[i].position += delta_pos
 	if _marks.has(i):
-		_marks[i].position.x = x
+		_marks[i].position += delta_pos
 
 
 ## Whether the card on show is the threat the rules know here. A beaten one can still be
@@ -438,7 +453,7 @@ func show_actions(loc: LocationState, allowed: Array, symbols: Array) -> void:
 	_crisis_glow.visible = "clear_crisis" in allowed
 	for i in _glows.size():
 		var token: String = loc.tokens[i] if i < loc.tokens.size() else ""
-		_glows[i].visible = token in allowed
+		_glows[i].visible = token in allowed or (token == Sym.DOOMBOT and Sym.THUG in allowed)
 		if _glows[i].visible:
 			var tint := Color("#25dfff") if token == Sym.CIVILIAN else ENEMY_TINT
 			_glows[i].material_override.set_shader_parameter("tint",tint)

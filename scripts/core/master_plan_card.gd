@@ -58,6 +58,8 @@ func spawn_text() -> String:
 			elif tok == Sym.CIVILIAN:
 				c += 1
 		var sub: PackedStringArray = []
+		if Sym.DOOMBOT in arr:
+			sub.append("1 Doombot" if arr.count(Sym.DOOMBOT) == 1 else "%d Doombots" % arr.count(Sym.DOOMBOT))
 		if t > 0:
 			sub.append("%dH" % t)
 		if c > 0:

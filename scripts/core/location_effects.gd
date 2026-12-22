@@ -14,6 +14,7 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("relocate_tokens", _relocate_tokens)
 	library.register("discard_thug", _discard_thug)
 	library.register("add_crisis", _add_crisis)
+	preload("res://scripts/core/fantastic_locations.gd").register_into(library)
 	Expansion.register_into(library)
 
 
@@ -23,6 +24,8 @@ static func available(game: GameController, loc: LocationState, hero: HeroState)
 	if loc.end_of_turn_effects.size() != 1:
 		return true
 	var effect: Dictionary = loc.end_of_turn_effects.front()
+	if game.villain.protected_plan_deck and effect.op in EffectLibrary.PLAN_OPS:
+		return false
 	if effect.get("alone", false):
 		return loc.tokens.is_empty() and game.heroes_at(loc.index).size() == 1 and not game.villain_at(loc.index) \
 			and not game.crisis_tokens.has(loc) and not game.challenges.press.has(loc) and not game.chaos.at(game, loc.index) \
@@ -214,8 +217,8 @@ static func _relocate_tokens(game: GameController, params: Dictionary, ctx: Dict
 	if remaining <= 0 or destinations.is_empty() or origin.tokens.is_empty():
 		return
 	var options := []
-	for token in [Sym.CIVILIAN, Sym.THUG]:
-		if origin.count(token) > 0:
+	for token in [Sym.CIVILIAN, Sym.THUG, Sym.DOOMBOT]:
+		if token in origin.tokens:
 			if token == Sym.CIVILIAN and not origin.marked_slots.is_empty():
 				options.append({"label":"Markierten Zivilisten verschieben","value":"marked"})
 				if origin.marked_slots.size() == origin.count(token):

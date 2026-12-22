@@ -10,6 +10,7 @@ var curtain := Callable()
 ## follows by itself afterwards (ActionLanes.later(), set by main.gd).
 var waits := Callable()
 var _late_ko := false
+var _extras := preload("res://scripts/view/table_extras.gd").new()
 ## Nur die Kamera umkreist den Tisch. Plättchen, Figuren, Marker und
 ## Aufdrucke behalten beim Betrachten ihre Position in der Welt.
 ## Pointer and keyboard input of the board are in board_input.gd.
@@ -18,6 +19,7 @@ var _late_ko := false
 func setup(p_game: GameController) -> void:
 	game = p_game
 	_build_environment()
+	add_child(_extras)
 	var n := game.locations.size()
 	for i in n:
 		var lv := LocationView.new()
@@ -289,7 +291,7 @@ func _process(delta: float) -> void:
 func sync(animate := true) -> void:
 	if game == null:
 		return
-	if location_views.size() != game.locations.size() or game.locations.any(func(l): return location_views[l.index].tile_id != l.id):
+	if location_views.size() != game.locations.size() or game.locations.any(func(l): return not location_views[l.index].fits(l)):
 		game.interrupted.emit()
 		_rebuild_ring()
 	_table.turn(game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL], animate)
@@ -311,6 +313,7 @@ func sync(animate := true) -> void:
 	preload("res://scripts/view/challenge_markers.gd").sync(game, location_views, hero_pucks)
 	preload("res://scripts/view/villain_markers.gd").sync(game, location_views, hero_pucks)
 	_core.refresh(game)
+	_extras.sync(game)
 	if game.prelude and villain_puck.display_name != game.villain.name:
 		game.interrupted.emit()
 		var old := villain_puck

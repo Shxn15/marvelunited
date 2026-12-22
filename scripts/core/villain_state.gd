@@ -73,6 +73,8 @@ var ko_count := 0
 var ko_text := DEFAULT_KO_TEXT
 var setup_text := ""
 var first_card := ""
+var protected_plan_deck := false
+var crisis_action := ""
 
 
 static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
@@ -126,6 +128,8 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.deck = Deck.new(cards)
 	v.setup_text = str(d.get("setup_text", ""))
 	v.first_card = str(d.get("first_card", ""))
+	v.protected_plan_deck = d.get("protected_plan_deck", false)
+	v.crisis_action = str(d.get("crisis_action", ""))
 	v.crisis_limit = _per_team(d.get("crisis_limit", {}), hero_count)
 	v.ko_limit = _per_team(d.get("ko_limit", {}), hero_count)
 	return v

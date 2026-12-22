@@ -7,20 +7,31 @@ const VillainPlan := preload("res://scripts/core/villain_plan.gd")
 
 
 static func defeat_thug(g: GameController, loc_index: int) -> void:
-	var slot: int = g.locations[loc_index].tokens.find(Sym.THUG)
-	if g.locations[loc_index].remove_token(Sym.THUG):
-		g.cue({"kind":"thug_hit","location":loc_index,"slot":slot,"hero":-1})
-		_record_defeat_thug(g, loc_index, slot)
+	var loc: LocationState = g.locations[loc_index]
+	var slot := loc.find_token(Sym.THUG)
+	if slot < 0:
+		return
+	var piece: String = loc.tokens[slot]
+	if loc.remove_token(Sym.THUG, slot):
+		_hit_cue(g, loc_index, slot, -1, piece)
+		_record_defeat_thug(g, loc_index, slot, piece)
 
 
-static func _record_defeat_thug(g: GameController, loc_index: int, slot: int) -> void:
+static func _hit_cue(g: GameController, location: int, slot: int, hero: int, piece: String) -> void:
+	var hit := {"kind":"thug_hit", "location":location, "slot":slot, "hero":hero}
+	if piece != Sym.THUG:
+		hit.piece = piece
+	g.cue(hit)
+
+
+static func _record_defeat_thug(g: GameController, loc_index: int, slot: int, piece := Sym.THUG) -> void:
 	g.defeated_total += 1
-	g.villain.behaviour.on_thug_defeated(g, loc_index)
+	g.villain.behaviour.on_thug_defeated(g, loc_index, piece)
 	g._update_hunter_slot(loc_index, slot)
 	if g.turn.get("thug_move_reward", false) and not g.villain.resolving and g.active_hero() != null:
 		g.active_hero().tokens[Sym.MOVE] += 1
-	g.log_msg("  Handlanger in %s besiegt." % g.locations[loc_index].name)
-	_mission_progress(g, Sym.THUG,loc_index,slot)
+	g.log_msg("  %s in %s besiegt." % [Sym.label(piece), g.locations[loc_index].name])
+	_mission_progress(g, Sym.THUG,loc_index,slot,piece)
 
 
 static func rescue_civilian(g: GameController, loc_index: int) -> void:
@@ -132,14 +143,21 @@ static func damage_villain(g: GameController, amount: int) -> void:
 		g.queue_effects([{"op":"damage_heroes", "where":"here"}], {"location":g.villain.location})
 
 
-static func _mission_progress(g: GameController, counter: String, location: int, slot: int) -> bool:
+static func _mission_progress(g: GameController, counter: String, location: int, slot: int, piece := "") -> bool:
 	if g.has_threat_rule("block_" + counter):
 		g.log_msg("  %ss Gefahr verhindert den Missionsfortschritt." % g.villain.name)
 		return false
 	for m in g.missions:
 		if m["counter"] == counter and not m["complete"]:
+			if piece == Sym.DOOMBOT:
+				if not m.has("bots"):
+					m.bots = []
+				m.bots.append(m.progress)
 			m["progress"] += 1
-			g.cue({"kind":"transfer","token":counter,"location":location,"slot":slot,"progress":m.progress,"total":m.slots})
+			var transfer := {"kind":"transfer","token":counter,"location":location,"slot":slot,"progress":m.progress,"total":m.slots}
+			if piece == Sym.DOOMBOT:
+				transfer.piece = piece
+			g.cue(transfer)
 			if m["progress"] >= m["slots"]:
 				complete_mission(g, m)
 			return true

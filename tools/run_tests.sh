@@ -45,6 +45,7 @@ declare -A MARKERS=(
   [gauntlet_ui_test]=GAUNTLET_UI_OK
   [hero_batch_two_test]=HERO_BATCH_TWO_OK
   [hero_specials_test]=HERO_SPECIALS_OK
+  [fantastic_four_test]=FANTASTIC_FOUR_OK
   [interaction_test]=INTERACTION_TEST_OK
   [locations_test]=LOCATIONS_TEST_OK
   [main_menu_test]=MAIN_MENU_OK

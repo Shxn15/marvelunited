@@ -61,6 +61,10 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 			pool.erase(id)
 		pool.push_front(opposite[0])
 		pool.insert(3, opposite[1])
+	var starting := str(vdef.get("starting_location", ""))
+	if not starting.is_empty():
+		pool.erase(starting)
+		pool.push_front(starting)
 	var count := mini(int(scenario.get("location_count", 6)), pool.size())
 	for i in count:
 		var loc := LocationState.from_dict(db.locations[pool[i]], i)
@@ -71,6 +75,10 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	# 2) Schurke + Lebenspunkte je nach Heldenanzahl
 	var hero_ids: Array = scenario.get("heroes", [])
 	villain = VillainState.from_dict(vdef, hero_ids.size())
+	for id in hero_ids:
+		var team_card := str(db.heroes[id].get("team_card", ""))
+		if not team_card.is_empty():
+			team_cards[team_card] = []
 	challenges.configure(scenario, vdef)
 
 	# 3) Bedrohungen mischen, je eine pro Ort
@@ -85,9 +93,10 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	# 4) Masterplan mischen, Schurke an zufaelligen Ort
 	villain.behaviour.before_shuffle(self)
 	villain.deck.shuffle(rng)
-	villain.location = rng.randi_range(0, locations.size() - 1) if opposite.is_empty() else 0
+	villain.location = rng.randi_range(0, locations.size() - 1) if opposite.is_empty() and starting.is_empty() else 0
 
 	# 5) Helden gegenueber vom Schurken, Decks mischen, Starthand ziehen
+	villain_start = locations[villain.location]
 	var start_loc := (villain.location + locations.size() / 2) % locations.size()
 	for i in hero_ids.size():
 		var h := HeroState.from_dict(db.heroes[hero_ids[i]], i)
@@ -505,8 +514,8 @@ func defeat_thug(loc_index: int) -> void:
 	MissionRules.defeat_thug(self, loc_index)
 
 
-func _record_defeat_thug(loc_index: int, slot: int) -> void:
-	MissionRules._record_defeat_thug(self, loc_index, slot)
+func _record_defeat_thug(loc_index: int, slot: int, piece := Sym.THUG) -> void:
+	MissionRules._record_defeat_thug(self, loc_index, slot, piece)
 
 
 func rescue_civilian(loc_index: int) -> void:

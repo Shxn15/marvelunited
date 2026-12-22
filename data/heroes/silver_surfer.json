@@ -1,0 +1,162 @@
+{
+  "id": "silver_surfer",
+  "name": "Silver Surfer",
+  "color": "#b3cce4",
+  "model": "",
+  "texture": "",
+  "description": "Silver Surfer",
+  "aliases": [
+    "Norrin Radd"
+  ],
+  "teams": [
+    "Defenders"
+  ],
+  "mutant": false,
+  "expansion": "Fantastic Four",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "silver_surfer_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/01.webp"
+    },
+    {
+      "id": "silver_surfer_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/02.webp"
+    },
+    {
+      "id": "silver_surfer_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/03.webp"
+    },
+    {
+      "id": "silver_surfer_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/04.webp"
+    },
+    {
+      "id": "silver_surfer_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/05.webp"
+    },
+    {
+      "id": "silver_surfer_06",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/06.webp"
+    },
+    {
+      "id": "silver_surfer_07",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/07.webp"
+    },
+    {
+      "id": "silver_surfer_08",
+      "name": "Cosmic Awareness",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/08.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du pro eigenem Zug 1 Heldentat oder 1 Angriff an einem beliebigen Ort ausführen.",
+        "effects": [
+          {
+            "op": "extended_reach",
+            "range": -1
+          }
+        ]
+      }
+    },
+    {
+      "id": "silver_surfer_09",
+      "name": "Dimensional Travel",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/09.webp",
+      "special": {
+        "text": "Außer am Startort des Schurken kannst du deinen Ort gegen einen Ort außerhalb des Spiels austauschen. Alles am Ort zieht mit um.",
+        "effects": [
+          {
+            "op": "dimensional_travel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "silver_surfer_10",
+      "name": "Near Immortality",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/10.webp",
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, ziehst du in deinem Ziehschritt 2 Karten.",
+        "effects": [
+          {
+            "op": "near_immortality"
+          }
+        ]
+      }
+    },
+    {
+      "id": "silver_surfer_11",
+      "name": "Teleport",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/11.webp",
+      "special": {
+        "text": "Du darfst dich zu einem beliebigen Ort bewegen.",
+        "effects": [
+          {
+            "op": "move_hero",
+            "where": "choose_any"
+          }
+        ]
+      }
+    },
+    {
+      "id": "silver_surfer_12",
+      "name": "Teleport",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/silver_surfer/cards/12.webp",
+      "special": {
+        "text": "Du darfst dich zu einem beliebigen Ort bewegen.",
+        "effects": [
+          {
+            "op": "move_hero",
+            "where": "choose_any"
+          }
+        ]
+      }
+    }
+  ]
+}

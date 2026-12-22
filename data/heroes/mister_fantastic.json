@@ -1,0 +1,162 @@
+{
+  "id": "mister_fantastic",
+  "name": "Mister Fantastic",
+  "color": "#409cd5",
+  "model": "",
+  "texture": "",
+  "description": "Mister Fantastic",
+  "aliases": [
+    "Reed Richards",
+    "Mr Fantastic",
+    "Mr. Fantastic"
+  ],
+  "teams": [
+    "Fantastic Four"
+  ],
+  "mutant": false,
+  "expansion": "Fantastic Four",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "mister_fantastic_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/01.webp"
+    },
+    {
+      "id": "mister_fantastic_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/02.webp"
+    },
+    {
+      "id": "mister_fantastic_03",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/03.webp"
+    },
+    {
+      "id": "mister_fantastic_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/04.webp"
+    },
+    {
+      "id": "mister_fantastic_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/05.webp"
+    },
+    {
+      "id": "mister_fantastic_06",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/06.webp"
+    },
+    {
+      "id": "mister_fantastic_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/07.webp"
+    },
+    {
+      "id": "mister_fantastic_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/08.webp"
+    },
+    {
+      "id": "mister_fantastic_09",
+      "name": "Teamwork",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/09.webp",
+      "special": {
+        "text": "Führe die Aktionen aller Marker auf der Fantastic-Four-Karte aus. Lege dann 1 Bewegungsmarker aus dem Vorrat auf die Karte.",
+        "effects": [
+          {
+            "op": "teamwork",
+            "token": "move"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_fantastic_10",
+      "name": "Super Genius",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/10.webp",
+      "special": {
+        "text": "In diesem Zug darfst du alle Symbole als Joker verwenden.",
+        "effects": [
+          {
+            "op": "treat_as_wild",
+            "symbol": "all",
+            "title": "Super Genius"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_fantastic_11",
+      "name": "Plasticity",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/11.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du pro eigenem Zug 1 Heldentat oder 1 Angriff an einem Nachbarort ausführen.",
+        "effects": [
+          {
+            "op": "extended_reach",
+            "range": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "mister_fantastic_12",
+      "name": "Teamwork",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/mister_fantastic/cards/12.webp",
+      "special": {
+        "text": "Führe die Aktionen aller Marker auf der Fantastic-Four-Karte aus. Lege dann 1 Jokermarker aus dem Vorrat auf die Karte.",
+        "effects": [
+          {
+            "op": "teamwork",
+            "token": "wild"
+          }
+        ]
+      }
+    }
+  ],
+  "team_card": "fantastic_four"
+}

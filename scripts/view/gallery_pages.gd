@@ -15,9 +15,23 @@ static func show_page(page: Control, pending: Array[Dictionary], profiles: Dicti
 		return
 	if hero and tab == 2:
 		return
+	if hero and tab == 3 and actor.has("team_card"):
+		var path := "res://assets/textures/teams/%s.png" % actor.team_card
+		var text := "Führe die Aktionen der ausliegenden Marker aus. Lege danach den auf deiner Teamwork-Karte gezeigten Marker dazu."
+		insert_card(page, pending, load_texture.bind(path), Rect2(284, 0, 884, 625), "Teamwork\n" + text)
+		Kit.body(page, text, Rect2(45, 644, 1362, 55), 19, Kit.WHITE).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		return
 	if not hero and tab == 3 and actor.has("dashboard_back"):
 		var has_plans := actor.has("plan_tokens")
 		var frame := Rect2(176,0,1100,488) if has_plans else Rect2(46,0,1360,605)
+		if actor.has("doombot_supply"):
+			frame = Rect2(10, 52, 1100, 488)
+			var rule := "Doombots zählen als Handlanger. Ist der Vorrat leer, nimm einen normalen Handlanger."
+			insert_card(page, pending, load_texture.bind("res://assets/textures/tokens/doombot.svg"),
+				Rect2(1140, 80, 255, 255), "Doombots\n" + rule)
+			Kit.heading(page, "%d DOOMBOTS" % int(actor.doombot_supply), Vector2(1140, 356), 290, Kit.GOLD)
+			Kit.body(page, rule, Rect2(1140, 398, 285, 148), 18, Kit.WHITE)
+			Kit.body(page, "Die sechs Aktionsmarker unter „Super Villain“ gelten nur für diese Spielvariante.", Rect2(36, 613, 1380, 56), 17, Kit.PALE).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		insert_card(page, pending, load_texture.bind(str(actor.dashboard_back)), frame, actor.setup_text)
 		var hint := Kit.body(page, actor.setup_text, Rect2(36,frame.end.y + 8,1380,60), 19, Kit.WHITE)
 		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

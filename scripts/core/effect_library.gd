@@ -20,6 +20,11 @@ extends RefCounted
 ##   "choose_adjacent" -> Spieler waehlt einen Nachbarort
 ##   "choose_any"      -> Spieler waehlt einen beliebigen Ort
 
+## Operations which reveal, move, remove or replace a Master Plan. Effects with
+## unrelated second parts check only their deck operation instead.
+const PLAN_OPS := ["book_vishanti", "eye_agamotto", "orb_agamotto", "quantum_magic", "cat_luck",
+	"avatar_of_life", "denying", "night_vision", "expert_detective", "interrogate", "pay_interrogate"]
+
 var _ops: Dictionary = {}
 var _on_play: Dictionary = {}
 var _guards: Dictionary = {}
@@ -153,6 +158,8 @@ func execute(game: GameController, effect: Dictionary, ctx: Dictionary) -> void:
 	if source != null and not source.is_active():
 		return
 	var op := str(effect.get("op", ""))
+	if game.villain.protected_plan_deck and op in PLAN_OPS:
+		return
 	game.effect_location = int(ctx.get("location", -1))
 	if not _ops.has(op):
 		push_warning("EffectLibrary: unbekannte Operation '%s'" % op)

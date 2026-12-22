@@ -21,7 +21,7 @@ static func _mind_alteration(game: GameController, p: Dictionary, ctx: Dictionar
 		options.append({"label":"%d Handlanger verwandeln" % n, "value":n})
 	var turn := func(n: int) -> void:
 		for i in loc.tokens.size():
-			if n > 0 and loc.tokens[i] == Sym.THUG:
+			if n > 0 and loc.matches(i, Sym.THUG):
 				loc.tokens[i] = Sym.CIVILIAN
 				n -= 1
 		loc.convert_civilians()

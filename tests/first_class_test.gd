@@ -161,6 +161,9 @@ func _test_threats() -> void:
 	var rules: VillainBehaviour = g.villain.behaviour
 	var witch: VillainCompanion = rules.companions(g)[0]
 	var data: Array = db.villains.scarlet_witch_quicksilver.threats
+	# The shuffled opening plan can be Superhuman Speed. Its protection ends
+	# before testing Sibling Bond in isolation on the next villain turn.
+	rules.on_villain_turn(g)
 	# Sibling Bond: both stay at 1 health while it is in play.
 	g.locations[5].threat = ThreatCard.from_dict(data[1], 2)
 	assert(g.has_threat_rule("no_win"))
