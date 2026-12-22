@@ -32,6 +32,12 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	initial_seed = rng.seed
 	scenario = db.scenario
 	var vdef: Dictionary = db.villains[scenario.get("villain", "")]
+	if vdef.get("mode") == "days_of_future_past":
+		scenario = scenario.duplicate(true)
+		scenario.missions = []
+		scenario.challenges = scenario.get("challenges", {})
+		scenario.challenges.erase("sentinel")
+		scenario.challenges.erase("plan_b")
 	if vdef.get("mode") == "prelude":
 		scenario = scenario.duplicate(true)
 		var level: String = scenario.get("challenges", {}).get("difficulty", "standard")
@@ -111,10 +117,12 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	challenges.setup(self)
 	chaos.setup(self)
 	var start_name: String = locations[villain.location].name if villain.in_play else "der Brettmitte"
-	log_msg("[b]Spielaufbau abgeschlossen.[/b] %s startet in %s." % [villain.name, start_name])
+	if hunting():
+		log_msg("[b]Days of Future Past[/b] · Die Sentinels starten in %s. Die Helden beginnen." % locations[villain.location].name)
+	else:
+		log_msg("[b]Spielaufbau abgeschlossen.[/b] %s startet in %s." % [villain.name, start_name])
 
-	# Das Spiel beginnt immer mit dem Schurkenzug.
-	if training_mode():
+	if training_mode() or hunting():
 		_add_steps([_start_hero_turn])
 	else:
 		_add_steps([_villain_turn, _start_hero_turn])

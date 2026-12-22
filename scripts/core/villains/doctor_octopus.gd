@@ -32,7 +32,7 @@ func _evacuate(g: GameController, loc: LocationState, first: int) -> void:
 	g.locations.erase(loc)
 	for i in g.locations.size():
 		g.locations[i].index = i
-	for actor in g.heroes + [g.villain]:
+	for actor in g.heroes + [g.villain] + g.board_companions():
 		if actor.location > removed:
 			actor.location -= 1
 		elif actor.location == removed:

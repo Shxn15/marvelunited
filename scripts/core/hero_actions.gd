@@ -32,6 +32,8 @@ static func _pool_has(g: GameController, sym: String) -> bool:
 static func move_targets(g: GameController) -> Dictionary:
 	if g.is_busy() or g.phase != GameController.Phase.HERO_ACTIONS or barred(g, Sym.MOVE):
 		return {}
+	if g.sentinels and g.sentinels.captive == g.active_hero():
+		return {}
 	var budget := remaining(g, Sym.MOVE) + remaining(g, Sym.WILD)
 	var blocked := g.villain.behaviour.blocked_location(g)
 	var targets := ActionRules.move_targets(g.locations, g.active_hero().location, budget, blocked)
@@ -166,6 +168,11 @@ static func get_actions(g: GameController) -> Array:
 	if g.phase != GameController.Phase.HERO_ACTIONS:
 		return actions
 
+	if g.sentinels and g.sentinels.captive == h:
+		if _pool_has(g, Sym.MOVE):
+			actions.append({"kind":"escape", "label":"Aus dem Griff befreien", "symbol":Sym.MOVE})
+		actions.append({"kind":"end_turn", "use_location":false, "label":"Zug gefangen beenden"})
+		return actions
 	actions.append_array(g.gauntlet.actions(g))
 	if g.six:
 		actions.append_array(g.six.actions(g, h.location))
@@ -182,7 +189,7 @@ static func get_actions(g: GameController) -> Array:
 			actions.append({"kind":"attack_thug", "slot":slot, "cost":_paid_person_cost(g, loc, Sym.THUG, slot), "label":"Angriff · Handlanger besiegen"})
 		if g.villain.location == h.location and g.can_damage_villain():
 			actions.append({"kind": "attack_villain", "label": "Angriff: %s %d Schaden" % [g.villain.name, _hunter_multiplier(g, loc, "villain")]})
-		for c: VillainCompanion in g.companions_at(h.location):
+		for c: VillainCompanion in g.figures_at(h.location):
 			if g.can_damage_companion(c):
 				actions.append(_companion_attack(c))
 	if _pool_has(g, Sym.HEROIC):
@@ -228,7 +235,7 @@ const IDENTITY := ["index", "to", "symbol", "id", "use_location", "location"]
 ## at another location that a remote ability offers (Fernaktion).
 static func offered(g: GameController, action: Dictionary) -> bool:
 	var candidates := get_actions(g)
-	if action.has("location") and g.active_hero() != null and int(action.location) != g.active_hero().location:
+	if not (g.sentinels and g.sentinels.captive == g.active_hero()) and action.has("location") and g.active_hero() != null and int(action.location) != g.active_hero().location:
 		for symbol in [Sym.ATTACK, Sym.HEROIC, Sym.MOVE]:
 			for option: Dictionary in _remote_action_options(g, symbol):
 				candidates.append(option.value)
@@ -256,6 +263,8 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 				if g.solo_mode():
 					preload("res://scripts/core/solo_mode.gd").choose_hero(g, int(a.index))
 				g._play_card(int(a["index"]))
+		"escape":
+			g.sentinels.escape(g, wild)
 		"reveal_threat":
 			var loc: LocationState = g.locations[h.location]
 			var s := str(a.get("symbol", ""))
@@ -353,10 +362,13 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 				g.damage_villain(1)
 		"attack_companion":
 			var target := int(a.get("location", h.location))
-			for c: VillainCompanion in g.companions_at(target):
+			for c: VillainCompanion in g.figures_at(target):
 				if c.id == str(a.get("id", "")) and _pool_has(g, Sym.ATTACK) and g.can_damage_companion(c) and _action_reaches(g, target, Sym.ATTACK, a.kind):
 					g.log_msg("  Angriff%s:" % _pay(g, Sym.ATTACK, wild))
-					g.villain.behaviour.damage_companion(g, c, 1)
+					if g.sentinels and c in g.sentinels.units:
+						g.sentinels.hit(g, c, 1)
+					else:
+						g.villain.behaviour.damage_companion(g, c, 1)
 		"attack_villain":
 			var target := int(a.get("location", h.location))
 			if _pool_has(g, Sym.ATTACK) and g.villain.location == target and _action_reaches(g, target, Sym.ATTACK, a.kind) and g.can_damage_villain():
@@ -406,6 +418,9 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			g.phase = GameController.Phase.VILLAIN  # Eingaben sperren, bis der naechste Zug beginnt
 			var loc: LocationState = g.locations[h.location]
 			g._add_steps([VillainRules.finish_effects.bind(g, h)])
+			if g.sentinels and g.sentinels.captive == h:
+				g._add_steps([g._finish_hero_turn.bind(true)])
+				return
 			if g.chaos.at(g, h.location):
 				g._add_steps([g.chaos.encounter.bind(g, true, h), g.chaos.offer_location.bind(g, h)])
 			elif (loc.mandatory or bool(a.get("use_location", false))) and LocationEffects.available(g, loc, h):
@@ -422,6 +437,8 @@ static func _use_location(g: GameController, loc: LocationState, h: HeroState) -
 
 
 static func move_hero(g: GameController, h: HeroState, to: int, note := "") -> void:
+	if g.sentinels and g.sentinels.captive == h:
+		return
 	if to == g.villain.behaviour.blocked_location(g):
 		return
 	if g.protected_from_plan(h):
@@ -472,7 +489,7 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 		if symbol == Sym.ATTACK and _action_reaches(g, index,symbol,"attack_villain") and g.villain.location == index and g.can_damage_villain():
 			options.append({"label":loc.name + " · " + g.villain.name,"value":{"kind":"attack_villain","location":index}})
 		if symbol == Sym.ATTACK and _action_reaches(g, index, symbol, "attack_companion"):
-			for c: VillainCompanion in g.companions_at(index):
+			for c: VillainCompanion in g.figures_at(index):
 				if g.can_damage_companion(c):
 					var attack := _companion_attack(c)
 					attack.location = index

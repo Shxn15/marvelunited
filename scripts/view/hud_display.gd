@@ -140,6 +140,9 @@ func refresh() -> void:
 		six_view.refresh()
 	if gauntlet_view:
 		gauntlet_view.refresh()
+	if sentinel_view:
+		sentinel_view.refresh()
+	villain_deck.visible = not game.hunting()
 	villain_deck.queue_redraw()
 	hero_decks.queue_redraw()
 	_log.text = "\n".join(game.log_lines)
@@ -178,6 +181,9 @@ func _refresh_villain() -> void:
 
 
 func _refresh_missions() -> void:
+	if game.sentinels and not game.sentinels.challenge:
+		_missions_title.text = "SENTINELS" if game.hunting() else "NIMROD · UNTER DRUCK"
+		return
 	if game.prelude:
 		_missions_title.text = game.prelude.goal()
 		return
@@ -266,7 +272,7 @@ func _refresh_actions_and_hand() -> void:
 		discard_stage.show_outlook(HeroDamage.discard_outlook(game) if discarding else {}, game.villain)
 	hand_view.set_danger(discarding)
 	if game.waiting:
-		if game.phase == GameController.Phase.VILLAIN:
+		if game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL]:
 			hand_view.show_hand([], Color.WHITE, "", Callable())
 		else:
 			_show_hand_readonly(h)

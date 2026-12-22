@@ -25,7 +25,14 @@ static func show_page(page: Control, pending: Array[Dictionary], profiles: Dicti
 			for i in actor.plan_tokens.size():
 				insert_card(page, pending, load_texture.bind(str(actor.plan_tokens[i])),Rect2(167+162*i,558,140,140),"Plan %d" % i if i else "Rückseite")
 	elif not hero and tab == 2:
-		insert_card(page, pending, load_texture.bind(str(actor.dashboard)),Rect2(46,8,1360,640),actor.description)
+		if actor.get("mode") == "days_of_future_past":
+			var board := preload("res://scripts/view/sentinels/print.gd").flat_dashboard(load_texture.call(actor.dashboard))
+			page.add_child(board)
+			board.position = Vector2(726,332)
+			board.scale = Vector2.ONE * 0.83
+			Kit.body(page,actor.description,Rect2(42,655,1368,60),18,Kit.WHITE).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		else:
+			insert_card(page, pending, load_texture.bind(str(actor.dashboard)),Rect2(46,8,1360,640),actor.description)
 	elif not hero and tab == 1:
 		for i in actor.get("members",[]).size():
 			var member: Dictionary = actor.members[i]

@@ -205,6 +205,10 @@ func _build_plot(v: VillainState) -> void:
 			point = Vector2(track.first[0]+col*track.step[0],track.first[1]+row*track.step[1])
 		var pos := point * pixel_scale - INSERT_SIZE * 0.5
 		plot_positions.append(Vector3(pos.x,0.231,pos.y))
+	_make_cube()
+
+
+func _make_cube() -> void:
 	plot_cube = MeshInstance3D.new()
 	plot_cube.name = "PlotCube"
 	var cube := BoxMesh.new()

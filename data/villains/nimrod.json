@@ -1,0 +1,386 @@
+{
+  "id": "nimrod",
+  "name": "Nimrod",
+  "mode": "days_of_future_past",
+  "campaign_only": true,
+  "expansion": "Days of Future Past",
+  "season": "Season 2",
+  "color": "#e44372",
+  "back": "res://assets/textures/nimrod/back.webp",
+  "dashboard": "res://assets/textures/nimrod/dashboard.jpg",
+  "description": "Ihr beginnt ohne Missionen. Die Sentinels reagieren nach jedem Heldenzug auf die letzten zwei Heldenkarten. Besiegt sie alle, dann erscheint Nimrod und spielt sofort einen Masterplan.",
+  "health": {
+    "2": 8,
+    "3": 10,
+    "4": 12
+  },
+  "sentinel_health": {
+    "2": [
+      5,
+      5
+    ],
+    "3": [
+      4,
+      4,
+      4
+    ],
+    "4": [
+      5,
+      5,
+      5
+    ]
+  },
+  "escape_health": 4,
+  "ko_text": "Bei K.O. steigt die Aktivierung um 1 und um je 1 pro Data Analyzer. Gegen Nimrod scheidet der Held stattdessen aus.",
+  "plot": {
+    "name": "Aktivierung",
+    "max": 15,
+    "yellow": 5,
+    "red": 10,
+    "text": "Bei 15 Aktivierung oder wenn alle Helden ausgeschieden sind, verliert ihr. Jede beseitigte Bedrohung senkt die Aktivierung um 1."
+  },
+  "overflow": {
+    "text": "Erhöht die Aktivierung um 1 pro betroffenem Ort.",
+    "effects": [
+      {
+        "op": "advance_plot",
+        "amount": 1
+      }
+    ]
+  },
+  "bam": {
+    "text": "Jeder Held bei Nimrod erleidet 1 Schaden, bei gelber Aktivierung 2 und bei roter 3.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "master_plan": [
+    {
+      "id": "nimrod_01",
+      "art": "res://assets/textures/nimrod/1.webp",
+      "move": 0,
+      "bam": false,
+      "name": "Zivilisten",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "nimrod_02",
+      "art": "res://assets/textures/nimrod/2.webp",
+      "move": 0,
+      "bam": false,
+      "name": "Adapt and Exterminate",
+      "special": {
+        "text": "Erhöht die Aktivierung um 2. Danach löst Nimrod BAM! aus.",
+        "effects": [
+          {
+            "op": "advance_plot",
+            "amount": 2
+          },
+          {
+            "op": "villain_rule",
+            "rule": "then_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nimrod_03",
+      "art": "res://assets/textures/nimrod/3.webp",
+      "move": 0,
+      "bam": false,
+      "name": "Adapt and Exterminate",
+      "special": {
+        "text": "Erhöht die Aktivierung um 2. Danach löst Nimrod BAM! aus.",
+        "effects": [
+          {
+            "op": "advance_plot",
+            "amount": 2
+          },
+          {
+            "op": "villain_rule",
+            "rule": "then_bam"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nimrod_04",
+      "art": "res://assets/textures/nimrod/4.webp",
+      "move": 3,
+      "bam": false,
+      "name": "Zivilisten",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "nimrod_05",
+      "art": "res://assets/textures/nimrod/5.webp",
+      "move": 3,
+      "bam": true,
+      "name": "Analyze and Counter",
+      "special": {
+        "text": "Nimrod heilt 1 Leben pro Held im Spiel, höchstens bis zum Startwert.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "recover"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nimrod_06",
+      "art": "res://assets/textures/nimrod/6.webp",
+      "move": 3,
+      "bam": true,
+      "name": "Analyze and Counter",
+      "special": {
+        "text": "Nimrod heilt 1 Leben pro Held im Spiel, höchstens bis zum Startwert.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "recover"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nimrod_07",
+      "art": "res://assets/textures/nimrod/7.webp",
+      "move": 0,
+      "bam": true,
+      "name": "Handlanger",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "movement": "marked",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit einem Helden mit den meisten Handkarten."
+    },
+    {
+      "id": "nimrod_08",
+      "art": "res://assets/textures/nimrod/8.webp",
+      "move": 0,
+      "bam": true,
+      "name": "Handlanger",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "movement": "marked",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit einem Helden mit den meisten Handkarten."
+    },
+    {
+      "id": "nimrod_09",
+      "art": "res://assets/textures/nimrod/9.webp",
+      "move": 0,
+      "bam": true,
+      "name": "Handlanger",
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "movement": "marked",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit einem Helden mit den meisten Handkarten."
+    },
+    {
+      "id": "nimrod_10",
+      "art": "res://assets/textures/nimrod/10.webp",
+      "move": 0,
+      "bam": true,
+      "name": "Zivilisten",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "movement": "marked",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit einem Helden mit den meisten Handkarten."
+    },
+    {
+      "id": "nimrod_11",
+      "art": "res://assets/textures/nimrod/11.webp",
+      "move": 0,
+      "bam": true,
+      "name": "Zivilisten",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "movement": "marked",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit einem Helden mit den meisten Handkarten."
+    },
+    {
+      "id": "nimrod_12",
+      "art": "res://assets/textures/nimrod/12.webp",
+      "move": 0,
+      "bam": true,
+      "name": "Zivilisten",
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "movement": "marked",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit einem Helden mit den meisten Handkarten."
+    }
+  ],
+  "threats": [
+    {
+      "id": "nimrod_threat_1",
+      "name": "Data Analyzer",
+      "art": "res://assets/textures/nimrod/threat1.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "data_analyzer"
+      ],
+      "text": "Bei einem K.O. gegen die Sentinels steigt die Aktivierung um 1 zusätzlich. Beim Beseitigen sinkt die Aktivierung um 1."
+    },
+    {
+      "id": "nimrod_threat_2",
+      "name": "Mutant Detection",
+      "art": "res://assets/textures/nimrod/threat2.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "extra_damage"
+      ],
+      "text": "Helden erleiden hier 1 zusätzlichen Schaden. Beim Beseitigen sinkt die Aktivierung um 1."
+    },
+    {
+      "id": "nimrod_threat_3",
+      "name": "Sentinel Production",
+      "art": "res://assets/textures/nimrod/threat3.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "sentinel_production"
+      ],
+      "text": "Beim Joker heilt der aktive Sentinel 1 Leben pro offener Sentinel Production. Beim Beseitigen sinkt die Aktivierung um 1."
+    },
+    {
+      "id": "nimrod_threat_4",
+      "name": "Data Analyzer",
+      "art": "res://assets/textures/nimrod/threat4.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "data_analyzer"
+      ],
+      "text": "Bei einem K.O. gegen die Sentinels steigt die Aktivierung um 1 zusätzlich. Beim Beseitigen sinkt die Aktivierung um 1."
+    },
+    {
+      "id": "nimrod_threat_5",
+      "name": "Mutant Detection",
+      "art": "res://assets/textures/nimrod/threat5.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "extra_damage"
+      ],
+      "text": "Helden erleiden hier 1 zusätzlichen Schaden. Beim Beseitigen sinkt die Aktivierung um 1."
+    },
+    {
+      "id": "nimrod_threat_6",
+      "name": "Sentinel Production",
+      "art": "res://assets/textures/nimrod/threat6.webp",
+      "trigger": "constant",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "sentinel_production"
+      ],
+      "text": "Beim Joker heilt der aktive Sentinel 1 Leben pro offener Sentinel Production. Beim Beseitigen sinkt die Aktivierung um 1."
+    }
+  ]
+}

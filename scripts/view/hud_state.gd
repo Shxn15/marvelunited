@@ -89,6 +89,7 @@ var _tooltip: LocationInspector
 var _tooltip_text: RichTextLabel
 var horsemen_view
 var score_view
+var sentinel_view
 var six_view
 var gauntlet_view
 ## End of match screen (end_screen.gd); hidden until the match is decided.

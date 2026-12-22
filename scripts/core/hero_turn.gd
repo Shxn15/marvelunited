@@ -168,6 +168,10 @@ static func play_card(g: GameController, index: int) -> void:
 		g.log_msg("  %s spielt verdeckt.%s" % [h.name, shared])
 		g.villain.behaviour.on_storyline_flipped(g)
 		return
+	if g.sentinels and g.sentinels.captive == h:
+		g.log_msg("  %s ist gefangen. Verwende zuerst eine Bewegung zum Entkommen." % h.name)
+		if card.has_special() and (card.mandatory or g.effects.plays_on_reveal(str(card.special_effects[0].op))):
+			g.turn.special_used = true
 	if card.has_special() and g.specials_blank():
 		g.turn.special_used = true
 		g.log_msg("  Der Spezialeffekt von \"%s\" gilt als leer." % card.name)
@@ -212,6 +216,19 @@ static func finish(g: GameController, played: bool) -> void:
 	if g.training_mode() and g.training_loop_hero >= 0 and g.training_loop_hero < g.heroes.size() \
 			and not g.heroes[g.training_loop_hero].eliminated:
 		g.current_hero = g.training_loop_hero
+	if not g.game_over:
+		var hunting := g.hunting()
+		g.villain.behaviour.after_hero_turn(g, h)
+		if hunting:
+			g.hero_cards_since_villain = 0
+			if g.villain.in_play:
+				g._add_steps([g._villain_turn])
+			else:
+				g._add_steps([g.sentinels.after_turn.bind(g, h)])
+			g._add_steps([g._start_hero_turn])
+			return
+		if g.sentinels and g.sentinels.challenge:
+			g._add_steps([g.sentinels.after_turn.bind(g, h)])
 	if (not g.training_mode() or g.training_villain_turns) and g.hero_cards_since_villain >= g.effective_villain_interval():
 		g._add_steps([g._villain_turn])
 	g._add_steps([g._start_hero_turn])

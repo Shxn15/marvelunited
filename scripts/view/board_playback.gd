@@ -88,6 +88,8 @@ func prepare() -> void:
 			"drop":
 				board.location_views[e.location]._tokens[e.slot].hide()
 			"damage":
+				if e.actor is VillainCompanion and game.sentinels and e.actor in game.sentinels.units:
+					board.companion_pucks[e.actor.id].show()
 				if e.has("before"):
 					hud.story_bar.show_health(e.before)
 			"henchman_hit":
@@ -145,9 +147,20 @@ func _run() -> void:
 				hud.gauntlet_view.show_stone(e, not skipping)
 				await _delay(1.65)
 				hud.gauntlet_view.finish_stone(e.mask)
+			"sentinel_move":
+				board.focus_event(e.location)
+				board._place_pucks(true)
+				await _pulse(e.location, 0.56, Color("#ed4878"))
 			"notice":
-				_show(e.title,null,e.message,true,"SONDERREGEL")
-				await _delay(_reading_time(e.message))
+				if e.has("sentinel"):
+					var pawn: Puck = board.companion_pucks[e.sentinel]
+					_show(e.title,null,e.message,true,"AKTIVIERUNGSPROTOKOLL")
+					if not skipping:
+						ComicImpact.play(hud._root,board.camera,pawn.global_position,ComicImpact.Kind.RIPPLE,1.3,Color("#ed4878"))
+					await _delay(1.05)
+				else:
+					_show(e.title,null,e.message,true,"SONDERREGEL")
+					await _delay(_reading_time(e.message))
 			"six_move","six_bam","weak_spot","six_defeat":
 				await SixPlayback.play(self,e)
 			"move":
@@ -178,7 +191,10 @@ func _run() -> void:
 					var target: Puck = board.villain_puck if e.actor == game.villain else (board.companion_pucks[e.actor.id] if e.actor is VillainCompanion else board.six_pucks[e.actor.id])
 					if target.is_moving():
 						target.move_to(target._move_target, false)
-					await _attack_target(e, board.location_views[e.actor.location], target, target.global_position + Vector3.UP * 0.83)
+					var center := target.global_position + Vector3.UP * (0.83 * target.scale.y)
+					await _attack_target(e, board.location_views[e.actor.location], target, center)
+					if e.actor is VillainCompanion and e.actor.health == 0:
+						target.hide()
 				elif not skipping:
 					var session := ReleaseSessionService.lookup(self)
 					if session != null:

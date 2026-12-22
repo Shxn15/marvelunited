@@ -234,7 +234,9 @@ func _press(sym: String) -> void:
 	if toggle_off:
 		return
 	var available := _matches(game.get_actions(),sym)
-	if sym == Sym.MOVE:
+	if sym == Sym.MOVE and available.size() == 1 and available[0].kind == "escape":
+		_choose(available[0])
+	elif sym == Sym.MOVE:
 		move_requested.emit(true,false)
 		available = available.filter(func(a): return a.kind != "move")
 		if not available.is_empty():
@@ -277,6 +279,7 @@ func show_choices(actions: Array, group := "threat") -> void:
 			b.text = game.effects.action_button(action.kind)
 		match action.kind:
 			"move": b.text = "Ort wählen"
+			"escape": b.text = "Entkommen"
 			"weak_spot": b.text = "Schwachstelle · " + game.six.members[action.id].name
 			"six_attack": b.text = action.label
 			"reveal_threat": b.text = "Gefahr aufdecken"

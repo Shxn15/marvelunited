@@ -7,6 +7,8 @@ extends RefCounted
 ## here first. source() finds the card for texts, so rule code names no card.
 
 const RULES := {
+	"data_analyzer": "K.O. erhöht die Aktivierung um 1 zusätzlich (villains/nimrod).",
+	"sentinel_production": "Joker heilt 1 Leben des aktiven Sentinels (sentinel_protocol).",
 	"blank_specials": "Wer hier den Zug beginnt, spielt seine Karte ohne Spezialeffekt (hero_turn, game_state).",
 	"blank_specials_lasting": "Wer hier den Zug beginnt, hat bis zum nächsten eigenen Zug leere Spezialeffekte (hero_turn, game_state).",
 	"blank_specials_turn": "Wer hier den Zug beginnt, hat in diesem Zug leere Spezialeffekte, auch in der Storyline (hero_turn, game_state).",

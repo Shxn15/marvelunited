@@ -64,6 +64,16 @@ static func villain_summary(game: GameController) -> Dictionary:
 		s = v.description + "\n" + v.setup_text + "\nK.O. oder Überlauf legt einen Masterplan verdeckt ab."
 		tooltip = s
 		overview = s
+	if game.sentinels and not game.sentinels.challenge:
+		plot = "AKT.  %d/%d" % [v.plot_value,v.plot_max]
+		if game.hunting():
+			life = str(game.sentinels.living().size()) + "/" + str(game.sentinels.units.size())
+			master_count = "–"
+			s = v.description + "\n" + v.ko_text
+		else:
+			s = "Nimrod ist unter Druck. Sinkt sein Leben auf 4 oder weniger, wechselt er am Zugende zum gegenüberliegenden Ort.\n" + v.ko_text + "\n" + v.bam_text
+		overview = s + "\n" + v.overflow_text + " Bei 15 verliert ihr."
+		tooltip = overview
 	var revealed := game.revealed_top_plan()
 	if revealed != null:
 		var plan_text := "\nORB OF AGAMOTTO · " + revealed.describe()

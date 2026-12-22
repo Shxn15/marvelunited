@@ -47,7 +47,7 @@ func setup(p_game: GameController) -> void:
 			hp.name = "RiderLife"
 			hp.outline_size = 24
 			hp.outline_modulate = TableStyle.INK
-	for c: VillainCompanion in game.villain.behaviour.companions(game):
+	for c: VillainCompanion in game.board_companions():
 		var pawn: Puck = PUCK_SCENE.instantiate()
 		add_child(pawn)
 		pawn.configure(c.name, c.color, "", "", c.art, true)
@@ -55,6 +55,15 @@ func setup(p_game: GameController) -> void:
 		life.name = "CompanionLife"
 		life.outline_size = 24
 		life.outline_modulate = TableStyle.INK
+		if game.sentinels and c in game.sentinels.units:
+			var badge := BoardMesh.label(pawn, c.name.get_slice(" ",1), Vector3(-0.47,0.29,0.38),0.45,0.56,TableStyle.GOLD)
+			badge.outline_size = 25
+			badge.outline_modulate = TableStyle.INK
+			for label: Label3D in [badge, life]:
+				label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				label.position.y = 0.38
+				label.position.z = 0.59
+			pawn.set_meta("hunter", true)
 		companion_pucks[c.id] = pawn
 	villain_puck = PUCK_SCENE.instantiate()
 	add_child(villain_puck)
@@ -102,7 +111,7 @@ func set_park(enabled: bool) -> void:
 	_table.visible = not enabled
 	for i in location_views.size():
 		location_views[i].position = location_position(i)
-		var angle := TAU * float(i) / location_views.size()
+		var angle := _angle(i - 0.5)
 		_arrows[i].position.z = ring_point(angle,enabled).y
 	_place_pucks(false)
 	_process(0.0)
@@ -117,9 +126,19 @@ static func ring_point(angle: float, park: bool) -> Vector2:
 
 
 ## Position eines Ortes: Index steigt im Uhrzeigersinn (von oben gesehen).
+func _angle(index: float) -> float:
+	var offset := -float(game.sentinels.origin) if game.sentinels and not game.sentinels.challenge else 0.5
+	return TAU * (index + offset) / game.locations.size()
+
+
 func location_position(i: int) -> Vector3:
-	var a := TAU * (float(i) + 0.5) / float(game.locations.size())
+	var a := _angle(i)
 	var p := ring_point(a, _park != null)
+	if game.sentinels and not game.sentinels.challenge:
+		# The hexagon's tips need clearance at the two side pairs.
+		p.x *= 1.105
+		if cos(a) > 0.99 and _park:
+			p.y -= 0.84
 	return Vector3(p.x, 0, p.y)
 
 
@@ -177,7 +196,7 @@ func _build_environment() -> void:
 	table.material_override = mat
 	add_child(table)
 	for i in game.locations.size():
-		var a := TAU * float(i) / game.locations.size()
+		var a := _angle(i - 0.5)
 		var point := ring_point(a, false)
 		var pos := Vector3(point.x,-0.23,point.y)
 		var arrow := BoardMesh.decal(self, Vector2(0.66,0.52), pos, preload("res://assets/textures/direction.svg"))
@@ -270,10 +289,13 @@ func sync(animate := true) -> void:
 		rider_pucks[id].visible = tile >= 0 and (_inspect == -1 or _inspect == tile)
 		if tile >= 0:
 			rider_pucks[id].get_node("RiderLife").text = str(game.riders.cards[id].remaining_health())
-	for c: VillainCompanion in game.villain.behaviour.companions(game):
+	for c: VillainCompanion in game.board_companions():
 		if companion_pucks.has(c.id):
 			companion_pucks[c.id].visible = c.health > 0 and (_inspect == -1 or _inspect == c.location)
 			companion_pucks[c.id].get_node("CompanionLife").text = str(c.health)
+	# The arrival notice pauses playback before the first Master Plan move.
+	if game.sentinels and not game.sentinels.challenge and game.villain.in_play and not villain_puck.visible and _inspect < 0:
+		_place_pucks(false)
 	villain_puck.visible = _villain_visible(_inspect)
 	if not game.villain.in_play and game.villain.absent_on_dashboard:
 		villain_puck.move_to(_core.position + Vector3(-2.37,0.09,-1.62),false)
@@ -315,13 +337,18 @@ func _place_pucks(anim: bool, villain_at := -1) -> void:
 		for id in rider_pucks:
 			if game.riders.pawns.get(id, -1) == i:
 				group.append(rider_pucks[id])
-		for c: VillainCompanion in game.companions_at(i):
+		for c: VillainCompanion in game.figures_at(i):
 			if companion_pucks.has(c.id):
 				group.append(companion_pucks[c.id])
+		var hunters := group.filter(func(p): return p.has_meta("hunter"))
 		for j in group.size():
 			var p: Puck = group[j]
 			var offset := FigureLayout.offset(j, group.size())
 			p.scale = FigureLayout.scale_for_count(group.size())
+			if not hunters.is_empty():
+				var slot := FigureLayout.with_hunters(j, group.size(), hunters.size())
+				offset = slot.offset
+				p.scale = Vector3.ONE * slot.scale
 			p.move_to(location_position(i) + offset, anim)
 			p.face_yaw(_figure_yaw)
 

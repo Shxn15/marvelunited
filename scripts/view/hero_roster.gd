@@ -342,6 +342,8 @@ func _refresh_draft() -> void:
 	var missing := _count - _selected.size()
 	var caption := "NOCH 1 HELD" if missing == 1 else "NOCH %d HELDEN" % missing
 	_next_hint.text = "02   /   SCHURKE WÄHLEN" if missing == 0 else caption
+	if _mode == "days_of_future_past" and missing == 0:
+		_next_hint.text = "SENTINELS STARTEN"
 	if _mode == "score" and missing == 0:
 		_next_hint.text = "DEADPOOL STARTEN"
 	if _mode in ["prelude","survival"] and missing == 0:

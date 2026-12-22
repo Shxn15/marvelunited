@@ -159,6 +159,21 @@ func _check_card(id: String, card: HeroCard) -> void:
 	var ok := true
 	var why := ""
 	match op:
+		"withstand_pain":
+			ok = card.starting_hand and _play(g, card)
+			var before := h.hand.size()
+			g.villain.resolving = true
+			g.damage_hero(h, 1)
+			_settle(g)
+			ok = ok and h.hand.size() == before
+			g.damage_hero(h, 1)
+			_settle(g)
+			ok = ok and h.hand.size() == before - 1
+			g._villain_turn_end()
+			g.turn.entry.facedown = true
+			g.damage_hero(h, 1)
+			_settle(g)
+			ok = ok and h.hand.size() == before - 2
 		"eternal_mutant":
 			var before := h.hand.size()
 			ok = _play(g, card) and h.hand.size() == before + 1

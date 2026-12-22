@@ -188,6 +188,11 @@ func on_villain_turn_end(_g: GameController) -> void:
 	pass
 
 
+## After the hero has finished, before any regular villain turn.
+func after_hero_turn(_g: GameController, _hero: HeroState) -> void:
+	pass
+
+
 ## Checked whenever the rule queue pauses: a Villainous Plot without a track ends the
 ## match here (call g._lose).
 func check_plot(_g: GameController) -> void:

@@ -148,7 +148,7 @@ func _show_foe_page() -> void:
 	if MenuFlow.return_team(self):
 		return
 	_choosing_foe = true
-	if _mode in ["score","prelude","survival"]:
+	if _mode in MenuFlow.DIRECT:
 		_play.disabled = false
 		_launch()
 		if not _launching:

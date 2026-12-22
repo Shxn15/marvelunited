@@ -6,6 +6,7 @@ extends RefCounted
 const MainMenu := preload("res://scripts/view/menu/main_menu.gd")
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 const SoloMode := preload("res://scripts/core/solo_mode.gd")
+const DIRECT := ["score", "prelude", "survival", "days_of_future_past"]
 const CAMPAIGNS := ["gauntlet", "phoenix"]
 
 
@@ -38,7 +39,7 @@ static func enter_mode(s: Node, mode: String, villain := "") -> void:
 	s._mode = mode
 	if mode != "phoenix":
 		s.set_banned([])
-	if villain.is_empty() and s._db.villains.get(s._villain, {}).get("mode") in ["score","survival","prelude"]:
+	if villain.is_empty() and s._db.villains.get(s._villain, {}).get("mode") in DIRECT:
 		for id in s._db.villains:
 			if not s._db.villains[id].get("campaign_only", false):
 				villain = id
@@ -62,7 +63,7 @@ static func _label_launch(s: Node) -> void:
 	var solo := SoloMode.chosen(s._db.scenario)
 	s._play_title.text = "TRAINING" if training else "SOLO SPIELEN" if solo else "SPIELEN"
 	s._training.visible = not training
-	s._next.tooltip_text = s._db.villains[s._villain].name + " starten" if s._mode in ["score","prelude","survival"] else "Zurück zur Kampagne" if s._mode in CAMPAIGNS else "Zur Schurkenauswahl"
+	s._next.tooltip_text = s._db.villains[s._villain].name + " starten" if s._mode in DIRECT else "Zurück zur Kampagne" if s._mode in CAMPAIGNS else "Zur Schurkenauswahl"
 
 
 ## WEITER in campaign mode: hand the team back to the campaign screen.

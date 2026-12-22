@@ -96,6 +96,10 @@ func _plan(id: String, card: MasterPlanCard) -> void:
 	assert(ResourceLoader.exists(card.art),card.id)
 	_ops(card.special_effects)
 	var g := _fresh(id)
+	if g.hunting():
+		for unit: VillainCompanion in g.sentinels.units:
+			g.sentinels.hit(g, unit, unit.health)
+		g.villain.behaviour.after_hero_turn(g, g.active_hero())
 	var deck := g.villain.deck.cards
 	for c in deck:
 		if c.id == card.id:

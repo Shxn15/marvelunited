@@ -8,6 +8,8 @@ const VillainRules := preload("res://scripts/core/villain_rules.gd")
 
 
 static func _villain_turn(g: GameController) -> void:
+	if g.hunting():
+		return
 	g.hero_cards_since_villain = 0
 	g.villain_delay = 0
 	g.villain.behaviour.on_villain_turn(g)
@@ -49,6 +51,8 @@ static func _claim_marker(g: GameController, retry: Callable) -> bool:
 
 
 static func blind_plan(g: GameController) -> void:
+	if g.hunting():
+		return
 	if _claim_marker(g, g.blind_plan):
 		return
 	var card := _draw_plan(g)
@@ -78,6 +82,8 @@ static func plan_skipped(g: GameController) -> void:
 
 
 static func request_plan(g: GameController) -> void:
+	if g.hunting():
+		return
 	# Finish all steps of the current card before resolving any extra cards.
 	g.log_msg("  %s spielt einen zusätzlichen Masterplan." % g.villain.name)
 	if g.villain.resolving:

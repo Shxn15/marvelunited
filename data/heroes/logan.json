@@ -1,0 +1,173 @@
+{
+  "id": "logan",
+  "name": "Logan",
+  "color": "#d29251",
+  "description": "Ein Veteran der X-Men. Wehrt in jedem Schurkenzug einen Treffer ab und greift mit Kampferfahrung erneut an.",
+  "teams": [
+    "X-Men"
+  ],
+  "aliases": [
+    "Wolverine",
+    "James Howlett"
+  ],
+  "mutant": true,
+  "expansion": "Days of Future Past",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "logan_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/logan/cards/01.webp"
+    },
+    {
+      "id": "logan_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/logan/cards/02.webp"
+    },
+    {
+      "id": "logan_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/logan/cards/03.webp"
+    },
+    {
+      "id": "logan_04",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/logan/cards/04.webp"
+    },
+    {
+      "id": "logan_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/logan/cards/05.webp"
+    },
+    {
+      "id": "logan_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/logan/cards/06.webp"
+    },
+    {
+      "id": "logan_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/logan/cards/07.webp"
+    },
+    {
+      "id": "logan_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/logan/cards/08.webp"
+    },
+    {
+      "id": "logan_09",
+      "name": "Withstanding the Pain",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/logan/cards/09.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du in jedem Schurkenzug 1 Schaden ignorieren.",
+        "effects": [
+          {
+            "op": "withstand_pain"
+          }
+        ]
+      }
+    },
+    {
+      "id": "logan_10",
+      "name": "Fighting Experience",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/logan/cards/10.webp",
+      "special": {
+        "text": "1 zusätzlicher Angriff. Ziehe 1 Karte.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 1
+            }
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "logan_11",
+      "name": "Fighting Experience",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/logan/cards/11.webp",
+      "special": {
+        "text": "1 zusätzlicher Angriff. Ziehe 1 Karte.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 1
+            }
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "logan_12",
+      "name": "Fighting Experience",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/logan/cards/12.webp",
+      "special": {
+        "text": "1 zusätzlicher Angriff. Ziehe 1 Karte.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 1
+            }
+          },
+          {
+            "op": "draw",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  ]
+}

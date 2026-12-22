@@ -90,7 +90,7 @@ func _set_crisis(e: Dictionary, placed: bool) -> void:
 func _set_plot(value: int) -> void:
 	var v := game.villain
 	board._core.set_plot(value)
-	hud._plot.text = "%s  %d/%d" % [v.plot_name.to_upper(),value,v.plot_max]
+	hud._plot.text = "%s  %d/%d" % ["AKT." if game.sentinels and not game.sentinels.challenge else v.plot_name.to_upper(),value,v.plot_max]
 
 
 func _pulse(index: int, duration: float, color := ACCENT) -> void:

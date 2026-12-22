@@ -52,6 +52,11 @@ func setup() -> void:
 		six_view = preload("res://scripts/view/six_tracker.gd").new()
 		_root.add_child(six_view)
 		six_view.build(game,dock)
+	if game.sentinels:
+		sentinel_view = preload("res://scripts/view/sentinels/tracker.gd").new()
+		_root.add_child(sentinel_view)
+		sentinel_view.build(game, dock)
+		sentinel_view.reference_opened.connect(hide_location.bind(-1))
 	_build_right_panel()
 	_build_log()
 	inspector = Inspector.new()

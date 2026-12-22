@@ -6,12 +6,14 @@ const MenuSky := preload("res://scripts/view/menu/menu_sky.gd")
 const Rules := preload("res://scripts/core/match_challenges.gd")
 const DECK := ["Alle Karten bleiben im Deck.", "Entfernt die Karte mit einem Joker.", "Entfernt die Karte mit zwei Jokern.", "Entfernt beide Jokerkarten."]
 const MODULES := [
-	["plan_b", "PLAN B", "GUARDIANS OF THE GALAXY REMIX", "Erledigt 12 Handlanger, rettet 12 Zivilisten und beseitigt 6 Bedrohungen. Erfüllt ihr alle drei Missionen, gewinnt ihr sofort. Ihr könnt auch wie gewohnt den Schurken besiegen.", ["thug", "civilian", "threat"]],
+	["plan_b", "PLAN B", "GUARDIANS OF THE GALAXY REMIX", "Nur mit den drei Basismissionen. Besiegt 12 Handlanger, rettet 12 Zivilisten und beseitigt 6 Bedrohungen. Ihr gewinnt sofort oder besiegt wie gewohnt den Schurken.", ["thug", "civilian", "threat"]],
 	["endangered_locations", "GEFÄHRDETE ORTE", "RISE OF THE BLACK PANTHER", "Jeder Held wählt zu Beginn einen eigenen Ort. Bei einem Überlauf dort erleidet der zugehörige Held 1 Schaden, egal wo er gerade steht. Gleiche Nummern verbinden Held und Ort.", ["risk1", "risk2", "risk3", "risk4"]],
 	["secret_identity", "GEHEIMIDENTITÄT", "ENTER THE SPIDER-VERSE", "Ein Journalist sieht deine Aktion? Du erhältst 1 Foto pro Zug, außer bei Bewegung. Mit einer Heldentat versetzt du ihn an einen Nachbarort. Bei 3 Fotos erleidest du 1 Schaden und spielst die nächste Karte verdeckt.", ["journalist", "exposure"]],
 	["deadpool_chaos", "DEADPOOL-CHAOS", "DEADPOOL", "Endet dein Zug bei Deadpool, zieht ihr vor dem Ortseffekt eine Chaoskarte. Beim Schurken gilt das nach der Bewegung und dem Ankunftseffekt. Erst zieht Deadpool weiter, dann wirkt die Karte.", []],
 	["solo", "S.H.I.E.L.D. SOLO", "OFFIZIELLER SOLOMODUS", "Ein Spieler führt drei Helden: ein gemeinsames Deck, fünf Karten Starthand, jede Runde die Karte eines beliebigen Helden. Wird ein Held K.O., ist die Partie verloren.", ["crisis"]]
 ]
+var _hunters: Array[Button] = []
+var _read: Button
 var _draft: Dictionary
 var _items: Dictionary = {}
 var _canvas: Control
@@ -21,7 +23,7 @@ var _accept: Callable
 
 static func summary(settings: Dictionary) -> String:
 	var index := maxi(0, Rules.LEVELS.find(settings.get("difficulty", "standard")))
-	var count := 0
+	var count := 1 if int(settings.get("sentinel", 0)) > 0 else 0
 	for entry in MODULES:
 		if settings.get(entry[0], false):
 			count += 1
@@ -57,9 +59,20 @@ func setup(settings: Dictionary, accept: Callable) -> void:
 			HudSkin.picture(card, icon, Rect2(14 + j * 30, 261, 27, 27)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		if ResourceLoader.exists("res://assets/textures/challenges/%s.webp" % entry[0]):
 			var art := Kit.button(card, "KARTE ANSEHEN", Rect2(w - 138, 256, 126, 38), 12, "flat")
-			art.pressed.connect(_show_print.bind(entry[0]))
-	Kit.box(_canvas, Rect2(74, 719, 1448, 48), Kit.DEEP, Color.TRANSPARENT, 6)
-	Kit.body(_canvas, "Plan B setzt die drei Basismissionen voraus und pausiert bei Thanos, Sinister Six und Deadpool. Mit S.H.I.E.L.D. Solo wählst du genau drei Helden.", Rect2(97, 732, 1400, 29), 17)
+			art.pressed.connect(_show_print.bind("challenges/" + entry[0]))
+	Kit.box(_canvas, Rect2(74, 720, 1448, 62), Kit.DEEP, Color.TRANSPARENT, 6)
+	Kit.label(_canvas, "SENTINEL", Rect2(90, 735, 118, 34), 21, Kit.GOLD, Kit.Draft.title)
+	for i in 4:
+		var b := Kit.button(_canvas, "AUS" if i == 0 else SentinelProtocol.NUMBERS[i-1],
+			Rect2(210+i*82,730,76,42),18)
+		b.name = "Sentinel%d" % i
+		b.pressed.connect(func():
+			_draft.sentinel = i
+			_refresh())
+		_hunters.append(b)
+	_read = Kit.button(_canvas, "KARTE ANSEHEN", Rect2(548,730,158,42),15)
+	_read.pressed.connect(func(): _show_print("sentinels/challenge%d" % _draft.sentinel))
+	Kit.body(_canvas, "Ein Jäger reagiert auf jede gespielte Heldenkarte. Erst unter Druck ist er verwundbar. In Days of Future Past spielen die Sentinels nach eigenen Regeln.", Rect2(726,731,780,48),14)
 	Kit.button(_canvas, "ZURÜCK", Rect2(74, 794, 186, 62), 21, "flat").pressed.connect(queue_free)
 	Kit.button(_canvas, "ZURÜCKSETZEN", Rect2(276, 794, 220, 62), 20).pressed.connect(func():
 		_draft.clear()
@@ -84,6 +97,10 @@ func _card(key: String, rect: Rect2, i: int) -> Button:
 
 
 func _refresh() -> void:
+	var chosen := int(_draft.get("sentinel", 0))
+	for i in _hunters.size():
+		Kit.Draft.style(_hunters[i],18,"gold" if i == chosen else "flat")
+	_read.disabled = chosen == 0
 	for key in _items:
 		var active: bool = key == _draft.get("difficulty", "standard") or _draft.get(key, false)
 		_items[key][0].visible = active
@@ -111,7 +128,7 @@ func _show_print(key: String) -> void:
 	_preview.pressed.connect(_preview.queue_free)
 	var shade := Kit.box(_preview, Rect2(0, 0, 1600, 900), Color("#020b1aef"), Color.TRANSPARENT, 0)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var art := HudSkin.picture(_preview, load("res://assets/textures/challenges/%s.webp" % key), Rect2(512, 46, 576, 752))
+	var art := HudSkin.picture(_preview, load("res://assets/textures/%s.webp" % key), Rect2(512, 46, 576, 752))
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	Kit.appear(art)
 	Kit.label(_preview, "ZUM SCHLIESSEN KLICKEN", Rect2(0, 812, 1600, 44), 24, Kit.WHITE, Kit.Draft.title, true)

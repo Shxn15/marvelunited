@@ -253,6 +253,11 @@ func open_online() -> void:
 	lobby.setup()
 
 
+func play_future_past() -> void:
+	selection.enter_mode("days_of_future_past", "nimrod")
+	leave()
+
+
 func play_horsemen(prelude: bool) -> void:
 	selection.enter_mode("prelude" if prelude else "survival", "horsemen" if prelude else "apocalypse")
 	leave()

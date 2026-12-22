@@ -161,6 +161,15 @@ func refresh(summary: Dictionary) -> void:
 		portrait.queue_redraw()
 		_actor_title.text = _game.villain.name.to_upper()
 		_actor_title.add_theme_font_size_override("font_size",TableStyle.fit(_actor_title.text,HudSkin.heading,20,85))
+	if _game.sentinels and not _game.sentinels.challenge:
+		var actor := "sentinels" if _game.hunting() else _game.villain.id
+		if portrait.actor_id != actor:
+			portrait.actor_id = actor
+			portrait.photo = TableStyle.portrait(actor)
+			portrait.queue_redraw()
+		_actor_title.text = "SENTINELS" if _game.hunting() else _game.villain.name.to_upper()
+		_actor_title.add_theme_font_size_override("font_size",TableStyle.fit(_actor_title.text,HudSkin.heading,20,85))
+		_deck.tooltip_text = "Nimrod wartet auf den letzten Sentinel." if _game.hunting() else "Verbleibende Masterplankarten / Gesamtzahl"
 	portrait.tooltip_text = summary.overview
 	_life.text = summary.life
 	_deck.text = summary.master_count

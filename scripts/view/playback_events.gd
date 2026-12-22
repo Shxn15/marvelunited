@@ -108,11 +108,12 @@ func _counter(e: Dictionary) -> void:
 func _advance_plot(e: Dictionary) -> void:
 	var dashboard := board._core
 	var v := game.villain
-	_show(v.plot_name + "  +%d" % (e.to - e.from), null,
+	_show(v.plot_name + "  %+d" % (e.to - e.from), null,
 		"%d  →  %d von %d" % [e.from, e.to, v.plot_max], true, "SCHURKENPLAN")
 	if dashboard.plot_cube:
 		var step := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		for value in range(e.from + 1,e.to + 1):
+		var direction := 1 if e.to > e.from else -1
+		for value in range(e.from + direction, e.to + direction, direction):
 			var dest := dashboard.plot_positions[value]
 			step.tween_property(dashboard.plot_cube,"position",dest + Vector3.UP*0.16,0.19)
 			step.tween_property(dashboard.plot_cube,"position",dest,0.10)

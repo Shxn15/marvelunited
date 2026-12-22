@@ -15,7 +15,7 @@ signal log_added(text: String)
 signal game_ended(won: bool, reason: String)
 signal villain_card_played(card: MasterPlanCard)
 
-enum Phase { SETUP, VILLAIN, HERO_PLAY, HERO_ACTIONS, GAME_OVER }
+enum Phase { SETUP, VILLAIN, HERO_PLAY, HERO_ACTIONS, GAME_OVER, SENTINEL }
 
 var db: ContentDB
 var effects: EffectLibrary
@@ -24,6 +24,7 @@ var scenario: Dictionary = {}
 var heroes: Array = []      # HeroState, in Zugreihenfolge
 var locations: Array = []   # LocationState, Index steigt im Uhrzeigersinn
 var villain: VillainState
+var sentinels: SentinelProtocol
 var six: SixEncounter
 var riders: Variant
 var prelude: Variant
@@ -198,7 +199,24 @@ func companions_at(index: int) -> Array:
 	return villain.behaviour.companions(self).filter(func(c: VillainCompanion) -> bool: return c.location == index and c.health > 0)
 
 
+func hunting() -> bool:
+	return sentinels != null and sentinels.challenge == 0 and not villain.in_play
+
+
+## Basic attacks and board placement include hunters. Villain-specific effects
+## deliberately use companions_at instead.
+func board_companions() -> Array:
+	var figures := villain.behaviour.companions(self)
+	return figures + sentinels.units if sentinels else figures
+
+
+func figures_at(index: int) -> Array:
+	return board_companions().filter(func(c: VillainCompanion) -> bool: return c.location == index and c.health > 0)
+
+
 func can_damage_companion(c: VillainCompanion) -> bool:
+	if sentinels and c in sentinels.units:
+		return c.health > 0 and sentinels.vulnerable(self)
 	return c.health > 0 and VillainPlan.can_take_damage(villain_damageable, villain, locations, crisis_tokens) \
 		and villain.behaviour.companion_damageable(self, c)
 

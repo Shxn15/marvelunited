@@ -118,7 +118,9 @@ func _light(angles: Vector3, color: Color, energy: float, shadows: bool) -> Dire
 
 
 func _build_core() -> void:
-	if game.riders or game.prelude:
+	if game.sentinels and not game.sentinels.challenge:
+		_core = load("res://scripts/view/sentinels/dashboard.gd").new()
+	elif game.riders or game.prelude:
 		_core = load("res://scripts/view/horsemen/dashboard.gd").new()
 	elif game.six:
 		_core = load("res://scripts/view/six_dashboard.gd").new()
@@ -162,7 +164,7 @@ func _show_location(idx: int) -> void:
 	villain_puck.visible = _villain_visible(idx)
 	for id in rider_pucks:
 		rider_pucks[id].visible = game.riders.pawns.has(id) and (idx == -1 or game.riders.pawns[id] == idx)
-	for c: VillainCompanion in game.villain.behaviour.companions(game):
+	for c: VillainCompanion in game.board_companions():
 		if companion_pucks.has(c.id):
 			companion_pucks[c.id].visible = c.health > 0 and (idx == -1 or c.location == idx)
 	for id in six_pucks:
@@ -211,7 +213,7 @@ func _rider_at(pixel: Vector2) -> String:
 
 
 func _companion_at(pixel: Vector2) -> String:
-	for c: VillainCompanion in game.companions_at(game.active_hero().location):
+	for c: VillainCompanion in game.figures_at(game.active_hero().location):
 		if companion_pucks.has(c.id) and _over_puck(pixel, companion_pucks[c.id]):
 			return c.id
 	return ""

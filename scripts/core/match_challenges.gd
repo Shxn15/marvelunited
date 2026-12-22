@@ -35,6 +35,10 @@ func prepare_deck(h: HeroState) -> void:
 
 
 func setup(g: GameController) -> void:
+	var number := int(g.scenario.get("challenges", {}).get("sentinel", 0))
+	if g.sentinels == null and number in [1, 2, 3]:
+		g.sentinels = SentinelProtocol.new()
+		g.sentinels.setup(g, [SentinelProtocol.CHALLENGE_HP[number - 1]], number)
 	if secret:
 		for i in [g.villain.location] + g.neighbors(g.heroes.front().location):
 			var tile: LocationState = g.locations[i]

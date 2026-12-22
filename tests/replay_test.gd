@@ -16,7 +16,7 @@ const MAX_STEPS := 4000
 ## Releases after the original roster, in the order they were added. A release's games
 ## play after all earlier ones, with the heroes and locations available at that point,
 ## so adding a release leaves every earlier digest as it was.
-const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class", "X-Force", "Phoenix Five"]
+const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class", "X-Force", "Phoenix Five", "Days of Future Past"]
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 ## Games of earlier releases were recorded before this set's locations existed; effects
 ## that offer every location in the database (e.g. the Pyramid exchange) must not see them.
@@ -93,7 +93,8 @@ func _play_all() -> PackedStringArray:
 		# Preserve the roster which was available for that release.
 		var complete_roster := db.heroes
 		var all_locations := _hide_later_locations(db, release)
-		if db.villains[villain_id].get("mode") == "score":
+		# Magik also recruits from every available hero, including in the Gauntlet.
+		if db.villains[villain_id].get("mode") == "score" or release >= RELEASES.find("Phoenix Five") + 1:
 			db.heroes = complete_roster.duplicate()
 			for id in complete_roster:
 				if _release(complete_roster[id]) > release:
@@ -137,10 +138,11 @@ func _play_all() -> PackedStringArray:
 		# recorded with all sets up through X-Men Blue Team.
 		var all_heroes := db.heroes
 		var all_locations := _hide_later_locations(db, release)
-		if entry[1] == Campaign.FINAL_OPPONENT:
+		if entry[1] == Campaign.FINAL_OPPONENT or release >= RELEASES.find("Phoenix Five") + 1:
+			var roster_limit := RELEASES.find("X-Men Blue Team") + 1 if entry[1] == Campaign.FINAL_OPPONENT else release
 			db.heroes = all_heroes.duplicate()
 			for id in all_heroes:
-				if _release(all_heroes[id]) > RELEASES.find("X-Men Blue Team") + 1:
+				if _release(all_heroes[id]) > roster_limit:
 					db.heroes.erase(id)
 		for s in 3:
 			db.scenario = original.duplicate(true)

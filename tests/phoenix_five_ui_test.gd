@@ -38,7 +38,7 @@ func _run() -> void:
 	main_menu._campaigns()
 	await process_frame
 	var campaigns: Control = main_menu.get_node("CampaignScreen")
-	assert(campaigns._row.get_child_count() == 5)
+	assert(campaigns._row.get_child_count() == 6)
 	campaigns.find_child("CyclopsPhoenixStart", true, false).pressed.emit()
 	await process_frame
 	var screen: Control = menu.get_node("PhoenixMenu")

@@ -36,7 +36,10 @@ func _run() -> void:
 	menu._campaigns()
 	var campaign: Control = menu.get_node("CampaignScreen")
 	await create_timer(0.7).timeout
-	assert(campaign._page.find_children("*", "Button", true, false).size() == 8)
+	assert(campaign._page.find_children("*", "Button", true, false).size() == 9)
+	campaign._page.find_child("Later",true,false).pressed.emit()
+	await create_timer(0.5).timeout
+	assert(campaign._strip.scroll_horizontal == 768)
 	campaign._page.find_child("DeadpoolStart",true,false).pressed.emit()
 	await create_timer(0.45).timeout
 	assert(s._mode == "score" and s._villain == "deadpool")

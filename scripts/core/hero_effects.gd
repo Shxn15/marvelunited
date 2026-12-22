@@ -41,6 +41,7 @@ const HERO_RULES := [
 	preload("res://scripts/core/heroes/jubilee.gd"),
 	preload("res://scripts/core/heroes/juggernaut_hero.gd"),
 	preload("res://scripts/core/heroes/korg.gd"),
+	preload("res://scripts/core/heroes/logan.gd"),
 	preload("res://scripts/core/heroes/luke_cage.gd"),
 	preload("res://scripts/core/heroes/mantis.gd"),
 	preload("res://scripts/core/heroes/marvel_girl.gd"),

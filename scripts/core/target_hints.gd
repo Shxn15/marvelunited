@@ -9,7 +9,7 @@ extends RefCounted
 const ActionRules := preload("res://scripts/core/action_rules.gd")
 ## Target kinds per symbol, for filtering descriptions.
 const FOR_SYMBOL := {
-	Sym.ATTACK: ["thug", "villain", "henchman", "threat", "crisis"],
+	Sym.ATTACK: ["thug", "villain", "sentinel", "henchman", "threat", "crisis"],
 	Sym.HEROIC: ["civilian", "henchman", "threat", "hostage", "crisis"],
 }
 const KINDS := {
@@ -57,6 +57,8 @@ static func _targets(g: GameController, actions: Array, loc: LocationState) -> A
 	var kinds := []
 	for action in actions:
 		var kind: String = KINDS.get(action.kind, "")
+		if action.kind == "attack_companion" and g.sentinels and g.sentinels.units.any(func(u): return u.id == action.id):
+			kind = "sentinel"
 		if action.kind == "threat" and int(action.get("location", loc.index)) == loc.index:
 			kind = "henchman" if loc.threat != null and loc.threat.henchman else "threat"
 		if action.kind == "attack_villain" and int(action.get("location", loc.index)) != loc.index:
@@ -69,7 +71,7 @@ static func _targets(g: GameController, actions: Array, loc: LocationState) -> A
 ## Readable list, e.g. "Central Park (1 Bewegung): Handlanger, Zivilist". With a
 ## symbol, only the targets that symbol can use (a wild uses all of them).
 static func describe(g: GameController, hints: Dictionary, symbol := "", skip_home := true) -> PackedStringArray:
-	var names := {"thug": "Handlanger", "civilian": "Zivilist", "villain": g.villain.name,
+	var names := {"thug": "Handlanger", "civilian": "Zivilist", "villain": g.villain.name, "sentinel": "Sentinel",
 		"henchman": "Scherge", "threat": "Bedrohung", "crisis": "Krise", "hostage": "Entführter"}
 	var lines := PackedStringArray()
 	for index in hints:
