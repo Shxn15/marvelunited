@@ -43,21 +43,22 @@ func _process(delta: float) -> void:
 	frame_passed.emit()
 
 
-func _delay(seconds: float) -> void:
+## A cue that runs along with the game (ActionLanes) has its own tempo.
+func _delay(seconds: float, cue := {}) -> void:
 	var remaining := seconds
 	while remaining > 0.0 and not skipping:
 		await frame_passed
-		remaining -= get_process_delta_time()
+		remaining -= get_process_delta_time() * float(cue.get("tempo", 1.0))
 
 
-func _play(tween: Tween) -> void:
+func _play(tween: Tween, cue := {}) -> void:
 	# Seek the current animation to its exact end, including landing callbacks.
 	# Killing it on Space would leave hidden markers or a half-turned card.
 	tween.pause()
 	while tween.is_valid():
 		if not skipping:
 			await frame_passed
-		if not tween.custom_step(60.0 if skipping else get_process_delta_time()):
+		if not tween.custom_step(60.0 if skipping else get_process_delta_time() * float(cue.get("tempo", 1.0))):
 			break
 	tween.kill()
 
@@ -262,8 +263,9 @@ func _celebrate(e: Dictionary) -> void:
 			mission = m
 	var party := MissionCelebration.new()
 	party.name = "MissionCelebration"
+	party.passive = e.get("along", false)
 	hud._root.add_child(party)
-	party.celebrate(mission, MissionRules.reward_text(game, game.missions_completed),
+	party.celebrate(mission, MissionRules.reward_text(game, e.get("number", game.missions_completed)),
 		HudDisplay.MISSION_COLORS.get(e.token, TableStyle.GOLD), MissionDashboard.TOKENS.get(e.token))
 	while is_instance_valid(party) and not party.finished() and not skipping:
 		await frame_passed

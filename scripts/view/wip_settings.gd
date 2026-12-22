@@ -1,8 +1,9 @@
 class_name WipSettings
 extends RefCounted
-## Experimental improvements of the game feel ("WIP-Einstellungen"). Each one can be
-## switched off on its own; the ones in OPT_IN start switched off. The choice is saved
-## in user://wip_settings.cfg. Views ask
+## Experimental improvements of the game feel. Each one can be switched off on its own; the
+## ones in OPT_IN start switched off. FEATURES are the play aids (settings page
+## "Spielhilfen"), FEEL is how cards, figures and actions feel (page "WIP-Einstellungen").
+## The choice is saved in user://wip_settings.cfg. Views ask
 ## enabled(key) at the moment they act, so a change applies without a restart.
 ## Tests call use_defaults() so that a player's saved choice never reaches them.
 ## A retired key (such as "turn_indicator", which once switched the hand-over click,
@@ -32,6 +33,7 @@ const BAM_BLOW := "bam_blow"
 const OVERFLOW := "overflow_callout"
 const SUMMARY := "match_summary"
 const FAN := "comic_hand"
+const ACTION_FLOW := "action_flow"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -40,12 +42,18 @@ const PLAY_OFF := "off"
 const PLAY_MODES := [PLAY_FULL, PLAY_FAST, PLAY_OFF]
 const PLAY_MODE_LABELS := {PLAY_FULL: "Voll", PLAY_FAST: "Schnell", PLAY_OFF: "Aus"}
 
-## In the order of the improvement list; the label is shown in both menus.
+## The feel of cards, figures and actions, in the order of the settings page.
+const FEEL := [
+	{"key": ACTION_FLOW, "label": "Aktionen ohne Wartezeit",
+		"hint": "Sofort weiterklicken, die letzte Animation läuft dabei zu Ende."},
+]
+
+## In the order of the improvement list.
 const FEATURES := [
 	{"key": DISCARD, "label": "Abwurf-Modus bei Schaden",
 		"hint": "Rote Kartenhand, deutlicher Hinweis zum getroffenen Helden, Zähler und K.O.-Warnung."},
 	{"key": PLAY_ANIMATION, "label": "Ausspielanimation",
-		"hint": "Karte und Symbole fliegen sichtbar. Ein Klick überspringt alle Animationen."},
+		"hint": "Karte und Symbole fliegen sichtbar. Voll, schnell oder gar nicht."},
 	{"key": COUNTDOWN, "label": "Countdown bis zum Schurkenzug",
 		"hint": "Leuchtpunkte an der Storyline. Der letzte pulsiert."},
 	{"key": HAND_PREVIEW, "label": "Vorschau beim Zeigen auf Handkarten",
@@ -103,7 +111,7 @@ static var _loaded := false
 
 static func defaults() -> Dictionary:
 	var values := {}
-	for feature in FEATURES:
+	for feature: Dictionary in FEATURES + FEEL:
 		values[feature.key] = feature.key not in OPT_IN
 	values[PLAY_ANIMATION] = PLAY_FULL
 	return values
@@ -141,9 +149,9 @@ static func set_play_mode(mode: String) -> void:
 	_changed(PLAY_ANIMATION)
 
 
-static func set_all(on: bool) -> void:
+static func set_all(on: bool, features := FEATURES + FEEL) -> void:
 	_ensure_loaded()
-	for feature in FEATURES:
+	for feature: Dictionary in features:
 		_values[feature.key] = on if feature.key != PLAY_ANIMATION else (PLAY_FULL if on else PLAY_OFF)
 	_changed("")
 
@@ -154,7 +162,7 @@ static func use_defaults(on := true) -> void:
 	_loaded = true
 	_values = defaults()
 	if not on:
-		for feature in FEATURES:
+		for feature: Dictionary in FEATURES + FEEL:
 			_values[feature.key] = false if feature.key != PLAY_ANIMATION else PLAY_OFF
 
 

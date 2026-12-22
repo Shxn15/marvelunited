@@ -33,6 +33,8 @@ var resume_requested := false
 var sound_volume := 0.35
 var _sounds: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
+## Enough for several actions at once, so that none cuts off the sound of another.
+const VOICES := 10
 var _voice := 0
 var _punches: Array[AudioStream] = []
 var _last_punch := -1
@@ -58,7 +60,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	preload("res://scripts/view/display_preferences.gd").restore(get_tree().root)
-	for i in 4:
+	for i in VOICES:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
 		_players.append(player)

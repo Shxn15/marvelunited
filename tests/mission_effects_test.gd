@@ -145,6 +145,9 @@ func _rescues() -> void:
 
 
 func run() -> void:
+	# Each effect on its own, the rules wait for it (action_flow_test.gd has them side by side).
+	WipSettings.use_defaults()
+	WipSettings.set_enabled(WipSettings.ACTION_FLOW, false)
 	Engine.time_scale = 3
 	preload("res://tests/base_match.gd").prepare(root)
 	root.get_node("ReleaseSession").restart_training = true

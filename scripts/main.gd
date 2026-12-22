@@ -171,6 +171,9 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		music.set_map(str(db.scenario.get("map", board.map_def.get("music", "Standard"))))
 	game.changed.connect(_refresh)
 	game.changed.connect(_autosave)
+	game.interrupted.connect(playback.finish_lanes)
+	board.waits = playback.lanes.later
+	_set_flow()
 	board.action_preview.connect(hud.dock.set_preview)
 	hud.hand_preview_changed.connect(board.set_preview_actions)
 	board.location_clicked.connect(_on_location_clicked)
@@ -178,7 +181,9 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	board.threat_hovered.connect(hud.hover_threat)
 	board.location_unhovered.connect(hud.hide_location)
 	_apply_margins()
-	hud.park_changed.connect(board.set_park)
+	hud.park_changed.connect(func(enabled: bool) -> void:
+		playback.finish_lanes()
+		board.set_park(enabled))
 	hud.traffic_changed.connect(board.set_traffic_enabled)
 	board.set_traffic_enabled(hud.traffic_enabled)
 	board.set_park(hud.park_enabled)
@@ -242,12 +247,21 @@ func _apply_margins() -> void:
 	board.screen_margin_bottom = m["bottom"]
 
 
+## WIP "Aktionen ohne Wartezeit": the hero's next action does not wait for the animation of
+## the last one. Never in the replay viewer.
+func _set_flow() -> void:
+	game.flowing = animate_turns and not watching and WipSettings.enabled(WipSettings.ACTION_FLOW)
+	if not game.flowing:
+		playback.finish_lanes()
+
+
 ## A switched WIP improvement shows at once; during an animation at its end.
 func _on_wip_changed(_key: String) -> void:
 	if game == null:
 		return
 	_apply_margins()
 	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
+	_set_flow()
 	_tv.view.invalidate()
 	if not game.undo_enabled:
 		game.undo_stack.clear()

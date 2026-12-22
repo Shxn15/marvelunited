@@ -8,7 +8,7 @@ const TEST_PATH := "user://wip_settings_test.cfg"
 
 func _check_texts() -> void:
 	assert(not _readable("Wähle", false), "The kerning check must notice a known broken pair.")
-	for feature in WipSettings.FEATURES:
+	for feature: Dictionary in WipSettings.FEATURES + WipSettings.FEEL:
 		assert(_readable(feature.label) and _readable(feature.hint))
 	var db := ContentDB.new()
 	db.load_all()
@@ -32,7 +32,7 @@ func _check_texts() -> void:
 func _check_settings() -> void:
 	assert(not WipSettings.persist, "Scripted runs must never write the player's choice.")
 	WipSettings.use_defaults()
-	for feature in WipSettings.FEATURES:
+	for feature: Dictionary in WipSettings.FEATURES + WipSettings.FEEL:
 		assert(WipSettings.enabled(feature.key) == (feature.key not in WipSettings.OPT_IN))
 	assert(WipSettings.OPT_IN == [WipSettings.FAN, WipSettings.TURN_FRAME, WipSettings.TURN_PLATE])
 	assert(WipSettings.play_mode() == WipSettings.PLAY_FULL)
@@ -70,7 +70,7 @@ func _check_settings() -> void:
 	assert(not loaded[WipSettings.UNDO] and not loaded.has("turn_indicator"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 	WipSettings.use_defaults(false)
-	for feature in WipSettings.FEATURES:
+	for feature: Dictionary in WipSettings.FEATURES + WipSettings.FEEL:
 		assert(not WipSettings.enabled(feature.key))
 	WipSettings.use_defaults()
 
@@ -100,6 +100,20 @@ func _check_menus() -> void:
 	(screen.find_child("AllOn", true, false) as Button).pressed.emit()
 	assert(WipSettings.enabled(WipSettings.COUNTDOWN) and WipSettings.play_mode() == WipSettings.PLAY_FULL)
 	assert(countdown.button_pressed and speeds[0].button_pressed)
+	# The feel of cards, figures and actions has its own page; its "ALLE AUS" stays there.
+	screen.open_tab(5)
+	await process_frame
+	switches = screen.find_children("Aid_*", "Button", true, false)
+	assert(switches.size() == WipSettings.FEEL.size())
+	for s: Button in switches:
+		assert(s.button_pressed)
+	assert(g.flowing == main.animate_turns)
+	(screen.find_child("AllOff", true, false) as Button).pressed.emit()
+	for feature: Dictionary in WipSettings.FEEL:
+		assert(not WipSettings.enabled(feature.key))
+	assert(WipSettings.enabled(WipSettings.COUNTDOWN) and WipSettings.play_mode() == WipSettings.PLAY_FULL)
+	switches[0].button_pressed = true
+	assert(WipSettings.enabled(WipSettings.FEEL[0].key))
 	screen.queue_free()
 	await process_frame
 	WipSettings.use_defaults()
@@ -175,13 +189,18 @@ func _check_play_animation() -> void:
 	# Nothing new, nothing flies: a refresh alone starts no flight.
 	hud.refresh()
 	assert(hud.flights._flights.size() == expected)
-	# A click lands every flight and still reaches its target.
+	# The flights go on next to a click. Without "Aktionen ohne Wartezeit" the click lands
+	# every one of them, and it still reaches its target.
 	assert(not hud._log_panel.visible)
 	_click(bar.log_button.get_global_rect().get_center())
 	await process_frame
-	assert(not hud.flights.busy() and bar.landing == 0 and bar.strip_numbered(number).modulate.a == 1.0)
-	assert(hud._log_panel.visible)
+	assert(hud.flights._flights.size() == expected and bar.landing == number and hud._log_panel.visible)
+	WipSettings.set_enabled(WipSettings.ACTION_FLOW, false)
 	_click(bar.log_button.get_global_rect().get_center())
+	await process_frame
+	assert(not hud.flights.busy() and bar.landing == 0 and bar.strip_numbered(number).modulate.a == 1.0)
+	assert(not hud._log_panel.visible)
+	WipSettings.set_enabled(WipSettings.ACTION_FLOW, true)
 	# A face-down card flies with its back.
 	var entry: Dictionary = g.storyline.back()
 	entry["facedown"] = true

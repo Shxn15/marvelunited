@@ -5,6 +5,9 @@ extends BoardControls
 ## extends this layer with the table itself.
 
 
+var _clicks := ClickGuard.new()
+
+
 ## Centre of location `i` on the table; BoardView.
 func location_position(_i: int) -> Vector3:
 	return Vector3.ZERO
@@ -253,11 +256,11 @@ func _release(pos: Vector2) -> void:
 	if not companion.is_empty():
 		for action in game.get_actions():
 			if action.kind == "attack_companion" and action.id == companion:
-				game.perform(action)
+				_perform_once(action, companion)
 				return
 	var rider := _rider_at(pos)
 	if not rider.is_empty() and game._pool_has(Sym.ATTACK):
-		game.perform({"kind":"attack_rider","id":rider,"symbol":Sym.ATTACK})
+		_perform_once({"kind":"attack_rider","id":rider,"symbol":Sym.ATTACK}, rider)
 		return
 	for id in six_pucks:
 		if _over_puck(pos, six_pucks[id]):
@@ -268,11 +271,15 @@ func _release(pos: Vector2) -> void:
 	if _over_puck(pos,villain_puck):
 		for action in game.get_actions():
 			if action.kind in ["attack_villain", "heroic_hit"]:
-				game.perform(action)
+				_perform_once(action, "villain")
 				return
 	if idx == hero.location:
 		var tile: LocationView = location_views[idx]
 		var point := world_point(pos, 0.09)
+		if tile.gap_at(world_point(pos, LocationView.TOKEN_Y)) or (tile.card_held and not tile.shows_threat(loc) and tile.over_threat(point)):
+			# The token was taken or the threat beaten a moment ago; the click is not for
+			# what the table shows there next.
+			return
 		var kind := "clear_crisis" if tile.over_crisis(point) else "threat" if tile.over_threat(point) else ""
 		if kind == "threat" and loc.hidden_threat:
 			kind = "reveal_threat"
@@ -282,6 +289,12 @@ func _release(pos: Vector2) -> void:
 			return
 	if not carried and game.pending.is_empty():
 		_focus_calm_click(pos, idx)
+
+
+## An enemy that stays after the hit is not hit twice by a double click.
+func _perform_once(action: Dictionary, target: String) -> void:
+	if not game.flowing or not _clicks.repeats(target):
+		game.perform(action)
 
 
 ## A normal click selects an orbit center, without changing zoom or hiding cards.

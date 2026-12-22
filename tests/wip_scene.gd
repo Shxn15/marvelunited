@@ -108,12 +108,13 @@ func _start_paced(villain := "ultron") -> void:
 	g = main.game
 	await _settle()
 
+## Until everything is shown, also what runs along with the game (ActionFlow).
 func _settle() -> void:
 	for frame in 900:
-		if not g.waiting:
+		if not g.waiting and not g.flow_open:
 			break
 		await process_frame
-	assert(not g.waiting)
+	assert(not g.waiting and not g.flow_open)
 	hud.banner.finish()
 
 func _callout() -> OverflowCallout:

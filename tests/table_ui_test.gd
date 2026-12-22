@@ -181,6 +181,8 @@ func _combat() -> void:
 
 func run() -> void:
 	WipSettings.use_defaults()
+	# The rules wait for each strike here; action_flow_test.gd has the way without waiting.
+	WipSettings.set_enabled(WipSettings.ACTION_FLOW, false)
 	root.size = Vector2i(1600, 900)
 	Fixture.prepare(root)
 	root.get_node("ReleaseSession").restart_ids = ["captain_america", "iron_man"]

@@ -129,14 +129,20 @@ func _process(delta: float) -> void:
 	_clock += delta
 	_pump()
 	# WEITER waits until the staged part (e.g. Ultron's turn) has played out.
-	_next.disabled = game.is_busy() or not _pending.is_empty()
-	if _advance_at >= 0.0 and _clock >= _advance_at and not game.is_busy():
+	_next.disabled = _busy() or not _pending.is_empty()
+	if _advance_at >= 0.0 and _clock >= _advance_at and not _busy():
 		advance()
+
+
+## The match decides or still shows something: also what runs along with it (ActionFlow),
+## because staging the next part would end that at once.
+func _busy() -> bool:
+	return game.is_busy() or game.flow_open
 
 
 ## Issues the staged commands one by one while the match is idle.
 func _pump() -> void:
-	while not _pending.is_empty() and not game.is_busy() and not game.game_over:
+	while not _pending.is_empty() and not _busy() and not game.game_over:
 		var command: Dictionary = _pending.pop_front()
 		if command.kind == "_ensure":
 			_ensure(command.ensure)

@@ -20,7 +20,7 @@ func _settle() -> void:
 			scene.playback.skipping = true
 		elif not g.pending.is_empty():
 			g.resolve_choice(0)
-		elif not scene.playback.running:
+		elif not scene.playback.running and not g.flow_open:
 			return
 	assert(false, "Wiedergabe hängt")
 

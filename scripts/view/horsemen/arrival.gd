@@ -48,17 +48,19 @@ static func play(stage: Node, e: Dictionary) -> void:
 
 
 static func hit(stage: Node, e: Dictionary) -> void:
-	if stage.skipping:
+	if stage.skipping and not e.get("along", false):
 		return
 	var pawn: Puck = stage.board.rider_pucks[e.id]
 	var angle := pawn.rotation.z
 	pawn.visible = true
 	pawn.get_node("RiderLife").text = str(e.health)
+	stage._note(e,"landed")
 	var t := stage.create_tween()
 	t.tween_property(pawn,"rotation:z",angle+0.21,0.085)
 	t.tween_property(pawn,"rotation:z",angle,0.21).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if e.cleared:
 		t.tween_property(pawn,"scale",Vector3.ONE*0.025,0.18)
-	await stage._play(t)
+	await stage._play(t, e)
 	pawn.rotation.z = angle
 	pawn.visible = not e.cleared
+	stage._note(e,"gone")

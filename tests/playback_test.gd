@@ -21,6 +21,10 @@ func _finish_animation() -> void:
 
 
 func run() -> void:
+	# One animation after the other, the rules wait for each: the behaviour without WIP
+	# "Aktionen ohne Wartezeit" (that one is in action_flow_test.gd).
+	WipSettings.use_defaults()
+	WipSettings.set_enabled(WipSettings.ACTION_FLOW, false)
 	preload("res://tests/base_match.gd").prepare(root)
 	Engine.time_scale = 15
 	scene = load("res://scenes/main.tscn").instantiate()

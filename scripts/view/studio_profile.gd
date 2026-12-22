@@ -40,6 +40,15 @@ extends Resource
 @export_range(4, 30, 0.5) var aufbau_hoehe: float = 12.0
 ## How much farther away the camera starts: 0 stands still.
 @export_range(0, 0.3, 0.01) var aufbau_kamera: float = 0.06
+@export_group("Aktionen ohne Wartezeit")
+## How much faster an animation runs while the next one waits for the same figure or token.
+@export_range(1.0, 3.0, 0.05) var fluss_tempo: float = 1.6
+## Taken tokens leave a gap for this long, so that the next click hits what is seen there.
+@export_range(0.1, 1.5, 0.05, "suffix:s") var reihe_pause: float = 0.45
+## The remaining tokens closing up afterwards.
+@export_range(0.05, 0.6, 0.01, "suffix:s") var reihe_dauer: float = 0.17
+## A second click on the same enemy within this time counts as a double click, not as a new attack.
+@export_range(0, 0.6, 0.01, "suffix:s") var doppelklick_sperre: float = 0.2
 @export_group("Figuren")
 ## Walking to a neighbouring location, take-off to rest; longer ways take a little longer.
 @export_range(0.2, 1.2, 0.02, "suffix:s") var laufen_dauer: float = 0.46

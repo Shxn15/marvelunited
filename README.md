@@ -174,10 +174,16 @@ Ant-Man, Black Widow, Captain America, Captain Marvel, Hulk, Iron Man und Wasp b
 
 ### WIP-Einstellungen (Spielgefühl)
 
-Die experimentellen Verbesserungen lassen sich einzeln schalten: im Spiel und im Hauptmenü unter **Einstellungen → Spielhilfen**. Standardmäßig sind sie an; nur Leuchtrahmen, Namensschild und die Kartenhand im Comic-Stil schaltest du bei Bedarf selbst ein. Aus bedeutet das bisherige Verhalten. Die Auswahl wird lokal gespeichert (`user://wip_settings.cfg`) und gilt sofort. Die Spielregeln ändern sich nicht. Dauer, Unschärfe und Stärke der neuen Animationen stehen gemeinsam in `design/studio.tres` und lassen sich in MU Studio live verstellen.
+Die experimentellen Verbesserungen lassen sich einzeln schalten, im Spiel und im Hauptmenü unter **Einstellungen**: das Gefühl von Karten, Figuren und Aktionen im Reiter **WIP-Einstellungen**, die Hinweise und Hilfen im Reiter **Spielhilfen**. Standardmäßig sind sie an; nur Leuchtrahmen, Namensschild und die Kartenhand im Comic-Stil schaltest du bei Bedarf selbst ein. Aus bedeutet das bisherige Verhalten. Die Auswahl wird lokal gespeichert (`user://wip_settings.cfg`) und gilt sofort. Die Spielregeln ändern sich nicht. Dauer, Unschärfe und Stärke der neuen Animationen stehen gemeinsam in `design/studio.tres` und lassen sich in MU Studio live verstellen.
+
+**WIP-Einstellungen** – Karten, Figuren und Aktionen wie echtes Spielmaterial:
+
+- **Aktionen ohne Wartezeit:** Der Spielstand ändert sich sofort, die Animation läuft hinterher, und du kannst schon die nächste Aktion anklicken. Was nichts miteinander zu tun hat, läuft gleichzeitig; dieselbe Figur oder Karte kommt zügig nacheinander dran, nichts wird abgeschnitten. Getroffene Steine leuchten golden, bis ihr Treffer kommt, und die übrigen rücken erst danach auf. Ein zweiter Klick auf denselben Gegner zählt in den ersten 0,2 Sekunden als Doppelklick und löst nichts aus. Gewartet wird bei Entscheidungen, am Zugende, beim Schurkenzug und beim letzten Treffer. Aus: Erst läuft jede Animation zu Ende, dann geht es weiter.
+
+**Spielhilfen** – Hinweise, Vorschau und die großen Momente:
 
 1. **Abwurf-Modus bei Schaden:** Die Hand fährt hoch und wird rot, das Brett dunkler. Ein Hinweis nennt den Helden mit Porträt, zählt „Abwurf 1 von 2“, zeigt die nächsten getroffenen Helden und warnt vor einem K.O. (mit der K.O.-Folge des Schurken aus `ko_text`). Die Karte fliegt unter das Deck; am Helden gibt es einen Comic-Treffer.
-2. **Ausspielanimation (Voll/Schnell/Aus):** Die Karte fliegt in die Storyline, ihre Symbole und die geteilten der vorherigen Karte fliegen zu den Aktionen. Ein Klick oder eine Taste überspringt alles; der Klick wirkt trotzdem.
+2. **Ausspielanimation (Voll/Schnell/Aus):** Die Karte fliegt in die Storyline, ihre Symbole und die geteilten der vorherigen Karte fliegen zu den Aktionen. Du kannst dabei schon weiterklicken; ohne „Aktionen ohne Wartezeit“ beendet der Klick den Flug und wirkt trotzdem.
 3. **Countdown:** Leuchtpunkte unter „Storyline“ zählen die Heldenkarten bis zum Schurkenzug.
 4. **Vorschau auf Handkarten:** Beim Zeigen auf eine Karte nennt das Aktionsfeld die Symbole (eigene und geteilte), das Brett markiert die Ziele.
 5. **Gültige Ziele:** Orte, an denen ein übriger Angriff oder eine Heldentat nach Bewegung ein Ziel hat, leuchten orange.
@@ -303,6 +309,7 @@ scripts/view/            <- Darstellung
   mission_dashboard.gd   Schurkenkarte, Missionsfortschritt und Belohnungen
   mission_effects.gd     Rettungsflug, Lichtspur und Abschluss der Missionskarten
   board_playback.gd      Schurkenzug und Markerflüge in der Reihenfolge der Regelschritte
+  playback_actions.gd    Schläge, Rettungen und Symbole der Helden
   master_plan_view.gd    Aufdecken, Leuchtkonturen und Schritterklärungen
   deck_tray.gd           Einklappbare Kartenstapel mit Restkartenanzeige
   comic_impact.gd        Rauchwelle, Landungen und BAM!-Effekte
@@ -461,7 +468,7 @@ Das Spiel startet mit einem Hauptmenü:
 
 **Galerie:** im Stil des Hauptmenüs, in Türkis. Oben wechselst du zwischen Helden und Schurken und suchst nach Namen, links filterst du nach Season (**Alle**, **Season 1**, **Season 2** mit den X-Men, **Season 3**; ein Charakter-JSON kann mit `"season"` eine andere nennen). Der Spot links zeigt die Figur unter dem Mauszeiger groß. Ein Klick öffnet die bekannten Reiter (Profil, Karten, Ausrüstung bzw. Masterplan, Gefahren, Dashboard, Aufbau). Die Karten kippen unter dem Mauszeiger mit Holo-Schimmer; Spezialkarten zeigen dabei ihren Text auf Deutsch wie im Spiel. Esc führt zurück.
 
-**Einstellungen:** ein Fenster mit fünf Reitern – Anzeige, Audio, Kamera, Spieltisch, Spielhilfen (die früheren WIP-Einstellungen). Änderungen gelten sofort, nur Fenstermodus und Auflösung warten auf **Übernehmen**. Im Spiel wirken Kamera- und Spieltisch-Einstellungen direkt aufs Brett.
+**Einstellungen:** ein Fenster mit sechs Reitern – Anzeige, Audio, Kamera, Spieltisch, Spielhilfen und WIP-Einstellungen. Änderungen gelten sofort, nur Fenstermodus und Auflösung warten auf **Übernehmen**. Im Spiel wirken Kamera- und Spieltisch-Einstellungen direkt aufs Brett.
 
 **Spielende:** Sieg oder Niederlage knallen als Comic-Titel ins Bild. Darunter zählen Dauer, Rettungen, Handlanger, Missionen, Schaden und K.O. hoch; die Karriere-Leiste füllt sich mit den gewonnenen XP (mit „Stufe aufgestiegen!“ und neuem Rang), gebrochene Rekorde bekommen einen Stempel und neue Erfolgsstufen werden gelistet. **Brett ansehen** blendet die Auswertung aus, solange die Taste gedrückt ist.
 

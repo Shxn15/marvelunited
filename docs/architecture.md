@@ -13,6 +13,7 @@ scripts/core/            rules engine, no rendering
   villain_turn.gd        master plan, villain movement, BAM!, threats, placement, overflow
   hero_turn.gd           hero turn: start, draw, playing a card, end of turn (hero hooks)
   hero_actions.gd        legal actions, costs and their resolution, location actions
+  action_flow.gd         WIP: which results of a hero's action the rules do not wait for
   hero_damage.gd         damage, protection, bodyguards, discards, K.O.
   mission_rules.gd       defeats, rescues, cleared threats, villain damage, missions
   rapid_attacks.gd       attacks clicked while an attack animation still runs
@@ -77,8 +78,12 @@ scripts/view/            presentation: board, HUD, menus, animations
   villain_markers.gd     tokens a villain's rules put on tiles and pawns (VillainBehaviour.board_markers)
   replay/                replay viewer: plays a recorded match (GameState.spectator locks input)
   menu/online_lobby.gd   prepared online lobby (no connection yet)
-  board_playback.gd      queues presentation cues and runs them in order (extends playback_events.gd)
-  playback_events.gd     one animation per cue: BAM!, placements, flights, rescues, missions
+  board_playback.gd      queues presentation cues and runs them in order (extends playback_actions.gd)
+  action_lanes.gd        WIP: plays results that run along with the game, side by side where they
+                         share no figure or card; click_guard.gd tells a double click from two
+  playback_actions.gd    one animation per cue of a hero's actions: strikes, rescues, symbols on
+                         threats, flights to the missions, the winning hit
+  playback_events.gd     one animation per cue of the villain's turn: BAM!, moves, placements
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights
   puck.gd                figure: model, hop, fall and getting up, pose(), knock(), settle()
   board_lens.gd          camera push and shake an animation adds to the player's own view
@@ -96,10 +101,11 @@ tools/                   run_tests.sh, check_code.py, menu preview generator, ch
 ```
 
 Large classes are layered by inheritance: each lower layer (`GameState`, `SelectionPanels`,
-`HeroRoster`, `HudDisplay`, `BoardControls`, `PlaybackStage`, `PlaybackEvents`) holds state
-and helpers and never calls the layer above it; the top file builds the nodes and wires input. Keep view files under
-600 lines by adding such a layer or a helper script instead of growing one file;
-`tools/check_code.py` fails above 600 lines and lists files above 540.
+`HeroRoster`, `HudDisplay`, `BoardControls`, `PlaybackStage`, `PlaybackEvents`,
+`PlaybackActions`) holds state and helpers and never calls the layer above it; the top
+file builds the nodes and wires input. Keep view files under 600 lines by adding such a
+layer or a helper script instead of growing one file; `tools/check_code.py` fails above
+600 lines and lists files above 540.
 
 The rule modules are static functions that receive the `GameController` as first
 argument. The controller keeps short delegates with the original names, so its public
@@ -141,6 +147,8 @@ Experimental improvements of the game feel are switched one by one in `WipSettin
 off, the old code path runs. A retired key is ignored in saved files and never reused.
 Their durations and strengths belong in `studio_profile.gd`, not in the view helpers.
 They never change rules, log texts or cues, so the replay test stays as it is.
+The settings window has two pages for them: `WipSettings.FEEL` (how cards, figures and
+actions feel, "WIP-Einstellungen") and `WipSettings.FEATURES` (hints and play aids).
 Their rule-side questions are read-only modules in `scripts/core` (preview, target hints,
 danger forecast, unused symbols, rewards); undo is the one exception that writes state:
 `GameController.perform()` takes a `StateSnapshot` only when the view set `undo_enabled`,
@@ -152,6 +160,20 @@ hero's turn banner waits for a hand-over click at the PC, but not while a phone 
 A moving hand or figure is presentation only: during the hero swap the new cards lie at
 their places for input from the start (`offset_transform_visual_only`), and a press ends
 the movement before the click is delivered.
+With `ACTION_FLOW` on, the results of a hero's own actions (`ActionFlow.KINDS`) do not stop the
+rules: the cue comes with `GameState.waiting` off, `ActionLanes` plays it and the next action
+is possible at once. A lane claims the figures and cards it moves; lanes without a common
+piece run side by side, the others one after the other in the order of the actions, and what
+something waits for runs faster (`fluss_tempo`), never cut off. `BoardView.sync()` still draws
+the resolved state; `BoardPlayback.rewind_all()` puts back what no lane has shown yet, and a
+lane notes what it has shown (`landed`, `lifted`, `gone`). A removed token stays as a glowing
+copy until it is hit, and its row closes up only then, so a click always reaches what is
+seen; a click on the gap does nothing. Figures go to a new place through `BoardView.seat()`,
+which lets a busy one follow later. A decision, the end of the turn, the villain, damage to a
+hero and the end of the match wait for everything that still runs (`ActionFlow.barrier()`).
+`GameState.interrupted` ends all lanes at once before the table jumps (undo, training, a
+replaced location). Only the view sets `GameState.flowing`, so bots, replays and saves see
+the blocking cues as before.
 Every animation ends exactly at rest, also when `skip_step()` seeks to its end in one step:
 `Puck.settle()` puts a figure at its place, `BoardLens.clear()` returns the camera. Slow
 motion is the tempo of one animation's own clock, never `Engine.time_scale`.
@@ -169,7 +191,8 @@ unless they set `main.animate_setup`.
 `tests/wip_flow_test.gd` (points 7-12, 18 and 19, partly with the real playback),
 `tests/impact_flow_test.gd` (points 13-17) and `tests/table_setup_test.gd` (point 20), both
 run through and skipped, check each improvement on and off in the scene, on the helpers of
-`tests/wip_scene.gd`. `tests/bam_hits_test.gd` compares the BAM! forecast with the damage
+`tests/wip_scene.gd`. `tests/action_flow_test.gd` covers the actions without waiting: nothing is
+hit or paid twice, and the table ends exactly as the rules say. `tests/bam_hits_test.gd` compares the BAM! forecast with the damage
 that follows, for every villain. New HUD texts avoid the bundled typeface's broken kerning
 pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 

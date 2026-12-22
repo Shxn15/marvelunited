@@ -5,9 +5,9 @@ static var studio_profile := preload("res://design/studio.tres")
 ## WIP "Ausspielanimation" (WipSettings.PLAY_ANIMATION): the played card lifts off and
 ## flies into the storyline, then the symbols of the new and of the previous hero card
 ## fly to the action buttons and a special glows briefly. A face-down card flies with
-## its back. Visual only and never blocking: the flights live on the HUD's FlightLayer,
-## so any click or key lands them at once and still reaches its target. Plays only
-## when a new hero card entered the storyline; "Schnell" shortens every flight.
+## its back. Visual only and never blocking: the flights live on the HUD's FlightLayer
+## and go on next to the following clicks. Plays only when a new hero card entered the
+## storyline; "Schnell" shortens every flight.
 
 const TIMING := {
 	WipSettings.PLAY_FULL: {"card": 0.45, "symbol": 0.40, "stagger": 0.07},

@@ -1,7 +1,8 @@
 class_name RapidAttacks
 extends RefCounted
 ## Attacks clicked while an attack animation still runs: reserved targets that
-## resolve one after another once the presentation resumes.
+## resolve one after another once the presentation resumes. Not needed when the rules do
+## not wait for the animation at all (ActionFlow).
 
 
 static func _clear_rapid_attacks(g: GameController) -> void:
@@ -13,7 +14,7 @@ static func _clear_rapid_attacks(g: GameController) -> void:
 
 
 static func can_queue_rapid_attack(g: GameController, slot: int) -> bool:
-	if not g.waiting or not g._rapid_attack_window or g.game_over or not g.pending.is_empty() or not g._queue.is_empty() or not g.turn.get("hunter_target", {}).is_empty():
+	if g.flowing or not g.waiting or not g._rapid_attack_window or g.game_over or not g.pending.is_empty() or not g._queue.is_empty() or not g.turn.get("hunter_target", {}).is_empty():
 		return false
 	if g.phase != GameController.Phase.HERO_ACTIONS or g.active_hero() == null:
 		return false

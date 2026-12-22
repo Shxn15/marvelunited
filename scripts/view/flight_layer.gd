@@ -3,7 +3,8 @@ extends Control
 ## Short screen-space flights of cards and symbols above the HUD. Purely visual: the
 ## game state has already changed when a flight starts. Never blocks input. Any mouse
 ## button or key press ends every running flight at once (landing callbacks included)
-## and still reaches its target, so no click is lost.
+## and still reaches its target, so no click is lost. With WIP "Aktionen ohne Wartezeit"
+## the flights run to their end instead, next to whatever the player does.
 
 ## One moving picture. Positions are in this layer's (screen) coordinates.
 class Flight extends RefCounted:
@@ -55,7 +56,7 @@ func finish_all() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _flights.is_empty():
+	if _flights.is_empty() or WipSettings.enabled(WipSettings.ACTION_FLOW):
 		return
 	if (event is InputEventMouseButton or event is InputEventKey) and event.pressed:
 		finish_all()

@@ -211,8 +211,7 @@ func place(board: BoardView, animate: bool, moving_id := "", transit := -1) -> v
 		var p: Puck = board.six_pucks[m.id]
 		p.face_yaw(board._figure_yaw)
 		if m.health <= 0:
-			p.scale = Vector3.ONE*0.53
-			p.move_to(board.to_local(target(m.id)),animate)
+			board.seat(p,board.to_local(target(m.id)),Vector3.ONE*0.53,animate)
 			p.set_active(false)
 			continue
 		var index: int = transit if m.id == moving_id and transit >= 0 else m.location
@@ -226,6 +225,5 @@ func place(board: BoardView, animate: bool, moving_id := "", transit := -1) -> v
 			var m: SixEncounter.Member = group[j]
 			var p: Puck = board.six_pucks[m.id]
 			var off := Vector3((j-(group.size()-1)*0.5)*step,0.022,2.38)
-			p.scale = Vector3.ONE*(step/1.64)
-			p.move_to(board.location_position(index)+off,animate)
+			board.seat(p,board.location_position(index)+off,Vector3.ONE*(step/1.64),animate)
 			p.set_active(game.six.acting == m.id)

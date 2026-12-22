@@ -360,7 +360,7 @@ func _threat_at(pos: Vector2) -> int:
 	if not point.is_finite():
 		return -1
 	for lv in location_views:
-		if lv.visible and game.locations[lv.index].has_active_threat() and lv.over_threat(point):
+		if lv.visible and lv.shows_threat(game.locations[lv.index]) and lv.over_threat(point):
 			return lv.index
 	return -1
 
@@ -459,6 +459,9 @@ func _update_busy_rotation(event: InputEventMouseMotion) -> void:
 
 
 func _hold_pawn() -> void:
+	# Still busy with an earlier action: it is picked up as soon as that is done.
+	if _grab.claims > 0:
+		return
 	var at := world_point(_cursor,0.84)
 	# WIP hop: held above the table with its shadow below, so that it can be set down.
 	var held := WipSettings.enabled(WipSettings.PAWN_HOP)

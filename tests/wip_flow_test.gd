@@ -319,10 +319,13 @@ func _check_celebration() -> void:
 		if party != null:
 			break
 		await process_frame
-	assert(party != null and g.waiting and g.missions_completed == 1)
+	assert(party != null and not g.waiting and g.missions_completed == 1 and party.passive)
 	assert(party._name.text == g.missions[0].name.to_upper())
 	assert(party._reward.text == MissionRules.reward_text(g, 1) and party._reward.text.begins_with("Der Schurke"))
+	# The game goes on below it; the next click closes it.
+	assert(not g.get_actions().is_empty())
 	_click(Vector2(800, 450))
+	assert(party._closing >= 0.0)
 	await _settle()
 	assert(hud._root.get_node_or_null("MissionCelebration") == null)
 	# Off: the mission completes without the celebration.
@@ -331,11 +334,29 @@ func _check_celebration() -> void:
 	g.perform({"kind": "attack_thug"})
 	for frame in 900:
 		assert(hud._root.get_node_or_null("MissionCelebration") == null)
-		if not g.waiting:
+		if not g.waiting and not g.flow_open:
 			break
 		await process_frame
-	assert(g.missions_completed == 2 and not g.waiting)
+	assert(g.missions_completed == 2 and not g.waiting and not g.flow_open)
 	WipSettings.set_enabled(WipSettings.MISSION_CELEBRATION, true)
+	# Without "Aktionen ohne Wartezeit" the rules wait until it is closed.
+	WipSettings.set_enabled(WipSettings.ACTION_FLOW, false)
+	g.locations[hero.location].tokens = [Sym.CIVILIAN]
+	g.missions[0].complete = false
+	g.missions[0].progress = 8
+	g.turn.pool[Sym.HEROIC] = 3
+	g.process()
+	g.perform({"kind": "rescue"})
+	assert(g.waiting)
+	for frame in 600:
+		party = hud._root.get_node_or_null("MissionCelebration")
+		if party != null:
+			break
+		await process_frame
+	assert(party != null and g.waiting and not party.passive)
+	_click(Vector2(800, 450))
+	await _settle()
+	WipSettings.set_enabled(WipSettings.ACTION_FLOW, true)
 
 ## Overflow at the active hero's full location: Ultron moves the marker on clockwise,
 ## Red Skull's overflow has a consequence of its own.

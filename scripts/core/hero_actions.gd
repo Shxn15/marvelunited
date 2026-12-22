@@ -415,6 +415,7 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 		"end_turn":
 			if g.phase != GameController.Phase.HERO_ACTIONS:
 				return
+			ActionFlow.barrier(g)
 			g.phase = GameController.Phase.VILLAIN  # Eingaben sperren, bis der naechste Zug beginnt
 			var loc: LocationState = g.locations[h.location]
 			g._add_steps([VillainRules.finish_effects.bind(g, h)])

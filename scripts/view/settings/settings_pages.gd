@@ -1,5 +1,5 @@
 extends RefCounted
-## The five pages of the settings screen. Each builds its rows into `body`
+## The pages of the settings screen. Each builds its rows into `body`
 ## (816 × 496) and writes changes through the owning screen.
 
 const Kit := preload("res://scripts/view/stats/stats_kit.gd")
@@ -122,18 +122,28 @@ static func table(screen: Control, body: Control) -> void:
 	UI.switch(r, Rect2(RIGHT, 18, 200, 38), prefs.traffic, func(on: bool) -> void: screen.set_preference("traffic", on)).name = "Traffic"
 
 
-## The play aids (WipSettings): one switch each, the play animation as three steps.
+## The play aids (WipSettings.FEATURES).
 static func aids(_screen: Control, body: Control) -> void:
+	_switches(body, WipSettings.FEATURES)
+
+
+## The feel of cards, figures and actions (WipSettings.FEEL).
+static func feel(_screen: Control, body: Control) -> void:
+	_switches(body, WipSettings.FEEL)
+
+
+## One switch for each improvement, the play animation as three steps.
+static func _switches(body: Control, features: Array) -> void:
 	var scroll := Kit.scroll(body, Rect2(0, 0, WIDTH - 8, 420))
 	scroll.name = "AidsScroll"
 	var list := Control.new()
 	list.mouse_filter = Control.MOUSE_FILTER_PASS
-	list.custom_minimum_size = Vector2(WIDTH - 30, UI.ROW_H * WipSettings.FEATURES.size())
+	list.custom_minimum_size = Vector2(WIDTH - 30, UI.ROW_H * features.size())
 	scroll.add_child(list)
 	var switches := {}
 	var speeds: Array[Button] = []
-	for i in WipSettings.FEATURES.size():
-		var feature: Dictionary = WipSettings.FEATURES[i]
+	for i in features.size():
+		var feature: Dictionary = features[i]
 		var r := UI.row(list, i * UI.ROW_H, feature.label, feature.hint, WIDTH - 30)
 		r.tooltip_text = feature.hint
 		if feature.key == WipSettings.PLAY_ANIMATION:
@@ -161,6 +171,6 @@ static func aids(_screen: Control, body: Control) -> void:
 		var b := Kit.button(body, "ALLE AN" if on else "ALLE AUS", Rect2(20 + (0 if on else 190), 436, 176, 48), 17, "" if on else "flat")
 		b.name = "AllOn" if on else "AllOff"
 		b.pressed.connect(func() -> void:
-			WipSettings.set_all(on)
+			WipSettings.set_all(on, features)
 			refresh.call())
 	Kit.body(body, "Aus = bisheriges Verhalten.", Rect2(400, 450, 380, 22), 13, Color(Kit.PALE, 0.7))

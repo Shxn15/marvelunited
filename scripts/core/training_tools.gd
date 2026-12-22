@@ -19,6 +19,7 @@ const LABELS := {
 static func training_command(g: GameController, command: Dictionary) -> void:
 	if not g.training_mode() or g.is_busy():
 		return
+	g.interrupted.emit()
 	g.journal.append({"training": command.duplicate(true)})
 	# Only the latest command decides whether the board needs a rebuild.
 	g.training_rebuild = false

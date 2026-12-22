@@ -1,6 +1,6 @@
 extends Control
 ## Settings in the menu style: one window with tabs on the left (display, audio,
-## camera, table, play aids). Changes apply at once; only the display mode waits
+## camera, table, play aids, WIP). Changes apply at once; only the display mode waits
 ## for ÜBERNEHMEN. Opened from the main menu, the selection and the pause menu.
 ## With a HUD (in a match) table and camera changes reach the board immediately.
 
@@ -13,6 +13,7 @@ const TABS := [
 	["KAMERA", "Empfindlichkeit und Bewegung", "rate"],
 	["SPIELTISCH", "Stadtkarte und Verkehr", "matches"],
 	["SPIELHILFEN", "Hinweise und Animationen", "hero"],
+	["WIP-EINSTELLUNGEN", "Gefühl von Karten und Figuren", "attack"],
 ]
 const WINDOW := Rect2(230, 92, 1140, 716)
 const PAGE := Rect2(300, 100, 816, 596)
@@ -66,7 +67,7 @@ func _build(tab: int) -> void:
 		b.toggle_mode = true
 		b.name = "Tab%d" % i
 		Kit.icon(b, entry[2], Rect2(14, 18, 40, 40), Kit.WHITE)
-		Kit.label(b, entry[0], Rect2(66, 10, 180, 30), 22, Kit.WHITE)
+		Kit.label(b, entry[0], Rect2(66, 10, 180, 30), TableStyle.fit(entry[0], Kit.Draft.bold, 22, 180), Kit.WHITE)
 		Kit.body(b, entry[1], Rect2(67, 40, 180, 22), 12)
 		var index := i
 		b.pressed.connect(func() -> void: open_tab(index))
@@ -112,6 +113,7 @@ func open_tab(index: int) -> void:
 		2: Pages.camera(self, body)
 		3: Pages.table(self, body)
 		4: Pages.aids(self, body)
+		5: Pages.feel(self, body)
 	body.modulate.a = 0.0
 	body.position.x += 20
 	var t := body.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

@@ -6,6 +6,9 @@ static var studio_profile := preload("res://design/studio.tres")
 var lens := BoardLens.new()
 ## True while something hides the table (the turn banner, set by main.gd).
 var curtain := Callable()
+## Asked before a figure walks: waits(pawn, place, size) is true if it is still busy and
+## follows by itself afterwards (ActionLanes.later(), set by main.gd).
+var waits := Callable()
 var _late_ko := false
 ## Nur die Kamera umkreist den Tisch. Plättchen, Figuren, Marker und
 ## Aufdrucke behalten beim Betrachten ihre Position in der Welt.
@@ -276,6 +279,7 @@ func sync(animate := true) -> void:
 	if game == null:
 		return
 	if location_views.size() != game.locations.size() or game.locations.any(func(l): return location_views[l.index].tile_id != l.id):
+		game.interrupted.emit()
 		_rebuild_ring()
 	_refresh_wip()
 	if _inspect != -1 and not _manual_camera_recent():
@@ -291,11 +295,12 @@ func sync(animate := true) -> void:
 			_hero_ids[h.index] = h.id
 			old.queue_free()
 	for i in location_views.size():
-		location_views[i].refresh(game.locations[i], int(game.crisis_tokens.get(game.locations[i], 0)))
+		_refresh_tile(i)
 	preload("res://scripts/view/challenge_markers.gd").sync(game, location_views, hero_pucks)
 	preload("res://scripts/view/villain_markers.gd").sync(game, location_views, hero_pucks)
 	_core.refresh(game)
 	if game.prelude and villain_puck.display_name != game.villain.name:
+		game.interrupted.emit()
 		var old := villain_puck
 		villain_puck = PUCK_SCENE.instantiate()
 		add_child(villain_puck)
@@ -342,6 +347,18 @@ func sync(animate := true) -> void:
 		_show_queued_attacks()
 
 
+func _refresh_tile(i: int) -> void:
+	location_views[i].refresh(game.locations[i], int(game.crisis_tokens.get(game.locations[i], 0)))
+
+
+## One location as the rules know it now, after an animation that kept its card.
+func refresh_location(i: int) -> void:
+	# A ring that is about to be rebuilt has other locations than the rules.
+	if location_views.size() == game.locations.size():
+		_refresh_tile(i)
+		_highlight()
+
+
 ## WIP "K.O. mit Sturz": a hero falls and gets up in sight, not behind the turn banner.
 func _sync_ko(animate: bool) -> void:
 	animate = animate and WipSettings.enabled(WipSettings.KNOCK_OUT)
@@ -364,6 +381,14 @@ func hero_falling() -> bool:
 func settle_figures() -> void:
 	for p: Puck in figures():
 		p.settle()
+
+
+## Every figure goes to its place through here.
+func seat(p: Puck, at: Vector3, size: Vector3, anim: bool) -> void:
+	if anim and waits.is_valid() and waits.call(p, at, size):
+		return
+	p.scale = size
+	p.move_to(at, anim)
 
 
 func _place_pucks(anim: bool, villain_at := -1) -> void:
@@ -389,12 +414,12 @@ func _place_pucks(anim: bool, villain_at := -1) -> void:
 		for j in group.size():
 			var p: Puck = group[j]
 			var offset := FigureLayout.offset(j, group.size())
-			p.scale = FigureLayout.scale_for_count(group.size())
+			var size := FigureLayout.scale_for_count(group.size())
 			if not hunters.is_empty():
 				var slot := FigureLayout.with_hunters(j, group.size(), hunters.size())
 				offset = slot.offset
-				p.scale = Vector3.ONE * slot.scale
-			p.move_to(location_position(i) + offset, anim)
+				size = Vector3.ONE * slot.scale
+			seat(p, location_position(i) + offset, size, anim)
 			p.face_yaw(_figure_yaw)
 
 

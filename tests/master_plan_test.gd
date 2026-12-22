@@ -257,7 +257,7 @@ func _impact() -> void:
 		for child in hud._root.get_children():
 			if child is ComicImpact and not child.kind in seen:
 				seen.append(child.kind)
-		if not game.waiting:
+		if not game.waiting and not game.flow_open:
 			break
 	assert(seen.has(ComicImpact.Kind.STRIKE) and seen.has(ComicImpact.Kind.LAND))
 	await create_timer(0.70).timeout

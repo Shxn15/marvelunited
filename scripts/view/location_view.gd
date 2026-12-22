@@ -42,6 +42,14 @@ var _crisis_glow: MeshInstance3D
 var _plan: MeshInstance3D
 var _marks: Dictionary = {}
 var _blocks: Dictionary = {}
+## Tokens in the row, the places some were taken from and how far the others have closed
+## up since (see vacate()).
+var _count := 0
+var _gaps: Array[Vector3] = []
+var _slide := 0.0
+var _slide_from := PackedFloat32Array()
+## An animation still needs the threat card on show: it is not replaced meanwhile.
+var card_held := false
 
 
 static func corners() -> Array[Vector3]:
@@ -71,7 +79,7 @@ func build(loc: LocationState) -> void:
 
 	# Bei 3, 4 und 5 Plätzen liegt die Reihe mittig bei 19,5 % der Kartenhöhe.
 	for i in loc.slots:
-		var x := (i - (loc.slots - 1) * 0.5) * PRINT_SIZE * 0.151
+		var x := token_x(i, loc.slots)
 		var z := -0.305 * PRINT_SIZE
 		# Neutrale Einsätze verdecken auch nach einer Rettung die Startsymbole.
 		BoardMesh.plate(self, Vector3(0.79,0.014,0.79), Vector3(x,0.018,z), 0.098, Color("#edf6fb"))
@@ -102,6 +110,11 @@ func build(loc: LocationState) -> void:
 	_cost.outline_size = 10
 	_cost.outline_modulate = Color("#042337")
 	_cost.visible = false
+
+
+## Middle of the i-th of `slots` printed places for tokens.
+static func token_x(i: int, slots: int) -> float:
+	return (i - (slots - 1) * 0.5) * PRINT_SIZE * 0.151
 
 
 ## A card without a scan is printed from its text (e.g. the Phoenix Force cards).
@@ -173,6 +186,7 @@ func _refresh_special_tokens(loc: LocationState) -> void:
 		_plan.visible = loc.plan_number > 0
 	for i in _tokens.size():
 		var pos := _tokens[i].position
+		var home := Vector3(token_x(i, _tokens.size()), pos.y, pos.z)
 		if i in loc.marked_slots and not _marks.has(i):
 			_marks[i] = BoardMesh.decal(self,Vector2.ONE*0.49,pos+Vector3(0,0.08,-0.41),
 				preload("res://assets/textures/tokens/crisis.svg"))
@@ -180,7 +194,7 @@ func _refresh_special_tokens(loc: LocationState) -> void:
 			_marks[i].visible = i in loc.marked_slots
 		var blocked := i >= loc.slots - loc.blocked_slots
 		if blocked and not _blocks.has(i):
-			_blocks[i] = BoardMesh.decal(self,Vector2.ONE*TOKEN_SIDE,pos,
+			_blocks[i] = BoardMesh.decal(self,Vector2.ONE*TOKEN_SIDE,home,
 				preload("res://assets/textures/tokens/crisis.svg"))
 		if _blocks.has(i):
 			_blocks[i].visible = blocked
@@ -195,7 +209,7 @@ func refresh(loc: LocationState, crises := 0) -> void:
 		BoardMesh.label(_hidden_card, "1 AKTION ZUM AUFDECKEN", Vector3(0,0.06,0.73), 0.38, 3.64, Color.WHITE)
 	if _hidden_card:
 		_hidden_card.visible = loc.hidden_threat != null
-	if loc.threat != _displayed_threat:
+	if loc.threat != _displayed_threat and not card_held:
 		if is_instance_valid(threat_card):
 			threat_card.hide()
 			threat_card.queue_free()
@@ -206,14 +220,16 @@ func refresh(loc: LocationState, crises := 0) -> void:
 		_displayed_threat = loc.threat
 		if loc.threat != null and _printable(loc.threat):
 			_build_threat(loc.threat)
+	_count = loc.tokens.size()
 	for i in _tokens.size():
 		var marker := _tokens[i]
-		marker.visible = i < loc.tokens.size()
+		marker.visible = i < _count
 		if marker.visible:
 			var mat: StandardMaterial3D = marker.get_surface_override_material(0)
 			mat.albedo_color = Color.WHITE
 			mat.albedo_texture = TOKENS[loc.tokens[i]]
-	var active := loc.has_active_threat()
+	var t := _displayed_threat
+	var active := t != null and t.is_active()
 	if threat_card:
 		threat_card.visible = active
 	_icon.visible = active or loc.hidden_threat != null
@@ -221,7 +237,6 @@ func refresh(loc: LocationState, crises := 0) -> void:
 	set_crisis_count(crises)
 	if not active:
 		return
-	var t := loc.threat
 	if t.henchman and _life:
 		_life.text = str(t.remaining_health())
 	var stamp := 0
@@ -238,17 +253,71 @@ func contains(point: Vector3) -> bool:
 
 
 func marker_at(point: Vector3, include_hidden := false) -> int:
-	var p := to_local(point)
 	for i in _tokens.size():
-		var delta := (p - _tokens[i].position).abs()
-		if (include_hidden or _tokens[i].visible) and maxf(delta.x,delta.z) < 0.4:
+		if (include_hidden or _tokens[i].visible) and _on_token(point, _tokens[i].position):
 			return i
 	return -1
 
 
+## Whether a token lay at `point` a moment ago: a second click there must not reach
+## anything else.
+func gap_at(point: Vector3) -> bool:
+	return _gaps.any(func(place: Vector3) -> bool: return _on_token(point, place))
+
+
+func _on_token(point: Vector3, place: Vector3) -> bool:
+	var delta := (to_local(point) - place).abs()
+	return maxf(delta.x, delta.z) < 0.4
+
+
+## The token in `slot` was taken, and in the rules the ones behind it moved up. On the table
+## they stay where they lie, now as the slots before, until slide_row() closes the gap: what
+## the player aims at never moves under the mouse. Returns the place that is free now.
+func vacate(slot: int) -> Vector3:
+	var place := _tokens[slot].position
+	for i in range(slot, _count - 1):
+		_move_token(i, _tokens[i + 1].position.x)
+	if slot < _count - 1:
+		_move_token(_count - 1, place.x)
+	_count = maxi(0, _count - 1)
+	_gaps.append(place)
+	_slide = 0.0
+	return place
+
+
+## Closes the gaps, `step` of the way (0 to 1). True once every token is in its own place.
+func slide_row(step: float) -> bool:
+	if _slide <= 0.0:
+		_slide_from.clear()
+		for token in _tokens:
+			_slide_from.append(token.position.x)
+	_slide = minf(1.0, _slide + step)
+	for i in _tokens.size():
+		var home := token_x(i, _tokens.size())
+		_move_token(i, home if _slide >= 1.0 else lerpf(_slide_from[i], home, smoothstep(0.0, 1.0, _slide)))
+	if _slide < 1.0:
+		return false
+	_slide = 0.0
+	_gaps.clear()
+	return true
+
+
+func _move_token(i: int, x: float) -> void:
+	_tokens[i].position.x = x
+	_glows[i].position.x = x
+	if _marks.has(i):
+		_marks[i].position.x = x
+
+
+## Whether the card on show is the threat the rules know here. A beaten one can still be
+## torn while the next one already waits (card_held).
+func shows_threat(loc: LocationState) -> bool:
+	return loc.has_active_threat() and loc.threat == _displayed_threat
+
+
 func show_actions(loc: LocationState, allowed: Array) -> void:
 	if _threat_glow:
-		_threat_glow.visible = "threat" in allowed and loc.has_active_threat()
+		_threat_glow.visible = "threat" in allowed and shows_threat(loc)
 	_crisis_glow.visible = "clear_crisis" in allowed
 	for i in _glows.size():
 		var token: String = loc.tokens[i] if i < loc.tokens.size() else ""

@@ -264,13 +264,18 @@ func _beat_threat(symbol: String, henchman: bool) -> void:
 	board.sync(false)
 	await process_frame
 	g.perform({"kind": "threat", "symbol": symbol})
-	assert(g.waiting)
+	assert(g.waiting != g.flowing and g.flow_open == g.flowing)
 
 
-## 16: the beaten card tears in two; the turn does not get longer.
-func _check_tear() -> void:
-	g.perform({"kind": "play", "index": 0})
+## 16: the beaten card tears in two; the turn does not get longer. With and without
+## "Aktionen ohne Wartezeit" (`along`).
+func _check_tear(along: bool) -> void:
+	WipSettings.set_enabled(WipSettings.ACTION_FLOW, along)
+	assert(g.flowing == along)
+	if g.phase == GameController.Phase.HERO_PLAY:
+		g.perform({"kind": "play", "index": 0})
 	await _settle()
+	var shown := func() -> bool: return g.waiting or g.flow_open
 	var tile: LocationView = board.location_views[g.active_hero().location]
 	var tears := func() -> Array: return board.get_children().filter(func(n: Node) -> bool: return n is ThreatTear)
 	for henchman: bool in [true, false]:
@@ -284,7 +289,7 @@ func _check_tear() -> void:
 				assert(not card.visible and tears.call()[0].get_child_count() == 2)
 			else:
 				assert(seen.tear or card.visible)
-			return g.waiting)
+			return shown.call())
 		assert(seen.tear and tile._check.visible and not tile._icon.visible)
 		var on := _seconds
 		await _watch(func() -> bool: return not tears.call().is_empty())
@@ -292,7 +297,7 @@ func _check_tear() -> void:
 		await _beat_threat(symbol, henchman)
 		await _watch(func() -> bool:
 			assert(tears.call().is_empty())
-			return g.waiting)
+			return shown.call())
 		assert(tile._check.visible and not tile.threat_card.visible and on < _seconds + 0.12, "%f %f" % [on, _seconds])
 		WipSettings.set_enabled(WipSettings.THREAT_TEAR, true)
 
@@ -370,7 +375,7 @@ func run() -> void:
 		await _start()
 		await check.call()
 		await _stop()
-	for check in [_check_bam, _check_tear, _check_final_blow, _check_final_skip.bind(true), _check_final_skip.bind(false), _check_final_off]:
+	for check in [_check_bam, _check_tear.bind(false), _check_tear.bind(true), _check_final_blow, _check_final_skip.bind(true), _check_final_skip.bind(false), _check_final_off]:
 		await _table("ultron")
 		await check.call()
 		await _stop()

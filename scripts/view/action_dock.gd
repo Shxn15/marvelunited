@@ -18,6 +18,7 @@ var _flyout: Control
 var _connector: TextureRect
 var _icons := {}
 var _preview_rows: Array[Control] = []
+var _clicks := ClickGuard.new()
 
 class PreviewButton extends Button:
 	func _make_custom_tooltip(for_text: String) -> Object:
@@ -228,6 +229,9 @@ func _matches(actions: Array, sym: String) -> Array:
 
 
 func _press(sym: String) -> void:
+	if game.flowing and _clicks.repeats(sym):
+		_buttons[sym].set_pressed_no_signal(sym == _group or (sym == Sym.MOVE and _moving))
+		return
 	var toggle_off := sym == _group or (sym == Sym.MOVE and _moving)
 	clear_choices()
 	move_requested.emit(false,false)

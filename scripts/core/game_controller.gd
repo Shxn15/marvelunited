@@ -143,7 +143,8 @@ func cue(event: Dictionary) -> void:
 		if _collecting_placements:
 			_placement_cues.append(event)
 			return
-		waiting = true
+		flow_open = ActionFlow.runs_along(self, event)
+		waiting = not flow_open
 		presentation.emit(event)
 
 
@@ -217,6 +218,7 @@ func ask(prompt: String, options: Array, callback: Callable, chooser: HeroState 
 		return
 	pending = {"kind": kind, "prompt": prompt, "options": options, "callback": callback, "chooser": chooser}
 	pending.merge(context)
+	ActionFlow.barrier(self)
 
 
 func resolve_choice(index: int) -> void:
@@ -243,6 +245,7 @@ static func story_symbols(entry: Dictionary) -> Array:
 func finish_score(reason: String) -> void:
 	if game_over:
 		return
+	ActionFlow.barrier(self)
 	game_over = true
 	won = false
 	game_over_reason = "%s · %d Punkte · %s" % [reason, points(), score_rank()]
@@ -256,6 +259,7 @@ func finish_score(reason: String) -> void:
 func _lose(reason: String) -> void:
 	if game_over:
 		return
+	ActionFlow.barrier(self)
 	game_over = true
 	won = false
 	reason = gauntlet.finish(self, false, reason)
@@ -273,6 +277,7 @@ func _win(reason: String) -> void:
 	if has_threat_rule("no_win"):
 		log_msg("  %s verhindert den Sieg, solange diese Bedrohung im Spiel ist." % Passives.card_name(self, "no_win"))
 		return
+	ActionFlow.barrier(self)
 	game_over = true
 	won = true
 	game_over_reason = reason

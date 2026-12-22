@@ -6,6 +6,9 @@ extends Control
 ## playback waits for it.
 
 const DURATION := 3.1
+## The game goes on meanwhile (ActionLanes): the table stays brighter, and the next click
+## reaches its target and closes the celebration on the way.
+var passive := false
 const INK := Color("#090f20")
 var title_text := "MISSION ERFÜLLT!"
 var accent := TableStyle.GOLD
@@ -19,7 +22,7 @@ var _panel: PanelContainer
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if passive else Control.MOUSE_FILTER_STOP
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	z_index = 90
 
@@ -80,6 +83,8 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if passive and event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		close()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ESCAPE, KEY_ENTER]:
 		get_viewport().set_input_as_handled()
 		close()
@@ -106,7 +111,7 @@ func _poly(points: Array, tint: Color) -> void:
 func _draw() -> void:
 	var pop := 1.0 - pow(1.0 - clampf(_elapsed / 0.28, 0.0, 1.0), 4.0)
 	var k := minf(size.x / 1536.0, size.y / 860.0) * (0.75 + 0.25 * pop + 0.04 * sin(PI * clampf(_elapsed / 0.5, 0, 1)))
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.03, 0.08, 0.5))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.03, 0.08, 0.28 if passive else 0.5))
 	var center := size * Vector2(0.5, 0.4)
 	draw_set_transform(center, -0.04, Vector2.ONE * k)
 	# Rays turning slowly behind the burst.

@@ -48,6 +48,8 @@ var _down := false
 ## The figure has touched the table again: after a hop, after a fall or on getting up.
 var _landed := false
 var _crashed := false
+## Results of the hero's actions that still move this figure (ActionLanes).
+var claims := 0
 
 
 func configure(p_name: String, p_color: Color, model_path := "", texture_path := "", actor_id := "", enemy := false) -> void:
@@ -307,6 +309,17 @@ func face_yaw(yaw: float) -> void:
 
 func is_moving() -> bool:
 	return _tween != null and _tween.is_valid() and _tween.is_running()
+
+
+## Where the figure stands, or where its way ends.
+func place() -> Vector3:
+	return _move_target if _has_move_target else position
+
+
+## Something waits for this figure: it walks faster, but all the way.
+func hurry(tempo: float) -> void:
+	if is_moving():
+		_tween.set_speed_scale(tempo)
 
 
 func move_to(pos: Vector3, animate := true) -> void:

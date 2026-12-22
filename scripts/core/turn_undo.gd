@@ -43,6 +43,7 @@ static func can_undo(g: GameController) -> bool:
 static func undo(g: GameController) -> bool:
 	if not can_undo(g):
 		return false
+	g.interrupted.emit()
 	var last: Dictionary = g.undo_stack.pop_back()
 	last.snapshot.restore(g)
 	g.changed.emit()

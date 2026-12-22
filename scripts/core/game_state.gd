@@ -14,6 +14,9 @@ signal turn_started(actor_id: String, actor_name: String)
 signal log_added(text: String)
 signal game_ended(won: bool, reason: String)
 signal villain_card_played(card: MasterPlanCard)
+## The table is about to jump to another state (undo, training): what still runs along
+## (ActionFlow) has to end first.
+signal interrupted
 
 enum Phase { SETUP, VILLAIN, HERO_PLAY, HERO_ACTIONS, GAME_OVER, SENTINEL }
 
@@ -111,6 +114,10 @@ var _rapid_attack_location := -1
 var _rapid_attack_window := false
 var _rapid_removed_slot := -1
 var waiting := false
+## WIP actions without waiting (ActionFlow): set by the view, off for bots and replays.
+## `flow_open` while the view still shows results of earlier actions.
+var flowing := false
+var flow_open := false
 var _queue: Array = []
 var _staging: Array = []
 var _in_step := false
