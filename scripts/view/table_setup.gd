@@ -37,6 +37,8 @@ const THUMP_TIME := 0.2
 const WAVE_REACH := 4.2
 const WAVE_RUN := 0.36
 const HAND_DROP := 260.0
+## The first piece falls when this part of the projection has started up.
+const BOOTED := 0.62
 ## Quick ticks of the patter, never more than one per this time.
 const TICK := 0.05
 
@@ -80,6 +82,9 @@ var _hud: Hud
 var _pieces: Array[Piece] = []
 var _time := 0.0
 var _last_tick := -1.0
+## Seconds since the projection began to start up, and how long it takes; 0: it stands.
+var _boot_time := 0.0
+var _boot_length := 0.0
 var _crash := -1.0
 var _crash_at := Vector3.ZERO
 var _wave: ShockWave
@@ -104,6 +109,11 @@ static func play(board: BoardView, hud: Hud) -> TableSetup:
 	board.lens.push = 1.0
 	board._process(0.0)  # the camera stands before the heights are measured
 	setup._collect()
+	if board._table.visible and WipSettings.enabled(WipSettings.TABLE_LIFE):
+		setup._boot_length = studio_profile.tisch_hochfahren
+		# Blue until the villain crashes down; the red runs out from there.
+		board._table.turn(false, false)
+		setup._start_up(0.0)
 	setup._show(0.0)
 	return setup
 
@@ -204,11 +214,22 @@ func _process(delta: float) -> void:
 		_loading -= 1
 		return
 	# A stutter makes it longer instead of swallowing a part.
-	_time += minf(delta, 0.05 * maxf(1.0, Engine.time_scale)) * LENGTH / maxf(0.1, studio_profile.aufbau_dauer)
+	var step := minf(delta, 0.05 * maxf(1.0, Engine.time_scale))
+	if _boot_time < _boot_length:
+		_start_up(step)
+		if _boot_time < _boot_length * BOOTED:
+			return
+	_time += step * LENGTH / maxf(0.1, studio_profile.aufbau_dauer)
 	if _time >= LENGTH:
 		finish()
 	else:
 		_show(_time)
+
+
+func _start_up(step: float) -> void:
+	if _boot_length > 0.0:
+		_boot_time += step
+		_board.set_boot(_boot_time / _boot_length)
 
 
 func _show(t: float) -> void:
@@ -274,6 +295,7 @@ func _land(piece: Piece, t: float) -> void:
 	if piece.heavy:
 		_crash = t
 		_board.lens.shake(0.3)
+		_board.light_turn(true)
 		_noise("hit", -5.0, 0.62)
 	if piece.sound == "tick":
 		if t - _last_tick < TICK:
@@ -322,6 +344,8 @@ func finish() -> void:
 			shade.ink.set_shader_parameter("strength", shade.strength)
 	if _wave != null:
 		_wave.queue_free()
+	_board.set_boot(1.0)
+	_board.light_turn(true)
 	_shift_hand(0.0)
 	_board.lens.clear()
 	_go_on.call_deferred()

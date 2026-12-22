@@ -290,13 +290,27 @@ func _process(delta: float) -> void:
 	_light_pawn(free)
 
 
+## The table takes the colour of whoever's turn it is, from the place of the figure.
+func light_turn(animate: bool) -> void:
+	var hostile := game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL]
+	var turner: int = game.villain.location if hostile or game.active_hero() == null else game.active_hero().location
+	_table.turn(hostile, animate, location_position(turner) if turner >= 0 else Vector3.ZERO)
+
+
+## The holo table starts up before the pieces fall (TableSetup).
+func set_boot(value: float) -> void:
+	_table.set_boot(value)
+	for arrow: Node3D in _arrows:
+		arrow.visible = value >= 0.8 or not _table.visible
+
+
 func sync(animate := true) -> void:
 	if game == null:
 		return
 	if location_views.size() != game.locations.size() or game.locations.any(func(l): return not location_views[l.index].fits(l)):
 		game.interrupted.emit()
 		_rebuild_ring()
-	_table.turn(game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL], animate)
+	light_turn(animate)
 	_refresh_wip()
 	if _inspect != -1 and not _manual_camera_recent():
 		reset_camera()

@@ -210,7 +210,16 @@ func _check_length() -> void:
 		TableSetup.studio_profile.aufbau_dauer = seconds
 		await _begin()
 		var steps := [0]
-		_advance(INF, func() -> void: steps[0] += 1)
+		var dark := [0]
+		_advance(INF, func() -> void:
+			if _setup._time > 0.0:
+				steps[0] += 1
+				return
+			# The holo table starts up in blue; no piece falls before the most of it shines.
+			dark[0] += 1
+			assert(board._table._alarm == 0.0 and board._table._boot <= TableSetup.BOOTED + 0.02))
+		assert(absf(dark[0] * STEP - TableSetup.BOOTED * TableSetup.studio_profile.tisch_hochfahren) <= 2.0 * STEP)
+		assert(board._table._boot == 1.0 and board._table._target == 1.0, "complete, and the villain's turn")
 		assert(absf((steps[0] + 1) * STEP - seconds) <= 2.0 * STEP)
 		await _stop()
 	TableSetup.studio_profile.aufbau_dauer = 3.0
@@ -221,9 +230,9 @@ func _check_length() -> void:
 	_key(KEY_SPACE)
 	main.playback.skip_step()
 	await process_frame
-	assert(not _setup._over and _setup._time == 0.0)
+	assert(not _setup._over and _setup._time == 0.0 and _setup._boot_time == 0.0)
 	await _frames(3)
-	assert(_setup._time > 0.0 and _setup._time <= 0.05 * 3)
+	assert(_setup._boot_time > 0.0 and _setup._boot_time <= 0.05 * 3)
 
 
 ## Every way to skip: everything at its place, the banner still to come, nothing else hit.

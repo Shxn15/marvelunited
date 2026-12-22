@@ -203,6 +203,11 @@ or be protected moves only with the damage cue.
 and soft card shadows (`BoardMesh.shade()`); the maps never get them. The environment keeps the
 linear tone mapper, because any other would shift the printed card colours. Only the lines of
 the table are brighter than 1.0 and glow, and `playmat.gdshader` rolls them off to white itself.
+`TABLE_LIFE` lets the holo table answer: `HoloTable.pulse()` runs a wave from a BAM!, a beat of
+the sector for a heroic act or rescue (`PlaybackActions._beat()`) and a light round a location that
+has just been secured; a new turn's colour spreads from the figure (`BoardView.light_turn()`),
+and before the set-up the projection starts up (`set_boot()`). Nothing waits for these except
+the first falling piece.
 A new match lays out its table in sight (`TableSetup`, started by `main.gd`). The rules have
 dealt it already and wait with their first cue; the set-up only lifts the finished pieces off
 their places and brings them back exactly there. Turn banner (`TurnBanner.parked`) and

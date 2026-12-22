@@ -27,6 +27,12 @@ extends Resource
 @export_range(0, 2, 0.05) var tisch_glanz: float = 1.0
 ## Soft shadows of cards and boards on the glass, from the next match on.
 @export_range(0, 1, 0.05) var tisch_schatten: float = 0.8
+## How strongly the table answers a BAM!, a heroic act and a secured location.
+@export_range(0, 2, 0.05) var tisch_reaktion: float = 1.0
+## The colour of the new turn runs over the table in this time.
+@export_range(0.2, 2.0, 0.05, "suffix:s") var tisch_zugwechsel: float = 0.8
+## The projection starts up before a new match is laid out; 0 leaves it out.
+@export_range(0, 3, 0.05, "suffix:s") var tisch_hochfahren: float = 1.4
 @export_group("Karten und Effekte")
 ## Multiplies normal and fast flight time, including the symbol hand-off.
 @export_range(0.4, 2.0, 0.05) var flugzeit_faktor: float = 1.0

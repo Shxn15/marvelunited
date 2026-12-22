@@ -5,6 +5,7 @@ extends RefCounted
 ## and throws back exactly the heroes who are hit. Times and strengths: design/studio.tres.
 
 static var studio_profile := preload("res://design/studio.tres")
+const HoloTable := preload("res://scripts/view/holo_table.gd")
 const STOMP := 0.055
 const RISE := 0.8
 const SQUASH := 0.2
@@ -105,6 +106,7 @@ func _impact() -> void:
 	var session := ReleaseSessionService.lookup(_stage)
 	if session != null:
 		session.sound("bam", 3.0, 0.82)
+	board._table.pulse(HoloTable.Pulse.WAVE, _pawn.global_position, Color("#ff8a5e"))
 	_wave = ShockWave.spread(board, _pawn.global_position, _tint, _reach)
 	_wave.run(0.55, 0.0)
 

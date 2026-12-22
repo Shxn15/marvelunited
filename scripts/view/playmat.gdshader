@@ -49,12 +49,12 @@ float streets(vec2 m, float aa) {
 }
 
 // `lit` collects how strongly the drawn lines give off light of their own.
-vec3 city(vec2 m, float aa, inout float lit) {
+vec3 city(vec2 m, float aa, float heat, inout float lit) {
 	vec2 river = channel(m);
 	float bank = abs(river.x)-river.y;
 	float land = smoothstep(-aa,aa,bank);
-	vec3 light = light_color();
-	vec3 paper = mix(vec3(0.037,0.109,0.173),vec3(0.166,0.038,0.065),alarm);
+	vec3 light = light_color(heat);
+	vec3 paper = mix(vec3(0.037,0.109,0.173),vec3(0.166,0.038,0.065),heat);
 	vec3 map = paper + light*streets(m,aa);
 	// Longitudinal flow follows the bends. The river bed stays cool under red light.
 	float u = river.x/river.y;
@@ -105,13 +105,13 @@ float reflection(vec3 eye) {
 }
 
 // The projection is brighter over glass. Keep secured sectors cyan during an alarm.
-vec3 projection(vec3 map, vec2 p, float r, float angle, float aa, vec3 eye, inout float lit) {
+vec3 projection(vec3 map, vec2 p, float r, float angle, float aa, float heat, vec3 eye, inout float lit) {
 	float count = float(sectors);
 	float s = fract((angle-first_angle)/TAU + 0.5/count)*count;
 	float offset = (fract(s)-0.5)*TAU/count;
 	float center = angle-offset;
 	bool danger = (threats & (1 << int(s))) != 0;
-	vec3 light = light_color();
+	vec3 light = light_color(heat);
 	vec3 status = danger ? vec3(1.0,0.17,0.22) : vec3(0.06,0.84,1.0);
 	vec2 tile = radius*vec2(stretch*sin(center),-cos(center));
 	vec2 d = abs(p-tile) - vec2(3.21);
@@ -143,12 +143,59 @@ vec3 projection(vec3 map, vec2 p, float r, float angle, float aa, vec3 eye, inou
 	return map;
 }
 
+// The answers of the table to what happens on it. Kind 1: a wave over the whole table, 2: the
+// sector of a location beats once, 3: a light runs round a location that is safe now.
+vec3 reactions(vec2 p, float aa) {
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		float age = pulses[i].z;
+		if (age >= 1.0 || pulses[i].w < 0.5) continue;
+		vec2 at = p-pulses[i].xy;
+		float amount = 0.0;
+		if (pulses[i].w < 1.5) {
+			amount = wave(length(at),age);
+		} else {
+			vec2 d = abs(at)-vec2(3.21);
+			float dist = length(max(d,vec2(0.0)));
+			if (pulses[i].w < 2.5) {
+				float beat = smoothstep(0.0,0.12,age)*pow(1.0-age,1.5);
+				amount = beat*(1.05*exp(-dist*0.85)+1.1*band(dist-3.0*sqrt(age),0.09,aa*2.0));
+			} else {
+				float around = fract(atan(at.x,-at.y)/TAU);
+				float head = age*1.55;
+				float trail = around < head ? 0.45+0.55*exp((around-head)*9.0) : 0.0;
+				float flash = exp(-pow((age-0.68)*9.0,2.0));
+				amount = trail*(band(dist-0.42,0.11,aa)+0.7*exp(-abs(dist-0.42)*2.6));
+				amount += flash*0.55*exp(-dist*0.9);
+				amount *= 1.0-smoothstep(0.74,1.0,age);
+			}
+		}
+		sum += pulse_tints[i]*amount;
+	}
+	return sum;
+}
+
+// The ring draws itself from the far side round both ways, then the light runs inwards
+// over the glass and outwards over the city. Returns what is there already.
+float start_up(float r, float angle, inout vec3 flare) {
+	float way = abs(angle)/PI;
+	float drawn = boot*2.3;
+	float ring = exp(-abs(r-rim)*2.4);
+	flare += vec3(0.31,0.82,1.0)*ring*1.3*exp(-abs(way-drawn)*16.0)*(1.0-smoothstep(1.0,1.12,drawn));
+	if (abs(r-rim) < 1.0 && way < drawn) {
+		return 1.0;
+	}
+	float gone = r < rim ? (boot-0.30)*34.0-(rim-r) : (boot-0.36)*44.0-(r-rim);
+	flare += vec3(0.31,0.82,1.0)*0.42*exp(-abs(gone)*1.3)*(1.0-smoothstep(0.75,1.0,boot));
+	return smoothstep(0.0,2.6,gone);
+}
+
 // Lines brighter than white feed the bloom. Their core turns white instead of clipping
 // to a flat cyan. Only the table does this: the printed colours of cards stay exact.
-vec3 expose(vec3 map, float lit) {
+vec3 expose(vec3 map, float lit, float heat, vec3 flare) {
 	vec3 color = ink(map);
 	if (OUTPUT_IS_SRGB || bloom <= 0.0) return color;
-	color += ink(light_color())*lit*bloom*4.2;
+	color += ink(light_color(heat))*lit*bloom*4.2 + flare*flare*bloom*2.4;
 	float peak = max(color.r,max(color.g,color.b));
 	float over = max(peak-1.0,0.0);
 	return mix(color,vec3(peak),over/(over+5.0));
@@ -159,12 +206,13 @@ void fragment() {
 	float r = length(p);
 	float aa = max(fwidth(p.x),fwidth(p.y))*0.65;
 	float angle = atan(p.x,-p.y+0.00001);
-	vec3 light = light_color();
+	float heat = heat_at(p);
+	vec3 light = light_color(heat);
 	float lit = 0.0;
-	vec3 map = city(survey(p),aa,lit);
+	vec3 map = city(survey(p),aa,heat,lit);
 	float falloff = 1.0-smoothstep(18.5,36.0,r);
 	map *= 0.45+0.55*falloff;
-	map = haze(map,r-rim,0.0);
+	map = haze(map,r-rim,0.0,heat);
 	lit *= 1.0-depth*smoothstep(rim,rim+13.0,r);
 	vec2 badge = (p-seal)/3.83;
 	if (length(badge) < 1.05) {
@@ -174,7 +222,7 @@ void fragment() {
 		lit += eagle*0.17;
 	}
 	if (r <= rim) {
-		map = projection(map,p,r,angle,aa,CAMERA_POSITION_WORLD,lit);
+		map = projection(map,p,r,angle,aa,heat,CAMERA_POSITION_WORLD,lit);
 	}
 	// Laminated light guide: soft spill outside, narrow lit bevel, engraved scale.
 	float edge = rim-r;
@@ -192,5 +240,13 @@ void fragment() {
 	map += light*rim_light*(1.0-gap);
 	lit += 0.62*rim_light*(1.0-gap);
 	map *= 1.0-0.42*gap;
-	ALBEDO = expose(map,lit);
+	vec3 flare = reactions(p,aa);
+	flare += crest(p);
+	if (boot < 1.0) {
+		float shown = start_up(r,angle,flare);
+		map = mix(vec3(0.010,0.022,0.042),map,shown);
+		lit *= shown;
+	}
+	map += flare*0.8;
+	ALBEDO = expose(map,lit,heat,flare);
 }

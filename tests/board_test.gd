@@ -21,6 +21,7 @@ func run() -> void:
 	await _check_continuous_motion(board)
 	_check_holo_table(board, game)
 	_check_table_light(board)
+	_check_table_life(board)
 	_check_park(board)
 	_check_right_pan(board)
 	_check_threat_preview(board, hud, game)
@@ -131,7 +132,7 @@ func run() -> void:
 func _check_holo_table(board: BoardView, game: GameController) -> void:
 	var table := board._table
 	var phase := game.phase
-	board._process(0.5)
+	board._process(0.8)
 	assert(table.surface.get_shader_parameter("alarm") == 0.0)
 	var mask: int = table.surface.get_shader_parameter("threats")
 	game.phase = GameController.Phase.VILLAIN
@@ -139,13 +140,13 @@ func _check_holo_table(board: BoardView, game: GameController) -> void:
 	board._process(0.2)
 	var level: float = table.surface.get_shader_parameter("alarm")
 	assert(level > 0.0 and level < 1.0)
-	board._process(0.5)
+	board._process(0.8)
 	assert(table.surface.get_shader_parameter("alarm") == 1.0)
 	assert(table.buildings.get_shader_parameter("alarm") == 1.0)
 	assert(table.surface.get_shader_parameter("threats") == mask)
 	game.phase = phase
 	board.sync()
-	board._process(0.5)
+	board._process(0.8)
 	assert(table.surface.get_shader_parameter("alarm") == 0.0)
 
 
@@ -171,6 +172,55 @@ func _check_table_light(board: BoardView) -> void:
 	board.set_park(false)
 	assert(board._world.environment.glow_enabled)
 	assert(shades.all(func(shade: MeshInstance3D) -> bool: return shade.visible))
+
+
+## The new turn's colour runs out from the figure; answers age and leave nothing behind.
+func _check_table_life(board: BoardView) -> void:
+	var table := board._table
+	var P := BoardView.HoloTable.Pulse
+	board._process(1.0)
+	var from := board.location_position(3)
+	table.turn(true, true, from)
+	table.advance(0.1, board.location_views)
+	assert(table.surface.get_shader_parameter("sweep") == 1.0 and table.buildings.get_shader_parameter("sweep") == 1.0)
+	assert(table.surface.get_shader_parameter("sweep_from") == Vector2(from.x, from.z))
+	# Turning back on the way keeps the front: it only runs the other way.
+	table.turn(false, true)
+	table.advance(0.02, board.location_views)
+	assert(table.surface.get_shader_parameter("sweep") == 1.0)
+	table.advance(1.0, board.location_views)
+	assert(table.surface.get_shader_parameter("sweep") == 0.0 and table._alarm == 0.0)
+	for i in 6:
+		table.pulse(P.WAVE, from, Color.RED)
+		table.advance(0.05, board.location_views)
+	assert(table._pulses.size() == 4 and table._pulses.all(func(p: Vector4) -> bool: return p.w == P.WAVE))
+	table.advance(2.0, board.location_views)
+	assert(table.surface.get_shader_parameter("pulses").all(func(p: Vector4) -> bool: return p == Vector4.ZERO))
+	# A location that has just been secured gets its light, one that is threatened again none.
+	var tile: LocationView = board.location_views[1]
+	var secured := tile._check.visible
+	tile._check.hide()
+	table.advance(0.0, board.location_views)
+	assert(table._pulses[0].w == P.NONE)
+	tile._check.show()
+	table.advance(0.0, board.location_views)
+	assert(table._pulses[0].w == P.SAFE and is_equal_approx(table._pulses[0].x, tile.position.x))
+	tile._check.visible = secured
+	table.advance(2.0, board.location_views)
+	# Without the switch everything changes at once, as before, and nothing answers.
+	WipSettings.set_enabled(WipSettings.TABLE_LIFE, false)
+	table.pulse(P.BEAT, from, Color.BLUE)
+	table.turn(true, true, from)
+	table.advance(0.2, board.location_views)
+	assert(table._pulses[0] == Vector4.ZERO and table.surface.get_shader_parameter("sweep") == 0.0)
+	table.turn(false, false)
+	WipSettings.set_enabled(WipSettings.TABLE_LIFE, true)
+	table.set_boot(0.3)
+	table.advance(0.0, board.location_views)
+	assert(not table.labels[0].visible and table.buildings.get_shader_parameter("boot") < 0.31)
+	table.set_boot(1.0)
+	table.advance(0.0, board.location_views)
+	assert(table.labels[0].visible)
 
 
 func _check_park(board: BoardView) -> void:

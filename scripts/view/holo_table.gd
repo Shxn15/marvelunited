@@ -11,6 +11,11 @@ const BEARING := 0.39
 const SEAL := Vector2(-18.55, 5.3)
 const SECURE := Color("#89efff")
 const DANGER := Color("#ff797b")
+## How the table answers (WipSettings.TABLE_LIFE): a wave over everything, one beat of a
+## location's sector, a light round a location that is safe now. The shader has four places.
+enum Pulse { NONE, WAVE, BEAT, SAFE }
+const PULSES := 4
+const PULSE_TIMES := {Pulse.WAVE: 1.1, Pulse.BEAT: 0.75, Pulse.SAFE: 1.25}
 
 var surface: ShaderMaterial
 var buildings: ShaderMaterial
@@ -22,6 +27,11 @@ var _bounce: OmniLight3D
 var _threats := -1
 var _alarm := 0.0
 var _target := 0.0
+var _boot := 1.0
+var _origin := Vector2.ZERO
+## Place, age (0 to 1) and kind of the running answers, as the shader takes them.
+var _pulses: Array[Vector4] = []
+var _tints: Array[Vector3] = []
 
 
 func build(radius: float) -> void:
@@ -60,6 +70,9 @@ func build(radius: float) -> void:
 	studio_profile.changed.connect(refresh_light)
 	visibility_changed.connect(_show_shades)
 	_set_alarm(_target)
+	_pulses.resize(PULSES)
+	_tints.resize(PULSES)
+	set_boot(_boot)
 
 
 ## Cards and boards bring their soft shadow along; it belongs to this table only.
@@ -71,6 +84,10 @@ func _show_shades() -> void:
 
 func _on_switch(_key: String) -> void:
 	refresh_light()
+	if not WipSettings.enabled(WipSettings.TABLE_LIFE):
+		_sweep(0.0)
+		_pulses.fill(Vector4.ZERO)
+		_show_pulses()
 
 
 ## Bloom, haze, gloss and shadows (WipSettings.TABLE_LIGHT). Switched off, every value is 0
@@ -196,11 +213,15 @@ func layout(count: int, first: float, radius: float, stretch: float) -> void:
 func _sectors(tiles: Array) -> void:
 	var mask := 0
 	for tile: LocationView in tiles:
-		labels[tile.index].visible = tile.visible
+		labels[tile.index].visible = tile.visible and _boot >= 0.8
 		if not tile._check.visible:
 			mask |= 1 << tile.index
 	if mask == _threats:
 		return
+	if _threats >= 0:
+		for tile: LocationView in tiles:
+			if _threats & ~mask & (1 << tile.index):
+				pulse(Pulse.SAFE, tile.position, SECURE)
 	_threats = mask
 	surface.set_shader_parameter("threats", mask)
 	for i in labels.size():
@@ -209,17 +230,77 @@ func _sectors(tiles: Array) -> void:
 		labels[i].modulate = SECURE if secured else DANGER
 
 
-func turn(hostile: bool, animate: bool) -> void:
+## `from` is the figure whose turn begins: the new colour runs out from there.
+func turn(hostile: bool, animate: bool, from := Vector3.ZERO) -> void:
+	_origin = Vector2(from.x, from.z)
 	_target = 1.0 if hostile else 0.0
 	if surface and (not animate or not visible):
+		_sweep(0.0)
 		_set_alarm(_target)
 
 
 func advance(delta: float, tiles: Array) -> void:
 	_show_shades()
 	_sectors(tiles)
+	_age_pulses(delta)
 	if _alarm != _target:
-		_set_alarm(move_toward(_alarm, _target, delta / 0.42))
+		var seconds := 0.42
+		if WipSettings.enabled(WipSettings.TABLE_LIFE):
+			seconds = studio_profile.tisch_zugwechsel
+			if _alarm in [0.0, 1.0]:
+				_sweep(1.0 if _target > _alarm else -1.0)
+		_set_alarm(move_toward(_alarm, _target, delta / maxf(0.05, seconds)))
+		if _alarm == _target:
+			_sweep(0.0)
+
+
+func _sweep(way: float) -> void:
+	for mat: ShaderMaterial in [surface, buildings]:
+		mat.set_shader_parameter("sweep", way)
+		mat.set_shader_parameter("sweep_from", _origin)
+
+
+## An answer of the table at `at`; the oldest one makes room. Nothing on the city maps.
+func pulse(kind: Pulse, at: Vector3, tint: Color) -> void:
+	if surface == null or not visible or not WipSettings.enabled(WipSettings.TABLE_LIFE):
+		return
+	var place := 0
+	for i in PULSES:
+		if _pulses[i].w == Pulse.NONE:
+			place = i
+			break
+		if _pulses[i].z > _pulses[place].z:
+			place = i
+	_pulses[place] = Vector4(at.x, at.z, 0.0, kind)
+	_tints[place] = Vector3(tint.r, tint.g, tint.b) * studio_profile.tisch_reaktion
+	_show_pulses()
+
+
+func _age_pulses(delta: float) -> void:
+	var running := false
+	for i in PULSES:
+		var kind := int(_pulses[i].w)
+		if kind != Pulse.NONE:
+			running = true
+			_pulses[i].z += delta / float(PULSE_TIMES[kind])
+			if _pulses[i].z >= 1.0:
+				_pulses[i] = Vector4.ZERO
+	if running:
+		_show_pulses()
+
+
+func _show_pulses() -> void:
+	for mat: ShaderMaterial in [surface, buildings]:
+		mat.set_shader_parameter("pulses", _pulses)
+		mat.set_shader_parameter("pulse_tints", _tints)
+
+
+## The projection starts up: 0 dark, 1 complete (TableSetup).
+func set_boot(value: float) -> void:
+	_boot = clampf(value, 0.0, 1.0)
+	if surface:
+		for mat: ShaderMaterial in [surface, buildings]:
+			mat.set_shader_parameter("boot", _boot)
 
 
 func _set_alarm(value: float) -> void:

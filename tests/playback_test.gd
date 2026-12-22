@@ -10,8 +10,20 @@ func _initialize() -> void:
 	run.call_deferred()
 
 
+## Pulse -> whether the holo table gave this answer since the last check.
+var answers := {}
+
+
+func _answered(kind: int) -> bool:
+	var seen: bool = answers.get(kind, false)
+	answers.clear()
+	return seen
+
+
 func _finish_animation() -> void:
 	for frame in 360:
+		for pulse: Vector4 in b._table._pulses:
+			answers[int(pulse.w)] = true
 		if not g.waiting:
 			break
 		assert(g.get_actions().is_empty())
@@ -43,9 +55,10 @@ func run() -> void:
 	await _finish_animation()
 	var kinds := events.map(func(e): return e.kind)
 	assert(kinds.front() == "move" and kinds.count("bam") == 1)
+	assert(_answered(BoardView.HoloTable.Pulse.WAVE), "the BAM! runs over the table")
 	assert(kinds.count("drop") == 6 and kinds.find("bam") < kinds.rfind("drop"))
 	assert(g.villain.location == (start+2)%6 and g.phase == GameController.Phase.HERO_PLAY)
-	b._process(0.5)
+	b._process(0.8)
 	assert(b._table.surface.get_shader_parameter("alarm") == 0.0)
 	assert(b._table.labels.size() == g.locations.size())
 	assert(b.villain_puck.position.distance_to(b.location_position(g.villain.location)) < 1)
@@ -80,8 +93,11 @@ func run() -> void:
 	assert(g.missions[0].progress == 0)
 	await _finish_animation()
 	assert(dash.slots.thug[0].material_override.albedo_color == Color.WHITE)
+	b._table.advance(5.0, b.location_views)
+	answers.clear()
 	g.perform({"kind":"rescue"})
 	await _finish_animation()
+	assert(_answered(BoardView.HoloTable.Pulse.BEAT), "a rescue lets the sector beat")
 	assert(events.back().slot == 0 and events.back().token == Sym.CIVILIAN)
 	assert(dash.slots.civilian[0].material_override.albedo_color == Color.WHITE)
 
@@ -94,7 +110,11 @@ func run() -> void:
 		g.perform({"kind":"threat","symbol":Sym.HEROIC})
 		if step < 2:
 			assert(not view._stamps[step].visible)
+			b._table.advance(5.0, b.location_views)
+			answers.clear()
 			await _finish_animation()
+			assert(_answered(BoardView.HoloTable.Pulse.BEAT) or b._table._pulses.any(
+				func(p: Vector4) -> bool: return p.w == BoardView.HoloTable.Pulse.BEAT))
 			assert(view._stamps[step].visible and view._icon.visible)
 	assert(events.back().token == "threat" and events.back().slot == -1)
 	assert(dash.cards.threat.visible and view._icon.visible and view.threat_card.visible)

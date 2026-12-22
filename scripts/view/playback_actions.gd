@@ -15,6 +15,12 @@ var finale := false
 var finale_done := false
 
 
+## The holo table answers a rescue and a heroic act at the place where it happens.
+func _beat(location: int) -> void:
+	if not skipping:
+		board._table.pulse(BamBlow.HoloTable.Pulse.BEAT, board.location_position(location), Color("#5fdcff"))
+
+
 func _note(e: Dictionary, what: String) -> void:
 	if e.get("along", false):
 		e[what] = true
@@ -71,6 +77,7 @@ func _rescue(e: Dictionary, dest: MeshInstance3D = null) -> void:
 		flyer = BoardMesh.plate(board,Vector3(side,0.085,side),board.to_local(start),
 			0.07,Color.WHITE,MissionDashboard.TOKENS[Sym.CIVILIAN])
 	_lift_off(e)
+	_beat(e.location)
 	var fx := MissionEffects.attach(hud._root,board.camera)
 	var flight := fx.rescue(flyer,dest)
 	flight.parallel().tween_callback(_note.bind(e,"landed")).set_delay(MissionEffects.LAND)
@@ -244,6 +251,7 @@ func _heroic_drop(e: Dictionary) -> void:
 	flyer.queue_free()
 	stamp.show()
 	_note(e, "landed")
+	_beat(e.location)
 	var tears: bool = e.cleared and WipSettings.enabled(WipSettings.THREAT_TEAR)
 	if tears:
 		# The last symbol is the blow that tears the card.
@@ -270,6 +278,7 @@ func _drop_piece(e: Dictionary, loc: LocationView, field: int) -> void:
 	drop.queue_free()
 	loc._stamps[field].show()
 	_note(e, "landed")
+	_beat(e.location)
 	var at := loc.piece_at_rest(field).origin + Vector3.UP * studio_profile.stein_dicke
 	var color: Color = ActionArt.COLORS.get(e.get("symbol", ""), TableStyle.GOLD)
 	if not skipping:

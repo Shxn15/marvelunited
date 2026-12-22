@@ -41,6 +41,7 @@ const THREAT_FIELDS := "threat_fields"
 const STORY_PLAY := "story_play"
 const PLAN_SLAM := "plan_slam"
 const TABLE_LIGHT := "table_light"
+const TABLE_LIFE := "table_life"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -67,6 +68,8 @@ const FEEL := [
 		"hint": "Sie schnellt aus dem Deck, dreht sich und schlägt dumpf auf."},
 	{"key": TABLE_LIGHT, "label": "Leuchtender Holo-Tisch",
 		"hint": "Lichtschein, Kartenschatten, Tiefe und Glanz. Aus spart Leistung."},
+	{"key": TABLE_LIFE, "label": "Lebendiger Holo-Tisch",
+		"hint": "Der Tisch reagiert auf BAM! und Heldentaten, zeigt den Zugwechsel und startet sichtbar."},
 ]
 
 ## In the order of the improvement list.
