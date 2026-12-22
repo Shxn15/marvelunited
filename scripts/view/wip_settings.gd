@@ -35,6 +35,7 @@ const SUMMARY := "match_summary"
 const FAN := "comic_hand"
 const ACTION_FLOW := "action_flow"
 const CARD_FEEL := "card_feel"
+const PAWN_GRAB := "pawn_grab"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -47,6 +48,8 @@ const PLAY_MODE_LABELS := {PLAY_FULL: "Voll", PLAY_FAST: "Schnell", PLAY_OFF: "A
 const FEEL := [
 	{"key": CARD_FEEL, "label": "Karten-Feeling",
 		"hint": "Runde Ecken, Neigung mit Schimmer, Umdrehen beim Nachziehen."},
+	{"key": PAWN_GRAB, "label": "Figuren anfassen",
+		"hint": "Anheben, an der Maus schwingen lassen, mit Klack absetzen."},
 	{"key": ACTION_FLOW, "label": "Aktionen ohne Wartezeit",
 		"hint": "Sofort weiterklicken, die letzte Animation läuft dabei zu Ende."},
 ]

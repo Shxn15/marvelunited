@@ -119,6 +119,11 @@ func _highlight_location(index: int, color: Color) -> void:
 	tile._outline.material_override.set_shader_parameter("tint",color)
 
 
+## The player has put a figure down on its new place.
+func show_landing(pawn: Puck) -> void:
+	ComicImpact.play(hud._root, board.camera, pawn.global_position, ComicImpact.Kind.RIPPLE, 1.12, pawn.color.lightened(0.25))
+
+
 func _full(index: int) -> void:
 	if not skipping and not WipSettings.enabled(WipSettings.OVERFLOW):
 		ComicImpact.play(hud._root,board.camera,board.location_position(index)+Vector3(0,0.65,-1.7),

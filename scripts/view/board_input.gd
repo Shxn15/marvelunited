@@ -4,8 +4,15 @@ extends BoardControls
 ## and the villain, dragging, panning, focus and cancelling. BoardView (board_view.gd)
 ## extends this layer with the table itself.
 
+## A figure was put down on its new place by hand and has just touched the table.
+signal pawn_touched(pawn: Puck)
+## Held this long without moving the mouse, a figure shows where it can go.
+const HOLD_TIME := 0.16
 
 var _clicks := ClickGuard.new()
+## The figure that is lit because it can be taken, and where the mouse was last.
+var _lit: Puck
+var _pointer := Vector2.ZERO
 
 
 ## Centre of location `i` on the table; BoardView.
@@ -13,8 +20,8 @@ func location_position(_i: int) -> Vector3:
 	return Vector3.ZERO
 
 
-## Places hero and villain figures; BoardView.
-func _place_pucks(_anim: bool, _villain_at := -1) -> void:
+## Places hero and villain figures, or `only` one of them; BoardView.
+func _place_pucks(_anim: bool, _villain_at := -1, _only: Puck = null) -> void:
 	pass
 
 
@@ -53,11 +60,80 @@ func _cancel() -> void:
 	_grab = null
 	_clear_hover()
 	select_move(false)
+	_let_go()
 	if had_grab and not game.waiting:
 		_place_pucks(true)
 
 
+func _take_pawn(pawn: Puck, pixel: Vector2) -> void:
+	_grab = pawn
+	if WipSettings.enabled(WipSettings.PAWN_GRAB):
+		_cursor = pixel
+		_hand = PawnHand.new(pawn, world_point, pixel)
+		if not pawn.touched.is_connected(_on_pawn_touched):
+			pawn.touched.connect(_on_pawn_touched.bind(pawn))
+
+
+func _on_pawn_touched(pawn: Puck) -> void:
+	pawn_touched.emit(pawn)
+
+
+## WIP "Figuren anfassen": one frame of a figure in the hand.
+func _carry(delta: float) -> void:
+	_hand.advance(delta, _cursor)
+	if not _dragged and _hand.age > HOLD_TIME:
+		_dragged = true
+		_clear_hover()
+		select_move(true)
+
+
+## The hand is empty again. The figure goes to its place, wherever the rules have it now.
+func _let_go() -> void:
+	if _hand == null:
+		return
+	var pawn := _hand.pawn
+	_hand = null
+	if pawn.held:
+		_place_pucks(true, -1, pawn)
+
+
+## Without the hand: the figure slides along below the pointer.
+func _hold_pawn() -> void:
+	# Still busy with an earlier action: it is picked up as soon as that is done.
+	if _hand != null or _grab.claims > 0:
+		return
+	var at := world_point(_cursor,0.84)
+	# WIP hop: held above the table with its shadow below, so that it can be set down.
+	var held := WipSettings.enabled(WipSettings.PAWN_HOP)
+	at.y = 0.018 if held else 0.32
+	_grab.move_to(at,false)
+	if held:
+		_grab.pose(0.302)
+
+
+func _can_take(pixel: Vector2) -> bool:
+	return game.active_hero() != null and _over_puck(pixel, hero_pucks[game.active_hero().index]) \
+		and not game.move_targets().is_empty()
+
+
+## WIP "Figuren anfassen": the active hero's figure lights up below the pointer (`free`: it
+## points at the table) as soon as it can be taken, and stays lit in the hand.
+func _light_pawn(free: bool) -> void:
+	var pawn: Puck = _hand.pawn if _hand != null else null
+	if pawn == null and free and WipSettings.enabled(WipSettings.PAWN_GRAB) and _can_take(_pointer):
+		pawn = hero_pucks[game.active_hero().index]
+		if pawn.is_moving():
+			pawn = null
+	if is_instance_valid(_lit) and _lit != pawn:
+		_lit.set_lit(false)
+	_lit = pawn
+	if pawn != null:
+		pawn.set_lit(true)
+
+
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_pointer = event.position
 	if not _initialized:
 		return
 	# Beim Loslassen über der GUI erreicht uns kein _unhandled_input.
@@ -144,11 +220,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					_dragged = false
 					_press_pos = pos
 					_grab = null
-					var pawn: Puck = hero_pucks[game.active_hero().index]
-					if not event.alt_pressed and _over_puck(pos,pawn) and not game.move_targets().is_empty():
-						_grab = pawn
+					if not event.alt_pressed and _can_take(pos):
+						_take_pawn(hero_pucks[game.active_hero().index], pos)
 				elif _pressing:
 					_release(pos)
+					_let_go()
 			MOUSE_BUTTON_RIGHT:
 				if event.pressed:
 					if moving or _grab != null:
@@ -181,6 +257,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_hover_at(event.position)
 		if not _pressing:
 			return
+		_cursor = event.position
 		if not _dragged and event.position.distance_to(_press_pos) > DRAG_THRESHOLD:
 			_dragged = true
 			_clear_hover()
@@ -188,7 +265,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				select_move(true)
 		if _dragged:
 			if _grab != null:
-				_cursor = event.position
 				_hold_pawn()
 			elif event.alt_pressed:
 				_figure_yaw += event.relative.x * ROTATE_SPEED
@@ -225,7 +301,7 @@ func _release(pos: Vector2) -> void:
 	_grab = null
 	if _dragged and not carried:
 		return
-	var idx := _location_at(pos)
+	var idx := _aim_at(pos)
 	if moving:
 		if game.move_targets().has(idx):
 			location_clicked.emit(idx)

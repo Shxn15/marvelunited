@@ -197,7 +197,7 @@ func later(pawn: Puck, at: Vector3, size: Vector3) -> bool:
 	if not _stage.game.flowing or (pawn.claims == 0 and (_stage.game.waiting or not pawn.is_moving())):
 		return false
 	var goal := pawn.place()
-	var goal_size := pawn.scale
+	var goal_size := pawn.size_at_rest()
 	for lane in _lanes:
 		if _walks(lane, pawn):
 			goal = lane.event.to

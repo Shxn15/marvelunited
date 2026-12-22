@@ -85,6 +85,8 @@ var _press_pos := Vector2.ZERO
 var moving := false
 var move_with_wild := false
 var _grab: Puck
+## WIP "Figuren anfassen": holds the grabbed figure from the press on.
+var _hand: PawnHand
 var _cursor := Vector2.ZERO
 var _hover := -1
 var _hover_threat := false
@@ -194,6 +196,18 @@ func _location_at(pixel: Vector2) -> int:
 		if lv.visible and (lv.contains(point) or lv.over_threat(point)):
 			return lv.index
 	return -1
+
+
+## Where a figure in the hand would be put down: the location below the pointer, otherwise
+## the one below the figure, whose shadow is a little in front of the pointer.
+func _aim_at(pixel: Vector2) -> int:
+	var idx := _location_at(pixel)
+	if _hand == null or not _hand.pawn.held or not moving or game.move_targets().has(idx):
+		return idx
+	for lv in location_views:
+		if (lv.contains(_hand.spot) or lv.over_threat(_hand.spot)) and game.move_targets().has(lv.index):
+			return lv.index
+	return idx
 
 
 func _over_puck(pixel: Vector2, pawn: Puck) -> bool:
@@ -378,7 +392,7 @@ func _preview_at(pos: Vector2) -> void:
 		return
 	var hero := game.active_hero()
 	var slot := _marker_at(pos)
-	var idx := _location_at(pos)
+	var idx := _aim_at(pos)
 	var tile: LocationView = location_views[hero.location]
 	var point := world_point(pos, 0.09)
 	for a in game.get_actions():
@@ -415,7 +429,7 @@ func _preview_at(pos: Vector2) -> void:
 func _hover_at(pos: Vector2) -> void:
 	var can_preview := not game.waiting and not moving and not _pressing and not _right_pressed and game.pending.is_empty()
 	var threat := _threat_at(pos) if can_preview else -1
-	var current := threat if threat >= 0 else _location_at(pos)
+	var current := threat if threat >= 0 else _aim_at(pos)
 	var is_threat := threat >= 0
 	if current == _hover and is_threat == _hover_threat:
 		_preview_at(pos)
@@ -456,19 +470,6 @@ func _update_busy_rotation(event: InputEventMouseMotion) -> void:
 			return
 		_busy_camera_dragged = true
 	_rotate_camera(event.relative)
-
-
-func _hold_pawn() -> void:
-	# Still busy with an earlier action: it is picked up as soon as that is done.
-	if _grab.claims > 0:
-		return
-	var at := world_point(_cursor,0.84)
-	# WIP hop: held above the table with its shadow below, so that it can be set down.
-	var held := WipSettings.enabled(WipSettings.PAWN_HOP)
-	at.y = 0.018 if held else 0.32
-	_grab.move_to(at,false)
-	if held:
-		_grab.pose(0.302)
 
 
 func _limit_focus(point: Vector3) -> Vector3:

@@ -192,6 +192,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.dock.move_requested.connect(board.select_move)
 	board.move_mode_changed.connect(hud.dock.set_moving)
 	board.threat_clicked.connect(hud.dock.show_choices)
+	board.pawn_touched.connect(playback.show_landing)
 	hud.inspect_requested.connect(board.inspect_location)
 	hud.campaign_requested.connect(func():
 		_session.open_gauntlet = game.gauntlet.enabled

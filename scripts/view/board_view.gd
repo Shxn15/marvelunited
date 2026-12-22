@@ -265,14 +265,19 @@ func _process(delta: float) -> void:
 	if _late_ko and not curtain.call():
 		_sync_ko(true)
 
+	var free: bool = _initialized and not _pressing and not _right_pressed and not game.waiting and game.pending.is_empty() \
+		and get_window().has_focus() and get_viewport().gui_get_hovered_control() == null
+	if _hand != null:
+		_carry(delta)
 	if _grab != null and _dragged:
 		_hold_pawn()
 		_hover_at(_cursor)
-	elif _initialized and not _pressing and not _right_pressed and not game.waiting and not moving and game.pending.is_empty() and get_window().has_focus() and get_viewport().gui_get_hovered_control() == null:
+	elif free and not moving:
 		_hover_at(get_viewport().get_mouse_position())
 	elif _hover >= 0 and not _pressing and _grab == null:
 		_clear_hover()
 		_highlight()
+	_light_pawn(free)
 
 
 func sync(animate := true) -> void:
@@ -330,6 +335,7 @@ func sync(animate := true) -> void:
 	_was_waiting = game.waiting
 	if not game.waiting or not _initialized:
 		_place_pucks(animate and _initialized)
+	_let_go()
 	for h in game.heroes:
 		var p: Puck = hero_pucks[h.index]
 		if h.eliminated:
@@ -383,16 +389,21 @@ func settle_figures() -> void:
 		p.settle()
 
 
-## Every figure goes to its place through here.
+## Every figure goes to its place through here, except one the player is holding.
 func seat(p: Puck, at: Vector3, size: Vector3, anim: bool) -> void:
+	if p.held and p == _grab:
+		return
 	if anim and waits.is_valid() and waits.call(p, at, size):
 		return
-	p.scale = size
+	if anim and p.held:
+		p.put_down(at, size)
+		return
+	p.resize(size)
 	p.move_to(at, anim)
 
 
-func _place_pucks(anim: bool, villain_at := -1) -> void:
-	if game.six:
+func _place_pucks(anim: bool, villain_at := -1, only: Puck = null) -> void:
+	if game.six and only == null:
 		_core.place(self, anim)
 	var figures := hero_pucks + [villain_puck]
 	var actors := game.heroes + [game.villain]
@@ -419,6 +430,8 @@ func _place_pucks(anim: bool, villain_at := -1) -> void:
 				var slot := FigureLayout.with_hunters(j, group.size(), hunters.size())
 				offset = slot.offset
 				size = Vector3.ONE * slot.scale
+			if only != null and p != only:
+				continue
 			seat(p, location_position(i) + offset, size, anim)
 			p.face_yaw(_figure_yaw)
 

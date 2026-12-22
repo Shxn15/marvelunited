@@ -27,6 +27,10 @@ const TOUCH := 0.78
 ## The same for a fall: end of the stagger, then the back hits the table.
 const TOPPLE := 0.42
 const CRASH := 0.8
+## The player's hand holds a figure at this height above its foot (PawnHand).
+const HELD_AT := 1.5
+## The shadow of a held figure also falls on cards and tokens; they are this high.
+const TABLE_TOP := 0.19
 
 @onready var body: MeshInstance3D = $Body
 @onready var name_label: Label3D = $NameLabel
@@ -50,6 +54,16 @@ var _landed := false
 var _crashed := false
 ## Results of the hero's actions that still move this figure (ActionLanes).
 var claims := 0
+## In the player's hand (PawnHand).
+var held := false
+var _light: PawnLight
+## Height of the surface the shadow of a held figure falls on.
+var _shade_at := 0.0
+## Its size at rest (resize()); one that is put down grows into it on the way.
+var _size := Vector3.ZERO
+
+## Put down on a new place by the player's hand: its foot has just touched the table.
+signal touched
 
 
 func configure(p_name: String, p_color: Color, model_path := "", texture_path := "", actor_id := "", enemy := false) -> void:
@@ -203,8 +217,30 @@ func _topple(turn: Vector3, at: Vector3) -> void:
 
 func _darken(amount: float) -> void:
 	_ko_overlay.albedo_color.a = amount
+	refresh_ink()
+
+
+## What lies over the paint: the dark of a knocked-out figure or the light below the pointer.
+func refresh_ink() -> void:
+	var over: Material = _ko_overlay if _ko_overlay.albedo_color.a > 0.0 else null
+	if over == null and _light != null:
+		over = _light.ink()
 	for m in _model_meshes:
-		(m as MeshInstance3D).material_overlay = _ko_overlay if amount > 0.0 else null
+		(m as MeshInstance3D).material_overlay = over
+
+
+## WIP "Figuren anfassen": the figure that can be taken lights up.
+func set_lit(on: bool) -> void:
+	if _light == null:
+		if not on:
+			return
+		_light = PawnLight.new()
+		add_child(_light)
+	_light.turn(on, held)
+
+
+func is_lit() -> bool:
+	return _light != null and _light.on
 
 
 ## Sways twice, wider each time, turns away and tips over faster and faster, hits the
@@ -243,7 +279,7 @@ func is_falling() -> bool:
 
 ## Ends every running animation of the figure: it stands or lies where it belongs.
 func settle() -> void:
-	if is_moving():
+	if is_moving() or held:
 		move_to(_move_target, false)
 	if _pose_tween != null and _pose_tween.is_valid():
 		_pose_tween.kill()
@@ -278,7 +314,7 @@ func fly(at: Vector3, turn: Basis) -> void:
 func _drop_shadow(height: float) -> void:
 	var up := clampf(height / 1.3, 0.0, 1.0)
 	_shadow.global_transform = Transform3D(Basis.from_scale(global_basis.get_scale() * (1.0 - 0.45 * up)),
-		global_position - Vector3.UP * (height - SHADOW_AT.y))
+		global_position - Vector3.UP * (height - SHADOW_AT.y - _shade_at * smoothstep(0.0, 0.45, height)))
 	_shadow.material_override.set_shader_parameter("strength", SHADOW_STRENGTH * (1.0 - 0.25 * up))
 
 
@@ -327,9 +363,7 @@ func move_to(pos: Vector3, animate := true) -> void:
 	# restart an in-flight animation just because the HUD was refreshed.
 	if animate and _has_move_target and _move_target.is_equal_approx(pos) and is_moving():
 		return
-	if _tween != null and _tween.is_valid():
-		_tween.kill()
-	_tween = null
+	_halt()
 	_move_target = pos
 	_has_move_target = true
 	if not animate or position.distance_to(pos) < 0.01:
@@ -353,9 +387,99 @@ func move_to(pos: Vector3, animate := true) -> void:
 	_tween.tween_callback(_stand)
 
 
+func _halt() -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_tween = null
+	held = false
+	_shade_at = 0.0
+
+
 func _stand() -> void:
 	position = _move_target
+	if _size != Vector3.ZERO:
+		scale = _size
+	_shade_at = 0.0
 	pose()
+
+
+## The size the row of figures gives it, at once.
+func resize(size: Vector3) -> void:
+	scale = size
+	_size = size
+
+
+func size_at_rest() -> Vector3:
+	return _size if _size != Vector3.ZERO else scale
+
+
+## The player's hand takes the figure from where it is now, even out of a hop. Its place in
+## the row stays the same until it is put down.
+func pick_up() -> void:
+	if not _has_move_target:
+		_move_target = position
+		_has_move_target = true
+	_halt()
+	held = true
+	_shade_at = TABLE_TOP
+	_noise("pawn_lift", studio_profile.anheben_lautstaerke, 1.0)
+
+
+## Held by the head above `spot`; the foot swings below it. `swing` is the direction in
+## which the head is ahead and as long as the angle.
+func hang(spot: Vector3, height: float, swing: Vector3) -> void:
+	var lean := lean_to(swing)
+	var arm := HELD_AT * scale.y
+	var head := Basis.from_euler(Vector3(lean.x, rotation.y, lean.y)) * (Vector3.UP * arm)
+	position.x = spot.x - head.x
+	position.z = spot.z - head.z
+	pose(height + arm - head.y, lean)
+
+
+## Out of the player's hand onto the place `at`, with a short bounce; or gently back to the
+## place it was taken from.
+func put_down(at: Vector3, size: Vector3) -> void:
+	var back := at.is_equal_approx(_move_target)
+	var way := Vector2(at.x - position.x, at.z - position.z).length()
+	_halt()
+	_move_target = at
+	_has_move_target = true
+	_size = size
+	_shade_at = TABLE_TOP
+	_landed = false
+	var fall: float = studio_profile.absetzen_dauer * (1.0 + 0.12 * minf(way, 4.0))
+	if back:
+		fall = studio_profile.zurueck_dauer * lerpf(0.5, 1.0, minf(1.0, way / NEXT_TILE))
+	var rest: float = studio_profile.nachfedern_dauer
+	_tween = create_tween()
+	_tween.tween_method(_put_frame.bind(transform, fall, back), 0.0, fall + rest, fall + rest)
+	_tween.tween_callback(_stand)
+
+
+## Falls faster and faster and touches down at `fall` seconds, then two small hops and a
+## rocking that dies away. The way back glides and comes down softly.
+func _put_frame(time: float, from: Transform3D, fall: float, back: bool) -> void:
+	var u := minf(1.0, time / fall)
+	var along := smoothstep(0.0, 1.0, u) if back else 1.0 - (1.0 - u) * (1.0 - u)
+	position.x = lerpf(from.origin.x, _move_target.x, along)
+	position.z = lerpf(from.origin.z, _move_target.z, along)
+	scale = from.basis.get_scale().lerp(_size, u)
+	var height := maxf(0.0, from.origin.y - _move_target.y) * (1.0 - smoothstep(0.35, 1.0, u) if back else 1.0 - pow(u, 2.2))
+	var turn := from.basis.get_euler()
+	var lean := Vector2(turn.x, turn.z) * (1.0 - smoothstep(0.0, 0.9, u))
+	var rest := clampf((time - fall) / maxf(0.001, studio_profile.nachfedern_dauer), 0.0, 1.0)
+	if rest > 0.0:
+		var hop: float = studio_profile.nachfedern_hoehe * (0.45 if back else 1.0)
+		var beat := rest / 0.62
+		height = hop * 4.0 * beat * (1.0 - beat) if beat < 1.0 else 0.24 * hop * sin(PI * (rest - 0.62) / 0.38)
+		var way := Vector3(_move_target.x - from.origin.x, 0.0, _move_target.z - from.origin.z).limit_length(1.0)
+		lean = lean_to(way) * (0.6 * hop * sin(TAU * 1.5 * rest) * (1.0 - rest))
+	pose(height, lean)
+	if u >= 1.0 and not _landed:
+		_landed = true
+		_noise("pawn_set", studio_profile.absetzen_lautstaerke - (6.0 if back else 0.0), 1.0)
+		if not back:
+			touched.emit()
 
 
 ## Up, across in a small arc and down, with a tiny bounce. Held by the head, the foot trails.

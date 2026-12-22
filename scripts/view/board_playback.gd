@@ -198,7 +198,7 @@ func play_along(e: Dictionary) -> void:
 	match e.kind:
 		"walk":
 			var pawn: Puck = e.pawn
-			pawn.scale = e.size
+			pawn.resize(e.size)
 			pawn.move_to(e.to, not skipping)
 			while pawn.is_moving():
 				pawn.hurry(e.tempo)

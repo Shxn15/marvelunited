@@ -29,6 +29,24 @@ SOUNDS = {
         {"noise": (950, 700), "q": 1.1, "start": 0.090, "attack": 0.002, "decay": 0.018, "level": 0.7},
         {"tone": (240, 170), "start": 0.090, "attack": 0.002, "decay": 0.012, "level": 0.10},
     ]},
+    # A figure is picked up: a light, bright tick with a short upward slide.
+    "pawn_lift": {"length": 0.11, "peak": 0.5, "soft": 6500, "layers": [
+        {"tone": (1250, 1720), "start": 0.0, "attack": 0.002, "decay": 0.018, "glide": 0.045, "level": 0.7},
+        {"tone": (2510, 3380), "start": 0.0, "attack": 0.001, "decay": 0.008, "glide": 0.045, "level": 0.28},
+        {"noise": (4200, 5200), "q": 0.7, "start": 0.0, "attack": 0.001, "decay": 0.004, "level": 0.5},
+        {"noise": (1800, 2600), "q": 0.6, "start": 0.012, "attack": 0.018, "decay": 0.018, "level": 0.22},
+    ]},
+    # A figure is put down: the full, deep clack of a solid foot on the table, then the
+    # quiet tick of the small bounce.
+    "pawn_set": {"length": 0.30, "peak": 0.85, "soft": 4200, "drive": 1.5, "layers": [
+        {"tone": (215, 150), "start": 0.0, "attack": 0.0015, "decay": 0.030, "glide": 0.05, "level": 0.75},
+        {"tone": (418, 384), "start": 0.0, "attack": 0.001, "decay": 0.024, "level": 0.95},
+        {"tone": (787, 745), "start": 0.0, "attack": 0.001, "decay": 0.015, "level": 0.75},
+        {"tone": (1330, 1270), "start": 0.0, "attack": 0.0007, "decay": 0.007, "level": 0.35},
+        {"noise": (2600, 1700), "q": 0.8, "start": 0.0, "attack": 0.0005, "decay": 0.006, "level": 1.2},
+        {"tone": (455, 420), "start": 0.136, "attack": 0.001, "decay": 0.014, "level": 0.15},
+        {"noise": (2100, 1700), "q": 0.8, "start": 0.136, "attack": 0.0005, "decay": 0.004, "level": 0.16},
+    ]},
 }
 
 

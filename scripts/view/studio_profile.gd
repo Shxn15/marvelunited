@@ -65,6 +65,30 @@ extends Resource
 @export_range(0, 0.5, 0.01, "suffix:s") var ziehen_abstand: float = 0.09
 @export_range(0, 1.5, 0.05) var ziehen_lichtreflex: float = 0.65
 @export_range(-40, 6, 1, "suffix:dB") var ziehen_lautstaerke: float = -13.0
+@export_group("Figur anfassen")
+## Light on the figure below the pointer.
+@export_range(0, 2, 0.05) var greif_leuchten: float = 1.0
+## How high the figure hangs above the table; it is 1.9 table units tall.
+@export_range(0, 2, 0.05) var anheben_hoehe: float = 0.8
+## From the press to the top of the first swing of the spring.
+@export_range(0.03, 0.4, 0.01, "suffix:s") var anheben_dauer: float = 0.1
+## How far that swing goes beyond the height: 0 stops at once, 0.3 bounces clearly.
+@export_range(0, 0.6, 0.01) var anheben_federn: float = 0.2
+@export_range(-40, 6, 1, "suffix:dB") var anheben_lautstaerke: float = -14.0
+## Largest lean while the mouse is shaken.
+@export_range(0, 60, 1, "degrees") var pendel_neigung: float = 32.0
+## Swings per second.
+@export_range(0.5, 5, 0.1, "suffix:Hz") var pendel_tempo: float = 1.9
+## How soon the swinging dies away: 0.05 swings on for long, 1 not at all.
+@export_range(0.02, 1, 0.01) var pendel_daempfung: float = 0.2
+## From letting go until the foot touches the table.
+@export_range(0.05, 0.6, 0.01, "suffix:s") var absetzen_dauer: float = 0.14
+@export_range(-40, 6, 1, "suffix:dB") var absetzen_lautstaerke: float = -4.0
+## The small bounce after it.
+@export_range(0, 0.6, 0.01, "suffix:s") var nachfedern_dauer: float = 0.22
+@export_range(0, 0.4, 0.01) var nachfedern_hoehe: float = 0.1
+## Back to where it was taken, over the way to a neighbouring location.
+@export_range(0.1, 1.2, 0.01, "suffix:s") var zurueck_dauer: float = 0.42
 @export_group("Aktionen ohne Wartezeit")
 ## How much faster an animation runs while the next one waits for the same figure or token.
 @export_range(1.0, 3.0, 0.05) var fluss_tempo: float = 1.6

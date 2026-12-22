@@ -89,6 +89,8 @@ scripts/view/            presentation: board, HUD, menus, animations
   playback_events.gd     one animation per cue of the villain's turn: BAM!, moves, placements
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights
   puck.gd                figure: model, hop, fall and getting up, pose(), knock(), settle()
+  pawn_hand.gd           the player's hand on a figure: spring, pointer, pendulum (Puck.hang())
+  pawn_light.gd          light on the figure that can be taken
   board_lens.gd          camera push and shake an animation adds to the player's own view
   shock_wave.gd          wave of a heavy impact over the table (BAM!, the villain's landing)
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
