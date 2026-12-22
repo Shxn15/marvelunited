@@ -61,6 +61,8 @@ func after_refresh() -> void:
 		return
 	var entry: Dictionary = game.storyline.back()
 	if entry.get("type") != "hero" or not is_same(game.turn.get("entry"), entry):
+		if WipSettings.enabled(WipSettings.STORY_PLAY):
+			hud.story_bar.make_room()
 		return
 	play(entry, launch)
 

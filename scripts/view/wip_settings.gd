@@ -39,6 +39,7 @@ const PAWN_GRAB := "pawn_grab"
 const THREAT_STONES := "threat_stones"
 const THREAT_FIELDS := "threat_fields"
 const STORY_PLAY := "story_play"
+const PLAN_SLAM := "plan_slam"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -61,6 +62,8 @@ const FEEL := [
 		"hint": "Die Karte holt aus, dreht sich im Bogen und landet mit Wucht."},
 	{"key": ACTION_FLOW, "label": "Aktionen ohne Wartezeit",
 		"hint": "Sofort weiterklicken, die letzte Animation läuft dabei zu Ende."},
+	{"key": PLAN_SLAM, "label": "Schurkenkarte mit Wucht",
+		"hint": "Sie schnellt aus dem Deck, dreht sich und schlägt dumpf auf."},
 ]
 
 ## In the order of the improvement list.

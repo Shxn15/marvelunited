@@ -146,6 +146,25 @@ extends Resource
 ## Stagger, fall and impact of a knocked-out hero.
 @export_range(0.3, 2.0, 0.05, "suffix:s") var ko_dauer: float = 0.8
 @export_range(0.2, 1.5, 0.05, "suffix:s") var aufstehen_dauer: float = 0.55
+@export_group("Schurkenkarte aufdecken")
+## From the deck to the impact, and from there to the first step of the card. Both together
+## should stay below a second.
+@export_range(0.15, 1.2, 0.01, "suffix:s") var aufdecken_dauer: float = 0.42
+@export_range(0.05, 0.8, 0.01, "suffix:s") var aufdecken_nachhall: float = 0.32
+## How large the card hangs above its place before it comes down; 1 is its size there.
+@export_range(1, 1.8, 0.01) var aufdecken_groesse: float = 1.24
+@export_range(0, 60, 1, "degrees") var aufdecken_neigung: float = 26.0
+@export_range(0, 1.5, 0.05) var aufdecken_lichtreflex: float = 0.55
+## How dark the screen gets in the impact, and how soon the light is back.
+@export_range(0, 0.9, 0.01) var aufdecken_abdunkeln: float = 0.42
+@export_range(0.05, 0.8, 0.01, "suffix:s") var aufdecken_aufhellen: float = 0.26
+## The wave that runs out from under the card; 0 shows none.
+@export_range(0, 2, 0.05) var aufdecken_druckwelle: float = 1.0
+## Shake of the table; a BAM! has 0.24.
+@export_range(0, 0.5, 0.01) var aufdecken_wackeln: float = 0.12
+## Volume of the air on the way and of the impact.
+@export_range(-40, 6, 1, "suffix:dB") var aufdecken_wusch: float = -10.0
+@export_range(-40, 6, 1, "suffix:dB") var aufdecken_lautstaerke: float = -2.0
 @export_group("BAM!")
 ## The villain draws back for this long, then stamps.
 @export_range(0.04, 0.4, 0.01, "suffix:s") var bam_ausholen: float = 0.1

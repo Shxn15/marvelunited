@@ -191,7 +191,13 @@ func _check_clicks() -> void:
 	_click(villain)
 	_click(villain)
 	assert(g.villain.health == life - 1 and hud.story_bar._life.text.begins_with("%d/" % life))
-	await create_timer(BoardView.studio_profile.doppelklick_sperre + 0.03).timeout
+	# The guard counts real time. The animation crawls meanwhile: it has to be open still,
+	# however busy the computer is.
+	Engine.time_scale = 0.1
+	var free_at := Time.get_ticks_msec() + int(BoardView.studio_profile.doppelklick_sperre * 1000.0) + 30
+	while Time.get_ticks_msec() < free_at:
+		await process_frame
+	Engine.time_scale = 1
 	assert(g.flow_open)
 	_click(villain)
 	assert(g.villain.health == life - 2 and _spent(Sym.ATTACK) == 4)

@@ -216,17 +216,7 @@ func play_along(e: Dictionary) -> void:
 func _show_cue(e: Dictionary) -> void:
 	match e.kind:
 		"reveal":
-			if not plan:
-				plan = MasterPlanView.new()
-				plan.held = held
-				hud._root.add_child(plan)
-				plan.position = Vector2(22,Hud.TOP_H+18)
-			plan.take(e.card,game.villain,hud.villain_deck)
-			var flip := create_tween()
-			flip.tween_property(plan,"deal",1.0,0.78)
-			await _play(flip)
-			hud.story_bar.set_revealing(false)
-			await _delay(0.26)
+			await _reveal(e.card)
 		"rider_move", "rider_enter":
 			await preload("res://scripts/view/horsemen/arrival.gd").play(self,e)
 		"chaos", "chaos_setup", "regenerate":

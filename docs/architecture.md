@@ -83,8 +83,9 @@ scripts/view/            presentation: board, HUD, menus, animations
                          share no figure or card; click_guard.gd tells a double click from two
   cards/                 WIP: a card as a sheet of paper in true perspective (card_paper.gd and
                          .gdshaderinc), its exchangeable shimmers (card_foil.gd, foil_*.gdshader),
-                         the drawn card on its way from the deck (drawn_card.gd) and the played
-                         one on its way into the storyline (played_card.gd)
+                         the drawn card on its way from the deck (drawn_card.gd), the played
+                         one on its way into the storyline (played_card.gd) and the villain's
+                         card that is slammed onto its place (plan_slam.gd)
   playback_actions.gd    one animation per cue of a hero's actions: strikes, rescues, symbols on
                          threats, flights to the missions, the winning hit
   playback_events.gd     one animation per cue of the villain's turn: BAM!, moves, placements

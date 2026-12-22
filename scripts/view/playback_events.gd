@@ -12,6 +12,50 @@ var _striker: Puck
 var _thrown: Array = []
 
 
+## The villain's card goes from the deck to its place on the left, where the steps of the
+## turn are shown on it.
+func _reveal(card: MasterPlanCard) -> void:
+	if not plan:
+		plan = MasterPlanView.new()
+		plan.held = held
+		hud._root.add_child(plan)
+		plan.position = Vector2(22,Hud.TOP_H+18)
+	plan.take(card,game.villain,hud.villain_deck)
+	if WipSettings.enabled(WipSettings.PLAN_SLAM):
+		await _slam()
+		return
+	var flip := create_tween()
+	flip.tween_property(plan,"deal",1.0,0.78)
+	await _play(flip)
+	hud.story_bar.set_revealing(false)
+	await _delay(0.26)
+
+
+## Thrown onto its place; the turn goes on shortly after the impact.
+func _slam() -> void:
+	var slam := PlanSlam.new(plan)
+	slam.struck.connect(func() -> void:
+		hud.story_bar.set_revealing(false)
+		if skipping:
+			return
+		board.lens.shake(studio_profile.aufdecken_wackeln)
+		_sound("plan_slam",studio_profile.aufdecken_lautstaerke))
+	# Loading the print has made this frame a long one; that is no part of the flight.
+	if not skipping:
+		await frame_passed
+	_sound("card_swish",studio_profile.aufdecken_wusch,1.12)
+	var clock := create_tween()
+	clock.tween_method(slam.at,0.0,slam.length(),slam.length())
+	await _play(clock)
+	slam.done()
+
+
+func _sound(key: String, volume: float, pitch := 1.0) -> void:
+	var session := ReleaseSessionService.lookup(self)
+	if session != null:
+		session.sound(key,volume,pitch)
+
+
 func _move(e: Dictionary) -> void:
 	skipping = false
 	if not plan or not plan.visible:

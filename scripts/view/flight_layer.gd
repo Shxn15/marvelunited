@@ -29,7 +29,12 @@ class Flight extends RefCounted:
 	var glow := Color.TRANSPARENT
 	var landed: Callable
 	var elapsed := 0.0
+	var frames := 0
 	var finished := false
+
+## The first two frames of a flight count at most this long. The frame that builds it is often
+## a long one, because its print is loaded then, and must not swallow the beginning.
+const FIRST := 1.0 / 60.0
 
 var _flights: Array[Flight] = []
 
@@ -74,7 +79,8 @@ func _process(delta: float) -> void:
 	if _flights.is_empty():
 		return
 	for flight in _flights.duplicate():
-		flight.elapsed += delta
+		flight.elapsed += in_flight(delta, flight.frames)
+		flight.frames += 1
 		if flight.elapsed >= flight.delay + flight.duration:
 			_flights.erase(flight)
 			_land(flight)
@@ -91,6 +97,11 @@ func _land(flight: Flight) -> void:
 		flight.paper.queue_free()
 	if flight.landed.is_valid():
 		flight.landed.call()
+
+
+## The time that counts for a flight after so many frames.
+static func in_flight(delta: float, frames: int) -> float:
+	return minf(delta, FIRST) if frames < 2 else delta
 
 
 ## Fast start, soft stop.

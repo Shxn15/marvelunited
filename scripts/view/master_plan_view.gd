@@ -39,6 +39,8 @@ var deal := 0.0:
 			caption.visible = deal >= 1.0
 			_below.visible = caption.visible and not _below.text.is_empty()
 		queue_redraw()
+## The card is in the air (PlanSlam); it is shown here from the impact on.
+var thrown := false
 var _front: Texture2D
 var _back: Texture2D
 var _villain: VillainState
@@ -212,17 +214,20 @@ func _draw() -> void:
 	if not card:
 		return
 	if deal < 1.0:
-		_flip()
+		if not thrown:
+			_flip()
 		return
 	var edge := TableStyle.panel(INK,0,4)
 	edge.set_border_width_all(1)
 	edge.border_color = Color("#84abca")
 	edge.shadow_color = Color(0.01,0.02,0.07,0.65)
 	edge.shadow_size = 9
-	var bottom := _bottom()
-	draw_style_box(edge,Rect2(-4,-4,WIDTH+8,bottom+4))
+	draw_style_box(edge,frame())
 	if _front:
-		draw_texture_rect(_front,Rect2(Vector2.ZERO,size),false)
+		if WipSettings.enabled(WipSettings.CARD_FEEL):
+			CardPaper.draw_print(self,Rect2(Vector2.ZERO,size),_front,Rect2(Vector2.ZERO,_front.get_size()))
+		else:
+			draw_texture_rect(_front,Rect2(Vector2.ZERO,size),false)
 		if not _regions.is_empty():
 			var enter := 1.0 - pow(1.0-clampf(_age/0.22,0,1),3)
 			draw_rect(Rect2(Vector2.ZERO,size),Color(0.01,0.04,0.13,0.29*enter))
@@ -230,7 +235,12 @@ func _draw() -> void:
 				_spotlight(shape,enter)
 	else:
 		DeckTray.draw_back(self,Rect2(Vector2.ZERO,size),_back,_villain.color,_villain.name)
-	_footer(bottom)
+	_footer(_bottom())
+
+
+## The plate below print and texts.
+func frame() -> Rect2:
+	return Rect2(-4,-4,WIDTH+8,_bottom()+4)
 
 
 func _flip() -> void:

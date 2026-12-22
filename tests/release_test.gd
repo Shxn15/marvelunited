@@ -68,9 +68,12 @@ func _init() -> void:
 	WipSettings.use_defaults()
 	var hero_line := "  Hulk spielt \"Smash\" (Angriff)."
 	var villain_line := "[b]Schurkenzug:[/b] Ultron spielt \"Encephalo-Ray\"."
-	assert(session._thrown(hero_line) and not session._thrown(villain_line))
+	assert(session._thrown(hero_line) and session._thrown(villain_line))
+	assert(not session._thrown("  Ultron spielt einen zusätzlichen Masterplan."))
 	WipSettings.set_enabled(WipSettings.STORY_PLAY,false)
-	assert(not session._thrown(hero_line))
+	assert(not session._thrown(hero_line) and session._thrown(villain_line))
+	WipSettings.set_enabled(WipSettings.PLAN_SLAM,false)
+	assert(not session._thrown(villain_line))
 	WipSettings.use_defaults()
 	var preview := TableStyle.readable_tooltip("Eine längere deutsche Kartenbeschreibung muss korrekt umgebrochen werden.")
 	var preview_label := preview.get_child(0) as Label

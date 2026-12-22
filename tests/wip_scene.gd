@@ -82,6 +82,12 @@ func _hover(pos: Vector2) -> void:
 	root.push_input(motion, true)
 	await process_frame
 
+## Turns the clock of all flights on. Their first two frames count little (FlightLayer.FIRST),
+## so these pass before.
+func _fly(seconds: float) -> void:
+	for step: float in [0.0, 0.0, seconds]:
+		hud.flights._process(step)
+
 func _end_button() -> Button:
 	return hud._end_actions.get_child(-1)
 

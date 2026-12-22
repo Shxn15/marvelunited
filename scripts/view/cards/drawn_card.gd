@@ -15,6 +15,7 @@ const HOLD := 0.55
 var from: Rect2
 ## Seconds since it set off; negative while a card drawn with it goes first.
 var time := 0.0
+var _frames := 0
 var _side := 1.0
 var _heard := false
 
@@ -34,7 +35,8 @@ func done() -> bool:
 
 ## Runs on; true at the moment the card begins to turn over.
 func advance(delta: float) -> bool:
-	time += delta
+	time += FlightLayer.in_flight(delta, _frames)
+	_frames += 1
 	if _heard or turned() <= 0.0:
 		return false
 	_heard = true

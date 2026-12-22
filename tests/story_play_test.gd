@@ -128,7 +128,7 @@ func _check_landing() -> void:
 	var strip: StoryStrip = bar.cards.get_child(-1)
 	var beside: StoryStrip = bar.cards.get_child(-2)
 	board.lens.clear()
-	flights._process(1.0)
+	_fly(1.0)
 	assert(paper not in flights._flights.map(func(f: FlightLayer.Flight) -> CardPaper: return f.paper))
 	assert(strip.modulate.a == 1.0 and board.lens._jolt > 0.0 and board.lens._jolt < 0.1)
 	await process_frame
@@ -151,8 +151,11 @@ func _check_landing() -> void:
 func _check_click_ahead() -> void:
 	await _next_turn()
 	var flight := await _play(0)
-	flights._process(0.1)
-	assert(not g.waiting)
+	# The frame in which a print is loaded is a long one. It does not swallow the start.
+	flights._process(0.3)
+	assert(flight.elapsed > 0.0 and flight.elapsed <= FlightLayer.FIRST)
+	_fly(0.1)
+	assert(flight.elapsed > 0.1 and not g.waiting)
 	var action: Dictionary = g.get_actions()[0]
 	var done := g.journal.size()
 	g.perform(action)
@@ -160,7 +163,7 @@ func _check_click_ahead() -> void:
 	# Turning the pages of the history does not stop it either.
 	bar.page(-1)
 	bar._rebuild()
-	flights._process(1.0)
+	_fly(1.0)
 	assert(flight.finished)
 	await _rest()
 
@@ -205,7 +208,7 @@ func _check_full_row() -> void:
 	for i in 60:
 		await process_frame
 	assert(first.position.is_equal_approx(bar._place_of(first)))
-	flights._process(1.0)
+	_fly(1.0)
 	await _rest()
 
 
@@ -231,7 +234,7 @@ func _check_undo() -> void:
 	await _next_turn()
 	var before := g.storyline.size()
 	await _play(0)
-	flights._process(0.12)
+	_fly(0.12)
 	assert(flights.busy() and TurnUndo.can_undo(g))
 	hud.undo_last()
 	assert(g.storyline.size() == before and not flights.busy() and g.phase == GameController.Phase.HERO_PLAY)

@@ -3,7 +3,7 @@ extends EditorDebuggerPlugin
 ## Only the debugged game sees these overrides. No project or user files are written.
 const PROFILE := preload("res://design/studio.tres")
 ## Property names are plain ASCII; the picker shows them in proper German.
-const UMLAUTS := {"Portraet": "Porträt", "Unschaerfe": "Unschärfe", "Staerke": "Stärke", "staerke": "stärke", "Hoehe": "Höhe", "Daempfung": "Dämpfung", "Zurueck": "Zurück", "Rueck": "Rück", "stoss": "stoß", "groesse": "größe"}
+const UMLAUTS := {"Portraet": "Porträt", "Unschaerfe": "Unschärfe", "Staerke": "Stärke", "staerke": "stärke", "Hoehe": "Höhe", "Daempfung": "Dämpfung", "Zurueck": "Zurück", "Rueck": "Rück", "stoss": "stoß", "groesse": "größe", "Groesse": "Größe"}
 var fields := {}
 var overrides := {}
 var picker: OptionButton

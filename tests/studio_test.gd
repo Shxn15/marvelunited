@@ -13,7 +13,7 @@ func _run() -> void:
 	var ambient: float = studio_profile.umgebungslicht
 	assert(not receiver._capture("other", [{}]))
 	assert(not receiver._capture("preview", ["invalid"]))
-	for name in ["menu", "heroes", "villains", "board", "card", "impact", "bam"]:
+	for name in ["menu", "heroes", "villains", "board", "card", "plan", "impact", "bam"]:
 		var scene = load("res://editor_previews/" + name + ".tscn").instantiate()
 		root.add_child(scene)
 		await process_frame
@@ -44,6 +44,18 @@ func _run() -> void:
 				scene._repeat()
 				assert(scene.flights._flights.back().texture != null)
 				WipSettings.set_enabled(WipSettings.STORY_PLAY, true)
+			"plan":
+				assert(scene.plan.visible and scene.plan.thrown and scene.plan.deal < 1.0)
+				# A short interval does not throw a second card on top of the first.
+				scene._repeat()
+				assert(scene.plan.get_children().filter(func(node: Node) -> bool: return node is PlanSlam).size() == 1)
+				while scene.plan.thrown:
+					await process_frame
+				assert(scene.plan.deal == 1.0)
+				WipSettings.set_enabled(WipSettings.PLAN_SLAM, false)
+				scene._repeat()
+				assert(scene.plan.deal < 1.0 and not scene.plan.thrown)
+				WipSettings.set_enabled(WipSettings.PLAN_SLAM, true)
 			"impact", "bam":
 				scene._repeat()
 				assert(scene.flights.get_child(0) is ComicImpact)

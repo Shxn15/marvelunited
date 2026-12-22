@@ -27,6 +27,7 @@ declare -A MARKERS=(
   [threat_fields_test]=THREAT_FIELDS_OK
   [threat_pieces_test]=THREAT_PIECES_OK
   [story_play_test]=STORY_PLAY_OK
+  [plan_slam_test]=PLAN_SLAM_OK
   [cards_test]=CARDS_TEST_OK
   [challenges_test]=CHALLENGES_OK
   [content_check_test]=CONTENT_CHECK_OK

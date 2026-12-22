@@ -59,6 +59,14 @@ SOUNDS = {
         {"noise": (900, 520), "q": 0.7, "start": 0.0, "attack": 0.0008, "decay": 0.018, "level": 3.6},
         {"noise": (2900, 2000), "q": 0.6, "start": 0.0, "attack": 0.0005, "decay": 0.007, "level": 3.0},
     ]},
+    # The villain's card is slammed onto the table: a deep, dull boom that falls away, with
+    # overtones for small speakers and the slap of heavy cardboard at the very start.
+    "plan_slam": {"length": 0.62, "peak": 0.95, "soft": 1500, "drive": 2.2, "layers": [
+        {"tone": (126, 47), "start": 0.0, "attack": 0.003, "decay": 0.150, "glide": 0.11, "level": 1.0},
+        {"tone": (238, 104), "start": 0.0, "attack": 0.002, "decay": 0.060, "glide": 0.08, "level": 0.5},
+        {"noise": (210, 95), "q": 1.0, "start": 0.0, "attack": 0.002, "decay": 0.070, "level": 3.4},
+        {"noise": (1100, 480), "q": 0.7, "start": 0.0, "attack": 0.0008, "decay": 0.014, "level": 3.4},
+    ]},
     # A symbol is stamped onto a threat card: a short, dry thump with the slap of cardboard.
     "symbol_set": {"length": 0.20, "peak": 0.88, "soft": 3400, "drive": 1.8, "layers": [
         {"tone": (190, 108), "start": 0.0, "attack": 0.0015, "decay": 0.034, "glide": 0.06, "level": 0.72},

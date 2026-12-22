@@ -136,9 +136,10 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
 
 
-## The rounding of a card of this width, everywhere the same in proportion.
+## The rounding of a card of this width, everywhere the same in proportion; without
+## "Karten-Feeling" cards are square, also in the flights of other improvements.
 static func corner(width: float) -> float:
-	return studio_profile.karten_ecken * width / HAND.x
+	return studio_profile.karten_ecken * width / HAND.x if WipSettings.enabled(WipSettings.CARD_FEEL) else 0.0
 
 
 ## The middle part of a picture that fills a card of this aspect.

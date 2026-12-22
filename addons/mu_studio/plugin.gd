@@ -5,7 +5,7 @@ const Sync := preload("res://addons/mu_studio/live_sync.gd")
 const PROFILE := "res://design/studio.tres"
 const LAB := "res://editor_previews/"
 const PREVIEWS := {"Hauptmenü": "menu", "Helden": "heroes", "Schurken": "villains",
-	"Tisch": "board", "Kartenflug": "card", "Angriff": "impact", "BAM!": "bam"}
+	"Tisch": "board", "Kartenflug": "card", "Schurkenkarte": "plan", "Angriff": "impact", "BAM!": "bam"}
 
 var tuning := preload("res://addons/mu_studio/tuning.gd").new()
 var panel: VBoxContainer

@@ -99,6 +99,8 @@ func _check_draw() -> void:
 	assert(second.arrival.time < first.arrival.time and not hand.dealing(), "one after the other, and nothing waits")
 	assert(first.position.is_equal_approx(first.base_position), "the card itself lies at its place")
 	var deck: Rect2 = hud.hero_decks.draw_origin(hero.index)
+	# The first two frames count little: loading the prints makes them long ones.
+	first._process(0.0)
 	first._process(0.0)
 	var middle: Vector2 = first.get_global_transform() * (first.paper.position + first.paper.pivot_offset)
 	assert(middle.distance_to(deck.get_center()) < 1.0 and absf(first.paper.turn) == PI, "out of the deck, face down")
@@ -174,7 +176,7 @@ func _check_elsewhere() -> void:
 	var flight: FlightLayer.Flight = hud.flights._flights.back()
 	assert(flight.paper != null and flight.paper.get_parent() == hud.flights and flight.texture == null)
 	assert(flight.paper.front != null and flight.paper.turn == 0.0)
-	hud.flights._process(flight.duration * 0.5)
+	_fly(flight.duration * 0.5)
 	assert(flight.paper.scale.x < 1.0 and flight.paper.visible)
 	hud.flights.finish_all()
 	await process_frame

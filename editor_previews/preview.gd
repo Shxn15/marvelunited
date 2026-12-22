@@ -1,10 +1,10 @@
 extends Node
 ## Separate read-only match fixture, never a Main session or a saved game.
-enum Area { MENU, HEROES, VILLAINS, BOARD, CARD, IMPACT, BAM }
+enum Area { MENU, HEROES, VILLAINS, BOARD, CARD, IMPACT, BAM, PLAN }
 static var studio_profile := preload("res://design/studio.tres")
 const Selection := preload("res://scripts/view/hero_selection.gd")
 const HudText := preload("res://scripts/view/hud_text.gd")
-@export_enum("Hauptmenü", "Helden", "Schurken", "Tisch", "Kartenflug", "Angriff", "BAM!") var bereich: int
+@export_enum("Hauptmenü", "Helden", "Schurken", "Tisch", "Kartenflug", "Angriff", "BAM!", "Schurkenkarte") var bereich: int
 @export_range(1, 9999) var startwert := 26
 @export var stadt := false
 @export_range(1.0, 6.0, 0.1) var intervall := 2.2
@@ -13,6 +13,9 @@ var board: BoardView
 var selection: CanvasLayer
 var flights: FlightLayer
 var storyline: StorylineBar
+var deck: DeckTray
+var plan: MasterPlanView
+var _revealed := 0
 
 
 func _ready() -> void:
@@ -47,6 +50,17 @@ func _ready() -> void:
 		add_child(storyline)
 		storyline.build(game)
 		storyline.refresh(HudText.villain_summary(game))
+	if bereich == Area.PLAN:
+		var table := Control.new()
+		table.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		table.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(table)
+		deck = DeckTray.new()
+		table.add_child(deck)
+		deck.setup(game, true)
+		plan = MasterPlanView.new()
+		table.add_child(plan)
+		plan.position = Vector2(22, Hud.TOP_H + 18)
 	flights = FlightLayer.new()
 	add_child(flights)
 	var timer := Timer.new()
@@ -62,7 +76,9 @@ func _back(_team: Array) -> void:
 
 
 func _repeat() -> void:
-	if bereich == Area.CARD and WipSettings.enabled(WipSettings.STORY_PLAY):
+	if bereich == Area.PLAN:
+		_reveal()
+	elif bereich == Area.CARD and WipSettings.enabled(WipSettings.STORY_PLAY):
 		_play_card()
 	elif bereich == Area.CARD:
 		var flight := FlightLayer.Flight.new()
@@ -96,5 +112,33 @@ func _play_card() -> void:
 		storyline.land(number)
 		storyline.jolt(number)
 		board.lens.shake(studio_profile.ausspielen_wackeln)
+		_sound("card_set", studio_profile.ausspielen_lautstaerke)
+	_sound("card_swish", studio_profile.ausspielen_wusch)
 	flights.add(flight)
 	storyline.make_room()
+
+
+## The next card of the villain comes to light, as in the match.
+func _reveal() -> void:
+	if plan.thrown:
+		return
+	var game := board.game
+	plan.take(game.villain.deck.cards[_revealed % game.villain.deck.cards.size()], game.villain, deck)
+	_revealed += 1
+	var clock := create_tween()
+	if not WipSettings.enabled(WipSettings.PLAN_SLAM):
+		clock.tween_property(plan, "deal", 1.0, 0.78)
+		return
+	var slam := PlanSlam.new(plan)
+	slam.struck.connect(func() -> void:
+		board.lens.shake(studio_profile.aufdecken_wackeln)
+		_sound("plan_slam", studio_profile.aufdecken_lautstaerke))
+	_sound("card_swish", studio_profile.aufdecken_wusch, 1.12)
+	clock.tween_method(slam.at, 0.0, slam.length(), slam.length())
+	clock.tween_callback(slam.done)
+
+
+func _sound(key: String, volume: float, pitch := 1.0) -> void:
+	var session := ReleaseSessionService.lookup(self)
+	if session != null:
+		session.sound(key, volume, pitch)

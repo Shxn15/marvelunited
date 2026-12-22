@@ -33,7 +33,7 @@ var resume_requested := false
 var sound_volume := 0.35
 var _sounds: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
-const FILES := ["rescue", "turn", "card_flip", "card_swish", "card_set", "pawn_lift", "pawn_set", "symbol_set"]
+const FILES := ["rescue", "turn", "card_flip", "card_swish", "card_set", "pawn_lift", "pawn_set", "symbol_set", "plan_slam"]
 ## Enough for several actions at once, so that none cuts off the sound of another.
 const VOICES := 10
 var _voice := 0
@@ -147,9 +147,11 @@ func on_log(line: String) -> void:
 		if not _thrown(line):
 			sound("card")
 
-## Is this about a card that is thrown and heard where it lands (PlayedCard)?
+## Is this about a card that is thrown and heard where it lands (PlayedCard, PlanSlam)?
 func _thrown(line: String) -> bool:
-	if "Schurkenzug:" in line or "zusätzlichen Masterplan" in line:
+	if "Schurkenzug:" in line:
+		return WipSettings.enabled(WipSettings.PLAN_SLAM)
+	if "zusätzlichen Masterplan" in line:
 		return false
 	return WipSettings.enabled(WipSettings.STORY_PLAY) and WipSettings.enabled(WipSettings.PLAY_ANIMATION)
 
