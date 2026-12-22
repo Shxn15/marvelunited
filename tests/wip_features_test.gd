@@ -181,7 +181,7 @@ func _check_play_animation() -> void:
 	var expected := 1 + card.symbols.size() + (1 if card.has_special() else 0)
 	assert(flights.size() == expected and bar.landing == number)
 	assert(bar.strip_numbered(number).modulate.a == 0.0)
-	assert(is_equal_approx(flights[0].duration, 0.45) and flights[0].texture != null)
+	assert(is_equal_approx(flights[0].duration, 0.45) and flights[0].paper.front == ActionArt.front(card) and flights[0].paper.turn == 0.0)
 	for i in card.symbols.size():
 		var flight: FlightLayer.Flight = flights[1 + i]
 		var icon: TextureRect = hud.dock._icons[card.symbols[i]]
@@ -201,13 +201,20 @@ func _check_play_animation() -> void:
 	assert(not hud.flights.busy() and bar.landing == 0 and bar.strip_numbered(number).modulate.a == 1.0)
 	assert(not hud._log_panel.visible)
 	WipSettings.set_enabled(WipSettings.ACTION_FLOW, true)
-	# A face-down card flies with its back.
+	# A face-down card flies with its back, as a sheet of paper or as a plain picture.
 	var entry: Dictionary = g.storyline.back()
-	entry["facedown"] = true
-	hud.play_animator.play(entry, {})
-	assert(hud.flights._flights[0].texture == null and hud.flights._flights[0].painter.is_valid())
-	entry.erase("facedown")
-	hud.flights.finish_all()
+	for paper in [true, false]:
+		WipSettings.set_enabled(WipSettings.CARD_FEEL, paper)
+		entry["facedown"] = true
+		hud.play_animator.play(entry, {})
+		var hidden: FlightLayer.Flight = hud.flights._flights[0]
+		assert(hidden.paper.turn == PI if paper else hidden.texture == null and hidden.painter.is_valid())
+		entry.erase("facedown")
+		hud.flights.finish_all()
+		hud.play_animator.play(entry, {})
+		assert((hud.flights._flights[0].texture == null) == paper)
+		hud.flights.finish_all()
+	WipSettings.set_enabled(WipSettings.CARD_FEEL, true)
 	# The next hero's card flies, then its symbols and the shared ones of the last card.
 	g.perform({"kind": "end_turn", "use_location": false})
 	await process_frame
@@ -264,7 +271,9 @@ func _check_hand_preview() -> void:
 			index = i
 	assert(index >= 0, "Seed 16 starts with a movement card in hand.")
 	var card: CardView = hud.hand_view._cards[index]
-	await _hover(card.get_global_rect().get_center() + Vector2(0, 50))
+	# In the middle of the part that shows above the edge of the screen.
+	var spot := card.get_global_transform() * Vector2(card.size.x * 0.5, CardView.REST_HEIGHT * 0.5)
+	await _hover(spot)
 	assert(card.hovering and dock._state.text == "VORSCHAU" and not dock._preview_rows.is_empty())
 	var preview := PlayPreview.preview(g, index)
 	var moves: Array = preview.actions.filter(func(a: Dictionary) -> bool: return a.kind == "move")
@@ -281,7 +290,7 @@ func _check_hand_preview() -> void:
 	assert(board.location_views.all(func(view: LocationView) -> bool: return not view._outline.visible))
 	# Off: hovering shows nothing new.
 	WipSettings.set_enabled(WipSettings.HAND_PREVIEW, false)
-	await _hover(card.get_global_rect().get_center() + Vector2(0, 50))
+	await _hover(spot)
 	assert(card.hovering and dock._preview_rows.is_empty() and board.preview_actions.is_empty())
 	WipSettings.set_enabled(WipSettings.HAND_PREVIEW, true)
 	await _hover(Vector2(800, 300))

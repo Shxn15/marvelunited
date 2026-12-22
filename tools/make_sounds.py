@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Compute the placeholder sounds in assets/audio (plain Python, no packages).
+
+Usage: python3 tools/make_sounds.py [name ...]      (default: all)
+
+Each sound is a sum of layers: a gliding tone or a burst of filtered noise, with an
+attack and an exponential decay. Replace a file with a recording of the same name and
+the game uses that one; do not run this script for it afterwards.
+"""
+from __future__ import annotations
+
+import math
+import random
+import struct
+import sys
+import wave
+from pathlib import Path
+
+RATE = 44100
+OUT = Path(__file__).resolve().parent.parent / "assets" / "audio"
+
+# start, attack and decay in seconds, frequencies in Hz. "peak" is the loudest sample,
+# "soft" the frequency above which the whole sound is rounded off.
+SOUNDS = {
+    # A card is turned over: a breath of air, then the light snap of stiff paper.
+    "card_flip": {"length": 0.17, "peak": 0.55, "soft": 3800, "layers": [
+        {"noise": (1500, 3400), "q": 0.8, "start": 0.0, "attack": 0.045, "decay": 0.030, "level": 0.55},
+        {"noise": (5200, 3600), "q": 0.6, "start": 0.088, "attack": 0.002, "decay": 0.011, "level": 1.0},
+        {"noise": (950, 700), "q": 1.1, "start": 0.090, "attack": 0.002, "decay": 0.018, "level": 0.7},
+        {"tone": (240, 170), "start": 0.090, "attack": 0.002, "decay": 0.012, "level": 0.10},
+    ]},
+}
+
+
+def layer(spec: dict, samples: int, rng: random.Random) -> list[float]:
+    out = [0.0] * samples
+    begin = int(spec["start"] * RATE)
+    low, high = spec.get("tone", spec.get("noise"))
+    tail = max(1, samples - begin)
+    glide = spec.get("glide", spec["attack"] + spec["decay"] * 3.0)
+    phase = 0.0
+    held = band = 0.0
+    damp = 1.0 / max(0.3, spec.get("q", 1.0))
+    for i in range(tail):
+        t = i / RATE
+        part = min(1.0, t / glide)
+        freq = low * (high / low) ** part
+        envelope = min(1.0, t / spec["attack"]) * math.exp(-max(0.0, t - spec["attack"]) / spec["decay"])
+        if "tone" in spec:
+            phase += freq / RATE
+            value = math.sin(math.tau * phase)
+        else:
+            # State variable filter: the band around `freq` of white noise.
+            k = 2.0 * math.sin(math.pi * min(freq, RATE / 6.5) / RATE)
+            held += k * band
+            band += k * (rng.uniform(-1.0, 1.0) - held - damp * band)
+            value = band
+        out[begin + i] = value * envelope * spec["level"]
+    return out
+
+
+def render(name: str) -> None:
+    spec = SOUNDS[name]
+    rng = random.Random(name)
+    samples = int(spec["length"] * RATE)
+    mix = [0.0] * samples
+    for part in spec["layers"]:
+        for i, value in enumerate(layer(part, samples, rng)):
+            mix[i] += value
+    if "soft" in spec:
+        share = 1.0 - math.exp(-math.tau * spec["soft"] / RATE)
+        for _pass in range(2):
+            held = 0.0
+            for i in range(samples):
+                held += share * (mix[i] - held)
+                mix[i] = held
+    # Soft limit, then fade the very end so that nothing clicks.
+    drive = spec.get("drive", 1.0)
+    mix = [math.tanh(value * drive) for value in mix]
+    fade = min(samples, int(0.012 * RATE))
+    for i in range(fade):
+        mix[samples - 1 - i] *= i / fade
+    scale = spec["peak"] / max(1e-9, max(abs(value) for value in mix))
+    path = OUT / f"{name}.wav"
+    with wave.open(str(path), "wb") as file:
+        file.setnchannels(1)
+        file.setsampwidth(2)
+        file.setframerate(RATE)
+        file.writeframes(b"".join(struct.pack("<h", int(value * scale * 32767)) for value in mix))
+    print(f"{path.name}: {spec['length']:.2f} s, peak {spec['peak']:.2f}")
+
+
+if __name__ == "__main__":
+    for key in sys.argv[1:] or SOUNDS:
+        if key not in SOUNDS:
+            sys.exit(f"unknown sound: {key} (known: {', '.join(SOUNDS)})")
+        render(key)

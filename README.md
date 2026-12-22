@@ -178,6 +178,7 @@ Die experimentellen Verbesserungen lassen sich einzeln schalten, im Spiel und im
 
 **WIP-Einstellungen** – Karten, Figuren und Aktionen wie echtes Spielmaterial:
 
+- **Karten-Feeling:** Karten haben runde Ecken und keinen dunklen Rahmen mehr, nur ihren weichen Schatten. Die Karte unter der Maus bekommt einen dünnen hellen Leuchtrand, neigt sich räumlich zur Maus, und ein dezenter Schimmer wandert mit. Nachgezogene Karten kommen verdeckt aus dem Deck unten rechts, drehen sich kurz vor der Hand mit einem Lichtreflex um und sinken in den Fächer; anklicken kannst du sie schon in der Luft. Die Schimmerart steht als `karten_schimmer_art` in `design/studio.tres` (zur Wahl: `seidenglanz`, `hologramm`). Aus: eckige Karten mit Rahmen und Lichtstreifen.
 - **Aktionen ohne Wartezeit:** Der Spielstand ändert sich sofort, die Animation läuft hinterher, und du kannst schon die nächste Aktion anklicken. Was nichts miteinander zu tun hat, läuft gleichzeitig; dieselbe Figur oder Karte kommt zügig nacheinander dran, nichts wird abgeschnitten. Getroffene Steine leuchten golden, bis ihr Treffer kommt, und die übrigen rücken erst danach auf. Ein zweiter Klick auf denselben Gegner zählt in den ersten 0,2 Sekunden als Doppelklick und löst nichts aus. Gewartet wird bei Entscheidungen, am Zugende, beim Schurkenzug und beim letzten Treffer. Aus: Erst läuft jede Animation zu Ende, dann geht es weiter.
 
 **Spielhilfen** – Hinweise, Vorschau und die großen Momente:

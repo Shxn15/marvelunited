@@ -142,10 +142,9 @@ func _hand() -> void:
 	var cv: CardView = scene.hud.hand_view._cards[0]
 	cv.mouse_entered.emit()
 	await process_frame
-	assert(cv._shine.visible and cv._shine.mouse_filter == Control.MOUSE_FILTER_IGNORE)
-	assert(cv._shine.material.shader.resource_path.ends_with("hand_foil.gdshader"))
+	assert(cv.hovering and cv.paper.material.shader == CardFoil.shader() and cv.paper.mouse_filter == Control.MOUSE_FILTER_IGNORE)
 	cv.mouse_exited.emit()
-	assert(not cv._shine.visible and not cv.hovering)
+	assert(not cv.hovering)
 
 
 func _close() -> void:

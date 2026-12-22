@@ -150,6 +150,7 @@ func refresh() -> void:
 	_refresh_missions()
 	_refresh_turn()
 	_refresh_actions_and_hand()
+	_note_decks()
 	exchange.sync()
 	if _threat_preview.visible:
 		show_threat(_hover_index)
@@ -259,6 +260,7 @@ func _refresh_turn() -> void:
 
 func _refresh_actions_and_hand() -> void:
 	hand_view.set_comic(WipSettings.enabled(WipSettings.FAN))
+	hand_view.set_feel(WipSettings.enabled(WipSettings.CARD_FEEL))
 	_clear(_actions_box)
 	_clear(_end_actions)
 	dock.refresh()
@@ -313,7 +315,7 @@ func _refresh_actions_and_hand() -> void:
 	if game.game_over or h == null:
 		hand_view.show_hand([], Color.WHITE, "", Callable())
 	elif game.phase == GameController.Phase.HERO_PLAY:
-		hand_view.show_hand(h.hand, h.color, "Ausspielen", _play_index, game.turn.get("drawn_cards", []), banner.busy())
+		hand_view.show_hand(h.hand, h.color, "Ausspielen", _play_index, _drawn_by(h), banner.busy())
 	else:
 		for a in game.get_actions():
 			if a.kind == "end_turn":
@@ -341,7 +343,30 @@ func choose_option(index: int) -> void:
 func _show_hand_readonly(h: HeroState) -> void:
 	if h == null:
 		return
-	hand_view.show_hand(h.hand, h.color, "", Callable(), game.turn.get("drawn_cards", []) if game.phase == GameController.Phase.HERO_PLAY else [], banner.busy())
+	hand_view.show_hand(h.hand, h.color, "", Callable(), _drawn_by(h), banner.busy())
+
+
+## The cards `h` drew for this turn. With card feel also those an effect has drawn: they
+## lay in the deck at the last look (_note_decks).
+func _drawn_by(h: HeroState) -> Array:
+	var drawn: Array = game.turn.get("drawn_cards", []) if game.phase == GameController.Phase.HERO_PLAY else []
+	if not hand_view.feel:
+		return drawn
+	var pile: Array = _decks.get(h.id, [])
+	return drawn + h.hand.filter(func(card: HeroCard) -> bool: return pile.has(card) and not drawn.has(card))
+
+
+func _note_decks() -> void:
+	for h: HeroState in game.heroes:
+		_decks[h.id] = h.deck.cards.duplicate()
+
+
+## Where a card of the hand is drawn from (HandView.pile).
+func _pile_of(card: HeroCard) -> Rect2:
+	for h: HeroState in game.heroes:
+		if h.id == card.owner_id:
+			return hero_decks.draw_origin(h.index)
+	return hero_decks.draw_origin()
 
 
 func _play_index(i: int) -> void:
@@ -394,7 +419,9 @@ func _discard_flight(i: int) -> FlightLayer.Flight:
 	var shown := card.size * card.scale
 	flight.from = Rect2(card.get_global_transform() * (card.size * 0.5) - shown * 0.5, shown)
 	flight.from_rotation = card.rotation
-	if card._front != null:
+	if card.paper != null:
+		flight.paper = CardPaper.of(card.card, hero.color)
+	elif card._front != null:
 		flight.texture = card._front
 	else:
 		var cover := TableStyle.hud_portrait(hero.id)

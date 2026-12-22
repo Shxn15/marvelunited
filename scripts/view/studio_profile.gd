@@ -40,6 +40,31 @@ extends Resource
 @export_range(4, 30, 0.5) var aufbau_hoehe: float = 12.0
 ## How much farther away the camera starts: 0 stands still.
 @export_range(0, 0.3, 0.01) var aufbau_kamera: float = 0.06
+@export_group("Karten in der Hand")
+## Rounding of the corners on a card 192 px wide; every other size follows in proportion.
+@export_range(0, 24, 0.5, "suffix:px") var karten_ecken: float = 10.0
+## The soft shadow below a card.
+@export_range(0, 1.6, 0.05) var karten_schatten: float = 1.0
+## Largest lean towards the pointer, reached at the edge of the card.
+@export_range(0, 30, 0.5, "degrees") var karten_neigung: float = 11.0
+## How quickly the lean follows the pointer.
+@export_range(2, 40, 1) var karten_neigung_tempo: float = 14.0
+@export_range(0, 3, 0.05) var karten_schimmer: float = 1.0
+## Which shimmer (CardFoil.KINDS). Later achievements unlock more of them.
+@export_enum("seidenglanz", "hologramm") var karten_schimmer_art: String = "seidenglanz"
+## Bright rim of the raised card, and the light around it.
+@export_range(0, 6, 0.25, "suffix:px") var karten_leuchtrand: float = 2.0
+@export_range(0, 1.5, 0.05) var karten_leuchten: float = 0.7
+@export_group("Karte nachziehen")
+## From the deck into the hand.
+@export_range(0.2, 1.5, 0.01, "suffix:s") var ziehen_dauer: float = 0.6
+## Turning over, shortly before the hand.
+@export_range(0.08, 0.8, 0.01, "suffix:s") var ziehen_umdrehen: float = 0.25
+@export_range(0, 260, 5, "suffix:px") var ziehen_bogen: float = 110.0
+## Pause between several drawn cards.
+@export_range(0, 0.5, 0.01, "suffix:s") var ziehen_abstand: float = 0.09
+@export_range(0, 1.5, 0.05) var ziehen_lichtreflex: float = 0.65
+@export_range(-40, 6, 1, "suffix:dB") var ziehen_lautstaerke: float = -13.0
 @export_group("Aktionen ohne Wartezeit")
 ## How much faster an animation runs while the next one waits for the same figure or token.
 @export_range(1.0, 3.0, 0.05) var fluss_tempo: float = 1.6

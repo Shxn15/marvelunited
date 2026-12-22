@@ -71,6 +71,9 @@ static func print_card(parent: Control, card: Variant, rect: Rect2, rim: Color) 
 	holder.pivot_offset = rect.size * 0.5
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(holder)
+	if WipSettings.enabled(WipSettings.CARD_FEEL) and ActionArt.front(card) != null:
+		_paper(holder, ActionArt.front(card), rim)
+		return holder
 	var frame := ThemeArt.box(holder, Rect2(Vector2.ZERO, rect.size).grow(4), ThemeArt.INK, rim, 10)
 	var edge := frame.get_theme_stylebox("panel") as StyleBoxFlat
 	edge.set_border_width_all(2)
@@ -95,3 +98,16 @@ static func print_card(parent: Control, card: Variant, rect: Rect2, rim: Color) 
 		paragraph(holder, card.describe().trim_prefix(card.name + "\n").trim_suffix(card.special_text).strip_edges(),
 			Vector2(14, 77), rect.size.x - 28)
 	return holder
+
+
+## WIP card feel: the front as a sheet of paper with a thin rim instead of the frame.
+static func _paper(holder: Control, front: Texture2D, rim: Color) -> void:
+	var shown := front.get_size()
+	shown *= minf(holder.size.x / shown.x, holder.size.y / shown.y)
+	var paper := CardPaper.new()
+	paper.dress(front, shown)
+	paper.rim_color = rim.lightened(0.45)
+	paper.rim = 0.75
+	paper.lift = 0.6
+	paper.place(holder.size * 0.5)
+	holder.add_child(paper)

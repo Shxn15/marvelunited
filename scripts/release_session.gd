@@ -33,6 +33,7 @@ var resume_requested := false
 var sound_volume := 0.35
 var _sounds: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
+const FILES := ["rescue", "turn", "card_flip"]
 ## Enough for several actions at once, so that none cuts off the sound of another.
 const VOICES := 10
 var _voice := 0
@@ -110,13 +111,16 @@ func _load_punches() -> void:
 				_punches.append(clip)
 				break
 
+## Sounds kept as files. The computed placeholders come from tools/make_sounds.py; a
+## recording under the same name (mp3, ogg or wav) takes their place.
 func _load_action_sounds() -> void:
-	for key in ["rescue","turn"]:
-		var path := "res://assets/audio/%s.mp3" % key
-		if ResourceLoader.exists(path):
-			var clip := load(path) as AudioStreamMP3
+	for key: String in FILES:
+		for ending: String in ["mp3","ogg","wav"]:
+			var path := "res://assets/audio/%s.%s" % [key,ending]
+			var clip := load(path) as AudioStream if ResourceLoader.exists(path) else null
 			if clip != null:
 				_sounds[key] = clip
+				break
 
 func punch() -> void:
 	if _punches.is_empty():

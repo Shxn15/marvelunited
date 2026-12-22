@@ -81,6 +81,9 @@ scripts/view/            presentation: board, HUD, menus, animations
   board_playback.gd      queues presentation cues and runs them in order (extends playback_actions.gd)
   action_lanes.gd        WIP: plays results that run along with the game, side by side where they
                          share no figure or card; click_guard.gd tells a double click from two
+  cards/                 WIP: a card as a sheet of paper in true perspective (card_paper.gd and
+                         .gdshaderinc), its exchangeable shimmers (card_foil.gd, foil_*.gdshader)
+                         and the drawn card on its way from the deck (drawn_card.gd)
   playback_actions.gd    one animation per cue of a hero's actions: strikes, rescues, symbols on
                          threats, flights to the missions, the winning hit
   playback_events.gd     one animation per cue of the villain's turn: BAM!, moves, placements
@@ -149,6 +152,13 @@ Their durations and strengths belong in `studio_profile.gd`, not in the view hel
 They never change rules, log texts or cues, so the replay test stays as it is.
 The settings window has two pages for them: `WipSettings.FEEL` (how cards, figures and
 actions feel, "WIP-Einstellungen") and `WipSettings.FEATURES` (hints and play aids).
+`CardPaper` is the one sheet for hand cards, cards in flight, printed cards in windows and
+(as plain drawing) the decks. A shimmer is a small shader that defines `foil()` and includes
+`card_paper.gdshaderinc`; `CardFoil.KINDS` lists them and `CardFoil.chosen()` picks one, the
+place where unlocked shimmers will come in. Hand cards keep their input place while only
+their paper moves, so animations never swallow a click.
+Placeholder sounds are computed by `tools/make_sounds.py` into `assets/audio`; a recording
+under the same name replaces them.
 Their rule-side questions are read-only modules in `scripts/core` (preview, target hints,
 danger forecast, unused symbols, rewards); undo is the one exception that writes state:
 `GameController.perform()` takes a `StateSnapshot` only when the view set `undo_enabled`,

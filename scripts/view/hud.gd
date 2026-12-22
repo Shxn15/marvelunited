@@ -250,6 +250,7 @@ func _build_hand() -> void:
 		if not banner.visible and not hand_swoosh.busy():
 			hand_view.play_pending_draws())
 	hand_view.card_hovered.connect(_on_hand_hover)
+	hand_view.pile = _pile_of
 
 
 func _build_right_panel() -> void:

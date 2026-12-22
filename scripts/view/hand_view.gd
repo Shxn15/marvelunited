@@ -16,6 +16,10 @@ const VISIBLE_HEIGHT := 151.0     # so viel der Karte ragt ins Bild
 
 var _cards: Array = []
 var comic := false
+## WIP card feel: paper cards, drawn ones fly in from the deck (DrawnCard).
+var feel := false
+## func(card: HeroCard) -> Rect2: the pile on the screen a card is drawn from.
+var pile := Callable()
 var _focus_index := -1
 var _callback := Callable()
 var _shown_cards: Array = []
@@ -54,6 +58,7 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 		return
 	var previous := _shown_cards.duplicate()
 	var origins := {}
+	var arrivals := {}
 	if _focus_index >= 0:
 		card_hovered.emit(-1)
 	_focus_index = -1
@@ -61,6 +66,9 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 		for old: CardView in _cards:
 			if not old.hovering:
 				origins[old.card] = [old.position, old.rotation]
+	for old: CardView in _cards:
+		if old.arrival != null:
+			arrivals[old.card] = old.arrival
 	_pending_draws.clear()
 	_shown_cards = cards.duplicate()
 	_shown_color = color
@@ -78,6 +86,7 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 		cv.setup(cards[i], color, hint, interactive)
 		cv.comic = comic
 		cv.danger = danger
+		cv.set_feel(feel)
 		cv.card_pressed.connect(_on_card_pressed)
 		cv.hover_changed.connect(_on_card_hover)
 		_cards.append(cv)
@@ -90,14 +99,24 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 			cv.position = origins[cv.card][0]
 			cv.rotation = origins[cv.card][1]
 			cv.apply_base(true)
+		# A new hand around it (another card was played) does not stop a card in the air.
+		if arrivals.has(cv.card) and cv.paper != null:
+			cv.arrive(arrivals[cv.card])
 	if not defer_draw:
 		play_pending_draws()
 
 
 ## `now`: the drawn cards lie at their places at once instead of being dealt in.
+## With card feel they lie there anyway and only their paper is still on its way.
 func play_pending_draws(now := false) -> void:
+	var order := 0
 	for cv in _pending_draws:
-		if is_instance_valid(cv):
+		if not is_instance_valid(cv):
+			continue
+		if cv.paper != null and pile.is_valid():
+			cv.arrive(DrawnCard.new(pile.call(cv.card), order))
+			order += 1
+		else:
 			cv.show()
 			cv.deal_in()
 	_pending_draws.clear()
@@ -120,6 +139,14 @@ func set_comic(on: bool) -> void:
 		cv.comic = on
 		cv.queue_redraw()
 	_layout(true, true)
+
+
+func set_feel(on: bool) -> void:
+	if feel == on:
+		return
+	feel = on
+	for cv: CardView in _cards:
+		cv.set_feel(on)
 
 
 func set_danger(on: bool) -> void:

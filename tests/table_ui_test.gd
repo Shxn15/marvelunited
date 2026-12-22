@@ -54,7 +54,7 @@ func _hover() -> void:
 	strip.mouse_entered.emit()
 	await create_timer(0.26).timeout
 	assert(reader.visible and reader.source == strip)
-	assert(reader.find_children("*", "TextureRect", true, false).any(func(n): return n.texture == ActionArt.front(strip.card)))
+	assert(reader.find_children("*", "", true, false).any(func(n: Node) -> bool: return n is CardPaper and n.front == ActionArt.front(strip.card)))
 	strip.mouse_exited.emit()
 	hud.story_bar.strip_numbered(g.storyline.size()).mouse_entered.emit()
 	await create_timer(0.26).timeout

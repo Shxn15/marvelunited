@@ -75,6 +75,8 @@ var hand_view: HandView
 var hand_swoosh: HandSwoosh
 var villain_deck: DeckTray
 var hero_decks: DeckTray
+## Hero id -> the cards in that deck at the last look, to know which ones were drawn since.
+var _decks := {}
 var _root: Control
 var _log_panel: PanelContainer
 var _log: RichTextLabel

@@ -83,7 +83,10 @@ func play(entry: Dictionary, launch: Dictionary) -> void:
 	flight.duration = timing.card * studio_profile.flugzeit_faktor
 	flight.arc = _rng.randf_range(-studio_profile.flugbogen, studio_profile.flugbogen)
 	var front: Texture2D = launch.get("front") if launch.get("card") == card else ActionArt.front(card)
-	if facedown or front == null:
+	if front != null and WipSettings.enabled(WipSettings.CARD_FEEL):
+		flight.paper = CardPaper.of(card, hero.color)
+		flight.paper.turn = PI if facedown else 0.0
+	elif facedown or front == null:
 		var cover := TableStyle.hud_portrait(hero.id)
 		flight.painter = func(canvas: CanvasItem, box: Rect2, _alpha: float) -> void:
 			DeckTray.draw_back(canvas, box, cover, hero.color, hero.name)

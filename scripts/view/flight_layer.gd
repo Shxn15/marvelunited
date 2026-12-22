@@ -13,6 +13,8 @@ class Flight extends RefCounted:
 	var texture: Texture2D
 	## Optional painter(canvas: CanvasItem, box: Rect2, alpha: float) instead of a texture.
 	var painter: Callable
+	## Optional sheet of paper (CardPaper) that flies instead; the layer keeps it until it lands.
+	var paper: CardPaper
 	var from_rotation := 0.0
 	var to_rotation := 0.0
 	var delay := 0.0
@@ -38,6 +40,9 @@ func _ready() -> void:
 
 func add(flight: Flight) -> Flight:
 	_flights.append(flight)
+	if flight.paper != null:
+		add_child(flight.paper)
+		_lay(flight)
 	queue_redraw()
 	return flight
 
@@ -70,6 +75,8 @@ func _process(delta: float) -> void:
 		if flight.elapsed >= flight.delay + flight.duration:
 			_flights.erase(flight)
 			_land(flight)
+		elif flight.paper != null:
+			_lay(flight)
 	queue_redraw()
 
 
@@ -77,6 +84,8 @@ func _land(flight: Flight) -> void:
 	if flight.finished:
 		return
 	flight.finished = true
+	if flight.paper != null:
+		flight.paper.queue_free()
 	if flight.landed.is_valid():
 		flight.landed.call()
 
@@ -86,19 +95,41 @@ static func ease_out(t: float) -> float:
 	return 1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0)
 
 
+## How far along its way a flight is, 0 to 1.
+static func _progress(flight: Flight) -> float:
+	return ease_out((flight.elapsed - flight.delay) / maxf(0.001, flight.duration))
+
+
+static func _centre(flight: Flight, t: float) -> Vector2:
+	var a := flight.from.get_center()
+	var b := flight.to.get_center()
+	var centre := a.lerp(b, t)
+	if absf(flight.arc) > 0.0 and a.distance_to(b) > 1.0:
+		centre += (b - a).normalized().orthogonal() * flight.arc * sin(PI * t)
+	return centre
+
+
+static func _alpha(flight: Flight, t: float) -> float:
+	return lerpf(1.0, flight.end_alpha, smoothstep(0.7, 1.0, t))
+
+
+func _lay(flight: Flight) -> void:
+	var t := _progress(flight)
+	flight.paper.visible = flight.elapsed >= flight.delay
+	flight.paper.modulate.a = _alpha(flight, t)
+	flight.paper.lift = 1.0 - t * 0.7
+	flight.paper.place(_centre(flight, t), lerp_angle(flight.from_rotation, flight.to_rotation, t),
+		lerpf(flight.from.size.x, flight.to.size.x, t) / flight.paper.whole.x)
+
+
 func _draw() -> void:
 	for flight in _flights:
-		if flight.elapsed < flight.delay:
+		if flight.elapsed < flight.delay or flight.paper != null:
 			continue
-		var t := ease_out((flight.elapsed - flight.delay) / maxf(0.001, flight.duration))
-		var a := flight.from.get_center()
-		var b := flight.to.get_center()
-		var centre := a.lerp(b, t)
-		if absf(flight.arc) > 0.0 and a.distance_to(b) > 1.0:
-			centre += (b - a).normalized().orthogonal() * flight.arc * sin(PI * t)
+		var t := _progress(flight)
 		var box_size := flight.from.size.lerp(flight.to.size, t)
-		var alpha := lerpf(1.0, flight.end_alpha, smoothstep(0.7, 1.0, t))
-		draw_set_transform(centre, lerp_angle(flight.from_rotation, flight.to_rotation, t), Vector2.ONE)
+		var alpha := _alpha(flight, t)
+		draw_set_transform(_centre(flight, t), lerp_angle(flight.from_rotation, flight.to_rotation, t), Vector2.ONE)
 		var box := Rect2(-box_size * 0.5, box_size)
 		if flight.glow.a > 0.0:
 			var halo := TableStyle.panel(Color.TRANSPARENT, 0, 9)

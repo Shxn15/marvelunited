@@ -90,10 +90,11 @@ func _toggle() -> void:
 	expansion_changed.emit()
 
 
-func draw_origin() -> Rect2:
+## Where the cards of the i-th deck come from; a closed tray gives its handle.
+func draw_origin(i := 0) -> Rect2:
 	if not expanded:
 		return toggle.get_global_rect()
-	return Rect2(slots[0].global_position,CARD)
+	return Rect2(slots[clampi(i,0,slots.size()-1)].global_position,CARD)
 
 
 func count_text(i: int) -> String:
@@ -103,6 +104,9 @@ func count_text(i: int) -> String:
 
 ## Also used on the moving master plan until it turns edge-on.
 static func draw_back(canvas: CanvasItem, box: Rect2, texture: Texture2D, color: Color, actor_name: String) -> void:
+	if texture and WipSettings.enabled(WipSettings.CARD_FEEL):
+		CardPaper.draw_back(canvas,box,texture,color)
+		return
 	canvas.draw_rect(box,INK)
 	var inner := box.grow(-2.0)
 	canvas.draw_rect(inner,color.darkened(0.55))
@@ -126,6 +130,7 @@ func _draw() -> void:
 	draw_polyline(PackedVector2Array([c+Vector2(-8,-dy),c+Vector2(0,dy),c+Vector2(8,-dy)]),edge.border_color,3.3,true)
 	if _openness <= 0.0:
 		return
+	var feel := WipSettings.enabled(WipSettings.CARD_FEEL)
 	for i in slots.size():
 		var actor = _actors[i]
 		var count: int = actor.deck.size()
@@ -135,7 +140,7 @@ func _draw() -> void:
 		if i == _hovered:
 			box.position.y -= 5
 		if i == _hovered or active:
-			var rim := TableStyle.panel(INK,0,3)
+			var rim := TableStyle.panel(INK,0,6 if feel else 3)
 			rim.set_border_width_all(2)
 			rim.border_color = TableStyle.GOLD
 			rim.shadow_color = Color(1.0,0.69,0.12,0.43)
@@ -148,8 +153,12 @@ func _draw() -> void:
 			continue
 		for layer in range(mini(3,count-1),0,-1):
 			var paper := Rect2(box.position + Vector2(0,layer * 2.7),CARD)
-			draw_rect(paper,INK)
-			draw_rect(paper.grow(-1),TRIM)
+			if feel:
+				draw_colored_polygon(CardPaper.outline(paper,CardPaper.corner(CARD.x)),INK)
+				draw_colored_polygon(CardPaper.outline(paper.grow(-0.7),CardPaper.corner(CARD.x)),TRIM)
+			else:
+				draw_rect(paper,INK)
+				draw_rect(paper.grow(-1),TRIM)
 		if _hostile and _game.gauntlet.stone_on_top(actor.deck):
 			draw_rect(box, Color("#281c48"))
 			draw_rect(box, TableStyle.GOLD, false, 2)
@@ -166,7 +175,9 @@ func _draw() -> void:
 			var revealed: MasterPlanCard = _game.revealed_top_plan() if _hostile else null
 			if revealed != null and not revealed.art.is_empty() and ResourceLoader.exists(revealed.art):
 				var front: Texture2D = load(revealed.art)
-				if front != null:
+				if front != null and feel:
+					CardPaper.draw_print(self,box,front,Rect2(Vector2.ZERO,front.get_size()))
+				elif front != null:
 					draw_texture_rect(front, box, false)
 				else:
 					draw_back(self,box,covers[i],tint,actor.name)
