@@ -96,6 +96,22 @@ func setup() -> void:
 		tutorial.setup(self)
 
 
+## All of the table lies at its place (TableSetup): the first banner may come. Before a
+## villain's turn it takes the hand on show along, as at every change of turns.
+func table_ready() -> void:
+	laying_out = false
+	banner.parked = false
+	if game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL]:
+		hand_swoosh.hand_on(game.active_hero().id, game.villain.id)
+	_refresh_actions_and_hand()
+
+
+## A window lies over the whole table (pause menu, settings, rule book).
+func covered() -> bool:
+	return get_children().any(func(node: Node) -> bool:
+		return node is Control and node != banner and node.visible and node.mouse_filter == Control.MOUSE_FILTER_STOP)
+
+
 func _build_storyline() -> void:
 	_chrome = Control.new()
 	_chrome.mouse_filter = Control.MOUSE_FILTER_IGNORE

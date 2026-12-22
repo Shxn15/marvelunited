@@ -5,7 +5,6 @@ extends RefCounted
 ## and throws back exactly the heroes who are hit. Times and strengths: design/studio.tres.
 
 static var studio_profile := preload("res://design/studio.tres")
-const WAVE := preload("res://scripts/view/shock_wave.gdshader")
 const STOMP := 0.055
 const RISE := 0.8
 const SQUASH := 0.2
@@ -17,8 +16,6 @@ const FORTH := Vector2(0.17, 0.0)
 const REACH := 4.9
 const RUN := 0.40
 const KNOCK_TIME := 0.62
-## Above cards and tokens, so that the wave runs over the whole location.
-const WAVE_HEIGHT := 0.15
 
 var _stage: PlaybackStage
 var _pawn: Puck
@@ -27,7 +24,7 @@ var _visual := ""
 ## Puck -> distance from the villain, for everybody not yet thrown.
 var _waiting := {}
 var _reach := REACH
-var _wave: MeshInstance3D
+var _wave: ShockWave
 var _struck := false
 var _released := false
 
@@ -88,7 +85,8 @@ func _frame(t: float) -> void:
 	_recover(free)
 	var run := RUN * sqrt(_reach / REACH)
 	var front := _reach * (1.0 - pow(1.0 - minf(1.0, free / run), 1.9))
-	_run_wave(front, free / run)
+	if is_instance_valid(_wave):
+		_wave.run(front, free / run)
 	for puck: Puck in _waiting.keys():
 		if front >= float(_waiting[puck]) - 0.7:
 			_waiting.erase(puck)
@@ -107,30 +105,8 @@ func _impact() -> void:
 	var session := ReleaseSessionService.lookup(_stage)
 	if session != null:
 		session.sound("bam", 3.0, 0.82)
-	_wave = MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2.ONE * _reach * 2.0
-	_wave.mesh = plane
-	_wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var ink := ShaderMaterial.new()
-	ink.shader = WAVE
-	ink.render_priority = 4
-	ink.set_shader_parameter("tint", _tint.lightened(0.18))
-	ink.set_shader_parameter("reach", _reach)
-	_wave.material_override = ink
-	board.add_child(_wave)
-	_wave.global_position = Vector3(_pawn.global_position.x, WAVE_HEIGHT, _pawn.global_position.z)
-	_run_wave(0.55, 0.0)
-
-
-func _run_wave(front: float, done: float) -> void:
-	if not is_instance_valid(_wave):
-		return
-	var ink := _wave.material_override as ShaderMaterial
-	ink.set_shader_parameter("front", front)
-	ink.set_shader_parameter("width", lerpf(0.95, 0.35, clampf(done, 0.0, 1.0)))
-	ink.set_shader_parameter("strength", 1.0 - smoothstep(0.55, 1.25, done))
-	_wave.visible = done < 1.25
+	_wave = ShockWave.spread(board, _pawn.global_position, _tint, _reach)
+	_wave.run(0.55, 0.0)
 
 
 ## The flattened figure springs back up and straightens.

@@ -33,6 +33,13 @@ extends Resource
 @export_range(0, 0.4, 0.01) var swoosh_zoom: float = 0.12
 ## Strength of the flash in the new hero's colour, on the cards only.
 @export_range(0, 1, 0.02) var swoosh_farbe: float = 0.85
+@export_group("Spielaufbau")
+## Laying out the table at the start of a match, until the first turn banner.
+@export_range(1.0, 6.0, 0.1, "suffix:s") var aufbau_dauer: float = 3.0
+## Least height of the fall in table units; every piece starts above the picture anyway.
+@export_range(4, 30, 0.5) var aufbau_hoehe: float = 12.0
+## How much farther away the camera starts: 0 stands still.
+@export_range(0, 0.3, 0.01) var aufbau_kamera: float = 0.06
 @export_group("Figuren")
 ## Walking to a neighbouring location, take-off to rest; longer ways take a little longer.
 @export_range(0.2, 1.2, 0.02, "suffix:s") var laufen_dauer: float = 0.46

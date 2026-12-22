@@ -25,6 +25,14 @@ var game: GameController
 var held := false
 ## False while a paired phone steers every hero (TV mode): nobody hands over the mouse.
 var hand_over := true
+## While the table is laid out (TableSetup) announcements only queue up.
+var parked := false:
+	set(value):
+		if parked == value:
+			return
+		parked = value
+		if not parked and not visible:
+			_next()
 var _last_hero := ""
 var _name_text := ""
 var _elapsed := 0.0
@@ -41,7 +49,7 @@ func _ready() -> void:
 
 func announce(id: String, actor_name: String) -> void:
 	_queue.append([id,actor_name])
-	if not visible:
+	if not visible and not parked:
 		_next()
 
 
@@ -72,6 +80,11 @@ func _holds(id: String) -> bool:
 	var fresh := id != _last_hero
 	_last_hero = id
 	return fresh and hand_over and not WipSettings.enabled(WipSettings.HERO_SWAP)
+
+
+## A banner is on show or comes as soon as the table lies ready.
+func busy() -> bool:
+	return visible or parked
 
 
 ## True once the last banner in the queue flies out: what follows it may set off.

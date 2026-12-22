@@ -23,6 +23,7 @@ const MISSION_CELEBRATION := "mission_celebration"
 const HERO_SWAP := "hero_swap"
 const TURN_FRAME := "turn_frame"
 const TURN_PLATE := "turn_plate"
+const TABLE_SETUP := "table_setup"
 const PAWN_HOP := "pawn_hop"
 const KNOCK_OUT := "knock_out_fall"
 const FINAL_BLOW := "final_blow"
@@ -65,6 +66,8 @@ const FEATURES := [
 		"hint": "Pulsierender Rahmen in der Farbe des Helden, der am Zug ist."},
 	{"key": TURN_PLATE, "label": "Namensschild „… ist am Zug“",
 		"hint": "Schild oben in der Mitte. Das Spielbrett macht dafür Platz."},
+	{"key": TABLE_SETUP, "label": "Spielaufbau zum Start",
+		"hint": "Orte, Marker und Figuren fallen auf den Tisch, dann beginnt der erste Zug. Ein Klick überspringt."},
 	{"key": PAWN_HOP, "label": "Figuren ziehen im Bogen",
 		"hint": "Kurz abheben, kleiner Bogen, Landung mit leisem Klack. Aus: Sie rutschen flach über den Tisch."},
 	{"key": KNOCK_OUT, "label": "K.O. mit Sturz",

@@ -523,7 +523,7 @@ func _apply_screen_offset() -> void:
 	var radius := 0.0
 	for lv in location_views:
 		for corner in LocationView.corners():
-			radius = maxf(radius, (lv.position + corner).length())
+			radius = maxf(radius, Vector2(lv.position.x + corner.x, lv.position.z + corner.z).length())
 	radius += 0.25
 	var stable_units := maxf(2.0 * radius / maxf(1.0, free.x), 2.0 * radius * sin(deg_to_rad(PITCH_DEFAULT)) / maxf(1.0, free.y))
 	stable_units *= 1.12 * _distance / DIST_DEFAULT

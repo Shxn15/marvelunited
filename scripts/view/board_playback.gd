@@ -3,6 +3,8 @@ extends PlaybackEvents
 const SixPlayback := preload("res://scripts/view/six_playback.gd")
 ## Cues after which damage no longer belongs to the last BAM! of the villain.
 const ENDS_BAM := ["reveal", "move", "effect", "six_move", "rider_move", "rider_enter", "sentinel_move", "chaos", "stone"]
+## The table of a new match is still being laid out; the first turn waits for it.
+var opening: TableSetup
 ## A step is one part of the print together with its consequences. Only
 ## resume the controller after all visible results have reached their targets.
 
@@ -31,16 +33,19 @@ func _input(event: InputEvent) -> void:
 	skip_step()
 
 
-## The villain's turn and the winning hit; the short animations of a hero's turn just run.
+## The layout of the table, the villain's turn and the winning hit; the short animations
+## of a hero's turn just run.
 func can_skip() -> bool:
-	return villain_turn or finale
+	return villain_turn or finale or is_instance_valid(opening)
 
 
 ## Shared with the TV controller. Neither input can skip a pending choice.
 func skip_step() -> void:
 	if not can_skip():
 		return
-	if hud.banner.visible:
+	if is_instance_valid(opening):
+		opening.skip()
+	elif hud.banner.visible:
 		hud.banner.finish()
 	elif game.waiting and game.pending.is_empty():
 		skipping = true
@@ -132,7 +137,7 @@ func prepare() -> void:
 
 
 func _run() -> void:
-	while hud.banner.visible:
+	while hud.banner.busy():
 		await frame_passed
 	while not events.is_empty():
 		while board.hero_falling() and not skipping:

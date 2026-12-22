@@ -272,7 +272,7 @@ func _refresh_actions_and_hand() -> void:
 		discard_stage.show_outlook(HeroDamage.discard_outlook(game) if discarding else {}, game.villain)
 	hand_view.set_danger(discarding)
 	if game.waiting:
-		if game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL]:
+		if game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL] and not laying_out:
 			hand_view.show_hand([], Color.WHITE, "", Callable())
 		else:
 			_show_hand_readonly(h)
@@ -313,7 +313,7 @@ func _refresh_actions_and_hand() -> void:
 	if game.game_over or h == null:
 		hand_view.show_hand([], Color.WHITE, "", Callable())
 	elif game.phase == GameController.Phase.HERO_PLAY:
-		hand_view.show_hand(h.hand, h.color, "Ausspielen", _play_index, game.turn.get("drawn_cards", []), banner.visible)
+		hand_view.show_hand(h.hand, h.color, "Ausspielen", _play_index, game.turn.get("drawn_cards", []), banner.busy())
 	else:
 		for a in game.get_actions():
 			if a.kind == "end_turn":
@@ -341,7 +341,7 @@ func choose_option(index: int) -> void:
 func _show_hand_readonly(h: HeroState) -> void:
 	if h == null:
 		return
-	hand_view.show_hand(h.hand, h.color, "", Callable(), game.turn.get("drawn_cards", []) if game.phase == GameController.Phase.HERO_PLAY else [], banner.visible)
+	hand_view.show_hand(h.hand, h.color, "", Callable(), game.turn.get("drawn_cards", []) if game.phase == GameController.Phase.HERO_PLAY else [], banner.busy())
 
 
 func _play_index(i: int) -> void:

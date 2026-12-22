@@ -7,6 +7,9 @@ extends Node
 
 var game: GameController
 var animate_turns := true
+## A new match lays out its table in sight (TableSetup). Scripted runs (tests, screenshot
+## tool) begin with the finished table unless they ask for it.
+var animate_setup := WipSettings.persist
 var playback: BoardPlayback
 var setup_seed := 0  # 0 = zufällig, feste Werte für reproduzierbare Screenshots
 var _selection: CanvasLayer
@@ -133,6 +136,11 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	game.turn_started.connect(playback.on_turn)
 	game.log_added.connect(_session.on_log)
 	hud.listen(game)
+	# Only a fresh match: a resumed one or a replay goes on with its table, and the tutorial
+	# stages its own from the first frame on.
+	hud.laying_out = animate_setup and animate_turns and not restore and not db.scenario.get("tutorial", false) \
+		and WipSettings.enabled(WipSettings.TABLE_SETUP)
+	hud.banner.parked = hud.laying_out
 	if not restore:
 		# The tutorial always deals the same table; otherwise 0 means a random seed.
 		game.setup(db, setup_seed if setup_seed != 0 else int(db.scenario.get("tutorial_seed", 0)))  # mischt alle Decks, spielt den ersten Schurkenzug
@@ -200,6 +208,9 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.tv_requested.connect(_tv.show_panel)
 	_tv.view.attach(null, hud, playback)
 	_refresh()
+	if hud.laying_out:
+		playback.opening = TableSetup.play(board, hud)
+		playback.opening.done.connect(_tv.view.invalidate)
 	print("BOARD_SETUP_MS ", Time.get_ticks_msec() - start_ms)
 	PerformanceTrace.record("board_setup", Time.get_ticks_msec() - start_ms,
 		{"heroes": ids.size() if not restore else game.heroes.size(), "villain": game.villain.id,
@@ -216,6 +227,8 @@ func _report_board_frame(start_ms: int) -> void:
 
 
 func _refresh() -> void:
+	if is_instance_valid(playback.opening):
+		playback.opening.finish()
 	board.sync()
 	hud.refresh()
 	playback.prepare()

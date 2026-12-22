@@ -82,11 +82,12 @@ scripts/view/            presentation: board, HUD, menus, animations
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights
   puck.gd                figure: model, hop, fall and getting up, pose(), knock(), settle()
   board_lens.gd          camera push and shake an animation adds to the player's own view
+  shock_wave.gd          wave of a heavy impact over the table (BAM!, the villain's landing)
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
   discard_stage.gd ...   one view helper per WIP improvement (flight_layer, play_animator,
                          villain_countdown, end_turn_guard, mission_celebration, hand_swoosh,
                          turn_indicator, bam_blow with bam_symbol and held_text, threat_tear,
-                         final_blow, overflow_callout, match_summary)
+                         final_blow, table_setup, overflow_callout, match_summary)
   studio_profile.gd      shared presentation values (duration, blur, strength ...), stored in
                          design/studio.tres; every ranged float is a live slider in MU Studio
 scripts/main.gd          wires selection, match, HUD and board
@@ -158,13 +159,19 @@ The BAM! blow throws the heroes back before the rules deal the damage one by one
 `BamHits.sure()` names those who cannot avoid it, from the printed effects or, where the
 damage is code, from the hook `VillainBehaviour.bam_targets()`. A hero who may still choose
 or be protected moves only with the damage cue.
+A new match lays out its table in sight (`TableSetup`, started by `main.gd`). The rules have
+dealt it already and wait with their first cue; the set-up only lifts the finished pieces off
+their places and brings them back exactly there. Turn banner (`TurnBanner.parked`) and
+playback (`busy()`) go on when all of it lies and no menu covers the table. Every change of
+the match (`main._refresh()`) ends it at once. Scripted runs begin with the finished table
+unless they set `main.animate_setup`.
 `tests/wip_rules_test.gd` covers the rule side; `tests/wip_features_test.gd` (points 0-6),
-`tests/wip_flow_test.gd` (points 7-12, 18 and 19, partly with the real playback) and
-`tests/impact_flow_test.gd` (points 13-17, run through and skipped) check each improvement
-on and off in the scene, on the helpers of `tests/wip_scene.gd`. `tests/bam_hits_test.gd`
-compares the BAM! forecast with the damage that follows, for every villain. New HUD texts
-avoid the bundled typeface's broken kerning pairs (e.g. "Wä", "aß"); `wip_features_test`
-checks them.
+`tests/wip_flow_test.gd` (points 7-12, 18 and 19, partly with the real playback),
+`tests/impact_flow_test.gd` (points 13-17) and `tests/table_setup_test.gd` (point 20), both
+run through and skipped, check each improvement on and off in the scene, on the helpers of
+`tests/wip_scene.gd`. `tests/bam_hits_test.gd` compares the BAM! forecast with the damage
+that follows, for every villain. New HUD texts avoid the bundled typeface's broken kerning
+pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 
 ## Checks
 

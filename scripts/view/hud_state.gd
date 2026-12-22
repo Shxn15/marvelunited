@@ -56,6 +56,9 @@ const MISSION_COLORS := {
 }
 
 var game: GameController
+## The table is still being laid out (TableSetup): the first hero's hand is already on show,
+## also when the villain begins.
+var laying_out := false
 ## Training room drawer (only in training matches).
 var training_room: TrainingRoom
 var dock: ActionDock

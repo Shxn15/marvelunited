@@ -195,6 +195,7 @@ Die experimentellen Verbesserungen lassen sich einzeln schalten: im Spiel und im
 17. **Letzter Treffer in Zeitlupe:** Die Kamera fährt heran, der Schurke hebt in Zeitlupe ab und fliegt vom Brett. Erst danach erscheint der Endbildschirm. Leertaste oder Klick überspringt das Finale. Aus: ein Treffer wie jeder andere.
 18. **Überlauf erklären:** Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“ mit der Folge.
 19. **Auswertung am Spielende:** Dauer, Schaden, K.O. und Karten pro Held, Missionen und die gespeicherte Statistik.
+20. **Spielaufbau zum Start:** Jede neue Partie baut ihren Tisch in etwa drei Sekunden auf: Die Orte fallen wie eine Welle im Kreis, Zivilisten und Handlanger prasseln darauf, die Helden landen, der Schurke kracht herunter, die Kartenhand gleitet herein. Erst dann kommen Banner und erster Zug. Klick, Leertaste, Enter oder Esc überspringt; ein Klick auf einen Knopf wirkt trotzdem. Fortgesetzte Partien, Wiedergaben und das Tutorial beginnen mit fertigem Tisch. Aus: Der Tisch steht sofort bereit.
 
 ## Ortskarten
 

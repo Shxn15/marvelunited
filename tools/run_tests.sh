@@ -73,6 +73,7 @@ declare -A MARKERS=(
   [wip_flow_test]=WIP_FLOW_OK
   [bam_hits_test]=BAM_HITS_OK
   [impact_flow_test]=IMPACT_FLOW_OK
+  [table_setup_test]=TABLE_SETUP_OK
   [wip_rules_test]=WIP_RULES_OK
 )
 # Default run: every test, plus 200 seeded bot games each for Red Skull and Taskmaster.

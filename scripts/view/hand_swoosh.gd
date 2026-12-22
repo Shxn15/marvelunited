@@ -74,6 +74,12 @@ func _on_turn(id: String, _name: String) -> void:
 	_armed = WipSettings.enabled(WipSettings.HERO_SWAP)
 
 
+## The table was laid out (TableSetup) with the hand of hero `shown`; now `next` begins.
+func hand_on(shown: String, next: String) -> void:
+	_holder = _holder_of(shown)
+	_on_turn(next, "")
+
+
 func _on_replacing(old: Array, fresh: Array, color: Color) -> void:
 	if not _armed or (fresh.is_empty() and not _holder.is_empty()):
 		return
