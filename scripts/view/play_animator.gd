@@ -7,7 +7,11 @@ static var studio_profile := preload("res://design/studio.tres")
 ## fly to the action buttons and a special glows briefly. A face-down card flies with
 ## its back. Visual only and never blocking: the flights live on the HUD's FlightLayer
 ## and go on next to the following clicks. Plays only when a new hero card entered the
-## storyline; "Schnell" shortens every flight.
+## storyline; "Schnell" shortens every flight. With WIP "Ausspielen mit Schwung"
+## (STORY_PLAY) the card draws back, turns over in an arc (PlayedCard) and lands with a thud.
+
+## A card has hit the storyline (STORY_PLAY); the table shakes a little.
+signal struck
 
 const TIMING := {
 	WipSettings.PLAY_FULL: {"card": 0.45, "symbol": 0.40, "stagger": 0.07},
@@ -18,7 +22,8 @@ const FLASH := Color(1.9, 1.7, 1.15)
 var hud: HudDisplay
 ## Last storyline length seen by after_refresh(); -1 before the first refresh.
 var _seen := -1
-## The hand card captured right before it was played: {"card","rect","rotation","front"}.
+## The hand card captured right before it was played: {"card","rect","rotation","front"} and
+## for PlayedCard {"centre","zoom","unfolded","height","lean","rim","shine"}.
 var _launch: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 
@@ -35,8 +40,13 @@ func note_card(index: int) -> void:
 		return
 	var view: CardView = hud.hand_view._cards[index]
 	var shown := view.size * view.scale
+	var height := view.height_at(view._expanded)
 	_launch = {"card": view.card, "rotation": view.rotation, "front": view._front,
-		"rect": Rect2(view.get_global_transform() * (view.size * 0.5) - shown * 0.5, shown)}
+		"rect": Rect2(view.get_global_transform() * (view.size * 0.5) - shown * 0.5, shown),
+		"centre": view.get_global_transform() * (Vector2(view.size.x, height) * 0.5),
+		"zoom": view.scale.x, "unfolded": view._expanded, "height": height}
+	for part: String in ["lean", "rim", "shine"]:
+		_launch[part] = view.paper.get(part) if view.paper != null else Vector2.ZERO if part == "lean" else 0.0
 
 
 ## After every HUD refresh: animate a hero card that entered the storyline since.
@@ -62,27 +72,72 @@ func play(entry: Dictionary, launch: Dictionary) -> void:
 	var target := bar.strip_numbered(number)
 	if target == null:
 		return
+	var card: HeroCard = entry.card
+	var facedown := bool(entry.get("facedown", false))
+	if launch.get("card") != card or not launch.has("rect"):
+		launch = _from_the_fan(card)
+	var swing := WipSettings.enabled(WipSettings.STORY_PLAY)
+	var flight := PlayedCard.flight(entry, hud.game.villain, launch, target) if swing else _glide(entry, launch, target)
+	flight.duration = timing.card * studio_profile.flugzeit_faktor
+	if swing:
+		flight.duration *= studio_profile.ausspielen_dauer / TIMING[WipSettings.PLAY_FULL].card
+	flight.landed = _strike.bind(number) if swing else bar.land.bind(number)
+	if swing:
+		_sound("card_swish", studio_profile.ausspielen_wusch, _rng.randf_range(0.95, 1.08))
+	else:
+		_sound("whoosh", -9.0)
+	bar.hold(number)
+	hud.flights.add(flight)
+	# The symbols leave the card as soon as it lies there.
+	var start: float = flight.duration * (1.0 if swing else 0.8)
+	var lane := 0
+	for source in _symbol_sources(entry, number):
+		for i in source.symbols.size():
+			var sym: String = source.symbols[i]
+			if _fly_symbol(source.strip, i, source.symbols.size(), sym, start + lane * timing.stagger, timing.symbol):
+				lane += 1
+	if not facedown and card.has_special():
+		_glow_special(start + lane * timing.stagger)
+	if swing:
+		bar.make_room()
+
+
+## Played without a click on the hand (e.g. a random card): it starts in the fan.
+func _from_the_fan(card: HeroCard) -> Dictionary:
+	var fan := hud.hand_view.get_global_rect()
+	var from := Rect2(Vector2(fan.get_center().x - CardView.CARD_SIZE.x * 0.5, fan.end.y - HandView.VISIBLE_HEIGHT), CardView.CARD_SIZE)
+	return {"card": card, "rect": from, "rotation": 0.0, "front": ActionArt.front(card), "centre": from.get_center(),
+		"zoom": 1.0, "unfolded": 1.0, "height": CardView.CARD_SIZE.y, "lean": Vector2.ZERO, "rim": 0.0, "shine": 0.0}
+
+
+func _sound(key: String, volume: float, pitch := 1.0) -> void:
 	var session := ReleaseSessionService.lookup(hud)
 	if session != null:
-		session.sound("whoosh", -9.0)
+		session.sound(key, volume, pitch)
+
+
+## The card has landed: a thud, its neighbours jump, the table shakes a little.
+func _strike(number: int) -> void:
+	hud.story_bar.land(number)
+	hud.story_bar.jolt(number)
+	_sound("card_set", studio_profile.ausspielen_lautstaerke, _rng.randf_range(0.95, 1.05))
+	struck.emit()
+
+
+## The straight flight without STORY_PLAY; the card changes when it arrives.
+func _glide(entry: Dictionary, launch: Dictionary, target: StoryStrip) -> FlightLayer.Flight:
 	var card: HeroCard = entry.card
 	var hero: HeroState = entry.hero
 	var facedown := bool(entry.get("facedown", false))
-	var from: Rect2 = launch.get("rect", Rect2())
-	if launch.get("card") != card or from.size == Vector2.ZERO:
-		# Played without a click on the hand (e.g. a random card): start in the fan.
-		var fan := hud.hand_view.get_global_rect()
-		from = Rect2(Vector2(fan.get_center().x - CardView.CARD_SIZE.x * 0.5, fan.end.y - HandView.VISIBLE_HEIGHT), CardView.CARD_SIZE)
 	var slot := target.get_global_rect()
 	var landing := Vector2(slot.size.y * CardView.CARD_SIZE.aspect(), slot.size.y)
 	var flight := FlightLayer.Flight.new()
-	flight.from = from
-	flight.from_rotation = float(launch.get("rotation", 0.0)) if launch.get("card") == card else 0.0
+	flight.from = launch.rect
+	flight.from_rotation = launch.rotation
 	flight.to = Rect2(slot.get_center() - landing * 0.5, landing)
 	flight.to_rotation = _rng.randf_range(-0.07, 0.07)
-	flight.duration = timing.card * studio_profile.flugzeit_faktor
 	flight.arc = _rng.randf_range(-studio_profile.flugbogen, studio_profile.flugbogen)
-	var front: Texture2D = launch.get("front") if launch.get("card") == card else ActionArt.front(card)
+	var front: Texture2D = launch.front
 	if front != null and WipSettings.enabled(WipSettings.CARD_FEEL):
 		flight.paper = CardPaper.of(card, hero.color)
 		flight.paper.turn = PI if facedown else 0.0
@@ -92,18 +147,7 @@ func play(entry: Dictionary, launch: Dictionary) -> void:
 			DeckTray.draw_back(canvas, box, cover, hero.color, hero.name)
 	else:
 		flight.texture = front
-	flight.landed = bar.land.bind(number)
-	bar.hold(number)
-	hud.flights.add(flight)
-	var start: float = flight.duration * 0.8
-	var lane := 0
-	for source in _symbol_sources(entry, number):
-		for i in source.symbols.size():
-			var sym: String = source.symbols[i]
-			if _fly_symbol(source.strip, i, source.symbols.size(), sym, start + lane * timing.stagger, timing.symbol):
-				lane += 1
-	if not facedown and card.has_special():
-		_glow_special(start + lane * timing.stagger)
+	return flight
 
 
 ## The strips whose symbols feed this turn: the new card and, when shared, the previous one.

@@ -36,7 +36,14 @@ func _run() -> void:
 			"card":
 				scene._repeat()
 				assert(scene.flights.busy())
+				var card: FlightLayer.Flight = scene.flights._flights.back()
+				assert(card.paper is PlayedCard and card.duration == scene.studio_profile.ausspielen_dauer)
+				scene.flights.finish_all()
+				assert(scene.storyline.strip_numbered(scene.board.game.storyline.size()).modulate.a == 1.0)
+				WipSettings.set_enabled(WipSettings.STORY_PLAY, false)
+				scene._repeat()
 				assert(scene.flights._flights.back().texture != null)
+				WipSettings.set_enabled(WipSettings.STORY_PLAY, true)
 			"impact", "bam":
 				scene._repeat()
 				assert(scene.flights.get_child(0) is ComicImpact)

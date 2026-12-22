@@ -62,6 +62,16 @@ func _init() -> void:
 	assert(session._sounds.has("rescue") and session._sounds.has("turn"))
 	for key in ["rescue","turn"]:
 		assert(session._sounds[key] is AudioStreamMP3 and session._sounds[key].get_length() > 0.0)
+	for key: String in ReleaseSessionService.FILES:
+		assert(session._sounds.has(key) and session._sounds[key].get_length() > 0.0)
+	# A thrown card is heard where it lands; every other card keeps its short tone.
+	WipSettings.use_defaults()
+	var hero_line := "  Hulk spielt \"Smash\" (Angriff)."
+	var villain_line := "[b]Schurkenzug:[/b] Ultron spielt \"Encephalo-Ray\"."
+	assert(session._thrown(hero_line) and not session._thrown(villain_line))
+	WipSettings.set_enabled(WipSettings.STORY_PLAY,false)
+	assert(not session._thrown(hero_line))
+	WipSettings.use_defaults()
 	var preview := TableStyle.readable_tooltip("Eine längere deutsche Kartenbeschreibung muss korrekt umgebrochen werden.")
 	var preview_label := preview.get_child(0) as Label
 	assert(preview_label.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART)

@@ -4,6 +4,7 @@ extends Control
 
 signal preview(strip: StoryStrip, active: bool)
 
+static var studio_profile := preload("res://design/studio.tres")
 const FIRST_X := 296
 const STEP := 181
 const RIGHT_WIDTH := 508
@@ -33,6 +34,8 @@ var _slots := 6
 var _revealing := false
 ## WIP play animation: number of the card still flying in; hidden until it lands.
 var landing := 0
+## The last new card has pushed a full row on by one place.
+var _pushed := false
 
 
 func build(game: GameController) -> void:
@@ -183,7 +186,9 @@ func refresh(summary: Dictionary) -> void:
 	_shown = current
 	_mark.visible = current.size() < 100
 	_number.text = "%02d KARTEN" % current.size() if current.size() != 1 else "01 KARTE"
+	var before := _first
 	_first = maxi(0,current.size()-_slots)
+	_pushed = _first == before + 1
 	_rebuild()
 
 
@@ -251,9 +256,48 @@ func land(number: int) -> void:
 	if target == null:
 		return
 	target.modulate.a = 1.0
+	if WipSettings.enabled(WipSettings.STORY_PLAY):
+		return
 	target.pivot_offset = target.size * 0.5
 	target.scale = Vector2.ONE * 1.14
 	target.create_tween().tween_property(target,"scale",Vector2.ONE,0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## A full row moves up in sight instead of jumping, while the new card is on its way.
+func make_room() -> void:
+	if not _pushed:
+		return
+	for strip: StoryStrip in cards.get_children():
+		strip.position.x = _place_of(strip).x + STEP
+		strip.create_tween().tween_property(strip,"position:x",_place_of(strip).x,0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _place_of(strip: StoryStrip) -> Vector2:
+	return Vector2((strip.number-1-_first)*STEP,0)
+
+
+## The card with this number has hit the rail: it is pressed down, and the cards beside it
+## jump, the nearest first and highest. All of them end exactly where they lay.
+func jolt(number: int) -> void:
+	var length: float = studio_profile.nachbarn_ruckeln_dauer
+	for strip: StoryStrip in cards.get_children():
+		var away := number - strip.number
+		strip.pivot_offset = StoryStrip.CARD * 0.5
+		var tween := strip.create_tween().set_parallel()
+		if away == 0:
+			strip.scale = Vector2.ONE * 0.95
+			tween.tween_property(strip,"scale",Vector2.ONE,length*0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			continue
+		var share := pow(0.6,absi(away)-1)
+		var hop := Vector2(-signf(away),-0.7) * studio_profile.nachbarn_ruckeln * share
+		tween.tween_method(_hop.bind(strip,_place_of(strip),hop),0.0,1.0,length).set_delay(length*0.1*(absi(away)-1))
+
+
+## One frame of a jump: up quickly, down, and a small swing the other way.
+func _hop(t: float, strip: StoryStrip, rest: Vector2, hop: Vector2) -> void:
+	var swing := sin(minf(t * 1.4, 1.0) * PI) if t < 0.714 else -0.25 * sin((t - 0.714) / 0.286 * PI)
+	strip.position = rest + hop * swing
+	strip.rotation = deg_to_rad(-hop.x * 0.35) * swing
 
 
 func set_revealing(active: bool) -> void:

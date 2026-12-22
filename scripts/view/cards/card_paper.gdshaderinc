@@ -11,6 +11,10 @@ uniform vec2 card = vec2(192.0, 272.0);
 // the picture above the action strip and unfolds from 0 to 1 when it is raised.
 uniform float whole = 272.0;
 uniform float unfolded = 1.0;
+// How far away the eye is.
+uniform float eye = 707.0;
+// The print brings its own shape (its alpha, premultiplied) instead of the round corners.
+uniform bool cut_out = false;
 // Radians around the upright axis. Beyond a quarter turn the back shows.
 uniform float turn = 0.0;
 // Radians: x around the upright axis, y around the level one.
@@ -55,7 +59,7 @@ void vertex() {
 void fragment() {
 	// The eye stands in front of the middle; each pixel looks for its place on the card.
 	vec2 spot = (UV - 0.5) * quad;
-	float far = whole * 2.6;
+	float far = eye;
 	float a = turn + lean.x;
 	float b = lean.y;
 	vec3 across = vec3(cos(a), 0.0, -sin(a));
@@ -78,10 +82,13 @@ void fragment() {
 	vec2 gy = dFdy(even) * SHARP;
 	bool front = facing > 0.0;
 	vec3 ink;
+	float paper = 1.0;
 	if (front && has_front) {
 		float head = card.y - (1.0 - STRIP) * whole;
 		float v = row < head ? even.y + (1.0 - unfolded) * CUT : STRIP + (row - head) / whole;
-		ink = textureGrad(TEXTURE, clamp(vec2(place.x, v), vec2(0.0), vec2(1.0)), gx, gy).rgb;
+		vec4 print = textureGrad(TEXTURE, clamp(vec2(place.x, v), vec2(0.0), vec2(1.0)), gx, gy);
+		ink = cut_out ? print.rgb / max(print.a, 0.001) : print.rgb;
+		if (cut_out) paper = print.a;
 	} else {
 		ink = back_color.rgb;
 		if (has_back) {
@@ -106,13 +113,13 @@ void fragment() {
 	}
 	ink = 1.0 - (1.0 - ink) * (1.0 - clamp(light, 0.0, 1.0));
 	// The cut edge of the paper catches a little light, so that cards in a fan stay apart.
-	ink = mix(ink, vec3(1.0, 0.98, 0.93), 0.3 * (1.0 - smoothstep(0.4, 1.5, abs(d + 0.5))));
+	if (!cut_out) ink = mix(ink, vec3(1.0, 0.98, 0.93), 0.3 * (1.0 - smoothstep(0.4, 1.5, abs(d + 0.5))));
 	ink = mix(ink, rim_color.rgb, rim * (1.0 - smoothstep(rim_width - 0.6, rim_width + 0.6, -d)));
 	// Seen from the side only the thickness of the paper is left.
 	float side = (1.0 - smoothstep(0.5, 1.4, abs(spot.x))) * (1.0 - smoothstep(0.015, 0.05, abs(cos(a))))
 			* step(abs(spot.y), card.y * 0.5 - radius * 0.5);
 	ink = mix(ink, vec3(0.93, 0.91, 0.86), side * (1.0 - inside));
-	inside = max(inside, side);
+	inside = max(inside * paper, side);
 
 	float fall = clamp(lift, 0.0, 1.5);
 	vec2 cast = card * 0.5 * vec2(max(abs(cos(a)), 0.05), 1.0);

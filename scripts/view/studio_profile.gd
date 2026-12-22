@@ -65,6 +65,25 @@ extends Resource
 @export_range(0, 0.5, 0.01, "suffix:s") var ziehen_abstand: float = 0.09
 @export_range(0, 1.5, 0.05) var ziehen_lichtreflex: float = 0.65
 @export_range(-40, 6, 1, "suffix:dB") var ziehen_lautstaerke: float = -13.0
+@export_group("Karte ausspielen")
+## From the click until the card lies in the storyline, drawing back included. The mode
+## "Schnell" of the play animation takes two thirds of it.
+@export_range(0.15, 1.2, 0.01, "suffix:s") var ausspielen_dauer: float = 0.38
+## Drawing back: how long, and how far away from the storyline.
+@export_range(0, 0.3, 0.01, "suffix:s") var ausholen_dauer: float = 0.07
+@export_range(0, 120, 2, "suffix:px") var ausholen_weg: float = 30.0
+@export_range(0, 400, 5, "suffix:px") var ausspielen_bogen: float = 130.0
+## Largest lean of the card against the wind.
+@export_range(0, 60, 1, "degrees") var ausspielen_neigung: float = 24.0
+@export_range(0, 1.5, 0.05) var ausspielen_lichtreflex: float = 0.6
+## How far the neighbouring cards jump, and until they are still again.
+@export_range(0, 30, 0.5, "suffix:px") var nachbarn_ruckeln: float = 6.0
+@export_range(0.04, 0.6, 0.01, "suffix:s") var nachbarn_ruckeln_dauer: float = 0.12
+## Shake of the table at the landing; a BAM! has 0.24.
+@export_range(0, 0.3, 0.005) var ausspielen_wackeln: float = 0.035
+## Volume of the air on the way and of the landing.
+@export_range(-40, 6, 1, "suffix:dB") var ausspielen_wusch: float = -12.0
+@export_range(-40, 6, 1, "suffix:dB") var ausspielen_lautstaerke: float = -5.0
 @export_group("Figur anfassen")
 ## Light on the figure below the pointer.
 @export_range(0, 2, 0.05) var greif_leuchten: float = 1.0

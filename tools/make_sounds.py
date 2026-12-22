@@ -47,6 +47,18 @@ SOUNDS = {
         {"tone": (455, 420), "start": 0.136, "attack": 0.001, "decay": 0.014, "level": 0.15},
         {"noise": (2100, 1700), "q": 0.8, "start": 0.136, "attack": 0.0005, "decay": 0.004, "level": 0.16},
     ]},
+    # A card flies: nothing but soft air that swells and is gone.
+    "card_swish": {"length": 0.30, "peak": 0.5, "soft": 3200, "layers": [
+        {"noise": (650, 2300), "q": 0.9, "start": 0.0, "attack": 0.11, "decay": 0.048, "glide": 0.17, "level": 1.0},
+        {"noise": (2600, 4200), "q": 0.7, "start": 0.03, "attack": 0.09, "decay": 0.030, "glide": 0.12, "level": 0.45},
+    ]},
+    # A card lands in the storyline: the flat slap of stiff paper on wood, warm and short.
+    "card_set": {"length": 0.19, "peak": 0.85, "soft": 2700, "drive": 1.6, "layers": [
+        {"tone": (152, 98), "start": 0.0, "attack": 0.002, "decay": 0.034, "glide": 0.07, "level": 0.55},
+        {"tone": (284, 226), "start": 0.0, "attack": 0.0012, "decay": 0.021, "level": 0.6},
+        {"noise": (900, 520), "q": 0.7, "start": 0.0, "attack": 0.0008, "decay": 0.018, "level": 3.6},
+        {"noise": (2900, 2000), "q": 0.6, "start": 0.0, "attack": 0.0005, "decay": 0.007, "level": 3.0},
+    ]},
     # A symbol is stamped onto a threat card: a short, dry thump with the slap of cardboard.
     "symbol_set": {"length": 0.20, "peak": 0.88, "soft": 3400, "drive": 1.8, "layers": [
         {"tone": (190, 108), "start": 0.0, "attack": 0.0015, "decay": 0.034, "glide": 0.06, "level": 0.72},

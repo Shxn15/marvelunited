@@ -3,6 +3,7 @@ extends Node
 enum Area { MENU, HEROES, VILLAINS, BOARD, CARD, IMPACT, BAM }
 static var studio_profile := preload("res://design/studio.tres")
 const Selection := preload("res://scripts/view/hero_selection.gd")
+const HudText := preload("res://scripts/view/hud_text.gd")
 @export_enum("Hauptmenü", "Helden", "Schurken", "Tisch", "Kartenflug", "Angriff", "BAM!") var bereich: int
 @export_range(1, 9999) var startwert := 26
 @export var stadt := false
@@ -11,6 +12,7 @@ const Selection := preload("res://scripts/view/hero_selection.gd")
 var board: BoardView
 var selection: CanvasLayer
 var flights: FlightLayer
+var storyline: StorylineBar
 
 
 func _ready() -> void:
@@ -40,6 +42,11 @@ func _ready() -> void:
 		board.set_park(true)
 	if bereich == Area.BOARD:
 		return
+	if bereich == Area.CARD:
+		storyline = StorylineBar.new()
+		add_child(storyline)
+		storyline.build(game)
+		storyline.refresh(HudText.villain_summary(game))
 	flights = FlightLayer.new()
 	add_child(flights)
 	var timer := Timer.new()
@@ -55,7 +62,9 @@ func _back(_team: Array) -> void:
 
 
 func _repeat() -> void:
-	if bereich == Area.CARD:
+	if bereich == Area.CARD and WipSettings.enabled(WipSettings.STORY_PLAY):
+		_play_card()
+	elif bereich == Area.CARD:
 		var flight := FlightLayer.Flight.new()
 		var size := get_viewport().get_visible_rect().size
 		var card := CardView.CARD_SIZE
@@ -68,3 +77,24 @@ func _repeat() -> void:
 	else:
 		var kind := ComicImpact.Kind.BAM if bereich == Area.BAM else ComicImpact.Kind.STRIKE
 		ComicImpact.play(flights, board.camera, Vector3.ZERO, kind, 3.5, akzent)
+
+
+## The next hand card of the first hero lands in the storyline, as in the match.
+func _play_card() -> void:
+	var game := board.game
+	var hero: HeroState = game.heroes[0]
+	var card: HeroCard = hero.hand[game.storyline.size() % hero.hand.size()]
+	game.storyline.append({"type": "hero", "hero": hero, "card": card})
+	var number := game.storyline.size()
+	storyline.refresh(HudText.villain_summary(game))
+	storyline.hold(number)
+	var screen := get_viewport().get_visible_rect().size
+	var flight := PlayedCard.flight(game.storyline.back(), game.villain, {"centre": screen * Vector2(0.5, 0.78),
+		"rotation": 0.0, "zoom": 1.12, "unfolded": 1.0, "height": CardPaper.HAND.y, "lean": Vector2.ZERO, "rim": 1.0, "shine": 1.0}, storyline.strip_numbered(number))
+	flight.duration = studio_profile.ausspielen_dauer * studio_profile.flugzeit_faktor
+	flight.landed = func() -> void:
+		storyline.land(number)
+		storyline.jolt(number)
+		board.lens.shake(studio_profile.ausspielen_wackeln)
+	flights.add(flight)
+	storyline.make_room()

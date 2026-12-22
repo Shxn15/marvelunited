@@ -169,7 +169,9 @@ func _check_discard_stage() -> void:
 	assert(main.playback._knock_out_hint(fresh, fresh.hand.size() - 1).is_empty())
 	assert(main.playback._knock_out_hint(g.villain, 9).is_empty())
 
+## The straight flight, with STORY_PLAY off (story_play_test looks at the new one).
 func _check_play_animation() -> void:
+	WipSettings.set_enabled(WipSettings.STORY_PLAY, false)
 	assert(g.phase == GameController.Phase.HERO_PLAY and WipSettings.play_mode() == WipSettings.PLAY_FULL)
 	var hero := g.active_hero()
 	var card: HeroCard = hero.hand[0]
@@ -229,6 +231,7 @@ func _check_play_animation() -> void:
 	# Off: the card appears at once, nothing flies.
 	await _stop()
 	await _start()
+	WipSettings.set_enabled(WipSettings.STORY_PLAY, true)
 	WipSettings.set_play_mode(WipSettings.PLAY_OFF)
 	await _play_card(0)
 	assert(g.phase == GameController.Phase.HERO_ACTIONS and not hud.flights.busy())

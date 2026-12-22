@@ -15,6 +15,9 @@ class Flight extends RefCounted:
 	var painter: Callable
 	## Optional sheet of paper (CardPaper) that flies instead; the layer keeps it until it lands.
 	var paper: CardPaper
+	## Optional func(seconds: float, duration: float) -> void: lays the paper itself, on a
+	## way of its own.
+	var steer: Callable
 	var from_rotation := 0.0
 	var to_rotation := 0.0
 	var delay := 0.0
@@ -114,8 +117,11 @@ static func _alpha(flight: Flight, t: float) -> float:
 
 
 func _lay(flight: Flight) -> void:
-	var t := _progress(flight)
 	flight.paper.visible = flight.elapsed >= flight.delay
+	if flight.steer.is_valid():
+		flight.steer.call(maxf(0.0, flight.elapsed - flight.delay), flight.duration)
+		return
+	var t := _progress(flight)
 	flight.paper.modulate.a = _alpha(flight, t)
 	flight.paper.lift = 1.0 - t * 0.7
 	flight.paper.place(_centre(flight, t), lerp_angle(flight.from_rotation, flight.to_rotation, t),

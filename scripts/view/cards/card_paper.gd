@@ -13,6 +13,8 @@ const MARGIN := 48.0
 const CREAM := Color("#fff3c9")
 ## Size of a hand card; the values for corners and rim are meant for this width.
 const HAND := Vector2(192, 272)
+## Distance of the eye from a card as wide as it is high in the hand (HAND.y).
+const EYE := 2.6
 ## Points per rounded corner in outline().
 const CORNER_STEPS := 5
 
@@ -35,6 +37,11 @@ var lift := 0.0:
 	set(value):
 		lift = value
 		_look.set_shader_parameter("lift", value)
+## Strength of the shadow: 1 in the air or on other cards, 0 pressed onto the table.
+var shade := 1.0:
+	set(value):
+		shade = value
+		_look.set_shader_parameter("shadow", value * studio_profile.karten_schatten)
 var rim := 0.0:
 	set(value):
 		rim = value
@@ -73,6 +80,7 @@ func dress(p_front: Texture2D, p_whole: Vector2) -> void:
 	pivot_offset = size * 0.5
 	_look.set_shader_parameter("quad", size)
 	_look.set_shader_parameter("whole", whole.y)
+	_look.set_shader_parameter("eye", EYE * maxf(whole.y, whole.x / HAND.aspect()))
 	_look.set_shader_parameter("has_front", front != null)
 	_tune()
 	fold(1.0, whole.y)
@@ -85,8 +93,13 @@ func _tune() -> void:
 	_look.set_shader_parameter("radius", corner(whole.x))
 	_look.set_shader_parameter("rim_width", studio_profile.karten_leuchtrand * whole.x / HAND.x)
 	_look.set_shader_parameter("glow", studio_profile.karten_leuchten)
-	_look.set_shader_parameter("shadow", studio_profile.karten_schatten)
+	shade = shade
 	shine = shine
+
+
+## The print is a picture with its own outline (its alpha) instead of round corners.
+func cut_out(on: bool) -> void:
+	_look.set_shader_parameter("cut_out", on)
 
 
 ## The other side: the picture of its owner, or plain paper in `color`.
