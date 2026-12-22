@@ -1,16 +1,18 @@
 class_name TurnIndicator
 extends Control
-## WIP "Wer ist am Zug" (WipSettings.TURN_INDICATOR): during a hero's turn a softly
-## glowing frame in the hero's colour runs around the screen and a name plate at the
-## top centre says "IRON MAN IST AM ZUG". Hidden during the villain's turn.
+## Two opt-in reminders of whose turn it is, each with its own switch and off by default:
+## a softly glowing frame in the hero's colour around the screen (WipSettings.TURN_FRAME)
+## and a name plate at the top centre, "IRON MAN IST AM ZUG" (WipSettings.TURN_PLATE).
+## Both are hidden during the villain's turn.
 
-## Height the plate takes below the top rail; the board keeps clear of it.
+## Height the plate takes below the top rail; the board keeps clear of it while it is on.
 const PLATE_SPACE := 60.0
 
 var hero: HeroState
 var _plate: PanelContainer
 var _portrait_slot: Control
 var _name: Label
+var _framed := false
 var _time := 0.0
 
 
@@ -47,9 +49,12 @@ func build() -> void:
 
 func refresh(game: GameController) -> void:
 	var active := game.active_hero()
-	var on := WipSettings.enabled(WipSettings.TURN_INDICATOR) and not game.game_over and active != null \
+	_framed = WipSettings.enabled(WipSettings.TURN_FRAME)
+	_plate.visible = WipSettings.enabled(WipSettings.TURN_PLATE)
+	var on := (_framed or _plate.visible) and not game.game_over and active != null \
 		and game.phase in [GameController.Phase.HERO_PLAY, GameController.Phase.HERO_ACTIONS]
 	visible = on
+	queue_redraw()
 	if not on:
 		hero = null
 		return
@@ -73,13 +78,13 @@ func _place() -> void:
 
 
 func _process(delta: float) -> void:
-	if visible:
+	if visible and _framed:
 		_time += delta
 		queue_redraw()
 
 
 func _draw() -> void:
-	if hero == null:
+	if hero == null or not _framed:
 		return
 	var pulse := 0.8 + 0.2 * sin(_time * 2.1)
 	for i in 6:

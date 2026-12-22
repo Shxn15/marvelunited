@@ -1,10 +1,12 @@
 class_name WipSettings
 extends RefCounted
 ## Experimental improvements of the game feel ("WIP-Einstellungen"). Each one can be
-## switched off on its own. The alternate fan is opt-in. The choice is saved
+## switched off on its own; the ones in OPT_IN start switched off. The choice is saved
 ## in user://wip_settings.cfg. Views ask
 ## enabled(key) at the moment they act, so a change applies without a restart.
 ## Tests call use_defaults() so that a player's saved choice never reaches them.
+## A retired key (such as "turn_indicator", which once switched the hand-over click,
+## the frame and the plate together) is ignored in saved files; never reuse one.
 
 const PATH := "user://wip_settings.cfg"
 const SECTION := "wip"
@@ -18,7 +20,9 @@ const DANGER := "danger_forecast"
 const END_WARNING := "end_turn_warning"
 const UNDO := "turn_undo"
 const MISSION_CELEBRATION := "mission_celebration"
-const TURN_INDICATOR := "turn_indicator"
+const HERO_SWAP := "hero_swap"
+const TURN_FRAME := "turn_frame"
+const TURN_PLATE := "turn_plate"
 const OVERFLOW := "overflow_callout"
 const SUMMARY := "match_summary"
 const FAN := "comic_hand"
@@ -50,8 +54,12 @@ const FEATURES := [
 		"hint": "Letzte Aktion zurücknehmen, solange nichts Zufälliges passiert ist (Strg+Z)."},
 	{"key": MISSION_CELEBRATION, "label": "Erfüllte Missionen feiern",
 		"hint": "Auffälliger Hinweis mit der Belohnung im Klartext."},
-	{"key": TURN_INDICATOR, "label": "Deutlich zeigen, wer am Zug ist",
-		"hint": "Rahmen und Namensschild in Heldenfarbe; beim Heldenwechsel wartet das Banner auf einen Klick."},
+	{"key": HERO_SWAP, "label": "Heldenwechsel mit Swoosh",
+		"hint": "Das Banner fliegt von selbst durch, die Kartenhand wechselt mit Schwung. Aus: Das Banner wartet auf einen Klick."},
+	{"key": TURN_FRAME, "label": "Leuchtrahmen um den Bildschirm",
+		"hint": "Pulsierender Rahmen in der Farbe des Helden, der am Zug ist."},
+	{"key": TURN_PLATE, "label": "Namensschild „… ist am Zug“",
+		"hint": "Schild oben in der Mitte. Das Spielbrett macht dafür Platz."},
 	{"key": OVERFLOW, "label": "Überlauf erklären",
 		"hint": "Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“."},
 	{"key": SUMMARY, "label": "Auswertung am Spielende",
@@ -59,6 +67,9 @@ const FEATURES := [
 	{"key": FAN, "label": "Kartenhand im Comic-Stil",
 		"hint": "Breiterer Fächer mit klaren Symbolen und Platz für die angehobene Karte. Aus zeigt die klassische Hand."},
 ]
+
+## Off until the player asks for them.
+const OPT_IN := [FAN, TURN_FRAME, TURN_PLATE]
 
 ## Emits changed(key) after every change, also for changes made in another menu.
 class Notifier extends RefCounted:
@@ -75,8 +86,7 @@ static var _loaded := false
 static func defaults() -> Dictionary:
 	var values := {}
 	for feature in FEATURES:
-		values[feature.key] = true
-	values[FAN] = false
+		values[feature.key] = feature.key not in OPT_IN
 	values[PLAY_ANIMATION] = PLAY_FULL
 	return values
 

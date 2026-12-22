@@ -226,9 +226,12 @@ func _build_hand() -> void:
 	hand_view.anchor_bottom = 1
 	hand_view.offset_right = 0
 	hand_view.offset_top = -HAND_H
+	hand_swoosh = HandSwoosh.new()
+	_root.add_child(hand_swoosh)
 	_root.add_child(hand_view)
+	hand_swoosh.build(game, hand_view, banner)
 	banner.visibility_changed.connect(func():
-		if not banner.visible:
+		if not banner.visible and not hand_swoosh.busy():
 			hand_view.play_pending_draws())
 	hand_view.card_hovered.connect(_on_hand_hover)
 

@@ -33,7 +33,8 @@ func _check_settings() -> void:
 	assert(not WipSettings.persist, "Scripted runs must never write the player's choice.")
 	WipSettings.use_defaults()
 	for feature in WipSettings.FEATURES:
-		assert(WipSettings.enabled(feature.key) == (feature.key != WipSettings.FAN))
+		assert(WipSettings.enabled(feature.key) == (feature.key not in WipSettings.OPT_IN))
+	assert(WipSettings.OPT_IN == [WipSettings.FAN, WipSettings.TURN_FRAME, WipSettings.TURN_PLATE])
 	assert(WipSettings.play_mode() == WipSettings.PLAY_FULL)
 	var seen: Array[String] = []
 	var listener := func(key: String) -> void: seen.append(key)
@@ -58,6 +59,15 @@ func _check_settings() -> void:
 	WipSettings.save_values(values, TEST_PATH)
 	assert(WipSettings.load_values(TEST_PATH)[WipSettings.PLAY_ANIMATION] == WipSettings.PLAY_FULL)
 	assert(WipSettings.load_values("user://missing_wip.cfg") == WipSettings.defaults())
+	# A choice saved before the turn indicator was split up must not bring back the
+	# frame, the plate or the hand-over click.
+	var old_choice := ConfigFile.new()
+	old_choice.set_value(WipSettings.SECTION, "turn_indicator", true)
+	old_choice.set_value(WipSettings.SECTION, WipSettings.UNDO, false)
+	assert(old_choice.save(TEST_PATH) == OK)
+	loaded = WipSettings.load_values(TEST_PATH)
+	assert(not loaded[WipSettings.TURN_FRAME] and not loaded[WipSettings.TURN_PLATE] and loaded[WipSettings.HERO_SWAP])
+	assert(not loaded[WipSettings.UNDO] and not loaded.has("turn_indicator"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 	WipSettings.use_defaults(false)
 	for feature in WipSettings.FEATURES:

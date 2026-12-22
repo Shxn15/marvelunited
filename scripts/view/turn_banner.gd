@@ -13,12 +13,15 @@ const ACCENTS := {
 	"iron_man": Color("#ffc033"), "black_widow": Color("#ff4542"), "ultron": Color("#ff5433")
 }
 const DURATION := 1.24
+## The flight out to the right, at the end of DURATION.
+const EXIT := 0.22
 const INK := Color("#090f20")
 var _queue := []
 var _actor := ""
-## WIP turn indicator: set by Hud.listen() to tell heroes from the villain.
+## Set by Hud.listen() to tell heroes from the villain.
 var game: GameController
-## A new hero at the same computer waits for a click (WipSettings.TURN_INDICATOR).
+## With WipSettings.HERO_SWAP off, a new hero at the same computer waits for a click.
+## With it on, every banner flies through and leaves by itself.
 var held := false
 ## False while a paired phone steers every hero (TV mode): nobody hands over the mouse.
 var hand_over := true
@@ -68,7 +71,12 @@ func _holds(id: String) -> bool:
 		return false
 	var fresh := id != _last_hero
 	_last_hero = id
-	return fresh and hand_over and WipSettings.enabled(WipSettings.TURN_INDICATOR)
+	return fresh and hand_over and not WipSettings.enabled(WipSettings.HERO_SWAP)
+
+
+## True once the last banner in the queue flies out: what follows it may set off.
+func leaving() -> bool:
+	return not visible or (_queue.is_empty() and not held and _elapsed >= DURATION - EXIT)
 
 
 ## Lets a waiting banner go, as a click would.
@@ -112,9 +120,9 @@ func _draw() -> void:
 	if not visible:
 		return
 	# A held banner stays in its middle pose until it is clicked away.
-	var shown := minf(_elapsed, DURATION - 0.23) if held else _elapsed
+	var shown := minf(_elapsed, DURATION - EXIT - 0.01) if held else _elapsed
 	var entrance := 1.0 - pow(1.0-clampf(shown/0.24,0,1),4.0)
-	var exit := pow(clampf((shown - DURATION + 0.22)/0.22,0,1),3.0)
+	var exit := pow(clampf((shown - DURATION + EXIT)/EXIT,0,1),3.0)
 	var dx := (entrance-1.0+exit)*size.x
 	var k := minf(size.x/1536.0,size.y/860.0)
 	var accent: Color = ACCENTS.get(_actor, TableStyle.GOLD)

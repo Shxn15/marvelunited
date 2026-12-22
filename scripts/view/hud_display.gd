@@ -11,8 +11,8 @@ func _on_wip_changed(key: String) -> void:
 
 
 func screen_margins() -> Dictionary:
-	# The WIP turn plate sits below the top rail; keep the board clear of it.
-	var plate := TurnIndicator.PLATE_SPACE if WipSettings.enabled(WipSettings.TURN_INDICATOR) else 0.0
+	# The opt-in turn plate sits below the top rail; keep the board clear of it.
+	var plate := TurnIndicator.PLATE_SPACE if WipSettings.enabled(WipSettings.TURN_PLATE) else 0.0
 	return {"left": 135.0, "right": 290.0 if six_view else 196.0 if gauntlet_view else 108.0, "top": float(TOP_H) + plate, "bottom": HandView.VISIBLE_HEIGHT+12.0}
 
 

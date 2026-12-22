@@ -81,8 +81,10 @@ scripts/view/            presentation: board, HUD, menus, animations
   playback_stage.gd      playback state and building blocks: tweens, title cards, highlights
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
   discard_stage.gd ...   one view helper per WIP improvement (flight_layer, play_animator,
-                         villain_countdown, end_turn_guard, mission_celebration,
+                         villain_countdown, end_turn_guard, mission_celebration, hand_swoosh,
                          turn_indicator, overflow_callout, match_summary)
+  studio_profile.gd      shared presentation values (duration, blur, strength ...), stored in
+                         design/studio.tres; every ranged float is a live slider in MU Studio
 scripts/main.gd          wires selection, match, HUD and board
 tests/                   headless regression tests, replay digests, test bots, balance report
 tools/                   run_tests.sh, check_code.py, menu preview generator, check_card_symbols.py
@@ -130,18 +132,23 @@ moment the hooks do not cover, add a hook with a neutral default to
 ## WIP improvements
 
 Experimental improvements of the game feel are switched one by one in `WipSettings`
-(all on by default, saved in `user://wip_settings.cfg`); switched off, the old code path
-runs. They never change rules, log texts or cues, so the replay test stays as it is.
+(on by default except the ones in `OPT_IN`, saved in `user://wip_settings.cfg`); switched
+off, the old code path runs. A retired key is ignored in saved files and never reused.
+Their durations and strengths belong in `studio_profile.gd`, not in the view helpers.
+They never change rules, log texts or cues, so the replay test stays as it is.
 Their rule-side questions are read-only modules in `scripts/core` (preview, target hints,
 danger forecast, unused symbols, rewards); undo is the one exception that writes state:
 `GameController.perform()` takes a `StateSnapshot` only when the view set `undo_enabled`,
 and undo is never an action of `get_actions()`, so bots and replays are unaffected.
 Scripted runs (tests, screenshot tool) use the defaults and never touch the saved file.
-The TV controller (`scripts/tv`) follows the same switches. While a phone is paired
-(`ControllerView.remote`), one player steers every hero, so the turn banner does not
-wait for a hand-over click at the PC.
+The TV controller (`scripts/tv`) follows the same switches. With `HERO_SWAP` off, a new
+hero's turn banner waits for a hand-over click at the PC, but not while a phone is paired
+(`ControllerView.remote`), because then one player steers every hero.
+A moving hand or figure is presentation only: during the hero swap the new cards lie at
+their places for input from the start (`offset_transform_visual_only`), and a press ends
+the movement before the click is delivered.
 `tests/wip_rules_test.gd` covers the rule side; `tests/wip_features_test.gd` (points 0-6)
-and `tests/wip_flow_test.gd` (points 7-12, partly with the real playback) check each
+and `tests/wip_flow_test.gd` (points 7-14, partly with the real playback) check each
 improvement on and off in the scene, on the helpers of `tests/wip_scene.gd`. New HUD texts avoid the bundled typeface's broken
 kerning pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
 

@@ -17,6 +17,8 @@ var comic := false
 var base_position := Vector2.ZERO
 var base_rotation := 0.0
 var hovering := false
+## On its way into the fan (deal_in).
+var dealing := false
 ## WIP discard mode: red caption and rim instead of blue and gold.
 var danger := false:
 	set(value):
@@ -73,11 +75,14 @@ func deal_in() -> void:
 	rotation = base_rotation + 0.16
 	scale = Vector2.ONE * 0.91
 	z_index = 20
+	dealing = true
 	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(self,"position",base_position,0.30)
 	_tween.tween_property(self,"rotation",base_rotation,0.30)
 	_tween.tween_property(self,"scale",Vector2.ONE,0.30)
-	_tween.chain().tween_callback(func(): z_index = 50 if hovering else 0)
+	_tween.chain().tween_callback(func():
+		z_index = 50 if hovering else 0
+		dealing = false)
 
 
 func _rest() -> float:
@@ -166,6 +171,17 @@ func apply_base(animate: bool) -> void:
 	_animate_to(base_position, base_rotation, 1.0, animate)
 
 
+## Lies still in the fan, lowered, whatever it was doing (for a hand that is put away).
+func rest() -> void:
+	hovering = false
+	if _pass:
+		_pass.kill()
+		_shine.hide()
+	z_index = 0
+	show()
+	apply_base(false)
+
+
 func _glint() -> void:
 	if not _shine:
 		_shine = ColorRect.new()
@@ -209,6 +225,9 @@ func _on_exit() -> void:
 func _animate_to(pos: Vector2, rot: float, sc: float, animate: bool) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	if dealing:
+		dealing = false
+		z_index = 50 if hovering else 0
 	if not animate:
 		position = pos
 		_expanded = 1.0 if hovering else 0.0

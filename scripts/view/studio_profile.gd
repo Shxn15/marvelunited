@@ -24,3 +24,12 @@ extends Resource
 @export_range(0, 150, 1) var flugbogen: float = 46.0
 @export_range(0.4, 2.0, 0.05) var effekt_radius: float = 1.0
 @export_range(0.4, 2.0, 0.05) var effekt_dauer: float = 1.0
+@export_group("Heldenwechsel")
+## From the banner's first move outwards until the new hand lies still.
+@export_range(0.2, 1.5, 0.02, "suffix:s") var swoosh_dauer: float = 0.5
+## How far the cards smear sideways at full speed.
+@export_range(0, 240, 2, "suffix:px") var swoosh_unschaerfe: float = 90.0
+## How much smaller the hands are while they fly.
+@export_range(0, 0.4, 0.01) var swoosh_zoom: float = 0.12
+## Strength of the flash in the new hero's colour, on the cards only.
+@export_range(0, 1, 0.02) var swoosh_farbe: float = 0.85

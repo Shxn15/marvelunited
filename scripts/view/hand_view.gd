@@ -6,6 +6,9 @@ extends Control
 
 ## The card under the pointer, -1 when it leaves.
 signal card_hovered(index: int)
+## The cards are about to change; a listener may take the old views out of the hand
+## (HandSwoosh lets them fly off). Views still in here afterwards are freed.
+signal replacing(old: Array, fresh: Array, color: Color)
 
 const MAX_ANGLE_PER_CARD := 4.5   # Grad
 const MAX_SPREAD := 34.0          # Grad gesamt
@@ -63,9 +66,11 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 	_shown_color = color
 	_shown_hint = hint
 	_shown_interactive = interactive
+	replacing.emit(_cards, cards, color)
 	for c in _cards:
-		c.hide()
-		c.queue_free()
+		if c.get_parent() == self:
+			c.hide()
+			c.queue_free()
 	_cards.clear()
 	for i in cards.size():
 		var cv := CardView.new()
@@ -89,12 +94,22 @@ func show_hand(cards: Array, color: Color, hint: String, callback: Callable, dra
 		play_pending_draws()
 
 
-func play_pending_draws() -> void:
+## `now`: the drawn cards lie at their places at once instead of being dealt in.
+func play_pending_draws(now := false) -> void:
 	for cv in _pending_draws:
 		if is_instance_valid(cv):
 			cv.show()
 			cv.deal_in()
 	_pending_draws.clear()
+	if now:
+		for cv: CardView in _cards:
+			if cv.dealing:
+				cv.apply_base(false)
+
+
+## A drawn card is still on its way into the fan.
+func dealing() -> bool:
+	return _cards.any(func(cv: CardView) -> bool: return cv.dealing)
 
 
 func set_comic(on: bool) -> void:

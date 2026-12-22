@@ -32,8 +32,11 @@ func _click(pos: Vector2) -> void:
 		button.position = pos
 		root.push_input(button, true)
 
-func _start(seed_value := 16) -> void:
+func _start(seed_value := 16, solo_team: Array = []) -> void:
 	Fixture.prepare(root)
+	if not solo_team.is_empty():
+		root.get_node("ReleaseSession").restart_ids = solo_team.duplicate()
+		root.get_node("ReleaseSession").restart_solo = true
 	main = load("res://scenes/main.tscn").instantiate()
 	main.animate_turns = false
 	main.setup_seed = seed_value

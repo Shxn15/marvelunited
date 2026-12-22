@@ -69,6 +69,7 @@ var _end_actions: VBoxContainer
 var _decision: PanelContainer
 var _hover_timer: Timer
 var hand_view: HandView
+var hand_swoosh: HandSwoosh
 var villain_deck: DeckTray
 var hero_decks: DeckTray
 var _root: Control

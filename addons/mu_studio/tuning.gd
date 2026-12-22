@@ -2,6 +2,8 @@
 extends EditorDebuggerPlugin
 ## Only the debugged game sees these overrides. No project or user files are written.
 const PROFILE := preload("res://design/studio.tres")
+## Property names are plain ASCII; the picker shows them in proper German.
+const UMLAUTS := {"Portraet": "Porträt", "Unschaerfe": "Unschärfe", "Staerke": "Stärke", "Hoehe": "Höhe", "Rueck": "Rück"}
 var fields := {}
 var overrides := {}
 var picker: OptionButton
@@ -31,7 +33,7 @@ func build(panel: Container) -> void:
 		if property.type == TYPE_FLOAT and property.hint == PROPERTY_HINT_RANGE:
 			var key := str(property.name)
 			fields[key] = str(property.hint_string).split(",")
-			picker.add_item(key.capitalize().replace("Portraet", "Porträt"))
+			picker.add_item(_label(key))
 	if fields.is_empty():
 		row.hide()
 		return
@@ -39,6 +41,13 @@ func build(panel: Container) -> void:
 	slider.value_changed.connect(_change)
 	reset.pressed.connect(_reset)
 	_select(0)
+
+
+func _label(key: String) -> String:
+	var text := key.capitalize()
+	for spelling: String in UMLAUTS:
+		text = text.replace(spelling, UMLAUTS[spelling])
+	return text
 
 
 func _select(index: int) -> void:

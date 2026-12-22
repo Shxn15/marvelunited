@@ -174,7 +174,7 @@ Ant-Man, Black Widow, Captain America, Captain Marvel, Hulk, Iron Man und Wasp b
 
 ### WIP-Einstellungen (Spielgefühl)
 
-Zwölf experimentelle Verbesserungen lassen sich einzeln schalten: im Spiel unter **Einstellungen → WIP-Einstellungen**, im Hauptmenü unter **Optionen → WIP-Einstellungen …**. Standardmäßig sind alle an; aus bedeutet das bisherige Verhalten. Die Auswahl wird lokal gespeichert (`user://wip_settings.cfg`) und gilt sofort. Die Spielregeln ändern sich nicht.
+Die experimentellen Verbesserungen lassen sich einzeln schalten: im Spiel und im Hauptmenü unter **Einstellungen → Spielhilfen**. Standardmäßig sind sie an; nur Leuchtrahmen, Namensschild und die Kartenhand im Comic-Stil schaltest du bei Bedarf selbst ein. Aus bedeutet das bisherige Verhalten. Die Auswahl wird lokal gespeichert (`user://wip_settings.cfg`) und gilt sofort. Die Spielregeln ändern sich nicht. Dauer, Unschärfe und Stärke der neuen Animationen stehen gemeinsam in `design/studio.tres` und lassen sich in MU Studio live verstellen.
 
 1. **Abwurf-Modus bei Schaden:** Die Hand fährt hoch und wird rot, das Brett dunkler. Ein Hinweis nennt den Helden mit Porträt, zählt „Abwurf 1 von 2“, zeigt die nächsten getroffenen Helden und warnt vor einem K.O. (mit der K.O.-Folge des Schurken aus `ko_text`). Die Karte fliegt unter das Deck; am Helden gibt es einen Comic-Treffer.
 2. **Ausspielanimation (Voll/Schnell/Aus):** Die Karte fliegt in die Storyline, ihre Symbole und die geteilten der vorherigen Karte fliegen zu den Aktionen. Ein Klick oder eine Taste überspringt alles; der Klick wirkt trotzdem.
@@ -185,9 +185,11 @@ Zwölf experimentelle Verbesserungen lassen sich einzeln schalten: im Spiel unte
 7. **Warnung beim Zugende:** „Noch X Symbole übrig – trotzdem beenden?“, nur für Symbole mit gültigem Ziel.
 8. **Rückgängig (Strg+Z):** nimmt im eigenen Zug Aktionen zurück, bis eine Karte gezogen, ein Masterplan oder eine Gefahr aufgedeckt wurde oder der Zufall entschieden hat.
 9. **Missionen feiern:** großer Hinweis mit Missionsname und Belohnung im Klartext.
-10. **Wer ist am Zug:** Rahmen und Namensschild in Heldenfarbe; beim Wechsel zu einem anderen Helden wartet die Einblendung auf einen Klick. Im TV-Modus mit gekoppeltem Handy entfällt diese Pause, weil dort ein Spieler alle Helden steuert.
-11. **Überlauf erklären:** Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“ mit der Folge.
-12. **Auswertung am Spielende:** Dauer, Schaden, K.O. und Karten pro Held, Missionen und die gespeicherte Statistik.
+10. **Heldenwechsel mit Swoosh:** Das große Banner fliegt durch und verschwindet von selbst. Es zieht die alte Kartenhand mit; die neue kommt von der anderen Seite, wird scharf und blitzt kurz in der Farbe ihres Helden auf. Ein Klick überspringt den Flug und trifft trotzdem seine Karte. Aus: Das Banner wartet beim Wechsel zu einem anderen Helden auf einen Klick (im TV-Modus mit gekoppeltem Handy nicht, weil dort ein Spieler alle Helden steuert).
+11. **Leuchtrahmen** (standardmäßig aus): pulsierender Rahmen in Heldenfarbe um den Bildschirm.
+12. **Namensschild** (standardmäßig aus): „… ist am Zug“ oben in der Mitte; das Brett macht dafür Platz.
+13. **Überlauf erklären:** Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“ mit der Folge.
+14. **Auswertung am Spielende:** Dauer, Schaden, K.O. und Karten pro Held, Missionen und die gespeicherte Statistik.
 
 ## Ortskarten
 
