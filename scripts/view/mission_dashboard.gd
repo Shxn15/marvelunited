@@ -47,6 +47,7 @@ func build(game: GameController) -> void:
 ## The base and the villain's dashboard on it. Returns the middle of the heart box.
 func _build_villain(game: GameController) -> Vector3:
 	BoardMesh.contact(self, Vector2(8.6,6.20), Vector3(0,-0.245,0.12), 0.65,0.32,0.9)
+	BoardMesh.shade(self, Vector2(8.6,6.2))
 	var frame := BoardMesh.plate(self,Vector3(8.64,0.14,6.04),Vector3(0,-0.13,0),0.50,
 		Color.WHITE,preload("res://assets/textures/dashboard/frame.svg"))
 	frame.get_surface_override_material(0).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR

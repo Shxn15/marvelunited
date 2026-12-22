@@ -2,6 +2,8 @@
 uniform float alarm : hint_range(0.0,1.0) = 0.0;
 uniform float bearing;
 uniform vec2 block_size;
+// Haze outside the glass (WipSettings.TABLE_LIGHT); 0 leaves the city as it was.
+uniform float depth = 0.0;
 
 vec3 ink(vec3 color) {
 	return OUTPUT_IS_SRGB ? color : pow(max(color, vec3(0.0)), vec3(2.2));
@@ -9,6 +11,13 @@ vec3 ink(vec3 color) {
 
 vec3 light_color() {
 	return mix(vec3(0.31,0.82,1.0), vec3(1.0,0.26,0.28), alarm);
+}
+
+// The surroundings sink into the colour behind the table, so the glass stands out.
+vec3 haze(vec3 color, float outside, float height) {
+	vec3 far = mix(vec3(0.020,0.050,0.090), vec3(0.075,0.020,0.034), alarm);
+	float mist = 1.0-exp(-max(outside,0.0)*0.085);
+	return mix(color, far, clamp(depth*mist*(1.0-0.22*clamp(height,0.0,2.0)),0.0,1.0));
 }
 
 vec2 survey(vec2 point) {

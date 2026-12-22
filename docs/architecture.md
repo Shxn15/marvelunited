@@ -199,6 +199,10 @@ The BAM! blow throws the heroes back before the rules deal the damage one by one
 `BamHits.sure()` names those who cannot avoid it, from the printed effects or, where the
 damage is code, from the hook `VillainBehaviour.bam_targets()`. A hero who may still choose
 or be protected moves only with the damage cue.
+`TABLE_LIGHT` gives the holo table (`HoloTable.refresh_light()`) bloom, haze, a moving gloss
+and soft card shadows (`BoardMesh.shade()`); the maps never get them. The environment keeps the
+linear tone mapper, because any other would shift the printed card colours. Only the lines of
+the table are brighter than 1.0 and glow, and `playmat.gdshader` rolls them off to white itself.
 A new match lays out its table in sight (`TableSetup`, started by `main.gd`). The rules have
 dealt it already and wait with their first cue; the set-up only lifts the finished pieces off
 their places and brings them back exactly there. Turn banner (`TurnBanner.parked`) and

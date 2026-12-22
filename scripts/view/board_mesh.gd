@@ -3,6 +3,12 @@ extends RefCounted
 ## Brettteile in X/Z. Druck und Kante haben getrennte UVs und Materialien.
 
 
+static var studio_profile := preload("res://design/studio.tres")
+
+## The wide shadows on the holo table; HoloTable shows and hides them.
+const SHADES := "table_shades"
+
+
 static func ink(color: Color, texture: Texture2D = null) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -131,6 +137,16 @@ static func contact(parent: Node3D, size: Vector2, pos: Vector3, corner: float, 
 	shadow.material_override = material
 	parent.add_child(shadow)
 	return shadow
+
+
+## The wide, soft shadow of a large piece on the holo table, thrown towards the viewer.
+## It lies below the contact shadow, and the table set-up moves it like that one.
+static func shade(parent: Node3D, size: Vector2, at := Vector2.ZERO) -> void:
+	var mesh := contact(parent, size - Vector2.ONE * 0.5, Vector3(at.x + 0.16,-0.2525,at.y + 0.62),
+		0.4, 1.7, studio_profile.tisch_schatten)
+	mesh.material_override.render_priority = -1
+	mesh.visible = false
+	mesh.add_to_group(SHADES)
 
 
 ## Weltgebundener Leuchtrand. Funktioniert auch ohne Postprocessing auf OpenGL.

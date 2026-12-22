@@ -9,10 +9,15 @@ uniform int threats;
 uniform int sectors = 6;
 uniform float first_angle;
 uniform float stretch = 1.0;
+// WipSettings.TABLE_LIGHT. At 0 the table looks as it did without the effects.
+uniform float bloom = 0.0;
+uniform float gloss = 0.0;
 varying vec2 point;
+varying vec3 world;
 
 void vertex() {
 	point = VERTEX.xz;
+	world = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
 }
 
 float band(float x, float width, float aa) {
@@ -43,7 +48,8 @@ float streets(vec2 m, float aa) {
 	return light;
 }
 
-vec3 city(vec2 m, float aa) {
+// `lit` collects how strongly the drawn lines give off light of their own.
+vec3 city(vec2 m, float aa, inout float lit) {
 	vec2 river = channel(m);
 	float bank = abs(river.x)-river.y;
 	float land = smoothstep(-aa,aa,bank);
@@ -59,6 +65,7 @@ vec3 city(vec2 m, float aa) {
 	vec3 water = vec3(0.024,0.068,0.13) + vec3(0.045,0.30,0.41)*(0.095+glints*0.53);
 	water += light*(0.14*exp(-abs(bank)*3.1)+0.15*band(bank+0.16,0.019,aa));
 	map = mix(water,map,land);
+	lit += 0.30*band(bank,0.035,aa);
 	map += light*(0.41*band(bank,0.035,aa)+0.22*band(bank-0.14,0.018,aa));
 	// Short double-span bridges with abutments, confined to the actual crossing.
 	float crossing = mod(m.y+(m.x<0.0 ? -1.32 : 0.66)+3.96,7.92)-3.96;
@@ -88,8 +95,17 @@ float insignia(vec2 p, float aa) {
 	return ring + stripe*max(bird,1.0-smoothstep(-aa,aa,crest));
 }
 
+// Two soft lamps above the table, mirrored in the glass: they move with the camera.
+float reflection(vec3 eye) {
+	vec3 v = normalize(eye-world);
+	vec2 q = world.xz + (world.xz-eye.xz)/max(eye.y-world.y,1.0)*30.0;
+	float along = dot(q,vec2(0.52,0.854));
+	float lamp = band(along+30.5,2.7,0.7) + 0.6*band(along+25.6,0.8,0.4) + 0.65*band(along+11.0,2.3,0.9);
+	return lamp*(0.19+0.30*pow(1.0-v.y,3.0));
+}
+
 // The projection is brighter over glass. Keep secured sectors cyan during an alarm.
-vec3 projection(vec3 map, vec2 p, float r, float angle, float aa) {
+vec3 projection(vec3 map, vec2 p, float r, float angle, float aa, vec3 eye, inout float lit) {
 	float count = float(sectors);
 	float s = fract((angle-first_angle)/TAU + 0.5/count)*count;
 	float offset = (fract(s)-0.5)*TAU/count;
@@ -108,6 +124,7 @@ vec3 projection(vec3 map, vec2 p, float r, float angle, float aa) {
 	// Oblique streaks of reflected light on the cover glass.
 	float diagonal = dot(p,vec2(0.44,0.90));
 	float sheen = 0.105*exp(-abs(diagonal+7.0)*0.49)+0.082*exp(-abs(diagonal-8.5)*0.91);
+	sheen *= 1.0-min(gloss,1.0);
 	map += light*(0.100 + 0.115*exp(-abs(r-12.6)*0.76)) + sheen*mix(light,vec3(1.0),0.42);
 	map = mix(map,map*0.48+status*0.14,wash*2.7);
 	map += status*(wash + pool*0.212 + 0.20*band(dist-0.14,0.025,aa));
@@ -121,7 +138,20 @@ vec3 projection(vec3 map, vec2 p, float r, float angle, float aa) {
 	float dash = smoothstep(-0.32,0.05,cos(144.0*angle));
 	route += dash*band(r-radius-0.13,0.019,aa);
 	map += light*(dial*0.42 + route*0.42 + 0.066*exp(-abs(r-4.5)));
+	lit += dial*0.20 + route*0.26;
+	map += gloss*reflection(eye)*mix(light,vec3(1.0),0.55);
 	return map;
+}
+
+// Lines brighter than white feed the bloom. Their core turns white instead of clipping
+// to a flat cyan. Only the table does this: the printed colours of cards stay exact.
+vec3 expose(vec3 map, float lit) {
+	vec3 color = ink(map);
+	if (OUTPUT_IS_SRGB || bloom <= 0.0) return color;
+	color += ink(light_color())*lit*bloom*4.2;
+	float peak = max(color.r,max(color.g,color.b));
+	float over = max(peak-1.0,0.0);
+	return mix(color,vec3(peak),over/(over+5.0));
 }
 
 void fragment() {
@@ -130,16 +160,21 @@ void fragment() {
 	float aa = max(fwidth(p.x),fwidth(p.y))*0.65;
 	float angle = atan(p.x,-p.y+0.00001);
 	vec3 light = light_color();
-	vec3 map = city(survey(p),aa);
+	float lit = 0.0;
+	vec3 map = city(survey(p),aa,lit);
 	float falloff = 1.0-smoothstep(18.5,36.0,r);
 	map *= 0.45+0.55*falloff;
+	map = haze(map,r-rim,0.0);
+	lit *= 1.0-depth*smoothstep(rim,rim+13.0,r);
 	vec2 badge = (p-seal)/3.83;
 	if (length(badge) < 1.05) {
 		map *= mix(0.71,1.0,smoothstep(0.87,1.0,length(badge)));
-		map += light * insignia(badge,aa/3.83)*0.51;
+		float eagle = insignia(badge,aa/3.83);
+		map += light * eagle*0.51;
+		lit += eagle*0.17;
 	}
 	if (r <= rim) {
-		map = projection(map,p,r,angle,aa);
+		map = projection(map,p,r,angle,aa,CAMERA_POSITION_WORLD,lit);
 	}
 	// Laminated light guide: soft spill outside, narrow lit bevel, engraved scale.
 	float edge = rim-r;
@@ -155,6 +190,7 @@ void fragment() {
 	float gap = 1.0-smoothstep(0.85,1.18,abs(p.y+0.92));
 	gap *= smoothstep(12.75,13.4,abs(p.x))*(1.0-smoothstep(15.14,15.7,abs(p.x)));
 	map += light*rim_light*(1.0-gap);
+	lit += 0.62*rim_light*(1.0-gap);
 	map *= 1.0-0.42*gap;
-	ALBEDO = ink(map);
+	ALBEDO = expose(map,lit);
 }

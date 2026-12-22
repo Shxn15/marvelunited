@@ -107,6 +107,7 @@ func set_park(enabled: bool) -> void:
 		set_traffic_enabled(traffic_enabled)
 		var sunset := _classic.duplicate() as Environment
 		sunset.background_mode = Environment.BG_SKY
+		sunset.glow_enabled = false
 		sunset.sky = Sky.new()
 		var sky_material := ShaderMaterial.new()
 		sky_material.shader = load(str(map_def.get("sky_shader", DEFAULT_MAP.sky_shader)))
@@ -203,6 +204,7 @@ func _build_environment() -> void:
 	studio_profile.changed.connect(_apply_studio)
 
 	_table = HoloTable.new()
+	_table.environment = e
 	add_child(_table)
 	for i in game.locations.size():
 		var a := _angle(i - 0.5)

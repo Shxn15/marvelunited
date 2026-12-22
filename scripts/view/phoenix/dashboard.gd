@@ -37,6 +37,7 @@ func _build_base(top: float) -> void:
 	var depth := BASE.y * 0.5 - top
 	var middle := top + depth * 0.5
 	BoardMesh.contact(self, Vector2(BASE.x, depth + 0.16), Vector3(0,-0.245,middle + 0.12), 0.65,0.32,0.9)
+	BoardMesh.shade(self, Vector2(BASE.x, depth), Vector2(0, middle))
 	var frame := BoardMesh.plate(self, Vector3(BASE.x,0.14,depth), Vector3(0,-0.13,middle), 0.50, Color.WHITE,
 		preload("res://assets/textures/dashboard/frame.svg"), Rect2(0, 1.0 - depth / BASE.y, 1, depth / BASE.y))
 	frame.get_surface_override_material(0).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR

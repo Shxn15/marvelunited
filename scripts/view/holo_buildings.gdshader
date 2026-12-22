@@ -10,6 +10,7 @@ varying float roof;
 varying float facing;
 varying float height;
 varying float fade;
+varying float outside;
 
 void vertex() {
 	vec2 center = MODEL_MATRIX[3].xz;
@@ -22,6 +23,7 @@ void vertex() {
 	roof = NORMAL.y;
 	facing = dot(NORMAL, vec3(-0.45,0.75,0.2));
 	height = (MODEL_MATRIX * vec4(VERTEX,1.0)).y - floor_height;
+	outside = length(center)-15.0;
 	fade = 1.0 - smoothstep(21.0,34.0,length(center));
 }
 
@@ -35,5 +37,5 @@ void fragment() {
 	level += 0.135*smoothstep(1.05,2.1,height);
 	level += bridge*(0.14+0.21*line+0.16*height);
 	vec3 base = mix(vec3(0.014,0.035,0.069),vec3(0.070,0.013,0.034),alarm);
-	ALBEDO = ink(base + level * light_color() * fade);
+	ALBEDO = ink(haze(base + level * light_color() * fade, outside, height));
 }

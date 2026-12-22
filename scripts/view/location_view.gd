@@ -89,6 +89,7 @@ func build(loc: LocationState) -> void:
 	tile_id = loc.id
 	index = loc.index
 	BoardMesh.contact(self, Vector2(SIZE.x,SIZE.z), Vector3(0.02,-0.249,0.12), 0.11, 0.40, 0.9)
+	BoardMesh.shade(self, Vector2(SIZE.x,SIZE.z))
 	BoardMesh.plate(self, SIZE, Vector3(0,-0.157,0), 0.12, Color("#24334b"))
 	var frame := BoardMesh.plate(self, Vector3(SIZE.x,0.046,SIZE.z), Vector3(0,-0.04,0), 0.11, Color.WHITE)
 	_rim = frame.get_surface_override_material(0)

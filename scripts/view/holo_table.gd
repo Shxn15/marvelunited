@@ -2,6 +2,8 @@ extends Node3D
 ## The standard playmat. Its surface stays at the original contact height.
 ## Geometry, projected light and labels all disappear together in park mode.
 
+static var studio_profile := preload("res://design/studio.tres")
+
 const RIM := 14.85
 const DEPTH := 0.46
 const BLOCK := Vector2(1.32, 0.66)
@@ -13,6 +15,9 @@ const DANGER := Color("#ff797b")
 var surface: ShaderMaterial
 var buildings: ShaderMaterial
 var labels: Array[Label3D] = []
+## The environment of the board while this table is shown; it carries the bloom.
+var environment: Environment
+var _shades := false
 var _bounce: OmniLight3D
 var _threats := -1
 var _alarm := 0.0
@@ -50,7 +55,45 @@ func build(radius: float) -> void:
 	_bounce.omni_attenuation = 0.45
 	_bounce.light_energy = 0.85
 	add_child(_bounce)
+	refresh_light()
+	WipSettings.notifier.changed.connect(_on_switch)
+	studio_profile.changed.connect(refresh_light)
+	visibility_changed.connect(_show_shades)
 	_set_alarm(_target)
+
+
+## Cards and boards bring their soft shadow along; it belongs to this table only.
+func _show_shades() -> void:
+	if is_inside_tree():
+		for shade: MeshInstance3D in get_tree().get_nodes_in_group(BoardMesh.SHADES):
+			shade.visible = _shades and visible
+
+
+func _on_switch(_key: String) -> void:
+	refresh_light()
+
+
+## Bloom, haze, gloss and shadows (WipSettings.TABLE_LIGHT). Switched off, every value is 0
+## and the table is drawn as before.
+func refresh_light() -> void:
+	var on := WipSettings.enabled(WipSettings.TABLE_LIGHT)
+	var bloom: float = studio_profile.tisch_leuchten if on else 0.0
+	surface.set_shader_parameter("bloom", bloom)
+	surface.set_shader_parameter("gloss", studio_profile.tisch_glanz if on else 0.0)
+	for mat: ShaderMaterial in [surface, buildings]:
+		mat.set_shader_parameter("depth", studio_profile.tisch_tiefe if on else 0.0)
+	_shades = on
+	_show_shades()
+	if environment == null:
+		return
+	environment.glow_enabled = bloom > 0.0
+	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	# White paper is exactly 1.0: only the lines of the table are brighter and glow.
+	environment.glow_hdr_threshold = 1.05
+	environment.glow_hdr_scale = 1.5
+	environment.glow_bloom = 0.0
+	environment.glow_intensity = 0.55
+	environment.glow_strength = 1.0
 
 
 func _part(shape: Mesh, y: float) -> void:
@@ -173,6 +216,7 @@ func turn(hostile: bool, animate: bool) -> void:
 
 
 func advance(delta: float, tiles: Array) -> void:
+	_show_shades()
 	_sectors(tiles)
 	if _alarm != _target:
 		_set_alarm(move_toward(_alarm, _target, delta / 0.42))

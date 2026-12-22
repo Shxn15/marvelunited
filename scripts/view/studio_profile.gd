@@ -18,6 +18,15 @@ extends Resource
 @export_range(0, 3, 0.01) var hauptlicht: float = 1.03
 @export var gegenfarbe := Color("#a5eaff")
 @export_range(0, 3, 0.01) var gegenlicht: float = 1.25
+@export_group("Holo-Tisch")
+## Light the lines, the rim and the eagle give off; 0 switches the bloom off.
+@export_range(0, 2, 0.05) var tisch_leuchten: float = 1.0
+## Haze over the city around the glass.
+@export_range(0, 1, 0.05) var tisch_tiefe: float = 0.8
+## Lamps mirrored in the glass; they move with the camera.
+@export_range(0, 2, 0.05) var tisch_glanz: float = 1.0
+## Soft shadows of cards and boards on the glass, from the next match on.
+@export_range(0, 1, 0.05) var tisch_schatten: float = 0.8
 @export_group("Karten und Effekte")
 ## Multiplies normal and fast flight time, including the symbol hand-off.
 @export_range(0.4, 2.0, 0.05) var flugzeit_faktor: float = 1.0

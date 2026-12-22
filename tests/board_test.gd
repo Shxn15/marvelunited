@@ -20,6 +20,7 @@ func run() -> void:
 	assert(board.location_views.size() == 6)
 	await _check_continuous_motion(board)
 	_check_holo_table(board, game)
+	_check_table_light(board)
 	_check_park(board)
 	_check_right_pan(board)
 	_check_threat_preview(board, hud, game)
@@ -146,6 +147,30 @@ func _check_holo_table(board: BoardView, game: GameController) -> void:
 	board.sync()
 	board._process(0.5)
 	assert(table.surface.get_shader_parameter("alarm") == 0.0)
+
+
+## Bloom, haze, gloss and soft shadows go on and off together and stay off the city map.
+func _check_table_light(board: BoardView) -> void:
+	var table := board._table
+	var shades := board.get_tree().get_nodes_in_group(BoardMesh.SHADES)
+	assert(shades.size() == board.location_views.size() + 1)
+	var env := board._classic
+	for on: bool in [false, true]:
+		WipSettings.set_enabled(WipSettings.TABLE_LIGHT, on)
+		assert(env.glow_enabled == on)
+		for key: String in ["bloom", "gloss", "depth"]:
+			assert((table.surface.get_shader_parameter(key) > 0.0) == on, key)
+		assert((table.buildings.get_shader_parameter("depth") > 0.0) == on)
+		assert(shades.all(func(shade: MeshInstance3D) -> bool: return shade.visible == on))
+	# Printed cards are at most 1.0 bright: they never glow and keep their exact colours.
+	assert(env.glow_hdr_threshold > 1.0 and env.glow_bloom == 0.0)
+	assert(env.tonemap_mode == Environment.TONE_MAPPER_LINEAR)
+	board.set_park(true)
+	assert(not board._world.environment.glow_enabled)
+	assert(shades.all(func(shade: MeshInstance3D) -> bool: return not shade.visible))
+	board.set_park(false)
+	assert(board._world.environment.glow_enabled)
+	assert(shades.all(func(shade: MeshInstance3D) -> bool: return shade.visible))
 
 
 func _check_park(board: BoardView) -> void:
