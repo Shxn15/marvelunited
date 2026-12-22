@@ -53,3 +53,34 @@ static func lie(at: PackedVector2Array, field: int, order: Array[int], thickness
 		lean = atan(thickness / step) * (-1.0 if left else 1.0)
 		lift = thickness / step * 0.7
 	return Transform3D(Basis(Vector3.BACK, lean), Vector3(at[field].x, lift, at[field].y))
+
+
+## The field seen at `point` (on the card, from its middle), covered or not: pieces lie above
+## the print, the last one on top, and in print the left field lies over the right one.
+## Beside the outlines the nearest field counts up to `spare` away. -1: none.
+static func at_point(card: ThreatCard, at: PackedVector2Array, point: Vector2, spare: float) -> int:
+	var symbols := card.fields()
+	var order := card.covered()
+	order.reverse()
+	for field in symbols.size():
+		if field not in order:
+			order.append(field)
+	var nearest := -1
+	for field in order:
+		var gap := _gap(point - at[field], SymbolShape.outline(symbols[field]))
+		if gap <= 0.0:
+			return field
+		if gap < spare:
+			nearest = field
+			spare = gap
+	return nearest
+
+
+## How far `point` is outside of `outline`; 0 inside.
+static func _gap(point: Vector2, outline: PackedVector2Array) -> float:
+	if Geometry2D.is_point_in_polygon(point, outline):
+		return 0.0
+	var gap := INF
+	for i in outline.size():
+		gap = minf(gap, point.distance_to(Geometry2D.get_closest_point_to_segment(point, outline[i - 1], outline[i])))
+	return gap

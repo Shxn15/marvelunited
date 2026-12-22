@@ -11,8 +11,16 @@ const THREAT_SIZE := Vector2(4.24, 3.04)
 const THREAT_Z := 3.03
 ## Height of the print above the middle of the card.
 const THREAT_TOP := 0.034
+## The life counter of a henchman on his card.
+const LIFE_AT := Vector3(-1.55, 0.06, 0.94)
 const TOKEN_Y := 0.131
 const TOKEN_SIDE := 0.77
+## Glow of the enemies that can be hit.
+const ENEMY_TINT := Color("#ff3027")
+## Glow of the free fields: the colors of the symbols, but strong enough for the pale print.
+const FIELD_TINTS := {Sym.MOVE: Color("#55e52a"), Sym.HEROIC: Color("#ffa800"), Sym.ATTACK: ENEMY_TINT, Sym.WILD: Color("#25a9ff")}
+## Below the pointer.
+const AIM_TINT := Color("#ffcf5b")
 const TOKENS := {
 	Sym.CIVILIAN: preload("res://assets/textures/tokens/civilian.svg"),
 	Sym.THUG: preload("res://assets/textures/tokens/thug.svg")
@@ -35,6 +43,9 @@ var _stamps: Array[Node3D] = []
 var _places := PackedVector2Array()
 var _pieces := false
 var _twitch: CardTwitch
+## Glow around every printed field, or around the life of a henchman (WIP "Symbolfelder
+## anklicken").
+var _fields: Array[MeshInstance3D] = []
 var _life: Label3D
 var _threat_glow: MeshInstance3D
 var _rim: StandardMaterial3D
@@ -153,15 +164,24 @@ func _build_threat(t: ThreatCard) -> void:
 	_threat_glow = BoardMesh.glow(threat_card,THREAT_SIZE,Vector3(0,0.047,0),0.075,0.047,0.23)
 	_threat_glow.material_override.set_shader_parameter("tint", Color("#e177ff"))
 	if t.henchman:
-		var life := BoardMesh.decal(threat_card,Vector2(0.87,0.87),Vector3(-1.55,0.06,0.94),
+		var life := BoardMesh.decal(threat_card,SymbolShape.LIFE_SIDE,LIFE_AT,
 			preload("res://assets/textures/tokens/life.svg"))
 		life.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		_life = BoardMesh.label(threat_card,"",Vector3(-1.81,0.08,0.67),0.44,0.48,Color.WHITE)
 		_life.outline_size = 18
 		_life.outline_modulate = TableStyle.INK
+		_fields.append(SymbolShape.glow(threat_card,SymbolShape.LIFE,LIFE_AT+Vector3.UP*0.012,0.05,0.27))
 		return
 	_places = ThreatFields.places(t)
 	var actions := t.fields()
+	for i in actions.size():
+		var free := SymbolShape.glow(threat_card,actions[i],
+			Vector3(_places[i].x,THREAT_TOP+0.012 if _pieces else 0.074,_places[i].y),0.05,0.27)
+		free.material_override.set_shader_parameter("whiteness",0.1)
+		free.material_override.set_shader_parameter("art",ActionArt.ICONS[actions[i]])
+		free.material_override.set_shader_parameter("art_size",SymbolShape.side(actions[i]))
+		free.material_override.set_shader_parameter("covered_by",ThreatFields.overlap(_places,i))
+		_fields.append(free)
 	if _pieces:
 		_twitch = CardTwitch.new()
 		threat_card.add_child(_twitch)
@@ -208,6 +228,41 @@ func has_pieces() -> bool:
 ## A piece has been slammed onto `field`.
 func jolt(field: int) -> void:
 	_twitch.hit(_places[field])
+
+
+## WIP "Symbolfelder anklicken": the threat on show is covered field by field. A henchman has
+## no fields.
+func has_fields() -> bool:
+	return threat_card != null and not _displayed_threat.henchman and WipSettings.enabled(WipSettings.THREAT_FIELDS)
+
+
+## The free field of the threat card that is seen at `point` (-1: none, or it is covered).
+func free_field_at(point: Vector3) -> int:
+	var on_card := to_local(point)
+	var field := ThreatFields.at_point(_displayed_threat, _places, Vector2(on_card.x, on_card.z - THREAT_Z), studio_profile.feld_spielraum)
+	return -1 if field in _displayed_threat.covered() else field
+
+
+## Lights up the free fields for `symbols`, or the life of a henchman.
+func _light_fields(symbols: Array) -> void:
+	for i in _fields.size():
+		var life := _displayed_threat.henchman
+		_fields[i].visible = not symbols.is_empty() and (life or (symbol_on(i) in symbols and i not in _displayed_threat.covered()))
+		_tint_field(i, ENEMY_TINT if life else FIELD_TINTS.get(symbol_on(i), ENEMY_TINT), 0.0)
+
+
+## The target below the pointer: this field, which shows the symbol it would get, or the
+## henchman (0).
+func aim_at(field: int) -> void:
+	if field < _fields.size() and _fields[field].visible:
+		_tint_field(field, AIM_TINT, 0.0 if _displayed_threat.henchman else studio_profile.feld_vorschau)
+
+
+func _tint_field(i: int, tint: Color, preview: float) -> void:
+	var glow: ShaderMaterial = _fields[i].material_override
+	glow.set_shader_parameter("tint", tint)
+	glow.set_shader_parameter("preview", preview)
+	glow.set_shader_parameter("strength", studio_profile.feld_leuchten)
 
 
 ## A light runs over the new piece.
@@ -274,6 +329,7 @@ func refresh(loc: LocationState, crises := 0) -> void:
 		_threat_glow = null
 		_twitch = null
 		_stamps.clear()
+		_fields.clear()
 		_displayed_threat = loc.threat
 		if loc.threat != null and _printable(loc.threat):
 			_build_threat(loc.threat)
@@ -373,15 +429,18 @@ func shows_threat(loc: LocationState) -> bool:
 	return loc.has_active_threat() and loc.threat == _displayed_threat
 
 
-func show_actions(loc: LocationState, allowed: Array) -> void:
+## `symbols`: what the hero can put on the threat card here.
+func show_actions(loc: LocationState, allowed: Array, symbols: Array) -> void:
+	var direct := WipSettings.enabled(WipSettings.THREAT_FIELDS)
 	if _threat_glow:
-		_threat_glow.visible = "threat" in allowed and shows_threat(loc)
+		_threat_glow.visible = not direct and not symbols.is_empty() and shows_threat(loc)
+	_light_fields(symbols if direct and shows_threat(loc) else [])
 	_crisis_glow.visible = "clear_crisis" in allowed
 	for i in _glows.size():
 		var token: String = loc.tokens[i] if i < loc.tokens.size() else ""
 		_glows[i].visible = token in allowed
 		if _glows[i].visible:
-			var tint := Color("#25dfff") if token == Sym.CIVILIAN else Color("#ff3027")
+			var tint := Color("#25dfff") if token == Sym.CIVILIAN else ENEMY_TINT
 			_glows[i].material_override.set_shader_parameter("tint",tint)
 
 

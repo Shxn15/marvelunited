@@ -4,10 +4,13 @@ extends RefCounted
 ## threat cards, as thick as the tokens of the civilians and thugs. The outlines are the mean
 ## of all scans, traced along their white rim.
 
-## Size on the table of the square picture of a symbol, and of the crisis triangle.
+## Size on the table of the square picture of a symbol, of the crisis triangle and of the
+## life counter of a henchman.
 const SIDE := Vector2(1.179, 1.148)
 const CRISIS_SIDE := Vector2(1.018, 1.013)
+const LIFE_SIDE := Vector2(0.87, 0.87)
 const CRISIS := "crisis"
+const LIFE := "life"
 const EDGE := Color("#191626")
 const PAPER := Color("#f3f5f9")
 ## Corner points from the middle of the picture, in hundredths of it, clockwise.
@@ -32,13 +35,14 @@ const OUTLINES := {
 	CRISIS: [Vector2(-50.4, 47), Vector2(-54.6, 40), Vector2(-54.6, 27), Vector2(-16.2, -40.4), Vector2(-11.2, -46), Vector2(-5, -48.8),
 		Vector2(0, -49.4), Vector2(5, -48.8), Vector2(11, -46), Vector2(16, -40.4), Vector2(54.4, 27), Vector2(54.4, 40), Vector2(50.2, 47),
 		Vector2(42.4, 51.2), Vector2(-42.6, 51.2)],
+	LIFE: [Vector2(-47, -26.5), Vector2(-28.8, -47), Vector2(48, -47), Vector2(48, 24.6), Vector2(25.7, 48), Vector2(-47, 48)],
 }
 
 static var _meshes := {}
 
 
 static func side(symbol: String) -> Vector2:
-	return CRISIS_SIDE if symbol == CRISIS else SIDE
+	return CRISIS_SIDE if symbol == CRISIS else LIFE_SIDE if symbol == LIFE else SIDE
 
 
 ## The outline in table units, x to the right and y towards the player.
@@ -49,7 +53,7 @@ static func outline(symbol: String) -> PackedVector2Array:
 	return points
 
 
-## Half the size of the box around the outline, for the plane of its shadow.
+## Half the size of the box around the outline, for the plane of a shadow or a glow.
 static func reach(symbol: String) -> Vector2:
 	var most := Vector2.ZERO
 	for point in outline(symbol):
@@ -72,6 +76,11 @@ static func piece(symbol: String, height: float) -> MeshInstance3D:
 ## The soft shadow at its foot.
 static func shadow(parent: Node3D, symbol: String, at: Vector3, falloff: float, opacity: float) -> MeshInstance3D:
 	return _cut(BoardMesh.contact(parent, reach(symbol) * 2.0, at, 0.0, falloff, opacity), symbol)
+
+
+## A glow along its edge.
+static func glow(parent: Node3D, symbol: String, at: Vector3, thickness: float, radius: float) -> MeshInstance3D:
+	return _cut(BoardMesh.glow(parent, reach(symbol) * 2.0, at, 0.0, thickness, radius), symbol)
 
 
 static func _cut(plane: MeshInstance3D, symbol: String) -> MeshInstance3D:

@@ -73,7 +73,7 @@
 		{
 			"id": "bedienung",
 			"title": "Bedienung",
-			"text": "Karte spielen: Handkarte anklicken. Bewegen: Figur auf einen leuchtenden Ort ziehen oder den grünen Pfeil und dann das Ziel klicken. Retten und kämpfen: auf den Marker am Ort klicken. Kamera: ziehen zum Drehen, Mausrad zum Zoomen, WASD zum Verschieben, R setzt zurück. Esc öffnet das Pause-Menü, F1 dieses Regelbuch, Strg+Z nimmt die letzte Aktion im eigenen Zug zurück, Leertaste überspringt Einblendungen."
+			"text": "Karte spielen: Handkarte anklicken. Bewegen: Figur auf einen leuchtenden Ort ziehen oder den grünen Pfeil und dann das Ziel klicken. Retten und kämpfen: auf den Marker am Ort klicken. Bedrohungen beseitigen: auf ein leuchtendes Symbolfeld klicken. Kamera: ziehen zum Drehen, Mausrad zum Zoomen, WASD zum Verschieben, R setzt zurück. Esc öffnet das Pause-Menü, F1 dieses Regelbuch, Strg+Z nimmt die letzte Aktion im eigenen Zug zurück, Leertaste überspringt Einblendungen."
 		},
 		{
 			"id": "deadpool",

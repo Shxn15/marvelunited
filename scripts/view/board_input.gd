@@ -299,8 +299,15 @@ func _release(pos: Vector2) -> void:
 	_pressing = false
 	var carried := _grab != null and _dragged
 	_grab = null
-	if _dragged and not carried:
+	if (_dragged and not carried) or (WipSettings.enabled(WipSettings.THREAT_FIELDS) and _clicks.doubles(pos)):
 		return
+	var actions := game.journal.size()
+	_click(pos, carried)
+	if game.journal.size() > actions:
+		_clicks.acted(pos)
+
+
+func _click(pos: Vector2, carried: bool) -> void:
 	var idx := _aim_at(pos)
 	if moving:
 		if game.move_targets().has(idx):
@@ -361,10 +368,29 @@ func _release(pos: Vector2) -> void:
 			kind = "reveal_threat"
 		var actions := game.get_actions().filter(func(a): return a.kind == kind)
 		if not actions.is_empty():
-			threat_clicked.emit(actions)
+			if WipSettings.enabled(WipSettings.THREAT_FIELDS):
+				_act_on_card(tile, actions, point)
+			else:
+				threat_clicked.emit(actions)
 			return
 	if not carried and game.pending.is_empty():
 		_focus_calm_click(pos, idx)
+
+
+## WIP "Symbolfelder anklicken": the symbol goes straight to the free field below the pointer;
+## beside the fields nothing happens. Whatever else has only one way (a henchman, a crisis, a
+## hidden threat) is done at once too, and only a real choice is left to the dock.
+func _act_on_card(tile: LocationView, actions: Array, point: Vector3) -> void:
+	if actions[0].kind == "threat" and tile.has_fields():
+		var field := tile.free_field_at(point)
+		actions = actions.filter(func(a: Dictionary) -> bool: return field >= 0 and a.symbol == tile.symbol_on(field))
+		if not actions.is_empty():
+			actions[0].field = field
+			game.perform(actions[0])
+	elif actions.size() == 1:
+		_perform_once(actions[0], actions[0].kind)
+	else:
+		threat_clicked.emit(actions)
 
 
 ## An enemy that stays after the hit is not hit twice by a double click.

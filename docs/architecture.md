@@ -92,9 +92,9 @@ scripts/view/            presentation: board, HUD, menus, animations
   pawn_hand.gd           the player's hand on a figure: spring, pointer, pendulum (Puck.hang())
   pawn_light.gd          light on the figure that can be taken
   threats/               WIP: the symbols on threat cards as pieces: outline, print and shadow
-                         (symbol_shape.gd), where the fields are printed and how pieces lie on
-                         them (threat_fields.gd with data/threat_fields.json), the flight with
-                         the stamp (symbol_drop.gd) and the card that jumps (card_twitch.gd)
+                         (symbol_shape.gd), where the fields are printed, how pieces lie on them
+                         and which one is clicked (threat_fields.gd, data/threat_fields.json),
+                         the flight with the stamp (symbol_drop.gd), the jump (card_twitch.gd)
   board_lens.gd          camera push and shake an animation adds to the player's own view
   shock_wave.gd          wave of a heavy impact over the table (BAM!, the villain's landing)
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog

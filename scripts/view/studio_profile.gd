@@ -105,6 +105,12 @@ extends Resource
 ## How high the far edge of the card jumps, and until it is down again.
 @export_range(0, 0.6, 0.01) var karte_zucken: float = 0.15
 @export_range(0.04, 0.4, 0.01, "suffix:s") var karte_zucken_dauer: float = 0.12
+@export_group("Symbolfelder anklicken")
+@export_range(0, 2, 0.05) var feld_leuchten: float = 1.0
+## How opaque the field below the mouse already shows its symbol.
+@export_range(0, 1, 0.05) var feld_vorschau: float = 0.75
+## How far beside a field a click still counts, in table units (a field is 1.2 wide).
+@export_range(0, 0.4, 0.01) var feld_spielraum: float = 0.09
 @export_group("Aktionen ohne Wartezeit")
 ## How much faster an animation runs while the next one waits for the same figure or token.
 @export_range(1.0, 3.0, 0.05) var fluss_tempo: float = 1.6

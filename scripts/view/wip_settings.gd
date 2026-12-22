@@ -37,6 +37,7 @@ const ACTION_FLOW := "action_flow"
 const CARD_FEEL := "card_feel"
 const PAWN_GRAB := "pawn_grab"
 const THREAT_STONES := "threat_stones"
+const THREAT_FIELDS := "threat_fields"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -53,6 +54,8 @@ const FEEL := [
 		"hint": "Anheben, an der Maus schwingen lassen, mit Klack absetzen."},
 	{"key": THREAT_STONES, "label": "Symbole als Spielsteine",
 		"hint": "Auf Bedrohungen landen 3D-Steine genau auf ihrem Feld."},
+	{"key": THREAT_FIELDS, "label": "Symbolfelder anklicken",
+		"hint": "Freie Felder leuchten. Ein Klick legt das Symbol sofort hin."},
 	{"key": ACTION_FLOW, "label": "Aktionen ohne Wartezeit",
 		"hint": "Sofort weiterklicken, die letzte Animation läuft dabei zu Ende."},
 ]

@@ -8,7 +8,7 @@ signal threat_clicked(actions: Array)
 signal action_preview(symbols: Array)
 
 var _preview_symbols: Array = []
-var _preview_key := Vector3i(-1,-1,-1)
+var _preview_key := -Vector4i.ONE
 ## WIP hand preview: actions a hovered hand card would allow; their targets glow.
 var preview_actions: Array = []
 ## WIP target hints (TargetHints.reachable), refreshed on every sync.
@@ -250,12 +250,15 @@ func _highlight() -> void:
 		for opt in game.pending.options:
 			targets[opt.get("location", opt.value)] = 0
 	var allowed := []
+	var symbols := []
 	if not moving:
 		var previewing := not preview_actions.is_empty()
 		for action in (preview_actions if previewing else game.get_actions()):
 			if previewing and action.kind == "move":
 				targets[int(action.to)] = int(action.cost)
-			if action.kind in ["threat", "clear_crisis","reveal_threat"]:
+			if action.kind == "threat":
+				symbols.append(action.symbol)
+			if action.kind == "clear_crisis":
 				allowed.append(action.kind)
 			if action.kind == "rescue":
 				allowed.append(Sym.CIVILIAN)
@@ -264,7 +267,8 @@ func _highlight() -> void:
 	for lv in location_views:
 		var i: int = lv.index
 		lv.set_highlight(targets.has(i), i == _hover and (targets.is_empty() or targets.has(i)), targets.get(i,0))
-		lv.show_actions(game.locations[i], allowed if game.active_hero().location == i else [])
+		var here: bool = game.active_hero().location == i
+		lv.show_actions(game.locations[i], allowed if here else [], symbols if here else [])
 	if not moving and preview_actions.is_empty():
 		for index: int in target_hints:
 			if index != game.active_hero().location and not targets.has(index) and index != _hover:
@@ -363,7 +367,7 @@ func select_move(on: bool, prefer_wild := false) -> void:
 
 func _clear_hover() -> void:
 	_set_action_preview([])
-	_preview_key = Vector3i(-1,-1,-1)
+	_preview_key = -Vector4i.ONE
 	_hover = -1
 	_hover_threat = false
 	location_unhovered.emit(-1)
@@ -395,6 +399,8 @@ func _preview_at(pos: Vector2) -> void:
 	var idx := _aim_at(pos)
 	var tile: LocationView = location_views[hero.location]
 	var point := world_point(pos, 0.09)
+	var fields := tile.has_fields()
+	var field := tile.free_field_at(point) if fields and idx == hero.location else -1
 	for a in game.get_actions():
 		var match_target := false
 		match a.kind:
@@ -405,13 +411,14 @@ func _preview_at(pos: Vector2) -> void:
 			"attack_rider": match_target = not _rider_at(pos).is_empty()
 			"attack_companion": match_target = _companion_at(pos) == a.id
 			"weak_spot", "six_attack": match_target = _over_puck(pos, six_pucks[a.id])
+			"threat" when fields: match_target = field >= 0 and tile.symbol_on(field) == a.symbol
 			"threat", "reveal_threat": match_target = idx == hero.location and tile.over_threat(point)
 			"clear_crisis": match_target = idx == hero.location and tile.over_crisis(point)
 		if match_target:
 			var sym := ActionArt.action_symbol(a)
 			if not symbols.has(sym):
 				symbols.append(sym)
-	var preview_key := Vector3i(idx,slot,1 if _over_puck(pos,villain_puck) else 0)
+	var preview_key := Vector4i(idx,slot,field,1 if _over_puck(pos,villain_puck) else 0)
 	if preview_key != _preview_key or symbols != _preview_symbols:
 		_preview_key = preview_key
 		_highlight()
@@ -423,6 +430,8 @@ func _preview_at(pos: Vector2) -> void:
 				glow.material_override.set_shader_parameter("tint",Color("#ffcf5b"))
 		elif Sym.ATTACK in symbols and _over_puck(pos,villain_puck):
 			location_views[game.villain.location].set_highlight(true,true)
+		if not symbols.is_empty() and idx == hero.location and tile.over_threat(point):
+			tile.aim_at(maxi(field, 0))
 	_set_action_preview(symbols)
 
 

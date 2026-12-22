@@ -363,6 +363,7 @@ func refresh_location(i: int) -> void:
 	if location_views.size() == game.locations.size():
 		_refresh_tile(i)
 		_highlight()
+		_preview_key = -Vector4i.ONE
 
 
 ## WIP "K.O. mit Sturz": a hero falls and gets up in sight, not behind the turn banner.
