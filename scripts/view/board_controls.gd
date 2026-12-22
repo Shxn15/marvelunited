@@ -24,6 +24,7 @@ signal location_hovered(index: int)
 signal threat_hovered(index: int)
 signal location_unhovered(index: int)
 
+const HoloTable := preload("res://scripts/view/holo_table.gd")
 const CameraMath := preload("res://scripts/view/board_camera_math.gd")
 const FigureLayout := preload("res://scripts/view/figure_layout.gd")
 const PUCK_SCENE := preload("res://scenes/puck.tscn")
@@ -96,7 +97,7 @@ var _inspect := -1
 var _arrows: Array[MeshInstance3D] = []
 var _figure_yaw := 0.0
 var _park: Node3D
-var _table: MeshInstance3D
+var _table: HoloTable
 var _world: WorldEnvironment
 var _classic: Environment
 ## The villain's figure was knocked off the table by the last hit (FinalBlow).

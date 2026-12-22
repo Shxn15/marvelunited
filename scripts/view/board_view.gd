@@ -133,6 +133,14 @@ static func ring_point(angle: float, park: bool) -> Vector2:
 	return point
 
 
+const SENTINEL_STRETCH := 1.105
+
+
+func _layout_table() -> void:
+	var stretch := SENTINEL_STRETCH if game.sentinels and not game.sentinels.challenge else 1.0
+	_table.layout(game.locations.size(), _angle(0), RING_RADIUS, stretch)
+
+
 ## Position eines Ortes: Index steigt im Uhrzeigersinn (von oben gesehen).
 func _angle(index: float) -> float:
 	var offset := -float(game.sentinels.origin) if game.sentinels and not game.sentinels.challenge else 0.5
@@ -144,7 +152,7 @@ func location_position(i: int) -> Vector3:
 	var p := ring_point(a, _park != null)
 	if game.sentinels and not game.sentinels.challenge:
 		# The hexagon's tips need clearance at the two side pairs.
-		p.x *= 1.105
+		p.x *= SENTINEL_STRETCH
 		if cos(a) > 0.99 and _park:
 			p.y -= 0.84
 	return Vector3(p.x, 0, p.y)
@@ -192,17 +200,8 @@ func _build_environment() -> void:
 	_rim_light = _light(Vector3(-24, 144, 0), studio_profile.gegenfarbe, studio_profile.gegenlicht, false)
 	studio_profile.changed.connect(_apply_studio)
 
-	var table := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(144,144)
-	_table = table
-	table.mesh = plane
-	table.position.y = -0.26
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://scripts/view/playmat.gdshader")
-	mat.set_shader_parameter("radius", RING_RADIUS)
-	table.material_override = mat
-	add_child(table)
+	_table = HoloTable.new()
+	add_child(_table)
 	for i in game.locations.size():
 		var a := _angle(i - 0.5)
 		var point := ring_point(a, false)
@@ -216,6 +215,13 @@ func _build_environment() -> void:
 func _process(delta: float) -> void:
 	if camera == null or game == null:
 		return
+	if _table.visible:
+		# A game that opens in Manhattan never needs the relief or its lights.
+		if not _table.surface:
+			_table.build(RING_RADIUS)
+		if _table.labels.size() != location_views.size():
+			_layout_table()
+		_table.advance(delta, location_views)
 	_distance = lerpf(_distance, _target_distance, minf(1.0, delta * 10.0))
 	# Fokuspunkt: Brettmitte -> aktiver Held, je weiter man reinzoomt
 	var hero_pos := Vector3.ZERO
@@ -286,6 +292,7 @@ func sync(animate := true) -> void:
 	if location_views.size() != game.locations.size() or game.locations.any(func(l): return location_views[l.index].tile_id != l.id):
 		game.interrupted.emit()
 		_rebuild_ring()
+	_table.turn(game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL], animate)
 	_refresh_wip()
 	if _inspect != -1 and not _manual_camera_recent():
 		reset_camera()

@@ -19,6 +19,7 @@ func run() -> void:
 	var game: GameController = main.game
 	assert(board.location_views.size() == 6)
 	await _check_continuous_motion(board)
+	_check_holo_table(board, game)
 	_check_park(board)
 	_check_right_pan(board)
 	_check_threat_preview(board, hud, game)
@@ -126,6 +127,27 @@ func run() -> void:
 	quit()
 
 
+func _check_holo_table(board: BoardView, game: GameController) -> void:
+	var table := board._table
+	var phase := game.phase
+	board._process(0.5)
+	assert(table.surface.get_shader_parameter("alarm") == 0.0)
+	var mask: int = table.surface.get_shader_parameter("threats")
+	game.phase = GameController.Phase.VILLAIN
+	board.sync()
+	board._process(0.2)
+	var level: float = table.surface.get_shader_parameter("alarm")
+	assert(level > 0.0 and level < 1.0)
+	board._process(0.5)
+	assert(table.surface.get_shader_parameter("alarm") == 1.0)
+	assert(table.buildings.get_shader_parameter("alarm") == 1.0)
+	assert(table.surface.get_shader_parameter("threats") == mask)
+	game.phase = phase
+	board.sync()
+	board._process(0.5)
+	assert(table.surface.get_shader_parameter("alarm") == 0.0)
+
+
 func _check_park(board: BoardView) -> void:
 	board.set_park(false)
 	var original := board.location_position(2)
@@ -134,6 +156,7 @@ func _check_park(board: BoardView) -> void:
 	board._process(0.5)
 	board.set_traffic_enabled(true)
 	board.set_park(true)
+	assert(not board._table.visible and not board._table.labels[0].is_visible_in_tree())
 	assert(board._park.has_node("Midtown/EmpireState"))
 	assert(board.location_views[2].position.z > original.z)
 	assert(board._pitch >= BoardView.PARK_PITCH_MIN)

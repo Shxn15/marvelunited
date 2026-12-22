@@ -1,39 +1,160 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode unshaded, shadows_disabled;
+#include "res://scripts/view/holo_city.gdshaderinc"
 
-uniform vec4 sea : source_color = vec4(0.031,0.065,0.122,1.0);
-uniform vec4 land : source_color = vec4(0.057,0.123,0.20,1.0);
-uniform vec4 lines : source_color = vec4(0.11,0.23,0.337,1.0);
-uniform vec4 route : source_color = vec4(0.25,0.61,0.76,1.0);
-uniform float radius = 6.7;
+uniform float radius;
+uniform float rim;
+uniform vec2 seal;
+uniform int threats;
+uniform int sectors = 6;
+uniform float first_angle;
+uniform float stretch = 1.0;
+varying vec2 point;
 
-float band(float x, float width, float feather) {
-	return 1.0 - smoothstep(width-feather, width+feather, abs(x));
+void vertex() {
+	point = VERTEX.xz;
+}
+
+float band(float x, float width, float aa) {
+	return 1.0-smoothstep(width-aa,width+aa,abs(x));
+}
+
+float hash(vec2 cell) {
+	vec3 v = fract(cell.xyx * vec3(0.1031,0.1030,0.0973));
+	v += dot(v,v.yzx + 33.33);
+	return fract((v.x+v.y)*v.z);
+}
+
+// Survey blocks, roof highlights, major avenues and sporadic traces of traffic.
+float streets(vec2 m, float aa) {
+	vec2 cell = floor(m/block_size);
+	vec2 uv = fract(m/block_size);
+	vec2 edge = min(uv,1.0-uv)*block_size;
+	vec2 major_grid = abs(mod(m+2.0*block_size,4.0*block_size)-2.0*block_size);
+	float minor = min(edge.x,edge.y);
+	float avenue = min(major_grid.x,major_grid.y);
+	float parcels = hash(vec2(cell.x*4.0+floor(uv.x*4.0),cell.y));
+	float light = (0.008 + 0.049*parcels)*smoothstep(0.04,0.08,minor);
+	light += 0.048*band(minor-0.058,0.012,aa);
+	light += 0.080*band(avenue,0.015,aa);
+	float trace = fract(m.y*0.095 + 0.32*floor(m.x/block_size.x+0.5) - TIME*0.095);
+	light += band(major_grid.x,0.024,aa) * smoothstep(0.954,1.0,trace)*0.46;
+	light += 0.32*band(length(major_grid),0.045,aa);
+	return light;
+}
+
+vec3 city(vec2 m, float aa) {
+	vec2 river = channel(m);
+	float bank = abs(river.x)-river.y;
+	float land = smoothstep(-aa,aa,bank);
+	vec3 light = light_color();
+	vec3 paper = mix(vec3(0.037,0.109,0.173),vec3(0.166,0.038,0.065),alarm);
+	vec3 map = paper + light*streets(m,aa);
+	// Longitudinal flow follows the bends. The river bed stays cool under red light.
+	float u = river.x/river.y;
+	float current = m.y-TIME*0.42;
+	float ripple = sin(4.0*current+5.0*u) + sin(7.5*current-3.0*u);
+	float wave = fract(5.5*u + 0.095*ripple);
+	float glints = band(wave-0.5,0.048,aa*4.0)*smoothstep(-0.2,1.85,ripple);
+	vec3 water = vec3(0.024,0.068,0.13) + vec3(0.045,0.30,0.41)*(0.095+glints*0.53);
+	water += light*(0.14*exp(-abs(bank)*3.1)+0.15*band(bank+0.16,0.019,aa));
+	map = mix(water,map,land);
+	map += light*(0.41*band(bank,0.035,aa)+0.22*band(bank-0.14,0.018,aa));
+	// Short double-span bridges with abutments, confined to the actual crossing.
+	float crossing = mod(m.y+(m.x<0.0 ? -1.32 : 0.66)+3.96,7.92)-3.96;
+	float span = 1.0-smoothstep(0.28,0.38,bank);
+	float pier = band(abs(crossing)-0.115,0.047,aa)*band(bank+0.31,0.075,aa);
+	map = mix(map,paper,span*band(crossing,0.14,aa));
+	map += light*span*(0.34*band(abs(crossing)-0.098,0.026,aa) + 0.72*pier);
+	return map;
+}
+
+// Etched eagle on the left of the projection. Coordinates in seal radii.
+float insignia(vec2 p, float aa) {
+	float r = length(p);
+	float ring = band(r-0.965,0.020,aa) + 0.53*band(r-0.902,0.006,aa);
+	p *= 1.08;
+	float x = abs(p.x);
+	float y = p.y;
+	float wing = max(max(0.235-x,x-0.87),max(-0.43+0.33*abs(x-0.59)-y,y-0.595+1.44*(x-0.23)));
+	float feathers = band(mod(x,0.103)-0.0515,0.006,aa);
+	float bird = (1.0-smoothstep(-aa,aa,wing))*(1.0-feathers*0.78);
+	float body = max(max(x-0.19,y-0.57+1.25*x),-0.36-y);
+	float neck = max(max(-0.12-p.x,p.x-0.08),max(-0.62-y,y+0.27));
+	float beak = max(max(0.04-p.x,p.x-0.245),max(-0.67+0.59*p.x-y,y+0.484));
+	float tail = max(y-0.72,max(x-0.205,0.605-abs(p.x)*1.12-y));
+	float crest = min(min(body,neck),min(beak,tail));
+	float stripe = 0.9+0.1*cos(p.y*137.0);
+	return ring + stripe*max(bird,1.0-smoothstep(-aa,aa,crest));
+}
+
+// The projection is brighter over glass. Keep secured sectors cyan during an alarm.
+vec3 projection(vec3 map, vec2 p, float r, float angle, float aa) {
+	float count = float(sectors);
+	float s = fract((angle-first_angle)/TAU + 0.5/count)*count;
+	float offset = (fract(s)-0.5)*TAU/count;
+	float center = angle-offset;
+	bool danger = (threats & (1 << int(s))) != 0;
+	vec3 light = light_color();
+	vec3 status = danger ? vec3(1.0,0.17,0.22) : vec3(0.06,0.84,1.0);
+	vec2 tile = radius*vec2(stretch*sin(center),-cos(center));
+	vec2 d = abs(p-tile) - vec2(3.21);
+	float dist = length(max(d,vec2(0.0)));
+	float pool = exp(-dist*0.82);
+	float sector = smoothstep(4.2,7.5,r)*(1.0-smoothstep(11.9,14.4,r));
+	float divider = (0.5*TAU/count-abs(offset))*r;
+	float hatch = band(mod(p.x+p.y,0.39)-0.195,0.041,aa);
+	float wash = sector*smoothstep(0.0,1.05,divider)*(0.073+0.038*hatch);
+	// Oblique streaks of reflected light on the cover glass.
+	float diagonal = dot(p,vec2(0.44,0.90));
+	float sheen = 0.105*exp(-abs(diagonal+7.0)*0.49)+0.082*exp(-abs(diagonal-8.5)*0.91);
+	map += light*(0.100 + 0.115*exp(-abs(r-12.6)*0.76)) + sheen*mix(light,vec3(1.0),0.42);
+	map = mix(map,map*0.48+status*0.14,wash*2.7);
+	map += status*(wash + pool*0.212 + 0.20*band(dist-0.14,0.025,aa));
+	map += mix(status,vec3(1.0),0.48)*0.13*exp(-abs(dist-0.20)*3.1);
+	map += light*sector*band(divider,0.015,aa)*0.16;
+
+	// Central dials and direction track share the exact radius of the arrow decals.
+	float ticks = smoothstep(0.57,0.94,cos(angle*120.0));
+	float dial = band(r-4.48,0.023,aa) + 0.76*ticks*band(r-4.75,0.115,aa);
+	float route = band(r-radius,0.024,aa) + 0.37*band(r-radius,0.18,aa);
+	float dash = smoothstep(-0.32,0.05,cos(144.0*angle));
+	route += dash*band(r-radius-0.13,0.019,aa);
+	map += light*(dial*0.42 + route*0.42 + 0.066*exp(-abs(r-4.5)));
+	return map;
 }
 
 void fragment() {
-	vec2 p = (UV - vec2(0.5)) * 144.0;
-	float aa = max(fwidth(p.x),fwidth(p.y))*0.6;
+	vec2 p = point;
 	float r = length(p);
-	vec2 m = mat2(vec2(0.91,0.41),vec2(-0.41,0.91))*p;
-	// Angedeutete New Yorker Straßenzüge und Flüsse unter dem Stadtring.
-	float river = min(abs(m.x + 5.3 - 0.7*sin(m.y*0.52)),abs(m.x - 6.8 + 0.54*sin(m.y*0.8)));
-	float islands = smoothstep(0.67-aa,0.67+aa,river);
-	vec2 grid = vec2(0.96,0.38);
-	vec2 g = abs(mod(m+grid*0.5,grid)-grid*0.5);
-	vec2 avenue = abs(mod(m+grid*2.0,grid*4.0)-grid*2.0);
-	float streets = max(0.52*band(min(g.x,g.y),0.015,aa),band(min(avenue.x,avenue.y),0.026,aa));
-	float bridges = band(mod(m.y+2.0,4.0)-2.0,0.06,aa);
-	vec3 map = mix(sea.rgb,land.rgb,islands);
-	map = mix(map,lines.rgb, max(streets*islands,bridges*0.55));
-	map = mix(map,lines.rgb,band(river-0.7,0.025,aa));
-	map *= 1.0-0.55*smoothstep(5.5,13.5,r);
-	float arc = band(r-radius,0.052,aa);
-	float rail = band(abs(r-radius)-0.165,0.012,aa);
-	float angle = atan(p.y,p.x+0.00001);
-	float dashes = smoothstep(-0.2,0.1,cos(angle*144.0));
-	map = mix(map,route.rgb,arc*0.75+rail*0.58*dashes);
-	float ticks = band(r-3.05,0.085,aa) * smoothstep(0.6,0.94,cos(angle*96.0));
-	map = mix(map,route.rgb,0.34*ticks + 0.37*band(r-3.24,0.014,aa));
-	ALBEDO = map;
+	float aa = max(fwidth(p.x),fwidth(p.y))*0.65;
+	float angle = atan(p.x,-p.y+0.00001);
+	vec3 light = light_color();
+	vec3 map = city(survey(p),aa);
+	float falloff = 1.0-smoothstep(18.5,36.0,r);
+	map *= 0.45+0.55*falloff;
+	vec2 badge = (p-seal)/3.83;
+	if (length(badge) < 1.05) {
+		map *= mix(0.71,1.0,smoothstep(0.87,1.0,length(badge)));
+		map += light * insignia(badge,aa/3.83)*0.51;
+	}
+	if (r <= rim) {
+		map = projection(map,p,r,angle,aa);
+	}
+	// Laminated light guide: soft spill outside, narrow lit bevel, engraved scale.
+	float edge = rim-r;
+	float tick = smoothstep(0.66,0.92,cos(angle*180.0));
+	float major = smoothstep(0.988,0.999,cos(angle*36.0));
+	float segment = smoothstep(0.64,0.72,cos(angle*12.0+0.4));
+	float rim_light = 0.26*band(edge-1.65,0.019,aa);
+	rim_light += (0.21*tick+0.2*major)*band(edge-0.30,0.123,aa);
+	rim_light += (0.30+0.49*segment)*band(edge-0.07,0.024+segment*0.036,aa);
+	rim_light += 0.23*band(edge+0.21,0.022,aa);
+	rim_light += (0.17+0.29*segment)*exp(-abs(edge)*2.65);
+	// Leave a dark break in the bezel where the lateral sector legends sit.
+	float gap = 1.0-smoothstep(0.85,1.18,abs(p.y+0.92));
+	gap *= smoothstep(12.75,13.4,abs(p.x))*(1.0-smoothstep(15.14,15.7,abs(p.x)));
+	map += light*rim_light*(1.0-gap);
+	map *= 1.0-0.42*gap;
+	ALBEDO = ink(map);
 }

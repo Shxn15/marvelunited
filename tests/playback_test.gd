@@ -33,6 +33,10 @@ func run() -> void:
 	g = scene.game
 	b = scene.board
 	assert(g.waiting and scene.playback.events.front().kind == "reveal")
+	# The opening Master Plan already lights the table red on the first frame.
+	b._process(0.0)
+	assert(b._table.surface.get_shader_parameter("alarm") == 1.0)
+	assert(b._table.buildings.get_shader_parameter("alarm") == 1.0)
 	var start := g.villain.location
 	g.presentation.connect(func(e): events.append(e))
 	scene.hud.banner.finish()
@@ -41,6 +45,9 @@ func run() -> void:
 	assert(kinds.front() == "move" and kinds.count("bam") == 1)
 	assert(kinds.count("drop") == 6 and kinds.find("bam") < kinds.rfind("drop"))
 	assert(g.villain.location == (start+2)%6 and g.phase == GameController.Phase.HERO_PLAY)
+	b._process(0.5)
+	assert(b._table.surface.get_shader_parameter("alarm") == 0.0)
+	assert(b._table.labels.size() == g.locations.size())
 	assert(b.villain_puck.position.distance_to(b.location_position(g.villain.location)) < 1)
 	for loc in g.locations:
 		var v: LocationView = b.location_views[loc.index]
@@ -91,8 +98,13 @@ func run() -> void:
 			assert(view._stamps[step].visible and view._icon.visible)
 	assert(events.back().token == "threat" and events.back().slot == -1)
 	assert(dash.cards.threat.visible and view._icon.visible and view.threat_card.visible)
+	b._process(0.0)
+	assert(b._table.labels[loc.index].text.ends_with("BEDROHT"))
 	await _finish_animation()
 	assert(not view._icon.visible and not view.threat_card.visible)
+	b._process(0.0)
+	assert(b._table.labels[loc.index].text.ends_with("GESICHERT"))
+	assert((int(b._table.surface.get_shader_parameter("threats")) & (1 << loc.index)) == 0)
 	assert(not dash.cards.threat.visible and g.villain_interval == 2 and not g.can_damage_villain())
 	g.missions[1].progress = 8
 	g.perform({"kind":"attack_thug"})
