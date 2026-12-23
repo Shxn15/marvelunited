@@ -2,6 +2,7 @@ extends Control
 ## Edge-anchored banner in 1600 × 900 design units. Only the paint and
 ## particle paths change direction. Neither type nor portraits are flipped.
 
+const Impulse := preload("res://scripts/view/turn/turn_impulse.gd")
 const FLAME := preload("res://scripts/view/turn/flame.gdshader")
 const MEDALLION := preload("res://scripts/view/turn/medallion.gdshader")
 const LETTERING := preload("res://scripts/view/turn/lettering.gdshader")
@@ -19,6 +20,7 @@ var _dir := 1.0
 var _edge := 0.0
 var _ink: Color
 var _accent: Color
+var _impulse := Impulse.new()
 var _sheet: TextureRect
 var _face: TextureRect
 var _paint := ShaderMaterial.new()
@@ -52,6 +54,7 @@ func _ready() -> void:
 	_shine.shader = LETTERING
 	material = _shine
 	_paint.shader = FLAME
+	_paint.set_shader_parameter("album", load("res://assets/gui/hud/turn_impulses.png"))
 	_ring.shader = MEDALLION
 	_sheet = HudSkin.picture(self, load("res://assets/gui/hud/turn_flames.webp"), Rect2(0,-222,1330,444))
 	_sheet.show_behind_parent = true
@@ -59,6 +62,7 @@ func _ready() -> void:
 	_face = HudSkin.picture(self, null, Rect2(Vector2.ZERO, Vector2.ONE*RADIUS*2.6))
 	_face.pivot_offset = _face.size*0.5
 	_face.material = _ring
+	add_child(_impulse)
 	_hint_panel = HudSkin.panel("panel_dark")
 
 
@@ -111,8 +115,7 @@ func clear() -> void:
 	_face.texture = null
 
 
-func pose(view: Vector2, age: float, departure: float, held: bool) -> void:
-	_age = age
+func pose(view: Vector2, elapsed: float, departure: float, held: bool) -> void:
 	_out = departure
 	_held = held
 	# Keep the drawing origin inside the viewport. Placing it exactly at
@@ -122,13 +125,14 @@ func pose(view: Vector2, age: float, departure: float, held: bool) -> void:
 	# Follow the last streak through the far edge, also on an ultrawide.
 	var canvas := view / maxf(scale.x, 0.001)
 	_edge = canvas.x if villain else 0.0
+	var age := _impulse.pose(elapsed, held, _edge, _dir, _paint)
+	_age = age
 	var shine_x := clampf((age-0.2)*1.95, 0, 1)*_sheet.size.x
 	var center := (_edge + _dir*shine_x) / maxf(canvas.x, 1.0)
 	_shine.set_shader_parameter("sweep", Vector4(center, 0.47, _dir*canvas.x, canvas.y*0.45))
 	var runway := canvas.x - 0.78*_sheet.size.x
 	var launch := smoothstep(0.28, 1.0, departure)
 	_sheet.position.x = (_edge-_sheet.size.x if villain else 0.0) + _dir*runway*launch
-	_paint.set_shader_parameter("age", age)
 	_paint.set_shader_parameter("departure", departure)
 	var arrive := clampf((age-0.045)/(IMPACT-0.045), 0.0, 1.0)
 	var bounce := 1.0 - smoothstep(IMPACT, 0.28, age)
@@ -182,7 +186,7 @@ func _hint() -> void:
 func _flecks() -> void:
 	# Deterministic paths never consume match RNG. The hard first print sheds
 	# chips in a fan, followed by thin strokes travelling towards the point.
-	var burst := clampf((_age-IMPACT)/0.38,0,1)
+	var burst := clampf((_impulse.fleck_time-IMPACT)/0.38,0,1)
 	if burst > 0.0 and burst < 1.0:
 		for i in 17:
 			var ray := Vector2.from_angle(i*2.4)
@@ -190,9 +194,9 @@ func _flecks() -> void:
 			var center := _hub + ray*radius
 			var color := Color.WHITE if i%4 == 0 else _accent
 			_shard(center, ray, 9.0+(i*7)%17, 3.5, Color(color, 1.0-burst))
-	var fade := smoothstep(0.14,0.3,_age)*(1.0-smoothstep(0.0,0.85,_out))
+	var fade := smoothstep(0.14,0.3,_impulse.fleck_time)*(1.0-smoothstep(0.0,0.85,_out))
 	for i in 12:
-		var f := fposmod(_age*(1.05 + (i%5)*0.19) + i*0.379, 1.0)
+		var f := fposmod(_impulse.fleck_time*(1.05 + (i%5)*0.19) + i*0.379, 1.0)
 		var side := 1.0 if i%2 else -1.0
 		var point := Vector2(_edge + _dir*(260.0+f*995.0),side*(135.0+(i*23)%74)*(1.0-f))
 		var tint := Color.WHITE if i%3 == 0 else _accent

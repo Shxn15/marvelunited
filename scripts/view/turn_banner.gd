@@ -4,8 +4,8 @@ extends Control
 ## abgehandelt wird und die Engine im selben Frame den Helden aufruft.
 
 const Art := preload("res://scripts/view/turn/turn_art.gd")
-const DURATION := 1.45
-const EXIT := 0.20
+const DURATION := Art.Impulse.DURATION
+const EXIT := DURATION - Art.Impulse.RELEASE
 var _art := Art.new()
 var _queue := []
 var _actor := ""
@@ -119,7 +119,7 @@ func _process(delta: float) -> void:
 	if _elapsed >= DURATION and not held:
 		_next()
 		return
-	if before < Art.IMPACT and _elapsed >= Art.IMPACT and _elapsed < 0.32:
+	if before < Art.Impulse.HIT and _elapsed >= Art.Impulse.HIT and _elapsed < 0.32:
 		_sound("pawn_set", -8.0, 0.82)
 	if not held and before < DURATION - EXIT and _elapsed >= DURATION - EXIT:
 		_sound("card_swish", -6.0, 1.48)
@@ -138,5 +138,5 @@ func _pose() -> void:
 
 
 func _draw() -> void:
-	var dim := smoothstep(0.0, 0.155, _elapsed) * (1.0 - _departure())
+	var dim := smoothstep(0.0, 0.08, _elapsed) * (1.0 - _departure())
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.008,0.017,0.055,0.29*dim))

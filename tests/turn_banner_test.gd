@@ -25,6 +25,7 @@ func run() -> void:
 	game.villain.id = "red_skull"
 	banner.parked = false
 	banner._process(0.5)
+	assert(art._impulse.transform.x == Vector2.LEFT and art._impulse.position.x == art._edge)
 	assert(art.villain and art._role == "SCHURKENZUG" and art._title == "ULTRON")
 	assert(art._paint.get_shader_parameter("villain") and art._ring.get_shader_parameter("villain"))
 	assert(art._face.texture.resource_path.ends_with("turns/ultron.webp"))
@@ -43,7 +44,7 @@ func run() -> void:
 	var pose := art._face.get_transform()
 	banner._process(0.5)
 	assert(art._hub == hub and art._face.get_transform() == pose)
-	assert(art._paint.get_shader_parameter("age") == 1.0)
+	assert(is_equal_approx(art._paint.get_shader_parameter("age"), 0.36 + 9*0.0965))
 	banner._process(TurnBanner.DURATION - TurnBanner.EXIT - 1.0)
 	assert(banner.leaving())
 	banner._process(TurnBanner.EXIT + 0.01)
@@ -53,12 +54,34 @@ func run() -> void:
 	banner.held = true
 	banner._process(20.0)
 	assert(banner.visible and not banner.leaving() and art._out == 0.0)
+	assert(art._impulse.beat == 60 and art._paint.get_shader_parameter("charge") == 0.0)
 	assert(art._ring.get_shader_parameter("opacity") == 1.0 and art._face.scale == Vector2.ONE)
 	banner.release()
 	assert(not banner.busy())
+	_check_impulses(banner)
 	banner.free()
 	print("TURN_BANNER_OK")
 	quit()
+
+
+func _check_impulses(banner: TurnBanner) -> void:
+	var art := banner._art
+	assert(art._paint.get_shader_parameter("album") is Texture2D)
+	for fps: int in [30, 60, 120]:
+		banner.announce("captain_america", "Captain America")
+		assert(art._impulse.transform.x == Vector2.RIGHT and art._impulse.beat == 0)
+		for frame in range(1, fps+1):
+			banner._process(1.0/fps)
+			var tick := floori(frame*60.0/fps)
+			assert(art._impulse.beat == tick)
+			if tick in [5, 6, 7]:
+				assert(art._age == art.IMPACT and art._face.scale.x > 1.0)
+			if tick in [6, 28, 46]:
+				assert(art._paint.get_shader_parameter("charge") > 0.0)
+			if tick in [20, 40, 56]:
+				assert(art._paint.get_shader_parameter("charge") == 0.0)
+		assert(not banner.leaving())
+		banner.finish()
 
 
 ## Optional rendered check: godot --script res://tests/turn_banner_test.gd
