@@ -1,0 +1,83 @@
+extends SceneTree
+## The turn queue owns the side, the two shader clocks and the visible portrait.
+## The integration with cards, TV and skipping is covered by wip_flow_test.
+
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func run() -> void:
+	# The test fast-forwards several turns in a single audio block.
+	root.get_node("ReleaseSession").sound_volume = 0.0
+	var game := GameController.new()
+	game.villain = VillainState.new()
+	game.villain.id = "ultron"
+	var banner := TurnBanner.new()
+	banner.game = game
+	root.add_child(banner)
+	banner.set_process(false)
+	var art := banner._art
+	banner.parked = true
+	banner.announce(game.villain.id, "Ultron")
+	banner.announce("captain_america", "Captain America")
+	assert(not banner.visible and art._face.texture == null)
+	# The table can already have moved on by the time the queue is released.
+	game.villain.id = "red_skull"
+	banner.parked = false
+	banner._process(0.5)
+	assert(art.villain and art._role == "SCHURKENZUG" and art._title == "ULTRON")
+	assert(art._paint.get_shader_parameter("villain") and art._ring.get_shader_parameter("villain"))
+	assert(art._face.texture.resource_path.ends_with("turns/ultron.webp"))
+	assert(art.position.x == 0 and art._hub.x > art._edge*0.5 and art._face.scale == Vector2.ONE)
+	if DisplayServer.get_name() != "headless":
+		await _check_lettering()
+	banner._process(TurnBanner.DURATION - 0.55)
+	assert(not banner.leaving() and art._out > 0.0)
+	banner._process(0.06)
+	assert(not art.villain and art._role == "HELDENZUG" and art._title == "CAPTAIN AMERICA")
+	assert(art._paint.get_shader_parameter("age") == 0.0 and art._out == 0.0)
+	assert(art._title_width <= art.TITLE_WIDTH and art._title_scale.x < 1.0)
+	banner._process(0.5)
+	assert(art._edge == 0 and art._hub.x == art.HUB)
+	var hub := art._hub
+	var pose := art._face.get_transform()
+	banner._process(0.5)
+	assert(art._hub == hub and art._face.get_transform() == pose)
+	assert(art._paint.get_shader_parameter("age") == 1.0)
+	banner._process(TurnBanner.DURATION - TurnBanner.EXIT - 1.0)
+	assert(banner.leaving())
+	banner._process(TurnBanner.EXIT + 0.01)
+	assert(not banner.busy() and art._face.texture == null)
+	banner.announce("shield", "S.H.I.E.L.D.")
+	assert(art._face.texture != null and not art.villain)
+	banner.held = true
+	banner._process(20.0)
+	assert(banner.visible and not banner.leaving() and art._out == 0.0)
+	assert(art._ring.get_shader_parameter("opacity") == 1.0 and art._face.scale == Vector2.ONE)
+	banner.release()
+	assert(not banner.busy())
+	banner.free()
+	print("TURN_BANNER_OK")
+	quit()
+
+
+## Optional rendered check: godot --script res://tests/turn_banner_test.gd
+## At 1.2x the driver could cull the right-aligned words, leaving just the paint.
+func _check_lettering() -> void:
+	for resolution: Vector2i in [Vector2i(1920,1080), Vector2i(3840,2160)]:
+		root.size = resolution
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var frame := root.get_texture().get_image()
+		assert(frame.get_size() == resolution)
+		# Sample the centre of ULTRON, away from the border and portrait.
+		var dark := 0
+		var coral := 0
+		for x in range(920,1160,4):
+			for y in range(370,424,4):
+				var color := frame.get_pixel(x*resolution.x/1600, y*resolution.y/900)
+				if color.r < 0.4:
+					dark += 1
+				if color.r > 0.75:
+					coral += 1
+		assert(dark > 140 and coral > 140, "Missing lettering or paint at %s" % resolution)
