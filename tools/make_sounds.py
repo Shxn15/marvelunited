@@ -75,6 +75,24 @@ SOUNDS = {
         {"noise": (1700, 900), "q": 0.8, "start": 0.0, "attack": 0.0006, "decay": 0.012, "level": 2.1},
         {"noise": (3900, 2700), "q": 0.7, "start": 0.0, "attack": 0.0004, "decay": 0.005, "level": 1.3},
     ]},
+    # The pointer reaches an action button: barely more than a touch.
+    "dock_tick": {"length": 0.05, "peak": 0.4, "soft": 5200, "layers": [
+        {"tone": (1480, 1320), "start": 0.0, "attack": 0.001, "decay": 0.007, "level": 0.6},
+        {"noise": (3600, 3000), "q": 0.9, "start": 0.0, "attack": 0.0006, "decay": 0.004, "level": 0.5},
+    ]},
+    # An action button is pushed in: a firm key with a full bottom that snaps into place.
+    "dock_press": {"length": 0.16, "peak": 0.8, "soft": 4600, "drive": 1.5, "layers": [
+        {"tone": (240, 150), "start": 0.0, "attack": 0.0012, "decay": 0.026, "glide": 0.05, "level": 0.8},
+        {"tone": (620, 540), "start": 0.0, "attack": 0.0008, "decay": 0.012, "level": 0.6},
+        {"noise": (2600, 1800), "q": 0.8, "start": 0.0, "attack": 0.0005, "decay": 0.006, "level": 1.3},
+        {"tone": (1180, 1120), "start": 0.045, "attack": 0.0008, "decay": 0.008, "level": 0.28},
+    ]},
+    # The list of targets unfolds: a quick breath upwards that ends in a small click.
+    "dock_open": {"length": 0.20, "peak": 0.5, "soft": 4800, "layers": [
+        {"noise": (900, 3200), "q": 0.9, "start": 0.0, "attack": 0.06, "decay": 0.025, "glide": 0.1, "level": 1.0},
+        {"tone": (420, 880), "start": 0.0, "attack": 0.05, "decay": 0.030, "glide": 0.1, "level": 0.22},
+        {"noise": (3200, 2600), "q": 0.8, "start": 0.105, "attack": 0.0006, "decay": 0.006, "level": 0.8},
+    ]},
 }
 
 

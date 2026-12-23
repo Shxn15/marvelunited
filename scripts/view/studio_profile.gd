@@ -164,6 +164,23 @@ extends Resource
 @export_range(0.05, 0.6, 0.01, "suffix:s") var reihe_dauer: float = 0.17
 ## A second click on the same enemy within this time counts as a double click, not as a new attack.
 @export_range(0, 0.6, 0.01, "suffix:s") var doppelklick_sperre: float = 0.2
+@export_group("Aktionsknöpfe")
+## How far a button comes out below the pointer, and while its targets are open.
+@export_range(0, 20, 0.5, "suffix:px") var knopf_anheben: float = 11.0
+@export_range(0, 24, 0.5, "suffix:px") var knopf_ausfahren: float = 18.0
+## How much smaller a button gets while it is held down.
+@export_range(0, 0.2, 0.005) var knopf_druck: float = 0.09
+## How much the symbol grows on a button that has come out.
+@export_range(0, 0.6, 0.02) var knopf_symbol: float = 0.2
+## 0 stops dead, 1 swings for long.
+@export_range(0, 1, 0.05) var knopf_federung: float = 0.6
+## Growth of the symbol that comes off a used button; 0 shows none.
+@export_range(0, 2, 0.05) var knopf_echo: float = 1.0
+## The list of targets unfolds in this time; the targets follow this far apart.
+@export_range(0.05, 0.5, 0.01, "suffix:s") var auswahl_dauer: float = 0.18
+@export_range(0, 0.12, 0.005, "suffix:s") var auswahl_staffel: float = 0.035
+@export_range(-40, 6, 1, "suffix:dB") var knopf_ticken: float = -14.0
+@export_range(-40, 6, 1, "suffix:dB") var knopf_klick: float = -4.0
 @export_group("Figuren")
 ## Walking to a neighbouring location, take-off to rest; longer ways take a little longer.
 @export_range(0.2, 1.2, 0.02, "suffix:s") var laufen_dauer: float = 0.46

@@ -212,6 +212,10 @@ A turn banner (`TurnBanner`) is painted by `scripts/view/turn/`: `turn_art.gd` p
 name and the textures `turn_flames.webp` and `turn_impulses.png`, `turn_impulse.gd` counts its
 exposures and `turn_strike.gd` holds the blow it arrives with. `TurnBanner.struck` lets the table
 shake and answer (`BoardView.strike()`); strengths are in the group "Zugbanner".
+`ACTION_BUTTONS` gives the buttons of the `ActionDock` their feel: `action_feel.gd` moves only their
+picture (visual `offset_transform`) and keeps the movement per symbol, because the dock rebuilds
+its buttons after every action. `ActionDock.aimed` names what the button or target below the
+pointer could do, and `aim_marks.gd` lights that up on the table. Strengths: group "Aktionsknöpfe".
 A new match lays out its table in sight (`TableSetup`, started by `main.gd`). The rules have
 dealt it already and wait with their first cue; the set-up only lifts the finished pieces off
 their places and brings them back exactly there. Turn banner (`TurnBanner.parked`) and

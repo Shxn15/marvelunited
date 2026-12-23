@@ -3,6 +3,9 @@ extends Control
 ## Aktionspalette. Die erlaubten Ziele kommen ausschließlich aus der Engine.
 
 signal move_requested(on: bool, prefer_wild: bool)
+## WIP "Aktionsknöpfe mit Gefühl": what the button or target below the pointer could do, for
+## the table to light up; empty when nothing is pointed at.
+signal aimed(actions: Array)
 
 var game: GameController
 var _moving := false
@@ -19,6 +22,9 @@ var _connector: TextureRect
 var _icons := {}
 var _preview_rows: Array[Control] = []
 var _clicks := ClickGuard.new()
+var feel: ActionFeel
+var _aiming := false
+var _pointer := Vector2.INF
 
 class PreviewButton extends Button:
 	func _make_custom_tooltip(for_text: String) -> Object:
@@ -64,6 +70,12 @@ func build(controller: GameController) -> void:
 	else:
 		_flyout.add_child(_choices)
 	_flyout.hide()
+	feel = ActionFeel.new(self)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_pointer = get_global_transform() * (make_input_local(event) as InputEventMouseMotion).position
 
 
 func refresh() -> void:
@@ -75,6 +87,7 @@ func refresh() -> void:
 	_icons.clear()
 	_buttons.clear()
 	var hero := game.active_hero()
+	feel.begin("%d/%d" % [hero.index if hero != null else -1, game.storyline.size()])
 	visible = not game.is_busy() and game.phase != GameController.Phase.VILLAIN and hero != null
 	if not visible:
 		return
@@ -145,8 +158,9 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 	if btn.disabled:
 		icon.modulate.a = 0.56
 		HudSkin.picture(btn,HudSkin.art("check" if used >= total else "lock"),Rect2(197,12,24,24))
-	else:
-		var count := HudSkin.label(btn,"×%d" % (total-used),Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
+	var count: Label = null
+	if not btn.disabled:
+		count = HudSkin.label(btn,"×%d" % (total-used),Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	btn.tooltip_text = "%s · %d von %d verbraucht" % [title,used,total]
 	var meaning := preload("res://scripts/view/glossary.gd").explain(title)
@@ -158,6 +172,10 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 			var reachable := TargetHints.describe(game, TargetHints.reachable(game), sym)
 			if not reachable.is_empty():
 				btn.tooltip_text += "\nErreichbar:\n" + "\n".join(reachable)
+	if feel.active:
+		feel.add(sym, btn, icon, total-used, count)
+		btn.mouse_entered.connect(func() -> void: _aim(_targets_of(sym)))
+		btn.mouse_exited.connect(func() -> void: _aim(_targets_of(_group)))
 	btn.pressed.connect(_press.bind(sym))
 	_rows.add_child(btn)
 	_buttons[sym] = btn
@@ -237,6 +255,7 @@ func _press(sym: String) -> void:
 	move_requested.emit(false,false)
 	if toggle_off:
 		return
+	feel.echo(_icons.get(sym))
 	var available := _matches(game.get_actions(),sym)
 	if sym == Sym.MOVE and available.size() == 1 and available[0].kind == "escape":
 		_choose(available[0])
@@ -273,7 +292,6 @@ func show_choices(actions: Array, group := "threat") -> void:
 	_connector.position.y = anchor + 8 - _flyout.position.y
 	_connector.visible = _buttons.has(group)
 	_flyout.pivot_offset = Vector2(0, _connector.position.y)
-	preload("res://scripts/view/match_ui.gd").reveal(_flyout, 0.13)
 	for action in actions:
 		var b := PreviewButton.new()
 		b.custom_minimum_size = Vector2(244,43)
@@ -304,8 +322,18 @@ func show_choices(actions: Array, group := "threat") -> void:
 		HudSkin.picture(b,HudSkin.art("go"),Rect2(215,12,12,19))
 		_target_icon(b,action,group)
 		b.tooltip_text = action.label
+		if feel.active:
+			feel.add_choice(b)
+			b.mouse_entered.connect(func() -> void: _aim([action]))
+			b.mouse_exited.connect(func() -> void: _aim(_targets_of(_group)))
 		b.pressed.connect(_choose.bind(action))
 		_choices.add_child(b)
+	if feel.active:
+		feel.unfold(_flyout, _connector, _choices.get_children())
+		_aim(_targets_of(group))
+	else:
+		_flyout.offset_transform_enabled = false
+		preload("res://scripts/view/match_ui.gd").reveal(_flyout, 0.13)
 
 
 func _attack_piece(action: Dictionary) -> String:
@@ -341,7 +369,23 @@ func _choose(action: Dictionary) -> void:
 		game.perform(action)
 
 
+## Everything this symbol pays for, each move target included.
+func _targets_of(sym: String) -> Array:
+	if not _buttons.has(sym) or game.phase != GameController.Phase.HERO_ACTIONS or game.is_busy():
+		return []
+	return game.get_actions().filter(func(action: Dictionary) -> bool:
+		var key := ActionArt.action_symbol(action)
+		return key == sym or (sym == Sym.WILD and key in Sym.ACTIONS))
+
+
+func _aim(actions: Array) -> void:
+	if _aiming or not actions.is_empty():
+		_aiming = not actions.is_empty()
+		aimed.emit(actions)
+
+
 func clear_choices() -> void:
+	_aim([])
 	_flyout.hide()
 	for sym in _buttons:
 		_buttons[sym].set_pressed_no_signal(sym == Sym.MOVE and _moving)
@@ -368,6 +412,7 @@ func set_preview(symbols: Array) -> void:
 
 func _process(delta: float) -> void:
 	_preview_time += delta
+	feel.step(delta, _buttons, Sym.MOVE if _moving else _group, _pointer)
 	for sym in _buttons:
 		var button: Button = _buttons[sym]
 		if not is_instance_valid(button) or button.disabled:

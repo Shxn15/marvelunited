@@ -33,7 +33,7 @@ var resume_requested := false
 var sound_volume := 0.35
 var _sounds: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
-const FILES := ["rescue", "turn", "card_flip", "card_swish", "card_set", "pawn_lift", "pawn_set", "symbol_set", "plan_slam", "turn_crash"]
+const FILES := ["rescue", "turn", "card_flip", "card_swish", "card_set", "pawn_lift", "pawn_set", "symbol_set", "plan_slam", "turn_crash", "dock_tick", "dock_press", "dock_open"]
 ## Enough for several actions at once, so that none cuts off the sound of another.
 const VOICES := 10
 var _voice := 0
