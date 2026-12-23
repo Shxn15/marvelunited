@@ -20,6 +20,8 @@ var _head: Control
 var _flyout: Control
 var _connector: TextureRect
 var _icons := {}
+## Symbol -> how many of them its button shows as spent.
+var _spent := {}
 var _preview_rows: Array[Control] = []
 var _clicks := ClickGuard.new()
 var feel: ActionFeel
@@ -89,6 +91,7 @@ func refresh() -> void:
 			parent.remove_child(child)
 			child.queue_free()
 	_icons.clear()
+	_spent.clear()
 	_buttons.clear()
 	var hero := game.active_hero()
 	feel.begin("%d/%d" % [hero.index if hero != null else -1, game.storyline.size()])
@@ -157,6 +160,7 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 	var icon := HudSkin.picture(btn,HudSkin.art(sym+"_sticker"),Rect2(3,1,49,49))
 	icon.pivot_offset = icon.size*0.5
 	_icons[sym] = icon
+	_spent[sym] = used
 	var fg := Color("#adc2db") if btn.disabled else HudSkin.PAPER
 	HudSkin.label(btn,title.to_upper(),Rect2(69,8,109,32),20,fg,HudSkin.italic)
 	if btn.disabled:
@@ -380,6 +384,17 @@ func _choose(action: Dictionary) -> void:
 	else:
 		action.use_wild = wild
 		game.perform(action)
+
+
+## The symbol that has just paid for an action, as long as its button still shows it: picture
+## and middle on the screen. Empty after a move or when nothing was paid.
+func paid() -> Dictionary:
+	if not is_visible_in_tree() or not game.turn.has("spent"):
+		return {}
+	for sym: String in [Sym.ATTACK, Sym.HEROIC, Sym.WILD]:
+		if _icons.has(sym) and int(game.turn.spent.get(sym, 0)) > int(_spent[sym]):
+			return {"symbol": sym, "texture": _icons[sym].texture, "at": _icons[sym].get_global_rect().get_center()}
+	return {}
 
 
 ## Everything this symbol pays for, each move target included.

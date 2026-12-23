@@ -45,9 +45,9 @@ func _finish() -> void:
 	for frame in 2000:
 		await process_frame
 		for fx in board.get_children() + hud._root.get_children():
-			for kind: Variant in [HoloHit, LightTrail, ComicImpact, MissionEffects]:
+			for kind: Variant in [HoloHit, LightTrail, ComicImpact, MissionEffects, SymbolThrow]:
 				if is_instance_of(fx, kind):
-					seen[fx.get_instance_id()] = [kind, fx.get("power"), fx.get("damage_text"), fx.get("kind")]
+					seen[fx.get_instance_id()] = [kind, fx.get("power"), fx.get("damage_text"), fx.get("kind"), fx.get("_from"), fx.get("_texture")]
 		if not g.is_busy() and not g.flow_open and not g.waiting:
 			break
 	assert(not g.waiting and not g.flow_open)
@@ -71,13 +71,17 @@ func _check_actions() -> void:
 	var home := pawn.position
 	var thugs: int = _progress(Sym.THUG)
 	var saved: int = _progress(Sym.CIVILIAN)
+	var button: Vector2 = hud.dock._icons[Sym.ATTACK].get_global_rect().get_center()
+	assert(hud.dock.paid().is_empty())
 	g.perform({"kind": "attack_thug", "slot": 0})
 	await _finish()
+	_check_throw(button, Sym.ATTACK)
 	assert(_count(HoloHit) >= 1 and _count(LightTrail) == 1 and _count(ComicImpact) == 0)
 	assert(_progress(Sym.THUG) == thugs + 1 and dash.slots.thug[thugs].material_override.albedo_color == Color.WHITE)
 	seen.clear()
 	g.perform({"kind": "rescue", "slot": 0})
 	await _finish()
+	assert(_count(SymbolThrow) == 0, "a rescue throws nothing")
 	var slot: MeshInstance3D = dash.slots.civilian[saved]
 	assert(_count(LightTrail) == 1 and _count(MissionEffects) == 0 and slot.material_override.albedo_color == Color.WHITE)
 	assert(slot.scale.is_equal_approx(Vector3.ONE))
@@ -88,10 +92,19 @@ func _check_actions() -> void:
 	var foe := board.villain_puck.position
 	g.perform({"kind": "attack_villain"})
 	await _finish()
+	_check_throw(button, Sym.ATTACK)
 	var blows := seen.values().filter(func(entry: Array) -> bool: return entry[0] == HoloHit)
 	assert(blows.size() == 1 and blows[0][2] == "−1" and blows[0][1] > 1.0 and _count(ComicImpact) == 0)
 	assert(pawn.position.is_equal_approx(home) and board.villain_puck.position.is_equal_approx(foe))
 	await _all_gone()
+
+
+## One symbol flew off from the button of the dock and is gone after the hit.
+func _check_throw(button: Vector2, sym: String) -> void:
+	assert(_count(SymbolThrow) == 1)
+	var flown: Array = seen.values().filter(func(entry: Array) -> bool: return entry[0] == SymbolThrow).front()
+	assert(flown[4].is_equal_approx(button) and flown[5] == HudSkin.art(sym + "_sticker"))
+	assert(hud._root.get_children().all(func(n: Node) -> bool: return not n is SymbolThrow or n.is_queued_for_deletion()))
 
 
 func _progress(counter: String) -> int:
@@ -130,5 +143,5 @@ func _check_off() -> void:
 	await _finish()
 	g.perform({"kind": "rescue", "slot": 0})
 	await _finish()
-	assert(_count(HoloHit) == 0 and _count(LightTrail) == 0 and _count(ComicImpact) >= 2 and _count(MissionEffects) == 1)
+	assert(_count(HoloHit) == 0 and _count(LightTrail) == 0 and _count(SymbolThrow) == 0 and _count(ComicImpact) >= 2 and _count(MissionEffects) == 1)
 	WipSettings.set_enabled(WipSettings.HOLO_HIT, true)

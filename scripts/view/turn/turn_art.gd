@@ -138,12 +138,13 @@ func pose(view: Vector2, elapsed: float, departure: float, held: bool) -> void:
 	var leave := smoothstep(0.0, 0.61, departure)
 	var impact := smoothstep(0.135, IMPACT, age) * (1.0-smoothstep(IMPACT, 0.32, age))
 	# The portrait is hammered on from in front of the table and rattles in its ring.
-	var beat := _impulse.beat
-	var loose := Strike.rattle(beat, 0.0)
+	var beat := _impulse.shown
+	var steady := WipSettings.enabled(WipSettings.TURN_BEAT)
+	var loose := Strike.rattle(beat, 0.0) + (Strike.redrawn(beat, 0) if steady else Vector3.ZERO)
 	_hub = Vector2(_edge + _dir*(HUB + 155.0*leave*leave), 0)
 	_face.position = _hub - _face.pivot_offset + Vector2(loose.x, loose.y)
 	_face.rotation = loose.z*0.0042
-	_face.scale = Vector2.ONE * (Strike.swell(Strike.FACE, beat) - 0.35*leave)
+	_face.scale = Vector2.ONE * (Strike.swell(Strike.FACE_BEATS if steady else Strike.FACE, beat) - 0.35*leave)
 	_sheet.position.y = -222.0 + 0.6*Strike.rattle(beat, 2.0).y
 	_ring.set_shader_parameter("age", age)
 	_ring.set_shader_parameter("impact", impact)
@@ -155,17 +156,19 @@ func _draw() -> void:
 	_flecks()
 	var leave := smoothstep(0.0, 0.49, _out)
 	# Both lines are stamped on one after the other, in full ink from the first exposure.
-	var beat := _impulse.beat
+	var beat := _impulse.shown
+	var steady := WipSettings.enabled(WipSettings.TURN_BEAT)
+	var line := Strike.redrawn(beat, 1) if steady else Vector3.ZERO
 	var x := LETTERS + 80.0*leave*leave
 	var baseline := 13.0 - 31.0*(1.0-_title_scale.y)
 	if beat >= Strike.HIT:
-		var zoom := Strike.swell(Strike.TITLE, beat)
-		var loose := Strike.rattle(beat, 1.3)*0.7
+		var zoom := Strike.swell(Strike.TITLE_BEATS if steady else Strike.TITLE, beat)
+		var loose := Strike.rattle(beat, 1.3)*0.7 + line
 		_word(_title, _headline, 108, _title_scale*zoom, _title_width*zoom,
 			x + _dir*loose.x, baseline + 35.0*(zoom-1.0) + loose.y, 1.0-leave)
-	if beat >= Strike.ROLE:
-		var zoom := Strike.swell(Strike.CAPTION, beat)
-		var loose := Strike.rattle(beat, 4.1)*0.7
+	if beat >= (Strike.ROLE - 1 if steady else Strike.ROLE):
+		var zoom := Strike.swell(Strike.CAPTION_BEATS if steady else Strike.CAPTION, beat)
+		var loose := Strike.rattle(beat, 4.1)*0.7 + line
 		_word(_role, _caption, 38, Vector2.ONE*zoom, _role_width*zoom,
 			x + _dir*loose.x, 56.0 + 29.0*(zoom-1.0) + loose.y, 1.0-leave)
 	if _held:

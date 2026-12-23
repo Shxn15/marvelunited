@@ -74,6 +74,8 @@ func enqueue(event: Dictionary) -> void:
 			event.attacker = hero.index
 		if event.get("actor") == game.villain:
 			event.before = game.villain.health
+	if event.kind in ["damage", "thug_hit", "henchman_hit"]:
+		event.paid = hud.dock.paid()
 	if not game.waiting:
 		lanes.add(event)
 		return

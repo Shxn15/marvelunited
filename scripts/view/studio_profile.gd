@@ -55,6 +55,8 @@ extends Resource
 @export_range(0, 2.5, 0.05) var banner_ausschlag: float = 1.0
 ## How hard portrait and name rattle afterwards; 0 lets them lie still.
 @export_range(0, 2, 0.05) var banner_scheppern: float = 1.0
+## How far portrait and lettering are redrawn on every beat of the flames; 0 lets them stand still.
+@export_range(0, 3, 0.1) var banner_takt: float = 1.0
 ## Shake of the table in the blow; a BAM! has 0.24.
 @export_range(0, 0.6, 0.01) var banner_wackeln: float = 0.3
 @export_range(-40, 6, 1, "suffix:dB") var banner_lautstaerke: float = -1.0

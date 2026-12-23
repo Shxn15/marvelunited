@@ -9,6 +9,8 @@ func _initialize() -> void:
 func run() -> void:
 	# The test fast-forwards several turns in a single audio block.
 	root.get_node("ReleaseSession").sound_volume = 0.0
+	WipSettings.use_defaults()
+	WipSettings.set_enabled(WipSettings.TURN_BEAT, false)
 	var game := GameController.new()
 	game.villain = VillainState.new()
 	game.villain.id = "ultron"
@@ -59,6 +61,7 @@ func run() -> void:
 	banner.release()
 	assert(not banner.busy())
 	_check_impulses(banner)
+	_check_beat(banner)
 	banner.free()
 	print("TURN_BANNER_OK")
 	quit()
@@ -92,6 +95,37 @@ func _check_impulses(banner: TurnBanner) -> void:
 		banner.finish()
 	banner.struck.disconnect(count)
 	_check_strike(art.Strike)
+
+
+## WIP "Zugbanner im Comic-Takt": from the blow to the flight out, everything painted changes
+## on the same exposures and stands perfectly still between them.
+func _check_beat(banner: TurnBanner) -> void:
+	var art := banner._art
+	WipSettings.set_enabled(WipSettings.TURN_BEAT, true)
+	for hostile: bool in [false, true]:
+		banner.announce(banner.game.villain.id if hostile else "captain_america", "Name")
+		var last := []
+		var changes := 0
+		for tick in range(1, 61):
+			banner._process(1.0 / 60.0)
+			assert(art._impulse.beat == tick)
+			var paint := art._paint
+			var now := [paint.get_shader_parameter("age"), paint.get_shader_parameter("charge"), paint.get_shader_parameter("tile"),
+				art._ring.get_shader_parameter("age"), art._ring.get_shader_parameter("impact"), art._shine.get_shader_parameter("sweep"),
+				art._face.get_transform(), art._sheet.position, art._impulse.fleck_time, art._impulse.shown]
+			if tick > 5:
+				assert((now != last) == ((tick - 5) % 4 == 0), "one common beat, exposure %d" % tick)
+				changes += int(now != last)
+			last = now
+		assert(changes == 13)
+		# The movement of portrait and lettering stays tiny while the name is read.
+		assert(absf(art._face.position.y + art._face.pivot_offset.y) < 2.0 and art._face.scale == Vector2.ONE)
+		banner._process(1.0 / 60.0)
+		var out: float = art._age
+		banner._process(1.0 / 60.0)
+		assert(art._age > out, "the flight out runs smoothly")
+		banner.finish()
+	WipSettings.set_enabled(WipSettings.TURN_BEAT, false)
 
 
 ## Dark before the blow, one flash in it, then a rattle that dies away and can be left out.

@@ -17,7 +17,12 @@ const CHARGE := {
 }
 const COLD := [Color("#055bfd"), Color("#00eaff"), Color("#eaffff")]
 const HOT := [Color("#d31241"), Color("#ff7623"), Color("#fff5d5")]
+## WIP "Zugbanner im Comic-Takt" (WipSettings.TURN_BEAT): from the blow until the banner leaves
+## everything on it changes together, once every so many exposures: 15 pictures a second.
+const STEP := 4
 var beat := -1
+## The exposure all painted parts show: `beat` itself, or the last one on the common beat.
+var shown := -1
 var fleck_time := 0.0
 var _colors := COLD
 
@@ -28,6 +33,10 @@ func pose(time: float, held: bool, edge: float, direction: float, paint: ShaderM
 	# A held announcement never enters the exit or loops the lightning.
 	var tick := floori(time*FPS + 0.00001)
 	beat = mini(tick, 60 if held else 67)
+	var steady := WipSettings.enabled(WipSettings.TURN_BEAT)
+	if steady:
+		return _keep_time(paint, time)
+	shown = beat
 	var age: float
 	if beat < ARRIVAL.size():
 		age = ARRIVAL[beat]
@@ -47,6 +56,29 @@ func pose(time: float, held: bool, edge: float, direction: float, paint: ShaderM
 	paint.set_shader_parameter("tile", float(CELS[floori(beat/2.0) % CELS.size()]))
 	queue_redraw()
 	return age
+
+
+## One clock for flames, lightning, glints, portrait and lettering. Only the first dive and
+## the flight out run smoothly.
+func _keep_time(paint: ShaderMaterial, time: float) -> float:
+	shown = on_beat(beat)
+	var age: float
+	if shown < ARRIVAL.size():
+		age = ARRIVAL[shown]
+	elif shown < 61:
+		age = 0.36 + (shown - 15) * 0.0193
+	else:
+		age = 1.25 + 0.20*(time-RELEASE)/(DURATION-RELEASE)
+	fleck_time = age
+	paint.set_shader_parameter("age", age)
+	paint.set_shader_parameter("charge", CHARGE.get(shown, 0.0))
+	paint.set_shader_parameter("tile", float(CELS[posmod(floori((shown - 5) / float(STEP)), CELS.size())]))
+	queue_redraw()
+	return age
+
+
+static func on_beat(at: int) -> int:
+	return at if at < 5 or at >= 61 else 5 + floori((at - 5) / float(STEP)) * STEP
 
 
 func _slash(a: Vector2, b: Vector2, w: float, c: Color) -> void:
@@ -78,7 +110,7 @@ func _snap(x: float, y: float, length: float, dir: float, s: float, alpha: float
 
 
 func _draw() -> void:
-	match beat:
+	match shown:
 		1, 2, 3, 4:
 			var x: float = [0.0, 327.0, 796.0, 1160.0, 1310.0][beat]
 			_slash(Vector2(x-650, 0), Vector2(x+50, 0), 5.0, _colors[2])

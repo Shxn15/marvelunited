@@ -14,6 +14,13 @@ const REST := 28
 const FACE := {3: 1.7, 4: 1.34, 5: 1.12, 6: 1.08, 7: 0.94, 8: 1.04, 9: 0.99}
 const TITLE := {5: 1.3, 6: 1.14, 7: 0.95, 8: 1.03}
 const CAPTION := {10: 1.25, 11: 1.1, 12: 0.96}
+## The same blow in the common beat (turn_impulse.gd, `shown`): one clear pose after the other.
+const FACE_BEATS := {3: 1.7, 4: 1.34, 5: 1.12, 9: 0.95, 13: 1.02}
+const TITLE_BEATS := {5: 1.16, 9: 0.96, 13: 1.02}
+const CAPTION_BEATS := {9: 1.18, 13: 0.96}
+## Afterwards portrait and lettering keep the beat with the flames: a hand-drawn line that is
+## redrawn. x, y in pixels, z as in rattle().
+const REDRAWN := [Vector3(0, 0, 0), Vector3(1.3, -0.9, 1.0), Vector3(-1.1, 0.7, -0.8)]
 ## The night before the blow, and the flash behind the banner in it.
 const NIGHT := {1: 0.42, 2: 0.60, 3: 0.68, 4: 0.72}
 const FLASH := {5: 0.92, 6: 0.42, 7: 0.14}
@@ -33,6 +40,12 @@ static func backdrop(at: int, hostile: bool, leaving: float) -> Color:
 ## How much larger than at rest something is, with the strength from the studio profile.
 static func swell(sizes: Dictionary, at: int) -> float:
 	return lerpf(1.0, sizes.get(at, 1.0), studio_profile.banner_ausschlag)
+
+
+static func redrawn(at: int, phase: int) -> Vector3:
+	if at < REST or at >= 61:
+		return Vector3.ZERO
+	return REDRAWN[posmod(floori((at - HIT) / 4.0) + phase, REDRAWN.size())] * studio_profile.banner_takt
 
 
 ## Where a loose part is thrown at this exposure: x, y in pixels, z as a share of the turn.

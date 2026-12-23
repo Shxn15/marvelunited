@@ -212,6 +212,8 @@ A turn banner (`TurnBanner`) is painted by `scripts/view/turn/`: `turn_art.gd` p
 name and the textures `turn_flames.webp` and `turn_impulses.png`, `turn_impulse.gd` counts its
 exposures and `turn_strike.gd` holds the blow it arrives with. `TurnBanner.struck` lets the table
 shake and answer (`BoardView.strike()`); strengths are in the group "Zugbanner".
+With `TURN_BEAT` everything painted on it changes on one common beat of four exposures from the blow
+to the flight out (`turn_impulse.gd`, `shown`); a new moving part has to read `shown`, not the time.
 `ACTION_BUTTONS` gives the buttons of the `ActionDock` their feel: `action_feel.gd` moves only their
 picture (visual `offset_transform`) and keeps the movement per symbol, because the dock rebuilds
 its buttons after every action. `ActionDock.aimed` names what the button or target below the
@@ -221,7 +223,8 @@ pointer could do, and `aim_marks.gd` lights that up on the table. Strengths: gro
 
 `HOLO_HIT` shows blows and rescues in light (`scripts/view/holo/`): `holo_hit.gd` is one blow (cut,
 ring below the figures, damage beside them), `light_trail.gd` the light behind a flying marker, and
-`holo_moves.gd` joins both to the playback. Switched off, `ComicImpact` and `MissionEffects` draw
+`holo_moves.gd` joins both to the playback. `symbol_throw.gd` lets the symbol that paid
+for a blow fly from its button (`ActionDock.paid()`) to the enemy. Switched off, `ComicImpact` and `MissionEffects` draw
 them in ink and smoke as before. Strengths: group "Treffer und Rettung". A shader here must never
 raise a number below 0 to a power: the result is no number, and the bloom turns it into a white ball.
 `CRISIS_STAGE` shows the choice of who takes a crisis token as an event (`crisis_stage.gd`): the rules

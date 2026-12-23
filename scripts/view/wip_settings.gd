@@ -40,6 +40,7 @@ const THREAT_STONES := "threat_stones"
 const THREAT_FIELDS := "threat_fields"
 const STORY_PLAY := "story_play"
 const PLAN_SLAM := "plan_slam"
+const TURN_BEAT := "turn_beat"
 const TABLE_LIGHT := "table_light"
 const TABLE_LIFE := "table_life"
 const ACTION_BUTTONS := "action_buttons"
@@ -71,11 +72,13 @@ const FEEL := [
 	{"key": ACTION_BUTTONS, "label": "Aktionsknöpfe mit Gefühl",
 		"hint": "Sie heben sich, federn beim Klick, zeigen ihre Ziele und klappen die Auswahl aus."},
 	{"key": HOLO_HIT, "label": "Treffer aus Licht",
-		"hint": "Schmaler Lichtschlag statt Rauch. Besiegte und Gerettete ziehen eine Lichtspur zur Mission."},
+		"hint": "Das Symbol fliegt vom Knopf ins Ziel, ein Lichtschlag trifft statt Rauch."},
 	{"key": CRISIS_STAGE, "label": "Krisenmarker als Ereignis",
 		"hint": "Der Tisch wird dunkel, der Name des Angriffs steht riesig da. Ein Klick auf den Helden reicht."},
 	{"key": READABLE_LOG, "label": "Protokoll zum Mitlesen",
 		"hint": "Nach Zügen geordnet, mit Bildern und kurzen Sätzen. Das Neueste steht oben."},
+	{"key": TURN_BEAT, "label": "Zugbanner im Comic-Takt",
+		"hint": "Flammen, Blitze, Bild und Schrift wechseln gemeinsam statt jedes für sich."},
 	{"key": PLAN_SLAM, "label": "Schurkenkarte mit Wucht",
 		"hint": "Sie schnellt aus dem Deck, dreht sich und schlägt dumpf auf."},
 	{"key": TABLE_LIGHT, "label": "Leuchtender Holo-Tisch",

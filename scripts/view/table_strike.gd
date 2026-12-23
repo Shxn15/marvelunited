@@ -24,6 +24,11 @@ func approach(tween: Tween, hero: Puck, tile: LocationView, hit: Vector3, cleara
 	tween.tween_method(_hop.bind(pull, contact), 0.0, 1.0, 0.135).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
+## From the start of approach() to the contact.
+func seconds() -> float:
+	return 0.21 if actor != null else 0.08
+
+
 func _hop(t: float, start: Vector3, end: Vector3) -> void:
 	actor.global_position = start.lerp(end, t) + Vector3.UP * (0.25 * sin(t * PI))
 

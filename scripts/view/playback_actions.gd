@@ -164,6 +164,12 @@ func _finish_mission(e: Dictionary, card: Node3D) -> void:
 		await _celebrate(e)
 
 
+## The symbol that pays for the blow is there when the hero hits.
+func _throw_symbol(e: Dictionary, at: Vector3, seconds: float) -> void:
+	if not skipping:
+		SymbolThrow.fly(hud._root, e.get("paid", {}), board.camera.unproject_position.bind(at), seconds / float(e.get("tempo", 1.0)))
+
+
 func _strike(e: Dictionary) -> void:
 	var loc: LocationView = board.location_views[e.location]
 	var on_card: bool = e.kind == "henchman_hit"
@@ -192,6 +198,7 @@ func _strike(e: Dictionary) -> void:
 	var tears: bool = on_card and e.cleared and WipSettings.enabled(WipSettings.THREAT_TEAR)
 	var light := HoloMoves.on()
 	swing.approach(strike, hero, loc, start, 0.83)
+	_throw_symbol(e, start, swing.seconds())
 	strike.tween_callback(func() -> void:
 		_punch()
 		_impact(start, 1.05 if on_card else 0.95, 1.12 if on_card else 1.58, Color("#ffb527"), "−1" if on_card else "")
@@ -347,6 +354,7 @@ func _attack_target(e: Dictionary, tile: LocationView, target: Node3D, at: Vecto
 	var swing := TableStrike.new()
 	var strike := create_tween()
 	swing.approach(strike, hero, tile, at, 1.08 if enemy else 0.81)
+	_throw_symbol(e, at, swing.seconds())
 	strike.tween_callback(func() -> void:
 		if e.has("life_after"):
 			_show_life(e.actor, e.life_after)
@@ -366,6 +374,7 @@ func _attack_target(e: Dictionary, tile: LocationView, target: Node3D, at: Vecto
 func _win_match(e: Dictionary, pawn: Puck) -> void:
 	skipping = false
 	finale = true
+	_throw_symbol(e, pawn.global_position + Vector3.UP * 0.83 * pawn.scale.y, FinalBlow.CONTACT)
 	await FinalBlow.play(self, e, pawn)
 	finale = false
 	finale_done = true
