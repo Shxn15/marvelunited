@@ -194,6 +194,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	board.threat_clicked.connect(hud.dock.show_choices)
 	board.pawn_touched.connect(playback.show_landing)
 	hud.play_animator.struck.connect(func() -> void: board.lens.shake(board.studio_profile.ausspielen_wackeln))
+	hud.banner.struck.connect(board.strike)
 	hud.inspect_requested.connect(board.inspect_location)
 	hud.campaign_requested.connect(func():
 		_session.open_gauntlet = game.gauntlet.enabled

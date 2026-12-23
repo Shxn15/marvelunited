@@ -67,21 +67,55 @@ func run() -> void:
 func _check_impulses(banner: TurnBanner) -> void:
 	var art := banner._art
 	assert(art._paint.get_shader_parameter("album") is Texture2D)
+	var blows := []
+	var count := func(hostile: bool) -> void: blows.append(hostile)
+	banner.struck.connect(count)
 	for fps: int in [30, 60, 120]:
+		blows.clear()
 		banner.announce("captain_america", "Captain America")
 		assert(art._impulse.transform.x == Vector2.RIGHT and art._impulse.beat == 0)
 		for frame in range(1, fps+1):
 			banner._process(1.0/fps)
 			var tick := floori(frame*60.0/fps)
 			assert(art._impulse.beat == tick)
-			if tick in [5, 6, 7]:
+			if tick in [5, 6]:
 				assert(art._age == art.IMPACT and art._face.scale.x > 1.0)
+			assert(blows.size() == (1 if tick >= art.Strike.HIT else 0), "one blow, at the impact")
+			if tick >= art.Strike.REST and tick < 60:
+				assert(art._face.scale == Vector2.ONE and art._face.rotation == 0.0, "nothing rattles while reading")
+				assert(art._sheet.position.y == -222.0)
 			if tick in [6, 28, 46]:
 				assert(art._paint.get_shader_parameter("charge") > 0.0)
 			if tick in [20, 40, 56]:
 				assert(art._paint.get_shader_parameter("charge") == 0.0)
-		assert(not banner.leaving())
+		assert(not banner.leaving() and blows == [false])
 		banner.finish()
+	banner.struck.disconnect(count)
+	_check_strike(art.Strike)
+
+
+## Dark before the blow, one flash in it, then a rattle that dies away and can be left out.
+func _check_strike(strike: GDScript) -> void:
+	var night: Color = strike.backdrop(strike.HIT - 1, true, 0.0)
+	var flash: Color = strike.backdrop(strike.HIT, true, 0.0)
+	assert(night.get_luminance() < 0.1 and night.a > 0.6 and flash.get_luminance() > 0.8)
+	assert(strike.backdrop(0, false, 0.0).a == 0.0 and strike.backdrop(40, false, 1.0).a == 0.0)
+	var bright := 0
+	for beat in range(1, 68):
+		var before: Color = strike.backdrop(beat - 1, false, 0.0)
+		if strike.backdrop(beat, false, 0.0).get_luminance() > 0.5 and before.get_luminance() <= 0.5:
+			bright += 1
+	assert(bright == 1, "never more than one flash in a banner")
+	assert(strike.rattle(strike.HIT - 1, 0.0) == Vector3.ZERO and strike.rattle(strike.REST, 0.0) == Vector3.ZERO)
+	assert(strike.rattle(strike.HIT, 0.0).length() > 4.0 * strike.rattle(strike.REST - 1, 0.0).length())
+	var profile: Resource = strike.studio_profile
+	var before := [profile.banner_blitz, profile.banner_scheppern]
+	profile.banner_blitz = 0.0
+	profile.banner_scheppern = 0.0
+	assert(strike.backdrop(strike.HIT, true, 0.0).get_luminance() < 0.1)
+	assert(strike.rattle(strike.HIT, 0.0) == Vector3.ZERO)
+	profile.banner_blitz = before[0]
+	profile.banner_scheppern = before[1]
 
 
 ## Optional rendered check: godot --script res://tests/turn_banner_test.gd

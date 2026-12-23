@@ -297,6 +297,13 @@ func light_turn(animate: bool) -> void:
 	_table.turn(hostile, animate, location_position(turner) if turner >= 0 else Vector3.ZERO)
 
 
+## A turn banner has struck: the table shakes, a wave runs over it from the banner's side.
+func strike(hostile: bool) -> void:
+	lens.shake(studio_profile.banner_wackeln)
+	var side := camera.global_basis.x * (7.0 if hostile else -7.0)
+	_table.pulse(HoloTable.Pulse.WAVE, Vector3(side.x, 0.0, side.z), Color("#ff8a5e") if hostile else Color("#5fdcff"))
+
+
 ## The holo table starts up before the pieces fall (TableSetup).
 func set_boot(value: float) -> void:
 	_table.set_boot(value)

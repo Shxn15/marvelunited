@@ -3,6 +3,7 @@ extends Control
 ## particle paths change direction. Neither type nor portraits are flipped.
 
 const Impulse := preload("res://scripts/view/turn/turn_impulse.gd")
+const Strike := preload("res://scripts/view/turn/turn_strike.gd")
 const FLAME := preload("res://scripts/view/turn/flame.gdshader")
 const MEDALLION := preload("res://scripts/view/turn/medallion.gdshader")
 const LETTERING := preload("res://scripts/view/turn/lettering.gdshader")
@@ -134,33 +135,39 @@ func pose(view: Vector2, elapsed: float, departure: float, held: bool) -> void:
 	var launch := smoothstep(0.28, 1.0, departure)
 	_sheet.position.x = (_edge-_sheet.size.x if villain else 0.0) + _dir*runway*launch
 	_paint.set_shader_parameter("departure", departure)
-	var arrive := clampf((age-0.045)/(IMPACT-0.045), 0.0, 1.0)
-	var bounce := 1.0 - smoothstep(IMPACT, 0.28, age)
-	var pop := smoothstep(0.075, IMPACT, age) * bounce
 	var leave := smoothstep(0.0, 0.61, departure)
 	var impact := smoothstep(0.135, IMPACT, age) * (1.0-smoothstep(IMPACT, 0.32, age))
-	_hub = Vector2(_edge + _dir*(HUB - 448.0*pow(1.0-arrive,2.0) + 17.0*pop + 155.0*leave*leave), 0)
-	_face.position = _hub - _face.pivot_offset
-	_face.scale = Vector2.ONE * (0.74 + 0.26*arrive + (0.136 if villain else 0.095)*pop - 0.35*leave)
+	# The portrait is hammered on from in front of the table and rattles in its ring.
+	var beat := _impulse.beat
+	var loose := Strike.rattle(beat, 0.0)
+	_hub = Vector2(_edge + _dir*(HUB + 155.0*leave*leave), 0)
+	_face.position = _hub - _face.pivot_offset + Vector2(loose.x, loose.y)
+	_face.rotation = loose.z*0.0042
+	_face.scale = Vector2.ONE * (Strike.swell(Strike.FACE, beat) - 0.35*leave)
+	_sheet.position.y = -222.0 + 0.6*Strike.rattle(beat, 2.0).y
 	_ring.set_shader_parameter("age", age)
 	_ring.set_shader_parameter("impact", impact)
-	_ring.set_shader_parameter("opacity", smoothstep(0.0,0.42,arrive)*(1.0-leave))
+	_ring.set_shader_parameter("opacity", (1.0 if beat >= 3 else 0.0)*(1.0-leave))
 	queue_redraw()
 
 
 func _draw() -> void:
 	_flecks()
 	var leave := smoothstep(0.0, 0.49, _out)
-	var strike := smoothstep(0.13, 0.232, _age)
-	var follow := smoothstep(0.178, 0.286, _age)
-	var bump := strike*(1.0-smoothstep(0.232,0.31,_age))
+	# Both lines are stamped on one after the other, in full ink from the first exposure.
+	var beat := _impulse.beat
 	var x := LETTERS + 80.0*leave*leave
-	var zoom := 1.0 + 0.045*bump
 	var baseline := 13.0 - 31.0*(1.0-_title_scale.y)
-	_word(_title, _headline, 108, _title_scale*zoom, _title_width*zoom,
-		x - 72.0*(1.0-strike), baseline, strike*(1.0-leave))
-	_word(_role, _caption, 38, Vector2.ONE, _role_width,
-		x - 55.0*(1.0-follow), 56.0, follow*(1.0-leave))
+	if beat >= Strike.HIT:
+		var zoom := Strike.swell(Strike.TITLE, beat)
+		var loose := Strike.rattle(beat, 1.3)*0.7
+		_word(_title, _headline, 108, _title_scale*zoom, _title_width*zoom,
+			x + _dir*loose.x, baseline + 35.0*(zoom-1.0) + loose.y, 1.0-leave)
+	if beat >= Strike.ROLE:
+		var zoom := Strike.swell(Strike.CAPTION, beat)
+		var loose := Strike.rattle(beat, 4.1)*0.7
+		_word(_role, _caption, 38, Vector2.ONE*zoom, _role_width*zoom,
+			x + _dir*loose.x, 56.0 + 29.0*(zoom-1.0) + loose.y, 1.0-leave)
 	if _held:
 		_hint()
 

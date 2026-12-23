@@ -208,6 +208,10 @@ the sector for a heroic act or rescue (`PlaybackActions._beat()`) and a light ro
 has just been secured; a new turn's colour spreads from the figure (`BoardView.light_turn()`),
 and before the set-up the projection starts up (`set_boot()`). Nothing waits for these except
 the first falling piece.
+A turn banner (`TurnBanner`) is painted by `scripts/view/turn/`: `turn_art.gd` places portrait,
+name and the textures `turn_flames.webp` and `turn_impulses.png`, `turn_impulse.gd` counts its
+exposures and `turn_strike.gd` holds the blow it arrives with. `TurnBanner.struck` lets the table
+shake and answer (`BoardView.strike()`); strengths are in the group "Zugbanner".
 A new match lays out its table in sight (`TableSetup`, started by `main.gd`). The rules have
 dealt it already and wait with their first cue; the set-up only lifts the finished pieces off
 their places and brings them back exactly there. Turn banner (`TurnBanner.parked`) and

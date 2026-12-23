@@ -196,6 +196,12 @@ func _check_table_life(board: BoardView) -> void:
 	assert(table._pulses.size() == 4 and table._pulses.all(func(p: Vector4) -> bool: return p.w == P.WAVE))
 	table.advance(2.0, board.location_views)
 	assert(table.surface.get_shader_parameter("pulses").all(func(p: Vector4) -> bool: return p == Vector4.ZERO))
+	# A turn banner strikes: the table shakes and answers from the banner's side.
+	board.strike(true)
+	assert(board.lens.shift() != Vector2.ZERO and table._pulses[0].w == P.WAVE)
+	assert(board.camera.global_basis.x.dot(Vector3(table._pulses[0].x, 0, table._pulses[0].y)) > 0.0)
+	board.lens.clear()
+	table.advance(2.0, board.location_views)
 	# A location that has just been secured gets its light, one that is threatened again none.
 	var tile: LocationView = board.location_views[1]
 	var secured := tile._check.visible

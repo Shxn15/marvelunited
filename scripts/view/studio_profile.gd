@@ -48,6 +48,16 @@ extends Resource
 @export_range(0, 0.4, 0.01) var swoosh_zoom: float = 0.12
 ## Strength of the flash in the new hero's colour, on the cards only.
 @export_range(0, 1, 0.02) var swoosh_farbe: float = 0.85
+@export_group("Zugbanner")
+## Flash behind the banner in the moment the bolt strikes; 0 shows none.
+@export_range(0, 1.2, 0.05) var banner_blitz: float = 0.6
+## How far portrait and name shoot beyond their size in the blow; 0 not at all.
+@export_range(0, 2.5, 0.05) var banner_ausschlag: float = 1.0
+## How hard portrait and name rattle afterwards; 0 lets them lie still.
+@export_range(0, 2, 0.05) var banner_scheppern: float = 1.0
+## Shake of the table in the blow; a BAM! has 0.24.
+@export_range(0, 0.6, 0.01) var banner_wackeln: float = 0.3
+@export_range(-40, 6, 1, "suffix:dB") var banner_lautstaerke: float = -1.0
 @export_group("Spielaufbau")
 ## Laying out the table at the start of a match, until the first turn banner.
 @export_range(1.0, 6.0, 0.1, "suffix:s") var aufbau_dauer: float = 3.0

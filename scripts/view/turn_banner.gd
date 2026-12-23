@@ -3,6 +3,9 @@ extends Control
 ## Jeder Zug kommt in die Warteschlange, auch wenn der Schurke automatisch
 ## abgehandelt wird und die Engine im selben Frame den Helden aufruft.
 
+## The bolt has struck: the table shakes and answers.
+signal struck(hostile: bool)
+
 const Art := preload("res://scripts/view/turn/turn_art.gd")
 const DURATION := Art.Impulse.DURATION
 const EXIT := DURATION - Art.Impulse.RELEASE
@@ -120,7 +123,8 @@ func _process(delta: float) -> void:
 		_next()
 		return
 	if before < Art.Impulse.HIT and _elapsed >= Art.Impulse.HIT and _elapsed < 0.32:
-		_sound("pawn_set", -8.0, 0.82)
+		_sound("turn_crash", Art.Strike.studio_profile.banner_lautstaerke, 1.0)
+		struck.emit(_art.villain)
 	if not held and before < DURATION - EXIT and _elapsed >= DURATION - EXIT:
 		_sound("card_swish", -6.0, 1.48)
 	_pose()
@@ -138,5 +142,4 @@ func _pose() -> void:
 
 
 func _draw() -> void:
-	var dim := smoothstep(0.0, 0.08, _elapsed) * (1.0 - _departure())
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.008,0.017,0.055,0.29*dim))
+	draw_rect(Rect2(Vector2.ZERO, size), Art.Strike.backdrop(_art._impulse.beat, _art.villain, _departure()))
