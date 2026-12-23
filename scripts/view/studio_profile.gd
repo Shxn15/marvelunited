@@ -164,6 +164,18 @@ extends Resource
 @export_range(0.05, 0.6, 0.01, "suffix:s") var reihe_dauer: float = 0.17
 ## A second click on the same enemy within this time counts as a double click, not as a new attack.
 @export_range(0, 0.6, 0.01, "suffix:s") var doppelklick_sperre: float = 0.2
+## Change of the symbols in the preview from one hand card to the next.
+@export_range(0.0, 0.4, 0.01, "suffix:s") var vorschau_dauer: float = 0.11
+@export_group("Treffer und Rettung")
+## The crisis token on its way to the chosen hero.
+@export_range(0.05, 0.8, 0.01, "suffix:s") var krise_flug: float = 0.26
+## The light of a blow: size (1 is about one figure), length and shake of the table.
+@export_range(0.4, 2.0, 0.05) var treffer_groesse: float = 1.0
+@export_range(0.15, 0.8, 0.01, "suffix:s") var treffer_dauer: float = 0.34
+@export_range(0, 0.3, 0.01) var treffer_wackeln: float = 0.05
+## How long a beaten thug and a rescued civilian fly to their mission.
+@export_range(0.08, 0.6, 0.01, "suffix:s") var spur_dauer: float = 0.2
+@export_range(0.15, 0.9, 0.01, "suffix:s") var rettung_dauer: float = 0.34
 @export_group("Aktionsknöpfe")
 ## How far a button comes out below the pointer, and while its targets are open.
 @export_range(0, 20, 0.5, "suffix:px") var knopf_anheben: float = 11.0

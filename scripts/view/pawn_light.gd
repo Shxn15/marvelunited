@@ -27,14 +27,28 @@ func _init() -> void:
 func turn(p_on: bool, held := false) -> void:
 	if p_on == on and held == _held:
 		return
-	var goal: float = 0.0 if not p_on else studio_profile.greif_leuchten * (0.6 if held else 1.0)
 	_ring.visible = p_on and not held
 	on = p_on
 	_held = held
+	_ink.set_shader_parameter("tint", TINT)
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_method(_shine, _amount, goal, FADE)
+	_tween.tween_method(_shine, _amount, _goal(), FADE)
+
+
+## A blow in this colour, then what was before.
+func flash(tint: Color) -> void:
+	if _tween != null and _tween.is_valid():
+		_tween.kill()
+	_ink.set_shader_parameter("tint", tint)
+	_tween = create_tween()
+	_tween.tween_method(_shine, 2.6, _goal(), 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween.tween_callback(func() -> void: _ink.set_shader_parameter("tint", TINT))
+
+
+func _goal() -> float:
+	return 0.0 if not on else studio_profile.greif_leuchten * (0.6 if _held else 1.0)
 
 
 func _shine(amount: float) -> void:

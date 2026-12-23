@@ -43,6 +43,9 @@ const PLAN_SLAM := "plan_slam"
 const TABLE_LIGHT := "table_light"
 const TABLE_LIFE := "table_life"
 const ACTION_BUTTONS := "action_buttons"
+const HOLO_HIT := "holo_hit"
+const CRISIS_STAGE := "crisis_stage"
+const READABLE_LOG := "readable_log"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -67,6 +70,12 @@ const FEEL := [
 		"hint": "Sofort weiterklicken, die letzte Animation läuft dabei zu Ende."},
 	{"key": ACTION_BUTTONS, "label": "Aktionsknöpfe mit Gefühl",
 		"hint": "Sie heben sich, federn beim Klick, zeigen ihre Ziele und klappen die Auswahl aus."},
+	{"key": HOLO_HIT, "label": "Treffer aus Licht",
+		"hint": "Schmaler Lichtschlag statt Rauch. Besiegte und Gerettete ziehen eine Lichtspur zur Mission."},
+	{"key": CRISIS_STAGE, "label": "Krisenmarker als Ereignis",
+		"hint": "Der Tisch wird dunkel, der Name des Angriffs steht riesig da. Ein Klick auf den Helden reicht."},
+	{"key": READABLE_LOG, "label": "Protokoll zum Mitlesen",
+		"hint": "Nach Zügen geordnet, mit Bildern und kurzen Sätzen. Das Neueste steht oben."},
 	{"key": PLAN_SLAM, "label": "Schurkenkarte mit Wucht",
 		"hint": "Sie schnellt aus dem Deck, dreht sich und schlägt dumpf auf."},
 	{"key": TABLE_LIGHT, "label": "Leuchtender Holo-Tisch",

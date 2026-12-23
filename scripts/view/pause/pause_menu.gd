@@ -6,6 +6,10 @@ extends Control
 const Kit := preload("res://scripts/view/stats/stats_kit.gd")
 const Layout := preload("res://scripts/view/selection_layout.gd")
 const BIG := Vector2(520, 78)
+## The dark band leans to the right; title and buttons follow its edge at the same distance.
+const LEAN := 0.25
+const FOOT := Vector2(80, 742)
+const ROOM := 52.0
 
 ## The match HUD (hud.gd).
 var hud: Node
@@ -32,10 +36,11 @@ func _build() -> void:
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_canvas = Layout.make_canvas(self)
+	_canvas.add_child(Band.new())
 	var game: GameController = hud.game
-	var head := Kit.label(_canvas, "PAUSE", Rect2(80, 70, 500, 96), 88, Kit.WHITE, Kit.Draft.title)
+	var head := Kit.label(_canvas, "PAUSE", Rect2(_left(118), 70, 500, 96), 88, Kit.WHITE, Kit.Draft.title)
 	_entries.append(head)
-	var sub := Kit.body(_canvas, "Partie gegen %s · Spielzeit %s" % [game.villain.name, MatchStats.clock(int(game.elapsed_ms() / 1000.0))], Rect2(84, 166, 560, 26), 16)
+	var sub := Kit.body(_canvas, "Partie gegen %s · Spielzeit %s" % [game.villain.name, MatchStats.clock(int(game.elapsed_ms() / 1000.0))], Rect2(_left(118) + 4, 166, 560, 26), 16)
 	_entries.append(sub)
 	var items := [
 		["WEITERSPIELEN", "Zurück an den Spieltisch (Esc)", "speed", "gold", close],
@@ -54,7 +59,8 @@ func _build() -> void:
 	var top := 196.0 if items.size() > 7 else 214.0
 	for i in items.size():
 		var e: Array = items[i]
-		var b := _big_button(Rect2(80, top + i * step, BIG.x, BIG.y), e[0], e[1], e[2], e[3])
+		var y := top + i * step
+		var b := _big_button(Rect2(_left(y), y, BIG.x, BIG.y), e[0], e[1], e[2], e[3])
 		b.name = str(e[0]).replace(" ", "").replace("Ü", "UE").capitalize().replace(" ", "")
 		b.pressed.connect(e[4])
 		_entries.append(b)
@@ -62,6 +68,11 @@ func _build() -> void:
 	_toast = Kit.label(_canvas, "", Rect2(80, 856, 900, 32), 18, Kit.GOLD)
 	_present()
 	(_entries[2] as Button).grab_focus.call_deferred()
+
+
+## Where a button at this height begins.
+static func _left(y: float) -> float:
+	return roundf(FOOT.x + (FOOT.y - y) * LEAN)
 
 
 func _big_button(rect: Rect2, title: String, subtitle: String, icon: String, style: String) -> Button:
@@ -223,14 +234,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			close()
 
 
-## Dark wash over the table with the gold slashes of the menu on the left.
+## Dark wash over the table.
 class Shade extends Control:
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.03, 0.08, 0.74))
-		var w := size.x * 0.46
-		var band := PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w - 220, size.y), Vector2(0, size.y)])
-		draw_colored_polygon(band, Color("#040e1ecc"))
-		draw_line(Vector2(w, 0), Vector2(w - 220, size.y), Color(Kit.GOLD, 0.55), 3.0, true)
+
+
+## The darker band behind the buttons with its gold edge, in the measure of the canvas and
+## beyond it on screens of another shape.
+class Band extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var edge := func(y: float) -> Vector2: return Vector2(FOOT.x + BIG.x + ROOM + (FOOT.y + BIG.y * 0.5 - y) * LEAN, y)
+		draw_colored_polygon(PackedVector2Array([Vector2(-3000, -900), edge.call(-900.0), edge.call(1800.0), Vector2(-3000, 1800)]), Color("#040e1ecc"))
+		draw_line(edge.call(-900.0), edge.call(1800.0), Color(Kit.GOLD, 0.55), 3.0, true)

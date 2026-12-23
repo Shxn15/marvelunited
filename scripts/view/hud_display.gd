@@ -39,7 +39,8 @@ func _end_button(action: Dictionary) -> void:
 	else:
 		btn.text = "ZUG BEENDEN"
 		HudSkin.picture(btn,HudSkin.art("continue"),Rect2(148,11,21,21))
-	btn.pressed.connect(_end_turn.bind(action))
+	TapFeel.give(btn, Vector2(-9, 0), 1.35)
+	btn.pressed.connect(_end_turn.bind(action, btn))
 	_end_actions.add_child(btn)
 
 
@@ -55,6 +56,7 @@ func _undo_button() -> void:
 	var reason := TurnUndo.blocked_reason(game)
 	btn.disabled = not reason.is_empty()
 	btn.tooltip_text = "Letzte Aktion zurücknehmen (Strg+Z)" if reason.is_empty() else "Rückgängig nicht mehr möglich: " + reason
+	TapFeel.give(btn, Vector2(-7, 0))
 	btn.pressed.connect(undo_last)
 	_end_actions.add_child(btn)
 	_end_actions.move_child(btn,0)
@@ -69,9 +71,16 @@ func undo_last() -> void:
 	TurnUndo.undo(game)
 
 
-func _end_turn(action: Dictionary) -> void:
-	if WipSettings.enabled(WipSettings.END_WARNING) and EndTurnGuard.ask(self, game, action):
+func _end_turn(action: Dictionary, button: Button) -> void:
+	# The question may stay open while the buttons are built anew.
+	var go := _finish_turn.bind(action, button.get_instance_id())
+	if WipSettings.enabled(WipSettings.END_WARNING) and EndTurnGuard.ask(self, game, action, go):
 		return
+	go.call()
+
+
+func _finish_turn(action: Dictionary, button: int) -> void:
+	TapFeel.leave(instance_from_id(button) as Button, _root, Vector2(260, 0))
 	game.perform(action)
 
 
@@ -145,7 +154,7 @@ func refresh() -> void:
 	villain_deck.visible = not game.hunting()
 	villain_deck.queue_redraw()
 	hero_decks.queue_redraw()
-	_log.text = "\n".join(game.log_lines)
+	_refresh_log()
 	_refresh_villain()
 	_refresh_missions()
 	_refresh_turn()
@@ -258,6 +267,18 @@ func _refresh_turn() -> void:
 	_turn_info.visible = not _turn_info.text.is_empty()
 
 
+## The log as sentences, or (WIP off) the lines of the rules. The sentences only while they are
+## on show.
+func _refresh_log() -> void:
+	var readable := WipSettings.enabled(WipSettings.READABLE_LOG)
+	log_view.visible = readable
+	_log.visible = not readable
+	if not readable:
+		_log.text = "\n".join(game.log_lines)
+	elif _log_panel.visible:
+		log_view.present(game)
+
+
 func _refresh_actions_and_hand() -> void:
 	hand_view.set_comic(WipSettings.enabled(WipSettings.FAN))
 	hand_view.set_feel(WipSettings.enabled(WipSettings.CARD_FEEL))
@@ -265,6 +286,7 @@ func _refresh_actions_and_hand() -> void:
 	_clear(_end_actions)
 	dock.refresh()
 	var tailored := decision.present(game)
+	tailored = crisis_stage.present(game) or tailored
 	var new_choice := not _decision.visible
 	_decision.visible = not game.pending.is_empty() and not game.waiting
 	_prompt.text = ""
@@ -327,6 +349,7 @@ func _refresh_actions_and_hand() -> void:
 				HudSkin.button(swap, "btn_paper", 16, HudSkin.INK)
 				swap.text = "ORT AUSTAUSCHEN"
 				swap.tooltip_text = game.locations[a.index].end_of_turn_text
+				TapFeel.give(swap, Vector2(-7, 0))
 				swap.pressed.connect(game.perform.bind(a))
 				_end_actions.add_child(swap)
 		_undo_button()

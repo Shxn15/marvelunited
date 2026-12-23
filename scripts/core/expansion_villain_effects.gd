@@ -26,7 +26,7 @@ static func choose(g: GameController, targets: Array, amount: int, crisis := fal
 			g.add_crisis(h, amount)
 		else:
 			g.damage_hero(h, amount)
-	g.ask(prompt, choices, apply, null, "hero")
+	g.ask(prompt, choices, apply, null, "hero", {"crisis":amount} if crisis else {})
 
 
 static func damage(g: GameController, targets: Array, amount: int) -> void:

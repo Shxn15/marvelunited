@@ -5,8 +5,8 @@ extends RefCounted
 
 
 ## Opens the question and returns true when something is left; the turn then ends
-## only on "ZUG BEENDEN". Returns false when nothing is left (end at once).
-static func ask(parent: Node, game: GameController, action: Dictionary) -> bool:
+## only on "ZUG BEENDEN" (with `go` instead of the action itself, if given). Returns false when nothing is left (end at once).
+static func ask(parent: Node, game: GameController, action: Dictionary, go := Callable()) -> bool:
 	var left := TargetHints.unused(game)
 	if left.is_empty() or parent.has_node("EndTurnWarning"):
 		return not left.is_empty()
@@ -26,7 +26,10 @@ static func ask(parent: Node, game: GameController, action: Dictionary) -> bool:
 	parent.add_child(dialog)
 	dialog.confirmed.connect(func() -> void:
 		dialog.queue_free()
-		game.perform(action))
+		if go.is_valid():
+			go.call()
+		else:
+			game.perform(action))
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
 	return true

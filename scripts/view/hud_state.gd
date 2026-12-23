@@ -63,6 +63,7 @@ var laying_out := false
 var training_room: TrainingRoom
 var dock: ActionDock
 var banner: TurnBanner
+var crisis_stage: CrisisStage
 var _right: PanelContainer
 var _summary: Button
 var _counts: Array[Label] = []
@@ -80,6 +81,7 @@ var _decks := {}
 var _root: Control
 var _log_panel: PanelContainer
 var _log: RichTextLabel
+var log_view: LogView
 var _log_button: Button
 var _villain_info: RichTextLabel
 var _health: HBoxContainer

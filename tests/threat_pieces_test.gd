@@ -150,7 +150,10 @@ func _drops() -> Array:
 	return board.get_children().filter(func(n: Node) -> bool: return n is SymbolDrop and not n.is_queued_for_deletion())
 
 
+## The blow is one of light, the glitter of a single symbol is still drawn.
 func _impacts(kind: ComicImpact.Kind) -> Array:
+	if kind == ComicImpact.Kind.STRIKE:
+		return board.get_children().filter(func(n: Node) -> bool: return n is HoloHit and not n.is_queued_for_deletion())
 	return hud._root.get_children().filter(func(n: Node) -> bool: return n is ComicImpact and n.kind == kind and not n.is_queued_for_deletion())
 
 

@@ -160,8 +160,13 @@ func _check_discard_stage() -> void:
 		g.resolve_choice(0)
 	await process_frame
 	assert(not stage.visible)
-	# The comic strike names the damage; the hint names a coming K.O.
+	# The strike names the damage, in light or in ink; the hint names a coming K.O.
 	main.playback._hero_hit(hero, 2)
+	var lights := board.get_children().filter(func(node: Node) -> bool: return node is HoloHit)
+	assert(lights.size() == 1 and lights[0].damage_text == "−2")
+	WipSettings.set_enabled(WipSettings.HOLO_HIT, false)
+	main.playback._hero_hit(hero, 2)
+	WipSettings.set_enabled(WipSettings.HOLO_HIT, true)
 	var hits := hud._root.get_children().filter(func(node: Node) -> bool: return node is ComicImpact)
 	assert(hits.size() == 1 and hits[0].damage_text == "−2" and hits[0].show_damage)
 	var fresh: HeroState = g.heroes.filter(func(h: HeroState) -> bool: return not h.ko and h.hand.size() > 0).front()

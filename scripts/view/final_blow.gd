@@ -29,7 +29,7 @@ var _far := Vector3.ZERO
 var _home: Vector3
 var _reach: Vector3
 var _turn: Basis
-var _impact: ComicImpact
+var _impact: Node
 var _hit := false
 var _loose := false
 var _last := 0.0
@@ -158,6 +158,9 @@ func _strike() -> void:
 	if session != null:
 		session.sound("bam", 3.0, 0.7)
 	_stage.board.lens.shake(0.32)
+	if HoloMoves.on():
+		_impact = HoloMoves.blow(_stage, _from + Vector3.UP * 0.83 * _pawn.scale.y, _from.y + 0.04, 2.0, "−%d" % _cue.amount, _pawn)
+		return
 	_impact = ComicImpact.play(_stage.hud._root, _stage.board.camera, _from + Vector3.UP * 0.83 * _pawn.scale.y,
 		ComicImpact.Kind.STRIKE, 1.75, TableStyle.GOLD)
 	_impact.show_damage = true

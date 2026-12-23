@@ -79,6 +79,9 @@ func setup() -> void:
 	_root.add_child(flights)
 	decision = DecisionPanel.new()
 	_root.add_child(decision)
+	crisis_stage = CrisisStage.new()
+	_root.add_child(crisis_stage)
+	crisis_stage.build()
 	exchange = StoryExchange.new()
 	_root.add_child(exchange)
 	exchange.build(game, story_bar, hand_view)
@@ -127,12 +130,14 @@ func _build_storyline() -> void:
 	_plot = story_bar.plot
 	_summary = story_bar.log_button
 	_summary.toggled.connect(_toggle_summary)
+	TapFeel.give(_summary, Vector2(0, 3))
 	_settings_button = story_bar.settings
 	_settings_button.pressed.connect(open_pause)
 
 
 func _toggle_summary(on: bool) -> void:
 	_log_panel.visible = on
+	_refresh_log()
 	if on:
 		_log_panel.pivot_offset = Vector2(_log_panel.size.x, 0)
 		preload("res://scripts/view/match_ui.gd").reveal(_log_panel)
@@ -322,6 +327,8 @@ func _build_log() -> void:
 	_log_panel.offset_right = -12
 	_log_panel.offset_top = TOP_H + 6
 	_log_panel.visible = false
+	# At the end of the text the wheel must not reach the camera.
+	_log_panel.add_to_group("camera_wheel_block")
 	_root.add_child(_log_panel)
 	var v := VBoxContainer.new()
 	_log_panel.add_child(v)
@@ -337,6 +344,8 @@ func _build_log() -> void:
 	_log.add_theme_font_size_override("bold_font_size", 16)
 	v.add_child(_log)
 	HudSkin.scrollbar(_log.get_v_scroll_bar())
+	log_view = LogView.new()
+	v.add_child(log_view)
 
 
 func _build_tooltip() -> void:

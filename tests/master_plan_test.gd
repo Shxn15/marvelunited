@@ -250,6 +250,8 @@ func _impact() -> void:
 	board._process(0.5)
 	var camera := board.camera.global_transform
 	var seen := []
+	# The blow in ink and smoke; holo_hit_test looks at the one in light.
+	WipSettings.set_enabled(WipSettings.HOLO_HIT, false)
 	game.perform({"kind":"attack_thug","slot":0})
 	for frame in 200:
 		await process_frame
@@ -259,6 +261,7 @@ func _impact() -> void:
 				seen.append(child.kind)
 		if not game.waiting and not game.flow_open:
 			break
+	WipSettings.set_enabled(WipSettings.HOLO_HIT, true)
 	assert(seen.has(ComicImpact.Kind.STRIKE) and seen.has(ComicImpact.Kind.LAND))
 	await create_timer(0.70).timeout
 	assert(not hud._root.get_children().any(func(node): return node is ComicImpact))

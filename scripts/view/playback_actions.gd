@@ -78,9 +78,10 @@ func _rescue(e: Dictionary, dest: MeshInstance3D = null) -> void:
 			0.07,Color.WHITE,MissionDashboard.TOKENS[Sym.CIVILIAN])
 	_lift_off(e)
 	_beat(e.location)
-	var fx := MissionEffects.attach(hud._root,board.camera)
-	var flight := fx.rescue(flyer,dest)
-	flight.parallel().tween_callback(_note.bind(e,"landed")).set_delay(MissionEffects.LAND)
+	var light := HoloMoves.on()
+	var fx: MissionEffects = null if light else MissionEffects.attach(hud._root,board.camera)
+	var flight := HoloMoves.rescue(self,flyer,dest) if light else fx.rescue(flyer,dest)
+	flight.parallel().tween_callback(_note.bind(e,"landed")).set_delay(HoloMoves.rescue_time() if light else MissionEffects.LAND)
 	# The rules already compacted the row. Let the neighbours slide into
 	# the vacated space only after the civilian has lifted off the board.
 	# While the game goes on, they stay where they are aimed at (LocationView.vacate()).
@@ -93,7 +94,8 @@ func _rescue(e: Dictionary, dest: MeshInstance3D = null) -> void:
 		flight.parallel().tween_property(other,"position",home,0.17).set_delay(0.13).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _play(flight, e)
 	flyer.queue_free()
-	fx.queue_free()
+	if fx != null:
+		fx.queue_free()
 
 
 func _fly_token(e: Dictionary, card: Node3D, dest: MeshInstance3D) -> void:
@@ -113,7 +115,11 @@ func _fly_token(e: Dictionary, card: Node3D, dest: MeshInstance3D) -> void:
 	var final_size: float = dest.mesh.size.x / side
 	var fly := create_tween()
 	var comic: bool = e.token == Sym.THUG
-	if comic:
+	var light := HoloMoves.on()
+	if light:
+		fly.kill()
+		fly = HoloMoves.drive(self,flyer,start,dest,comic)
+	elif comic:
 		# Hard cut from the launch to a vertical, accelerating meteor drop.
 		flyer.scale = Vector3.ONE * final_size
 		flyer.global_position = end + Vector3.UP * 5.0
@@ -128,9 +134,12 @@ func _fly_token(e: Dictionary, card: Node3D, dest: MeshInstance3D) -> void:
 	flyer.queue_free()
 	board._core.stamp(dest, true)
 	_note(e, "landed")
+	if light:
+		HoloMoves.arrive(self,dest,false)
 	if comic:
 		var original_y := card.position.y
-		ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.LAND,1.08,TableStyle.GOLD)
+		if not light:
+			ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.LAND,1.08,TableStyle.GOLD)
 		var recoil := create_tween()
 		recoil.tween_property(card,"position:y",original_y-0.065,0.035).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		recoil.tween_property(card,"position:y",original_y,0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -181,13 +190,12 @@ func _strike(e: Dictionary) -> void:
 	var swing := TableStrike.new()
 	var strike := create_tween()
 	var tears: bool = on_card and e.cleared and WipSettings.enabled(WipSettings.THREAT_TEAR)
+	var light := HoloMoves.on()
 	swing.approach(strike, hero, loc, start, 0.83)
-	strike.tween_callback(func():
+	strike.tween_callback(func() -> void:
 		_punch()
-		var hit := ComicImpact.play(hud._root,board.camera,start,ComicImpact.Kind.STRIKE,
-			1.12 if on_card else 1.58,Color("#ffb527"))
+		_impact(start, 1.05 if on_card else 0.95, 1.12 if on_card else 1.58, Color("#ffb527"), "−1" if on_card else "")
 		if on_card:
-			hit.show_damage = true
 			loc._life.text = str(e.health)
 			loc._life.modulate = Color("#ff8e69")
 			_note(e, "landed")
@@ -202,6 +210,8 @@ func _strike(e: Dictionary) -> void:
 		strike.parallel().tween_property(life,"scale",original,0.17).from(original*1.52).set_delay(0.06).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if tears:
 			strike.parallel().tween_callback(_tear.bind(loc)).set_delay(0.08)
+	elif light:
+		HoloMoves.throw_up(strike,flyer,flyer.global_position)
 	else:
 		strike.tween_property(flyer,"global_position",start+Vector3.UP*7.0,0.17).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		strike.parallel().tween_property(flyer,"rotation:z",-0.65,0.17)
@@ -257,7 +267,7 @@ func _heroic_drop(e: Dictionary) -> void:
 		# The last symbol is the blow that tears the card.
 		if not skipping:
 			_punch()
-			ComicImpact.play(hud._root,board.camera,end,ComicImpact.Kind.STRIKE,1.5,TableStyle.GOLD)
+			_impact(end, 1.2, 1.5, TableStyle.GOLD)
 		await _delay(0.08, e)
 		_tear(loc)
 	else:
@@ -288,7 +298,7 @@ func _drop_piece(e: Dictionary, loc: LocationView, field: int) -> void:
 		loc.jolt(field)
 		if e.cleared:
 			_punch()
-			ComicImpact.play(hud._root, board.camera, at, ComicImpact.Kind.STRIKE, 1.7, color)
+			_impact(at, 1.2, 1.7, color)
 		else:
 			loc.glint(field)
 			ComicImpact.play(hud._root, board.camera, at, ComicImpact.Kind.GLINT, 0.74, color)
@@ -346,10 +356,7 @@ func _attack_target(e: Dictionary, tile: LocationView, target: Node3D, at: Vecto
 		if skipping:
 			return
 		_punch()
-		var hit := ComicImpact.play(hud._root, board.camera, at, ComicImpact.Kind.STRIKE, 1.35, TableStyle.GOLD)
-		if enemy:
-			hit.show_damage = true
-			hit.damage_text = "−%d" % e.amount)
+		_impact(at, 1.25 if enemy else 1.0, 1.35, TableStyle.GOLD, "−%d" % e.amount if enemy else "", target as Puck))
 	swing.recoil(strike, target, 0.35 if enemy else 0.16)
 	swing.recover(strike)
 	await _play(strike, e)

@@ -216,8 +216,22 @@ func _draw() -> void:
 	if card.has_special() and _expanded < 0.65:
 		draw_texture_rect(ActionArt.ICONS.special,Rect2(0,0,37,37),false)
 	if hovering and interactive:
-		draw_style_box(TableStyle.skin("ruby" if danger else "blue",0),Rect2(18,-34,size.x-36,37))
-		draw_string(TableStyle.display_font,Vector2(18,-11),_hint.to_upper(),HORIZONTAL_ALIGNMENT_CENTER,size.x-36,16,Color.WHITE)
+		_draw_hint()
+
+
+## What a click does, on a plate above the card. The plate keeps the shape of its picture.
+func _draw_hint() -> void:
+	var plate := HudSkin.art("btn_primary_normal" if danger else "btn_paper_normal")
+	var wide := size.x - 44.0
+	var box := Rect2(22, 0, wide, wide * plate.get_height() / plate.get_width())
+	box.position.y = -box.size.y - 5.0 + 14.0 * (1.0 - _expanded)
+	var ink := Color(1, 1, 1, smoothstep(0.1, 0.6, _expanded))
+	draw_texture_rect(plate, box, false, ink)
+	var text := _hint.to_upper()
+	var fs := TableStyle.fit(text, HudSkin.heading, 18, wide - 30.0)
+	var base := box.get_center().y - 1.5 + (HudSkin.heading.get_ascent(fs) - HudSkin.heading.get_descent(fs)) * 0.5
+	draw_string(HudSkin.heading, Vector2(box.position.x, base), text, HORIZONTAL_ALIGNMENT_CENTER, wide, fs,
+		Color(HudSkin.PAPER if danger else HudSkin.INK, ink.a))
 
 
 ## The print without card feel: a framed picture with its action strip.

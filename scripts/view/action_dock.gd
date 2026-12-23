@@ -23,6 +23,7 @@ var _icons := {}
 var _preview_rows: Array[Control] = []
 var _clicks := ClickGuard.new()
 var feel: ActionFeel
+var _change: PreviewFeel
 var _aiming := false
 var _pointer := Vector2.INF
 
@@ -71,6 +72,7 @@ func build(controller: GameController) -> void:
 		_flyout.add_child(_choices)
 	_flyout.hide()
 	feel = ActionFeel.new(self)
+	_change = PreviewFeel.new(self, _rows.position)
 
 
 func _input(event: InputEvent) -> void:
@@ -80,6 +82,8 @@ func _input(event: InputEvent) -> void:
 
 func refresh() -> void:
 	clear_choices()
+	_change.forget(_preview_rows)
+	_preview_rows.clear()
 	for parent in [_head,_rows]:
 		for child in parent.get_children():
 			parent.remove_child(child)
@@ -184,8 +188,11 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 ## WIP hand preview: the symbols a hovered hand card would give (own and shared) as
 ## read-only rows below the hero ribbon; symbols without a target are locked.
 func show_preview(preview: Dictionary) -> void:
+	if feel.active:
+		_change.leave(_preview_rows)
 	for row in _preview_rows:
-		if is_instance_valid(row):
+		if is_instance_valid(row) and row.get_parent() == _rows:
+			_rows.remove_child(row)
 			row.queue_free()
 	_preview_rows.clear()
 	var choosing := visible and game.phase == GameController.Phase.HERO_PLAY
@@ -203,13 +210,18 @@ func show_preview(preview: Dictionary) -> void:
 		_preview_row("special", card.name, 1, 0, "special" in usable)
 	if preview.ignore_one:
 		var note := HudSkin.label(_rows, "ULTRON VIRUS · 1 SYMBOL ENTFÄLLT", Rect2(0,0,236,24), 16, TableStyle.GOLD)
+		note.name = "Preview_note"
 		note.custom_minimum_size = Vector2(236,24)
 		_preview_rows.append(note)
+	if feel.active:
+		for i in _preview_rows.size():
+			_change.enter(_preview_rows[i], i)
 
 
 func _preview_row(sym: String, title: String, total: int, shared: int, legal: bool) -> void:
 	var btn := PreviewButton.new()
 	btn.name = "Preview_" + sym
+	btn.set_meta("total", total)
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.custom_minimum_size = Vector2(236,50)
@@ -223,6 +235,7 @@ func _preview_row(sym: String, title: String, total: int, shared: int, legal: bo
 		HudSkin.label(btn,"%d GETEILT" % shared,Rect2(70,29,110,16),13,TableStyle.GOLD)
 	if legal:
 		var count := HudSkin.label(btn,"×%d" % total,Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
+		count.name = "Count"
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
 		icon.modulate.a = 0.56

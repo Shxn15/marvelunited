@@ -111,7 +111,7 @@ func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 			var options := []
 			for h: HeroState in here:
 				options.append({"label":h.name, "value":h})
-			g.ask("Blob · Wer erleidet 1 Schaden und erhält 1 Krise?", options, hit, null, "hero")
+			g.ask("Blob · Wer erleidet 1 Schaden und erhält 1 Krise?", options, hit, null, "hero", {"crisis":1})
 		"mastermind":
 			for i in [loc.index] + g.neighbors(loc.index):
 				for h: HeroState in Rules.present(g, i):

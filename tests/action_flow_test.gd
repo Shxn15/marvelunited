@@ -68,11 +68,11 @@ func _watch() -> void:
 		await process_frame
 		var strikes := false
 		var rescues := false
-		for fx in hud._root.get_children():
-			if fx is ComicImpact and fx.kind == ComicImpact.Kind.STRIKE:
+		for fx in board.get_children():
+			if fx is HoloHit and fx.power > 0.9:
 				blows[fx.get_instance_id()] = true
 				strikes = true
-			if fx is MissionEffects and fx.flyer != null:
+			if _leads_home(fx):
 				flights[fx.get_instance_id()] = true
 				rescues = true
 		_both = _both or (strikes and rescues)
@@ -81,6 +81,11 @@ func _watch() -> void:
 			_rescues = flights.size()
 			return
 	assert(false, "The animations do not come to an end.")
+
+
+## The light of a rescued civilian on the way to the mission.
+func _leads_home(fx: Node) -> bool:
+	return fx is LightTrail and fx._ink.get_shader_parameter("tint") == HoloHit.ICE
 
 
 ## Everything the table shows of the rules.
@@ -244,8 +249,8 @@ func _check_chain() -> void:
 		nearest = minf(nearest, pawn.position.distance_to(board.location_position(middle)))
 		if is_instance_valid(ghost) and ghost.get_child(0).visible:
 			assert(pawn.position.distance_to(board.location_position(goal)) > 4.0, "The hero left before the blow.")
-		for fx in hud._root.get_children():
-			if fx is MissionEffects and fx.flyer != null and rescued_from < 0.0:
+		for fx in board.get_children():
+			if _leads_home(fx) and rescued_from < 0.0:
 				rescued_from = pawn.position.distance_to(board.location_position(goal))
 		if not g.flow_open:
 			break

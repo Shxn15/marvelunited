@@ -239,6 +239,14 @@ func set_lit(on: bool) -> void:
 	_light.turn(on, held)
 
 
+## The figure is hit: light of this colour runs over it for a moment.
+func flash(tint: Color) -> void:
+	if _light == null:
+		_light = PawnLight.new()
+		add_child(_light)
+	_light.flash(tint)
+
+
 func is_lit() -> bool:
 	return _light != null and _light.on
 

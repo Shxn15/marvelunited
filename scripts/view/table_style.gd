@@ -8,6 +8,7 @@ static var _agency: FontFile = _custom_font()
 static var display_font: Font = _agency if _agency else _condensed("OpenSans-ExtraBoldItalic", 0.84)
 static var name_font: Font = _agency if _agency else _condensed("OpenSans-ExtraBold", 0.78)
 static var body_font: Font = _agency if _agency else _font("OpenSans-Semibold")
+static var _plain: FontVariation
 const SKINS := {
 	"ruby": preload("res://assets/gui/ruby.svg"),
 	"ice": preload("res://assets/gui/ice.svg"),
@@ -200,6 +201,16 @@ static func fit(text: String, font: Font, fs: int, width: float) -> int:
 	while fs > 11 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x > width:
 		fs -= 1
 	return fs
+
+
+## The body font without its pair distances. A few of them are broken and tear words such as
+## "Wähle" or "anschließend" apart.
+static func plain_font() -> Font:
+	if _plain == null:
+		_plain = FontVariation.new()
+		_plain.base_font = body_font
+		_plain.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("kern"): 0}
+	return _plain
 
 
 static func title(text: String, size: int, color := PAPER) -> Label:

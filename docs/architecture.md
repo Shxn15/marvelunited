@@ -216,6 +216,23 @@ shake and answer (`BoardView.strike()`); strengths are in the group "Zugbanner".
 picture (visual `offset_transform`) and keeps the movement per symbol, because the dock rebuilds
 its buttons after every action. `ActionDock.aimed` names what the button or target below the
 pointer could do, and `aim_marks.gd` lights that up on the table. Strengths: group "Aktionsknöpfe".
+`tap_feel.gd` gives single HUD buttons (Zug beenden, Rückgängig, Protokoll) the same feel, and
+`preview_feel.gd` changes the symbols of the hand preview over from card to card.
+
+`HOLO_HIT` shows blows and rescues in light (`scripts/view/holo/`): `holo_hit.gd` is one blow (cut,
+ring below the figures, damage beside them), `light_trail.gd` the light behind a flying marker, and
+`holo_moves.gd` joins both to the playback. Switched off, `ComicImpact` and `MissionEffects` draw
+them in ink and smoke as before. Strengths: group "Treffer und Rettung". A shader here must never
+raise a number below 0 to a power: the result is no number, and the bloom turns it into a white ball.
+`CRISIS_STAGE` shows the choice of who takes a crisis token as an event (`crisis_stage.gd`): the rules
+name the number of tokens in the context of the choice (`{"crisis": n}`), and any choice of a hero with
+it gets the dark stage instead of the window. The answer reaches the rules at once; the token that flies
+to the hero is only a picture.
+`READABLE_LOG` rewrites the log for players (`scripts/view/log/`): `match_log.gd` turns the lines of the
+rules into turns with short sentences, `log_view.gd` shows them, newest turn on top, and builds only
+what changed. The lines of the rules stay as they are; a new wording there needs a pattern in
+`match_log.gd`, otherwise the line is shown cleaned up.
+
 A new match lays out its table in sight (`TableSetup`, started by `main.gd`). The rules have
 dealt it already and wait with their first cue; the set-up only lifts the finished pieces off
 their places and brings them back exactly there. Turn banner (`TurnBanner.parked`) and

@@ -238,15 +238,24 @@ func _unmark_overflow(changed: Array) -> void:
 			glow.material_override.set_shader_parameter("tint", entry[2])
 
 
-## WIP discard mode: a short comic strike on the hit hero's figure.
+## A blow at a place on the table: in light (WIP "Treffer aus Licht", `power`) or as before in
+## ink and smoke (`reach`, `color`). `figure` is who is hit, `text` the damage beside it.
+func _impact(at: Vector3, power: float, reach: float, color: Color, text := "", figure: Puck = null, tint := HoloHit.BLUE) -> void:
+	if HoloMoves.on():
+		var foot := figure.global_position.y + 0.04 if figure != null else at.y + 0.02
+		HoloMoves.blow(self, at, foot, power, text, figure, tint)
+		return
+	var hit := ComicImpact.play(hud._root, board.camera, at, ComicImpact.Kind.STRIKE, reach, color)
+	hit.show_damage = not text.is_empty()
+	hit.damage_text = text
+
+
+## WIP discard mode: a short strike on the hit hero's figure.
 func _hero_hit(hero: HeroState, amount: int) -> void:
 	if hero.index >= board.hero_pucks.size():
 		return
 	var puck: Puck = board.hero_pucks[hero.index]
-	var hit := ComicImpact.play(hud._root,board.camera,puck.global_position+Vector3.UP*0.74,
-		ComicImpact.Kind.STRIKE,1.1,hero.color)
-	hit.show_damage = true
-	hit.damage_text = "−%d" % amount
+	_impact(puck.global_position+Vector3.UP*0.74, 1.0, 1.1, hero.color, "−%d" % amount, puck, HoloHit.RED)
 
 
 ## WIP discard mode: name the K.O. when the damage takes the last hand card. While
