@@ -34,6 +34,7 @@ var _caption := _type(8)
 var _title_scale := Vector2.ONE
 var _title_width := 0.0
 var _role_width := 0.0
+var _role_scale := Vector2.ONE
 var _hint_panel: StyleBoxTexture
 var _age := 0.0
 var _out := 0.0
@@ -83,8 +84,36 @@ func prepare(id: String, title: String, hostile: bool) -> void:
 	var fit := minf(1.0, TITLE_WIDTH / maxf(width, 1.0))
 	_title_scale = Vector2(fit, minf(1.0, fit*1.35))
 	_title_width = width * fit
-	_role_width = _caption.get_string_size(_role, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+	_fit_role(TITLE_WIDTH * 2.0)
 	_portrait(id)
+
+
+func _fit_role(room: float) -> void:
+	var width := _caption.get_string_size(_role, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+	var fit := minf(1.0, room / maxf(width, 1.0))
+	_role_scale = Vector2(fit, minf(1.0, fit * 1.35))
+	_role_width = width * fit
+
+
+## The same banner as the headline of the end screen: a short result is written larger.
+func prepare_result(id: String, title: String, role: String, hostile: bool) -> void:
+	prepare(id, title, hostile)
+	_role = role.to_upper()
+	_fit_role(TITLE_WIDTH + 24.0)
+	var more := clampf(TITLE_WIDTH * 0.85 / maxf(_title_width, 1.0), 1.0, 1.34)
+	_title_scale *= Vector2(more, 1.0 + (more - 1.0) * 0.65)
+	_title_width *= more
+	_sheet.pivot_offset = Vector2(_sheet.size.x if villain else 0.0, _sheet.size.y * 0.5)
+
+
+## Keeps the headline at its place, `middle` in design units from the top; it never flies out.
+func pose_result(view: Vector2, elapsed: float, zoom: float, middle: float) -> void:
+	pose(view, elapsed, 0.0, true)
+	_held = false
+	# The flames end where the beaten villain's ring is, also on a wide screen.
+	_sheet.scale.x = (1.62 if villain else 1.34) * (1.0 + maxf(0.0, view.x / scale.x - 1600.0) / 2652.0)
+	position = Vector2(view.x * (1.0 - zoom) if villain else 0.0, view.y * 0.5 + (middle - 450.0) * scale.y)
+	scale *= zoom
 
 
 func _portrait(id: String) -> void:
@@ -98,18 +127,23 @@ func _portrait(id: String) -> void:
 		art = load(path)
 	var uv := Vector4(0.5, 0.5, 0.74, 0.74)
 	if art != null:
-		var crop: Vector2 = HudSkin.CROP.get(id, Vector2(0.5, 1.0))
-		var aspect := float(art.get_height()) / art.get_width()
-		var span := minf(minf(1.0, crop.y + 0.095), aspect)
-		var height := span / aspect
-		var cx := clampf(crop.x, span*0.5, 1.0-span*0.5)
-		uv = Vector4(cx, minf(1.0-height*0.5, height*0.5 + 0.044), span/1.81, height/1.81)
+		uv = face_crop(id, art)
 	else:
 		# Group turns, e.g. S.H.I.E.L.D., have no individual card back.
 		var sigil := "res://assets/gui/%s/sigil.svg" % id
 		art = load(sigil) if ResourceLoader.exists(sigil) else HudSkin.art("heroic_sticker")
 	_face.texture = art
 	_ring.set_shader_parameter("crop", uv)
+
+
+## Middle of the face and what the ring shows around it, as parts of the picture.
+static func face_crop(id: String, art: Texture2D) -> Vector4:
+	var crop: Vector2 = HudSkin.CROP.get(id, Vector2(0.5, 1.0))
+	var aspect := float(art.get_height()) / art.get_width()
+	var span := minf(minf(1.0, crop.y + 0.095), aspect)
+	var height := span / aspect
+	var cx := clampf(crop.x, span*0.5, 1.0-span*0.5)
+	return Vector4(cx, minf(1.0-height*0.5, height*0.5 + 0.044), span/1.81, height/1.81)
 
 
 func clear() -> void:
@@ -169,7 +203,7 @@ func _draw() -> void:
 	if beat >= (Strike.ROLE - 1 if steady else Strike.ROLE):
 		var zoom := Strike.swell(Strike.CAPTION_BEATS if steady else Strike.CAPTION, beat)
 		var loose := Strike.rattle(beat, 4.1)*0.7 + line
-		_word(_role, _caption, 38, Vector2.ONE*zoom, _role_width*zoom,
+		_word(_role, _caption, 38, _role_scale*zoom, _role_width*zoom,
 			x + _dir*loose.x, 56.0 + 29.0*(zoom-1.0) + loose.y, 1.0-leave)
 	if _held:
 		_hint()

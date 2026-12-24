@@ -276,3 +276,8 @@ extends Resource
 @export_range(0.05, 1.0, 0.01) var finale_zeitlupe: float = 0.15
 ## How close the camera comes: 0 stays, 0.8 fills the picture with the location.
 @export_range(0, 0.8, 0.02) var finale_kamera: float = 0.6
+@export_group("Spielende")
+## Length of the impact pictures before the end screen; 1 is half a second for a victory and
+## almost a second for a defeat.
+@export_range(0.5, 2.0, 0.05) var impact_dauer: float = 1.0
+@export_range(-40, 6, 1, "suffix:dB") var impact_lautstaerke: float = -1.0

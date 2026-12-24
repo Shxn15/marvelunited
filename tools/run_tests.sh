@@ -49,6 +49,7 @@ declare -A MARKERS=(
   [horsemen_ui_test]=HORSEMEN_UI_OK
   [effect_coverage_test]=EFFECT_COVERAGE_OK
   [end_bubble_test]=END_BUBBLE_OK
+  [end_screen_test]=END_SCREEN_OK
   [cleanup_modules_test]=CLEANUP_MODULES_OK
   [expansion_villain_ui_test]=EXPANSION_VILLAIN_UI_OK
   [expansion_villains_test]=EXPANSION_VILLAINS_OK

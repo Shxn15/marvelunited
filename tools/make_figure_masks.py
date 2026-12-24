@@ -33,9 +33,13 @@ EDGES = OUT.parent.parent.parent / "data" / "figure_edges.json"
 CRUMB = 0.004
 # Portraits whose backdrop has a colour of its own: what is left of it goes by colour.
 CLEAN = {
-    "ant_man", "black_panther", "blade", "captain_america", "cyclops", "daredevil", "ghost_spider", "groot", "hawkeye",
+    "ant_man", "blade", "captain_america", "cyclops", "daredevil", "groot", "hawkeye",
     "hulk", "iceman_first_class", "spider_ham", "taskmaster"}
 CLOSE = 17.0
+# A backdrop in one strong colour the figure has nowhere, as a point in it (parts of the picture):
+# there the colour alone tells what is figure.
+PLAIN = {"black_panther": (0.06, 0.06), "ghost_spider": (0.05, 0.12)}
+PLAIN_CLOSE = 20.0
 # Tight pictures cut from dashboards: they stay whole and fill the frame (HoloStand).
 WHOLE = {"stryfe", "sinister_six", "scarlet_witch_quicksilver__quicksilver", "scarlet_witch_quicksilver__scarlet_witch"}
 
@@ -56,11 +60,22 @@ def without_backdrop(picture: Image.Image, solid: np.ndarray) -> np.ndarray:
     return ndimage.binary_fill_holes(left)[:-1] & solid
 
 
+def on_plain(picture: Image.Image, spot: tuple[float, float]) -> np.ndarray:
+    lab = ndimage.gaussian_filter(np.asarray(picture.convert("LAB"), dtype=np.float32), (1.5, 1.5, 0))[:, :, 1:]
+    x, y = int(spot[0] * picture.width), int(spot[1] * picture.height)
+    colour = np.median(lab[max(0, y - 9):y + 10, max(0, x - 9):x + 10].reshape(-1, 2), axis=0)
+    backdrop = np.linalg.norm(lab - colour, axis=2) < PLAIN_CLOSE
+    solid = ndimage.binary_opening(~backdrop, iterations=3)
+    return ndimage.binary_closing(np.pad(solid, 8, mode="edge"), iterations=5)[8:-8, 8:-8]
+
+
 def cut(name: str, picture: Image.Image, session) -> Image.Image:
-    alpha = np.asarray(remove(picture, session=session, only_mask=True), dtype=np.float32) / 255.0
-    solid = alpha > 0.5
-    if name in CLEAN:
-        solid = without_backdrop(picture, solid)
+    if name in PLAIN:
+        solid = on_plain(picture, PLAIN[name])
+    else:
+        solid = np.asarray(remove(picture, session=session, only_mask=True), dtype=np.float32) / 255.0 > 0.5
+        if name in CLEAN:
+            solid = without_backdrop(picture, solid)
     for fill in (True, False):
         shape = solid if fill else ~solid
         parts, count = ndimage.label(shape)

@@ -33,6 +33,8 @@ const THREAT_TEAR := "threat_tear"
 const BAM_BLOW := "bam_blow"
 const OVERFLOW := "overflow_callout"
 const SUMMARY := "match_summary"
+const COMIC_END := "comic_end"
+const END_IMPACT := "end_impact"
 const FAN := "comic_hand"
 const ACTION_FLOW := "action_flow"
 const CARD_FEEL := "card_feel"
@@ -158,6 +160,10 @@ const FEATURES := [
 		"hint": "Die Karte reißt durch und fliegt vom Brett. Aus: Sie verschwindet einfach."},
 	{"key": FINAL_BLOW, "label": "Letzter Treffer in Zeitlupe",
 		"hint": "Die Kamera fährt heran, der Schurke fliegt vom Brett. Erst dann kommt der Endbildschirm."},
+	{"key": END_IMPACT, "label": "Impact-Bild am Spielende",
+		"hint": "Der Schurke knallt in Schwarz-Weiß ins Bild. Enthält helle Blitze, ein Klick überspringt es."},
+	{"key": COMIC_END, "label": "Endbildschirm im Comic-Stil",
+		"hint": "Sieg und Niederlage im Stil des Zugbanners. Aus: die drei Fenster von früher."},
 	{"key": OVERFLOW, "label": "Überlauf erklären",
 		"hint": "Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“."},
 	{"key": SUMMARY, "label": "Auswertung am Spielende",
