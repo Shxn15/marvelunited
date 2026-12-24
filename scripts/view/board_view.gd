@@ -263,6 +263,7 @@ func _build_environment() -> void:
 	_table = HoloTable.new()
 	_table.environment = e
 	add_child(_table)
+	add_child(FocusBlur.new(self))
 	for i in game.locations.size():
 		var a := _angle(i - 0.5)
 		var point := ring_point(a, false)

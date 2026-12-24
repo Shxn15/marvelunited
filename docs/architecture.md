@@ -107,6 +107,7 @@ scripts/view/            presentation: board, HUD, menus, animations
                          and which one is clicked (threat_fields.gd, data/threat_fields.json),
                          the flight with the stamp (symbol_drop.gd), the jump (card_twitch.gd)
   board_lens.gd          camera push and shake an animation adds to the player's own view
+  focus_blur.gd          WIP: depth of field in the close view, a layer between the table and the HUD
   shock_wave.gd          wave of a heavy impact over the table (BAM!, the villain's landing)
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
   choice/                WIP: questions answered with a click on the thing itself: choice_map.gd (which
