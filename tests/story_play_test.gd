@@ -128,18 +128,21 @@ func _check_landing() -> void:
 	var strip: StoryStrip = bar.cards.get_child(-1)
 	var beside: StoryStrip = bar.cards.get_child(-2)
 	board.lens.clear()
+	# A slow clock: one long frame of a busy machine must not skip the whole jump.
+	Engine.time_scale = 0.15
 	_fly(1.0)
 	assert(paper not in flights._flights.map(func(f: FlightLayer.Flight) -> CardPaper: return f.paper))
 	assert(strip.modulate.a == 1.0 and board.lens._jolt > 0.0 and board.lens._jolt < 0.1)
 	await process_frame
 	assert(not is_instance_valid(paper))
 	var jumped := 0.0
-	for i in 90:
+	for i in 600:
 		await process_frame
 		jumped = maxf(jumped, beside.position.distance_to(bar._place_of(beside)))
 		if i > 20 and jumped > 0.0 and beside.position == bar._place_of(beside):
 			break
-	assert(jumped > 2.0)
+	Engine.time_scale = 1.0
+	assert(jumped > 5.0)
 	for i in 20:
 		await process_frame
 	_at_rest()
