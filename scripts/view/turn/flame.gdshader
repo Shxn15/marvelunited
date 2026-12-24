@@ -9,6 +9,10 @@ uniform sampler2D album : source_color, filter_linear_mipmap;
 uniform float charge;
 uniform float tile;
 uniform float departure;
+// 1 on the end screen: the paint itself runs along, not only the light on it.
+uniform float wild = 0.0;
+
+float dice(float n) { return fract(sin(n * 91.7) * 4371.3); }
 
 float pulse(float d, float half_width) {
 	float x = d / half_width;
@@ -36,8 +40,8 @@ void fragment() {
 	float rim = smoothstep(0.10, 0.31, abs(y)) + smoothstep(0.62, 1.0, x);
 	float flow = x*20.0 - age*14.0;
 	float flutter = sin(flow + y*6.0) + 0.42*sin(1.9*flow - y*9.0);
-	float v = y + (villain ? 0.532 : 0.564) + rim*flutter*0.001;
-	u += rim*0.002*sin(flow*0.8 - y*8.0);
+	float v = y + (villain ? 0.532 : 0.564) + rim*flutter*(0.001 + 0.007*wild);
+	u += rim*(0.002 + 0.008*wild)*sin(flow*0.8 - y*8.0);
 	vec2 sheet = vec2(clamp(u, 0.0, 1.0), 0.5*(clamp(v, 0.01, 0.99) + (villain ? 1.0 : 0.0)));
 	vec4 ink = texture(TEXTURE, sheet);
 	float edge = 1.0-smoothstep(0.44, 0.49, abs(y));
@@ -81,6 +85,19 @@ void fragment() {
 	paint = mix(paint, fire.rgb*1.22, fire.a*wing*(0.05+charge*0.64));
 	float taper = 1.0-smoothstep(0.247,0.30,abs(y)+max(0.0,x-0.44)*0.49);
 	opacity *= mix(1.0, smoothstep(0.20,0.40,x)*taper, smoothstep(0.26,0.36,x));
+	if (wild > 0.0) {
+		// Brush strokes racing to the point.
+		float strokes = 0.0;
+		for (int k = 0; k < 2; k++) {
+			float lanes = 17.0 + 14.0*float(k);
+			float lane = floor((y/(1.0-0.62*x) + 1.0)*lanes);
+			float run = fract(x*0.9 - age*(0.85 + 0.75*dice(lane + 40.0*float(k))) + dice(lane*3.1 + float(k)));
+			float across = 1.0 - 2.0*abs(fract((y/(1.0-0.62*x) + 1.0)*lanes) - 0.5);
+			strokes = max(strokes, step(0.60, dice(lane*7.7 + float(k)*9.0)) * smoothstep(0.62, 0.97, run) * (1.0-smoothstep(0.97, 1.0, run)) * smoothstep(0.0, 0.7, across));
+		}
+		vec3 bright = villain ? vec3(1.0,0.86,0.62) : vec3(0.80,1.0,1.0);
+		paint = mix(paint, bright, strokes*0.62*wild);
+	}
 	vec3 shine = villain ? vec3(1.0,0.79,0.45) : vec3(0.64,0.94,1.0);
 	paint += shine*pulse(rail,0.014)*charge;
 	COLOR = vec4(paint*opacity + light*line*edge, opacity);

@@ -463,12 +463,8 @@ func _buttons(game: GameController) -> void:
 		menu.hide()
 	var peek := _button("BRETT ANSEHEN", Rect2(48, 808, 258, 58) if _comic else Rect2(40, 818, 230, 62), 18, "flat")
 	peek.tooltip_text = "Auswertung ausblenden, solange die Maustaste gedrückt ist"
-	peek.button_down.connect(func() -> void:
-		modulate.a = 0.08
-		_hide_hud(false))
-	peek.button_up.connect(func() -> void:
-		modulate.a = 1.0
-		_hide_hud(true))
+	peek.button_down.connect(_peek.bind(true))
+	peek.button_up.connect(_peek.bind(false))
 	if _comic and WipSettings.enabled(WipSettings.SUMMARY):
 		var details := _button("TEAMDETAILS", Rect2(318, 808, 214, 58), 18, "flat")
 		details.name = "TeamDetails"
@@ -477,6 +473,11 @@ func _buttons(game: GameController) -> void:
 	for b: Control in [peek, menu, next_button]:
 		Kit.appear(b, 0.5 if _comic else 1.0)
 	next_button.grab_focus.call_deferred()
+
+
+## In the comic style nothing but the table is left while the button is held.
+func _peek(on: bool) -> void:
+	modulate.a = 1.0 if not on else 0.0 if _comic else 0.08
 
 
 func _button(text: String, rect: Rect2, fs: int, style: String) -> Button:

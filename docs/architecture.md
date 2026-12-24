@@ -79,7 +79,9 @@ scripts/view/            presentation: board, HUD, menus, animations
   end/                   end of match screen: result, match stats, XP, records, achievements;
                          WIP: comic_end.gd lays a victory or defeat out in the style of the turn
                          banner, end_impact.gd plays the black and white pictures of the villain
-                         before it, drawn from his portrait (assets/figures/ink, data/villain_ink.json)
+                         before it, drawn from his portrait (assets/figures/ink, data/villain_ink.json),
+                         shattered_ring.gd breaks the picture of a beaten villain; the heroes' heads
+                         are found with data/figure_heads.json
   tutorial/              tutorial coach: stages each step with training commands, frames the HUD
   rules/                 rule book: chapters and terms (data/rules.json), villain rules, search
   glossary.gd            explains the rule-book terms found in card, threat and location texts
@@ -128,7 +130,7 @@ scripts/view/            presentation: board, HUD, menus, animations
 scripts/main.gd          wires selection, match, HUD and board
 tests/                   headless regression tests, replay digests, test bots, balance report
 tools/                   run_tests.sh, check_code.py, menu preview generator, check_card_symbols.py,
-                         make_figure_masks.py (outline of a new hero or villain for the holo stand) and
+                         make_figure_masks.py (outline and head of a new hero or villain) and
                          make_figure_stand.py (model and baked light of that stand, needs Blender's bpy),
                          make_villain_ink.py (inks a new villain for the impact pictures)
 ```

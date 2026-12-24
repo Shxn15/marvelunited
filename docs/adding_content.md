@@ -17,7 +17,7 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
 1. **Bilder** nach `assets/heroes/<id>/`: `cards/01.webp` … `12.webp`, `portrait.webp`,
    optional `turn.webp` (Zugbanner) und `model.glb`. Rohdateien liegen vorher in `uploads/`.
    Der Umriss für das Holo-Podest (auch bei Schurken) entsteht mit `tools/make_figure_masks.py` in
-   `assets/figures/masks/` und `data/figure_edges.json`; ohne ihn bleibt das Bild ganz und `tests/holo_stand_test.gd` meldet ihn.
+   `assets/figures/masks/`, `data/figure_edges.json` und `data/figure_heads.json` (Lage des Kopfes für den Endbildschirm); ohne ihn bleibt das Bild ganz und `tests/holo_stand_test.gd` meldet ihn.
    Bei Schurken danach `tools/make_villain_ink.py` mit demselben Bilderordner starten: Es tuscht das Porträt
    für die Impact-Bilder am Spielende (`assets/figures/ink/`, `data/villain_ink.json`). Ohne Tusche-Bild
    entfällt der Impact, `tests/end_screen_test.gd` meldet es.

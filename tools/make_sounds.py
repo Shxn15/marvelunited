@@ -75,6 +75,19 @@ SOUNDS = {
         {"noise": (1700, 900), "q": 0.8, "start": 0.0, "attack": 0.0006, "decay": 0.012, "level": 2.1},
         {"noise": (3900, 2700), "q": 0.7, "start": 0.0, "attack": 0.0004, "decay": 0.005, "level": 1.3},
     ]},
+    # Glass bursts: the crack of the blow, a spray of splinters, then single pieces that ring.
+    "glass_break": {"length": 1.15, "peak": 0.8, "soft": 9500, "drive": 1.4, "layers": [
+        {"noise": (2400, 1500), "q": 0.7, "start": 0.0, "attack": 0.0005, "decay": 0.030, "level": 2.6},
+        {"noise": (6200, 5200), "q": 0.6, "start": 0.002, "attack": 0.001, "decay": 0.110, "level": 1.9},
+        {"tone": (170, 90), "start": 0.0, "attack": 0.001, "decay": 0.050, "glide": 0.06, "level": 0.6},
+        *[{"tone": (f, f * 0.997), "start": s, "attack": 0.0006, "decay": d, "level": v} for f, s, d, v in (
+            (3120, 0.000, 0.070, 0.42), (4370, 0.004, 0.055, 0.36), (5630, 0.011, 0.050, 0.30), (2510, 0.026, 0.060, 0.26),
+            (6890, 0.041, 0.040, 0.24), (3910, 0.083, 0.055, 0.24), (5170, 0.121, 0.045, 0.22), (7240, 0.168, 0.035, 0.18),
+            (4680, 0.214, 0.050, 0.17), (3380, 0.291, 0.050, 0.13), (6120, 0.347, 0.040, 0.12), (5480, 0.452, 0.045, 0.09),
+            (7010, 0.561, 0.035, 0.06), (4210, 0.690, 0.045, 0.05))],
+        *[{"noise": (7000, 6400), "q": 1.2, "start": s, "attack": 0.0005, "decay": 0.012, "level": v} for s, v in (
+            (0.083, 0.9), (0.121, 0.8), (0.168, 0.7), (0.214, 0.6), (0.291, 0.45), (0.347, 0.4), (0.452, 0.3), (0.561, 0.2))],
+    ]},
     # The pointer reaches an action button: barely more than a touch.
     "dock_tick": {"length": 0.05, "peak": 0.4, "soft": 5200, "layers": [
         {"tone": (1480, 1320), "start": 0.0, "attack": 0.001, "decay": 0.007, "level": 0.6},

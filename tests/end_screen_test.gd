@@ -14,6 +14,8 @@ func run() -> void:
 	await _check_switches()
 	await _stop()
 	await _check_teams()
+	await _check_shatter()
+	_check_flames()
 	await _start(16, ["spider_man"])
 	g._lose("Test")
 	hud.refresh()
@@ -39,6 +41,9 @@ func _check_ink() -> void:
 			var head: Array = EndImpact.heads()[id]
 			assert(head[0] > 0.1 and head[0] < 0.9 and head[1] > 0.1 and head[1] < 0.5 and head[2] > 0.4 and head[2] <= 1.0, id)
 	assert(not EndImpact.ready_for("not_known"))
+	for id: String in db.heroes:
+		if ResourceLoader.exists(HoloStand.mask_path(id)):
+			assert(ComicEnd.heads().has(id), "%s: where is the head? (tools/make_figure_masks.py)" % id)
 
 
 func _check_victory() -> void:
@@ -59,9 +64,9 @@ func _check_victory() -> void:
 	assert(screen._comic._banner._title == "SIEG!" and screen._comic._banner._role == g.villain.name.to_upper() + " BESIEGT")
 	var peek: Button = screen.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "BRETT ANSEHEN")[0]
 	peek.button_down.emit()
-	assert(_others().all(func(n: CanvasItem) -> bool: return n.visibility_layer == 1))
+	assert(screen.modulate.a == 0.0 and _others().all(func(n: CanvasItem) -> bool: return n.visibility_layer == 0), "Nothing but the table.")
 	peek.button_up.emit()
-	assert(_others().all(func(n: CanvasItem) -> bool: return n.visibility_layer == 0))
+	assert(screen.modulate.a == 1.0)
 	screen.hide()
 	assert(_others().all(func(n: CanvasItem) -> bool: return n.visibility_layer == 1), "The HUD is back.")
 
@@ -130,12 +135,69 @@ func _check_teams() -> void:
 			var figures := comic.find_children("Hero_*", "", true, false)
 			assert(figures.size() == count)
 			for figure: Control in figures:
+				_check_head(figure)
 				var bay: Vector4 = (figure.material as ShaderMaterial).get_shader_parameter("bay")
 				var left := 704.0 if victory else 48.0
 				assert(bay.x >= left - 0.1 and bay.x + bay.z <= left + 810.1 and bay.z > 150.0)
 				assert(figure.position.y + figure.size.y > bay.y + bay.w and figure.position.y < bay.y, "Feet below the edge, head above.")
 			comic.free()
 	await process_frame
+
+
+## Whichever way a hero leans, the head is in the middle of the bay and the picture fills it.
+func _check_head(figure: Control) -> void:
+	var paint := figure.material as ShaderMaterial
+	var bay: Vector4 = paint.get_shader_parameter("bay")
+	var at: Vector2 = paint.get_shader_parameter("at")
+	var dim: Vector2 = paint.get_shader_parameter("dim")
+	var neck: float = paint.get_shader_parameter("neck")
+	var head: Array = ComicEnd.heads()[figure.name.trim_prefix("Hero_")]
+	var left := bay.x + (bay.y + bay.w - neck) * ComicEnd.SLANT
+	assert(at.x <= left and at.x + dim.x >= left + bay.z, "No gap beside the picture.")
+	assert(absf(at.x + (head[0] + head[1]) * 0.5 * dim.x - left - bay.z * 0.5) < bay.z * 0.16, str(figure.name))
+
+
+## The villain's picture is whole, breaks into pieces that fill it, and is gone.
+func _check_shatter() -> void:
+	var ring := ShatteredRing.new("red_skull")
+	var told := []
+	ring.struck.connect(func() -> void: told.append("struck"))
+	ring.burst.connect(func() -> void: told.append("burst"))
+	root.add_child(ring)
+	ring.set_process(false)
+	var area := 0.0
+	for piece: ShatteredRing.Piece in ring._pieces:
+		for i in piece.shape.size():
+			area += absf(piece.shape[i - 1].cross(piece.shape[i])) * 0.5
+	assert(ring._pieces.size() > 20 and absf(area / (PI * pow(ShatteredRing.RADIUS, 2)) - 1.0) < 0.02)
+	ring._process(0.5)
+	assert(told.is_empty())
+	ring._process(0.32)
+	assert(told == ["struck"])
+	ring._process(0.3)
+	assert(told == ["struck", "burst"] and not ring.is_queued_for_deletion())
+	ring._process(2.0)
+	assert(ring.is_queued_for_deletion())
+	await process_frame
+
+
+## The flames of the headline never stop; those of a turn banner are as before.
+func _check_flames() -> void:
+	var paint := ShaderMaterial.new()
+	paint.shader = load("res://scripts/view/turn/flame.gdshader")
+	var flames := preload("res://scripts/view/turn/turn_impulse.gd").new()
+	flames.endless = true
+	var seen := {}
+	var bolts := 0
+	for i in 60:
+		flames.pose(5.0 + i / 15.0, true, 0.0, 1.0, paint)
+		seen[paint.get_shader_parameter("tile")] = true
+		bolts += 1 if flames.shown in [26, 28, 30, 45, 47] else 0
+	assert(seen.size() == 6 and bolts > 5 and bolts < 40)
+	flames.endless = false
+	flames.pose(5.0, true, 0.0, 1.0, paint)
+	assert(flames.beat == 60)
+	flames.free()
 
 
 ## Of the Sinister Six one who fell or still stands is shown, never the whole strip.

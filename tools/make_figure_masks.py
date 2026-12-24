@@ -3,12 +3,14 @@
 
 Usage: python3 tools/make_figure_masks.py <folder with one PNG per portrait> [id ...]
 
-Needs the packages rembg, onnxruntime, numpy, scipy, scikit-image and pillow. The portraits are the pictures
+Needs the packages rembg (which brings opencv), onnxruntime, numpy, scipy, scikit-image and pillow. The portraits are the pictures
 TableStyle.portrait() gives, saved as <id>.png ("horsemen/war" as horsemen__war.png).
 
 A mask holds no picture, only the distance to the outline of the figure: 128 is the outline,
 brighter is inside, and SPREAD (a part of the width) is the way to 0 or 255. So a small file
 gives a sharp edge at every size, and the paper rim around the figure comes from it too.
+data/figure_edges.json keeps the outlines, data/figure_heads.json where the head is: its left
+and right side and its top, as parts of the picture.
 """
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ import json
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image
 from rembg import new_session, remove
@@ -29,6 +32,11 @@ SPREAD = 0.06
 RIM = 0.016
 SIGN = 1
 EDGES = OUT.parent.parent.parent / "data" / "figure_edges.json"
+HEADS = EDGES.with_name("figure_heads.json")
+# Hair, capes and weapons beside the head: left and right side of the head itself.
+HEAD_SIDES = {
+    "mister_sinister": (0.22, 0.85), "mister_sinister_hero": (0.22, 0.85), "punisher": (0.22, 0.88),
+    "spider_woman": (0.12, 0.84), "spider_man_2099": (0.0, 0.66), "storm": (0.06, 0.82)}
 # Loose pieces smaller than this part of the picture are leftovers of the background.
 CRUMB = 0.004
 # Portraits whose backdrop has a colour of its own: what is left of it goes by colour.
@@ -40,6 +48,12 @@ CLOSE = 17.0
 # there the colour alone tells what is figure.
 PLAIN = {"black_panther": (0.06, 0.06), "ghost_spider": (0.05, 0.12)}
 PLAIN_CLOSE = 20.0
+# The backdrops are printed with dots, always in one of these grids (waves per 128 pixels of a
+# picture DOT_WIDTH wide). What is left of a backdrop beside an arm or between the legs shows them.
+DOT_WIDTH = 700
+DOT_GRIDS = (((11, 4), (-4, 11)), ((7, 2), (-2, 7)), ((13, 4), (-4, 13)))
+# Their own dress looks like dots.
+NO_DOTS = {"mystique", "mystique_hero"}
 # Tight pictures cut from dashboards: they stay whole and fill the frame (HoloStand).
 WHOLE = {"stryfe", "sinister_six", "scarlet_witch_quicksilver__quicksilver", "scarlet_witch_quicksilver__scarlet_witch"}
 
@@ -69,6 +83,58 @@ def on_plain(picture: Image.Image, spot: tuple[float, float]) -> np.ndarray:
     return ndimage.binary_closing(np.pad(solid, 8, mode="edge"), iterations=5)[8:-8, 8:-8]
 
 
+def dotted(picture: Image.Image, solid: np.ndarray) -> np.ndarray:
+    """What is left of the dotted backdrop within the figure."""
+    size = (DOT_WIDTH, round(DOT_WIDTH * picture.height / picture.width))
+    colours = cv2.resize(np.asarray(picture, dtype=np.uint8), size, interpolation=cv2.INTER_CUBIC)
+    inside = cv2.resize(solid.astype(np.uint8), size, interpolation=cv2.INTER_NEAREST) > 0
+    lab = cv2.cvtColor(colours.astype(np.float32) / 255, cv2.COLOR_RGB2LAB)
+    fine = np.clip(lab[..., 0] - cv2.GaussianBlur(lab[..., 0], (0, 0), 6), -12, 12)
+    y, x = np.mgrid[0:size[1], 0:size[0]].astype(np.float32)
+    grid = np.zeros_like(fine)
+    for pair in DOT_GRIDS:
+        waves = []
+        for fx, fy in pair:
+            turn = 2 * np.pi * (fx * x + fy * y) / 128
+            waves.append(np.hypot(cv2.GaussianBlur(fine * np.cos(turn), (0, 0), 9), cv2.GaussianBlur(fine * np.sin(turn), (0, 0), 9)))
+        grid = np.maximum(grid, np.minimum(*waves))
+    share = grid / (np.sqrt(cv2.GaussianBlur(fine * fine, (0, 0), 9)) + 1.0)
+    sure = ndimage.binary_opening((share > 0.24) & (grid > 0.55), iterations=4) & inside
+    soft = cv2.GaussianBlur(lab, (0, 0), 4.5)
+    found = np.zeros_like(inside)
+    parts, count = ndimage.label(sure)
+    for number in range(1, count + 1):
+        piece = parts == number
+        if piece.sum() < 450:
+            continue
+        # From the sure middle outwards, as long as colour and a trace of the dots go on;
+        # the last step only follows the colour, up to the line around the figure.
+        for last in [False] * 6 + [True]:
+            sample = soft[piece]
+            sample = sample[np.random.default_rng(1).choice(len(sample), min(len(sample), 1500), replace=False)]
+            cv2.setRNGSeed(1)
+            _, _, tones = cv2.kmeans(sample, min(6, len(sample)), None, (3, 25, 0.5), 2, cv2.KMEANS_PP_CENTERS)
+            ring = ndimage.binary_dilation(piece, iterations=14) & inside & ~piece
+            away = np.min(np.linalg.norm(soft[ring][:, None] - tones[None], axis=2), axis=1)
+            more = np.zeros_like(inside)
+            more[ring] = away < 9 if last else (away < 11) & (share[ring] > 0.10)
+            piece |= ndimage.binary_opening(ndimage.binary_closing(piece | more, iterations=3), iterations=3) & inside
+        found |= ndimage.binary_closing(piece, iterations=9) & inside
+    return cv2.resize(found.astype(np.uint8), (solid.shape[1], solid.shape[0]), interpolation=cv2.INTER_NEAREST) > 0
+
+
+def head(name: str, mask: np.ndarray) -> list[float]:
+    """The columns the figure fills for the most part in its upper 44 %, and its top."""
+    solid = mask > 127
+    rows = np.where(solid.sum(1) > solid.shape[1] * 0.05)[0]
+    top, height = rows[0], rows[-1] - rows[0]
+    full = np.pad(solid[top:top + int(height * 0.44)].mean(0) > 0.52, 1)
+    steps = np.flatnonzero(np.diff(full.astype(int)))
+    left, right = max(zip(steps[::2], steps[1::2]), key=lambda run: run[1] - run[0])
+    sides = HEAD_SIDES.get(name, (left / solid.shape[1], right / solid.shape[1]))
+    return [round(float(v), 3) for v in (*sides, top / solid.shape[0])]
+
+
 def cut(name: str, picture: Image.Image, session) -> Image.Image:
     if name in PLAIN:
         solid = on_plain(picture, PLAIN[name])
@@ -76,6 +142,8 @@ def cut(name: str, picture: Image.Image, session) -> Image.Image:
         solid = np.asarray(remove(picture, session=session, only_mask=True), dtype=np.float32) / 255.0 > 0.5
         if name in CLEAN:
             solid = without_backdrop(picture, solid)
+        if name not in NO_DOTS:
+            solid &= ~dotted(picture, solid)
     for fill in (True, False):
         shape = solid if fill else ~solid
         parts, count = ndimage.label(shape)
@@ -124,6 +192,8 @@ def main() -> None:
             print(path.stem, flush=True)
     edges = {path.stem: outline(Image.open(path)) for path in sorted(OUT.glob("*.png"))}
     EDGES.write_text(json.dumps(edges, separators=(",", ":")))
+    heads = {path.stem: head(path.stem, np.asarray(Image.open(path))) for path in sorted(OUT.glob("*.png"))}
+    HEADS.write_text("{\n%s\n}\n" % ",\n".join("\t%s: %s" % (json.dumps(name), json.dumps(heads[name])) for name in heads))
 
 
 if __name__ == "__main__":
