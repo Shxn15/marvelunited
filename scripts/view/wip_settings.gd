@@ -38,6 +38,7 @@ const ACTION_FLOW := "action_flow"
 const CARD_FEEL := "card_feel"
 const PAWN_GRAB := "pawn_grab"
 const MODEL_PAWNS := "model_pawns"
+const HOLO_STAND := "holo_stand"
 const THREAT_STONES := "threat_stones"
 const THREAT_FIELDS := "threat_fields"
 const THREAT_TILT := "threat_tilt"
@@ -70,6 +71,8 @@ const FEEL := [
 		"hint": "Anheben, an der Maus schwingen lassen, mit Klack absetzen."},
 	{"key": MODEL_PAWNS, "label": "3D-Figuren",
 		"hint": "Iron Man, Black Widow und Ultron als 3D-Modelle. Aus: Aufsteller wie bei allen anderen."},
+	{"key": HOLO_STAND, "label": "Figuren auf Holo-Podesten",
+		"hint": "Ausgeschnittene Figuren ragen aus dem Rahmen, ein Projektor leuchtet sie an. Aus: flache Aufsteller."},
 	{"key": THREAT_STONES, "label": "Symbole als Spielsteine",
 		"hint": "Auf Bedrohungen landen 3D-Steine genau auf ihrem Feld."},
 	{"key": THREAT_FIELDS, "label": "Symbolfelder anklicken",

@@ -57,6 +57,14 @@ func _shine(amount: float) -> void:
 	(get_parent() as Puck).refresh_ink()
 
 
+func amount() -> float:
+	return _amount
+
+
+func tint() -> Color:
+	return _ink.get_shader_parameter("tint")
+
+
 ## What lies over the paint of the figure while it is lit.
 func ink() -> Material:
 	return _ink if _amount > 0.0 else null

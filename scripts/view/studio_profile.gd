@@ -135,6 +135,10 @@ extends Resource
 @export_range(0, 0.4, 0.01) var nachfedern_hoehe: float = 0.1
 ## Back to where it was taken, over the way to a neighbouring location.
 @export_range(0.1, 1.2, 0.01, "suffix:s") var zurueck_dauer: float = 0.42
+@export_group("Figuren auf Holo-Podesten")
+## Light of the stand, and in the turn of its hero.
+@export_range(0, 2, 0.05) var podest_licht: float = 0.8
+@export_range(0, 3, 0.05) var podest_licht_zug: float = 1.25
 @export_group("Symbole auf Bedrohungen")
 ## From the hero to the field, the stamp included.
 @export_range(0.1, 1.0, 0.01, "suffix:s") var stein_dauer: float = 0.3
