@@ -32,6 +32,7 @@ func run() -> void:
 	await _check_flat()
 	await _check_switch_off()
 	await _check_walk()
+	await _check_tilt()
 	await _stop()
 	print("THREAT_FIELDS_OK")
 	quit()
@@ -63,7 +64,12 @@ func _threat(data: Dictionary, pool: Dictionary, tokens: Array = []) -> ThreatCa
 
 func _at(field: int, off := Vector2.ZERO) -> Vector2:
 	var place := tile._places[field] + off
-	return _on_tile(tile, Vector3(place.x, 0.09, LocationView.THREAT_Z + place.y))
+	return _on_card(tile, place)
+
+
+## A place on the threat card, from its middle.
+func _on_card(view: LocationView, at: Vector2) -> Vector2:
+	return board.camera.unproject_position(view.card_point(at, 0.09))
 
 
 func _on_tile(view: LocationView, point: Vector3) -> Vector2:
@@ -285,6 +291,31 @@ func _check_switch_off() -> void:
 	assert(not tile._threat_glow.visible and _lit() == [1, 2])
 
 
+## WIP "Bedrohungen schräg hingelegt": every card is turned a little and its fields, its edge
+## and its pieces turn with it. Switched off it lies straight again at once.
+func _check_tilt() -> void:
+	var limit := deg_to_rad(LocationView.studio_profile.karte_schraeg)
+	var card: ThreatCard = await _threat({"requirements": {Sym.HEROIC: 3}}, {Sym.HEROIC: 3})
+	for view: LocationView in board.location_views:
+		if is_instance_valid(view.threat_card):
+			var turn := absf(view.threat_card.rotation.y)
+			assert(turn > limit * 0.5 and turn < limit * 1.01)
+	card.contribute(Sym.HEROIC, 0)
+	g.process()
+	for tilted: bool in [true, false]:
+		WipSettings.set_enabled(WipSettings.THREAT_TILT, tilted)
+		assert(is_zero_approx(tile.threat_card.rotation.y) != tilted)
+		assert(tile.piece_at_rest(0).basis.is_equal_approx(tile.threat_card.global_basis))
+		var half := LocationView.THREAT_SIZE * 0.5
+		for corner: Vector2 in [half, -half, Vector2(half.x, -half.y), Vector2(-half.x, half.y)]:
+			assert(tile.over_threat(tile.card_point(corner * 0.98, 0.09)))
+			assert(not tile.over_threat(tile.card_point(corner * 1.03, 0.09)))
+		for field: int in [1, 2]:
+			assert(tile.free_field_at(tile.card_point(tile._places[field], 0.09)) == field)
+		assert(tile.free_field_at(tile.card_point(tile._places[0], 0.09)) == -1)
+	WipSettings.set_enabled(WipSettings.THREAT_TILT, true)
+
+
 ## Walking somewhere with a double click does not cover the field that lies there.
 func _check_walk() -> void:
 	await _threat({"requirements": {Sym.HEROIC: 3}}, {Sym.MOVE: 1, Sym.HEROIC: 3})
@@ -297,7 +328,7 @@ func _check_walk() -> void:
 	g.locations[goal].hidden_threat = null
 	g.locations[goal].tokens.clear()
 	g.process()
-	var at := _on_tile(there, Vector3(there._places[1].x, 0.09, LocationView.THREAT_Z + there._places[1].y))
+	var at := _on_card(there, there._places[1])
 	board.select_move(true)
 	_click(at)
 	assert(hero.location == goal and _lit(there) == [0, 1, 2])

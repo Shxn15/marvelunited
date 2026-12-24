@@ -9,6 +9,9 @@ const PRINT_SIZE := 6.30
 const TEXT_CARD := "res://assets/gui/hud/panel_dark.png"
 const THREAT_SIZE := Vector2(4.24, 3.04)
 const THREAT_Z := 3.03
+## WIP "Bedrohungen schräg hingelegt": how far the card of each location is turned, as a part
+## of `karte_schraeg`. Fixed, so that a card never turns by itself.
+const TILTS := [-0.75, 1.0, 0.65, -1.0, 0.8, -0.6]
 ## Height of the print above the middle of the card.
 const THREAT_TOP := 0.034
 ## The life counter of a henchman on his card.
@@ -39,6 +42,8 @@ var tile_id := ""
 var threat_card: MeshInstance3D
 var _displayed_threat: ThreatCard
 var _hidden_card: MeshInstance3D
+## How the card lies on this location, seen from the location.
+var _card_place := Transform3D(Basis.IDENTITY, Vector3(0, 0.049, THREAT_Z))
 ## One symbol per printed field, on show once it is covered: a piece (WIP "Symbole als
 ## Spielsteine") or a flat picture.
 var _stamps: Array[Node3D] = []
@@ -126,6 +131,7 @@ func build(loc: LocationState) -> void:
 		_glows.append(BoardMesh.glow(self,Vector2.ONE*TOKEN_SIDE,Vector3(x,TOKEN_Y+0.006,z),0.095,0.05,0.27))
 
 	_pieces = WipSettings.enabled(WipSettings.THREAT_STONES)
+	_card_place.basis = _tilt()
 	if loc.threat and _printable(loc.threat):
 		_build_threat(loc.threat)
 	_icon = BoardMesh.plate(self, Vector3(0.76,0.09,0.76), Vector3(-2.64,0.071,2.43),
@@ -167,10 +173,29 @@ static func _wrapped(text: String, width: int) -> String:
 	return "\n".join(lines)
 
 
+## How the threat card is turned here.
+func _tilt() -> Basis:
+	if not WipSettings.enabled(WipSettings.THREAT_TILT):
+		return Basis.IDENTITY
+	return Basis(Vector3.UP, deg_to_rad(studio_profile.karte_schraeg * TILTS[index % TILTS.size()]))
+
+
+## `point` on the table, from the middle of the threat card along its edges.
+func on_card(point: Vector3) -> Vector2:
+	var p := _card_place.affine_inverse() * to_local(point)
+	return Vector2(p.x, p.z)
+
+
+## A place on the threat card, `height` above the location.
+func card_point(at: Vector2, height: float) -> Vector3:
+	return to_global(_card_place * Vector3(at.x, height - _card_place.origin.y, at.y))
+
+
 func _build_threat(t: ThreatCard) -> void:
 	_displayed_threat = t
 	threat_card = BoardMesh.plate(self,Vector3(THREAT_SIZE.x,0.068,THREAT_SIZE.y),
 		Vector3(0,0.049,THREAT_Z),0.075,Color.WHITE,load(t.art if not t.art.is_empty() else TEXT_CARD))
+	threat_card.transform = _card_place
 	if t.art.is_empty():
 		BoardMesh.label(threat_card,t.name.to_upper(),Vector3(0,0.045,-1.12),0.40,THREAT_SIZE.x*0.86,TableStyle.GOLD)
 		var text := BoardMesh.label(threat_card,_wrapped(t.text,44),Vector3(0,0.045,-0.21),0.25,THREAT_SIZE.x*0.88,Color.WHITE)
@@ -254,8 +279,7 @@ func has_fields() -> bool:
 
 ## The free field of the threat card that is seen at `point` (-1: none, or it is covered).
 func free_field_at(point: Vector3) -> int:
-	var on_card := to_local(point)
-	var field := ThreatFields.at_point(_displayed_threat, _places, Vector2(on_card.x, on_card.z - THREAT_Z), studio_profile.feld_spielraum)
+	var field := ThreatFields.at_point(_displayed_threat, _places, on_card(point), studio_profile.feld_spielraum)
 	return -1 if field in _displayed_threat.covered() else field
 
 
@@ -332,10 +356,15 @@ func refresh(loc: LocationState, crises := 0) -> void:
 			Vector3(0,0.049,THREAT_Z),0.075,Color.WHITE,load("res://assets/gui/hud/panel_dark.png"))
 		BoardMesh.label(_hidden_card, "?", Vector3(0,0.06,-0.46), 1.36, 1.5, Color("#f895d5"))
 		BoardMesh.label(_hidden_card, "1 AKTION ZUM AUFDECKEN", Vector3(0,0.06,0.73), 0.38, 3.64, Color.WHITE)
+	var tilt := _tilt()
+	var turned := tilt != _card_place.basis and not card_held
+	if turned:
+		_card_place.basis = tilt
 	if _hidden_card:
 		_hidden_card.visible = loc.hidden_threat != null
+		_hidden_card.transform = _card_place
 	var pieces := WipSettings.enabled(WipSettings.THREAT_STONES)
-	if (loc.threat != _displayed_threat or pieces != _pieces) and not card_held:
+	if (loc.threat != _displayed_threat or pieces != _pieces or turned) and not card_held:
 		_pieces = pieces
 		if is_instance_valid(threat_card):
 			threat_card.hide()
@@ -517,7 +546,8 @@ func over_threat(point: Vector3) -> bool:
 	var p := to_local(point)
 	if not _icon.visible:
 		return false
-	return (absf(p.x) < THREAT_SIZE.x * 0.5 and absf(p.z - THREAT_Z) <= THREAT_SIZE.y * 0.5) \
+	var at := on_card(point).abs()
+	return (at.x < THREAT_SIZE.x * 0.5 and at.y <= THREAT_SIZE.y * 0.5) \
 		or Vector2(p.x - _icon.position.x, p.z - _icon.position.z).length() < 0.49
 
 

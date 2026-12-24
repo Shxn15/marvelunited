@@ -40,6 +40,7 @@ const PAWN_GRAB := "pawn_grab"
 const MODEL_PAWNS := "model_pawns"
 const THREAT_STONES := "threat_stones"
 const THREAT_FIELDS := "threat_fields"
+const THREAT_TILT := "threat_tilt"
 const STORY_PLAY := "story_play"
 const PLAN_SLAM := "plan_slam"
 const TURN_BEAT := "turn_beat"
@@ -73,6 +74,8 @@ const FEEL := [
 		"hint": "Auf Bedrohungen landen 3D-Steine genau auf ihrem Feld."},
 	{"key": THREAT_FIELDS, "label": "Symbolfelder anklicken",
 		"hint": "Freie Felder leuchten. Ein Klick legt das Symbol sofort hin."},
+	{"key": THREAT_TILT, "label": "Bedrohungen schräg hingelegt",
+		"hint": "Die Karten liegen leicht gedreht auf ihrem Ort, jede ein wenig anders. Aus: genau gerade."},
 	{"key": STORY_PLAY, "label": "Ausspielen mit Schwung",
 		"hint": "Die Karte holt aus, dreht sich im Bogen und landet mit Wucht."},
 	{"key": ACTION_FLOW, "label": "Aktionen ohne Wartezeit",
