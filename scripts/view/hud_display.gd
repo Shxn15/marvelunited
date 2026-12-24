@@ -143,6 +143,7 @@ func _rich(parent: Control) -> RichTextLabel:
 func refresh() -> void:
 	if game == null:
 		return
+	EndSecrets.look(game)
 	if horsemen_view:
 		horsemen_view.refresh(game)
 	if score_view:

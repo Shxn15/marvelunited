@@ -241,6 +241,9 @@ func _remove_threat(e: Dictionary, loc: LocationView) -> void:
 	loc._icon.hide()
 	loc._check.show()
 	_note(e, "gone")
+	var place: LocationState = game.locations[loc.index]
+	if place.end_of_turn_available() and EndSecrets.uncover(place) and not skipping:
+		UnlockNote.play(hud._root, board, place)
 
 
 ## WIP: the halves fly on by themselves while the next step already starts.

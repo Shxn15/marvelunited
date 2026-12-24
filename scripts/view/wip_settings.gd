@@ -52,6 +52,8 @@ const TURN_BEAT := "turn_beat"
 const TABLE_LIGHT := "table_light"
 const TABLE_LIFE := "table_life"
 const FOCUS_BLUR := "focus_blur"
+const GLASS_WINDOWS := "glass_windows"
+const END_SURPRISE := "end_surprise"
 const ACTION_BUTTONS := "action_buttons"
 const HOLO_HIT := "holo_hit"
 const CRISIS_STAGE := "crisis_stage"
@@ -116,6 +118,10 @@ const FEEL := [
 		"hint": "Der Tisch reagiert auf BAM! und Heldentaten, zeigt den Zugwechsel und startet sichtbar."},
 	{"key": FOCUS_BLUR, "label": "Tiefenunschärfe beim Heranfahren",
 		"hint": "Nah an einem Ort oder am Schurkenbrett wird alles drumherum weich. Aus spart Leistung."},
+	{"key": GLASS_WINDOWS, "label": "Fenster aus Glas",
+		"hint": "Das Fenster eines Ortes mit seinem Bild und schwebenden Spielsteinen. Aus: das blaue Fenster."},
+	{"key": END_SURPRISE, "label": "Zugende als Überraschung",
+		"hint": "Was ein Ort am Zugende tut, siehst du erst, wenn seine Bedrohung weg ist. Aus: immer sichtbar."},
 ]
 
 ## In the order of the improvement list.

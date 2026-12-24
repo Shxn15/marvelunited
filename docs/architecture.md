@@ -115,6 +115,10 @@ scripts/view/            presentation: board, HUD, menus, animations
   focus_blur.gd          WIP: depth of field in the close view, a layer between the table and the HUD
   shock_wave.gd          wave of a heavy impact over the table (BAM!, the villain's landing)
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
+  glass/                 WIP: windows of frosted glass: glass_kit.gd (window, heading strips, lettering),
+                         location_glass.gd (the window of a place; location_inspector.gd is the older
+                         one), float_tokens.gd (pieces of the table floating in a window), end_secrets.gd
+                         (whose end-of-turn effect is still unknown), unlock_note.gd (tells it at the place)
   choice/                WIP: questions answered with a click on the thing itself: choice_map.gd (which
                          answer is where, or which picture, in words), table_pick.gd (arrows, mouse),
                          choice_tray.gd (portraits and symbols above the hand), choice_stage.gd (the
