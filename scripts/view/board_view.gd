@@ -111,6 +111,8 @@ func _renew_figures() -> void:
 		_stands = not _stands
 		for p: Puck in figures():
 			p.restyle()
+	for p: Puck in figures():
+		VillainMist.sync(p)
 	var other_kind := _models != WipSettings.enabled(WipSettings.MODEL_PAWNS)
 	if other_kind:
 		# Nothing may still move a figure that goes.

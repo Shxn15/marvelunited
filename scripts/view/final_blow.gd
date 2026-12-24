@@ -120,10 +120,23 @@ func _tempo(t: float) -> float:
 	return lerpf(studio_profile.finale_zeitlupe, 1.0, smoothstep(SLOW_END, FAST, t))
 
 
+## WIP "Drehung beim Schlag": his picture winds up, turns through the hit and comes back.
+func _turn_card(t: float) -> void:
+	var stand := _hero.swinging()
+	if stand == null:
+		return
+	var side := -1.0 if (_hero.global_basis.inverse() * (_reach - _home)).x < 0.0 else 1.0
+	var back := -deg_to_rad(studio_profile.schlag_ausholen) * smoothstep(0.0, DRAW, t)
+	var through := pow(clampf((t - DRAW) / (CONTACT - DRAW), 0.0, 1.0), 4.0)
+	var home := smoothstep(SLOW_END, SLOW_END + 0.3, t)
+	stand.swing(side * lerpf(back, deg_to_rad(studio_profile.schlag_drehung), through) * (1.0 - home))
+
+
 ## The hero draws back, leaps, stays in the hit while time is slow, and lands at home.
 func _swing(t: float) -> void:
 	if _hero == null:
 		return
+	_turn_card(t)
 	var way := (_reach - _home)
 	var ahead := way.normalized()
 	if t < DRAW:

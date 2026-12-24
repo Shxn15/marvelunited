@@ -4,7 +4,8 @@
 Usage: python3 tools/make_figure_stand.py [hero|enemy] [samples]      (default: both, 160)
 
 Needs Blender as a Python package (pip install bpy). Writes to assets/figures:
-  stand_<kind>.glb        the mesh: projector foot, jaws and frame, one texture sheet
+  stand_<kind>.glb        two meshes on one texture sheet: "Foot", which never moves, and "Turn",
+                          the lens with the jaws and the frame, which swings in it
   stand_<kind>_metal.png  the lit surface, without any colour of its own
   stand_<kind>_masks.png  red: light of the ring, the lens and the slot, on all parts it falls
                           on; green: how much a part takes the colour of the figure
@@ -260,6 +261,45 @@ def join(objects: list):
     return ob
 
 
+def split(ob) -> list:
+    """What turns inside the ring of light, and what stays: decided piece by piece."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    bm.faces.ensure_lookup_table()
+    seen, still = set(), set()
+    for first in bm.verts:
+        if first.index in seen:
+            continue
+        piece, todo = [], [first]
+        seen.add(first.index)
+        while todo:
+            v = todo.pop()
+            piece.append(v)
+            for edge in v.link_edges:
+                other = edge.other_vert(v)
+                if other.index not in seen:
+                    seen.add(other.index)
+                    todo.append(other)
+        if min(v.co.xy.length for v in piece) > 0.5245 and max(v.co.z for v in piece) < DECK + 0.02:
+            still.update(f.index for v in piece for f in v.link_faces)
+    bm.free()
+    parts = []
+    for name, keep in (("Foot", True), ("Turn", False)):
+        part = ob.copy()
+        part.data = ob.data.copy()
+        part.name = part.data.name = name
+        bpy.context.collection.objects.link(part)
+        bm = bmesh.new()
+        bm.from_mesh(part.data)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (f.index in still) != keep], context="FACES")
+        bm.to_mesh(part.data)
+        bm.free()
+        parts.append(part)
+    return parts
+
+
 def area(at, size, energy: float, color) -> None:
     light = bpy.data.lights.new("soft", "AREA")
     light.shape = "RECTANGLE"
@@ -348,8 +388,12 @@ def make(kind: str, samples: int) -> None:
     ob.data.materials.append(bpy.data.materials.new("Stand"))
     for face in ob.data.polygons:
         face.material_index = 0
+    parts = split(ob)
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in parts:
+        part.select_set(True)
     bpy.ops.export_scene.gltf(filepath=str(OUT / f"stand_{kind}.glb"), use_selection=True, export_apply=True)
-    print("STAND", kind, len(ob.data.polygons), "faces", flush=True)
+    print("STAND", kind, [len(part.data.polygons) for part in parts], "faces", flush=True)
 
 
 if __name__ == "__main__":

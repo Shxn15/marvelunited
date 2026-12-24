@@ -11,6 +11,8 @@ uniform float spread = 0.06;
 uniform vec3 ink : source_color = vec3(0.02, 0.035, 0.07);
 uniform vec3 board : source_color = vec3(0.8);
 uniform bool cardboard = false;
+// Light of the mist behind an enemy on the edge of the figure.
+uniform vec3 backlight : source_color = vec3(0.0);
 // Half the width of the picture, and its slanted lower corners.
 uniform vec3 corner = vec3(0.70, 0.44, 0.33);
 // Upper edge of the picture, its rounding, and where the frame begins to narrow.
@@ -39,6 +41,7 @@ void fragment() {
 	if (!cardboard) {
 		color = mix(ink, texture(art, clamp(UV, vec2(0.0), vec2(1.0))).rgb, smoothstep(-soft, soft, away));
 	}
+	color += backlight * smoothstep(0.030, 0.0, abs(away + rim * 0.3)) * (cardboard ? 1.0 : 0.75);
 	color = from_below(color, place.y - 0.09, 0.24);
 	ALBEDO = state_of(color, 0.10);
 }

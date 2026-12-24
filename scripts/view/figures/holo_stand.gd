@@ -30,6 +30,12 @@ const WHOLE_CUT := 0.06
 const LAYERS := 3
 const LAYER_STEP := 0.011
 const FRONT := 0.066
+## Steps of the swing, and how soon it dies away.
+const STEP := 1.0 / 240.0
+const DAMPING := 0.36
+const AT_ONCE := 0.7
+## Seconds until the flare of a blow is gone.
+const FLARE := 0.3
 
 ## Its solid parts: they take the overlays of the figure (Puck.refresh_ink()).
 var solid: Array[MeshInstance3D] = []
@@ -37,6 +43,11 @@ var _materials: Array[ShaderMaterial] = []
 var _color := Color.WHITE
 var _active := false
 var _dark := 0.0
+## The lens with the jaws and the frame; it turns on the foot when the figure strikes or is hit.
+var _turn: MeshInstance3D
+var _speed := 0.0
+var _late := 0.0
+var _flare := 0.0
 
 static var _sheets := {}
 
@@ -52,25 +63,24 @@ static func make(id: String, portrait: Texture2D, color: Color, enemy: bool) -> 
 	stand._color = ENEMY_LIGHT if enemy else Color.from_hsv(color.h, clampf(color.s * 1.25, 0.0, 1.0), 1.0)
 	stand._build(id, portrait, "enemy" if enemy else "hero")
 	stand._relight()
+	stand.set_process(false)
 	return stand
 
 
 func _build(id: String, portrait: Texture2D, kind: String) -> void:
-	var foot := MeshInstance3D.new()
-	foot.name = "Foot"
-	foot.mesh = _mesh(kind)
 	var metal := _paint(METAL)
 	metal.set_shader_parameter("metal", _sheet(load(DIR + "stand_%s_metal.png" % kind)))
 	metal.set_shader_parameter("masks", _sheet(load(DIR + "stand_%s_masks.png" % kind)))
 	metal.set_shader_parameter("tint", _color.lerp(Color.WHITE, 0.12))
-	foot.set_surface_override_material(0, metal)
+	var foot := _part(kind, "Foot", metal)
 	add_child(foot)
-	solid.append(foot)
+	_turn = _part(kind, "Turn", metal)
+	add_child(_turn)
 	var frame := Node3D.new()
 	frame.name = "Bezel"
 	frame.position = FOOT
 	frame.rotation_degrees.x = LEAN
-	add_child(frame)
+	_turn.add_child(frame)
 	# Pictures of another shape lose their edges, more of them below than above the head.
 	var ratio := ASPECT / portrait.get_size().aspect()
 	var part := Vector2(minf(1.0, ratio), minf(1.0, 1.0 / ratio))
@@ -130,6 +140,13 @@ func set_active(on: bool) -> void:
 	_relight()
 
 
+## In the mist of an enemy its light falls on the edge of the figure.
+func set_backlight(tint: Color) -> void:
+	for material in _materials:
+		if material.shader == FIGURE:
+			material.set_shader_parameter("backlight", tint)
+
+
 ## What lies over the figure: the dark of the knocked-out one, light from a blow or the pointer.
 func ink(dark: float, ray: Color, strength: float) -> void:
 	_dark = dark
@@ -144,6 +161,7 @@ func ink(dark: float, ray: Color, strength: float) -> void:
 func _relight() -> void:
 	var lamp := TURN_LIGHT if _active else _color
 	var power: float = studio_profile.podest_licht_zug if _active else studio_profile.podest_licht
+	power += 1.6 * _flare * _flare
 	power *= 1.0 - clampf(_dark / Puck.KO_DARK, 0.0, 1.0)
 	for material in _materials:
 		material.set_shader_parameter("lamp", lamp)
@@ -169,11 +187,58 @@ static func _sheet_mesh(outline: PackedVector2Array, crop: Rect2) -> ArrayMesh:
 	return tool.commit()
 
 
-static func _mesh(kind: String) -> Mesh:
+func _part(kind: String, part: String, metal: ShaderMaterial) -> MeshInstance3D:
 	var scene: Node = (load(DIR + "stand_%s.glb" % kind) as PackedScene).instantiate()
-	var found: Mesh = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	var piece := MeshInstance3D.new()
+	piece.name = part
+	piece.mesh = (scene.get_node(part) as MeshInstance3D).mesh
+	piece.set_surface_override_material(0, metal)
 	scene.free()
-	return found
+	solid.append(piece)
+	return piece
+
+
+## The frame turns on the foot by `angle` (radians, to the right), led by an animation.
+func swing(angle: float) -> void:
+	set_process(false)
+	_speed = 0.0
+	_turn.rotation.y = angle
+	if _flare > 0.0:
+		_flare = 0.0
+		_relight()
+
+
+## Lets go of it: after `freeze` seconds it swings back to the front by itself. A blow turns it
+## by `push`: most of it at once, the rest with the swing. Its light flares up.
+func release(push := 0.0, freeze := 0.0) -> void:
+	_turn.rotation.y += push * AT_ONCE
+	_speed = push * (1.0 - AT_ONCE) * _pace() * exp(DAMPING * acos(DAMPING) / sqrt(1.0 - DAMPING * DAMPING))
+	_late = -freeze
+	_flare = 1.0
+	_relight()
+	set_process(true)
+
+
+func angle() -> float:
+	return _turn.rotation.y
+
+
+func _pace() -> float:
+	return PI / (maxf(studio_profile.schlag_nachschwingen, 0.05) * sqrt(1.0 - DAMPING * DAMPING))
+
+
+func _process(delta: float) -> void:
+	_late += minf(delta, 0.1)
+	_flare = maxf(0.0, _flare - delta / FLARE)
+	_relight()
+	var now := _turn.rotation.y
+	while _late >= STEP:
+		_late -= STEP
+		_speed += (-now * _pace() * _pace() - _speed * 2.0 * DAMPING * _pace()) * STEP
+		now += _speed * STEP
+	_turn.rotation.y = now
+	if absf(now) < 0.003 and absf(_speed) < 0.05 and _flare <= 0.0:
+		swing(0.0)
 
 
 ## The sheets of the two feet are shared by all figures.

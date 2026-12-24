@@ -62,10 +62,11 @@ var claims := 0
 var held := false
 var _light: PawnLight
 ## WIP "Figuren auf Holo-Podesten"; null: a miniature or the old stand.
-var _stand_model: HoloStand
+var stand: HoloStand
 var _portrait_id := ""
-var _enemy := false
 var _active := false
+## A villain, a companion of one, a rider: not a hero.
+var enemy := false
 var _foot: MeshInstance3D
 ## Height of the surface the shadow of a held figure falls on.
 var _shade_at := 0.0
@@ -76,9 +77,10 @@ var _size := Vector3.ZERO
 signal touched
 
 
-func configure(p_name: String, p_color: Color, model_path := "", texture_path := "", actor_id := "", enemy := false) -> void:
+func configure(p_name: String, p_color: Color, model_path := "", texture_path := "", actor_id := "", is_enemy := false) -> void:
 	display_name = p_name
 	color = p_color
+	enemy = is_enemy
 	name_label.text = p_name
 	_material.albedo_color = p_color
 	_material.roughness = 0.35
@@ -97,8 +99,8 @@ func configure(p_name: String, p_color: Color, model_path := "", texture_path :=
 	if _model_root == null:
 		var id := actor_id if not actor_id.is_empty() else p_name.to_lower().replace(" ", "_").replace("-", "_").replace(".", "")
 		_portrait_id = id
-		_enemy = enemy
 		_attach_stand()
+	VillainMist.sync(self)
 
 
 ## The figure without a miniature: its portrait on one of the two kinds of stands.
@@ -107,26 +109,26 @@ func _attach_stand() -> void:
 	if portrait == null:
 		return
 	if not WipSettings.enabled(WipSettings.HOLO_STAND):
-		_attach_model(preload("res://scripts/view/portrait_stand.gd").make(portrait, color, _enemy), false)
+		_attach_model(preload("res://scripts/view/portrait_stand.gd").make(portrait, color, enemy), false)
 		return
-	_stand_model = HoloStand.make(_portrait_id, portrait, color, _enemy)
-	_stand_model.set_active(_active)
-	_new_root(_stand_model)
-	_model_meshes.assign(_stand_model.solid)
+	stand = HoloStand.make(_portrait_id, portrait, color, enemy)
+	stand.set_active(_active)
+	_new_root(stand)
+	_model_meshes.assign(stand.solid)
 	_set_base(HOLO_SHADOW)
 	body.hide()
 
 
 ## The player wants the other kind of stand: only the stand is made anew, where it is.
 func restyle() -> void:
-	if _portrait_id.is_empty() or _model_root == null or (_stand_model != null) == WipSettings.enabled(WipSettings.HOLO_STAND):
+	if _portrait_id.is_empty() or _model_root == null or (stand != null) == WipSettings.enabled(WipSettings.HOLO_STAND):
 		return
 	settle()
 	for part: Node3D in [_model_root, _shadow, _foot]:
 		if part != null:
 			remove_child(part)
 			part.queue_free()
-	_stand_model = null
+	stand = null
 	_foot = null
 	_model_meshes.clear()
 	body.show()
@@ -261,7 +263,7 @@ func _lie(ko: bool) -> void:
 
 ## Where the foot of a knocked-out figure is, from its place.
 func fallen_at() -> Vector3:
-	return FALLEN_AT + (HOLO_LIFT if _stand_model != null else Vector3.ZERO)
+	return FALLEN_AT + (HOLO_LIFT if stand != null else Vector3.ZERO)
 
 
 ## Tips the figure over together with its base.
@@ -283,8 +285,8 @@ func refresh_ink() -> void:
 		over = _light.ink()
 	for m in _model_meshes:
 		(m as MeshInstance3D).material_overlay = over
-	if _stand_model != null:
-		_stand_model.ink(_ko_overlay.albedo_color.a, _light.tint() if _light != null else Color.WHITE, _light.amount() if _light != null else 0.0)
+	if stand != null:
+		stand.ink(_ko_overlay.albedo_color.a, _light.tint() if _light != null else Color.WHITE, _light.amount() if _light != null else 0.0)
 
 
 ## WIP "Figuren anfassen": the figure that can be taken lights up.
@@ -338,6 +340,11 @@ func _rise_frame(t: float) -> void:
 		_noise("click", -13.0, 0.66)
 
 
+## WIP "Drehung beim Schlag": the stand whose picture turns with a blow (TableStrike), or null.
+func swinging() -> HoloStand:
+	return stand if not _down and WipSettings.enabled(WipSettings.STAND_SWING) else null
+
+
 ## True until a knocked-out figure has hit the table.
 func is_falling() -> bool:
 	return _down and not _crashed and _pose_tween != null and _pose_tween.is_valid()
@@ -347,6 +354,8 @@ func is_falling() -> bool:
 func settle() -> void:
 	if is_moving() or held:
 		move_to(_move_target, false)
+	if stand != null:
+		stand.swing(0.0)
 	if _pose_tween != null and _pose_tween.is_valid():
 		_pose_tween.kill()
 		_lie(_down)
@@ -399,8 +408,8 @@ func _noise(key: String, offset_db: float, pitch: float) -> void:
 
 func set_active(active: bool) -> void:
 	_active = active
-	if _stand_model != null:
-		_stand_model.set_active(active)
+	if stand != null:
+		stand.set_active(active)
 	if has_model():
 		_material.albedo_color = Color("#ffda4c") if active else color
 	name_label.outline_modulate = Color("#ffd54f") if active else Color.BLACK
