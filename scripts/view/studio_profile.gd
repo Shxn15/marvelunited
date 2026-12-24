@@ -149,7 +149,7 @@ extends Resource
 @export_range(0, 1.5, 0.05) var nebel_staerke: float = 1.0
 @export_group("Tiefenunschärfe")
 ## Largest blur in thousandths of the screen height, and the way to it in hundredths.
-@export_range(0, 25, 0.5) var tiefe_unschaerfe: float = 9.0
+@export_range(0, 25, 0.5) var tiefe_unschaerfe: float = 6.5
 @export_range(5, 80, 1) var tiefe_verlauf: float = 32.0
 @export_group("Symbole auf Bedrohungen")
 ## From the hero to the field, the stamp included.
