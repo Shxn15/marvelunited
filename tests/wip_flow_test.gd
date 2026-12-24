@@ -5,7 +5,9 @@ extends "res://tests/wip_scene.gd"
 ## godot --headless --path . --script res://tests/wip_flow_test.gd
 const TvView := preload("res://scripts/tv/controller_view.gd")
 
+## As a window; the speech bubble has a test of its own (end_bubble_test).
 func _check_end_warning() -> void:
+	WipSettings.set_enabled(WipSettings.END_BUBBLE, false)
 	await _play_card(0)
 	hud.flights.finish_all()
 	var hero := g.active_hero()
@@ -58,6 +60,7 @@ func _check_end_warning() -> void:
 	await process_frame
 	assert(hud.get_node_or_null("EndTurnWarning") == null and g.active_hero() != third)
 	WipSettings.set_enabled(WipSettings.END_WARNING, true)
+	WipSettings.set_enabled(WipSettings.END_BUBBLE, true)
 
 func _check_undo() -> void:
 	assert(g.undo_enabled)

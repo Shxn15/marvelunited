@@ -42,6 +42,7 @@ func _end_button(action: Dictionary) -> void:
 	TapFeel.give(btn, Vector2(-9, 0), 1.35)
 	btn.pressed.connect(_end_turn.bind(action, btn))
 	_end_actions.add_child(btn)
+	end_bubble.resume(btn, action, game)
 
 
 ## WIP undo: above the end buttons while this turn has something to take back.
@@ -74,8 +75,9 @@ func undo_last() -> void:
 func _end_turn(action: Dictionary, button: Button) -> void:
 	# The question may stay open while the buttons are built anew.
 	var go := _finish_turn.bind(action, button.get_instance_id())
-	if WipSettings.enabled(WipSettings.END_WARNING) and EndTurnGuard.ask(self, game, action, go):
-		return
+	if WipSettings.enabled(WipSettings.END_WARNING) or end_bubble.only_shown:
+		if end_bubble.asks(button, action, game) if WipSettings.enabled(WipSettings.END_BUBBLE) else EndTurnGuard.ask(self, game, action, go):
+			return
 	go.call()
 
 

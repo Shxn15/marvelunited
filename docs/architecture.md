@@ -108,7 +108,7 @@ scripts/view/            presentation: board, HUD, menus, animations
                          choice_tray.gd (portraits and symbols above the hand), choice_stage.gd (the
                          question and the way to the rules), pick_arrow.gd with its shader
   discard_stage.gd ...   one view helper per WIP improvement (flight_layer, play_animator,
-                         villain_countdown, end_turn_guard, mission_celebration, hand_swoosh,
+                         villain_countdown, end_turn_guard, end_turn_bubble, mission_celebration, hand_swoosh,
                          turn_indicator, bam_blow with bam_symbol and held_text, threat_tear,
                          final_blow, table_setup, overflow_callout, match_summary)
   studio_profile.gd      shared presentation values (duration, blur, strength ...), stored in
@@ -258,6 +258,10 @@ answer that chooses nothing ("Fertig": an empty value, null or -1) is a button b
 other answer without a picture, and the whole question goes back to the window. `ChoiceSpots.move()`
 says that the chosen hero moves. `HandView.set_low()` makes room for the pictures.
 `tests/choice_tray_test.gd` clicks on them.
+`END_BUBBLE` shows the symbols that are left right above the button that ends the turn
+(`end_turn_bubble.gd`), as a row of its own in the column of these buttons. The button stays below the
+pointer and its next click ends the turn; a click elsewhere or any action takes the bubble away. Switched
+off, `EndTurnGuard` asks in a window. `tests/end_bubble_test.gd` clicks through it.
 The Dev Tools of the training room show any choice window and event at once. `Rehearsal` (core) names
 the kinds, prepares the table, asks the real question or lets the real rule happen, and puts the whole
 match back with a `StateSnapshot`: nothing gets into the journal, the log or the undo stack. `DevStage`

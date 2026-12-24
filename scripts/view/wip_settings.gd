@@ -19,6 +19,7 @@ const HAND_PREVIEW := "hand_preview"
 const TARGET_HINTS := "target_hints"
 const DANGER := "danger_forecast"
 const END_WARNING := "end_turn_warning"
+const END_BUBBLE := "end_bubble"
 const UNDO := "turn_undo"
 const MISSION_CELEBRATION := "mission_celebration"
 const HERO_SWAP := "hero_swap"
@@ -115,6 +116,8 @@ const FEATURES := [
 		"hint": "Warnsymbol über Helden, die beim kommenden BAM! oder durch einen Ort Schaden nehmen könnten."},
 	{"key": END_WARNING, "label": "Warnung beim Zugende",
 		"hint": "Fragt nach, wenn noch nutzbare Symbole übrig sind."},
+	{"key": END_BUBBLE, "label": "Warnung als Sprechblase",
+		"hint": "Die übrigen Symbole stehen direkt über dem Knopf. Aus: Fenster in der Mitte."},
 	{"key": UNDO, "label": "Rückgängig im eigenen Zug",
 		"hint": "Letzte Aktion zurücknehmen, solange nichts Zufälliges passiert ist (Strg+Z)."},
 	{"key": MISSION_CELEBRATION, "label": "Erfüllte Missionen feiern",

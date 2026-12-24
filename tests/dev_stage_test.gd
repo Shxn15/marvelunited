@@ -74,7 +74,7 @@ func _check_back(before: String, kind: String) -> void:
 	assert(hud.hand_view._cards.all(func(c: CardView) -> bool: return c.visible and c.arrival == null and not c.dealing), "the hand lies still")
 	await process_frame
 	assert(_table() == before, "%s left a trace:\n%s\n%s" % [kind, before, _table()])
-	assert(not hud.has_node("EndTurnWarning") and not hud._overlay.way_back.is_valid() and not hud.end_screen_waits)
+	assert(not hud.has_node("EndTurnWarning") and not hud.end_bubble.is_open() and not hud.end_bubble.only_shown and not hud._overlay.way_back.is_valid() and not hud.end_screen_waits)
 
 
 func _check_page() -> void:
@@ -102,8 +102,11 @@ func _check_choices() -> void:
 		await _press(kind)
 		assert(not room.visible or room._fade.is_valid(), "the window makes way")
 		if kind == "end_turn":
-			await _until(func() -> bool: return hud.has_node("EndTurnWarning"), kind)
-			(hud.get_node("EndTurnWarning") as ConfirmationDialog).get_ok_button().pressed.emit()
+			# The second click ends the test, not the turn.
+			await _until(func() -> bool: return hud.end_bubble.is_open(), kind)
+			hud.end_bubble._since -= EndTurnBubble.SETTLE
+			_end_button().pressed.emit()
+			assert(not hud.end_bubble.is_open() and g.phase == GameController.Phase.HERO_ACTIONS)
 		else:
 			await _until(func() -> bool: return not g.pending.is_empty() and not g.waiting, kind)
 			assert(stage.step == DevStage.Step.SHOW)

@@ -207,6 +207,8 @@ func _build_controls() -> void:
 	_end_actions.offset_right = -28
 	_end_actions.offset_left = -213
 	_end_actions.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# The lowest button keeps its place, whatever comes and goes above it.
+	_end_actions.alignment = BoxContainer.ALIGNMENT_END
 	_end_actions.add_theme_constant_override("separation",9)
 	_root.add_child(_end_actions)
 

@@ -71,6 +71,7 @@ var _counts: Array[Label] = []
 var _settings_button: Button
 var _plot: Label
 var _end_actions: VBoxContainer
+var end_bubble := EndTurnBubble.new()
 var _decision: PanelContainer
 var _hover_timer: Timer
 var hand_view: HandView

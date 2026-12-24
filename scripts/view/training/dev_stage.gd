@@ -90,10 +90,12 @@ func _process(delta: float) -> void:
 func _show() -> void:
 	_test.run(game)
 	if _test.kind == "end_turn":
-		for action: Dictionary in game.get_actions():
-			if action.kind == "end_turn":
-				EndTurnGuard.ask(hud, game, action, func() -> void: pass)
-				return
+		var action := {"kind": "end_turn", "use_location": false}
+		if WipSettings.enabled(WipSettings.END_BUBBLE):
+			hud.end_bubble.only_shown = true
+			hud.end_bubble.asks(hud._end_actions.get_child(-1), action, game)
+		else:
+			EndTurnGuard.ask(hud, game, action, func() -> void: pass)
 
 
 ## Nothing moves any more.
@@ -105,7 +107,7 @@ func _quiet() -> bool:
 
 ## The player has something to answer.
 func _asks() -> bool:
-	return not game.pending.is_empty() or hud.has_node("EndTurnWarning") or hud._overlay.visible
+	return not game.pending.is_empty() or hud.has_node("EndTurnWarning") or hud.end_bubble.is_open() or hud._overlay.visible
 
 
 func _finish() -> void:
@@ -113,6 +115,8 @@ func _finish() -> void:
 	set_process(false)
 	if hud.has_node("EndTurnWarning"):
 		hud.get_node("EndTurnWarning").free()
+	hud.end_bubble.close()
+	hud.end_bubble.only_shown = false
 	hud.banner.finish()
 	hud.banner._last_hero = _announced
 	hud.flights.finish_all()
