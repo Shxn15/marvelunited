@@ -151,6 +151,9 @@ extends Resource
 ## How high the far edge of the card jumps, and until it is down again.
 @export_range(0, 0.6, 0.01) var karte_zucken: float = 0.15
 @export_range(0.04, 0.4, 0.01, "suffix:s") var karte_zucken_dauer: float = 0.12
+@export_group("Bedrohungen schräg hingelegt")
+## The most a card is turned; each location has its own share of it (LocationView.TILTS).
+@export_range(0, 12, 0.5, "degrees") var karte_schraeg: float = 6.0
 @export_group("Symbolfelder anklicken")
 @export_range(0, 2, 0.05) var feld_leuchten: float = 1.0
 ## How opaque the field below the mouse already shows its symbol.
