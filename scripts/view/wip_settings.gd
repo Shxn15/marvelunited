@@ -39,6 +39,8 @@ const CARD_FEEL := "card_feel"
 const PAWN_GRAB := "pawn_grab"
 const MODEL_PAWNS := "model_pawns"
 const HOLO_STAND := "holo_stand"
+const STAND_SWING := "stand_swing"
+const VILLAIN_MIST := "villain_mist"
 const THREAT_STONES := "threat_stones"
 const THREAT_FIELDS := "threat_fields"
 const THREAT_TILT := "threat_tilt"
@@ -73,6 +75,10 @@ const FEEL := [
 		"hint": "Iron Man, Black Widow und Ultron als 3D-Modelle. Aus: Aufsteller wie bei allen anderen."},
 	{"key": HOLO_STAND, "label": "Figuren auf Holo-Podesten",
 		"hint": "Ausgeschnittene Figuren ragen aus dem Rahmen, ein Projektor leuchtet sie an. Aus: flache Aufsteller."},
+	{"key": STAND_SWING, "label": "Drehung beim Schlag",
+		"hint": "Auf dem Holo-Podest holt der Held aus und dreht sich in den Schlag, Getroffene drehen sich weg."},
+	{"key": VILLAIN_MIST, "label": "Schurken im Nebel",
+		"hint": "Dunkelroter Nebel kriecht um jeden Schurken. So erkennst du ihn sofort, auch wenn er wie ein Held aussieht."},
 	{"key": THREAT_STONES, "label": "Symbole als Spielsteine",
 		"hint": "Auf Bedrohungen landen 3D-Steine genau auf ihrem Feld."},
 	{"key": THREAT_FIELDS, "label": "Symbolfelder anklicken",

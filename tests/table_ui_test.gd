@@ -203,8 +203,8 @@ func run() -> void:
 	g.process()
 	await process_frame
 	var pawn: Puck = board.hero_pucks[hero.index]
-	assert(pawn.has_node("ModelRoot/PortraitStand/Bezel/Portrait"))
-	assert(board.hero_pucks[1].has_node("ModelRoot/PortraitStand/Bezel/Portrait"))
+	assert(pawn.has_node("ModelRoot/PortraitStand/Turn/Bezel/Portrait"))
+	assert(board.hero_pucks[1].has_node("ModelRoot/PortraitStand/Turn/Bezel/Portrait"))
 	await _hover()
 	await _swap()
 	await _decision()

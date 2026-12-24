@@ -139,6 +139,14 @@ extends Resource
 ## Light of the stand, and in the turn of its hero.
 @export_range(0, 2, 0.05) var podest_licht: float = 0.8
 @export_range(0, 3, 0.05) var podest_licht_zug: float = 1.25
+## A blow turns the picture on its stand: back first, then through it. The one that is hit
+## turns away. Seconds until the picture has swung back once.
+@export_range(0, 80, 1, "degrees") var schlag_ausholen: float = 34.0
+@export_range(0, 90, 1, "degrees") var schlag_drehung: float = 62.0
+@export_range(0, 80, 1, "degrees") var schlag_wegdrehen: float = 40.0
+@export_range(0.05, 0.8, 0.01, "suffix:s") var schlag_nachschwingen: float = 0.24
+## Mist around the enemies.
+@export_range(0, 1.5, 0.05) var nebel_staerke: float = 1.0
 @export_group("Symbole auf Bedrohungen")
 ## From the hero to the field, the stamp included.
 @export_range(0.1, 1.0, 0.01, "suffix:s") var stein_dauer: float = 0.3
