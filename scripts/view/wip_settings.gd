@@ -48,6 +48,7 @@ const ACTION_BUTTONS := "action_buttons"
 const HOLO_HIT := "holo_hit"
 const CRISIS_STAGE := "crisis_stage"
 const READABLE_LOG := "readable_log"
+const TABLE_PICK := "table_pick"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -78,6 +79,8 @@ const FEEL := [
 		"hint": "Das Symbol fliegt vom Knopf ins Ziel, ein Lichtschlag trifft statt Rauch."},
 	{"key": CRISIS_STAGE, "label": "Krisenmarker als Ereignis",
 		"hint": "Der Tisch wird dunkel, der Name des Angriffs steht riesig da. Ein Klick auf den Helden reicht."},
+	{"key": TABLE_PICK, "label": "Auswahl auf dem Tisch",
+		"hint": "Schwebende Pfeile zeigen, was du anklicken kannst. Aus: Fenster mit Liste."},
 	{"key": READABLE_LOG, "label": "Protokoll zum Mitlesen",
 		"hint": "Nach Zügen geordnet, mit Bildern und kurzen Sätzen. Das Neueste steht oben."},
 	{"key": TURN_BEAT, "label": "Zugbanner im Comic-Takt",

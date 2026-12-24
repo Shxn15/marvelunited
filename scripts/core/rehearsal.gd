@@ -129,7 +129,7 @@ static func _thugs(g: GameController) -> Array:
 	var result := []
 	for loc: LocationState in g.locations:
 		if loc.count(Sym.THUG) > 0:
-			result.append({"label": loc.name + " · Handlanger", "value": loc.index, "location": loc.index})
+			result.append({"label": loc.name + " · Handlanger", "value": loc.index, "location": loc.index, "target": Sym.THUG})
 	return result
 
 
@@ -206,7 +206,7 @@ static func _play(g: GameController, what: String) -> void:
 	match what:
 		"location":
 			g.ask("Wo einen Zivilisten hinzufügen?", Places._places(g, -1, true),
-				func(i: int) -> void: g.place_token(i, Sym.CIVILIAN), hero, "location")
+				func(i: int) -> void: g.place_token(i, Sym.CIVILIAN), hero, "location", ChoiceSpots.help("+1 Zivilist"))
 		"hero":
 			g.ask("Welcher Held zieht 1 Karte?", _hero_options(g), func(h: HeroState) -> void: h.draw_cards(1), hero, "hero")
 		"question":
@@ -216,7 +216,8 @@ static func _play(g: GameController, what: String) -> void:
 		"token":
 			LocationEffects._relocate_tokens(g, {"amount": 1}, {"hero": hero, "location": here.index})
 		"threat":
-			g.ask("Welche Bedrohung sofort beseitigen?", Places._threats(g), _clear_threat.bind(g), hero, "location")
+			g.ask("Welche Bedrohung sofort beseitigen?", Places._threats(g), _clear_threat.bind(g), hero, "location",
+				ChoiceSpots.help("Sofort beseitigen"))
 		"enemy":
 			if HeroEffects._targets(g, here.index, 2).size() > 1:
 				HeroEffects._attack(g, hero, here.index, 2)

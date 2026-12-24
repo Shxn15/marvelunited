@@ -14,7 +14,7 @@ static func _rescue(g: GameController, _params: Dictionary, ctx: Dictionary) -> 
 	var go := func(loc: LocationState) -> void:
 		g.move_hero(h, loc.index)
 		g._add_steps([_clear.bind(g, h, loc)])
-	g.ask("Rescuing Charles · Wohin?", options, go, h, "location")
+	g.ask("Rescuing Charles · Wohin?", options, go, h, "location", {"effect":"Hierher bewegen, 1 Zivilist retten"})
 
 
 static func _clear(g: GameController, h: HeroState, loc: LocationState) -> void:

@@ -58,7 +58,7 @@ static func _energy(game: GameController, p: Dictionary, ctx: Dictionary) -> voi
 	var move := func(i: int):
 		game.move_hero(h,i)
 		HeroEffects._attack(game,h,i,1)
-	game.ask(str(p.get("title", "Energy Projection")) + " · Ziel wählen",options,move,h,"location")
+	game.ask(str(p.get("title", "Energy Projection")) + " · Ziel wählen",options,move,h,"location",{"effect":"Hierher bewegen, 1 Angriff"})
 
 
 static func _local_attack(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
@@ -86,7 +86,7 @@ static func _anywhere_attack(game: GameController, p: Dictionary, ctx: Dictionar
 	if options.is_empty() and HeroEffects.can_redirect_attack(game, hero):
 		hit.call(hero.location)
 	else:
-		game.ask(str(p.get("title","Toony Weapon")) + " · Zielort wählen", options, hit, hero, "location")
+		game.ask(str(p.get("title","Toony Weapon")) + " · Zielort wählen", options, hit, hero, "location", ChoiceSpots.attacks(amount))
 
 
 static func _draw_to_hand_size(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
@@ -138,7 +138,7 @@ static func _split_attack_step(game: GameController, hero: HeroState, indices: A
 			HeroEffects._hit(game, i, kind, spent)
 		if amount > spent:
 			game._add_steps([_split_attack_step.bind(game, hero, indices, amount - spent)])
-	game.ask("Spezialangriff · Angriffsziel", options, hit, hero, "option")
+	game.ask("Spezialangriff · Angriffsziel", options, hit, hero, "option", ChoiceSpots.special_attack(amount))
 
 
 ## Cryokinesis, Stunning Waves, Psionic Blast: the villain or a henchman at the hero's
@@ -155,7 +155,7 @@ static func _cryokinesis(game: GameController, _p: Dictionary, ctx: Dictionary) 
 	var stun := func(target: Object) -> void:
 		game.stunned.append(target)
 		game.log_msg("  Cryokinesis · %s ist betäubt." % target.name)
-	game.ask("Cryokinesis · Wen betäubst du?", options, stun, hero, "option")
+	game.ask("Cryokinesis · Wen betäubst du?", options, stun, hero, "option", ChoiceSpots.harm("Kein BAM! im nächsten Schurkenzug"))
 
 
 ## Telepathy: the previous hero card trades places with any other hero card.

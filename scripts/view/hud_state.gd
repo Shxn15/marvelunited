@@ -64,6 +64,7 @@ var training_room: TrainingRoom
 var dock: ActionDock
 var banner: TurnBanner
 var crisis_stage: CrisisStage
+var choice_stage: ChoiceStage
 var _right: PanelContainer
 var _summary: Button
 var _counts: Array[Label] = []

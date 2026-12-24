@@ -162,6 +162,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			MatchHistory.record(game,won))
 	board.setup(game)
 	hud.setup()
+	hud.choice_stage.attach(board)
 	board.curtain = func() -> bool: return hud.banner.visible and not hud.banner.leaving()
 	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
 	var music = get_node_or_null("/root/MusicManager")

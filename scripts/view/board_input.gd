@@ -308,6 +308,8 @@ func _release(pos: Vector2) -> void:
 
 
 func _click(pos: Vector2, carried: bool) -> void:
+	if picks.is_valid() and picks.call(pos):
+		return
 	var idx := _aim_at(pos)
 	if moving:
 		if game.move_targets().has(idx):

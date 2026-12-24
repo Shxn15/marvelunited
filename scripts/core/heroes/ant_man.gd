@@ -23,7 +23,7 @@ static func _grow(game: GameController, _p: Dictionary, ctx: Dictionary) -> void
 		else:
 			game.move_hero(h,i)
 		game._add_steps([HeroEffects._attack.bind(game,h,h.location,3,true)])
-	game.ask("Grow · Bewege dich und greife an",options,move,h,"location")
+	game.ask("Grow · Bewege dich und greife an",options,move,h,"location",{"effect":"Hierher bewegen, 3 Angriffe"})
 
 
 static func _quantum(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:

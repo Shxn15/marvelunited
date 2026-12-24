@@ -24,4 +24,4 @@ static func _hunter_skills(game: GameController, _p: Dictionary, ctx: Dictionary
 	var choose := func(target: Dictionary):
 		game.turn["hunter_target"] = target
 		game.log_msg("  Hunter Skills · Angriffe gegen das gewählte Einzelziel werden verdoppelt.")
-	game.ask("Hunter Skills · Einzelziel auswählen", options, choose, ctx.hero, "option")
+	game.ask("Hunter Skills · Einzelziel auswählen", options, choose, ctx.hero, "option", ChoiceSpots.harm("Deine Angriffe zählen doppelt"))

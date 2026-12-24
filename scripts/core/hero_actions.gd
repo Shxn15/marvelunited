@@ -507,7 +507,8 @@ static func _remote_action_options(g: GameController, symbol: String) -> Array:
 			for a in g.six.actions(g, index, true):
 				options.append({"label":loc.name + " · " + a.label,"value":a})
 		if symbol == Sym.ATTACK and g.riders and _action_reaches(g, index, symbol, "attack_rider") and not g.riders.at(index).is_empty():
-			options.append({"label":loc.name + " · Reiter", "value":{"kind":"attack_rider","location":index}})
+			var riders: Array = g.riders.at(index)
+			options.append({"label":loc.name + " · " + (riders[0].name if riders.size() == 1 else "Reiter"), "value":{"kind":"attack_rider","location":index}})
 		if symbol == Sym.ATTACK and _action_reaches(g, index,symbol,"attack_villain") and g.villain.location == index and g.can_damage_villain():
 			options.append({"label":loc.name + " · " + g.villain.name,"value":{"kind":"attack_villain","location":index}})
 		if symbol == Sym.ATTACK and _action_reaches(g, index, symbol, "attack_companion"):

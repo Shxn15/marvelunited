@@ -20,6 +20,7 @@ scripts/core/            rules engine, no rendering
   training_tools.gd      training room commands (journal entries, replayed by undo)
   training_table.gd      training: swap hero/location/villain table, free hands, next plan
   rehearsal.gd           Dev Tools: stages one choice or event and puts the match back afterwards
+  choice_spots.gd        WIP: where on the table the answers of a question lie
   match_history.gd       finished matches (user://match_history_v1.dat), each with its replay
   match_stats.gd         statistics from that history: totals, rank/XP, records, achievements
   solo_mode.gd           S.H.I.E.L.D. solo: three heroes share deck, hand and tokens; K.O. loses
@@ -102,6 +103,9 @@ scripts/view/            presentation: board, HUD, menus, animations
   board_lens.gd          camera push and shake an animation adds to the player's own view
   shock_wave.gd          wave of a heavy impact over the table (BAM!, the villain's landing)
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
+  choice/                WIP: questions answered on the table: choice_map.gd (which answer is where,
+                         in words), table_pick.gd (arrows, mouse), choice_stage.gd (the question
+                         above the table), pick_arrow.gd with its shader
   discard_stage.gd ...   one view helper per WIP improvement (flight_layer, play_animator,
                          villain_countdown, end_turn_guard, mission_celebration, hand_swoosh,
                          turn_indicator, bam_blow with bam_symbol and held_text, threat_tear,
@@ -233,6 +237,18 @@ raise a number below 0 to a power: the result is no number, and the bloom turns 
 name the number of tokens in the context of the choice (`{"crisis": n}`), and any choice of a hero with
 it gets the dark stage instead of the window. The answer reaches the rules at once; the token that flies
 to the hero is only a picture.
+`TABLE_PICK` lets the player answer on the table instead of in a list (`scripts/view/choice/`). The
+rule: what lies on the table is clicked there, everything else appears as a picture above the hand.
+`ChoiceSpots` (core) reads the place of an answer from its value: a location, a thug, a rider, the
+villain. Where the value does not tell, the rule file adds `location` or `target` to the option. In the
+context of the question it may say what the answer does: `ChoiceSpots.harm("2 Schaden")`, `help(...)`,
+`attacks(n)` or a `deed` of its own (red, ice blue; gold for a move is the default). No rule reads any
+of this, and the replay digests do not cover it. A question whose answers have no place, more than three
+of them beside those that have one, or two answers on one spot is asked in the window as before.
+`TablePick` seats one arrow per answer every frame, spreads those that would cover each other and takes
+every click on the table while it is open (`BoardControls.picks`). Sizes and beat: group "Auswahl auf
+dem Tisch". `tests/choice_spots_test.gd` checks the places in random games against every villain,
+`tests/table_pick_test.gd` clicks on them.
 The Dev Tools of the training room show any choice window and event at once. `Rehearsal` (core) names
 the kinds, prepares the table, asks the real question or lets the real rule happen, and puts the whole
 match back with a `StateSnapshot`: nothing gets into the journal, the log or the undo stack. `DevStage`

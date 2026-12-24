@@ -297,5 +297,5 @@ func reinforce(g: GameController) -> void:
 			g.heroes[g.current_hero] = h
 			g.log_msg("  %s übernimmt in %s." % [h.name, g.locations[index].name])
 			g._add_steps([g._start_hero_turn])
-		g.ask("Wo startet %s?" % g.db.heroes[id].name, places, deploy, null, "location")
+		g.ask("Wo startet %s?" % g.db.heroes[id].name, places, deploy, null, "location", {"effect":"Hier einsteigen"})
 	g.ask("Verstärkung für %s wählen" % g.active_hero().name, choices, pick)

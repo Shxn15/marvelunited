@@ -287,6 +287,7 @@ func _refresh_actions_and_hand() -> void:
 	dock.refresh()
 	var tailored := decision.present(game)
 	tailored = crisis_stage.present(game) or tailored
+	tailored = choice_stage.present(game) or tailored
 	var new_choice := not _decision.visible
 	_decision.visible = not game.pending.is_empty() and not game.waiting
 	_prompt.text = ""
@@ -471,6 +472,14 @@ func hover_threat(i: int) -> void:
 	_hover_index = i
 	_hover_is_threat = true
 	_hover_timer.start()
+
+
+## The same while a question is answered on the table.
+func _read_aimed(spot: ChoiceMap.Spot) -> void:
+	if spot != null and spot.target == ChoiceSpots.THREAT:
+		hover_threat(spot.location)
+	else:
+		hide_location(-1)
 
 
 func _show_hover() -> void:

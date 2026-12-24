@@ -191,7 +191,7 @@ func resolve_locations(game: GameController, where: String, ctx: Dictionary) -> 
 
 ## Fuehrt fn(loc_index) entweder direkt aus oder laesst den Spieler einen Ort waehlen.
 ## filter(loc_index) -> bool beschraenkt die Auswahl (z.B. nur Orte mit Handlangern).
-func _with_location(game: GameController, where: String, ctx: Dictionary, prompt: String, filter: Callable, fn: Callable) -> void:
+func _with_location(game: GameController, where: String, ctx: Dictionary, prompt: String, filter: Callable, fn: Callable, context := {}) -> void:
 	var here := int(ctx.get("location", game.villain.location))
 	var candidates: Array = []
 	match where:
@@ -210,7 +210,7 @@ func _with_location(game: GameController, where: String, ctx: Dictionary, prompt
 	if options.is_empty():
 		game.log_msg("  (kein gueltiges Ziel)")
 		return
-	game.ask(prompt, options, fn, ctx.get("hero", null), "location")
+	game.ask(prompt, options, fn, ctx.get("hero", null), "location", context)
 
 
 func _target_heroes(game: GameController, where: String, ctx: Dictionary) -> Array:
@@ -258,7 +258,7 @@ func _defeat_thugs(game: GameController, p: Dictionary, ctx: Dictionary) -> void
 	var act := func(l):
 		for i in amount:
 			game.defeat_thug(l)
-	_with_location(game, str(p.get("where", "here")), ctx, "Wo besiegst du einen Handlanger?", has_thug, act)
+	_with_location(game, str(p.get("where", "here")), ctx, "Wo besiegst du einen Handlanger?", has_thug, act, ChoiceSpots.harm("−%d Handlanger" % amount))
 
 
 func _rescue_civilians(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
@@ -267,7 +267,7 @@ func _rescue_civilians(game: GameController, p: Dictionary, ctx: Dictionary) -> 
 	var act := func(l):
 		for i in amount:
 			game.rescue_civilian(l)
-	_with_location(game, str(p.get("where", "here")), ctx, "Wo rettest du einen Zivilisten?", has_civ, act)
+	_with_location(game, str(p.get("where", "here")), ctx, "Wo rettest du einen Zivilisten?", has_civ, act, ChoiceSpots.help("%d Zivilisten retten" % amount))
 
 
 func _gain_tokens(game: GameController, p: Dictionary, ctx: Dictionary) -> void:

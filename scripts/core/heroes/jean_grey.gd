@@ -24,4 +24,4 @@ static func _major_telekinesis(game: GameController, _p: Dictionary, ctx: Dictio
 		if i >= 0:
 			HeroEffects._heroic_at(game, hero, i, 1)
 		game._add_steps([attack])
-	game.ask("Major Telekinesis · Ort für die Heldentat", options, heroic, hero, "location")
+	game.ask("Major Telekinesis · Ort für die Heldentat", options, heroic, hero, "location", ChoiceSpots.heroics(1))

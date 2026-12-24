@@ -163,7 +163,8 @@ func _approach(g: GameController, unit: VillainCompanion, hero: HeroState) -> vo
 			captive.location = index
 		g.log_msg("  %s zieht nach %s." % [unit.name, g.locations[index].name])
 		g.cue({"kind":"sentinel_move", "id":unit.id, "location":index})
-	g.VillainRules.choose_place(g, places, "%s · Beide Wege zu %s sind gleich kurz" % [unit.name, hero.name], move)
+	g.VillainRules.choose_place(g, places, "%s · Beide Wege zu %s sind gleich kurz" % [unit.name, hero.name], move,
+		ChoiceSpots.harm("%s zieht hierher" % unit.name))
 
 
 func _target_hit(g: GameController, unit: VillainCompanion, hero: HeroState) -> void:

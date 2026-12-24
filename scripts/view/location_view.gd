@@ -17,6 +17,7 @@ const TOKEN_Y := 0.131
 const TOKEN_SIDE := 0.77
 ## Glow of the enemies that can be hit.
 const ENEMY_TINT := Color("#ff3027")
+const THREAT_TINT := Color("#e177ff")
 ## Glow of the free fields: the colors of the symbols, but strong enough for the pale print.
 const FIELD_TINTS := {Sym.MOVE: Color("#55e52a"), Sym.HEROIC: Color("#ffa800"), Sym.ATTACK: ENEMY_TINT, Sym.WILD: Color("#25a9ff")}
 ## Below the pointer.
@@ -177,7 +178,7 @@ func _build_threat(t: ThreatCard) -> void:
 	BoardMesh.contact(threat_card,THREAT_SIZE,Vector3(0.025,-0.038,0.04),0.07,0.14,0.88)
 	BoardMesh.contact(threat_card,THREAT_SIZE,Vector3(0.03,-0.29,0.09),0.07,0.25,0.8)
 	_threat_glow = BoardMesh.glow(threat_card,THREAT_SIZE,Vector3(0,0.047,0),0.075,0.047,0.23)
-	_threat_glow.material_override.set_shader_parameter("tint", Color("#e177ff"))
+	_threat_glow.material_override.set_shader_parameter("tint", THREAT_TINT)
 	if t.henchman:
 		var life := BoardMesh.decal(threat_card,SymbolShape.LIFE_SIDE,LIFE_AT,
 			preload("res://assets/textures/tokens/life.svg"))
@@ -470,6 +471,33 @@ func set_highlight(target: bool, hover := false, cost := 0) -> void:
 	if _cost.visible:
 		_cost.text = "x%d" % cost
 		_cost.modulate = color
+
+
+## The mouse is on this location, or on its threat, to answer a question (TablePick).
+func set_aimed(target: String, on: bool, tint: Color) -> void:
+	if target == ChoiceSpots.THREAT and is_instance_valid(_threat_glow):
+		_threat_glow.visible = on
+		_threat_glow.material_override.set_shader_parameter("tint", tint if on else THREAT_TINT)
+	elif target == ChoiceSpots.PLACE:
+		_outline.visible = on
+		_outline.material_override.set_shader_parameter("tint", tint)
+		_rim.albedo_color = tint if on else Color("#10213a")
+
+
+## These tokens are among the answers.
+func light_tokens(slots: Array, tint: Color) -> void:
+	for i: int in slots:
+		_glows[i].visible = true
+		_glows[i].material_override.set_shader_parameter("tint", tint)
+
+
+## A token and the crisis, seen from the table.
+func token_place(slot: int) -> Vector3:
+	return transform * _tokens[slot].position
+
+
+func crisis_place() -> Vector3:
+	return transform * _crisis.position
 
 
 ## WIP target hint: a remaining attack or heroic action has a target here after

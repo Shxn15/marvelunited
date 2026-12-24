@@ -56,11 +56,11 @@ func _link(g: GameController, hero: HeroState) -> void:
 	var options := []
 	for loc: LocationState in g.locations:
 		if not links.has(loc):
-			options.append({"label":loc.name, "value":loc})
+			options.append({"label":loc.name, "value":loc, "location":loc.index})
 	var pick := func(tile: LocationState) -> void:
 		links[tile] = hero
 		g.log_msg("  %s schützt %s (Nr. %d)." % [hero.name, tile.name, hero.index + 1])
-	g.ask("Gefährdete Orte · Welchen Ort schützt %s?" % hero.name, options, pick, hero, "location")
+	g.ask("Gefährdete Orte · Welchen Ort schützt %s?" % hero.name, options, pick, hero, "location", ChoiceSpots.help("%s schützt diesen Ort" % hero.name))
 
 
 func overflow(g: GameController, tile: LocationState, group: Dictionary) -> void:

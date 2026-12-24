@@ -53,10 +53,10 @@ static func _freeze(game: GameController, _p: Dictionary, ctx: Dictionary) -> vo
 	var hero: HeroState = ctx.hero
 	var options := []
 	if game.villain.in_play and game.villain.location == hero.location and not game.skip_villain_move:
-		options.append({"label":game.villain.name, "value":""})
+		options.append({"label":game.villain.name, "value":"", "location":hero.location, "target":ChoiceSpots.VILLAIN})
 	for c: VillainCompanion in game.companions_at(hero.location):
 		if not c.held:
-			options.append({"label":c.name, "value":c.id})
+			options.append({"label":c.name, "value":c.id, "location":hero.location, "target":"companion/" + c.id})
 	if options.is_empty():
 		game.log_msg("  Freeze! · kein Schurke an deinem Ort.")
 		return
@@ -70,4 +70,4 @@ static func _freeze(game: GameController, _p: Dictionary, ctx: Dictionary) -> vo
 			if c.id == id:
 				c.held = true
 				game.log_msg("  Freeze! · %s kann sich im nächsten Schurkenzug nicht bewegen." % c.name)
-	game.ask("Freeze! · Wen vereist du?", options, attach, hero, "option")
+	game.ask("Freeze! · Wen vereist du?", options, attach, hero, "option", ChoiceSpots.harm("Bewegt sich im nächsten Schurkenzug nicht"))

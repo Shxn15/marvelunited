@@ -16,4 +16,4 @@ static func _adjacent_heroic(game: GameController, p: Dictionary, ctx: Dictionar
 			options.append({"label":game.locations[i].name,"value":i})
 	var choose := func(i: int):
 		HeroEffects._heroic_at(game, hero, i, amount)
-	game.ask("I Am the Help · Nachbarort", options, choose, hero, "location")
+	game.ask("I Am the Help · Nachbarort", options, choose, hero, "location", ChoiceSpots.heroics(amount))

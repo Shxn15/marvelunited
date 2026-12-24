@@ -79,6 +79,26 @@ static func _slice(style: StyleBoxTexture, left: int, top: int, right: int, bott
 	style.set_texture_margin(SIDE_BOTTOM,bottom)
 
 
+## A small plate for one or two lines, `margins` as left, top, right and bottom.
+static func plate(node: PanelContainer, margins: Vector4) -> void:
+	var style := panel("panel_dark")
+	_slice(style, 64, 30, 80, 30)
+	style.content_margin_left = margins.x
+	style.content_margin_top = margins.y
+	style.content_margin_right = margins.z
+	style.content_margin_bottom = margins.w
+	node.add_theme_stylebox_override("panel", style)
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# With mipmaps a thin line appears where the slices of the artwork meet.
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://scripts/view/plate.gdshader")
+	node.material = ink
+	var fit := func() -> void: ink.set_shader_parameter("height", maxf(1.0, node.size.y))
+	node.resized.connect(fit)
+	fit.call()
+
+
 static func mark(parent: Control, pos: Vector2, color: Color) -> TextureRect:
 	var slashes := picture(parent,art("mark"),Rect2(pos,Vector2(20,9)))
 	slashes.modulate = color

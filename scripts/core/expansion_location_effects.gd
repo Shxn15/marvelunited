@@ -35,7 +35,7 @@ static func _threats(game: GameController, needs_token := false) -> Array:
 			continue
 		if needs_token and not Sym.ACTIONS.any(func(s): return loc.threat.needs(s)):
 			continue
-		result.append({"label": loc.name + " · " + loc.threat.name, "value": loc.index, "location": loc.index})
+		result.append({"label": loc.name + " · " + loc.threat.name, "value": loc.index, "location": loc.index, "target": ChoiceSpots.THREAT})
 	return result
 
 
@@ -130,7 +130,8 @@ static func _henchmen(game: GameController) -> Array:
 	var result := []
 	for loc in game.locations:
 		for t: ThreatCard in game.henchmen_at(loc):
-			result.append({"label":loc.name + " · " + t.name, "value":t if game.riders else loc.index, "location":loc.index})
+			result.append({"label":loc.name + " · " + t.name, "value":t if game.riders else loc.index, "location":loc.index,
+				"target": "rider/" + t.id if game.riders else ChoiceSpots.THREAT})
 	return result
 
 
@@ -324,7 +325,7 @@ static func _contribute(game: GameController, hero: HeroState, allow_power := fa
 			else:
 				game.log_msg("  %s auf %s (%s)." % [Sym.label(s), loc.threat.name, loc.threat.progress_text()])
 		game.ask("Welchen passenden Marker platzieren?", options, choose, hero, "token")
-	game.ask("Auf welche Bedrohung?", _threats(game, true), pick_location, hero, "location")
+	game.ask("Auf welche Bedrohung?", _threats(game, true), pick_location, hero, "location", ChoiceSpots.help("+1 Marker"))
 
 
 static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: String) -> void:
@@ -340,7 +341,8 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 		"draw_if_low":
 			hero.draw_cards(1)
 		"add_people":
-			game.ask("An welchem Ort Marker hinzufügen?", _places(game, -1, true), func(i: int): _add_people(game, hero, i, int(p.amount)), hero, "location")
+			game.ask("An welchem Ort Marker hinzufügen?", _places(game, -1, true), func(i: int): _add_people(game, hero, i, int(p.amount)), hero, "location",
+				ChoiceSpots.help("Bis zu %d Marker hierher" % int(p.amount)))
 		"location_move_other":
 			var pick := func(other: HeroState):
 				var options := []
@@ -360,7 +362,7 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 			var add := func(i: int):
 				game.place_token(i, Sym.CIVILIAN)
 				game._add_steps([game.rescue_civilian.bind(here)])
-			game.ask("Wo einen Zivilisten hinzufügen?", _places(game, -1, true), add, hero, "location")
+			game.ask("Wo einen Zivilisten hinzufügen?", _places(game, -1, true), add, hero, "location", ChoiceSpots.help("+1 Zivilist"))
 		"trade_token_draw", "trade_token_two":
 			_trade(game, hero, op == "trade_token_draw", p.get("pay", Sym.ALL))
 		"pay_interrogate":
@@ -409,7 +411,7 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 					game.crisis_tokens.erase(loc.threat)
 					game.log_msg("  %s ist besiegt (zählt nicht als beseitigte Bedrohung)." % loc.threat.name)
 					game.cue({"kind":"notice", "title":loc.threat.name, "message":"Besiegt in " + loc.name})
-				game.ask("Welchen Schergen besiegen?", _henchmen(game), defeat, hero, "location"))
+				game.ask("Welchen Schergen besiegen?", _henchmen(game), defeat, hero, "location", ChoiceSpots.harm("Sofort besiegen")))
 		"free_threat_token":
 			if p.get("discard", false):
 				var discard := func(i: int):
@@ -430,7 +432,7 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 						loc.threat.cleared = true
 						game._threat_cleared(loc)
 					game._knock_out(other)
-				game.ask("Welche Bedrohung sofort beseitigen?", _threats(game), clear, hero, "location")
+				game.ask("Welche Bedrohung sofort beseitigen?", _threats(game), clear, hero, "location", ChoiceSpots.help("Sofort beseitigen"))
 			game.ask("Welchen anderen Helden K.O. setzen?", _other_heroes(game, hero, true), choose_hero, hero, "hero")
 		"discard_for_attack":
 			var discard := func(i: int):

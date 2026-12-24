@@ -76,4 +76,4 @@ static func _charge(game: GameController, _p: Dictionary, ctx: Dictionary) -> vo
 		if i >= 0:
 			game.move_hero(hero, i)
 		game._add_steps([HeroEffects._attack.bind(game, hero, hero.location, 1)])
-	game.ask("Charge · Bewegung", options, go, hero, "location")
+	game.ask("Charge · Bewegung", options, go, hero, "location", {"effect":"Hierher bewegen, 1 Angriff"})

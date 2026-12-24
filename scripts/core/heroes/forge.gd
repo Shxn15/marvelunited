@@ -23,4 +23,4 @@ static func _spirit_sight(game: GameController, _p: Dictionary, ctx: Dictionary)
 	var pick := func(i: int) -> void:
 		game.turn["reach_location"] = i
 		game.log_msg("  Spirit Sight · %s wirkt in diesem Zug auch in %s." % [hero.name, game.locations[i].name])
-	game.ask("Spirit Sight · Welchen Ort wählst du?", options, pick, hero, "location")
+	game.ask("Spirit Sight · Welchen Ort wählst du?", options, pick, hero, "location", ChoiceSpots.help("Deine Aktionen wirken auch hier"))

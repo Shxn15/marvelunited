@@ -82,12 +82,17 @@ static func most_civilians(g: GameController) -> int:
 	return count
 
 
-static func choose_place(g: GameController, indices: Array, prompt: String, callback: Callable) -> void:
+static func choose_place(g: GameController, indices: Array, prompt: String, callback: Callable, context := {}) -> void:
 	var options := []
 	for i in indices:
 		if not options.any(func(o): return o.value == i):
 			options.append({"value": i, "location": i, "label": g.locations[i].name})
-	g.ask(prompt, options, callback, null, "location")
+	g.ask(prompt, options, callback, null, "location", context)
+
+
+## What the player is told about a place the villain picks.
+static func _comes_here(g: GameController) -> Dictionary:
+	return ChoiceSpots.harm("%s kommt hierher" % g.villain.name)
 
 
 static func most_cards(g: GameController, callback: Callable) -> void:
@@ -102,7 +107,7 @@ static func most_cards(g: GameController, callback: Callable) -> void:
 		if h.hand.size() == n:
 			targets.append(h.location)
 	if not targets.is_empty():
-		choose_place(g, targets, "%s · Wer hat die meisten Handkarten?" % g.villain.name, callback)
+		choose_place(g, targets, "%s · Wer hat die meisten Handkarten?" % g.villain.name, callback, _comes_here(g))
 
 
 static func _time_master(g: GameController, card: MasterPlanCard) -> void:
@@ -128,7 +133,7 @@ static func _time_master(g: GameController, card: MasterPlanCard) -> void:
 			g.log_msg("  %s · %s kehrt mit vollem Leben zurück." % [Passives.card_name(g, "time_paradox"), v.name])
 		g._arrive(index, 0, 1, card.movement_text)
 		g._add_steps([g.trigger_bam.bind(true)])
-	choose_place(g, targets, "%s · Ort mit den meisten Helden wählen" % v.name, enter)
+	choose_place(g, targets, "%s · Ort mit den meisten Helden wählen" % v.name, enter, _comes_here(g))
 
 
 static func move(g: GameController, card: MasterPlanCard) -> void:
@@ -179,7 +184,7 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 				if loc.count(Sym.CIVILIAN) == maximum:
 					options.append(loc.index)
 			choose_place(g, options, "Hunting Spear · Ort mit den meisten Zivilisten", func(index: int):
-				g._arrive(index, 0, 1, card.movement_text))
+				g._arrive(index, 0, 1, card.movement_text), _comes_here(g))
 			return
 		"plan":
 			var number: int = v.plans.filter(func(x): return x > 0).min()
@@ -215,7 +220,7 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 					elif backwards == distance and distance * 2 < n:
 						var choices := [posmod(start+distance,n), posmod(start-distance,n)]
 						choose_place(g, choices, "Overthrow · Gleich weit entfernte Orte", func(index: int):
-							g._arrive(index, distance, 1 if index == choices[0] else -1, card.movement_text))
+							g._arrive(index, distance, 1 if index == choices[0] else -1, card.movement_text), _comes_here(g))
 						return
 		"threat":
 			distance = next_location(g, start, func(loc): return loc.has_active_threat())

@@ -23,7 +23,7 @@ static func _spymaster_nearby(game: GameController, _p: Dictionary, ctx: Diction
 	var guard := func(i: int) -> void:
 		game.next_spawn_block = i
 		game.log_msg("  Spymaster schützt %s beim nächsten Masterplan." % game.locations[i].name)
-	game.ask("Spymaster · Welchen Ort schützen?", options, guard, hero, "location")
+	game.ask("Spymaster · Welchen Ort schützen?", options, guard, hero, "location", ChoiceSpots.help("Nächster Masterplan: keine neuen Marker"))
 
 
 static func _metamorph(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
@@ -71,4 +71,4 @@ static func _redirect(game: GameController, h: HeroState, amount: int) -> void:
 			HeroEffects._hit(game, h.location, kind, 1)
 		if amount > 1:
 			game._add_steps([game._guard_step.bind(h, amount - 1, "metamorph")])
-	game.ask("Metamorph · Schaden umleiten", options, choose, h, "option")
+	game.ask("Metamorph · Schaden umleiten", options, choose, h, "option", ChoiceSpots.harm("1 Schaden"))

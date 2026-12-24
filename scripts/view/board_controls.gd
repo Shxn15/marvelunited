@@ -51,6 +51,8 @@ var screen_margin_right := 440.0
 var screen_margin_top := 110.0
 var screen_margin_bottom := 190.0
 var game: GameController
+## While a question is answered on the table (TablePick): takes every click, picks(pixel).
+var picks := Callable()
 var location_views: Array = []
 var hero_pucks: Array = []
 var _hero_ids: Array = []
@@ -247,7 +249,7 @@ func _marker_at(pixel: Vector2) -> int:
 
 func _highlight() -> void:
 	var targets := game.move_targets() if moving else {}
-	if game.pending.get("kind") == "location":
+	if game.pending.get("kind") == "location" and not picks.is_valid():
 		for opt in game.pending.options:
 			targets[opt.get("location", opt.value)] = 0
 	var allowed := []
@@ -437,6 +439,8 @@ func _preview_at(pos: Vector2) -> void:
 
 
 func _hover_at(pos: Vector2) -> void:
+	if picks.is_valid():
+		return
 	var can_preview := not game.waiting and not moving and not _pressing and not _right_pressed and game.pending.is_empty()
 	var threat := _threat_at(pos) if can_preview else -1
 	var current := threat if threat >= 0 else _aim_at(pos)

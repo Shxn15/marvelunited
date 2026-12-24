@@ -18,7 +18,7 @@ static func _telekinesis(game: GameController, _p: Dictionary, ctx: Dictionary) 
 	var attack := indices.any(func(i: int) -> bool: return not HeroEffects._targets(game, i, 1).is_empty())
 	var choose := func(kind: String) -> void:
 		if kind == Sym.HEROIC:
-			game.ask("Telekinesis · Ort für die Heldentat", heroic, func(i: int) -> void: HeroEffects._heroic_at(game, hero, i, 1), hero, "location")
+			game.ask("Telekinesis · Ort für die Heldentat", heroic, func(i: int) -> void: HeroEffects._heroic_at(game, hero, i, 1), hero, "location", ChoiceSpots.heroics(1))
 		elif kind == Sym.ATTACK:
 			HeroEffects.SharedOps._split_attack_step(game, hero, indices, 1)
 	var options := []

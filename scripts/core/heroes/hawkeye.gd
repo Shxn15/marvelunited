@@ -77,4 +77,4 @@ static func _redirect(game: GameController, h: HeroState, amount: int) -> void:
 			HeroEffects._hit(game, h.location, kind, 1)
 		if amount > 1:
 			game._add_steps([game._guard_step.bind(h, amount - 1, "martial_artist")])
-	game.ask("Martial Artist · Schaden umleiten", options, choose, h, "option")
+	game.ask("Martial Artist · Schaden umleiten", options, choose, h, "option", ChoiceSpots.harm("1 Schaden"))

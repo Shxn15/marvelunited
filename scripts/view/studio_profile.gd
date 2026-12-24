@@ -195,6 +195,16 @@ extends Resource
 @export_range(0, 0.12, 0.005, "suffix:s") var auswahl_staffel: float = 0.035
 @export_range(-40, 6, 1, "suffix:dB") var knopf_ticken: float = -14.0
 @export_range(-40, 6, 1, "suffix:dB") var knopf_klick: float = -4.0
+@export_group("Auswahl auf dem Tisch")
+## Height of the arrow over a choice, in table units (a figure is 1.9 high).
+@export_range(0.5, 2.5, 0.05) var pfeil_groesse: float = 1.35
+## How high its tip floats over the card, and how far it goes up and down from there.
+@export_range(0, 2, 0.02) var pfeil_hoehe: float = 0.42
+@export_range(0, 0.8, 0.02) var pfeil_schweben: float = 0.16
+## Once down and up again.
+@export_range(0.4, 5, 0.1, "suffix:s") var pfeil_takt: float = 1.9
+## The location below the mouse comes this far off the table.
+@export_range(0, 0.6, 0.01) var pfeil_karte_heben: float = 0.18
 @export_group("Figuren")
 ## Walking to a neighbouring location, take-off to rest; longer ways take a little longer.
 @export_range(0.2, 1.2, 0.02, "suffix:s") var laufen_dauer: float = 0.46

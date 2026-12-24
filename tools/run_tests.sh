@@ -34,6 +34,7 @@ declare -A MARKERS=(
   [plan_slam_test]=PLAN_SLAM_OK
   [cards_test]=CARDS_TEST_OK
   [challenges_test]=CHALLENGES_OK
+  [choice_spots_test]=CHOICE_SPOTS_OK
   [content_check_test]=CONTENT_CHECK_OK
   [dev_stage_test]=DEV_STAGE_OK
   [days_of_future_past_test]=FUTURE_PAST_OK
@@ -89,6 +90,7 @@ declare -A MARKERS=(
   [crisis_stage_test]=CRISIS_STAGE_OK
   [holo_hit_test]=HOLO_HIT_OK
   [impact_flow_test]=IMPACT_FLOW_OK
+  [table_pick_test]=TABLE_PICK_OK
   [table_setup_test]=TABLE_SETUP_OK
   [wip_rules_test]=WIP_RULES_OK
 )

@@ -199,7 +199,7 @@ static func _discard_thug(game: GameController, _params: Dictionary, ctx: Dictio
 		# Das Entfernen eines Markers zählt nicht als Sieg für die Mission.
 		game.locations[i].remove_token(Sym.THUG)
 		game.log_msg("  1 Handlanger in %s wurde entfernt." % game.locations[i].name)
-	game.ask("Wo entfernst du 1 Handlanger?", targets, discard, ctx.hero, "location")
+	game.ask("Wo entfernst du 1 Handlanger?", targets, discard, ctx.hero, "location", ChoiceSpots.harm("−1 Handlanger"))
 
 
 static func _destinations(game: GameController, source: LocationState) -> Array:

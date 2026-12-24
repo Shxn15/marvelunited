@@ -17,7 +17,7 @@ static func _lyla_assistance(game: GameController, _p: Dictionary, ctx: Dictiona
 			options.append({"label":loc.name,"value":loc.index})
 	var choose := func(index: int):
 		HeroEffects._heroic_at(game,hero,index,1)
-	game.ask("LYLA Assistance · Zielort wählen",options,choose,hero,"location")
+	game.ask("LYLA Assistance · Zielort wählen",options,choose,hero,"location",ChoiceSpots.heroics(1))
 
 
 static func _enhanced_senses(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:

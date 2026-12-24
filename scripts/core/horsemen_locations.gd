@@ -64,7 +64,8 @@ static func _attack(g: GameController, a: Dictionary) -> void:
 	for t: ThreatCard in g.riders.at(i):
 		if a.has("id") and a.id != t.id:
 			continue
-		targets.append({"label":"%s · %d LP" % [t.name,t.remaining_health()], "value":t.id, "art":t.art})
+		targets.append({"label":"%s · %d LP" % [t.name,t.remaining_health()], "value":t.id, "art":t.art,
+			"location":i, "target":"rider/" + t.id})
 	var hit := func(id: String) -> void:
 		HeroActions._pay(g, Sym.ATTACK, a.get("use_wild", false))
 		var target: Dictionary = g.turn.get("hunter_target",{})
