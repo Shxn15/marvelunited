@@ -57,7 +57,7 @@ func _run() -> void:
 	var view: Vector2 = room.get_viewport_rect().size
 	assert(absf(room.position.x + room.size.x * 0.5 - view.x * 0.5) <= 1.0 and room.position.y >= HudDisplay.TOP_H)
 	# Every tab builds.
-	for tab in scene.game.heroes.size() + 3:
+	for tab in scene.game.heroes.size() + 4:
 		room.open(tab)
 		await _frames(2)
 		assert(room._body.get_child_count() > 0)

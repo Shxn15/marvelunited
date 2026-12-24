@@ -146,7 +146,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		# The tutorial always deals the same table; otherwise 0 means a random seed.
 		game.setup(db, setup_seed if setup_seed != 0 else int(db.scenario.get("tutorial_seed", 0)))  # mischt alle Decks, spielt den ersten Schurkenzug
 	game.game_ended.connect(func(won: bool, _reason: String):
-		if watching:
+		# Training and tutorial have no save of their own: that of a normal match stays.
+		if watching or game.training_mode():
 			return
 		if game.gauntlet.enabled:
 			_session.next_gauntlet = game.gauntlet.checkpoint(game)
@@ -157,7 +158,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			if not PhoenixCampaign.save_point(_session.next_phoenix):
 				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
 		_session.clear_autosave()
-		if animate_turns and not game.training_mode() and not (game.prelude and game.prelude.finished):
+		if animate_turns and not (game.prelude and game.prelude.finished):
 			MatchHistory.record(game,won))
 	board.setup(game)
 	hud.setup()
@@ -213,6 +214,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		hud.training_room.rebuild_requested.connect(_rebuild_training)
 		hud.training_room.villain_requested.connect(_switch_villain)
 		hud.training_room.load_requested.connect(_load_training)
+		preload("res://scripts/view/training/dev_stage.gd").attach(hud, board, playback)
 		hud.training_room.restore(_session.training_panel)
 	_session.training_panel = {}
 	hud.wip_changed.connect(_on_wip_changed)

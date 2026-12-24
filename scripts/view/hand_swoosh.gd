@@ -80,6 +80,13 @@ func hand_on(shown: String, next: String) -> void:
 	_on_turn(next, "")
 
 
+## The hand of hero `id` is on show again without having been away (a test is over).
+func rest_with(id: String) -> void:
+	finish(true)
+	_holder = _holder_of(id)
+	_armed = false
+
+
 func _on_replacing(old: Array, fresh: Array, color: Color) -> void:
 	if not _armed or (fresh.is_empty() and not _holder.is_empty()):
 		return

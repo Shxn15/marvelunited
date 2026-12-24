@@ -126,6 +126,13 @@ func play_pending_draws(now := false) -> void:
 				cv.apply_base(false)
 
 
+## Every card lies still in the fan at once, also one that is still being drawn.
+func settle() -> void:
+	_pending_draws.clear()
+	for cv: CardView in _cards:
+		cv.rest()
+
+
 ## A drawn card is still on its way into the fan.
 func dealing() -> bool:
 	return _cards.any(func(cv: CardView) -> bool: return cv.dealing)

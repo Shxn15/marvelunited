@@ -170,7 +170,7 @@ func refresh() -> void:
 	_apply_hand_preview()
 	if turn_indicator != null:
 		turn_indicator.refresh(game)
-	var over := game.game_over and not game.waiting and not game.spectator
+	var over := game.game_over and not game.waiting and not game.spectator and not end_screen_waits
 	if over != _overlay.visible:
 		if over:
 			banner.finish()

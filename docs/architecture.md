@@ -19,6 +19,7 @@ scripts/core/            rules engine, no rendering
   rapid_attacks.gd       attacks clicked while an attack animation still runs
   training_tools.gd      training room commands (journal entries, replayed by undo)
   training_table.gd      training: swap hero/location/villain table, free hands, next plan
+  rehearsal.gd           Dev Tools: stages one choice or event and puts the match back afterwards
   match_history.gd       finished matches (user://match_history_v1.dat), each with its replay
   match_stats.gd         statistics from that history: totals, rank/XP, records, achievements
   solo_mode.gd           S.H.I.E.L.D. solo: three heroes share deck, hand and tokens; K.O. loses
@@ -60,7 +61,8 @@ scripts/view/            presentation: board, HUD, menus, animations
   hero_roster.gd         rosters: filters, favorites, visibility, portrait grids, team
   selection_panels.gd    selection state, location pool dialog, opens the gallery
   training/              training room window: hero, board, villain and general tabs, pickers,
-                         hand editor, saved setups (training_room.gd builds it)
+                         hand editor, saved setups (training_room.gd builds it); Dev Tools page
+                         and dev_stage.gd, which shows a test and clears the table after it
   menu/                  main menu (over the selection), campaigns, Infinity Gauntlet parts,
                          menu-style confirm, menu_sky (one-pass menu background);
                          menu_flow.gd hands over between them
@@ -231,6 +233,13 @@ raise a number below 0 to a power: the result is no number, and the bloom turns 
 name the number of tokens in the context of the choice (`{"crisis": n}`), and any choice of a hero with
 it gets the dark stage instead of the window. The answer reaches the rules at once; the token that flies
 to the hero is only a picture.
+The Dev Tools of the training room show any choice window and event at once. `Rehearsal` (core) names
+the kinds, prepares the table, asks the real question or lets the real rule happen, and puts the whole
+match back with a `StateSnapshot`: nothing gets into the journal, the log or the undo stack. `DevStage`
+(view) runs it at the table, waits until everything has come to rest and opens the page again; the
+launcher button and T end a test early. A new window or event needs an entry in `Rehearsal.CHOICES` or
+`EVENTS`, its case in `_prepare`/`_play` and a caption in `training_dev_page.gd`; `tests/rehearsal_test.gd`
+then checks it against every villain and `tests/dev_stage_test.gd` at the table.
 `READABLE_LOG` rewrites the log for players (`scripts/view/log/`): `match_log.gd` turns the lines of the
 rules into turns with short sentences, `log_view.gd` shows them, newest turn on top, and builds only
 what changed. The lines of the rules stay as they are; a new wording there needs a pattern in

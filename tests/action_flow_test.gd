@@ -308,8 +308,12 @@ func _check_undo() -> void:
 	var before := _picture()
 	g.perform({"kind": "attack_thug", "slot": 0})
 	g.perform({"kind": "rescue", "slot": 0})
+	# A slow frame right after the new table must not show both hits already.
+	var pace := Engine.time_scale
+	Engine.time_scale = 0.02
 	for i in 3:
 		await process_frame
+	Engine.time_scale = pace
 	assert(_ghosts().size() == 2)
 	for i in 2:
 		assert(TurnUndo.can_undo(g))

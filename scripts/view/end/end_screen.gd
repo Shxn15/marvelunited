@@ -25,6 +25,8 @@ var _rank_name: Label
 var _shown_level := 0
 var _session: ReleaseSessionService
 var game_tutorial := false
+## Only a test in the training room (DevStage): the one button leads back there.
+var way_back := Callable()
 
 
 func _ready() -> void:
@@ -304,12 +306,17 @@ func _buttons(game: GameController) -> void:
 	next_button = Kit.button(_canvas, caption + "   »", Rect2(1170, 818, 390, 62), 24, "gold")
 	next_button.name = "Next"
 	next_button.pressed.connect(func() -> void:
-		if game_tutorial:
+		if way_back.is_valid():
+			way_back.call()
+		elif game_tutorial:
 			menu_requested.emit()
 		else:
 			next_requested.emit())
 	if game_tutorial:
 		next_button.text = "ZUM HAUPTMENÜ   »"
+		menu.hide()
+	if way_back.is_valid():
+		next_button.text = "ZURÜCK ZUM TRAINING   »"
 		menu.hide()
 	var peek := Kit.button(_canvas, "BRETT ANSEHEN", Rect2(40, 818, 230, 62), 18, "flat")
 	peek.tooltip_text = "Auswertung ausblenden, solange die Maustaste gedrückt ist"

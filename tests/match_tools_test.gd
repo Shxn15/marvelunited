@@ -83,6 +83,18 @@ func _run() -> void:
 	await create_timer(1.0).timeout
 	resumed.queue_free()
 	await _frames()
+	# --- The end of a training match leaves the save of a normal match alone.
+	session.restart_training = true
+	preload("res://tests/base_match.gd").prepare(root)
+	var training: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(training)
+	await _frames(4)
+	assert(training.game.training_mode())
+	training.game.game_ended.emit(true, "Ultron wurde besiegt!")
+	assert(FileAccess.file_exists(AUTOSAVE) and session.has_save())
+	await create_timer(1.0).timeout
+	training.queue_free()
+	await _frames()
 	session.clear_autosave()
 	assert(not FileAccess.file_exists(AUTOSAVE) and not session.has_save())
 	# --- Rule book.

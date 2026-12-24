@@ -1,7 +1,7 @@
 class_name TrainingRoom
 extends Control
-## Training room window: one tab per hero, the board, the villain and general
-## switches. It opens centred with the same fade as the log panel. Every change
+## Training room window: one tab per hero, the board, the villain, general switches and
+## the Dev Tools. It opens centred with the same fade as the log panel. Every change
 ## runs as a GameController.training_command, so undo and saved setups replay it.
 ## Commands that change the cast of the board ask main.gd to rebuild the table
 ## (rebuild_requested); the drawer reopens on the same tab afterwards.
@@ -11,6 +11,9 @@ signal villain_requested(id: String)
 signal undo_requested
 signal restart_requested
 signal load_requested(data: Dictionary)
+## Dev Tools: show this window or event at the table, or end the one on show (DevStage).
+signal test_requested(kind: String)
+signal test_stopped
 
 const Kit := preload("res://scripts/view/training/training_kit.gd")
 const Overlay := preload("res://scripts/view/training/training_overlay.gd")
@@ -19,17 +22,20 @@ const BoardPage := preload("res://scripts/view/training/training_board_page.gd")
 const VillainPage := preload("res://scripts/view/training/training_villain_page.gd")
 const Setups := preload("res://scripts/view/training/training_setups.gd")
 const GeneralPage := preload("res://scripts/view/training/training_general_page.gd")
+const DevPage := preload("res://scripts/view/training/training_dev_page.gd")
 const WIDTH := 760.0
 const HEIGHT := 860.0
 ## Group of controls over which the mouse wheel never zooms the board camera.
 const WHEEL_GROUP := "camera_wheel_block"
 
 var game: GameController
-## 0..heroes-1: hero tabs, then board, villain and general.
+## 0..heroes-1: hero tabs, then board, villain, general and Dev Tools.
 var tab := 0
+## A test of the Dev Tools is on the table; the button and the key T end it.
+var testing := false
 ## Open sub-window to restore after a rebuild, e.g. {"kind": "location", "slot": 2}.
 var overlay := {}
-var _tabs: HBoxContainer
+var _tabs: VBoxContainer
 var _status: Label
 var _scroll: ScrollContainer
 var _body: VBoxContainer
@@ -61,7 +67,9 @@ func build(p_game: GameController) -> void:
 	hide.tooltip_text = "Trainingsraum ausblenden (Taste T)"
 	hide.pressed.connect(close)
 	head.add_child(hide)
-	_tabs = Kit.row(column, 6)
+	_tabs = VBoxContainer.new()
+	_tabs.add_theme_constant_override("separation", 6)
+	column.add_child(_tabs)
 	_status = Kit.note("")
 	_status.add_theme_color_override("font_color", Kit.GOLD)
 	column.add_child(_status)
@@ -168,10 +176,19 @@ func close() -> void:
 
 
 func toggle() -> void:
-	if visible:
+	if testing:
+		test_stopped.emit()
+	elif visible:
 		close()
 	else:
 		open()
+
+
+func set_testing(on: bool) -> void:
+	testing = on
+	launcher.text = "TEST BEENDEN" if on else "TRAININGSRAUM"
+	if on:
+		close()
 
 
 ## What has to survive a rebuild of the table.
@@ -213,15 +230,17 @@ func refresh() -> void:
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
-	tab = clampi(tab, 0, game.heroes.size() + 2)
+	tab = clampi(tab, 0, game.heroes.size() + 3)
 	if tab < game.heroes.size():
 		HeroPage.build(self, _body, tab)
 	elif tab == game.heroes.size():
 		BoardPage.build(self, _body)
 	elif tab == game.heroes.size() + 1:
 		VillainPage.build(self, _body)
-	else:
+	elif tab == game.heroes.size() + 2:
 		GeneralPage.build(self, _body)
+	else:
+		DevPage.build(self, _body)
 	_restore_scroll.call_deferred(keep)
 
 
@@ -242,18 +261,22 @@ func _build_tabs() -> void:
 		_tabs.remove_child(child)
 		child.queue_free()
 	var group := ButtonGroup.new()
-	for i in game.heroes.size():
+	var count := game.heroes.size()
+	var row := Kit.row(_tabs, 6)
+	for i in count:
 		var h: HeroState = game.heroes[i]
-		var b := _tab_button(h.name.to_upper(), "tab", i, group)
+		var b := _tab_button(row, h.name.to_upper(), "tab", i, group)
 		if i == game.current_hero:
 			b.tooltip_text = h.name + " ist am Zug"
 			b.add_theme_color_override("font_color", Kit.GOLD)
-	_tab_button("ORTE", "tab", game.heroes.size(), group)
-	_tab_button(game.villain.name.to_upper(), "tab_red", game.heroes.size() + 1, group)
-	_tab_button("ALLGEMEIN", "tab", game.heroes.size() + 2, group)
+	row = Kit.row(_tabs, 6)
+	_tab_button(row, "ORTE", "tab", count, group)
+	_tab_button(row, game.villain.name.to_upper(), "tab_red", count + 1, group)
+	_tab_button(row, "ALLGEMEIN", "tab", count + 2, group)
+	_tab_button(row, "DEV TOOLS", "tab", count + 3, group)
 
 
-func _tab_button(text: String, kind: String, index: int, group: ButtonGroup) -> Button:
+func _tab_button(row: HBoxContainer, text: String, kind: String, index: int, group: ButtonGroup) -> Button:
 	var b := Kit.button(text, kind, TableStyle.fit(text, HudSkin.heading, 17, 96))
 	b.button_group = group
 	b.button_pressed = index == tab
@@ -263,7 +286,7 @@ func _tab_button(text: String, kind: String, index: int, group: ButtonGroup) -> 
 	b.pressed.connect(func():
 		tab = index
 		refresh())
-	_tabs.add_child(b)
+	row.add_child(b)
 	return b
 
 

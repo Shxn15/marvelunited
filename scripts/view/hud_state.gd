@@ -101,7 +101,9 @@ var sentinel_view
 var six_view
 var gauntlet_view
 ## End of match screen (end_screen.gd); hidden until the match is decided.
-var _overlay: Control
+var _overlay: EndScreen
+## A test in the training room shows the last hit without the end screen that follows it.
+var end_screen_waits := false
 ## Coach of the interactive tutorial (tutorial_coach.gd), only in the tutorial.
 var tutorial: Control
 ## In-game menu (pause_menu.gd) while it is open.
