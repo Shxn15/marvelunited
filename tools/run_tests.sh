@@ -52,6 +52,7 @@ declare -A MARKERS=(
   [cleanup_modules_test]=CLEANUP_MODULES_OK
   [expansion_villain_ui_test]=EXPANSION_VILLAIN_UI_OK
   [expansion_villains_test]=EXPANSION_VILLAINS_OK
+  [focus_blur_test]=FOCUS_BLUR_OK
   [gauntlet_test]=GAUNTLET_OK
   [gauntlet_ui_test]=GAUNTLET_UI_OK
   [hero_batch_two_test]=HERO_BATCH_TWO_OK
