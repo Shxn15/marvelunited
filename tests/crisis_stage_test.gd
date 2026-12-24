@@ -100,4 +100,12 @@ func _check_font() -> void:
 			var width := font.get_string_size(pair, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 			var apart := font.get_string_size(pair[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x + font.get_string_size(pair[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 			assert(absf(width - apart) < 3.0, pair)
+	# Signs it only has as an empty box come from another font, all others still from itself.
+	var server := TextServerManager.get_primary_interface()
+	for font: Font in [TableStyle.body_font, HudSkin.heading, HudSkin.italic]:
+		var files := font.get_rids()
+		for one: String in TableStyle.BOXES:
+			assert(not server.font_has_char(files[0], one.unicode_at(0)) and server.font_has_char(files[1], one.unicode_at(0)), one)
+		for one: String in "AZaz09ÄÖÜäöüßé·–—„“’…%+&!?":
+			assert(server.font_has_char(files[0], one.unicode_at(0)), one)
 	await process_frame

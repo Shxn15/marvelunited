@@ -135,22 +135,55 @@ static func portrait(id: String) -> Texture2D:
 static func _custom_font() -> FontFile:
 	for path in ["user://custom_assets/AgencyFB-Bold.ttf","res://assets/fonts/AgencyFB-Bold.ttf"]:
 		if path.begins_with("res://") and ResourceLoader.exists(path):
-			var packaged := load(path) as FontFile
-			return _even(packaged)
+			return _even((load(path) as FontFile).data)
 		if FileAccess.file_exists(path):
-			var font := FontFile.new()
-			font.data = FileAccess.get_file_as_bytes(path)
-			return _even(font)
+			return _even(FileAccess.get_file_as_bytes(path))
 	return null
 
 
 ## Agency without its pair distances: a few of them are broken and tear words such as "Wähle"
 ## or "nächsten" apart. Every font made from this one keeps that. Other scripts for signs that
 ## Agency does not have.
-static func _even(font: FontFile) -> FontFile:
+static func _even(file: PackedByteArray) -> FontFile:
+	var font := FontFile.new()
+	font.data = _without(file, BOXES)
 	font.fallbacks = [_font("OpenSans-Semibold")]
 	font.opentype_feature_overrides = {TextServerManager.get_primary_interface().name_to_tag("kern"): 0}
 	return font
+
+
+## Agency draws these as an empty box.
+const BOXES := "¦¬²³¹¼½¾×÷"
+
+
+## A font file (as loaded, never on the disk) that does not know the characters in `signs`: they
+## come from the fallback then. It only empties their entries in the list of characters ("cmap",
+## format 4); a file built in another way comes back unchanged.
+static func _without(file: PackedByteArray, signs: String) -> PackedByteArray:
+	var data := file.duplicate()
+	var word := func(at: int) -> int: return data[at] << 8 | data[at + 1] if at + 1 < data.size() else 0
+	var long := func(at: int) -> int: return word.call(at) << 16 | word.call(at + 2)
+	for i: int in word.call(4):
+		var entry := 12 + 16 * i
+		if data.slice(entry, entry + 4).get_string_from_ascii() != "cmap":
+			continue
+		var cmap: int = long.call(entry + 8)
+		for k: int in word.call(cmap + 2):
+			var table: int = cmap + long.call(cmap + 8 + 8 * k)
+			if word.call(table) != 4:
+				continue
+			# One after the other: ends, starts, deltas and offsets of the ranges of characters.
+			var size: int = word.call(table + 6)
+			for at in range(table + 14, table + 14 + size, 2):
+				var offset: int = word.call(at + 2 + 3 * size)
+				for sign_ in signs:
+					var code := sign_.unicode_at(0)
+					var from: int = word.call(at + 2 + size)
+					var place := at + 2 + 3 * size + offset + 2 * (code - from)
+					if offset > 0 and code >= from and code <= word.call(at) and place + 1 < data.size():
+						data[place] = 0
+						data[place + 1] = 0
+	return data
 
 
 static func _font(file_name: String) -> FontFile:
