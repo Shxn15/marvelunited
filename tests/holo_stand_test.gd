@@ -30,6 +30,12 @@ func _check_masks() -> void:
 		if TableStyle.portrait(id) == null or id in WHOLE:
 			continue
 		assert(ResourceLoader.exists(HoloStand.mask_path(id)), "%s has no mask (tools/make_figure_masks.py)." % id)
+		# The edge stays within the frame and the picture and is as deep as the figure.
+		var edge := FigureCut.edge(id, Rect2(0, 0, 1, 1), HoloStand.DEPTH)
+		assert(edge != null, "%s has no edge (tools/make_figure_masks.py)." % id)
+		var box := edge.get_aabb()
+		assert(is_equal_approx(box.size.z, HoloStand.DEPTH * 2.0) and box.size.y > 1.2)
+		assert(box.position.x > -0.73 and box.end.x < 0.73 and box.position.y >= FigureCut.LOW - 0.001 and box.end.y < FigureCut.TOP + 0.03)
 
 
 ## Both ways to show a picture, on both feet; and one of another shape.
@@ -38,7 +44,7 @@ func _check_shapes() -> void:
 		var stand := HoloStand.make(entry[0], TableStyle.portrait(entry[0]), Color("#3399ff"), entry[1])
 		assert(stand.solid.size() == 3 and stand.solid.all(func(m: MeshInstance3D) -> bool: return m.mesh.get_surface_count() == 1))
 		var frame := stand.get_node("Turn/Bezel")
-		assert(frame.has_node("Portrait") and frame.has_node("Figure%d" % HoloStand.LAYERS) == ResourceLoader.exists(HoloStand.mask_path(entry[0])))
+		assert(frame.has_node("Portrait") and ["Figure", "FigureBack", "Edge"].all(func(part: String) -> bool: return frame.has_node(part) == ResourceLoader.exists(HoloStand.mask_path(entry[0]))))
 		stand.free()
 	var wide := ImageTexture.create_from_image(Image.create(300, 200, false, Image.FORMAT_RGB8))
 	var own := HoloStand.make("not_known", wide, Color.WHITE, false)

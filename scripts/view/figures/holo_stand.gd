@@ -1,7 +1,7 @@
 class_name HoloStand
 extends Node3D
 ## WIP "Figuren auf Holo-Podesten": the figure is cut out of its portrait and stands in front
-## of the frame, its head above it. The frame is held by a projector foot whose light falls on
+## of the frame, its head above it, and the same from behind. The frame is held by a projector foot whose light falls on
 ## the figure from below: in its own colour, golden in its turn, off when it is knocked out.
 ## Mesh and baked light come from tools/make_figure_stand.py, the outlines of the figures from
 ## tools/make_figure_masks.py. A picture without a mask (own ones, and tight ones cut from
@@ -12,24 +12,21 @@ const DIR := "res://assets/figures/"
 const METAL := preload("res://scripts/view/figures/stand_metal.gdshader")
 const PICTURE := preload("res://scripts/view/figures/stand_picture.gdshader")
 const FIGURE := preload("res://scripts/view/figures/stand_figure.gdshader")
+const EDGE := preload("res://scripts/view/figures/stand_edge.gdshader")
 const TURN_LIGHT := Color("#ffbe1e")
 const ENEMY_LIGHT := Color("#ff2036")
 ## As in tools/make_figure_stand.py: where the frame stands, its lean and half its outline.
 const FOOT := Vector3(0.0, 0.155, -0.03)
 const LEAN := -18.0
 const OPENING := [Vector2(0.435, 0.03), Vector2(0.71, 0.33), Vector2(0.71, 1.50), Vector2(0.58, 1.63)]
-## The picture: half its width, its lower edge and its usual shape.
-const HALF := 0.70
-const LOW := 0.05
-const ASPECT := 0.7045
 ## Free space above the picture for the rim of the figure.
 const HEADROOM := 0.03
 ## A whole picture ends with the frame; its uppermost part may show the edge of a dashboard.
 const WHOLE_TOP := 1.63
 const WHOLE_CUT := 0.06
-const LAYERS := 3
-const LAYER_STEP := 0.011
-const FRONT := 0.066
+## Half the thickness of the figure. It is drawn after the other see-through parts.
+const DEPTH := 0.086
+const PRIORITY := 3
 ## Steps of the swing, and how soon it dies away.
 const STEP := 1.0 / 240.0
 const DAMPING := 0.36
@@ -82,49 +79,52 @@ func _build(id: String, portrait: Texture2D, kind: String) -> void:
 	frame.rotation_degrees.x = LEAN
 	_turn.add_child(frame)
 	# Pictures of another shape lose their edges, more of them below than above the head.
-	var ratio := ASPECT / portrait.get_size().aspect()
+	var ratio := FigureCut.ASPECT / portrait.get_size().aspect()
 	var part := Vector2(minf(1.0, ratio), minf(1.0, 1.0 / ratio))
 	var crop := Rect2((Vector2.ONE - part) * Vector2(0.5, 0.18), part)
 	var art := _with_mipmaps(portrait)
-	var back := MeshInstance3D.new()
-	back.name = "Portrait"
 	var opening := PackedVector2Array(OPENING)
 	for i in range(OPENING.size() - 1, -1, -1):
 		opening.append(OPENING[i] * Vector2(-1, 1))
 	var cut_out := ResourceLoader.exists(mask_path(id))
 	if not cut_out:
-		var drawn := HALF * 2.0 / ASPECT
-		var share := (WHOLE_TOP - LOW) / drawn
+		var share := (WHOLE_TOP - FigureCut.LOW) / FigureCut.HEIGHT
 		crop = Rect2(crop.position + Vector2(0.0, (WHOLE_CUT + share - 1.0) * crop.size.y), crop.size)
-	back.mesh = _sheet_mesh(opening, crop)
-	back.position.z = -0.02
 	var picture := _paint(PICTURE)
 	picture.set_shader_parameter("art", art)
-	back.set_surface_override_material(0, picture)
 	picture.set_shader_parameter("shade", 0.7 if cut_out else 1.0)
-	frame.add_child(back)
-	solid.append(back)
+	solid.append(_add_part(frame, "Portrait", FigureCut.sheet(opening, crop), picture))
 	if not cut_out:
 		return
-	var wide := HALF + HEADROOM
-	var top := LOW + HALF * 2.0 / ASPECT + HEADROOM
-	var shape := _sheet_mesh(PackedVector2Array([Vector2(-wide, LOW), Vector2(wide, LOW), Vector2(wide, top), Vector2(-wide, top)]), crop)
+	var wide := FigureCut.HALF + HEADROOM
+	var top := FigureCut.LOW + FigureCut.HEIGHT + HEADROOM
+	var shape := FigureCut.sheet(PackedVector2Array([Vector2(-wide, FigureCut.LOW), Vector2(wide, FigureCut.LOW), Vector2(wide, top), Vector2(-wide, top)]), crop)
 	var mask := _with_mipmaps(load(mask_path(id)))
-	for i in LAYERS + 1:
-		var layer := MeshInstance3D.new()
-		layer.name = "Figure%d" % i
-		layer.mesh = shape
-		layer.position.z = FRONT + i * LAYER_STEP
-		layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The same print on the front and, mirrored, on the back.
+	for side: int in [1, -1]:
 		var cut := _paint(FIGURE)
 		cut.set_shader_parameter("art", art)
 		cut.set_shader_parameter("mask", mask)
-		cut.set_shader_parameter("top", top - HEADROOM - 0.005)
-		cut.set_shader_parameter("cardboard", i < LAYERS)
-		cut.set_shader_parameter("board", Color("#b9c8d6") if kind == "hero" else Color("#a08c8e"))
-		cut.render_priority = i
-		layer.set_surface_override_material(0, cut)
-		frame.add_child(layer)
+		cut.set_shader_parameter("top", FigureCut.TOP)
+		cut.render_priority = PRIORITY
+		var print_side := _add_part(frame, "Figure" if side > 0 else "FigureBack", shape, cut)
+		print_side.position.z = side * DEPTH
+	var edge := FigureCut.edge(id, crop, DEPTH)
+	if edge != null:
+		var cardboard := _paint(EDGE)
+		cardboard.set_shader_parameter("board", Color("#8c9cae") if kind == "hero" else Color("#74595d"))
+		cardboard.set_shader_parameter("depth", DEPTH)
+		_add_part(frame, "Edge", edge, cardboard)
+
+
+func _add_part(to: Node3D, part: String, mesh: Mesh, material: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.name = part
+	node.mesh = mesh
+	node.set_surface_override_material(0, material)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	to.add_child(node)
+	return node
 
 
 func _paint(shader: Shader) -> ShaderMaterial:
@@ -143,7 +143,7 @@ func set_active(on: bool) -> void:
 ## In the mist of an enemy its light falls on the edge of the figure.
 func set_backlight(tint: Color) -> void:
 	for material in _materials:
-		if material.shader == FIGURE:
+		if material.shader in [FIGURE, EDGE]:
 			material.set_shader_parameter("backlight", tint)
 
 
@@ -151,7 +151,7 @@ func set_backlight(tint: Color) -> void:
 func ink(dark: float, ray: Color, strength: float) -> void:
 	_dark = dark
 	for material in _materials:
-		if material.shader == FIGURE:
+		if material.shader in [FIGURE, EDGE]:
 			material.set_shader_parameter("dark", dark)
 			material.set_shader_parameter("ray", ray)
 			material.set_shader_parameter("ray_strength", strength)
@@ -167,24 +167,6 @@ func _relight() -> void:
 		material.set_shader_parameter("lamp", lamp)
 		material.set_shader_parameter("power", power)
 	_materials[0].set_shader_parameter("chase", 1.0 if _active else 0.0)
-
-
-## A flat piece in the plane of the frame, with the picture where it belongs.
-static func _sheet_mesh(outline: PackedVector2Array, crop: Rect2) -> ArrayMesh:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var height := HALF * 2.0 / ASPECT
-	# Seen from the front the corners have to go round clockwise.
-	var corners := Geometry2D.triangulate_polygon(outline)
-	var a := outline[corners[1]] - outline[corners[0]]
-	if a.cross(outline[corners[2]] - outline[corners[0]]) > 0.0:
-		corners.reverse()
-	for n in corners:
-		var p := outline[n]
-		tool.set_normal(Vector3.BACK)
-		tool.set_uv(crop.position + Vector2(p.x / (HALF * 2.0) + 0.5, 1.0 - (p.y - LOW) / height) * crop.size)
-		tool.add_vertex(Vector3(p.x, p.y, 0.0))
-	return tool.commit()
 
 
 func _part(kind: String, part: String, metal: ShaderMaterial) -> MeshInstance3D:

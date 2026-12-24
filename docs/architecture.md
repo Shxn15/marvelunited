@@ -100,6 +100,7 @@ scripts/view/            presentation: board, HUD, menus, animations
   pawn_light.gd          light on the figure that can be taken
   figures/               WIP: holo_stand.gd, the projector foot with the frame and the figure cut out of its
                          portrait, and its shaders; its picture turns with a blow (table_strike.gd);
+                         figure_cut.gd its flat and thick shapes (data/figure_edges.json);
                          villain_mist.gd around enemies; portrait_stand.gd is the flat stand
   threats/               WIP: the symbols on threat cards as pieces: outline, print and shadow
                          (symbol_shape.gd), where the fields are printed, how pieces lie on them

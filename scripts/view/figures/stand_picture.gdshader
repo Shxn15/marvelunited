@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded;
+render_mode unshaded, cull_disabled;
 // The background in the frame: the portrait, a little darker than the figure before it.
 #include "res://scripts/view/figures/stand_light.gdshaderinc"
 uniform sampler2D art : source_color, filter_linear_mipmap_anisotropic, repeat_disable;

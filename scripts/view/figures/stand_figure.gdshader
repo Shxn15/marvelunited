@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, depth_prepass_alpha, cull_disabled, shadows_disabled;
 // The figure, cut out along its outline with a dark rim. The mask holds the distance to the
-// outline (tools/make_figure_masks.py). Layers behind the first are the cardboard.
+// outline (tools/make_figure_masks.py).
 #include "res://scripts/view/figures/stand_light.gdshaderinc"
 uniform sampler2D art : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D mask : filter_linear_mipmap, repeat_disable;
@@ -9,8 +9,6 @@ uniform sampler2D mask : filter_linear_mipmap, repeat_disable;
 uniform float rim = 0.016;
 uniform float spread = 0.06;
 uniform vec3 ink : source_color = vec3(0.02, 0.035, 0.07);
-uniform vec3 board : source_color = vec3(0.8);
-uniform bool cardboard = false;
 // Light of the mist behind an enemy on the edge of the figure.
 uniform vec3 backlight : source_color = vec3(0.0);
 // Half the width of the picture, and its slanted lower corners.
@@ -37,11 +35,8 @@ void fragment() {
 	if (place.y < shoulder && side.x < 0.0) discard;
 	float slant = side.x * corner.z + side.y * (corner.x - corner.y) - corner.z * (corner.x - corner.y);
 	ALPHA = smoothstep(-rim - soft, -rim + soft, away) * step(0.0, slant);
-	vec3 color = board;
-	if (!cardboard) {
-		color = mix(ink, texture(art, clamp(UV, vec2(0.0), vec2(1.0))).rgb, smoothstep(-soft, soft, away));
-	}
-	color += backlight * smoothstep(0.030, 0.0, abs(away + rim * 0.3)) * (cardboard ? 1.0 : 0.75);
+	vec3 color = mix(ink, texture(art, clamp(UV, vec2(0.0), vec2(1.0))).rgb, smoothstep(-soft, soft, away));
+	color += backlight * smoothstep(0.030, 0.0, abs(away + rim * 0.3)) * 0.8;
 	color = from_below(color, place.y - 0.09, 0.24);
 	ALBEDO = state_of(color, 0.10);
 }

@@ -8,11 +8,12 @@ static var studio_profile := preload("res://design/studio.tres")
 const SHADER := preload("res://scripts/view/figures/villain_mist.gdshader")
 const EDGE := Color("#c8101c")
 const WIDTH := 2.6
-## The standing parts lean back like the frame: one behind it, one before the foot of it.
+## The standing parts lean back like the frame: one around it, one before and one behind its foot.
 const SHEET := Vector2(2.4, 2.6)
-const BEHIND := Vector3(0.0, 0.10, -0.12)
+const AROUND := Vector3(0.0, 0.10, -0.02)
 const VEIL := Vector2(2.0, 0.9)
 const BEFORE := Vector3(0.0, 0.20, 0.17)
+const BEHIND := Vector3(0.0, 0.20, -0.26)
 
 static var _smoke: WeakRef
 
@@ -36,8 +37,9 @@ func _init() -> void:
 	var ground := PlaneMesh.new()
 	ground.size = Vector2.ONE * WIDTH
 	_add(ground, smoke, 0).position.y = 0.022
-	_stand(SHEET, 0.2, BEHIND, 1, smoke)
+	_stand(SHEET, 0.2, AROUND, 1, smoke)
 	_stand(VEIL, 0.0, BEFORE, 2, smoke)
+	_stand(VEIL, 0.0, BEHIND, 2, smoke)
 
 
 func _stand(size: Vector2, below: float, at: Vector3, part: int, smoke: Texture2D) -> void:
@@ -56,7 +58,7 @@ func _add(mesh: Mesh, smoke: Texture2D, part: int) -> MeshInstance3D:
 	material.set_shader_parameter("part", part)
 	material.set_shader_parameter("strength", studio_profile.nebel_staerke)
 	# Below everything else that is see-through; the wisps in front over the figure.
-	material.render_priority = HoloStand.LAYERS + 1 if part == 2 else -1
+	material.render_priority = HoloStand.PRIORITY + 1 if part == 2 else -1
 	var sheet := MeshInstance3D.new()
 	sheet.mesh = mesh
 	sheet.material_override = material

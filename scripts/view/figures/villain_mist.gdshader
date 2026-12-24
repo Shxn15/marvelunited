@@ -35,6 +35,8 @@ void fragment() {
 		away = min(length(gap) - 0.20, length(place.xy - head.xy) - head.z);
 		puff = cloud(place.xy * vec2(0.62, 0.42) + 0.3, vec2(0.02, 0.17) * TIME);
 		// Tongues lick out where the smoke is thick, long ones only low down.
+		// Nothing before the picture, from whichever side it is seen; and no wall seen from the side.
+		share = smoothstep(-0.10, -0.03, away) * smoothstep(0.10, 0.40, abs(dot(normalize(NORMAL), normalize(VIEW))));
 		away = max(away, 0.0) / ((0.07 + 0.33 * puff) * mix(1.15, 0.72, clamp(place.y / 1.8, 0.0, 1.0)));
 	} else if (part == 2) {
 		puff = cloud(vec2(place.x * 0.50, place.y * 0.62) + 0.7, vec2(0.035, 0.09) * TIME);
@@ -42,7 +44,8 @@ void fragment() {
 		float side = smoothstep(0.20, 0.72, abs(place.x));
 		float high = mix(0.16, 0.62, side) * (0.45 + 0.9 * puff);
 		away = max(place.y / high, smoothstep(0.62, 0.98, abs(place.x)));
-		share = 0.60 * smoothstep(0.0, 0.22, place.y) * mix(0.25, 1.0, side);
+		share = 0.60 * smoothstep(0.0, 0.22, place.y) * mix(0.25, 1.0, side)
+				* smoothstep(0.10, 0.40, abs(dot(normalize(NORMAL), normalize(VIEW))));
 	} else {
 		float r = length(place.xz);
 		float turn = atan(place.x, place.z) / TAU;
