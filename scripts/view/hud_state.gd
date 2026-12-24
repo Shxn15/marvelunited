@@ -96,7 +96,8 @@ var _turn_info: RichTextLabel
 var _prompt: Label
 var _actions_box: VBoxContainer
 const LocationInspector := preload("res://scripts/view/location_inspector.gd")
-var _tooltip: LocationInspector
+## LocationInspector, or LocationGlass with WipSettings.GLASS_WINDOWS: `present(game, location)`.
+var _tooltip: PanelContainer
 var _tooltip_text: RichTextLabel
 var horsemen_view
 var score_view

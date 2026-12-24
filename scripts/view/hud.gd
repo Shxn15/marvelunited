@@ -101,6 +101,9 @@ func setup() -> void:
 	_hover_timer.timeout.connect(_show_hover)
 	add_child(_hover_timer)
 	WipSettings.notifier.changed.connect(_on_wip_changed)
+	wip_changed.connect(func(key: String) -> void:
+		if key in ["", WipSettings.GLASS_WINDOWS]:
+			_build_tooltip())
 	if game.tutorial_mode():
 		tutorial = preload("res://scripts/view/tutorial/tutorial_coach.gd").new()
 		add_child(tutorial)
@@ -359,7 +362,9 @@ func _build_log() -> void:
 
 
 func _build_tooltip() -> void:
-	_tooltip = LocationInspector.new()
+	if _tooltip != null:
+		_tooltip.queue_free()
+	_tooltip = LocationGlass.new() if WipSettings.enabled(WipSettings.GLASS_WINDOWS) else LocationInspector.new()
 	_root.add_child(_tooltip)
 	_tooltip_text = _tooltip.warning
 

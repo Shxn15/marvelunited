@@ -276,6 +276,8 @@ extends Resource
 @export_range(0.05, 1.0, 0.01) var finale_zeitlupe: float = 0.15
 ## How close the camera comes: 0 stays, 0.8 fills the picture with the location.
 @export_range(0, 0.8, 0.02) var finale_kamera: float = 0.6
+## How long the note beside a freed place stays.
+@export_range(1.0, 6.0, 0.1, "suffix:s") var hinweis_dauer: float = 2.6
 @export_group("Spielende")
 ## Length of the impact pictures before the end screen; 1 is half a second for a victory and
 ## almost a second for a defeat.

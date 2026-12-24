@@ -59,8 +59,13 @@ func _hover() -> void:
 	hud.story_bar.strip_numbered(g.storyline.size()).mouse_entered.emit()
 	await create_timer(0.26).timeout
 	assert(not reader.visible and reader.source == null)
+	# The window shows what lies there, so one of each kind.
+	var place: LocationState = g.locations[hero.location]
+	var lay := place.tokens
+	place.tokens = [Sym.CIVILIAN, Sym.THUG]
 	hud.show_location(hero.location)
 	await process_frame
+	place.tokens = lay
 	var icons := hud._tooltip.find_children("*", "TextureRect", true, false)
 	for type in [Sym.CIVILIAN, Sym.THUG]:
 		assert(icons.any(func(n): return n.texture == LocationView.TOKENS[type]))
