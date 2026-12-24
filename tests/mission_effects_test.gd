@@ -116,8 +116,15 @@ func _rescues() -> void:
 	var dash := board._core
 	var homes := tile._tokens.map(func(slot): return slot.position)
 	loc.tokens = [Sym.CIVILIAN,Sym.THUG,Sym.CIVILIAN]
-	game.missions[0].progress = 7
+	# One from the supply (Bob, Agent of Hydra) leaves the places on the tile as they are.
+	game.missions[0].progress = 6
 	game.process()
+	game._mission_progress(Sym.CIVILIAN,loc.index,-1)
+	game.process()
+	await _settle(tile)
+	assert(rescues == 1 and game.missions[0].progress == 7 and loc.tokens.size() == 3)
+	assert(tile._tokens.map(func(slot): return slot.position) == homes)
+	rescues = 0
 	game.perform({"kind":"rescue","slot":0})
 	assert(dash.slots.civilian[7].material_override.albedo_color == MissionDashboard.PRINT)
 	await _settle(tile)

@@ -356,6 +356,15 @@ func _check_danger() -> void:
 	hud.show_location(hero.location)
 	assert(hud._tooltip_text.text.contains("GEFAHR"))
 	hud.hide_location(hero.location)
+	# Another hero takes this place in the middle of the match (Deadpool, Magik, Gauntlet): the
+	# warning stands above the new figure.
+	var id := hero.id
+	for other: String in ["captain_america", id]:
+		hero.id = other
+		g.process()
+		await process_frame
+		mark = board._danger_marks.get(hero.index)
+		assert(mark.visible and mark.get_parent() == board.hero_pucks[hero.index])
 	# Away from the villain the warning disappears; off shows none.
 	hero.location = (g.villain.location + 3) % g.locations.size()
 	for other in g.heroes:

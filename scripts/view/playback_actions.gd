@@ -72,7 +72,12 @@ func _rescue(e: Dictionary, dest: MeshInstance3D = null) -> void:
 	var tile: LocationView = board.location_views[e.location]
 	var flyer: MeshInstance3D = e.get("ghost")
 	if flyer == null:
-		var start := tile._tokens[e.slot].global_position if e.slot >= 0 else board._core.scenario_token.global_position
+		# Without a place on the tile (a hostage, one from the supply) it comes from the
+		# counter on the dashboard, or from this tile when there is none.
+		var from: Node3D = tile._icon if board._core.scenario_token == null else board._core.scenario_token
+		if e.slot >= 0:
+			from = tile._tokens[e.slot]
+		var start := from.global_position
 		var side := LocationView.TOKEN_SIDE
 		flyer = BoardMesh.plate(board,Vector3(side,0.085,side),board.to_local(start),
 			0.07,Color.WHITE,MissionDashboard.TOKENS[Sym.CIVILIAN])

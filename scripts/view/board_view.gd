@@ -115,6 +115,8 @@ func _renew_figures() -> void:
 			if not joined:
 				replacement.position = old.position
 			_crisis[h.index].reparent(replacement, false)
+			# The old figure takes its warning along.
+			_danger_marks.erase(h.index)
 			hero_pucks[h.index] = replacement
 			_hero_ids[h.index] = h.id
 			old.hide()
@@ -362,10 +364,10 @@ func sync(animate := true) -> void:
 		game.interrupted.emit()
 		_rebuild_ring()
 	light_turn(animate)
-	_refresh_wip()
 	if _inspect != -1 and not _manual_camera_recent():
 		reset_camera()
 	_renew_figures()
+	_refresh_wip()
 	for i in location_views.size():
 		_refresh_tile(i)
 	preload("res://scripts/view/challenge_markers.gd").sync(game, location_views, hero_pucks)
