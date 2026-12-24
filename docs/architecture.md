@@ -98,6 +98,8 @@ scripts/view/            presentation: board, HUD, menus, animations
   puck.gd                figure: model, hop, fall and getting up, pose(), knock(), settle()
   pawn_hand.gd           the player's hand on a figure: spring, pointer, pendulum (Puck.hang())
   pawn_light.gd          light on the figure that can be taken
+  figures/               WIP: holo_stand.gd, the projector foot with the frame and the figure cut out of its
+                         portrait, and its shaders; portrait_stand.gd is the flat stand without it
   threats/               WIP: the symbols on threat cards as pieces: outline, print and shadow
                          (symbol_shape.gd), where the fields are printed, how pieces lie on them
                          and which one is clicked (threat_fields.gd, data/threat_fields.json),
@@ -119,7 +121,9 @@ scripts/view/            presentation: board, HUD, menus, animations
                          design/studio.tres; every ranged float is a live slider in MU Studio
 scripts/main.gd          wires selection, match, HUD and board
 tests/                   headless regression tests, replay digests, test bots, balance report
-tools/                   run_tests.sh, check_code.py, menu preview generator, check_card_symbols.py
+tools/                   run_tests.sh, check_code.py, menu preview generator, check_card_symbols.py,
+                         make_figure_masks.py (outline of a new hero or villain for the holo stand) and
+                         make_figure_stand.py (model and baked light of that stand, needs Blender's bpy)
 ```
 
 Large classes are layered by inheritance: each lower layer (`GameState`, `SelectionPanels`,

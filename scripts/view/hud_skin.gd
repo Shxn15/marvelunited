@@ -37,8 +37,9 @@ static var italic := _headline(true)
 static func _headline(slanted: bool) -> FontVariation:
 	var face_font := FontVariation.new()
 	face_font.base_font = TableStyle.name_font
-	face_font.variation_embolden = 0.32
-	face_font.variation_transform = Transform2D(Vector2(1.14,0),Vector2(0.13 if slanted else 0.0,1),Vector2.ZERO)
+	face_font.variation_embolden = 0.2
+	# The first axis carries the slant; on the second one every letter would climb by itself.
+	face_font.variation_transform = Transform2D(Vector2(1.14,0.13 if slanted else 0.0),Vector2.DOWN,Vector2.ZERO)
 	return face_font
 
 

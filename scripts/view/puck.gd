@@ -17,8 +17,12 @@ const KO_DARK := 0.55
 ## the middle of the body over its own place. Seen from the front it clearly lies there.
 const FALLEN := Vector3(-99.0 * PI / 180.0, 1.95, 0.0)
 const FALLEN_AT := Vector3(0.84, 0.72, -0.33)
+## A holo stand is wider and its figure taller: it lies higher.
+const HOLO_LIFT := Vector3(0, 0.24, 0)
 const SHADOW_AT := Vector3(0, 0.001, 0)
 const SHADOW_STRENGTH := 0.86
+const SHADOW_SIZE := 1.46
+const HOLO_SHADOW := 1.6
 ## Way from one location to the next. Shorter than HOP_FROM is only making room.
 const NEXT_TILE := 9.4
 const HOP_FROM := 2.4
@@ -57,6 +61,12 @@ var claims := 0
 ## In the player's hand (PawnHand).
 var held := false
 var _light: PawnLight
+## WIP "Figuren auf Holo-Podesten"; null: a miniature or the old stand.
+var _stand_model: HoloStand
+var _portrait_id := ""
+var _enemy := false
+var _active := false
+var _foot: MeshInstance3D
 ## Height of the surface the shadow of a held figure falls on.
 var _shade_at := 0.0
 ## Its size at rest (resize()); one that is put down grows into it on the way.
@@ -86,10 +96,43 @@ func configure(p_name: String, p_color: Color, model_path := "", texture_path :=
 			_attach_model(scene.instantiate(), model_path.get_file() in ["iron_man.glb","black_widow.glb","ultron.glb"] or model_path in ["res://assets/heroes/iron_man/model.glb", "res://assets/heroes/black_widow/model.glb"])
 	if _model_root == null:
 		var id := actor_id if not actor_id.is_empty() else p_name.to_lower().replace(" ", "_").replace("-", "_").replace(".", "")
-		var portrait := TableStyle.portrait(id)
-		if portrait != null:
-			var stand := preload("res://scripts/view/portrait_stand.gd").make(portrait, p_color, enemy)
-			_attach_model(stand, false)
+		_portrait_id = id
+		_enemy = enemy
+		_attach_stand()
+
+
+## The figure without a miniature: its portrait on one of the two kinds of stands.
+func _attach_stand() -> void:
+	var portrait := TableStyle.portrait(_portrait_id)
+	if portrait == null:
+		return
+	if not WipSettings.enabled(WipSettings.HOLO_STAND):
+		_attach_model(preload("res://scripts/view/portrait_stand.gd").make(portrait, color, _enemy), false)
+		return
+	_stand_model = HoloStand.make(_portrait_id, portrait, color, _enemy)
+	_stand_model.set_active(_active)
+	_new_root(_stand_model)
+	_model_meshes.assign(_stand_model.solid)
+	_set_base(HOLO_SHADOW)
+	body.hide()
+
+
+## The player wants the other kind of stand: only the stand is made anew, where it is.
+func restyle() -> void:
+	if _portrait_id.is_empty() or _model_root == null or (_stand_model != null) == WipSettings.enabled(WipSettings.HOLO_STAND):
+		return
+	settle()
+	for part: Node3D in [_model_root, _shadow, _foot]:
+		if part != null:
+			remove_child(part)
+			part.queue_free()
+	_stand_model = null
+	_foot = null
+	_model_meshes.clear()
+	body.show()
+	_attach_stand()
+	_lie(_down)
+	set_active(_active)
 
 
 func has_model() -> bool:
@@ -97,10 +140,7 @@ func has_model() -> bool:
 
 
 func _attach_model(model: Node3D, centered_base: bool) -> void:
-	_model_root = Node3D.new()
-	_model_root.name = "ModelRoot"
-	add_child(_model_root)
-	_model_root.add_child(model)
+	_new_root(model)
 	_collect_meshes(model)
 	# Groesse normalisieren: Hoehe -> MODEL_HEIGHT, unten auf den Sockel, mittig
 	var aabb := _combined_aabb(model)
@@ -112,12 +152,23 @@ func _attach_model(model: Node3D, centered_base: bool) -> void:
 		var base_top := body.mesh.get_aabb().size.y * BASE_HEIGHT_SCALE
 		var center := Vector3.ZERO if centered_base else aabb.get_center()
 		model.position = Vector3(-center.x * s, -aabb.position.y * s + base_top, -center.z * s)
+	_set_base(SHADOW_SIZE)
+	_foot = BoardMesh.disc(self, 0.72, 0.026, 0.014, Color("#091322"))
+
+
+func _new_root(model: Node3D) -> void:
+	_model_root = Node3D.new()
+	_model_root.name = "ModelRoot"
+	add_child(_model_root)
+	_model_root.add_child(model)
+
+
+func _set_base(shadow: float) -> void:
 	# Puck wird zum flachen Sockel in Figurenfarbe
 	body.scale = Vector3(1.86, BASE_HEIGHT_SCALE, 1.86)
 	body.position.y = body.mesh.get_aabb().size.y * BASE_HEIGHT_SCALE * 0.5
 	_plate = body.transform
-	_shadow = BoardMesh.contact(self, Vector2(1.46,1.46), SHADOW_AT, 0.73, 0.25, SHADOW_STRENGTH)
-	BoardMesh.disc(self, 0.72, 0.026, 0.014, Color("#091322"))
+	_shadow = BoardMesh.contact(self, Vector2.ONE * shadow, SHADOW_AT, shadow * 0.5, 0.25, SHADOW_STRENGTH)
 	name_label.visible = false
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 
@@ -199,13 +250,18 @@ func _lie(ko: bool) -> void:
 		body.rotation = Vector3(0, 0, deg_to_rad(80)) if ko else Vector3.ZERO
 		return
 	if ko and WipSettings.enabled(WipSettings.KNOCK_OUT):
-		_topple(FALLEN, FALLEN_AT)
+		_topple(FALLEN, fallen_at())
 	else:
 		_topple(Vector3.ZERO, Vector3.ZERO)
 		if ko:
 			_model_root.rotation.x = KO_TILT
 			_model_root.position.y = KO_HEIGHT
 	_darken(KO_DARK if ko else 0.0)
+
+
+## Where the foot of a knocked-out figure is, from its place.
+func fallen_at() -> Vector3:
+	return FALLEN_AT + (HOLO_LIFT if _stand_model != null else Vector3.ZERO)
 
 
 ## Tips the figure over together with its base.
@@ -227,6 +283,8 @@ func refresh_ink() -> void:
 		over = _light.ink()
 	for m in _model_meshes:
 		(m as MeshInstance3D).material_overlay = over
+	if _stand_model != null:
+		_stand_model.ink(_ko_overlay.albedo_color.a, _light.tint() if _light != null else Color.WHITE, _light.amount() if _light != null else 0.0)
 
 
 ## WIP "Figuren anfassen": the figure that can be taken lights up.
@@ -260,7 +318,7 @@ func _fall_frame(t: float) -> void:
 	var rock := sin(PI * clampf((t - CRASH) / (1.0 - CRASH), 0.0, 1.0))
 	var reel := sin(TAU * sway * 1.25) * (0.10 + 0.16 * sway) * (1.0 - twist)
 	_topple(Vector3(lerpf(0.0, FALLEN.x, drop) + 0.2 * rock, FALLEN.y * twist, reel),
-		Vector3(-0.5 * reel, 0.0, 0.0).lerp(FALLEN_AT, drop) + Vector3.UP * (0.12 * rock + 0.25 * sin(PI * drop)))
+		Vector3(-0.5 * reel, 0.0, 0.0).lerp(fallen_at(), drop) + Vector3.UP * (0.12 * rock + 0.25 * sin(PI * drop)))
 	_darken(maxf(0.001, KO_DARK * smoothstep(TOPPLE * 0.6, CRASH, t)))
 	if t >= CRASH and not _crashed:
 		_crashed = true
@@ -273,7 +331,7 @@ func _rise_frame(t: float) -> void:
 	var up := 1.0 - pow(1.0 - u, 2.2)
 	var bounce := sin(PI * clampf((t - TOUCH) / (1.0 - TOUCH), 0.0, 1.0))
 	_topple(Vector3(FALLEN.x * (1.0 - up) + 0.1 * sin(PI * smoothstep(0.6, 1.0, t)), FALLEN.y * (1.0 - up), 0.0),
-		FALLEN_AT * (1.0 - up) + Vector3.UP * (0.62 * sin(PI * u) + 0.05 * bounce))
+		fallen_at() * (1.0 - up) + Vector3.UP * (0.62 * sin(PI * u) + 0.05 * bounce))
 	_darken(maxf(0.001, KO_DARK * (1.0 - smoothstep(0.1, 0.8, t))))
 	if t >= TOUCH and not _crashed:
 		_crashed = true
@@ -340,6 +398,9 @@ func _noise(key: String, offset_db: float, pitch: float) -> void:
 
 
 func set_active(active: bool) -> void:
+	_active = active
+	if _stand_model != null:
+		_stand_model.set_active(active)
 	if has_model():
 		_material.albedo_color = Color("#ffda4c") if active else color
 	name_label.outline_modulate = Color("#ffd54f") if active else Color.BLACK

@@ -133,7 +133,7 @@ func _check_knock_out() -> void:
 	assert(not pawn.is_falling() and pawn._down)
 	_step(fall, time)
 	var lies := func() -> bool: return pawn._model_root.rotation.is_equal_approx(Puck.FALLEN) \
-		and pawn._model_root.position.is_equal_approx(Puck.FALLEN_AT) and is_equal_approx(pawn._ko_overlay.albedo_color.a, Puck.KO_DARK) \
+		and pawn._model_root.position.is_equal_approx(pawn.fallen_at()) and is_equal_approx(pawn._ko_overlay.albedo_color.a, Puck.KO_DARK) \
 		and pawn._model_meshes[0].material_overlay != null
 	assert(lies.call() and pawn.position.y < 0.05)
 	await process_frame

@@ -44,6 +44,7 @@ declare -A MARKERS=(
   [days_of_future_past_ui_test]=FUTURE_PAST_UI_OK
   [deadpool_test]=DEADPOOL_OK
   [deadpool_ui_test]=DEADPOOL_UI_OK
+  [holo_stand_test]=HOLO_STAND_OK
   [horsemen_test]=HORSEMEN_OK
   [horsemen_ui_test]=HORSEMEN_UI_OK
   [effect_coverage_test]=EFFECT_COVERAGE_OK

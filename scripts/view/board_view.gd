@@ -12,6 +12,8 @@ var waits := Callable()
 var _late_ko := false
 ## The figures on the table are 3D models where there are some (WIP "3D-Figuren").
 var _models := false
+## The figures without miniatures stand on holo stands (WipSettings.HOLO_STAND).
+var _stands := false
 var _extras := preload("res://scripts/view/table_extras.gd").new()
 ## Nur die Kamera umkreist den Tisch. Plättchen, Figuren, Marker und
 ## Aufdrucke behalten beim Betrachten ihre Position in der Welt.
@@ -33,6 +35,7 @@ func setup(p_game: GameController) -> void:
 			lv.setup_plan(load(game.db.villains[game.villain.id].plan_tokens[plan_number]))
 		location_views.append(lv)
 	_models = WipSettings.enabled(WipSettings.MODEL_PAWNS)
+	_stands = WipSettings.enabled(WipSettings.HOLO_STAND)
 	for h in game.heroes:
 		var p := _hero_figure(h)
 		hero_pucks.append(p)
@@ -102,6 +105,12 @@ func _villain_figure() -> Puck:
 ## Another hero has joined, the next rider has come, or the player wants the other kind of
 ## figures: these figures are made anew.
 func _renew_figures() -> void:
+	var other_stands := _stands != WipSettings.enabled(WipSettings.HOLO_STAND)
+	if other_stands:
+		game.interrupted.emit()
+		_stands = not _stands
+		for p: Puck in figures():
+			p.restyle()
 	var other_kind := _models != WipSettings.enabled(WipSettings.MODEL_PAWNS)
 	if other_kind:
 		# Nothing may still move a figure that goes.
