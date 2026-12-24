@@ -73,7 +73,7 @@ func _sound(key: String, db: float, pitch: float) -> void:
 ## Holds when another hero than the last one takes over; the same hero announced
 ## again (e.g. after an extra master plan) does not wait.
 func _holds(id: String) -> bool:
-	if game == null or not game.heroes.any(func(h: HeroState) -> bool: return h.id == id):
+	if game == null or not game.heroes.any(func(h: HeroState) -> bool: return h.id == id and h.index not in game.bot_heroes):
 		return false
 	var fresh := id != _last_hero
 	_last_hero = id

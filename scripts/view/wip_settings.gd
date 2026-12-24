@@ -52,6 +52,7 @@ const READABLE_LOG := "readable_log"
 const TABLE_PICK := "table_pick"
 const HERO_PICK := "hero_pick"
 const SYMBOL_PICK := "symbol_pick"
+const BOT_PLAYER := "bot_player"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -120,6 +121,8 @@ const FEATURES := [
 		"hint": "Die übrigen Symbole stehen direkt über dem Knopf. Aus: Fenster in der Mitte."},
 	{"key": UNDO, "label": "Rückgängig im eigenen Zug",
 		"hint": "Letzte Aktion zurücknehmen, solange nichts Zufälliges passiert ist (Strg+Z)."},
+	{"key": BOT_PLAYER, "label": "Bot spielt mit",
+		"hint": "Knopf BOT neben den Heldendecks: Der Bot spielt alle Helden oder nur einzelne, jederzeit an und aus."},
 	{"key": MISSION_CELEBRATION, "label": "Erfüllte Missionen feiern",
 		"hint": "Auffälliger Hinweis mit der Belohnung im Klartext."},
 	{"key": HERO_SWAP, "label": "Heldenwechsel mit Swoosh",

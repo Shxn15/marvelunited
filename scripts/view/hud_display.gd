@@ -336,6 +336,8 @@ func _refresh_actions_and_hand() -> void:
 			b.tooltip_text = option.get("details", "")
 			HudSkin.button(b,"btn_paper",16,HudSkin.INK)
 			b.pressed.connect(game.resolve_choice.bind(i))
+			if game.locked():
+				b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_actions_box.add_child(b)
 		_show_hand_readonly(h)
 		return
@@ -343,6 +345,8 @@ func _refresh_actions_and_hand() -> void:
 		hand_view.show_hand([], Color.WHITE, "", Callable())
 	elif game.phase == GameController.Phase.HERO_PLAY:
 		hand_view.show_hand(h.hand, h.color, "Ausspielen", _play_index, _drawn_by(h), banner.busy())
+	elif game.bot_decides():
+		_show_hand_readonly(h)
 	else:
 		for a in game.get_actions():
 			if a.kind == "end_turn":
@@ -364,6 +368,8 @@ func _refresh_actions_and_hand() -> void:
 func choose_option(index: int) -> void:
 	if exchange.visible:
 		exchange.choose(index)
+	elif crisis_stage.open:
+		crisis_stage._choose(index)
 	else:
 		game.resolve_choice(index)
 
@@ -398,6 +404,9 @@ func _pile_of(card: HeroCard) -> Rect2:
 
 
 func _play_index(i: int) -> void:
+	if game.refuses():
+		bot_switch.nudge()
+		return
 	for a in game.get_actions():
 		if a["kind"] == "play" and int(a["index"]) == i:
 			if play_animator != null:
@@ -425,6 +434,9 @@ func _apply_hand_preview() -> void:
 
 
 func _discard_index(i: int) -> void:
+	if game.refuses():
+		bot_switch.nudge()
+		return
 	var opts: Array = game.pending.get("options", [])
 	for o_i in opts.size():
 		if int(opts[o_i].get("card_index", -1)) == i:

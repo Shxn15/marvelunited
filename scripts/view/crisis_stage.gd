@@ -42,12 +42,13 @@ func present(game: GameController) -> bool:
 		if open:
 			_close(0.12)
 		return false
+	# While the bot answers, the button that takes over from it stays within reach.
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE if game.bot_decides() else Control.MOUSE_FILTER_STOP
 	if open and is_same(_request, next):
 		return true
 	_game = game
 	_request = next
 	open = true
-	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_stage()
 	show()
 	_enter()
@@ -184,8 +185,13 @@ func _enter() -> void:
 		TapFeel.arrive(_heroes[i], Vector2(0, 46), 0.9, 0.18 + 0.05 * i)
 
 
+## The bot shows whom it is about to choose.
+func point(index: int) -> void:
+	_light(_heroes[index].get_node("Glow"), 1.0)
+
+
 func _choose(index: int) -> void:
-	if not open or not is_same(_request, _game.pending) or _game.waiting:
+	if not open or not is_same(_request, _game.pending) or _game.waiting or _game.refuses():
 		return
 	_throw(index)
 	_game.resolve_choice(index)

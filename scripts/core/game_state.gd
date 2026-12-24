@@ -132,6 +132,11 @@ var undo_enabled := false
 ## GameController.replay_entry() advances the match.
 var spectator := false
 var _replaying := false
+## The heroes the bot plays, by index (BotDriver). Who plays is up to the people at the table and
+## no part of the match: no save, snapshot or journal knows it.
+var bot_heroes: Array = []
+## Its decisions while it played every hero; see played_by_bot().
+var bot_moves := 0
 var undo_stack: Array = []
 ## WIP match summary bookkeeping (MatchStats): {hero index: {"damage", "ko"}}.
 var stats: Dictionary = {}
@@ -182,6 +187,41 @@ func is_busy() -> bool:
 
 func active_hero() -> HeroState:
 	return heroes[current_hero] if current_hero < heroes.size() else null
+
+
+func bot_plays_all() -> bool:
+	return not heroes.is_empty() and heroes.all(func(h: HeroState) -> bool: return h.eliminated or h.index in bot_heroes)
+
+
+## The hero who decides next: the one a question names, else the one whose turn it is. Null
+## between the turns.
+func decider() -> HeroState:
+	var hero: HeroState = pending.get("chooser")
+	return active_hero() if hero == null and phase in [Phase.HERO_PLAY, Phase.HERO_ACTIONS] else hero
+
+
+## Whether the bot has the next decision. Between the turns the people answer a question as long
+## as one of them plays.
+func bot_decides() -> bool:
+	if bot_heroes.is_empty() or game_over or spectator:
+		return false
+	var hero := decider()
+	return hero.index in bot_heroes if hero != null else not pending.is_empty() and bot_plays_all()
+
+
+## Nobody can act by hand: a recorded match is on show or the bot has the next decision.
+func locked() -> bool:
+	return spectator or bot_decides()
+
+
+## The same for a decision that comes in now: whoever has the say acts in GameController.unlocked().
+func refuses() -> bool:
+	return locked() and not _replaying
+
+
+## The bot alone has played the greater part of this match, so it does not count for the career.
+func played_by_bot() -> bool:
+	return bot_moves * 2 > journal.size()
 
 
 func neighbors(i: int) -> Array:

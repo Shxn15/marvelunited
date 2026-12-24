@@ -121,7 +121,7 @@ func _enter(sym: String, button: Button) -> void:
 	var again := sym == _touched and now - _touched_at < SAME_TOUCH
 	_touched = sym
 	_touched_at = now
-	if button.disabled:
+	if button.disabled or button.button_mask == 0:
 		return
 	_knobs[sym].hovered = true
 	_knobs[sym].carried = false

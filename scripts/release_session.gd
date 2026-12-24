@@ -219,7 +219,7 @@ func _write(game: GameController, path: String) -> bool:
 		return false
 	# Version 2 adds the full state (StateCodec): a later version that replays the
 	# journal differently continues from it instead of discarding the save.
-	file.store_var({"version": 2, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true), "log": game.log_lines.duplicate(), "elapsed_ms": game.elapsed_ms(), "state": StateCodec.encode(game)}, false)
+	file.store_var({"version": 2, "seed": game.initial_seed, "scenario": game.scenario.duplicate(true), "journal": game.journal.duplicate(true), "log": game.log_lines.duplicate(), "elapsed_ms": game.elapsed_ms(), "bot_moves": game.bot_moves, "state": StateCodec.encode(game)}, false)
 	file.close()
 	return DirAccess.rename_absolute(path + ".tmp", path) == OK
 

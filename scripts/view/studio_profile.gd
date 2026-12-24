@@ -205,6 +205,10 @@ extends Resource
 @export_range(0.4, 5, 0.1, "suffix:s") var pfeil_takt: float = 1.9
 ## The location below the mouse comes this far off the table.
 @export_range(0, 0.6, 0.01) var pfeil_karte_heben: float = 0.18
+@export_group("Bot")
+## Pause once the table has come to rest, and for how long the choice can then be seen.
+@export_range(0, 3, 0.05, "suffix:s") var bot_denkpause: float = 0.55
+@export_range(0, 3, 0.05, "suffix:s") var bot_zeigen: float = 0.5
 @export_group("Figuren")
 ## Walking to a neighbouring location, take-off to rest; longer ways take a little longer.
 @export_range(0.2, 1.2, 0.02, "suffix:s") var laufen_dauer: float = 0.46

@@ -133,6 +133,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			game.log_msg("[color=#9edbff]Spielstand aus einer älteren Version übernommen.[/color]")
 		game.paced = animate_turns
 		game.elapsed_before_ms = int(saved.get("elapsed_ms",0))
+		game.bot_moves = int(saved.get("bot_moves", 0))
 		game.match_started_ms = Time.get_ticks_msec()
 	game.turn_started.connect(playback.on_turn)
 	game.log_added.connect(_session.on_log)
@@ -158,7 +159,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 			if not PhoenixCampaign.save_point(_session.next_phoenix):
 				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
 		_session.clear_autosave()
-		if animate_turns and not (game.prelude and game.prelude.finished):
+		if animate_turns and not game.played_by_bot() and not (game.prelude and game.prelude.finished):
 			MatchHistory.record(game,won))
 	board.setup(game)
 	hud.setup()
@@ -209,6 +210,11 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
 	if watching:
 		Watch.attach(hud, game, _session)
+	else:
+		var bot := BotDriver.new()
+		bot.setup(game, hud, playback)
+		add_child(bot)
+	hud.bot_switch.switched.connect(_on_bot_switched)
 	hud.save_handler = _save_game
 	hud.training_undo_requested.connect(_undo_training)
 	if hud.training_room != null:
@@ -217,6 +223,7 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 		hud.training_room.load_requested.connect(_load_training)
 		preload("res://scripts/view/training/dev_stage.gd").attach(hud, board, playback)
 		hud.training_room.restore(_session.training_panel)
+		hud.bot_switch.give(_session.training_panel.get("bots", []))
 	_session.training_panel = {}
 	hud.wip_changed.connect(_on_wip_changed)
 	hud.tv_requested.connect(_tv.show_panel)
@@ -264,12 +271,23 @@ func _set_flow() -> void:
 		playback.finish_lanes()
 
 
+## Somebody else plays from here on: nothing stays half chosen, and the table shows who decides.
+func _on_bot_switched() -> void:
+	board._cancel()
+	hud.hand_view.present(-1)
+	_tv.view.invalidate()
+	if not game.waiting and not hud.laying_out:
+		_refresh()
+
+
 ## A switched WIP improvement shows at once; during an animation at its end.
 func _on_wip_changed(_key: String) -> void:
 	if game == null:
 		return
 	_apply_margins()
 	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
+	if not WipSettings.enabled(WipSettings.BOT_PLAYER):
+		hud.bot_switch.give([])
 	_set_flow()
 	_tv.view.invalidate()
 	if not game.undo_enabled:
@@ -386,5 +404,6 @@ func _load_training(data: Dictionary) -> void:
 
 func _replay_training(replay: Dictionary) -> void:
 	_session.training_panel = hud.training_room.state() if hud.training_room != null else {}
+	_session.training_panel["bots"] = game.bot_heroes
 	_session.training_replay = replay
 	get_tree().reload_current_scene()

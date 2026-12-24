@@ -50,6 +50,8 @@ func _fit() -> void:
 
 
 func sync() -> void:
+	# While the bot chooses, the button that takes over from it stays within reach.
+	mouse_filter = MOUSE_FILTER_IGNORE if _game.bot_decides() else MOUSE_FILTER_STOP
 	var current := _game.pending
 	if visible and is_same(current, _request) and not _game.waiting:
 		return
@@ -153,6 +155,19 @@ func _highlight(tile: Control, front: Control, label: Label, active: bool) -> vo
 	label.add_theme_color_override("font_color", UI.GOLD if active else UI.SKY)
 
 
+## Turns to the page with this answer.
+func _find(index: int) -> void:
+	if not _cards.has(index):
+		_page = floori(float(index) / PAGE)
+		_draw_page()
+
+
+## The bot shows which card it is about to take.
+func point(index: int) -> void:
+	_find(index)
+	(_cards[index] as Control).get_parent().emit_signal("mouse_entered")
+
+
 func _turn_page(step: int) -> void:
 	var next := _page + step
 	if _selected == -1 and next >= 0 and next * PAGE < _request.options.size():
@@ -168,18 +183,23 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _pick(event: InputEvent, tile: Control, index: int) -> void:
+	if _game.refuses():
+		return
 	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed) \
 			or event.is_action_pressed("ui_accept"):
 		tile.accept_event()
 		choose(index)
 
 
+## The two cards are changing places.
+func moving() -> bool:
+	return visible and _selected != -1
+
+
 func choose(index: int) -> void:
 	if _selected != -1 or not is_same(_game.pending, _request) or index < 0 or index >= _request.options.size():
 		return
-	if not _cards.has(index):
-		_page = floori(float(index) / PAGE)
-		_draw_page()
+	_find(index)
 	_selected = index
 	_motion.kill()
 	var number := int(_request.options[index].value) + 1
@@ -221,7 +241,7 @@ func _land(index: int, number: int) -> void:
 		_close()
 		return
 	_close()
-	_game.resolve_choice(index)
+	_game.unlocked(_game.resolve_choice.bind(index))
 	_bar.reveal_number(number)
 
 

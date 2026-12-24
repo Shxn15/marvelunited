@@ -227,6 +227,7 @@ Die experimentellen Verbesserungen lassen sich einzeln schalten, im Spiel und im
 18. **Überlauf erklären:** Der volle Ort wird rot markiert: „Kein Platz mehr – Überlauf“ mit der Folge.
 19. **Auswertung am Spielende:** Dauer, Schaden, K.O. und Karten pro Held, Missionen und die gespeicherte Statistik.
 20. **Spielaufbau zum Start:** Jede neue Partie baut ihren Tisch in etwa drei Sekunden auf: Die Orte fallen wie eine Welle im Kreis, Zivilisten und Handlanger prasseln darauf, die Helden landen, der Schurke kracht herunter, die Kartenhand gleitet herein. Erst dann kommen Banner und erster Zug. Klick, Leertaste, Enter oder Esc überspringt; ein Klick auf einen Knopf wirkt trotzdem. Fortgesetzte Partien, Wiedergaben und das Tutorial beginnen mit fertigem Tisch. Aus: Der Tisch steht sofort bereit.
+21. **Bot spielt mit:** Der Knopf **BOT** neben den Heldendecks lässt den Bot alle Helden spielen, jederzeit an und aus. Er hebt die Karte an, zeigt Symbol und Ziel und spielt dann wie du, mit allen Animationen. **SELBST SPIELEN** oder der Knopf BOT gibt dir die Partie genau an dieser Stelle zurück; was der Bot in diesem Zug getan hat, kannst du wie eigene Aktionen zurücknehmen. Zeigst du auf die Decks, hat jeder Held seinen eigenen Schalter: So spielst du allein mit einem Bot als Partner. Bei gehaltener Leertaste spielt er ohne Pausen. Hat er den größten Teil einer Partie ganz allein gespielt, zählt sie nicht für Karriere und Statistik; mit einem Bot als Partner zählt sie normal. Aus: kein Knopf, kein Bot.
 
 ## Ortskarten
 
@@ -361,7 +362,8 @@ tests/playback_test.gd   Animationsfolge und Missionsabschlüsse in der Hauptsze
 tests/mission_effects_test.gd Schergentreffer, Rettungen und grüner Kartenrand
 tests/sim_test.gd        200 Bot-Partien + Konsistenzprüfungen
 tests/replay_test.gd     2.265 Bot-Partien gegen gespeicherte Erwartungswerte (tests/replay_expected.txt)
-tests/planner_bot.gd     Planender Test-Bot (probiert Karten und Aktionen aus); planner_bot_test prüft ihn
+scripts/core/bot_planner.gd  Planender Bot (probiert Karten und Aktionen aus); planner_bot_test prüft ihn
+tests/bot_play_test.gd   Bot am echten Tisch: an, aus, einzelner Held, alle Auswahlfenster
 tests/balance_report.gd  Balance-Bericht: Siegquoten beider Bots je Schurke und Modus (Ergebnisse in docs/balance.md)
 tests/screenshot.gd      Startet das Spiel und speichert einen Screenshot
 assets/heroes/<id>/      Karten, Porträt, Zugbild und optionales Modell je Held

@@ -27,7 +27,7 @@ var tray := ChoiceTray.new()
 var hand: HandView
 var _game: GameController
 var _request := {}
-## Which of WAYS were switched on when it came.
+## Which of WAYS were switched on when it came, and whether nobody could answer it by hand.
 var _ways := []
 ## Entries in the journal when the question came; the next one is its answer.
 var _asked := 0
@@ -56,7 +56,7 @@ func build() -> void:
 	_tip_text = _text(lines, "", 18, UI.GOLD)
 	add_child(tray)
 	tray.picked.connect(_answer)
-	tray.aimed.connect(_point)
+	tray.aimed.connect(point)
 	add_child(_tip)
 	_tip.hide()
 	resized.connect(_place)
@@ -72,7 +72,8 @@ func attach(board: BoardView) -> void:
 
 ## True while it asks in place of the option list. `taken`: another view has the question.
 func present(game: GameController, taken := false) -> bool:
-	var ways := WAYS.map(WipSettings.enabled)
+	var mute := game.locked()
+	var ways := WAYS.map(WipSettings.enabled) + [mute]
 	var asks := table != null and not game.waiting and not taken
 	if asks and open and is_same(_request, game.pending) and ways == _ways:
 		return true
@@ -85,13 +86,13 @@ func present(game: GameController, taken := false) -> bool:
 	_ways = ways
 	_asked = game.journal.size()
 	open = true
-	tray.fill(map, game, game.spectator)
+	tray.fill(map, game, mute)
 	hand.set_low(_hand_depth(map))
-	_build_line(map)
+	_build_line(map, mute)
 	show()
 	# Without an answer on it the table stays as it is.
 	if not map.spots.is_empty():
-		table.ask(map, game.spectator)
+		table.ask(map, mute)
 	_sound("dock_open")
 	return true
 
@@ -143,7 +144,7 @@ func _answer(option: int) -> void:
 	_game.resolve_choice(option)
 
 
-func _build_line(map: ChoiceMap) -> void:
+func _build_line(map: ChoiceMap, mute: bool) -> void:
 	if _line != null:
 		_line.hide()
 		_line.queue_free()
@@ -181,6 +182,8 @@ func _build_line(map: ChoiceMap) -> void:
 			style.content_margin_left = 18
 			style.content_margin_right = 20
 		button.pressed.connect(_answer.bind(option))
+		if mute:
+			button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(button)
 	_place()
 	if _motion != null:
@@ -209,17 +212,21 @@ func _place() -> void:
 	_line.position = Vector2(roundf((size.x - _line.size.x * fit) * 0.5), top)
 
 
-## A picture is below the mouse: the figure it means lights up too.
-func _point(option: int) -> void:
+## A picture is below the mouse, or the bot shows its answer: the figure it means lights up too.
+func point(option: int) -> void:
 	if open:
 		table.pointed = option
 		tray.light(option)
+		var plain := _line.find_child("Plain%d" % option, true, false) as Button
+		if plain != null:
+			HudSkin.light(plain)
 
 
 func _on_aimed(spot: ChoiceMap.Spot) -> void:
-	# The picture says it all.
-	_tip.visible = spot != null and table.pointed < 0
-	aimed.emit(spot)
+	# A picture says it all.
+	_tip.visible = spot != null and (table.pointed < 0 or not tray.filled())
+	if not table.mute:
+		aimed.emit(spot)
 	if table.pointed < 0:
 		tray.light(spot.option if spot != null else -1)
 	if not _tip.visible:

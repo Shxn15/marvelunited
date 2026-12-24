@@ -10,7 +10,7 @@ extends RefCounted
 ## Controller variables that are not match state (content, presentation, timing, undo).
 const SKIP := ["db", "effects", "scenario", "paced", "spectator", "_replaying", "waiting", "flowing", "flow_open", "_queue",
 	"_staging", "_in_step", "_processing", "_collecting_placements", "_placement_cues",
-	"elapsed_before_ms", "match_started_ms", "undo_stack", "undo_enabled"]
+	"elapsed_before_ms", "match_started_ms", "undo_stack", "undo_enabled", "bot_heroes"]
 
 ## [object, {property: copied value}] in capture order, without the controller: the
 ## controller keeps the snapshot (undo stack), so holding it here would be a cycle.
@@ -21,6 +21,8 @@ var _rng_state := 0
 var _containers := {}
 var _visited := {}
 static var _variables := {}
+## The bot thinks on another thread (BotMind).
+static var _guard := Mutex.new()
 
 
 static func capture(g: GameController) -> StateSnapshot:
@@ -50,14 +52,19 @@ func restore(g: GameController) -> void:
 ## Cached per script: get_property_list() is the slow part of a capture.
 static func variables(target: Object) -> PackedStringArray:
 	var script: Script = target.get_script()
-	if _variables.has(script):
-		return _variables[script]
+	_guard.lock()
+	var known: Variant = _variables.get(script)
+	_guard.unlock()
+	if known != null:
+		return known
 	var names := PackedStringArray()
 	var root := target is GameController
 	for property in target.get_property_list():
 		if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and not (root and property.name in SKIP):
 			names.append(property.name)
+	_guard.lock()
 	_variables[script] = names
+	_guard.unlock()
 	return names
 
 

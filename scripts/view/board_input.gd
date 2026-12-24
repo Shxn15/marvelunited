@@ -112,7 +112,7 @@ func _hold_pawn() -> void:
 
 
 func _can_take(pixel: Vector2) -> bool:
-	return game.active_hero() != null and _over_puck(pixel, hero_pucks[game.active_hero().index]) \
+	return game.active_hero() != null and not game.locked() and _over_puck(pixel, hero_pucks[game.active_hero().index]) \
 		and not game.move_targets().is_empty()
 
 
@@ -320,7 +320,7 @@ func _click(pos: Vector2, carried: bool) -> void:
 	if game.pending.get("kind") == "location":
 		location_clicked.emit(idx)
 		return
-	if game.is_busy() or game.phase != GameController.Phase.HERO_ACTIONS:
+	if game.is_busy() or game.phase != GameController.Phase.HERO_ACTIONS or game.locked():
 		if not carried and game.pending.is_empty():
 			_focus_calm_click(pos, idx)
 		return

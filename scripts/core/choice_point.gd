@@ -10,7 +10,7 @@ extends RefCounted
 ##   var moves := point.moves_since(game)
 ##   point.rebuild(game, moves)                 # the same choice again, as often as needed
 ##
-## Used by the planning bot to try every option; a network host can do the same to
+## Used by the bot (BotMind) to try every option; a network host can do the same to
 ## send a choice to another player.
 
 var _snapshot: StateSnapshot
@@ -40,7 +40,14 @@ func rebuild(g: GameController, moves: Array) -> void:
 	# A snapshot is restored once; keep a fresh one of the same idle table.
 	_snapshot = StateSnapshot.capture(g)
 	for entry: Dictionary in moves:
-		if entry.has("action"):
-			g.perform(entry.action)
-		elif entry.has("choice"):
-			g.resolve_choice(int(entry.choice))
+		play(g, entry)
+
+
+## Plays one entry of a journal on `g`, as saves, the training room and the bot do.
+static func play(g: GameController, entry: Dictionary) -> void:
+	if entry.has("action"):
+		g.perform(entry.action)
+	elif entry.has("choice"):
+		g.resolve_choice(int(entry.choice))
+	elif entry.has("training"):
+		g.training_command(entry.training)

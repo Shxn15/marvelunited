@@ -38,6 +38,9 @@ func setup() -> void:
 	hero_decks.setup(game,false)
 	hero_decks.expansion_changed.connect(_align_end_actions)
 	_align_end_actions()
+	bot_switch = BotSwitch.new()
+	hero_decks.add_child(bot_switch)
+	bot_switch.build(game, hero_decks, _end_actions)
 	if game.riders or game.prelude:
 		horsemen_view = preload("res://scripts/view/horsemen/tracker.gd").new()
 		_root.add_child(horsemen_view)

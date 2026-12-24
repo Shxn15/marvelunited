@@ -30,6 +30,8 @@ static func blocked_reason(g: GameController) -> String:
 		return "Noch keine Aktion in diesem Zug."
 	if g.is_busy():
 		return "Erst die laufende Aktion abschließen."
+	if g.bot_decides():
+		return "Der Bot spielt diesen Zug."
 	var last: Dictionary = g.undo_stack.back()
 	if g.active_hero() == null or last.hero != g.active_hero().index or g.phase not in TURN:
 		return "Nur im eigenen Zug."

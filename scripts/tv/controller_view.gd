@@ -184,8 +184,8 @@ func _match(g: GameController) -> Dictionary:
 		result.prompt = g.game_over_reason
 		result.back = _offer(_back)
 		return result
-	if g.waiting:
-		if is_instance_valid(playback) and playback.can_skip() and g.pending.is_empty():
+	if g.waiting or g.locked():
+		if g.waiting and is_instance_valid(playback) and playback.can_skip() and g.pending.is_empty():
 			result.skip = _offer(playback.skip_step)
 		return result
 	if g.pending.get("chooser") is HeroState:

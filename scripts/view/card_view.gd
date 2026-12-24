@@ -146,6 +146,8 @@ func _process(delta: float) -> void:
 
 ## The part of the card below the pointer comes closer, like a card held at that spot.
 func _wanted_lean() -> Vector2:
+	if not _pointer.is_finite():
+		return Vector2.ZERO
 	var middle := Vector2(size.x, height_at(_expanded)) * 0.5
 	var at := (get_global_transform().affine_inverse() * _pointer - middle) / middle
 	var most := deg_to_rad(studio_profile.karten_neigung)
@@ -358,6 +360,15 @@ func _glint() -> void:
 	_pass = create_tween().set_loops()
 	_pass.tween_property(_shine.material, "shader_parameter/sweep", 1.0, 0.81).from(0.0)
 	_pass.tween_interval(2.35)
+
+
+## Comes up without the pointer, seen straight from the front.
+func raise(up: bool) -> void:
+	if up and not hovering:
+		_on_enter()
+		_pointer = Vector2.INF
+	elif hovering and not up:
+		_on_exit()
 
 
 func _on_enter() -> void:

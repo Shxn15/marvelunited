@@ -34,6 +34,8 @@ scripts/core/            rules engine, no rendering
   passives.gd            every threat passive with its rule; content_check_test checks data and code
   state_codec.gd         the whole rule state as plain data (saves survive rule updates)
   choice_point.gd        rebuilds a waiting choice from the last idle table plus the moves since
+  bot_planner.gd         the bot: tries every card, action and answer to the end of the turn
+  bot_mind.gd            what it does next in a running match, thought out on a table of its own
   hero_effects.gd        HERO_RULES, availability checks, helpers for hero ops
   hero_shared_ops.gd     effect ops several heroes share
   heroes/<id>.gd         one file per hero with own special abilities
@@ -107,6 +109,8 @@ scripts/view/            presentation: board, HUD, menus, animations
                          answer is where, or which picture, in words), table_pick.gd (arrows, mouse),
                          choice_tray.gd (portraits and symbols above the hand), choice_stage.gd (the
                          question and the way to the rules), pick_arrow.gd with its shader
+  bot/                   WIP: bot_switch.gd (who plays: the BOT buttons at the hero decks) and
+                         bot_driver.gd (shows the bot's choice on the table, then plays it)
   discard_stage.gd ...   one view helper per WIP improvement (flight_layer, play_animator,
                          villain_countdown, end_turn_guard, end_turn_bubble, mission_celebration, hand_swoosh,
                          turn_indicator, bam_blow with bam_symbol and held_text, threat_tear,
@@ -269,6 +273,17 @@ match back with a `StateSnapshot`: nothing gets into the journal, the log or the
 launcher button and T end a test early. A new window or event needs an entry in `Rehearsal.CHOICES` or
 `EVENTS`, its case in `_prepare`/`_play` and a caption in `training_dev_page.gd`; `tests/rehearsal_test.gd`
 then checks it against every villain and `tests/dev_stage_test.gd` at the table.
+`BOT_PLAYER` lets a bot play all heroes or some of them, on and off at any moment. `GameState.bot_heroes`
+says whom it plays and `bot_decides()` whether the next decision is its own; like `spectator` it locks
+out everybody else (`locked()`), and only what runs in `GameController.unlocked()` gets through. No save,
+snapshot or journal knows about it, so a match played by the bot is an ordinary match. `BotMind` thinks
+on another thread, in a match of its own rebuilt from seed, scenario and journal; the rules must
+therefore stay free of static state. `BotDriver` waits until the table has come to rest, points at the
+choice (`point()`/`present()` of the view that asks) and then goes the way of a click. A new window for
+questions needs such a `point()` and a guard with `game.refuses()` where it takes the answer.
+`GameState.bot_moves` counts what the bot decided while it played every hero: more than half of the
+match, and `MatchHistory` does not record it. Pauses: group "Bot". `tests/bot_mind_test.gd` checks the
+ideas, `tests/bot_play_test.gd` the table.
 `READABLE_LOG` rewrites the log for players (`scripts/view/log/`): `match_log.gd` turns the lines of the
 rules into turns with short sentences, `log_view.gd` shows them, newest turn on top, and builds only
 what changed. The lines of the rules stay as they are; a new wording there needs a pattern in
@@ -303,6 +318,7 @@ them from the loaded font, so they come from the fallback.
 | `tests/restart_test.gd` | restart and return to the menu during the villain's animation: no script error, the new match starts |
 | `tests/repeat_match_test.gd` | three matches in a row in the real scene: object, resource and node counts do not grow |
 | `tests/planner_bot_test.gd` | the planning bot leaves the table untouched by its look-ahead and beats the simple bot on a fixed sample |
+| `tests/bot_mind_test.gd` | the bot's decision for a running match: always allowed, in every mode, and the live match stays as it is |
 | `tests/balance_report.gd` | not a test: win rates of both bots per villain and mode, recorded in `docs/balance.md` |
 | `tests/content_check_test.gd` | every data file: ids, card counts, symbols, art, ops, health, slots, maps, rule files listed |
 | `tests/hero_specials_test.gd` | every hero special against the text printed on its card |

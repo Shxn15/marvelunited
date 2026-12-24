@@ -1,6 +1,6 @@
 extends SceneTree
 ## Balance report: plays every villain with the simple bot (tests/bot.gd) and the
-## planning bot (tests/planner_bot.gd) on the same seeds and teams and prints win
+## planning bot (scripts/core/bot_planner.gd) on the same seeds and teams and prints win
 ## rates, storyline length and the most common way of losing, per villain and mode.
 ## Not a test (no success marker); measurements go to docs/balance.md with the date.
 ##
@@ -9,7 +9,6 @@ extends SceneTree
 ##   villains: ids to limit the run to (default all).
 
 const Simple := preload("res://tests/bot.gd")
-const Planner := preload("res://tests/planner_bot.gd")
 const Campaign := preload("res://scripts/core/gauntlet.gd")
 const MAX_STEPS := 4000
 const BOTS := ["simple", "planner"]
@@ -94,20 +93,36 @@ static func _play(db: ContentDB, seed_value: int, bot: String) -> GameController
 	var game := GameController.new()
 	game.setup(db, seed_value)
 	var steps := 0
+	var planner := bot == "planner"
+	# The last idle table, from which a question can be put again.
+	var point: ChoicePoint = null
 	while not game.game_over and steps < MAX_STEPS:
 		steps += 1
 		if game.waiting:
 			game.resume_presentation()
 		elif not game.pending.is_empty():
-			game.resolve_choice(Planner.choose_option(game, rng) if bot == "planner" \
+			game.resolve_choice(answer(game, point) if planner and point != null \
 				else rng.randi_range(0, game.pending.options.size() - 1))
 		else:
 			var actions := game.get_actions()
 			if actions.is_empty():
 				break
-			game.perform(Planner.choose(game, actions, rng) if bot == "planner" else Simple.choose(game, actions, rng))
-	Planner.forget(game)
+			var action := BotPlanner.best(game) if planner else Simple.choose(game, actions, rng)
+			if planner:
+				point = ChoicePoint.mark(game)
+			game.perform(action)
 	return game
+
+
+## The planner's answer to the open question; it is open again afterwards.
+static func answer(game: GameController, point: ChoicePoint) -> int:
+	var moves := point.moves_since(game)
+	var again := func() -> GameController:
+		point.rebuild(game, moves)
+		return game
+	var best := BotPlanner.answer(game.pending.options.size(), again)
+	again.call()
+	return best
 
 
 static func _top(losses: Dictionary) -> String:

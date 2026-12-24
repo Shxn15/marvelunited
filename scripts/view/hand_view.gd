@@ -142,6 +142,12 @@ func dealing() -> bool:
 	return _cards.any(func(cv: CardView) -> bool: return cv.dealing)
 
 
+## Raises the card at `index` as below the pointer, -1 lowers it (the bot shows its choice).
+func present(index: int) -> void:
+	for i in _cards.size():
+		(_cards[i] as CardView).raise(i == index)
+
+
 func set_comic(on: bool) -> void:
 	if comic == on:
 		return

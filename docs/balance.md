@@ -3,7 +3,7 @@
 Gemessen am 18.12.2026 mit Godot 4.3 headless, Regelstand `ad2519e`, mit
 `tests/balance_report.gd`. Beide Bots spielen je Schurke dieselben Startwerte und Teams
 (2–4 Helden, reihum aus der Heldenliste). „Einfach“ ist `tests/bot.gd` (auch für die
-Replay-Prüfung, Auswahlfragen zufällig), „Planer“ ist `tests/planner_bot.gd` (plant
+Replay-Prüfung, Auswahlfragen zufällig), „Planer“ ist `scripts/core/bot_planner.gd` (plant
 Karte, Aktionen und Auswahlfragen bis zum Ende des eigenen Zugs). Spalte „Storyline“ =
 mittlere Zahl der Storyline-Karten bei Spielende. Neu messen:
 

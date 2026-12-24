@@ -25,6 +25,8 @@ var _rank_name: Label
 var _shown_level := 0
 var _session: ReleaseSessionService
 var game_tutorial := false
+## The bot has played the greater part of it alone: no XP either.
+var by_bot := false
 ## Only a test in the training room (DevStage): the one button leads back there.
 var way_back := Callable()
 
@@ -50,6 +52,7 @@ func _build(game: GameController) -> void:
 		child.queue_free()
 	_session = ReleaseSessionService.lookup(self)
 	game_tutorial = game.tutorial_mode()
+	by_bot = game.played_by_bot() and not game.training_mode()
 	_load_report(game)
 	var won := game.won
 	var scoring := not game.score.is_empty()
@@ -108,7 +111,8 @@ func _load_report(game: GameController) -> void:
 	for i in rows.size():
 		if rows[i].id == id:
 			index = i
-	counted = index >= 0
+	# The bot may have ended a match again that the player has already ended without it.
+	counted = index >= 0 and not by_bot
 	var row: Dictionary = rows[index] if counted else MatchStats.normalize([MatchHistory.row(game, game.won)])[0]
 	if counted:
 		rows.remove_at(index)
@@ -235,7 +239,9 @@ func _career_panel() -> void:
 			y += 24
 		_fill_xp(before, after)
 	else:
-		var note := "Tutorial geschafft! Du kennst jetzt Karten, Symbole, Missionen und den Schurkenzug – bereit für deine erste echte Partie." if game_tutorial else "Trainingspartien zählen nicht für die Karriere."
+		var note := "Tutorial geschafft! Du kennst jetzt Karten, Symbole, Missionen und den Schurkenzug – bereit für deine erste echte Partie." if game_tutorial \
+			else "Diese Partie hat zum größten Teil der Bot allein gespielt. Sie zählt nicht für die Karriere." if by_bot \
+			else "Trainingspartien zählen nicht für die Karriere."
 		Kit.body(box, note, Rect2(26, 168, 450, 80), 15, Kit.WHITE)
 	Kit.heading(box, "REKORDE", Vector2(24, 284))
 	var records: Array = report.records

@@ -1,39 +1,35 @@
+class_name BotPlanner
 extends RefCounted
-## Stronger test bot for balance measurements (tests/balance_report.gd). tests/bot.gd
-## stays as it is: the replay digests depend on it.
+## Decides for the heroes: which card, which action, which answer. The bot in a match uses it
+## through BotMind, the balance measurement (tests/balance_report.gd) directly. tests/bot.gd is
+## another, simpler one: the replay digests depend on it.
 ##
-## Card choice looks ahead: each card in hand is played on the real table, the turn is
-## played out with the greedy action rule below, the end position is scored with
-## value(), and StateSnapshot puts the table back. Actions then follow the same greedy
-## rule, so the real turn repeats the best plan; choices are tried the same way. The look-ahead stops at
-## the end of the turn: villain cards stay unknown. Specials that draw inside the turn
-## are seen in advance, a small edge a human player does not have.
+## Everything on offer is tried on the table it is given: it is done, the turn is played out
+## with the greedy action rule below, the end position is scored with value(), and the table is
+## put back. So it must never be the table a player looks at. The look-ahead stops at the end of
+## the turn: villain cards stay unknown. Specials that draw inside the turn are seen in advance,
+## a small edge a human player does not have.
 
 const LOOKAHEAD_STEPS := 16
 const WIN := 100000.0
-## The last idle table per match, for choose_option().
-static var _points := {}
 ## What a location's end-of-turn effect is worth when the turn ends on it.
 const END_BONUS := 4.0
 ## Worth of one fulfilled mission in value().
 const MISSION := 150.0
 
 
-static func choose(game: GameController, actions: Array, _rng: RandomNumberGenerator) -> Dictionary:
-	var action: Dictionary
-	if actions[0].kind == "play":
-		action = _best_card(game, actions) if actions.size() > 1 else actions[0]
-	else:
-		action = _best_action(game, actions)
-	# The idle table before this action, for choices it may lead to.
-	_points[game.get_instance_id()] = ChoicePoint.mark(game)
-	return action
+## The best of the actions on offer; empty when there is none. The table is as before afterwards.
+static func best(game: GameController) -> Dictionary:
+	var actions := game.get_actions()
+	if actions.size() < 2:
+		return {} if actions.is_empty() else actions[0]
+	return _best_card(game, actions) if actions[0].kind == "play" else _best_action(game, actions)
 
 
 ## Each action is tried and the turn played out greedily; ending the turn is scored as
 ## the table now (its villain turn is not looked at).
 static func _best_action(game: GameController, actions: Array) -> Dictionary:
-	var best: Dictionary = {}
+	var chosen: Dictionary = {}
 	var best_value := -INF
 	var tried := {}
 	for a: Dictionary in actions:
@@ -48,8 +44,8 @@ static func _best_action(game: GameController, actions: Array) -> Dictionary:
 			v = _try(game, a)
 		if v > best_value:
 			best_value = v
-			best = a
-	return best
+			chosen = a
+	return chosen
 
 
 ## The value after `a` and a greedy rest of the turn; the table is put back.
@@ -65,36 +61,24 @@ static func _try(game: GameController, a: Dictionary) -> float:
 	return v
 
 
-## Choice prompts: every option is tried on a table rebuilt from the last idle moment
-## (ChoicePoint, marked by choose()), played out like a card, and the best kept. The
-## table is rebuilt once more for the real answer. Without a mark: at random.
-static func choose_option(game: GameController, rng: RandomNumberGenerator) -> int:
-	var options: Array = game.pending.get("options", [])
-	var point: ChoicePoint = _points.get(game.get_instance_id())
-	if options.size() < 2 or point == null:
-		return rng.randi_range(0, maxi(0, options.size() - 1))
-	var moves := point.moves_since(game)
-	var best := 0
+## The best of `count` answers to an open question. A waiting question cannot be copied, so
+## `again` puts it once more, func() -> GameController (see ChoicePoint), for every answer.
+static func answer(count: int, again: Callable) -> int:
+	var chosen := 0
 	var best_value := -INF
-	for i in options.size():
-		point.rebuild(game, moves)
+	for i in count:
+		var game: GameController = again.call()
 		game.resolve_choice(i)
 		_play_out(game)
 		var v := value(game)
 		if v > best_value:
 			best_value = v
-			best = i
-	point.rebuild(game, moves)
-	return best
-
-
-## Drops the mark of a finished match.
-static func forget(game: GameController) -> void:
-	_points.erase(game.get_instance_id())
+			chosen = i
+	return chosen
 
 
 static func _best_card(game: GameController, actions: Array) -> Dictionary:
-	var best: Dictionary = actions[0]
+	var chosen: Dictionary = actions[0]
 	var best_value := -INF
 	var tried := {}
 	for a: Dictionary in actions:
@@ -106,8 +90,8 @@ static func _best_card(game: GameController, actions: Array) -> Dictionary:
 		var v := _try(game, a)
 		if v > best_value:
 			best_value = v
-			best = a
-	return best
+			chosen = a
+	return chosen
 
 
 ## Spends the turn with greedy() and quick choices, without ending it.
@@ -131,14 +115,14 @@ static func _play_out(game: GameController) -> void:
 ## threats, then the thugs and civilians a mission still needs, then a move that lets
 ## the remaining symbols act, then the end of the turn.
 static func greedy(game: GameController, actions: Array) -> Dictionary:
-	var best: Dictionary = actions[0]
+	var chosen: Dictionary = actions[0]
 	var best_score := -INF
 	for a: Dictionary in actions:
 		var score := _score(game, a)
 		if score > best_score:
 			best_score = score
-			best = a
-	return best
+			chosen = a
+	return chosen
 
 
 static func _score(game: GameController, a: Dictionary) -> float:

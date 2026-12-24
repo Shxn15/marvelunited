@@ -7,6 +7,8 @@ const BUTTON := Vector2(454, 91)
 var _request := {}
 var _motion: Tween
 var _source := false
+## The button of every answer.
+var _answers: Array[Button] = []
 
 
 func _ready() -> void:
@@ -40,6 +42,7 @@ func present(game: GameController) -> bool:
 		return true
 	_request = next
 	UI.clear(self)
+	_answers.clear()
 	_source = next.has("swap_source")
 	if kind == "chaos_pick":
 		_chaos_choice(game)
@@ -103,6 +106,7 @@ func _prevent(game: GameController, data: Dictionary) -> void:
 		btn.mouse_entered.connect(_emphasize.bind(btn, true))
 		btn.mouse_exited.connect(_emphasize.bind(btn, false))
 		btn.pressed.connect(_choose.bind(game, i))
+		_answers.append(btn)
 		btn.modulate.a = 0
 		var tween := btn.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tween.tween_property(btn, "position:x", 22.0, 0.19).from(41.0).set_delay(0.055 * i)
@@ -117,6 +121,14 @@ func _emphasize(btn: Button, active: bool) -> void:
 	var tween := btn.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	btn.set_meta("motion", tween)
 	tween.tween_property(btn, "scale", Vector2.ONE * (1.025 if active else 1.0), 0.13)
+
+
+## The bot shows what it is about to choose.
+func point(index: int) -> void:
+	if index < _answers.size():
+		_answers[index].pivot_offset = _answers[index].size * 0.5
+		_emphasize(_answers[index], true)
+		HudSkin.light(_answers[index])
 
 
 func _choose(game: GameController, index: int) -> void:
@@ -172,6 +184,7 @@ func _recruit(game: GameController) -> void:
 		var who := UI.paragraph(b, opt.label, Vector2(74, 10), 107, 14)
 		who.position.y = (96 - who.size.y) * 0.5
 		b.pressed.connect(_choose.bind(game, i))
+		_answers.append(b)
 
 
 func _wire(btn: Button, game: GameController, i: int) -> void:
@@ -179,3 +192,4 @@ func _wire(btn: Button, game: GameController, i: int) -> void:
 	btn.mouse_entered.connect(_emphasize.bind(btn, true))
 	btn.mouse_exited.connect(_emphasize.bind(btn, false))
 	btn.pressed.connect(_choose.bind(game, i))
+	_answers.append(btn)

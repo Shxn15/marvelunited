@@ -78,6 +78,7 @@ var hand_view: HandView
 var hand_swoosh: HandSwoosh
 var villain_deck: DeckTray
 var hero_decks: DeckTray
+var bot_switch: BotSwitch
 ## Hero id -> the cards in that deck at the last look, to know which ones were drawn since.
 var _decks := {}
 var _root: Control

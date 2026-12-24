@@ -126,6 +126,12 @@ static func button(btn: Button, key: String, fs: int, color: Color = PAPER) -> v
 	btn.add_theme_color_override("font_focus_color",color)
 
 
+## A button looks as below the pointer, although that is elsewhere (the bot shows its choice).
+static func light(btn: Button) -> void:
+	btn.add_theme_stylebox_override("normal", btn.get_theme_stylebox("hover"))
+	btn.modulate = Color(1.15, 1.08, 0.8)
+
+
 static func label(parent: Control, text: String, box: Rect2, fs: int, color: Color = PAPER, font: Font = null) -> Label:
 	var typeface: Font = font if font != null else heading
 	var result := TableStyle.title(text,TableStyle.fit(text,typeface,fs,box.size.x),color)

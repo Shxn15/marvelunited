@@ -19,6 +19,8 @@ var _test: Rehearsal
 ## Whose hand of cards was on show, and the last hero the banner has announced.
 var _holder := ""
 var _announced := ""
+## The heroes the bot plays; it leaves the answers of a test to the one who tests.
+var _bots := []
 var _left := 0.0
 
 
@@ -42,10 +44,13 @@ func _ready() -> void:
 func begin(kind: String) -> void:
 	if step != Step.REST:
 		return
+	_bots = game.bot_heroes
+	hud.bot_switch.give([])
 	_holder = game.active_hero().id if game.active_hero() != null else ""
 	_announced = hud.banner._last_hero
 	_test = Rehearsal.start(game, kind)
 	if _test == null:
+		hud.bot_switch.give(_bots)
 		room.refresh()
 		return
 	room.set_testing(true)
@@ -138,3 +143,4 @@ func _finish() -> void:
 	hud._overlay.way_back = Callable()
 	room.set_testing(false)
 	room.open()
+	hud.bot_switch.give(_bots)

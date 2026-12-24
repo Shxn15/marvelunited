@@ -103,7 +103,7 @@ func refresh() -> void:
 	# Solo: before the card is chosen, S.H.I.E.L.D. acts, not one hero.
 	var title := "S.H.I.E.L.D." if game.solo_mode() and game.phase == GameController.Phase.HERO_PLAY else hero.name.to_upper()
 	HudSkin.label(_head,title,Rect2(87,9,150,33),24,HudSkin.PAPER,HudSkin.italic)
-	_state = HudSkin.label(_head,"KARTE WÄHLEN",Rect2(87,42,115,22),16,TableStyle.GOLD)
+	_state = HudSkin.label(_head,"BOT SPIELT" if game.bot_decides() else "KARTE WÄHLEN",Rect2(87,42,115,22),16,TableStyle.GOLD)
 	if game.challenges.secret:
 		var photos := int(game.challenges.exposure.get(hero, 0))
 		var covered: bool = game.challenges.concealed.has(hero)
@@ -119,7 +119,8 @@ func refresh() -> void:
 		HudSkin.label(_head,str(game.crisis_tokens[hero]),Rect2(220,41,20,22),16,TableStyle.GOLD)
 	if game.phase != GameController.Phase.HERO_ACTIONS:
 		return
-	_state.text = "AKTIONEN"
+	if not game.bot_decides():
+		_state.text = "AKTIONEN"
 	_accent = HudSkin.mark(_head,Vector2(165,51),TableStyle.GOLD)
 	var actions := game.get_actions()
 	for sym in Sym.ALL:
@@ -180,8 +181,13 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 			var reachable := TargetHints.describe(game, TargetHints.reachable(game), sym)
 			if not reachable.is_empty():
 				btn.tooltip_text += "\nErreichbar:\n" + "\n".join(reachable)
+	if game.locked():
+		# Only to read: the explanation still opens.
+		btn.button_mask = 0
+		btn.mouse_default_cursor_shape = Control.CURSOR_ARROW
 	if feel.active:
 		feel.add(sym, btn, icon, total-used, count)
+	if feel.active and not game.locked():
 		btn.mouse_entered.connect(func() -> void: _aim(_targets_of(sym)))
 		btn.mouse_exited.connect(func() -> void: _aim(_targets_of(_group)))
 	btn.pressed.connect(_press.bind(sym))
@@ -200,7 +206,7 @@ func show_preview(preview: Dictionary) -> void:
 			row.queue_free()
 	_preview_rows.clear()
 	var choosing := visible and game.phase == GameController.Phase.HERO_PLAY
-	if is_instance_valid(_state) and choosing:
+	if is_instance_valid(_state) and choosing and not game.bot_decides():
 		_state.text = "KARTE WÄHLEN" if preview.is_empty() else "VORSCHAU"
 	if preview.is_empty() or not choosing:
 		return
@@ -404,6 +410,19 @@ func _targets_of(sym: String) -> Array:
 	return game.get_actions().filter(func(action: Dictionary) -> bool:
 		var key := ActionArt.action_symbol(action)
 		return key == sym or (sym == Sym.WILD and key in Sym.ACTIONS))
+
+
+## The bot shows what it is about to do: the symbol slides out as when it is open, and the
+## target lights up on the table.
+func point(action: Dictionary) -> void:
+	clear_choices()
+	var sym := ActionArt.action_symbol(action)
+	if sym in Sym.ACTIONS and (not _buttons.has(sym) or _buttons[sym].disabled):
+		sym = Sym.WILD
+	if _buttons.has(sym):
+		_group = sym
+		_buttons[sym].set_pressed_no_signal(true)
+	_aim([action])
 
 
 func _aim(actions: Array) -> void:
