@@ -68,7 +68,8 @@ func _check_actions() -> void:
 	await _prepare()
 	var dash := board._core
 	var pawn: Puck = board.hero_pucks[g.active_hero().index]
-	var home := pawn.position
+	# He may still be making room for the villain.
+	var home := pawn.place()
 	var thugs: int = _progress(Sym.THUG)
 	var saved: int = _progress(Sym.CIVILIAN)
 	var button: Vector2 = hud.dock._icons[Sym.ATTACK].get_global_rect().get_center()
