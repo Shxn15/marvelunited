@@ -92,6 +92,7 @@ func configure(p_name: String, p_color: Color, model_path := "", texture_path :=
 	_ko_overlay.albedo_color = Color(0, 0, 0, 0.55)
 	_ko_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_ko_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ko_overlay.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if model_path != "" and ResourceLoader.exists(model_path):
 		var scene = load(model_path)
 		if scene is PackedScene:

@@ -9,7 +9,7 @@ Needs Blender as a Python package (pip install bpy). Writes to assets/figures:
   stand_<kind>_metal.png  the lit surface, without any colour of its own
   stand_<kind>_masks.png  red: light of the ring, the lens and the slot, on all parts it falls
                           on; green: how much a part takes the colour of the figure
-The light is baked as seen by the player: figures always face the camera. Units are those of
+The light is baked as seen by the player, for both sides of the stand. Units are those of
 the board, Z is up here and the figure looks towards -Y.
 """
 from __future__ import annotations
@@ -33,9 +33,12 @@ FOOT = Vector((0.0, 0.03, DECK - 0.03))
 # Outline of the frame, from the middle of its foot: half of it, upwards.
 FRAME = [(0.47, 0.0), (0.755, 0.31), (0.755, 1.52), (0.60, 1.675)]
 BAR = 0.055
+# The jaw in front of the picture, and the middle between it and the one behind.
+JAW = (-0.170, -0.096)
+MIDDLE = 0.045
 
 
-def material(name: str, color, metal: float, rough: float, glow: float = 0.0):
+def material(name: str, color, metal: float, rough: float, glow: float = 0.0, shine: float = 0.5):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
@@ -44,6 +47,7 @@ def material(name: str, color, metal: float, rough: float, glow: float = 0.0):
     b.inputs["Roughness"].default_value = rough
     b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
     b.inputs["Emission Strength"].default_value = 0.0
+    b.inputs["Specular IOR Level"].default_value = shine
     m["glow"] = glow
     if metal > 0.5:
         # Turned metal: fine rings and a little wear in the polish.
@@ -162,9 +166,9 @@ def build(kind: str) -> list:
     dark = material("dark", (0.035, 0.04, 0.05), 1.0, 0.42)
     bright = material("bright", (0.62, 0.65, 0.70) if not enemy else (0.36, 0.33, 0.34), 1.0, 0.24)
     paint = material("paint", (0.86, 0.86, 0.86), 0.35, 0.30)
-    lamp = material("lamp", (0.05, 0.05, 0.05), 0.0, 0.25, 1.0)
-    lens = material("lens", (0.02, 0.022, 0.03), 0.0, 0.10, 0.035)
-    glass = material("glass", (0.10, 0.10, 0.11), 0.0, 0.2, 0.22)
+    lamp = material("lamp", (0.05, 0.05, 0.05), 0.0, 0.5, 1.0, 0.1)
+    lens = material("lens", (0.02, 0.022, 0.03), 0.0, 0.35, 0.035, 0.06)
+    glass = material("glass", (0.10, 0.10, 0.11), 0.0, 0.4, 0.22, 0.1)
     p = Parts()
     # The foot: a dark sole, a groove, the body with its painted band and the deck.
     p.lathe([(R - 0.03, 0.0), (R, 0.012), (R, 0.042), (R - 0.016, 0.056), (R - 0.045, 0.056)], steel)
@@ -213,28 +217,30 @@ def build(kind: str) -> list:
             p.prism(blade, 0.112, 0.146, steel, 0.004, turn)
         else:
             p.prism([(R - 0.03, -0.017), (R - 0.012, -0.017), (R - 0.012, 0.017), (R - 0.03, 0.017)], 0.116, 0.146, dark, 0.003, turn)
-    # The jaws that hold the frame, with the slot of light in front of the picture.
+    # The jaws that hold the frame, each with a slot of light before the picture.
     for side in (-1, 1):
-        near = side < 0
-        y0, y1 = (-0.170, -0.096) if near else (0.110, 0.185)
+        y0, y1 = JAW
         wide = 0.40
         body = [(-wide, y0 + 0.03), (-wide + 0.05, y0), (wide - 0.05, y0), (wide, y0 + 0.03), (wide, y1), (-wide, y1)]
-        p.prism(body, DECK - 0.05, DECK + (0.055 if near else 0.10), steel, 0.012)
-        if near:
-            p.prism([(-0.30, y0 - 0.006), (0.30, y0 - 0.006), (0.30, y0 + 0.02), (-0.30, y0 + 0.02)], DECK + 0.004, DECK + 0.030, paint, 0.005)
-    p.prism([(-0.40, -0.094), (0.40, -0.094), (0.40, -0.070), (-0.40, -0.070)], DECK - 0.03, DECK + 0.036, lamp, 0.004)
+        plate = [(-0.30, y0 - 0.006), (0.30, y0 - 0.006), (0.30, y0 + 0.02), (-0.30, y0 + 0.02)]
+        slot = [(-0.40, y1 + 0.002), (0.40, y1 + 0.002), (0.40, y1 + 0.026), (-0.40, y1 + 0.026)]
+        for points, low, high, mat, bevel in ((body, -0.05, 0.055, steel, 0.012), (plate, 0.004, 0.030, paint, 0.005),
+                                              (slot, -0.03, 0.036, lamp, 0.004)):
+            # The same behind the picture, measured from the middle of the frame.
+            p.prism([(x, y if side < 0 else 2 * MIDDLE - y) for x, y in points], DECK + low, DECK + high, mat, bevel)
     for side in (-1, 1):
         # A cheek at each end goes up along the slanted corner of the frame.
         cheek = [(0.385, -0.02), (0.50, -0.055), (0.655, 0.115), (0.735, 0.255), (0.700, 0.275), (0.52, 0.10), (0.385, 0.05)]
         points = [(side * x, y) for x, y in cheek]
-        p.prism(points, -0.075, 0.105, steel, 0.012, on_card())
+        p.prism(points, -0.105, 0.105, steel, 0.012, on_card())
         c = (side * 0.565, 0.048)
         six = [(c[0] + 0.022 * math.cos(math.tau * k / 6), c[1] + 0.022 * math.sin(math.tau * k / 6)) for k in range(6)]
         p.prism(six, 0.10, 0.118, bright, 0.003, on_card())
-    # The frame: steel, with a painted rail let into its face.
-    ring_of(p, 0.0, BAR, -0.055, 0.050, steel, 0.010)
-    ring_of(p, 0.016, 0.034, 0.046, 0.058, paint, 0.003)
-    p.prism([tuple(v) for v in outline(0.012)], -0.060, -0.045, dark, 0.004, on_card())
+        p.prism(six, -0.118, -0.10, bright, 0.003, on_card())
+    # The frame: steel, with a painted rail let into both of its faces.
+    ring_of(p, 0.0, BAR, -0.052, 0.052, steel, 0.010)
+    ring_of(p, 0.016, 0.034, 0.048, 0.060, paint, 0.003)
+    ring_of(p, 0.016, 0.034, -0.060, -0.048, paint, 0.003)
     return p.objects
 
 
@@ -323,6 +329,7 @@ def bake(ob, kind: str) -> np.ndarray:
     options = bpy.context.scene.render.bake
     options.margin = 6
     options.view_from = "ACTIVE_CAMERA"
+    options.normal_space = "OBJECT"
     bpy.ops.object.bake(type=kind)
     pixels = np.empty(SHEET * SHEET * 4, dtype=np.float32)
     sheet.pixels.foreach_get(pixels)
@@ -350,6 +357,8 @@ def make(kind: str, samples: int) -> None:
     scene.cycles.sample_clamp_indirect = 4
     ob = join(build(kind))
     ob.name = "Stand"
+    # The picture fills the frame in the game; here a dark board keeps the light from behind out.
+    Parts().prism([tuple(v) for v in outline(0.03)], -0.02, 0.02, material("board", (0.03, 0.03, 0.035), 0.0, 0.8), place=on_card())
     eye = bpy.data.objects.new("eye", bpy.data.cameras.new("eye"))
     eye.location = (0, -16, 14)
     eye.rotation_euler = (Vector((0, 0, 0.6)) - eye.location).to_track_quat("-Z", "Y").to_euler()
@@ -370,6 +379,17 @@ def make(kind: str, samples: int) -> None:
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
     metal = bake(ob, "COMBINED")
+    # What looks back, and the half behind the frame, is seen when the figure is turned round:
+    # it gets the light of a studio that has turned too.
+    scene.cycles.samples = 4
+    normal = bake(ob, "NORMAL") * 2.0 - 1.0
+    behind = normal[:, :, 1:2] + 2.0 * np.maximum(normal[:, :, 2:3], 0.0) * bake(ob, "POSITION")[:, :, 1:2]
+    scene.cycles.samples = samples
+    away = np.clip(behind / 0.36 + 0.5, 0, 1)
+    for other in scene.objects:
+        if other.type in ("LIGHT", "CAMERA"):
+            other.matrix_world = Matrix.Rotation(math.pi, 4, "Z") @ other.matrix_world
+    metal = metal * (1 - away) + bake(ob, "COMBINED") * away
     # Now only the lamps of the stand itself.
     world.node_tree.nodes["Background"].inputs[1].default_value = 0.0
     for other in scene.objects:
