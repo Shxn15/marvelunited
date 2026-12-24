@@ -2,7 +2,8 @@ class_name ComicEnd
 extends Control
 ## WIP: the end of a match in the style of the turn banner. The winner's colour lies over the
 ## table, his banner carries the result; the heroes stand in slanted bays, the numbers of the
-## match and the career beside them. After a victory the villain's ring lies broken.
+## match and the career beside them. After a victory the flames shatter the villain's picture.
+## Nothing stands still afterwards: flames, wind and light go on, the heroes breathe.
 ##
 ## EndScreen creates it hidden, fills in the career and wires the buttons; play() starts it.
 
@@ -12,7 +13,6 @@ const Parts := preload("res://scripts/view/end/end_parts.gd")
 const Art := preload("res://scripts/view/turn/turn_art.gd")
 const PLATE := preload("res://scripts/view/end/end_plate.gdshader")
 const HERO := preload("res://scripts/view/end/end_hero.gdshader")
-const BROKEN := preload("res://scripts/view/end/end_broken.gdshader")
 const BACKDROP := preload("res://scripts/view/end/end_backdrop.gdshader")
 const GOLD := Color("#ffd05a")
 const SLANT := 0.2
@@ -25,6 +25,14 @@ const BANNER := 120.0
 const BANNER_SIZE := 0.76
 const RECORDS := ["RETTUNGEN", "HANDLANGER", "SCHNELLSTER SIEG", "SIEGESSERIE"]
 const RECORDS_X := [50.0, 188.0, 328.0, 530.0]
+const FIGURE_HEADS := "res://data/figure_heads.json"
+## Top of the heads on the canvas.
+const HEAD_TOP := 272.0
+## As PAD in the shader: room around the picture.
+const FIGURE_PAD := 64.0
+## How far the flames reach before they strike the villain's picture, and once it is gone.
+const REACH_BEFORE := 0.86
+const REACH_AFTER := 1.22
 
 var level_label: Label
 var xp_bar: SlantBar
@@ -35,6 +43,14 @@ var _canvas: Control
 var _banner := Art.new()
 var _age := 0.0
 var _struck := false
+var _reach := 1.0
+var _reach_goal := 1.0
+var _backdrop: ShaderMaterial
+var _plates: Array[ShaderMaterial] = []
+## {"node", "paint", "at", "dim", "cold"} for each hero.
+var _figures: Array[Dictionary] = []
+var _gaze := Vector2.ZERO
+static var _heads := {}
 ## Colours of the winner: text, captions, soft text, weak text.
 var _paper: Color
 var _accent: Color
@@ -61,7 +77,8 @@ func _ready() -> void:
 	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
 	add_child(copy)
 	var backdrop := ColorRect.new()
-	backdrop.material = _painted(BACKDROP, {"villain": not _won})
+	_backdrop = _painted(BACKDROP, {"villain": not _won})
+	backdrop.material = _backdrop
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -72,17 +89,53 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_age += minf(delta, 1.0 / 30.0)
-	_banner.pose_result(size, _age, BANNER_SIZE, BANNER)
+	_reach = lerpf(_reach, _reach_goal, 1.0 - exp(-delta * 16.0))
+	_banner.pose_result(size, _age, BANNER_SIZE, BANNER, _reach)
+	_live(delta)
 	if not _struck and _age >= Art.Impulse.HIT:
 		_struck = true
 		Parts.quake(_canvas, 9.0 * Art.Strike.studio_profile.wackeln_staerke)
+
+
+## Everything that goes on for as long as the screen is shown.
+func _live(delta: float) -> void:
+	var heat := Art.Impulse.heat(_age)
+	_backdrop.set_shader_parameter("age", _age)
+	_backdrop.set_shader_parameter("heat", heat)
+	_backdrop.set_shader_parameter("aspect", size.x / maxf(size.y, 1.0))
+	for plate in _plates:
+		plate.set_shader_parameter("age", _age)
+	var pointer := (_canvas.get_local_mouse_position() / _canvas.size - Vector2(0.5, 0.5)).clamp(Vector2(-0.5, -0.5), Vector2(0.5, 0.5))
+	_gaze = _gaze.lerp(pointer, 1.0 - exp(-delta * 5.0))
+	for i in _figures.size():
+		var figure := _figures[i]
+		var node: TextureRect = figure.node
+		var breath := sin(_age * (2.3 if _won else 1.7) + i * 1.9)
+		var dim: Vector2 = figure.dim * (1.0 + 0.006 * breath)
+		# Its feet stay, the chest rises; the bay in front of it moves a little less than the eye.
+		var at: Vector2 = figure.at + Vector2((figure.dim.x - dim.x) * 0.5, figure.dim.y - dim.y)
+		at += Vector2(sin(_age * 0.9 + i * 2.4) * 3.0, breath * -2.0) - _gaze * Vector2(10, 7)
+		if _won:
+			# A cheer runs through the team now and then.
+			var turn := fposmod(_age * 0.24 - i * 0.045, 1.0) * 7.0
+			if turn < 1.0 and _age > 2.0:
+				at.y -= sin(turn * PI) * 13.0
+		if figure.cold:
+			at = figure.at
+			dim = figure.dim
+		node.position = at - Vector2.ONE * FIGURE_PAD
+		node.size = dim + Vector2.ONE * FIGURE_PAD * 2.0
+		var paint: ShaderMaterial = figure.paint
+		paint.set_shader_parameter("at", at)
+		paint.set_shader_parameter("dim", dim)
+		paint.set_shader_parameter("heat", heat)
 
 
 func canvas() -> Control:
 	return _canvas
 
 
-## Result, reason and the broken ring.
+## Result and reason; a beaten villain's picture waits for the flames.
 func headline(id: String, title: String, role: String, reason: String, villain: String) -> void:
 	_banner.prepare_result(id, title, role, not _won)
 	var line := _text(reason.trim_suffix(".").to_upper(), Vector2(334, 220) if _won else Vector2(74, 194), 26 if _won else 30, _soft, 2, 860.0 if _won else 780.0)
@@ -91,9 +144,26 @@ func headline(id: String, title: String, role: String, reason: String, villain: 
 	line.uppercase = true
 	line.text = reason.trim_suffix(".")
 	if _won:
-		var ring := BrokenRing.new(villain)
-		_canvas.add_child(ring)
-		ring.position = Vector2(1290, -32)
+		var ring := ShatteredRing.new(villain)
+		add_child(ring)
+		# On a wide screen the flames are as much longer as the canvas is further away.
+		ring.z_index = 20
+		var place := func() -> void:
+			ring.scale = _canvas.scale
+			ring.position = _canvas.position + Vector2(1326, 4) * _canvas.scale
+		place.call()
+		_canvas.item_rect_changed.connect(place)
+		ring.tree_exiting.connect(func() -> void: _canvas.item_rect_changed.disconnect(place))
+		_reach = REACH_BEFORE
+		_reach_goal = REACH_BEFORE
+		ring.struck.connect(func() -> void:
+			_reach = 1.06
+			_reach_goal = 1.0
+			_sound.call("hit", 0.0)
+			Parts.quake(_canvas, 8.0 * Art.Strike.studio_profile.wackeln_staerke))
+		ring.burst.connect(func() -> void:
+			_reach_goal = REACH_AFTER
+			_sound.call("glass_break", 0.0, -3.0))
 
 
 ## `stats`: {"hero", "damage", "ko"} for each hero.
@@ -116,19 +186,36 @@ func team(stats: Array) -> void:
 		_text(str(int(stats[i].ko)), Vector2(x + 122, 728), 28, _soft)
 
 
+## The head sits in the middle of the bay and fills it, whichever way the hero leans.
 func _figure(hero: HeroState, bay: Rect2) -> Control:
 	var texture := TableStyle.portrait(hero.id)
-	var width := maxf(bay.size.x * 1.26, 290.0)
-	var dim := Vector2(width, width * texture.get_height() / texture.get_width())
+	var head: Array = heads().get(hero.id, [0.2, 0.8, 0.0])
+	var shape := texture.get_height() / float(texture.get_width())
+	var width := clampf(bay.size.x * 0.90 / maxf(0.1, head[1] - head[0]), bay.size.x * 1.12, bay.size.x * 1.46)
 	# The feet stay below the edge of the bay, the head stands out above it.
-	var at := Vector2(bay.get_center().x + bay.size.y * SLANT * 0.62 - width * 0.5, minf(bay.position.y - 50.0, bay.end.y - dim.y + 46.0))
-	at.y = maxf(at.y, 262.0)
-	var figure := HudSkin.picture(_canvas, texture, Rect2(at, dim).grow(14.0))
+	width = maxf(width, (bay.end.y + 6.0 - HEAD_TOP) / (shape * (1.0 - float(head[2]))))
+	var dim := Vector2(width, width * shape)
+	var at := Vector2(0, HEAD_TOP - float(head[2]) * dim.y)
+	var neck := HEAD_TOP + 0.24 * dim.y
+	var lean := (bay.end.y - neck) * SLANT
+	at.x = bay.get_center().x + lean - (float(head[0]) + float(head[1])) * 0.5 * width
+	# Not so far that the bay shows where the picture ends (some room for the breathing).
+	at.x = clampf(at.x, bay.end.x + lean - width + 8.0, bay.position.x + lean - 8.0)
+	var figure := HudSkin.picture(_canvas, texture, Rect2(at, dim).grow(FIGURE_PAD))
 	figure.name = "Hero_" + hero.id
-	figure.material = _painted(HERO, {"villain": not _won, "mask": EndImpact.mask_of(hero.id), "at": at, "dim": dim,
+	var paint := _painted(HERO, {"villain": not _won, "mask": EndImpact.mask_of(hero.id), "at": at, "dim": dim, "neck": neck,
 		"bay": Vector4(bay.position.x, bay.position.y, bay.size.x, bay.size.y), "out_cold": 1.0 if hero.ko else 0.0})
+	figure.material = paint
 	figure.pivot_offset = figure.size * 0.5
+	_figures.append({"node": figure, "paint": paint, "at": at, "dim": dim, "cold": hero.ko})
 	return figure
+
+
+## Left and right side and top of the heads in the portraits (tools/make_figure_masks.py).
+static func heads() -> Dictionary:
+	if _heads.is_empty():
+		_heads = JSON.parse_string(FileAccess.get_file_as_string(FIGURE_HEADS))
+	return _heads
 
 
 ## [icon, caption, value, text of a value], three in a row.
@@ -178,7 +265,7 @@ func news(lines: Array) -> void:
 		var y := 696.0 + i * 32
 		var x := 50.0 + _x - i * 6
 		if not str(lines[i][0]).is_empty():
-			_icon(lines[i][0], Rect2(x, y + 3, 26, 26), lines[i][2])
+			Kit.appear(_icon(lines[i][0], Rect2(x, y + 3, 26, 26), lines[i][2]), 0.7 + i * 0.12, 8)
 			x += 36
 		Kit.appear(_text(str(lines[i][1]).to_upper(), Vector2(x, y), 24, lines[i][2], 1, 580.0), 0.7 + i * 0.12, 8)
 
@@ -224,6 +311,7 @@ func _plate(rect: Rect2, lit: float, seed_: float, parent: Control = null) -> Co
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.material = _painted(PLATE, {"paint": load("res://assets/gui/hud/turn_flames.webp"), "villain": not _won,
 		"dim": rect.size, "slant": SLANT, "lit": lit, "seed": seed_})
+	_plates.append(plate.material as ShaderMaterial)
 	Layout.place(parent if parent != null else _canvas, plate, rect)
 	return plate
 
@@ -251,11 +339,12 @@ func _text(text: String, at: Vector2, fs: int, color: Color, tracking := 0, room
 	return label
 
 
-func _icon(kind: String, rect: Rect2, tint: Color, hint := "") -> void:
+func _icon(kind: String, rect: Rect2, tint: Color, hint := "") -> Control:
 	var icon := Kit.icon(_canvas, kind, rect, tint)
 	if not hint.is_empty():
 		icon.tooltip_text = hint
 		icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	return icon
 
 
 func _count(label: Label, value: float, fmt: Callable, delay: float) -> void:
@@ -299,46 +388,3 @@ class SlantBar extends Kit.FillBar:
 		if end >= 1.0:
 			var lean := size.y * ComicEnd.SLANT
 			draw_colored_polygon(PackedVector2Array([Vector2(lean, 0), Vector2(end + lean, 0), Vector2(end, size.y), Vector2(0, size.y)]), tint)
-
-
-## The villain's ring from the turn banner, struck in two by the end of the flames.
-class BrokenRing extends Control:
-	const SPLINTERS := [Color("#0a1a38"), Color("#8fa6c4"), Color("#5fe0ff")]
-	const HIT := Vector2(36, 156)
-	var _id := ""
-
-	func _init(id: String) -> void:
-		_id = id
-		size = Vector2(312, 312)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _ready() -> void:
-		var picture := TableStyle.portrait(_id)
-		var crop := Art.face_crop(_id, picture)
-		HudSkin.picture(self, picture, Rect2(Vector2.ZERO, size)).material = ComicEnd._painted(BROKEN,
-			{"pic": picture, "crop_at": Vector2(crop.x, crop.y), "crop": Vector2(crop.z, crop.w) * 0.905})
-		var chips := Splinters.new()
-		add_child(chips)
-
-	func _draw() -> void:
-		var star := PackedVector2Array()
-		for i in 28:
-			star.append(Vector2.from_angle(TAU * i / 28.0 + 0.1) * ([74.0, 24.0, 46.0, 21.0][i % 4] * (1.35 if i % 8 == 0 else 1.0)))
-		draw_set_transform(HIT, 0.0, Vector2.ONE * 1.35)
-		draw_colored_polygon(star, Color(0.1, 0.8, 1.0, 0.55))
-		draw_set_transform(HIT)
-		draw_colored_polygon(star, Color("#eafcff"))
-
-	## Chips of the ring in front of it.
-	class Splinters extends Control:
-		func _ready() -> void:
-			mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-		func _draw() -> void:
-			var rng := RandomNumberGenerator.new()
-			rng.seed = 11
-			for i in 15:
-				var z := rng.randf_range(5, 17)
-				var at := HIT + Vector2(9, 0) + Vector2.from_angle(rng.randf_range(1.2, 5.0)) * rng.randf_range(30, 105)
-				draw_set_transform(at, rng.randf() * TAU)
-				draw_colored_polygon(PackedVector2Array([Vector2(-z, -z * 0.3), Vector2(z, -z * 0.55), Vector2(z * 0.2, z * 0.7)]), SPLINTERS[i % 3])

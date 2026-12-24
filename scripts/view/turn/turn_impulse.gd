@@ -24,12 +24,21 @@ var beat := -1
 ## The exposure all painted parts show: `beat` itself, or the last one on the common beat.
 var shown := -1
 var fleck_time := 0.0
+## As the headline of the end screen the banner never leaves: after the blow flames and lightning
+## go on in the same beat for as long as it is shown.
+var endless := false
+## Endless: beat of the round -> picture with a bolt or a glint in it. All others are calm.
+const ROUND := 26
+const BOLTS := {2: 26, 3: 28, 4: 30, 11: 45, 12: 47, 18: 28, 19: 30, 20: 12}
+const CALM := [33, 37, 41]
 var _colors := COLD
 
 
 func pose(time: float, held: bool, edge: float, direction: float, paint: ShaderMaterial) -> float:
 	transform = Transform2D(Vector2(direction, 0), Vector2.DOWN, Vector2(edge, 0))
 	_colors = HOT if direction < 0 else COLD
+	if endless and time * FPS >= 21.0:
+		return _burn_on(paint, time)
 	# A held announcement never enters the exit or loops the lightning.
 	var tick := floori(time*FPS + 0.00001)
 	beat = mini(tick, 60 if held else 67)
@@ -75,6 +84,25 @@ func _keep_time(paint: ShaderMaterial, time: float) -> float:
 	paint.set_shader_parameter("tile", float(CELS[posmod(floori((shown - 5) / float(STEP)), CELS.size())]))
 	queue_redraw()
 	return age
+
+
+func _burn_on(paint: ShaderMaterial, time: float) -> float:
+	beat = floori(time * FPS + 0.00001)
+	var step := floori((beat - 5) / float(STEP))
+	shown = BOLTS.get(step % ROUND, CALM[step % CALM.size()])
+	fleck_time = 0.36 + (time * FPS - 15.0) * 0.0193
+	var age := 0.36 + (5 + step * STEP - 15) * 0.0193
+	paint.set_shader_parameter("age", age)
+	paint.set_shader_parameter("charge", heat(time))
+	paint.set_shader_parameter("tile", float(CELS[step % CELS.size()]))
+	queue_redraw()
+	return age
+
+
+## How strongly the endless flames burn at this moment (0 to 1): the light on the heroes follows.
+static func heat(time: float) -> float:
+	var step := floori((time * FPS - 5.0) / STEP)
+	return maxf(CHARGE.get(BOLTS.get(posmod(step, ROUND), 0), 0.0), 0.24 + 0.10 * sin(step * 1.9) + 0.07 * sin(step * 0.61))
 
 
 static func on_beat(at: int) -> int:

@@ -100,6 +100,8 @@ func prepare_result(id: String, title: String, role: String, hostile: bool) -> v
 	prepare(id, title, hostile)
 	_role = role.to_upper()
 	_fit_role(TITLE_WIDTH + 24.0)
+	_impulse.endless = true
+	_paint.set_shader_parameter("wild", 1.0)
 	var more := clampf(TITLE_WIDTH * 0.85 / maxf(_title_width, 1.0), 1.0, 1.34)
 	_title_scale *= Vector2(more, 1.0 + (more - 1.0) * 0.65)
 	_title_width *= more
@@ -107,11 +109,12 @@ func prepare_result(id: String, title: String, role: String, hostile: bool) -> v
 
 
 ## Keeps the headline at its place, `middle` in design units from the top; it never flies out.
-func pose_result(view: Vector2, elapsed: float, zoom: float, middle: float) -> void:
+## `reach` lengthens the flames: 1 ends them where the beaten villain's ring is.
+func pose_result(view: Vector2, elapsed: float, zoom: float, middle: float, reach := 1.0) -> void:
 	pose(view, elapsed, 0.0, true)
 	_held = false
 	# The flames end where the beaten villain's ring is, also on a wide screen.
-	_sheet.scale.x = (1.62 if villain else 1.34) * (1.0 + maxf(0.0, view.x / scale.x - 1600.0) / 2652.0)
+	_sheet.scale.x = (1.62 if villain else 1.34) * (1.0 + maxf(0.0, view.x / scale.x - 1600.0) / 2652.0) * reach
 	position = Vector2(view.x * (1.0 - zoom) if villain else 0.0, view.y * 0.5 + (middle - 450.0) * scale.y)
 	scale *= zoom
 
