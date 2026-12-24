@@ -86,11 +86,11 @@ func _check_list() -> void:
 	await create_timer(1.0).timeout
 
 
-## The texts of the villain cards contain pairs the body font tears apart.
+## The font file tears some pairs apart; no font of the game does that any more.
 func _check_font() -> void:
-	var font := TableStyle.plain_font()
-	for pair: String in ["Wä", "aß", "eß", "iß"]:
-		var width := font.get_string_size(pair, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
-		var apart := font.get_string_size(pair[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x + font.get_string_size(pair[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
-		assert(absf(width - apart) < 3.0, pair)
+	for font: Font in [TableStyle.body_font, TableStyle.display_font, TableStyle.name_font, HudSkin.heading, HudSkin.italic]:
+		for pair: String in ["Wä", "aß", "eß", "iß", "nä", "gü", "tü", "rö", "e’"]:
+			var width := font.get_string_size(pair, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+			var apart := font.get_string_size(pair[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x + font.get_string_size(pair[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+			assert(absf(width - apart) < 3.0, pair)
 	await process_frame

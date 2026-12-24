@@ -97,7 +97,7 @@ func _build_stage() -> void:
 		var text := Label.new()
 		text.name = "About"
 		text.text = about
-		text.add_theme_font_override("font", TableStyle.plain_font())
+		text.add_theme_font_override("font", TableStyle.body_font)
 		text.add_theme_font_size_override("font_size", 20)
 		text.add_theme_color_override("font_color", TableStyle.PAPER)
 		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

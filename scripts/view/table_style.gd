@@ -8,7 +8,6 @@ static var _agency: FontFile = _custom_font()
 static var display_font: Font = _agency if _agency else _condensed("OpenSans-ExtraBoldItalic", 0.84)
 static var name_font: Font = _agency if _agency else _condensed("OpenSans-ExtraBold", 0.78)
 static var body_font: Font = _agency if _agency else _font("OpenSans-Semibold")
-static var _plain: FontVariation
 const SKINS := {
 	"ruby": preload("res://assets/gui/ruby.svg"),
 	"ice": preload("res://assets/gui/ice.svg"),
@@ -21,9 +20,9 @@ const LILAC := Color("#aeaaff")
 const PORTRAITS := {
 	"red_skull": "res://assets/textures/red_skull/back.webp",
 	"taskmaster": "res://assets/textures/taskmaster/back.webp",
-	"iron_man": "res://assets/heroes/iron_man/portrait.png",
-	"black_widow": "res://assets/heroes/black_widow/portrait.png",
-	"ultron": "res://assets/textures/portraits/ultron.png"
+	"iron_man": "res://assets/heroes/iron_man/turn.webp",
+	"black_widow": "res://assets/heroes/black_widow/turn.webp",
+	"ultron": "res://assets/textures/turns/ultron.webp"
 }
 const PAPER := Color("#edf6ff")
 const MUTED := Color("#bde4ff")
@@ -137,14 +136,21 @@ static func _custom_font() -> FontFile:
 	for path in ["user://custom_assets/AgencyFB-Bold.ttf","res://assets/fonts/AgencyFB-Bold.ttf"]:
 		if path.begins_with("res://") and ResourceLoader.exists(path):
 			var packaged := load(path) as FontFile
-			packaged.fallbacks = [_font("OpenSans-Semibold")]
-			return packaged
+			return _even(packaged)
 		if FileAccess.file_exists(path):
 			var font := FontFile.new()
 			font.data = FileAccess.get_file_as_bytes(path)
-			font.fallbacks = [_font("OpenSans-Semibold")]
-			return font
+			return _even(font)
 	return null
+
+
+## Agency without its pair distances: a few of them are broken and tear words such as "Wähle"
+## or "nächsten" apart. Every font made from this one keeps that. Other scripts for signs that
+## Agency does not have.
+static func _even(font: FontFile) -> FontFile:
+	font.fallbacks = [_font("OpenSans-Semibold")]
+	font.opentype_feature_overrides = {TextServerManager.get_primary_interface().name_to_tag("kern"): 0}
+	return font
 
 
 static func _font(file_name: String) -> FontFile:
@@ -201,16 +207,6 @@ static func fit(text: String, font: Font, fs: int, width: float) -> int:
 	while fs > 11 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x > width:
 		fs -= 1
 	return fs
-
-
-## The body font without its pair distances. A few of them are broken and tear words such as
-## "Wähle" or "anschließend" apart.
-static func plain_font() -> Font:
-	if _plain == null:
-		_plain = FontVariation.new()
-		_plain.base_font = body_font
-		_plain.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("kern"): 0}
-	return _plain
 
 
 static func title(text: String, size: int, color := PAPER) -> Label:

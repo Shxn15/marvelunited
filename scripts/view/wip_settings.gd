@@ -36,6 +36,7 @@ const FAN := "comic_hand"
 const ACTION_FLOW := "action_flow"
 const CARD_FEEL := "card_feel"
 const PAWN_GRAB := "pawn_grab"
+const MODEL_PAWNS := "model_pawns"
 const THREAT_STONES := "threat_stones"
 const THREAT_FIELDS := "threat_fields"
 const STORY_PLAY := "story_play"
@@ -61,6 +62,8 @@ const FEEL := [
 		"hint": "Runde Ecken, Neigung mit Schimmer, Umdrehen beim Nachziehen."},
 	{"key": PAWN_GRAB, "label": "Figuren anfassen",
 		"hint": "Anheben, an der Maus schwingen lassen, mit Klack absetzen."},
+	{"key": MODEL_PAWNS, "label": "3D-Figuren",
+		"hint": "Iron Man, Black Widow und Ultron als 3D-Modelle. Aus: Aufsteller wie bei allen anderen."},
 	{"key": THREAT_STONES, "label": "Symbole als Spielsteine",
 		"hint": "Auf Bedrohungen landen 3D-Steine genau auf ihrem Feld."},
 	{"key": THREAT_FIELDS, "label": "Symbolfelder anklicken",
@@ -134,7 +137,7 @@ const FEATURES := [
 ]
 
 ## Off until the player asks for them.
-const OPT_IN := [FAN, TURN_FRAME, TURN_PLATE]
+const OPT_IN := [FAN, TURN_FRAME, TURN_PLATE, MODEL_PAWNS]
 
 ## Emits changed(key) after every change, also for changes made in another menu.
 class Notifier extends RefCounted:

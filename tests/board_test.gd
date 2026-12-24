@@ -64,7 +64,8 @@ func run() -> void:
 		var p: Puck = figures[i]
 		assert(p.has_model() and p.display_name == actors[i].name)
 		assert(not p._model_meshes.is_empty())
-		assert(p._model_root.get_child(0).scene_file_path == actors[i].model)
+		assert(p.has_node("ModelRoot/PortraitStand"))
+	_check_models(board, game)
 	for l in game.locations:
 		var v: LocationView = board.location_views[l.index]
 		assert(v._tokens.size() == l.slots)
@@ -74,6 +75,7 @@ func run() -> void:
 				var print_mat = v._tokens[j].get_surface_override_material(0)
 				assert(print_mat.albedo_texture == LocationView.TOKENS[l.tokens[j]])
 	var hero := game.active_hero()
+	figures = board.hero_pucks + [board.villain_puck]
 	board.inspect_location(hero.location)
 	board._process(0.5)
 	assert(board.zoom_amount() > 0.7)
@@ -357,3 +359,21 @@ func _check_continuous_motion(board: BoardView) -> void:
 	pawn.move_to(start, false)
 	assert(not pawn.is_moving() and pawn.position.is_equal_approx(start))
 	await process_frame
+
+
+## WIP "3D-Figuren": the few models there are take the place of the stand-ups and leave again,
+## each on its spot.
+func _check_models(board: BoardView, game: GameController) -> void:
+	var places: Array = (board.hero_pucks + [board.villain_puck]).map(func(p: Puck) -> Vector3: return p.position)
+	for models: bool in [true, false]:
+		WipSettings.set_enabled(WipSettings.MODEL_PAWNS, models)
+		board.sync(false)
+		var figures := board.hero_pucks + [board.villain_puck]
+		var actors := game.heroes + [game.villain]
+		for i in actors.size():
+			var p: Puck = figures[i]
+			assert(p.visible and p.position.is_equal_approx(places[i]))
+			assert(p.has_node("ModelRoot/PortraitStand") != models)
+			assert(not models or p._model_root.get_child(0).scene_file_path == actors[i].model)
+		for h: HeroState in game.heroes:
+			assert(board._crisis[h.index].get_parent() == board.hero_pucks[h.index])

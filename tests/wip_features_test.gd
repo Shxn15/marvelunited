@@ -7,7 +7,9 @@ extends "res://tests/wip_scene.gd"
 const TEST_PATH := "user://wip_settings_test.cfg"
 
 func _check_texts() -> void:
-	assert(not _readable("Wähle", false), "The kerning check must notice a known broken pair.")
+	# The font file tears these apart; TableStyle switches that off for every font of the game.
+	for word in ["Wähle", "nächsten", "anschließend", "zurück", "Türen", "größer"]:
+		assert(_readable(word), word)
 	for feature: Dictionary in WipSettings.FEATURES + WipSettings.FEEL:
 		assert(_readable(feature.label) and _readable(feature.hint))
 	var db := ContentDB.new()
@@ -34,7 +36,7 @@ func _check_settings() -> void:
 	WipSettings.use_defaults()
 	for feature: Dictionary in WipSettings.FEATURES + WipSettings.FEEL:
 		assert(WipSettings.enabled(feature.key) == (feature.key not in WipSettings.OPT_IN))
-	assert(WipSettings.OPT_IN == [WipSettings.FAN, WipSettings.TURN_FRAME, WipSettings.TURN_PLATE])
+	assert(WipSettings.OPT_IN == [WipSettings.FAN, WipSettings.TURN_FRAME, WipSettings.TURN_PLATE, WipSettings.MODEL_PAWNS])
 	assert(WipSettings.play_mode() == WipSettings.PLAY_FULL)
 	var seen: Array[String] = []
 	var listener := func(key: String) -> void: seen.append(key)
@@ -106,7 +108,7 @@ func _check_menus() -> void:
 	switches = screen.find_children("Aid_*", "Button", true, false)
 	assert(switches.size() == WipSettings.FEEL.size())
 	for s: Button in switches:
-		assert(s.button_pressed)
+		assert(s.button_pressed == (str(s.name).trim_prefix("Aid_") not in WipSettings.OPT_IN))
 	assert(g.flowing == main.animate_turns)
 	(screen.find_child("AllOff", true, false) as Button).pressed.emit()
 	for feature: Dictionary in WipSettings.FEEL:

@@ -10,6 +10,8 @@ var curtain := Callable()
 ## follows by itself afterwards (ActionLanes.later(), set by main.gd).
 var waits := Callable()
 var _late_ko := false
+## The figures on the table are 3D models where there are some (WIP "3D-Figuren").
+var _models := false
 var _extras := preload("res://scripts/view/table_extras.gd").new()
 ## Nur die Kamera umkreist den Tisch. Plättchen, Figuren, Marker und
 ## Aufdrucke behalten beim Betrachten ihre Position in der Welt.
@@ -30,10 +32,9 @@ func setup(p_game: GameController) -> void:
 		if plan_number > 0:
 			lv.setup_plan(load(game.db.villains[game.villain.id].plan_tokens[plan_number]))
 		location_views.append(lv)
+	_models = WipSettings.enabled(WipSettings.MODEL_PAWNS)
 	for h in game.heroes:
-		var p: Puck = PUCK_SCENE.instantiate()
-		add_child(p)
-		p.configure(h.name, h.color, h.model, h.texture, h.id)
+		var p := _hero_figure(h)
 		hero_pucks.append(p)
 		_hero_ids.append(h.id)
 		var marker := BoardMesh.decal(p,Vector2(0.62,0.62),Vector3(-0.54,0.22,0.38),
@@ -75,15 +76,58 @@ func setup(p_game: GameController) -> void:
 				label.position.z = 0.59
 			pawn.set_meta("hunter", true)
 		companion_pucks[c.id] = pawn
-	villain_puck = PUCK_SCENE.instantiate()
-	add_child(villain_puck)
+	villain_puck = _villain_figure()
+
+
+func _hero_figure(h: HeroState) -> Puck:
+	var figure: Puck = PUCK_SCENE.instantiate()
+	add_child(figure)
+	figure.configure(h.name, h.color, h.model if _models else "", h.texture, h.id)
+	return figure
+
+
+func _villain_figure() -> Puck:
+	var figure: Puck = PUCK_SCENE.instantiate()
+	add_child(figure)
+	var v := game.villain
 	if game.prelude:
-		villain_puck.configure(game.villain.name, game.villain.color, "", "", "horsemen/" + game.prelude.stages[game.prelude.current].id, true)
+		figure.configure(v.name, v.color, "", "", "horsemen/" + game.prelude.stages[game.prelude.current].id, true)
 	elif not game.six:
-		villain_puck.configure(game.villain.name, game.villain.color, game.villain.model, game.villain.texture,
-			game.villain.pawn_art if not game.villain.pawn_art.is_empty() else game.villain.id, true)
+		figure.configure(v.name, v.color, v.model if _models else "", v.texture, v.pawn_art if not v.pawn_art.is_empty() else v.id, true)
 	else:
-		villain_puck.hide()
+		figure.hide()
+	return figure
+
+
+## Another hero has joined, the next rider has come, or the player wants the other kind of
+## figures: these figures are made anew.
+func _renew_figures() -> void:
+	var other_kind := _models != WipSettings.enabled(WipSettings.MODEL_PAWNS)
+	if other_kind:
+		# Nothing may still move a figure that goes.
+		game.interrupted.emit()
+		_models = not _models
+	for h in game.heroes:
+		var joined: bool = _hero_ids[h.index] != h.id
+		if joined or (other_kind and not h.model.is_empty()):
+			var old: Puck = hero_pucks[h.index]
+			var replacement := _hero_figure(h)
+			if not joined:
+				replacement.position = old.position
+			_crisis[h.index].reparent(replacement, false)
+			hero_pucks[h.index] = replacement
+			_hero_ids[h.index] = h.id
+			old.hide()
+			old.queue_free()
+	var next: bool = game.prelude != null and villain_puck.display_name != game.villain.name
+	if next:
+		game.interrupted.emit()
+	if next or (other_kind and not game.prelude and not game.six and not game.villain.model.is_empty()):
+		var old := villain_puck
+		villain_puck = _villain_figure()
+		villain_puck.position = old.position
+		old.hide()
+		old.queue_free()
 
 
 ## The map shown under the board when it is switched on (data/maps, ContentDB.maps).
@@ -321,31 +365,13 @@ func sync(animate := true) -> void:
 	_refresh_wip()
 	if _inspect != -1 and not _manual_camera_recent():
 		reset_camera()
-	for h in game.heroes:
-		if _hero_ids[h.index] != h.id:
-			var old: Puck = hero_pucks[h.index]
-			var replacement: Puck = PUCK_SCENE.instantiate()
-			add_child(replacement)
-			replacement.configure(h.name, h.color, h.model, h.texture, h.id)
-			_crisis[h.index].reparent(replacement, false)
-			hero_pucks[h.index] = replacement
-			_hero_ids[h.index] = h.id
-			old.queue_free()
+	_renew_figures()
 	for i in location_views.size():
 		_refresh_tile(i)
 	preload("res://scripts/view/challenge_markers.gd").sync(game, location_views, hero_pucks)
 	preload("res://scripts/view/villain_markers.gd").sync(game, location_views, hero_pucks)
 	_core.refresh(game)
 	_extras.sync(game)
-	if game.prelude and villain_puck.display_name != game.villain.name:
-		game.interrupted.emit()
-		var old := villain_puck
-		villain_puck = PUCK_SCENE.instantiate()
-		add_child(villain_puck)
-		villain_puck.configure(game.villain.name,game.villain.color,"","","horsemen/" + game.prelude.stages[game.prelude.current].id,true)
-		villain_puck.position = old.position
-		old.hide()
-		old.queue_free()
 	for id in rider_pucks:
 		var tile: int = game.riders.pawns.get(id,-1)
 		rider_pucks[id].visible = tile >= 0 and (_inspect == -1 or _inspect == tile)

@@ -248,8 +248,9 @@ unless they set `main.animate_setup`.
 run through and skipped, check each improvement on and off in the scene, on the helpers of
 `tests/wip_scene.gd`. `tests/action_flow_test.gd` covers the actions without waiting: nothing is
 hit or paid twice, and the table ends exactly as the rules say. `tests/bam_hits_test.gd` compares the BAM! forecast with the damage
-that follows, for every villain. New HUD texts avoid the bundled typeface's broken kerning
-pairs (e.g. "Wä", "aß"); `wip_features_test` checks them.
+that follows, for every villain. The bundled typeface has some broken pair distances ("Wä",
+"aß"); `TableStyle` switches them off in the font file itself, so every font made from it is even.
+`MODEL_PAWNS` puts the few 3D models on the table instead of the stand-ups all others have.
 
 ## Checks
 

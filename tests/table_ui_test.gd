@@ -204,7 +204,7 @@ func run() -> void:
 	await process_frame
 	var pawn: Puck = board.hero_pucks[hero.index]
 	assert(pawn.has_node("ModelRoot/PortraitStand/Bezel/Portrait"))
-	assert(board.hero_pucks[1]._model_root.get_child(0).scene_file_path == g.heroes[1].model)
+	assert(board.hero_pucks[1].has_node("ModelRoot/PortraitStand/Bezel/Portrait"))
 	await _hover()
 	await _swap()
 	await _decision()

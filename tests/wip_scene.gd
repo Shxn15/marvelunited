@@ -1,7 +1,7 @@
 extends SceneTree
 ## Shared scene and helpers of the WIP tests (wip_features_test, wip_flow_test): start
 ## and stop a match, clicks and keys, waiting for the playback, and the check against
-## the bundled typeface's broken kerning pairs.
+## broken kerning pairs of the bundled typeface.
 
 const Fixture := preload("res://tests/base_match.gd")
 const HudText := preload("res://scripts/view/hud_text.gd")
@@ -52,17 +52,16 @@ func _stop() -> void:
 	main.queue_free()
 	await process_frame
 
-## The bundled HUD typeface carries broken kerning pairs (e.g. "Wä", "aß") that
-## tear a line apart. New HUD texts must avoid them.
-func _readable(text: String, report := true) -> bool:
+## The bundled HUD typeface carries broken kerning pairs (e.g. "Wä", "aß") that tear a line
+## apart; no text of the game may show them (TableStyle switches them off).
+func _readable(text: String) -> bool:
 	var font: Font = TableStyle.body_font
 	for i in text.length() - 1:
 		var pair := font.get_string_size(text.substr(i, 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 		var apart := font.get_string_size(text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x \
 			+ font.get_string_size(text[i + 1], HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
 		if absf(pair - apart) > 15.0:
-			if report:
-				printerr("Broken kerning pair '%s' in: %s" % [text.substr(i, 2), text])
+			printerr("Broken kerning pair '%s' in: %s" % [text.substr(i, 2), text])
 			return false
 	return true
 

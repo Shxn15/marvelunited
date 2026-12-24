@@ -144,7 +144,7 @@ func _entry(entry: MatchLog.Entry) -> Control:
 	line.add_child(picture)
 	var text := Label.new()
 	text.text = entry.text
-	text.add_theme_font_override("font", TableStyle.plain_font())
+	text.add_theme_font_override("font", TableStyle.body_font)
 	text.add_theme_font_size_override("font_size", FONT_SIZE + (2 if entry.tone == "bam" else 0))
 	text.add_theme_color_override("font_color", TONES.get(entry.tone, TableStyle.PAPER))
 	text.add_theme_constant_override("line_spacing", -5)
