@@ -22,7 +22,7 @@ static func _choose_crisis(game: GameController) -> void:
 	for hero in game.heroes:
 		if not hero.ko:
 			options.append({"label":hero.name,"value":hero})
-	game.ask("Encephalo-Ray · Wer erhält einen Krisenmarker?", options, game.add_crisis, null, "hero", {"crisis":1})
+	game.ask("Encephalo-Ray · Wer erhält einen Krisenmarker?", options, game.add_crisis, null, "hero", ChoiceSpots.harm().merged({"crisis":1}))
 
 
 static func _mesmerize(game: GameController, _params: Dictionary, _ctx: Dictionary) -> void:

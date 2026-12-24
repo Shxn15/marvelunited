@@ -212,7 +212,7 @@ func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 			if targets.is_empty():
 				move.call(null)
 			else:
-				g.ask("Wer wird zur Pyramide verschleppt?", targets, move, null, "hero")
+				g.ask("Wer wird zur Pyramide verschleppt?", targets, move, null, "hero", ChoiceSpots.harm())
 		"calling":
 			_call_all(g)
 		"famine", "war", "pestilence", "death":
@@ -301,7 +301,7 @@ func _single(g: GameController, tile: int, amount: int, unavoidable: bool) -> vo
 			HeroDamage._deal_hero_damage(g,h,amount,true)
 		else:
 			g.damage_hero(h,amount)
-	g.ask("%s · Wer erleidet %d Schaden?" % [g.locations[tile].name,amount],targets,damage,null,"hero")
+	g.ask("%s · Wer erleidet %d Schaden?" % [g.locations[tile].name,amount],targets,damage,null,"hero",ChoiceSpots.harm())
 
 
 func _unleash(g: GameController, id: String, _ctx: Dictionary) -> void:

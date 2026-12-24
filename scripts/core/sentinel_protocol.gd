@@ -133,7 +133,7 @@ func _instruction(g: GameController, unit: VillainCompanion, hero: HeroState, sy
 			if options.is_empty() and challenge:
 				_approach(g, unit, hero)
 			else:
-				g.ask("%s · Wer erleidet 1 Schaden?" % unit.name, options, g.damage_hero.bind(1), hero, "hero")
+				g.ask("%s · Wer erleidet 1 Schaden?" % unit.name, options, g.damage_hero.bind(1), hero, "hero", ChoiceSpots.harm())
 		Sym.WILD:
 			_wild(g, unit, hero)
 
@@ -200,7 +200,7 @@ func _wild(g: GameController, unit: VillainCompanion, hero: HeroState) -> void:
 				var grab := func(h: HeroState) -> void:
 					captive = h
 					g.log_msg("  %s hält %s fest. Mit einer Bewegung entkommen." % [unit.name, h.name])
-				g.ask("%s · Wen hält er fest?" % unit.name, _heroes(g, unit), grab, hero, "hero")
+				g.ask("%s · Wen hält er fest?" % unit.name, _heroes(g, unit), grab, hero, "hero", ChoiceSpots.harm())
 			return
 	g.log_msg("  %s hat jetzt %d Leben." % [unit.name, unit.health])
 	g.cue({"kind":"notice","title":unit.name,"message":"Produktion  ·  %d Leben" % unit.health})

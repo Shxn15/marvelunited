@@ -31,4 +31,4 @@ static func _next(game: GameController, storm: HeroState, moved: Array) -> void:
 			moved.append(h)
 			_next(game, storm, moved)
 		game.ask("Goddess of Weather · Wohin mit %s?" % h.name, places, move, storm, "location")
-	game.ask("Goddess of Weather · Welchen Helden versetzen?", options, pick, storm, "hero")
+	game.ask("Goddess of Weather · Welchen Helden versetzen?", options, pick, storm, "hero", ChoiceSpots.move())

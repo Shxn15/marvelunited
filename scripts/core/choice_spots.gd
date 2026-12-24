@@ -17,6 +17,10 @@ const PLACE := "place"
 const THREAT := "threat"
 const CRISIS := "crisis"
 const VILLAIN := "villain"
+## In the picture of an answer: drawing cards, and a civilian with a crisis token.
+const CARD := "card"
+const MARKED := "marked"
+const PICTURES := [Sym.MOVE, Sym.ATTACK, Sym.HEROIC, Sym.WILD, Sym.CIVILIAN, Sym.THUG, Sym.DOOMBOT, MARKED, THREAT, CARD]
 ## Kinds of targets and actions in the rule files and what stands for them on the table.
 const PIECES := {
 	"thug": Sym.THUG, "attack_thug": Sym.THUG, "rescue": Sym.CIVILIAN,
@@ -36,6 +40,11 @@ static func harm(effect := "") -> Dictionary:
 
 static func help(effect := "") -> Dictionary:
 	return {"deed": HELP, "effect": effect}
+
+
+## Somebody is moved; `question` as in special_attack().
+static func move(question := "") -> Dictionary:
+	return {"deed": MOVE} if question.is_empty() else {"deed": MOVE, "question": question}
 
 
 static func attacks(amount: int) -> Dictionary:
@@ -59,6 +68,11 @@ static func _rest(question: String, amount: int) -> String:
 	return question if amount <= 1 else "%s Noch %d" % [question, amount]
 
 
+## `target` of an option whose value does not tell which hero it means.
+static func hero(h: HeroState) -> String:
+	return "hero/%d" % h.index
+
+
 ## Marks options whose values name pieces ("thug", "villain", "six/kraven") with the location.
 static func at(location: int, options: Array) -> Array:
 	for option: Dictionary in options:
@@ -76,6 +90,26 @@ static func read(g: GameController) -> Array[Dictionary]:
 			spot.deed = _deed(g, option, spot)
 		spots.append(spot)
 	return spots
+
+
+## What an answer without a place is about: a hero, one of PICTURES, or null for anything
+## else. An option names it (`picture`) where its value does not.
+static func picture(g: GameController, option: Dictionary) -> Variant:
+	var value: Variant = option.get("picture", option.value)
+	if value is HeroState:
+		return value
+	var target := str(option.get("target", ""))
+	if target.begins_with("hero/"):
+		return g.heroes[int(target.get_slice("/", 1))]
+	return value if value is String and value in PICTURES else null
+
+
+## "Fertig", "Kein Tausch": the answer that chooses nothing.
+static func declines(option: Dictionary) -> bool:
+	var value: Variant = option.value
+	if value is String or value is Dictionary:
+		return value.is_empty()
+	return value == null or (value is int and value < 0)
 
 
 static func _find(g: GameController, option: Dictionary) -> Dictionary:
@@ -108,7 +142,7 @@ static func _spot(location: int, target: String, slot := -1) -> Dictionary:
 
 
 static func _hero(h: HeroState) -> Dictionary:
-	return _spot(h.location, "hero/%d" % h.index)
+	return _spot(h.location, hero(h))
 
 
 static func _of_piece(g: GameController, piece: Object) -> Dictionary:

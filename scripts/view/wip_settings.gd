@@ -49,6 +49,8 @@ const HOLO_HIT := "holo_hit"
 const CRISIS_STAGE := "crisis_stage"
 const READABLE_LOG := "readable_log"
 const TABLE_PICK := "table_pick"
+const HERO_PICK := "hero_pick"
+const SYMBOL_PICK := "symbol_pick"
 
 ## Play animation speed. "off" shows the old instant play.
 const PLAY_FULL := "full"
@@ -81,6 +83,10 @@ const FEEL := [
 		"hint": "Der Tisch wird dunkel, der Name des Angriffs steht riesig da. Ein Klick auf den Helden reicht."},
 	{"key": TABLE_PICK, "label": "Auswahl auf dem Tisch",
 		"hint": "Schwebende Pfeile zeigen, was du anklicken kannst. Aus: Fenster mit Liste."},
+	{"key": HERO_PICK, "label": "Helden als Porträts",
+		"hint": "Porträts über der Kartenhand statt einer Namensliste. Die Figur auf dem Tisch geht auch."},
+	{"key": SYMBOL_PICK, "label": "Symbole anklicken",
+		"hint": "Marker und Symbole erscheinen als Bilder über der Kartenhand statt als Liste."},
 	{"key": READABLE_LOG, "label": "Protokoll zum Mitlesen",
 		"hint": "Nach Zügen geordnet, mit Bildern und kurzen Sätzen. Das Neueste steht oben."},
 	{"key": TURN_BEAT, "label": "Zugbanner im Comic-Takt",

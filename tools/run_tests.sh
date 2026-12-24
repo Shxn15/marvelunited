@@ -35,6 +35,7 @@ declare -A MARKERS=(
   [cards_test]=CARDS_TEST_OK
   [challenges_test]=CHALLENGES_OK
   [choice_spots_test]=CHOICE_SPOTS_OK
+  [choice_tray_test]=CHOICE_TRAY_OK
   [content_check_test]=CONTENT_CHECK_OK
   [dev_stage_test]=DEV_STAGE_OK
   [days_of_future_past_test]=FUTURE_PAST_OK

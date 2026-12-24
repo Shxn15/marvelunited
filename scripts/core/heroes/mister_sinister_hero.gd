@@ -77,4 +77,5 @@ static func _master_manipulator(game: GameController, _p: Dictionary, ctx: Dicti
 	var pick := func(other: HeroState) -> void:
 		game.forced_pick[other] = hero
 		game.log_msg("  Master Manipulator · %s bestimmt die nächste Karte von %s." % [hero.name, other.name])
-	game.ask("Master Manipulator · Welcher Held?", HeroEffects._other_options(game, hero), pick, hero, "hero")
+	game.ask("Master Manipulator · Welcher Held?", HeroEffects._other_options(game, hero), pick, hero, "hero",
+		{"question":"Wessen nächste Karte bestimmst du?"})

@@ -34,7 +34,8 @@ func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 			var options := []
 			for h in heroes:
 				options.append({"label":h.name,"value":h})
-			g.ask("Faster · %d Schaden" % heroes.size(), options, func(h: HeroState): g.damage_hero(h, heroes.size()), null, "hero")
+			g.ask("Faster · %d Schaden" % heroes.size(), options, func(h: HeroState): g.damage_hero(h, heroes.size()), null, "hero",
+				ChoiceSpots.harm().merged({"question":"Wer erleidet %d Schaden?" % heroes.size()}))
 		"stronger":
 			if not loc.has_active_threat() or loc.threat.henchman:
 				return

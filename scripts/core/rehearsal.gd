@@ -224,7 +224,7 @@ static func _play(g: GameController, what: String) -> void:
 			else:
 				g.ask("Welchen Handlanger besiegen?", _thugs(g), g.defeat_thug, hero)
 		"crisis":
-			g.ask("Wer erhält einen Krisenmarker?", _hero_options(g), g.add_crisis, null, "hero", {"crisis": 1})
+			g.ask("Wer erhält einen Krisenmarker?", _hero_options(g), g.add_crisis, null, "hero", ChoiceSpots.harm().merged({"crisis": 1}))
 		"discard":
 			g.damage_hero(hero, 2)
 		"swap":

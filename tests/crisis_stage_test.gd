@@ -71,17 +71,24 @@ func _check_names() -> void:
 	preload("res://scripts/core/expansion_villain_effects.gd").choose(g, options, 1)
 	assert(not g.pending.has("crisis"))
 	hud._refresh_actions_and_hand()
-	assert(not hud.crisis_stage.open and hud._decision.visible)
-	g.pending = {}
+	assert(not hud.crisis_stage.open and hud.choice_stage.open and not hud._decision.visible)
+	g.resolve_choice(0)
+	hud._refresh_actions_and_hand()
+	assert(not hud.choice_stage.open)
 
 
+## Without this stage it is a question like any other about heroes: portraits, or the list.
 func _check_list() -> void:
 	WipSettings.set_enabled(WipSettings.CRISIS_STAGE, false)
 	_ask()
-	assert(not hud.crisis_stage.open and hud._decision.visible and hud._actions_box.get_child_count() == g.heroes.size())
+	assert(not hud.crisis_stage.open and hud.choice_stage.open and not hud._decision.visible)
+	WipSettings.set_enabled(WipSettings.HERO_PICK, false)
+	hud._refresh_actions_and_hand()
+	assert(not hud.choice_stage.open and hud._decision.visible and hud._actions_box.get_child_count() == g.heroes.size())
+	WipSettings.set_enabled(WipSettings.HERO_PICK, true)
 	WipSettings.set_enabled(WipSettings.CRISIS_STAGE, true)
 	hud._refresh_actions_and_hand()
-	assert(hud.crisis_stage.open and not hud._decision.visible)
+	assert(hud.crisis_stage.open and not hud.choice_stage.open and not hud._decision.visible)
 	hud.crisis_stage._choose(0)
 	await create_timer(1.0).timeout
 

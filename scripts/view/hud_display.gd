@@ -285,17 +285,19 @@ func _refresh_actions_and_hand() -> void:
 	_clear(_actions_box)
 	_clear(_end_actions)
 	dock.refresh()
+	var asked := not game.pending.is_empty() and not game.waiting
+	var discarding: bool = asked and game.pending.kind == "discard" and WipSettings.enabled(WipSettings.DISCARD)
+	# First, as the pictures of a choice lie right above the hand.
+	hand_view.set_danger(discarding)
 	var tailored := decision.present(game)
 	tailored = crisis_stage.present(game) or tailored
-	tailored = choice_stage.present(game) or tailored
+	tailored = choice_stage.present(game, tailored) or tailored
 	var new_choice := not _decision.visible
-	_decision.visible = not game.pending.is_empty() and not game.waiting
+	_decision.visible = asked
 	_prompt.text = ""
 	var h := game.active_hero()
-	var discarding: bool = _decision.visible and game.pending.kind == "discard" and WipSettings.enabled(WipSettings.DISCARD)
 	if discard_stage != null:
 		discard_stage.show_outlook(HeroDamage.discard_outlook(game) if discarding else {}, game.villain)
-	hand_view.set_danger(discarding)
 	if game.waiting:
 		if game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL] and not laying_out:
 			hand_view.show_hand([], Color.WHITE, "", Callable())

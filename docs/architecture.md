@@ -20,7 +20,7 @@ scripts/core/            rules engine, no rendering
   training_tools.gd      training room commands (journal entries, replayed by undo)
   training_table.gd      training: swap hero/location/villain table, free hands, next plan
   rehearsal.gd           Dev Tools: stages one choice or event and puts the match back afterwards
-  choice_spots.gd        WIP: where on the table the answers of a question lie
+  choice_spots.gd        WIP: where on the table the answers of a question lie, and which are pictures
   match_history.gd       finished matches (user://match_history_v1.dat), each with its replay
   match_stats.gd         statistics from that history: totals, rank/XP, records, achievements
   solo_mode.gd           S.H.I.E.L.D. solo: three heroes share deck, hand and tokens; K.O. loses
@@ -103,9 +103,10 @@ scripts/view/            presentation: board, HUD, menus, animations
   board_lens.gd          camera push and shake an animation adds to the player's own view
   shock_wave.gd          wave of a heavy impact over the table (BAM!, the villain's landing)
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
-  choice/                WIP: questions answered on the table: choice_map.gd (which answer is where,
-                         in words), table_pick.gd (arrows, mouse), choice_stage.gd (the question
-                         above the table), pick_arrow.gd with its shader
+  choice/                WIP: questions answered with a click on the thing itself: choice_map.gd (which
+                         answer is where, or which picture, in words), table_pick.gd (arrows, mouse),
+                         choice_tray.gd (portraits and symbols above the hand), choice_stage.gd (the
+                         question and the way to the rules), pick_arrow.gd with its shader
   discard_stage.gd ...   one view helper per WIP improvement (flight_layer, play_animator,
                          villain_countdown, end_turn_guard, mission_celebration, hand_swoosh,
                          turn_indicator, bam_blow with bam_symbol and held_text, threat_tear,
@@ -249,6 +250,14 @@ of them beside those that have one, or two answers on one spot is asked in the w
 every click on the table while it is open (`BoardControls.picks`). Sizes and beat: group "Auswahl auf
 dem Tisch". `tests/choice_spots_test.gd` checks the places in random games against every villain,
 `tests/table_pick_test.gd` clicks on them.
+`HERO_PICK` and `SYMBOL_PICK` ask with pictures above the hand (`ChoiceTray`): which hero (`kind`
+"hero") with portraits, whose figures on the table are the same answers, and which symbol or token with
+its own art. `ChoiceSpots.picture()` reads the picture from the value; where the value does not tell, the
+option names one of `ChoiceSpots.PICTURES` as `picture`, with the `hero_id` of the deck for a card. An
+answer that chooses nothing ("Fertig": an empty value, null or -1) is a button beside the question. One
+other answer without a picture, and the whole question goes back to the window. `ChoiceSpots.move()`
+says that the chosen hero moves. `HandView.set_low()` makes room for the pictures.
+`tests/choice_tray_test.gd` clicks on them.
 The Dev Tools of the training room show any choice window and event at once. `Rehearsal` (core) names
 the kinds, prepares the table, asks the real question or lets the real rule happen, and puts the whole
 match back with a `StateSnapshot`: nothing gets into the journal, the log or the undo stack. `DevStage`

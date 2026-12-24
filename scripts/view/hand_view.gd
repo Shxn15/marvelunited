@@ -30,6 +30,10 @@ var _pending_draws: Array[CardView] = []
 ## WIP discard mode: the fan rises by LIFT and the cards show red captions.
 const LIFT := 64.0
 var danger := false
+## The hand stands this much lower while pictures to choose from need the place (ChoiceTray).
+var low := 0.0
+## The cards of the comic fan reach up to here above the straight row.
+const FAN_RISE := 22.0
 var _lift := 0.0:
 	set(value):
 		_lift = value
@@ -162,10 +166,29 @@ func set_danger(on: bool) -> void:
 	danger = on
 	for cv in _cards:
 		cv.danger = on
+	_rise()
+
+
+func set_low(depth: float) -> void:
+	if depth != low:
+		low = depth
+		_rise()
+
+
+func _rise() -> void:
 	if _lift_tween and _lift_tween.is_valid():
 		_lift_tween.kill()
 	_lift_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_lift_tween.tween_property(self, "_lift", LIFT if on else 0.0, 0.24)
+	_lift_tween.tween_property(self, "_lift", _height(), 0.24)
+
+
+func _height() -> float:
+	return LIFT if danger else -low
+
+
+## Where the hand begins on the screen once it has come to rest.
+func top_edge() -> float:
+	return global_position.y + size.y - VISIBLE_HEIGHT - _height() - (FAN_RISE if comic else 0.0)
 
 
 ## keep_hover: leave a raised card where it is (used while the fan slides).

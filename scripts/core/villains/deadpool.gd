@@ -30,7 +30,7 @@ func choose_move(g: GameController, card: MasterPlanCard) -> bool:
 	if options.is_empty():
 		g._arrive(g.villain.location, 0, 1, "Keine Helden im Spiel")
 	else:
-		g.ask(card.movement_text, options, choose, null, "hero")
+		g.ask(card.movement_text, options, choose, null, "hero", ChoiceSpots.harm("%s kommt hierher" % g.villain.name))
 	return true
 
 

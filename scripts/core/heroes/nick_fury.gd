@@ -37,4 +37,4 @@ static func _director_of_shield(game: GameController, p: Dictionary, ctx: Dictio
 				HeroEffects._heroic_at(game,hero,hero.location,2)
 			Sym.ATTACK:
 				HeroEffects._attack(game,hero,hero.location,2)
-	game.ask("Director of S.H.I.E.L.D. · Held wählen", options, choose, ctx.hero, "hero")
+	game.ask("Director of S.H.I.E.L.D. · Held wählen", options, choose, ctx.hero, "hero", {"question":"Wer erhält 2 × %s?" % Sym.label(symbol)})

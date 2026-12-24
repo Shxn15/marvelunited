@@ -66,7 +66,7 @@ static func _queen(g: GameController, index: int) -> void:
 	for h: HeroState in Rules.present(g, index):
 		var specials := g.storyline.filter(func(e: Dictionary) -> bool:
 			return e.get("hero") == h and not e.get("facedown", false) and e.card.has_special()).size()
-		options.append({"label":"%s · %d Schaden" % [h.name, specials], "value":[h, specials]})
+		options.append({"label":"%s · %d Schaden" % [h.name, specials], "value":[h, specials], "location":h.location, "target":ChoiceSpots.hero(h)})
 	var hit := func(pick: Array) -> void:
 		g.damage_hero(pick[0], int(pick[1]))
-	g.ask("Black Queen · Wer erleidet den Schaden?", options, hit, null, "hero")
+	g.ask("Black Queen · Wer erleidet den Schaden?", options, hit, null, "hero", ChoiceSpots.harm())

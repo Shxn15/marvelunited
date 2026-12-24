@@ -43,4 +43,4 @@ static func _convert_rocket_tokens(game: GameController, hero: HeroState) -> voi
 		hero.tokens[Sym.WILD] += 1
 		game.log_msg("  Rocket wandelt einen Aktionsmarker in einen Joker um.")
 		_convert_rocket_tokens(game, hero)
-	game.ask("Raccoon Senses · Marker wählen", options, convert, hero, "option")
+	game.ask("Raccoon Senses · Marker wählen", options, convert, hero, "option", {"question":"Welcher Marker wird ein Joker?"})

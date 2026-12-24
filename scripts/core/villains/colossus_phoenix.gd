@@ -27,7 +27,7 @@ func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 			for h: HeroState in here:
 				if h.hand.size() == most and most > 1:
 					options.append({"label": h.name, "value": h})
-			g.ask("Restraining Power · Wer behält nur 1 Handkarte?", options, Kit.discard_to_one.bind(g), null, "hero")
+			g.ask("Restraining Power · Wer behält nur 1 Handkarte?", options, Kit.discard_to_one.bind(g), null, "hero", ChoiceSpots.harm())
 		"cyttorak":
 			var options := []
 			for h: HeroState in here:
@@ -38,4 +38,4 @@ func effect(g: GameController, key: String, ctx: Dictionary) -> void:
 					if h != victim:
 						steps.append(g.damage_hero.bind(h, 1))
 				g._add_steps(steps)
-			g.ask("Avatar of Cyttorak · Wer erleidet 2 Schaden? Alle anderen hier erleiden 1.", options, strike, null, "hero")
+			g.ask("Avatar of Cyttorak · Wer erleidet 2 Schaden? Alle anderen hier erleiden 1.", options, strike, null, "hero", ChoiceSpots.harm())

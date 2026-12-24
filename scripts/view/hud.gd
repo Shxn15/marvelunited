@@ -84,6 +84,7 @@ func setup() -> void:
 	crisis_stage.build()
 	choice_stage = ChoiceStage.new()
 	_root.add_child(choice_stage)
+	choice_stage.hand = hand_view
 	choice_stage.build()
 	choice_stage.aimed.connect(_read_aimed)
 	exchange = StoryExchange.new()

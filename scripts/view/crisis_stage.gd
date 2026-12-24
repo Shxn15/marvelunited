@@ -175,28 +175,13 @@ func _enter() -> void:
 	_dim.modulate.a = 0.0
 	_fade = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_fade.tween_property(_dim, "modulate:a", 1.0, 0.22)
-	_drop_in(_token, Vector2(0, -60), 1.8, 0.0)
-	_drop_in(_stage.get_node("Attack"), Vector2.ZERO, 1.35, 0.06)
-	_drop_in(_stage.get_node("Question"), Vector2(0, 16), 1.0, 0.14)
+	TapFeel.arrive(_token, Vector2(0, -60), 1.8, 0.0)
+	TapFeel.arrive(_stage.get_node("Attack"), Vector2.ZERO, 1.35, 0.06)
+	TapFeel.arrive(_stage.get_node("Question"), Vector2(0, 16), 1.0, 0.14)
 	if _stage.has_node("About"):
-		_drop_in(_stage.get_node("About"), Vector2(0, 16), 1.0, 0.18)
+		TapFeel.arrive(_stage.get_node("About"), Vector2(0, 16), 1.0, 0.18)
 	for i in _heroes.size():
-		_drop_in(_heroes[i], Vector2(0, 46), 0.9, 0.18 + 0.05 * i)
-
-
-func _drop_in(node: Control, from: Vector2, size_from: float, wait: float) -> void:
-	node.modulate.a = 0.0
-	node.offset_transform_enabled = true
-	node.offset_transform_visual_only = true
-	node.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
-	node.offset_transform_position = from
-	node.offset_transform_scale = Vector2.ONE * size_from
-	var tween := node.create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(node, "offset_transform_position", Vector2.ZERO, 0.26).set_delay(wait)
-	tween.tween_property(node, "offset_transform_scale", Vector2.ONE, 0.26).set_delay(wait)
-	tween.tween_property(node, "modulate:a", 1.0, 0.14).set_delay(wait).set_trans(Tween.TRANS_LINEAR)
-	# TapFeel goes on from here on a button that is entered while it still arrives.
-	node.set_meta("tap", tween)
+		TapFeel.arrive(_heroes[i], Vector2(0, 46), 0.9, 0.18 + 0.05 * i)
 
 
 func _choose(index: int) -> void:

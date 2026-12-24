@@ -78,7 +78,7 @@ static func _winner(g: GameController, players: Array) -> void:
 
 static func _loser(g: GameController, players: Array) -> void:
 	g.ask("Gleichstand beim niedrigsten Wurf · Wer erleidet 1 Schaden?", _options(players),
-		func(h: HeroState): g.damage_hero(h, 1), null, "hero")
+		func(h: HeroState): g.damage_hero(h, 1), null, "hero", ChoiceSpots.harm())
 
 
 static func _attended(g: GameController, h: HeroState, event: String, present: Array) -> void:
@@ -108,7 +108,7 @@ static func _pet(g: GameController, h: HeroState, owned: Array) -> void:
 	var choices := []
 	for pair in [["Hund · Angriff",Sym.ATTACK],["Katze · Heldentat",Sym.HEROIC],["Pferd · Bewegung",Sym.MOVE],["Anderes Tier · 1 Karte","draw"]]:
 		if pair[1] not in owned:
-			choices.append({"label":pair[0],"value":pair[1]})
+			choices.append({"label":pair[0],"value":pair[1],"picture":ChoiceSpots.CARD if pair[1] == "draw" else pair[1]})
 	choices.append({"label":"Kein Haustier · 1 Schaden" if owned.is_empty() else "Fertig", "value":""})
 	var pick := func(s: String) -> void:
 		if s.is_empty():

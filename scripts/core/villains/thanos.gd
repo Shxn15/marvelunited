@@ -51,4 +51,4 @@ static func _op_proxima_minion(g: GameController, _p: Dictionary, ctx: Dictionar
 		for h in g.heroes:
 			if not h.ko and not h.eliminated:
 				options.append({"label":h.name, "value":h})
-		g.ask("Proxima Midnight · Wer nimmt 1 Schaden?", options, g.damage_hero.bind(1), null, "hero")
+		g.ask("Proxima Midnight · Wer nimmt 1 Schaden?", options, g.damage_hero.bind(1), null, "hero", ChoiceSpots.harm())

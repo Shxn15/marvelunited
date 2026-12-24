@@ -23,6 +23,8 @@ var board: BoardView
 var open := false
 ## Nobody answers here (replay viewer): arrows, but no mouse.
 var mute := false
+## The answer whose picture above the hand is below the mouse (ChoiceTray), -1 without one.
+var pointed := -1
 var _map: ChoiceMap
 var _arrows: Array[PickArrow] = []
 ## The arrow of the last answer, still in the table.
@@ -45,6 +47,7 @@ func ask(map: ChoiceMap, p_mute := false) -> void:
 	_map = map
 	mute = p_mute
 	open = true
+	pointed = -1
 	_age = 0.0
 	for spot: ChoiceMap.Spot in map.spots:
 		var arrow := PickArrow.new(spot, WAVE * _arrows.size())
@@ -202,7 +205,7 @@ func _slots(spot: ChoiceMap.Spot) -> Array:
 func _look() -> void:
 	var away: bool = mute or board._right_pressed or (board._pressing and board._dragged) \
 		or get_viewport().gui_get_hovered_control() != null
-	_point_at(null if away else at(board._pointer))
+	_point_at(_map.of_option(pointed) if away else at(board._pointer))
 
 
 func _point_at(spot: ChoiceMap.Spot) -> void:

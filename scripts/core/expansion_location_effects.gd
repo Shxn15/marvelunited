@@ -146,9 +146,9 @@ static func _exchange(game: GameController, hero: HeroState, other: HeroState) -
 	var options := []
 	for symbol in Sym.ALL:
 		if int(hero.tokens.get(symbol, 0)) > 0:
-			options.append({"label":"%s-Marker an %s geben" % [Sym.label(symbol), other.name], "value":{"from":hero, "to":other, "symbol":symbol}})
+			options.append({"label":"%s-Marker an %s geben" % [Sym.label(symbol), other.name], "value":{"from":hero, "to":other, "symbol":symbol}, "picture":symbol})
 		if int(other.tokens.get(symbol, 0)) > 0:
-			options.append({"label":"%s-Marker von %s nehmen" % [Sym.label(symbol), other.name], "value":{"from":other, "to":hero, "symbol":symbol}})
+			options.append({"label":"%s-Marker von %s nehmen" % [Sym.label(symbol), other.name], "value":{"from":other, "to":hero, "symbol":symbol}, "picture":symbol})
 	if options.is_empty():
 		return
 	options.append({"label":"Fertig", "value":{}})
@@ -166,7 +166,7 @@ static func _exchange(game: GameController, hero: HeroState, other: HeroState) -
 static func _support(game: GameController, hero: HeroState, other: HeroState) -> void:
 	var options := []
 	if other.hand.size() < 3 and not other.deck.is_empty():
-		options.append({"label":"Karten ziehen bis 3", "value":""})
+		options.append({"label":"Karten ziehen bis 3", "value":"", "picture":ChoiceSpots.CARD, "hero_id":other.id})
 	for symbol in [Sym.MOVE, Sym.HEROIC, Sym.ATTACK]:
 		options.append({"label":Sym.label(symbol) + "-Marker", "value":symbol})
 	var give := func(choice: String) -> void:
@@ -256,7 +256,7 @@ static func _gather(game: GameController, hero: HeroState, here: int) -> void:
 		if other != null:
 			game.move_hero(other, here)
 			_gather(game, hero, here)
-	game.ask("Welchen Helden hierher versetzen?", options, choose, hero, "hero")
+	game.ask("Welchen Helden hierher versetzen?", options, choose, hero, "hero", ChoiceSpots.move())
 
 
 static func _add_people(game: GameController, hero: HeroState, target: int, remaining: int) -> void:
@@ -302,7 +302,7 @@ static func _contribute(game: GameController, hero: HeroState, allow_power := fa
 	if allow_power:
 		var targets := []
 		if not _threats(game, true).is_empty():
-			targets.append({"label":"Bedrohung", "value":""})
+			targets.append({"label":"Bedrohung", "value":"", "picture":ChoiceSpots.THREAT})
 		for symbol in Sym.ACTIONS:
 			if game.gauntlet.needs(symbol):
 				targets.append({"label":"Power-up · "+Sym.label(symbol), "value":symbol})
@@ -349,7 +349,7 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 				for i in game.neighbors(other.location):
 					options.append({"label":game.locations[i].name,"value":i})
 				game.ask("Wohin bewegen?", options, func(i: int): game.move_hero(other, i), hero, "location")
-			game.ask("Welchen anderen Helden bewegen?", _other_heroes(game, hero), pick, hero, "hero")
+			game.ask("Welchen anderen Helden bewegen?", _other_heroes(game, hero), pick, hero, "hero", ChoiceSpots.move())
 		"move_group":
 			var group: Array = game.heroes_at(here).filter(func(h): return not h.ko)
 			var move := func(i: int):
@@ -433,7 +433,7 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 						game._threat_cleared(loc)
 					game._knock_out(other)
 				game.ask("Welche Bedrohung sofort beseitigen?", _threats(game), clear, hero, "location", ChoiceSpots.help("Sofort beseitigen"))
-			game.ask("Welchen anderen Helden K.O. setzen?", _other_heroes(game, hero, true), choose_hero, hero, "hero")
+			game.ask("Welchen anderen Helden K.O. setzen?", _other_heroes(game, hero, true), choose_hero, hero, "hero", ChoiceSpots.harm())
 		"discard_for_attack":
 			var discard := func(i: int):
 				if i >= 0:

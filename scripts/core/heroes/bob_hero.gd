@@ -23,7 +23,7 @@ static func _plan(g: GameController, _params: Dictionary, ctx: Dictionary) -> vo
 	for m: Dictionary in g.missions:
 		if not m.complete:
 			var n := 1 if m.counter == "threat" else 2
-			choices.append({"label":"%s  +%d" % [m.name, mini(n, m.slots - m.progress)], "value":m.counter})
+			choices.append({"label":"%s  +%d" % [m.name, mini(n, m.slots - m.progress)], "value":m.counter, "picture":Sym.MOVE if m.counter == "train_hope" else m.counter})
 	var choose := func(counter: String) -> void:
 		for i in (1 if counter == "threat" else 2):
 			g._add_steps([g._mission_progress.bind(counter, ctx.hero.location, -1)])

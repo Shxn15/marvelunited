@@ -1,8 +1,8 @@
 extends SceneTree
-## Where the answers of a question lie on the table (ChoiceSpots, ChoiceMap), in random games
-## with every villain: a place that is named always has the thing there, no answer gets lost and
-## no two lie on the same spot, and whatever asks for a location is asked on the table. Reading
-## changes nothing.
+## Where the answers of a question lie on the table (ChoiceSpots, ChoiceMap) and which ones are
+## pictures, in random games with every villain: a place that is named always has the thing
+## there, no answer gets lost and no two lie on the same spot. Whatever asks for a location is
+## asked on the table, whatever asks for a hero or a token with pictures. Reading changes nothing.
 ## godot --headless --path . --script res://tests/choice_spots_test.gd
 
 const STEPS := 260
@@ -10,10 +10,12 @@ const STEPS := 260
 const FIGURES := {"sinister_six": "six/", "apocalypse": "rider/", "scarlet_witch_quicksilver": "companion/"}
 const DEEDS := [ChoiceSpots.MOVE, ChoiceSpots.HARM, ChoiceSpots.HELP]
 
-## Prompts asked on the table and in the list, to see that both happen.
+## Prompts asked on the table, with pictures and in the list, to see that all of it happens.
 var _table := {}
+var _tray := {}
 var _list := {}
 var _targets := {}
+var _symbols := {}
 
 
 func _init() -> void:
@@ -31,10 +33,13 @@ func _init() -> void:
 		_play(db, 400 + i)
 	_check_figures(db, original)
 	_check_words(db, original)
-	assert(_table.size() > 40 and _list.size() > 20, "%d on the table, %d in the list" % [_table.size(), _list.size()])
-	for target: String in [ChoiceSpots.PLACE, ChoiceSpots.THREAT, ChoiceSpots.VILLAIN, Sym.THUG, Sym.CIVILIAN, "six", "rider", "companion"]:
+	var counts := "%d on the table, %d with pictures, %d in the list" % [_table.size(), _tray.size(), _list.size()]
+	assert(_table.size() > 40 and _tray.size() > 20 and _list.size() > 20, counts)
+	for target: String in [ChoiceSpots.PLACE, ChoiceSpots.THREAT, ChoiceSpots.VILLAIN, Sym.THUG, Sym.CIVILIAN, "six", "rider", "companion", "hero"]:
 		assert(_targets.has(target), "never seen: " + target)
-	print("CHOICE_SPOTS_OK · %d questions on the table, %d in the list" % [_table.size(), _list.size()])
+	for symbol: String in Sym.ACTIONS:
+		assert(_symbols.has(symbol), "never seen: " + symbol)
+	print("CHOICE_SPOTS_OK · questions: " + counts)
 	quit(0)
 
 
@@ -70,12 +75,22 @@ func _check(g: GameController, closely: bool) -> void:
 		assert(hash(StateCodec.encode(g)) == before, "reading changed the match: " + question)
 	if map == null:
 		assert(g.pending.kind != "location" or ChoiceMap.MAX_PLAIN < spots.count({}), "a location in a list: " + question)
+		assert(g.pending.kind not in ["hero", "token"], "%s in a list: %s" % [g.pending.kind, question])
 		_list[_words(g)] = true
 		return
-	_table[_words(g)] = true
-	assert(g.pending.kind in ChoiceMap.KINDS, question)
+	(_table if map.pictures.is_empty() else _tray)[_words(g)] = true
+	assert(g.pending.kind in (ChoiceMap.PLACES if map.pictures.is_empty() else ChoiceMap.PICTURES), question)
 	var seen := {}
 	var places := {}
+	for picture: ChoiceMap.Picture in map.pictures:
+		seen[picture.option] = true
+		_symbols[picture.symbol] = true
+		assert(picture.deed in DEEDS and not picture.title.is_empty() and "%" not in picture.title + picture.note, question)
+		assert((picture.hero != null) == (g.pending.kind == "hero") and (picture.hero != null) == (map.of_option(picture.option) != null), question)
+		assert(picture.hero != null or picture.symbol in ChoiceSpots.PICTURES, question)
+		assert(picture.symbol != ChoiceSpots.CARD or picture.owner != null, question)
+		if picture.hero != null:
+			assert(map.of_option(picture.option).target == ChoiceSpots.hero(picture.hero), question)
 	for spot: ChoiceMap.Spot in map.spots:
 		seen[spot.option] = true
 		places["%d %s %d" % [spot.location, spot.target, spot.slot]] = true
@@ -199,4 +214,38 @@ func _check_words(db: ContentDB, original: Dictionary) -> void:
 	map = ChoiceMap.read(g)
 	assert(map.spots[1].target == "hero/%d" % hero.index and map.spots[1].location == hero.location and map.spots[1].is_figure())
 	g.pending = {}
+	_check_pictures(g, hero, none)
 	g.abandon()
+
+
+## The few words below a picture: its name, and only what tells the answers apart.
+func _check_pictures(g: GameController, hero: HeroState, none: Callable) -> void:
+	var read := func(options: Array, kind := "token") -> Array:
+		g.pending = {}
+		g.ask("Welcher Marker?", options, none, hero, kind)
+		var map := ChoiceMap.read(g)
+		if map == null:
+			return []
+		var words := map.pictures.map(func(p: ChoiceMap.Picture) -> String: return p.title + ("|" + p.note if not p.note.is_empty() else ""))
+		return words + map.plain
+	var move := {"label": "Bewegung-Marker nehmen", "value": Sym.MOVE}
+	var strike := {"label": "Angriff-Marker nehmen", "value": Sym.ATTACK}
+	assert(read.call([move, strike, {"label": "Fertig", "value": ""}], "option") == ["Bewegung", "Angriff", 2])
+	assert(read.call([{"label": "1 Karte ziehen", "value": "", "picture": ChoiceSpots.CARD}, move, strike]) == ["1 Karte ziehen", "Bewegung", "Angriff"])
+	assert(read.call([{"label": "Angriff (2)", "value": Sym.ATTACK}, {"label": "Joker (1)", "value": Sym.WILD}]) == ["Angriff|(2)", "Joker|(1)"])
+	assert(read.call([{"label": "Hund · Angriff", "value": Sym.ATTACK}, {"label": "Pferd · Bewegung", "value": Sym.MOVE}]) == ["Hund|Angriff", "Pferd|Bewegung"])
+	assert(read.call([{"label": "Ja · Angriff", "value": Sym.ATTACK}, {"label": "Ja · Bewegung", "value": Sym.MOVE}]) == ["Angriff", "Bewegung"])
+	assert(read.call([{"label": "Zivilisten retten  +2", "value": Sym.CIVILIAN}, {"label": "Bedrohungen beseitigen  +1", "value": "threat"}], "option") \
+		== ["Zivilisten retten  +2", "Bedrohungen beseitigen  +1"])
+	assert(read.call([{"label": "Markierten Zivilisten verschieben", "value": "marked"}, {"label": "Zivilist verschieben", "value": Sym.CIVILIAN},
+		{"label": "Handlanger verschieben", "value": Sym.THUG}]) == ["Markiert", "Zivilist", "Handlanger"])
+	var both := [{"label": "Angriff-Marker an Hulk geben", "value": {"a": 1}, "picture": Sym.ATTACK},
+		{"label": "Angriff-Marker von Hulk nehmen", "value": {"b": 1}, "picture": Sym.ATTACK}, {"label": "Fertig", "value": {}}]
+	assert(read.call(both, "option") == ["an Hulk geben", "von Hulk nehmen", 2])
+	# An answer without a picture that does choose something: the list is clearer.
+	assert(read.call([move, {"label": "Alle ablegen", "value": "all"}]) == [])
+	# "Hulk nimmt 2 Krisen" is a yes to a question, not the choice of a hero.
+	var heroes := g.heroes.map(func(h: HeroState) -> Dictionary: return {"label": h.name + " · 2 Schaden", "value": h})
+	assert(read.call(heroes, "option") == [])
+	assert(read.call(heroes + [{"label": "Kein Tausch", "value": null}], "hero") == g.heroes.map(func(h: HeroState) -> String: return h.name + "|2 Schaden") + [g.heroes.size()])
+	g.pending = {}

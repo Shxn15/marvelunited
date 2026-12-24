@@ -59,6 +59,22 @@ static func _to(button: Button, shift: Vector2, size: float, time: float) -> voi
 	button.set_meta("tap", tween)
 
 
+## `node` comes in from `from` after `wait` seconds and springs into its place.
+static func arrive(node: Control, from: Vector2, size_from: float, wait: float) -> void:
+	node.modulate.a = 0.0
+	node.offset_transform_enabled = true
+	node.offset_transform_visual_only = true
+	node.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	node.offset_transform_position = from
+	node.offset_transform_scale = Vector2.ONE * size_from
+	var tween := node.create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(node, "offset_transform_position", Vector2.ZERO, 0.26).set_delay(wait)
+	tween.tween_property(node, "offset_transform_scale", Vector2.ONE, 0.26).set_delay(wait)
+	# On its own, so that a button that is touched while it still arrives comes into view.
+	node.create_tween().tween_property(node, "modulate:a", 1.0, 0.14).set_delay(wait)
+	node.set_meta("tap", tween)
+
+
 ## The button has done its work: it lights up, bounces and shoots off the screen by `way`.
 static func leave(button: Button, layer: Control, way: Vector2) -> void:
 	if not on() or not is_instance_valid(button) or not button.is_inside_tree():

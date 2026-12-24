@@ -13,7 +13,7 @@ static func _baxter(g: GameController, p: Dictionary, ctx: Dictionary) -> void:
 	var h: HeroState = ctx.hero
 	var options := []
 	if not h.deck.is_empty():
-		options.append({"label":"1 Karte ziehen", "value":""})
+		options.append({"label":"1 Karte ziehen", "value":"", "picture":ChoiceSpots.CARD})
 	var hero: Dictionary = g.db.heroes[h.id]
 	if "Fantastic Four" in hero.get("teams", []) or h.id in p.get("alumni", []):
 		for s: String in Sym.ACTIONS:

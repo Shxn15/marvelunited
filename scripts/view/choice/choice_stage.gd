@@ -1,8 +1,10 @@
 class_name ChoiceStage
 extends Control
-## WIP "Auswahl auf dem Tisch" (WipSettings.TABLE_PICK): no window for a question whose
-## answers lie on the table (TablePick). What is asked stands in one line at the top, next to
-## it the answers without a place ("Fertig"), and beside the mouse what the click does.
+## WIP "Auswahl auf dem Tisch", "Helden als Porträts" and "Symbole anklicken" (WipSettings.
+## TABLE_PICK, HERO_PICK, SYMBOL_PICK): no window for a question whose answers lie on the table
+## (TablePick) or are pictures above the hand (ChoiceTray). What is asked stands in one line at
+## the top, or right above the pictures; next to it the answers that choose nothing ("Fertig").
+## Beside the arrow below the mouse stands what the click does.
 
 ## The answer below the mouse, or null; a threat among them can then be read large.
 signal aimed(spot: ChoiceMap.Spot)
@@ -16,11 +18,17 @@ const WIDEST := 860.0
 ## Width of the large threat at the right edge (HUD), which the words beside the arrow leave free.
 const READING := 355.0
 
+const WAYS := [WipSettings.TABLE_PICK, WipSettings.HERO_PICK, WipSettings.SYMBOL_PICK]
+
 ## A question is on show and waits for a click.
 var open := false
 var table: TablePick
+var tray := ChoiceTray.new()
+var hand: HandView
 var _game: GameController
 var _request := {}
+## Which of WAYS were switched on when it came.
+var _ways := []
 ## Entries in the journal when the question came; the next one is its answer.
 var _asked := 0
 var _line: PanelContainer
@@ -46,9 +54,12 @@ func build() -> void:
 	_tip.add_child(lines)
 	_tip_title = _text(lines, "", 21, HudSkin.PAPER)
 	_tip_text = _text(lines, "", 18, UI.GOLD)
+	add_child(tray)
+	tray.picked.connect(_answer)
+	tray.aimed.connect(_point)
 	add_child(_tip)
 	_tip.hide()
-	resized.connect(_place_line)
+	resized.connect(_place)
 	hide()
 
 
@@ -59,26 +70,49 @@ func attach(board: BoardView) -> void:
 	table.picked.connect(func(spot: ChoiceMap.Spot) -> void: _answer(spot.option))
 
 
-## True while it asks in place of the option list.
-func present(game: GameController) -> bool:
-	var asks := table != null and not game.waiting and WipSettings.enabled(WipSettings.TABLE_PICK)
-	if asks and open and is_same(_request, game.pending):
+## True while it asks in place of the option list. `taken`: another view has the question.
+func present(game: GameController, taken := false) -> bool:
+	var ways := WAYS.map(WipSettings.enabled)
+	var asks := table != null and not game.waiting and not taken
+	if asks and open and is_same(_request, game.pending) and ways == _ways:
 		return true
 	_leave(_given(game))
-	if not asks:
-		return false
-	var map := ChoiceMap.read(game)
+	var map := _read(game) if asks else null
 	if map == null:
 		return false
 	_game = game
 	_request = game.pending
+	_ways = ways
 	_asked = game.journal.size()
 	open = true
+	tray.fill(map, game, game.spectator)
+	hand.set_low(_hand_depth(map))
 	_build_line(map)
 	show()
-	table.ask(map, game.spectator)
+	# Without an answer on it the table stays as it is.
+	if not map.spots.is_empty():
+		table.ask(map, game.spectator)
 	_sound("dock_open")
 	return true
+
+
+## The question as something to click, as far as it is switched on.
+func _read(game: GameController) -> ChoiceMap:
+	var map := ChoiceMap.read(game)
+	if map == null:
+		return null
+	var on_table := WipSettings.enabled(WipSettings.TABLE_PICK)
+	if map.pictures.is_empty():
+		return map if on_table else null
+	if not on_table:
+		map.spots.clear()
+	return map if WipSettings.enabled(WipSettings.SYMBOL_PICK if map.pictures[0].hero == null else WipSettings.HERO_PICK) else null
+
+
+func _hand_depth(map: ChoiceMap) -> float:
+	if map.pictures.is_empty():
+		return 0.0
+	return (HandView.FAN_RISE if hand.comic else 0.0) + (ChoiceTray.HAND_FOR_SYMBOLS if map.pictures[0].hero == null else ChoiceTray.HAND_FOR_HEROES)
 
 
 ## The answer that came from somewhere else (a phone, the replay): its arrow stabs too.
@@ -94,8 +128,10 @@ func _leave(option: int) -> void:
 	open = false
 	_request = {}
 	table.end(option)
+	tray.clear(option)
+	hand.set_low(0.0)
 	_tip.hide()
-	hide()
+	_line.hide()
 
 
 ## The rules have the answer at once; the arrow that stabs the table is only a picture.
@@ -146,34 +182,47 @@ func _build_line(map: ChoiceMap) -> void:
 			style.content_margin_right = 20
 		button.pressed.connect(_answer.bind(option))
 		row.add_child(button)
-	_place_line()
+	_place()
 	if _motion != null:
 		_motion.kill()
 	_motion = _line.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_motion.tween_property(_line, "offset_transform_position:y", 0.0, 0.2).from(-26.0)
+	_motion.tween_property(_line, "offset_transform_position:y", 0.0, 0.2).from(-26.0 if map.pictures.is_empty() else 26.0)
 	_motion.tween_property(_line, "modulate:a", 1.0, 0.16).from(0.0)
 	_line.offset_transform_enabled = true
 
 
-## In the middle above the table, smaller when the question is very long.
-func _place_line() -> void:
+## In the middle above the table or above the pictures, smaller when the question is very long.
+func _place() -> void:
 	if _line == null:
 		return
 	_line.reset_size()
 	var fit := minf(1.0, WIDEST / maxf(1.0, _line.size.x))
 	_line.scale = Vector2.ONE * fit
 	var top := TOP
-	if _game != null and _game.spectator:
+	if tray.filled():
+		tray.position = Vector2((size.x - tray.size.x) * 0.5, hand.top_edge() - tray.size.y - 5.0).round()
+		top = tray.position.y - _line.size.y * fit - 5.0
+	elif _game != null and _game.spectator:
 		top = VIEWER_TOP
 	elif WipSettings.enabled(WipSettings.TURN_PLATE):
 		top += TurnIndicator.PLATE_SPACE
 	_line.position = Vector2(roundf((size.x - _line.size.x * fit) * 0.5), top)
 
 
+## A picture is below the mouse: the figure it means lights up too.
+func _point(option: int) -> void:
+	if open:
+		table.pointed = option
+		tray.light(option)
+
+
 func _on_aimed(spot: ChoiceMap.Spot) -> void:
-	_tip.visible = spot != null
+	# The picture says it all.
+	_tip.visible = spot != null and table.pointed < 0
 	aimed.emit(spot)
-	if spot == null:
+	if table.pointed < 0:
+		tray.light(spot.option if spot != null else -1)
+	if not _tip.visible:
 		return
 	_right_end = size.x - (READING if spot.target == ChoiceSpots.THREAT else 12.0)
 	_tip_title.text = spot.title

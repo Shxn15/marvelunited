@@ -17,4 +17,4 @@ func effect(g: GameController, key: String, _ctx: Dictionary) -> void:
 		if not h.ko and g.crisis_tokens.has(h):
 			options.append({"label":"%s · %d Schaden" % [h.name, g.crisis_tokens[h]],"value":h})
 	var choose := func(hero: HeroState): g.damage_hero(hero, int(g.crisis_tokens[hero]))
-	g.ask("Kraven · Helden mit Krisen wählen", options, choose, null, "hero")
+	g.ask("Kraven · Helden mit Krisen wählen", options, choose, null, "hero", ChoiceSpots.harm().merged({"question":"Wer erleidet Schaden für seine Krisen?"}))

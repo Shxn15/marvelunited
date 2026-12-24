@@ -171,7 +171,7 @@ func _crisis(g: GameController) -> void:
 	var options := []
 	for target in g.crisis_tokens:
 		options.append({"label":target.name, "value":target})
-	g.ask("Wo entfernt ihr 1 Krise?", options, g.remove_crisis)
+	g.ask("Wo entfernt ihr 1 Krise?", options, g.remove_crisis, null, "crisis")
 
 
 func discard_token(g: GameController, h: HeroState) -> void:

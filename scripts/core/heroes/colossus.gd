@@ -34,7 +34,7 @@ static func _fastball_special(game: GameController, _p: Dictionary, ctx: Diction
 			game.log_msg("  Fastball Special · %s zeigt %d Handkarte(n) mit %d Angriff(en)." % [other.name, other.hand.size(), attacks])
 			game._add_steps([HeroEffects._attack.bind(game, other, i, attacks)])
 		game.ask("Fastball Special · Wohin wirfst du %s?" % other.name, places, throw, hero, "location")
-	game.ask("Fastball Special · Welchen Helden werfen?", options, pick, hero, "hero")
+	game.ask("Fastball Special · Welchen Helden werfen?", options, pick, hero, "hero", ChoiceSpots.move())
 
 
 static func _organic_steel_body(game: GameController, _p: Dictionary, _ctx: Dictionary) -> void:

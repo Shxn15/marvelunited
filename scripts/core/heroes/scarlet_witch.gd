@@ -25,4 +25,4 @@ static func _chaos_magic(game: GameController, _p: Dictionary, ctx: Dictionary) 
 	var choose_hero := func(other):
 		if other != null:
 			HeroEffects._swap_hand_story(game, other, "Chaos Magic", false)
-	game.ask("Chaos Magic · Anderen Helden wählen", options, choose_hero, hero, "hero")
+	game.ask("Chaos Magic · Anderen Helden wählen", options, choose_hero, hero, "hero", {"question":"Welcher Held tauscht?"})

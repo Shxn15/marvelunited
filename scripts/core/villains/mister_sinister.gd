@@ -45,7 +45,7 @@ func take_one(g: GameController, index: int) -> void:
 	for h: HeroState in Rules.present(g, index):
 		if samples(h) > 0:
 			options.append({"label":"%s · %d DNA" % [h.name, samples(h)], "value":h})
-	g.ask("Mister Sinister · Wer gibt eine DNA-Probe ab?", options, func(h: HeroState) -> void: take(g, h), null, "hero")
+	g.ask("Mister Sinister · Wer gibt eine DNA-Probe ab?", options, func(h: HeroState) -> void: take(g, h), null, "hero", ChoiceSpots.harm())
 
 
 func movement_target(g: GameController, _card: MasterPlanCard) -> int:

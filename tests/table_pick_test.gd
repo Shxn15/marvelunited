@@ -85,7 +85,7 @@ func _on_card(index: int, off := Vector3(-2.0, 0.1, 1.0)) -> Vector2:
 
 ## Nothing of the question is left on the table.
 func _check_gone() -> void:
-	assert(not stage.open and not stage.visible and not table.open and not board.picks.is_valid())
+	assert(not stage.open and not stage._line.visible and not table.open and not board.picks.is_valid())
 	assert(table._arrows.is_empty() and table._lifted.is_empty() and not stage._tip.visible)
 	for tile: LocationView in board.location_views:
 		assert(is_equal_approx(tile.position.y, board.location_position(tile.index).y), "a card is still lifted")

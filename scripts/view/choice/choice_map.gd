@@ -1,11 +1,14 @@
 class_name ChoiceMap
 extends RefCounted
-## The open question as things on the table (ChoiceSpots): which answer is where, and the few
-## words the player reads about it. read() gives null for a question that is no choice between
-## things on the table; the window with the list asks it then.
+## The open question as things to click instead of lines in a list: which answer lies where on
+## the table (TablePick), which one is a picture above the hand (ChoiceTray), and the few words
+## the player reads about it. read() gives null for a question that is neither; the window with
+## the list asks it then.
 
-## All other kinds are about cards, tokens or players and have views of their own.
-const KINDS := ["location", "option", "crisis"]
+## Kinds of questions about things on the table, and about heroes, symbols and tokens. All
+## other kinds are about cards and have views of their own.
+const PLACES := ["location", "option", "crisis"]
+const PICTURES := ["hero", "token", "option"]
 ## Answers without a place ("Fertig") stand as buttons beside the question. With more of them
 ## it is a list after all.
 const MAX_PLAIN := 3
@@ -29,27 +32,117 @@ class Spot extends RefCounted:
 		return target == ChoiceSpots.VILLAIN or "/" in target
 
 
+## One answer as a picture above the hand.
+class Picture extends RefCounted:
+	var option := -1
+	## The hero, or null; then `symbol` is one of ChoiceSpots.PICTURES.
+	var hero: HeroState
+	var symbol := ""
+	## Whose cards are drawn (ChoiceSpots.CARD).
+	var owner: HeroState
+	var deed := ""
+	var title := ""
+	var note := ""
+
+
 var spots: Array[Spot] = []
-## The answers that have no place on the table, by their number in the question.
+var pictures: Array[Picture] = []
+## The answers that are neither, by their number in the question.
 var plain: Array[int] = []
 
 
 static func read(game: GameController) -> ChoiceMap:
-	if game.pending.is_empty() or game.pending.kind not in KINDS:
-		return null
+	var kind := str(game.pending.get("kind", ""))
 	var map := ChoiceMap.new()
+	if kind in PLACES and map._place(game):
+		return map
+	map = ChoiceMap.new()
+	return map if kind in PICTURES and map._show(game) else null
+
+
+## Every answer at its place on the table; false when the question is not about that.
+func _place(game: GameController) -> bool:
 	var found := ChoiceSpots.read(game)
 	var taken := {}
 	for i in found.size():
 		if found[i].is_empty():
-			map.plain.append(i)
+			plain.append(i)
 			continue
 		var place := "%d/%s/%d" % [found[i].location, found[i].target, found[i].slot]
 		if taken.has(place):
-			return null
+			return false
 		taken[place] = true
-		map.spots.append(_spot(game, i, found[i]))
-	return map if not map.spots.is_empty() and map.plain.size() <= MAX_PLAIN else null
+		spots.append(_spot(game, i, found[i]))
+	return not spots.is_empty() and plain.size() <= MAX_PLAIN
+
+
+## Every answer as a picture; a hero also where the figure stands. False when an answer has
+## none, unless it chooses nothing.
+func _show(game: GameController) -> bool:
+	var found := ChoiceSpots.read(game)
+	for i in found.size():
+		var option: Dictionary = game.pending.options[i]
+		var thing: Variant = ChoiceSpots.picture(game, option)
+		if thing == null and ChoiceSpots.declines(option):
+			plain.append(i)
+			continue
+		# "Hulk nimmt 2 Krisen" is a yes to a question, not the choice of a hero.
+		if thing == null or (thing is HeroState and game.pending.kind != "hero"):
+			return false
+		var picture := Picture.new()
+		picture.option = i
+		picture.deed = str(game.pending.get("deed", ChoiceSpots.HELP))
+		if thing is HeroState:
+			var figure := _spot(game, i, found[i])
+			spots.append(figure)
+			picture.hero = thing
+			picture.deed = figure.deed
+			picture.title = thing.name
+			picture.note = figure.effect if figure.effect != str(game.pending.get("effect", "")) else ""
+		else:
+			picture.symbol = thing
+			picture.owner = _owner(game, option)
+			_name(picture, str(option.label))
+		pictures.append(picture)
+	_shorten()
+	return not pictures.is_empty() and plain.size() <= MAX_PLAIN
+
+
+## Words that all symbols share tell nothing: "Ja" over each of them, or "nehmen" below.
+func _shorten() -> void:
+	var symbols := pictures.filter(func(p: Picture) -> bool: return p.hero == null)
+	var shared := func(words: Array) -> bool: return words.size() > 1 and words.count(words[0]) == words.size()
+	if shared.call(symbols.map(func(p: Picture) -> String: return p.title)):
+		for picture: Picture in symbols:
+			picture.title = picture.note
+			picture.note = ""
+	var notes := symbols.map(func(p: Picture) -> String: return p.note).filter(func(note: String) -> bool: return not note.is_empty())
+	if shared.call(notes):
+		for picture: Picture in symbols:
+			picture.note = ""
+
+
+static func _owner(game: GameController, option: Dictionary) -> HeroState:
+	for hero: HeroState in game.heroes:
+		if hero.id == option.get("hero_id", ""):
+			return hero
+	var chooser: Variant = game.pending.get("chooser")
+	return chooser if chooser is HeroState else game.active_hero()
+
+
+## "Angriff-Marker an Hulk geben" below the picture of an attack is "Angriff", and below that
+## "an Hulk geben"; "Hund · Angriff" keeps its order.
+static func _name(picture: Picture, label: String) -> void:
+	var words := label.split(" · ", true, 1)
+	var known := Sym.label(picture.symbol)
+	picture.title = words[0]
+	if words.size() > 1:
+		picture.note = words[1]
+	elif picture.symbol == ChoiceSpots.MARKED:
+		picture.title = "Markiert"
+	elif label == known or label.begins_with(known + " ") or label.begins_with(known + "-"):
+		picture.title = known
+		picture.note = label.substr(known.length()).trim_prefix("-Marker").strip_edges()
 
 
 static func _spot(game: GameController, option: int, found: Dictionary) -> Spot:
