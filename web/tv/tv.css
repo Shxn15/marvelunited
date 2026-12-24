@@ -29,12 +29,13 @@ h1{font-size:clamp(26px,4.6vw,43px)}
 h2{font-size:clamp(23px,6.7dvh,34px)}
 small{display:block;color:var(--gold);font:400 14px/1.1 var(--title);letter-spacing:.075em;text-transform:uppercase}
 p{font:15px/1.45 var(--body);white-space:pre-line}
-#app,#overlay{position:fixed;inset:0;padding:max(5px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#app,#overlay,#install{position:fixed;inset:0;padding:max(5px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #app{max-width:1280px;margin:auto}
-.center,#overlay{display:flex;align-items:center;justify-content:center;gap:14px}
+.center,#overlay,#install{display:flex;align-items:center;justify-content:center;gap:14px}
 .center{height:100%;flex-direction:column;text-align:center;padding:15px}
 .big-logo{height:min(32dvh,160px)}
-#overlay{background:#020a20db;z-index:10;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#overlay,#install{background:#020a20db;z-index:10;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#install{z-index:12}
 #status,#notice{position:fixed;z-index:15;left:50%;transform:translateX(-50%);background:var(--ink);border:2px solid var(--gold);box-shadow:0 6px 20px #0007;border-radius:10px;padding:12px 20px;text-align:center;font:14px/1.4 var(--body);min-width:min(90vw,330px)}
 #status{top:35%;color:var(--gold)}
 #notice{bottom:12%}

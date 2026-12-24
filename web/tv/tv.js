@@ -16,6 +16,8 @@ const action = (name, text, cls = 'paper') => button(text, `data-action="${name}
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 let state, sending = false, filter = '', favorites = false, symbol = '', alternate = false
 let touch, toastTimer, poll, pendingRevision = -1
+// After pairing the PC may be running a new game that counts from the start again.
+let fresh = true
 
 function toast(text) {
   clearTimeout(toastTimer)
@@ -48,18 +50,23 @@ async function request(path, options = {}) {
 
 async function connect() {
   let ticket = location.hash.slice(1)
+  let known = new URLSearchParams(location.search).get('k')
   let delay = 300
   for (;;) {
     try {
       if (ticket) {
-        await request('/pair', {method:'POST', headers:{'X-TV':'1','X-Ticket':ticket}})
+        const answer = await request('/pair', {method:'POST', headers:{'X-TV':'1','X-Ticket':ticket}})
         ticket = ''
-        history.replaceState(null, '', '/')
+        // The address stays valid, so that an icon on the home screen finds its way back.
+        known = answer?.key ?? known
+        history.replaceState(null, '', known ? '/?k=' + known : '/')
+        fresh = true
       }
-      const next = await request('/state/' + (state?.rev ?? -1))
+      const next = await request('/state/' + (fresh ? -1 : state.rev))
       disconnect('')
       delay = 300
-      if (next && (!state || next.rev > state.rev)) {
+      if (next && (fresh || next.rev > state.rev)) {
+        fresh = false
         const sameScreen = state?.page === next.page
         cancelGesture()
         closeOverlay()
@@ -69,8 +76,16 @@ async function connect() {
         symbol = ''
         alternate = false
         render(sameScreen)
+        askInstall()
       }
     } catch (err) {
+      if (err.message === 'unpaired' && known && ticket !== known) {
+        // An icon on the home screen, or a PC that has been started again.
+        ticket = known
+        await wait(delay)
+        delay = Math.min(delay*1.6, 3000)
+        continue
+      }
       if (err.message === 'unpaired') {
         disconnect('Bitte am PC „TV-Modus“ öffnen und den neuen QR-Code scannen.')
         return
@@ -87,7 +102,7 @@ async function connect() {
 }
 
 async function send(id) {
-  if (sending || pendingRevision === state.rev || !statusBar.hidden || !(id >= 0)) return
+  if (sending || fresh || pendingRevision === state.rev || !statusBar.hidden || !(id >= 0)) return
   const rev = state.rev
   sending = true
   pendingRevision = rev
@@ -107,6 +122,33 @@ async function send(id) {
     document.body.classList.remove('sending')
   }
 }
+
+// Without the address bar the phone has room for the whole table. Android fills the screen on
+// a tap (a browser allows it only then), an iPhone only from its home screen.
+const apple = 'standalone' in navigator
+const install = document.querySelector('#install')
+let asked = false
+
+function fillScreen() {
+  const page = document.documentElement
+  if (apple || !page.requestFullscreen || document.fullscreenElement || !matchMedia('(pointer:coarse)').matches) return
+  page.requestFullscreen({navigationUI:'hide'}).catch(() => {})
+}
+
+function askInstall() {
+  if (asked || !apple || navigator.standalone || !matchMedia('(pointer:coarse)').matches) return
+  asked = true
+  install.innerHTML = `<section class="modal" role="dialog" aria-modal="true" aria-label="Vollbild">
+    <div class="dialog-top"><h2>Vollbild auf dem iPhone</h2>${button('Später','data-install="later"')}</div>
+    <p class="line">1. Tippe im Browser auf <b>Teilen</b> (Quadrat mit Pfeil). Fehlt es, steckt es hinter den drei Punkten.</p>
+    <p class="line">2. Wähle <b>Zum Home-Bildschirm</b> und <b>Hinzufügen</b>.</p>
+    <p class="line">3. Öffne ab jetzt das Symbol <b>Marvel United</b>.</p></section>`
+  install.hidden = false
+}
+install.addEventListener('click', e => {
+  if (e.target === install || e.target.closest('[data-install]')) install.hidden = true
+})
+document.addEventListener('click', e => { if (e.target.type !== 'search') fillScreen() }, true)
 
 function render(keepScroll = false) {
   const oldScroll = keepScroll ? app.querySelector('.grid')?.scrollTop : 0

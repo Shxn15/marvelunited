@@ -9,6 +9,9 @@ const STATIC := {
 	"/tv.css": ["tv.css", "text/css; charset=utf-8"],
 	"/tv.js": ["tv.js", "text/javascript; charset=utf-8"],
 }
+## The same port every time, so that the icon on a phone's home screen still finds the game.
+const PORT := 47810
+const PORT_TRIES := 5
 const JSON_TYPE := "application/json; charset=utf-8"
 const POLICY := "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
@@ -16,6 +19,10 @@ signal paired
 var listener := TCPServer.new()
 var authority := ""
 var ticket := ""
+## Where the paired phone and the chosen network are remembered.
+var memory := "user://tv_phone.cfg"
+## Lets the paired phone in again after a restart, while the TV mode is on; forget() ends that.
+var _key := ""
 var _cookie := ""
 var _clients: Array = []
 var _read_state: Callable
@@ -71,14 +78,51 @@ func open(address: String, read_state: Callable, select: Callable, media: Callab
 	stop()
 	if address != "127.0.0.1" and not private_ipv4(address):
 		return false
-	if listener.listen(0, address) != OK:
+	var open_port := false
+	for i in PORT_TRIES:
+		open_port = listener.listen(PORT + i, address) == OK
+		if open_port:
+			break
+	if not open_port and listener.listen(0, address) != OK:
 		return false
 	authority = "%s:%d" % [address, listener.get_local_port()]
 	_read_state = read_state
 	_select = select
 	_media = media
 	ticket = Crypto.new().generate_random_bytes(16).hex_encode()
+	_key = str(_remembered("key", ""))
 	return true
+
+
+func knows_phone() -> bool:
+	return not str(_remembered("key", "")).is_empty()
+
+
+## The network of the last pairing: the address on the phone belongs to it.
+func last_address() -> String:
+	return str(_remembered("address", ""))
+
+
+## The phones paired so far need a new code.
+func forget() -> void:
+	_key = ""
+	if FileAccess.file_exists(memory):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(memory))
+
+
+func _remembered(what: String, otherwise: Variant) -> Variant:
+	var file := ConfigFile.new()
+	return file.get_value("phone", what, otherwise) if file.load(memory) == OK else otherwise
+
+
+func _remember() -> void:
+	if _key.is_empty():
+		_key = Crypto.new().generate_random_bytes(16).hex_encode()
+	var file := ConfigFile.new()
+	file.set_value("phone", "key", _key)
+	file.set_value("phone", "address", authority.get_slice(":", 0))
+	if file.save(memory) != OK:
+		push_warning("Das gekoppelte Handy konnte nicht gemerkt werden.")
 
 
 func url() -> String:
@@ -176,18 +220,30 @@ func _route(client: Request, header: String, revision: int) -> void:
 	if fields.get("host") != authority or fields.has("transfer-encoding") or fields.get("content-length", "0") != "0":
 		client.respond(400)
 		return
+	# The icon on the home screen opens the page with its key (tv.js reads it).
+	if parts[0] == "GET" and path.begins_with("/?"):
+		path = "/"
 	if parts[0] == "GET" and STATIC.has(path):
 		var item: Array = STATIC[path]
 		client.respond(200, FileAccess.get_file_as_bytes("res://web/tv/" + item[0]), item[1])
+		return
+	if parts[0] == "GET" and path == "/icon.png":
+		var icon: Array = _media.call("icon")
+		client.respond(200 if not icon.is_empty() else 404, icon[0] if not icon.is_empty() else PackedByteArray(), "image/png")
 		return
 	var write := parts[0] == "POST"
 	if write and (fields.get("origin") != "http://" + authority or fields.get("x-tv") != "1"):
 		client.respond(403)
 		return
-	if write and path == "/pair" and not ticket.is_empty() and fields.get("x-ticket") == ticket:
+	var word := str(fields.get("x-ticket", ""))
+	if write and path == "/pair" and not word.is_empty() and word in [ticket, _key]:
 		ticket = ""
-		_cookie = "tv_%d=" % listener.get_local_port() + Crypto.new().generate_random_bytes(24).hex_encode()
-		client.respond(204, PackedByteArray(), "text/plain", "Set-Cookie: " + _cookie + "; HttpOnly; SameSite=Strict; Path=/\r\n")
+		# An iPhone keeps the page in the browser and the one on the home screen apart: both
+		# are the same phone and share one session.
+		if _cookie.is_empty():
+			_cookie = "tv_%d=" % listener.get_local_port() + Crypto.new().generate_random_bytes(24).hex_encode()
+		_remember()
+		client.respond(200, JSON.stringify({"key": _key}).to_utf8_buffer(), JSON_TYPE, "Set-Cookie: " + _cookie + "; HttpOnly; SameSite=Strict; Path=/\r\n")
 		paired.emit()
 		return
 	var cookies := str(fields.get("cookie", "")).split("; ")

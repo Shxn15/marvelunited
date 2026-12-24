@@ -32,7 +32,7 @@ func show_panel() -> void:
 	if is_instance_valid(_overlay):
 		return
 	_addresses = Server.interfaces()
-	_index = 0
+	_index = maxi(0, _addresses.find(server.last_address()))
 	if not server.listener.is_listening():
 		_start()
 	else:
@@ -47,6 +47,12 @@ func _start() -> void:
 		server.open(_addresses[_index], view.body, view.choose, view.media.serve)
 	set_process(server.listener.is_listening())
 	_draw_panel()
+
+
+## Only this locks out the phone paired so far; a new code alone does not.
+func _renew() -> void:
+	server.forget()
+	_start()
 
 
 func _next_address() -> void:
@@ -77,6 +83,8 @@ func _draw_panel() -> void:
 		lines = ["Kein lokales Netz verfügbar.", "Verbinde den PC mit deinem Heimnetz.", "Öffne den TV-Modus erneut."]
 	elif paired:
 		lines = ["Das Handy steuert die laufende Sitzung.", "Beim Neuverbinden wird der bisherige", "Zugriff beendet und ein neuer Code erzeugt."]
+	elif server.knows_phone():
+		lines[2] = "Oder das Symbol am Handy öffnen."
 	for i in lines.size():
 		HudSkin.label(panel, str(lines[i]), Rect2(70,208+i*47,470,44), 27, TableStyle.PAPER, TableStyle.body_font)
 	if online:
@@ -85,7 +93,7 @@ func _draw_panel() -> void:
 	if paired or not online:
 		Layout.place(panel, preload("res://scripts/view/brand.gd").new(), Rect2(605,123,378,258))
 		if paired:
-			Layout.make_button(panel, "NEU KOPPELN", Rect2(633,426,326,71), "ruby", 24).pressed.connect(_start)
+			Layout.make_button(panel, "NEU KOPPELN", Rect2(633,426,326,71), "ruby", 24).pressed.connect(_renew)
 	else:
 		var code := HudSkin.picture(panel, ImageTexture.create_from_image(Qr.render(server.url())), Rect2(590,66,410,410))
 		code.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

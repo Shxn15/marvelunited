@@ -31,21 +31,45 @@ func _server() -> void:
 	assert(image.get_pixel(3,3) == Color.WHITE and image.get_pixel(4,4) == Color.BLACK)
 	assert(image.get_pixel(5,5) == Color.WHITE and image.get_pixel(6,6) == Color.BLACK)
 	var server := Server.new()
+	server.memory = "user://tv_controller_test.cfg"
+	server.forget()
+	assert(not server.knows_phone())
 	assert(server.open("127.0.0.1", view.body, view.choose, view.media.serve))
 	var origin := "http://" + server.authority
 	var pair := "POST /pair HTTP/1.1\r\nHost: %s\r\nOrigin: %s\r\nX-TV: 1\r\nX-Ticket: %s" % [server.authority,origin,server.ticket]
 	var read := "GET /state/-1 HTTP/1.1\r\nHost: " + server.authority
 	for bad in [read, pair + "bad", pair.replace(origin,"http://example.org"), pair.replace("X-TV: 1","X-TV: 0")]:
 		assert(_response(server, bad).begins_with("HTTP/1.1 403"))
-	assert(_response(server, pair).begins_with("HTTP/1.1 204"))
+	assert(_response(server, pair).begins_with("HTTP/1.1 200"))
 	assert(server.ticket.is_empty() and _response(server, pair).begins_with("HTTP/1.1 403"))
 	assert(_response(server, read + "\r\nCookie: " + server._cookie).begins_with("HTTP/1.1 200"))
 	assert(view.media.serve("../../project.godot").is_empty())
 	for key in ["title.ttf","body.ttf"]:
 		var bytes: PackedByteArray = view.media.serve(key)[0]
 		assert(bytes.size() > 1024 and bytes.slice(0,4) == PackedByteArray([0,1,0,0]))
+	# The page on the home screen of the same phone has no cookie, only its key.
+	var key := server._key
+	var again := pair.replace("X-Ticket: " + pair.get_slice("X-Ticket: ", 1), "X-Ticket: " + key)
+	var cookie := server._cookie
+	assert(key.length() == 32 and again.ends_with(key))
+	assert(_response(server, again).begins_with("HTTP/1.1 200") and server._cookie == cookie)
+	assert(_response(server, "GET /?k=%s HTTP/1.1\r\nHost: %s" % [key, server.authority]).begins_with("HTTP/1.1 200"))
+	assert(_response(server, "GET /icon.png HTTP/1.1\r\nHost: " + server.authority).begins_with("HTTP/1.1 200"))
 	server.stop()
 	assert(server._cookie.is_empty() and not server.listener.is_listening())
+	# The next start of the game: at the same place, and the key opens it without a new code.
+	var later := Server.new()
+	later.memory = server.memory
+	assert(later.knows_phone() and later.last_address() == "127.0.0.1")
+	assert(later.open("127.0.0.1", view.body, view.choose, view.media.serve))
+	var back := again.replace(origin, "http://" + later.authority).replace("Host: " + origin.trim_prefix("http://"), "Host: " + later.authority)
+	assert(_response(later, back.replace(key, key.reverse())).begins_with("HTTP/1.1 403"))
+	assert(_response(later, back).begins_with("HTTP/1.1 200") and later.ticket.is_empty())
+	# Pairing anew locks it out.
+	later.forget()
+	assert(later.open("127.0.0.1", view.body, view.choose, view.media.serve))
+	assert(not later.knows_phone() and _response(later, back).begins_with("HTTP/1.1 403"))
+	later.stop()
 
 
 func _response(server: Server, header: String) -> String:

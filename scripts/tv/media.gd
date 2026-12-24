@@ -50,7 +50,26 @@ func front(card: HeroCard) -> String:
 	return key
 
 
+## The game's logo on its dark blue, as the icon on a home screen.
+func _icon() -> Image:
+	var logo := (load(_fixed.logo) as Texture2D).get_image()
+	if logo.is_compressed():
+		logo.decompress()
+	logo.clear_mipmaps()
+	logo.convert(Image.FORMAT_RGBA8)
+	logo.resize(156, roundi(156.0 * logo.get_height() / logo.get_width()), Image.INTERPOLATE_LANCZOS)
+	var icon := Image.create(180, 180, false, Image.FORMAT_RGBA8)
+	icon.fill(Color("#07152a"))
+	icon.blend_rect(logo, Rect2i(Vector2i.ZERO, logo.get_size()), (icon.get_size() - logo.get_size()) / 2)
+	return icon
+
+
 func serve(key: String) -> Array:
+	if key == "icon":
+		if not _cache.has(key):
+			_cache[key] = [_icon().save_png_to_buffer(), "image/png"]
+			_bytes += _cache[key][0].size()
+		return _cache[key]
 	if key not in _fixed and key not in visible and key not in ["title.ttf","body.ttf"]:
 		return []
 	if _cache.has(key):

@@ -6,12 +6,19 @@
   <meta name="theme-color" content="#07172e">
   <meta name="referrer" content="same-origin">
   <title>Marvel United · TV-Modus</title>
+  <!-- From the home screen of an iPhone the page opens without the address bar. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Marvel United">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="icon" href="/icon.png">
   <link rel="stylesheet" href="/tv.css">
   <script defer src="/tv.js"></script>
 </head>
 <body>
   <main id="app"><div class="center"><h1>Verbinde mit dem PC …</h1></div></main>
   <div id="overlay" hidden></div>
+  <div id="install" hidden></div>
   <div id="status" role="status" hidden></div>
   <div id="notice" role="status" hidden></div>
   <noscript>Schalte JavaScript für den Handycontroller ein.</noscript>
