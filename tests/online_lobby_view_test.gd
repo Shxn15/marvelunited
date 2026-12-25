@@ -21,6 +21,8 @@ func _run() -> void:
 	WipSettings.use_defaults()
 	if FileAccess.file_exists(OnlineProfile.path):
 		DirAccess.remove_absolute(OnlineProfile.path)
+	# The place of an earlier version: its code cannot be read any more.
+	OnlineProfile.remember_place("1234-5678-90AB-CDEF", PackedByteArray())
 	change_scene_to_file("res://scenes/main.tscn")
 	await _frames(5)
 	session = current_scene._online
@@ -72,7 +74,7 @@ func _check_entrance() -> void:
 	var door: LobbyEntrance = lobby.entrance
 	assert(door.visible and not lobby.plan.visible and not lobby.go.visible and lobby.stage.pose == LobbyStage.Pose.ENTRANCE)
 	assert(not door.create.disabled and door.join.disabled and door._note.text == LobbyEntrance.HOW)
-	var code := InviteCode.write(["192.168.178.24"], 24816, 5)
+	var code := InviteCode.write(["192.168.178.24"], InviteCode.PORT, InviteCode.fresh_secret())
 	door.code.text = " " + code.to_lower().replace("-", " ")
 	door.code.text_changed.emit(door.code.text)
 	assert(not door.join.disabled and door._note.text == "CODE ERKANNT")
@@ -84,6 +86,10 @@ func _check_entrance() -> void:
 	assert(door._note.text == LobbyEntrance.PASTED and not door.cancel.visible)
 	door.join.pressed.emit()
 	assert(session.role == OnlineSession.Role.GUEST and not session.seated() and door.cancel.visible and door.join.disabled and door.create.disabled and not door.code.editable)
+	assert(door._note.text == "SUCHE DEN GASTGEBER …")
+	session._meeting.answered = true
+	lobby._show_way_in()
+	assert(door._note.text == "GASTGEBER GEFUNDEN, VERBINDE …")
 	door.cancel.pressed.emit()
 	assert(session.role == OnlineSession.Role.NONE and not door.cancel.visible and not door.join.disabled and door._trouble.text.is_empty())
 	session._part(OnlineSession.NOBODY)
@@ -102,6 +108,7 @@ func _check_list() -> void:
 	OnlineProfile.remember_hero("storm")
 	lobby.entrance.create.pressed.emit()
 	assert(session.name_of(1) == "Anna" and not lobby.entrance.visible and lobby._rail.get_node("Code") != null)
+	_check_reach()
 	await _frames(2)
 	# The hero of the last time is on show at once, but not taken.
 	var tray: ActorTray = lobby.tray
@@ -158,6 +165,26 @@ func _check_list() -> void:
 	assert(lobby.go.text == "PARTIE STARTEN" and lobby.go._under.text == "BEN WÄHLT NOCH")
 	other.pick("storm", true)
 	await _until(func() -> bool: return not lobby.go.disabled, "the friend to be ready")
+
+
+## How far the code reaches, beside it. Without a frame in between nobody goes to the internet.
+func _check_reach() -> void:
+	var before: String = lobby._reach.text
+	lobby._show_reach()
+	assert(lobby._reach.text == before and before.contains("NUR WER IHN HAT"))
+	Mailbox.ear = "ws://127.0.0.1:9/%s"
+	lobby._show_reach()
+	assert(lobby._reach.text == lobby.REACH[Rendezvous.Outlook.ASKING][0])
+	session._meeting._since -= Rendezvous.CLEAR
+	session._meeting._look_out()
+	lobby._show_reach()
+	assert(lobby._reach.text == lobby.REACH[Rendezvous.Outlook.NONE][0])
+	Mailbox.ear = ""
+	var copy: Button = lobby._rail.get_node("Code/Copy")
+	for words: Array in lobby.REACH.values():
+		lobby._reach.text = words[0]
+		lobby._reach.reset_size()
+		assert(lobby._reach.position.x + lobby._reach.size.x < copy.position.x, words[0])
 
 
 # ---------------------------------------------------------------- bots and the opponent

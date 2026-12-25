@@ -35,6 +35,7 @@ var _trouble: RichTextLabel
 ## Where the code came from (PASTED, KNOWN), "" once it was typed.
 var _source := ""
 var _busy := false
+var _progress := ""
 var _problem := ""
 
 
@@ -50,7 +51,7 @@ func _ready() -> void:
 	_build_name()
 	LobbyKit.centered(self, "KEINE ANMELDUNG  ·  NIEMAND FREMDES  ·  2 BIS 4 SPIELER", 1061, 728, 17, Kit.SOFT, 2)
 	var last := OnlineProfile.last_place()
-	if not last.code.is_empty():
+	if not InviteCode.read(last.code).is_empty():
 		put_code(last.code, KNOWN)
 	look_at_clipboard()
 	_look()
@@ -158,9 +159,10 @@ static func note_own(own: String) -> void:
 	_own_codes.append(InviteCode.plain(own))
 
 
-## `busy`: on the way into a lobby. `problem`: why it did not work the last time.
-func update(busy: bool, problem: String) -> void:
+## `busy`: on the way into a lobby, and how far. `problem`: why it did not work the last time.
+func update(busy: bool, problem: String, progress := "") -> void:
 	_busy = busy
+	_progress = progress
 	_problem = problem
 	_look()
 
@@ -176,7 +178,7 @@ func _look() -> void:
 	join.say(LobbyButton.Look.GOLD if good and not _busy else LobbyButton.Look.OFF, "VERBINDE …" if _busy else "BEITRETEN")
 	cancel.visible = _busy
 	_trouble.text = _problem
-	_note.text = _source if not _source.is_empty() else "CODE ERKANNT" if good else HOW
+	_note.text = _progress if _busy else _source if not _source.is_empty() else "CODE ERKANNT" if good else HOW
 	_note.add_theme_color_override("font_color", LobbyKit.GREEN if good else Kit.MUTED)
 	_note.reset_size()
 	_note.position = Vector2(CODE.get_center().x - _note.size.x * 0.5, CODE.position.y + 51)

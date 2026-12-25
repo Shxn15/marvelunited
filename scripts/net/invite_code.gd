@@ -1,9 +1,10 @@
 class_name InviteCode
 extends RefCounted
-## What a host gives to friends so that they find the lobby: the addresses of the computer, the
-## port and a password made for this one lobby. No server knows the codes, all of it is in the
-## text. Written in 32 signs that are hard to mix up, with a check at the end: a typing error is
-## noticed before anybody tries to connect.
+## What a host gives to friends so that they find the lobby: the addresses of the computer in its
+## own network, the port and a password made for this one lobby. No server knows the codes, all of
+## it is in the text. Written in 32 signs that are hard to mix up, with a check at the end: a typing
+## error is noticed before anybody tries to connect. From another home the password alone leads to
+## the lobby (Rendezvous); therefore it is long.
 ##
 ##   var text := InviteCode.write(["192.168.178.24"], 52431, InviteCode.fresh_secret())
 ##   var where := InviteCode.read(text)   # {"addresses", "port", "secret"}, {} if it is no code
@@ -12,9 +13,12 @@ const SIGNS := "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 ## Not among the signs, but easily typed for one of them.
 const ALIKE := {"O": "0", "I": "1", "L": "1"}
 ## A later kind of code gets another number, so that this version can tell it from a typing error.
-const FORMAT := 1
+const FORMAT := 2
 const MOST_ADDRESSES := 4
-const SECRET_BITS := 30
+## Bytes of the password.
+const SECRET := 8
+## Where a host listens, if nothing else does. This one needs no room in the code.
+const PORT := 24816
 ## Signs of the check at the end.
 const CHECK := 2
 const GROUP := 4
@@ -23,7 +27,7 @@ enum Net {HOME, OFFICE, ANY}
 
 
 ## "" when none of the addresses is an IPv4 address.
-static func write(addresses: Array, port: int, secret: int) -> String:
+static func write(addresses: Array, port: int, secret: PackedByteArray) -> String:
 	var known: Array = addresses.map(_octets).filter(func(part: Array) -> bool: return part.size() == 4).slice(0, MOST_ADDRESSES)
 	if known.is_empty():
 		return ""
@@ -36,8 +40,11 @@ static func write(addresses: Array, port: int, secret: int) -> String:
 		bits.put(net, 2)
 		for octet: int in part.slice(2 if net == Net.HOME else 1 if net == Net.OFFICE else 0):
 			bits.put(octet, 8)
-	bits.put(port, 16)
-	bits.put(secret, SECRET_BITS)
+	bits.put(int(port != PORT), 1)
+	if port != PORT:
+		bits.put(port, 16)
+	for byte in secret:
+		bits.put(byte, 8)
 	var signs := ""
 	while bits.left() > 0:
 		signs += SIGNS[bits.take(5)]
@@ -48,7 +55,7 @@ static func write(addresses: Array, port: int, secret: int) -> String:
 	return "-".join(groups)
 
 
-## {"addresses": ["192.168.178.24"], "port": 52431, "secret": 12345}; {} when it is no code.
+## {"addresses": ["192.168.178.24"], "port": 52431, "secret": eight bytes}; {} when it is no code.
 static func read(text: String) -> Dictionary:
 	var signs := plain(text)
 	if signs.length() <= CHECK or _check(signs.left(-CHECK)) != signs.right(CHECK):
@@ -64,8 +71,10 @@ static func read(text: String) -> Dictionary:
 		while part.size() < 4:
 			part.append(bits.take(8))
 		addresses.append(".".join(part.map(str)))
-	var port := bits.take(16)
-	var secret := bits.take(SECRET_BITS)
+	var port := bits.take(16) if bits.take(1) == 1 else PORT
+	var secret := PackedByteArray()
+	for i in SECRET:
+		secret.append(bits.take(8))
 	# What is left over only fills up the last sign.
 	if bits.left() < 0 or bits.left() >= 5 or port == 0:
 		return {}
@@ -84,13 +93,13 @@ static func plain(text: String) -> String:
 	return signs
 
 
-static func fresh_secret() -> int:
-	return Crypto.new().generate_random_bytes(4).decode_u32(0) & ((1 << SECRET_BITS) - 1)
+static func fresh_secret() -> PackedByteArray:
+	return Crypto.new().generate_random_bytes(SECRET)
 
 
 ## Shows that somebody knows the password without sending it: `question` is new every time.
-static func proof(secret: int, question: PackedByteArray) -> PackedByteArray:
-	return Crypto.new().hmac_digest(HashingContext.HASH_SHA256, str(secret).to_utf8_buffer(), question)
+static func proof(secret: PackedByteArray, question: PackedByteArray) -> PackedByteArray:
+	return Crypto.new().hmac_digest(HashingContext.HASH_SHA256, secret, question)
 
 
 ## The number that the signs make, modulo a prime: one wrong sign or two neighbours that changed

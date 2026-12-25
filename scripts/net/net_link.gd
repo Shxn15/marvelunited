@@ -1,7 +1,8 @@
 class_name NetLink
 extends RefCounted
 ## The wire of an online match (ENet, UDP). The host listens on one port; a guest knocks at all
-## addresses of a code at once and keeps the first that answers. What goes over it are messages:
+## addresses of a code at once and keeps the first that answers. In different homes the routers
+## stand in between: there both sides meet() (Rendezvous). What goes over the wire are messages:
 ## arrays of plain data whose first entry says what they are. Each arrives, in the order they were
 ## sent. Who may say what is up to OnlineSession.
 
@@ -9,13 +10,16 @@ signal opened(peer: int)
 signal received(peer: int, message: Array)
 ## `for_good`: the other side has hung up. Otherwise the line went dead, and it may be picked up again.
 signal closed(peer: int, for_good: bool)
-## Guest: nobody has answered at any of the addresses.
-signal unanswered
 
 ## A computer that builds its table answers nothing for seconds, so it takes this long (at least,
 ## at most; milliseconds) until a silent one is given up.
 static var patience := Vector2i(20000, 45000)
 const KNOCKING := 8000
+## So long two sides try to meet, and the pause between two greetings (milliseconds).
+const MEETING := 7000
+const MEET_AGAIN := 150
+## Means nothing: only the router is to see that somebody here wants to hear from there.
+const HELLO := [0x4D, 0x55]
 ## Nothing the game sends comes near this many bytes.
 const LARGEST := 1 << 20
 ## More than ever come in: a guest knocks at every address of a code at once.
@@ -25,8 +29,11 @@ const BYE := 1
 ## Round trips (milliseconds) up to which a line is as good as 4, 3 and 2.
 const QUALITY := [60, 120, 250]
 
-## One for the host; a guest has one for every address until somebody answers.
+## One for the host, and one more for every guest from another home; a guest has one for every
+## address until somebody answers.
 var _wires: Array[ENetConnection] = []
+## Wire of a meeting -> {"ways", "until", "next"}
+var _meetings := {}
 var _peers := {}
 ## Peer -> when it last said something (milliseconds).
 var _heard := {}
@@ -64,6 +71,20 @@ func knock(addresses: Array, at_port: int) -> void:
 	_give_up = Time.get_ticks_msec() + KNOCKING
 
 
+## With somebody in another home: a further wire at `own_port`, while the other side does the same.
+## `ways` lead to its socket: [address, port, …], the best first. Both sides go on sending to all of
+## them until something comes in, so that their routers take the knocking of the other side for an
+## answer. A wire can knock at one address only, the first.
+func meet(own_port: int, ways: Array) -> void:
+	var wire := ENetConnection.new()
+	if ways.is_empty() or wire.create_host_bound("*", own_port, MOST_PEERS, 1) != OK:
+		return
+	_wires.append(wire)
+	_meetings[wire] = {"ways": ways, "until": Time.get_ticks_msec() + MEETING, "next": 0}
+	_give_up = maxi(_give_up, _meetings[wire].until)
+	wire.connect_to_host(ways[0][0], ways[0][1], 1)
+
+
 func is_open() -> bool:
 	return not _wires.is_empty()
 
@@ -83,8 +104,27 @@ func poll() -> void:
 					_shut(wire, peer, event[2] == BYE)
 				_:
 					break
+	for wire: ENetConnection in _meetings.keys():
+		_go_on_meeting(wire, _meetings[wire])
 	if not _hosting and _peers.is_empty() and not _wires.is_empty() and Time.get_ticks_msec() > _give_up:
-		_fail()
+		close()
+
+
+## The wire goes when nobody has come, or when the other side has left.
+func _go_on_meeting(wire: ENetConnection, meeting: Dictionary) -> void:
+	var now := Time.get_ticks_msec()
+	if wire not in _wires:
+		_meetings.erase(wire)
+	elif wire.get_peers().any(func(peer: ENetPacketPeer) -> bool: return peer.get_state() == ENetPacketPeer.STATE_CONNECTED):
+		return
+	elif now > meeting.until:
+		_meetings.erase(wire)
+		_wires.erase(wire)
+		_cut(wire)
+	elif now >= meeting.next:
+		meeting.next = now + MEET_AGAIN
+		for way: Array in meeting.ways:
+			wire.socket_send(way[0], way[1], PackedByteArray(HELLO))
 
 
 func send(peer: int, message: Array) -> void:
@@ -96,6 +136,12 @@ func send(peer: int, message: Array) -> void:
 
 func peers() -> Array:
 	return _peers.keys()
+
+
+## Where `peer` is: at "home", or over the internet, "v4" or "v6".
+func whereabouts(peer: int) -> String:
+	var address: String = (_peers[peer] as ENetPacketPeer).get_remote_address() if _peers.has(peer) else ""
+	return "home" if ":" not in address and not RouterDoor.is_public(address) else "v6" if ":" in address else "v4"
 
 
 ## Milliseconds there and back, -1 for nobody.
@@ -124,6 +170,7 @@ func close() -> void:
 	for wire in _wires:
 		_cut(wire)
 	_wires.clear()
+	_meetings.clear()
 	_peers.clear()
 	_heard.clear()
 	_hosting = false
@@ -139,13 +186,19 @@ func _cut(wire: ENetConnection) -> void:
 
 
 func _open(wire: ENetConnection, peer: ENetPacketPeer) -> void:
-	peer.set_timeout(0, patience.x, patience.y)
 	if not _hosting:
 		# The others were ways to the same host.
+		if not _peers.is_empty():
+			peer.peer_disconnect_now(BYE)
+			return
 		for other in _wires:
 			if other != wire:
 				_cut(other)
 		_wires = [wire]
+		for other in wire.get_peers():
+			if other != peer:
+				other.peer_disconnect_now(BYE)
+	peer.set_timeout(0, patience.x, patience.y)
 	_peers[peer.get_instance_id()] = peer
 	_heard[peer.get_instance_id()] = Time.get_ticks_msec()
 	opened.emit(peer.get_instance_id())
@@ -162,14 +215,9 @@ func _take(peer: ENetPacketPeer) -> void:
 func _shut(wire: ENetConnection, peer: ENetPacketPeer, for_good: bool) -> void:
 	var known := _peers.erase(peer.get_instance_id())
 	_heard.erase(peer.get_instance_id())
-	if not _hosting:
+	if not _hosting and (known or not wire.get_peers().any(func(other: ENetPacketPeer) -> bool: return other != peer and other.is_active())):
 		_wires.erase(wire)
 	if known:
 		closed.emit(peer.get_instance_id(), for_good)
 	elif not _hosting and _wires.is_empty():
-		_fail()
-
-
-func _fail() -> void:
-	close()
-	unanswered.emit()
+		close()

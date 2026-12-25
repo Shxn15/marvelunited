@@ -38,7 +38,7 @@ func _check_code() -> void:
 		["192.168.1.1", "10.255.255.255", "1.2.3.4", "192.168.56.1"]]
 	for addresses: Array in some:
 		for again in 40:
-			var port := dice.randi_range(1, 65535)
+			var port := dice.randi_range(1, 65535) if again % 2 == 0 else InviteCode.PORT
 			var secret := InviteCode.fresh_secret()
 			var text := InviteCode.write(addresses, port, secret)
 			assert(InviteCode.read(text) == {"addresses": addresses, "port": port, "secret": secret}, text)
@@ -53,9 +53,10 @@ func _check_code() -> void:
 			if signs[at] != signs[at - 1]:
 				assert(InviteCode.read(signs.left(at - 1) + signs[at] + signs[at - 1] + signs.substr(at + 1)).is_empty(), text)
 			assert(InviteCode.read(signs.left(-1)).is_empty())
-	assert(InviteCode.write(["192.168.178.24"], 52431, 77).length() == 19, "four groups of four in a home network")
-	assert(InviteCode.write(["192.168.1.1"], 5, 1) != InviteCode.write(["192.168.1.1"], 5, 2))
-	assert(InviteCode.write([], 5, 1).is_empty() and InviteCode.write(["fe80::1", "Heimnetz"], 5, 1).is_empty())
+	var some_secret := InviteCode.fresh_secret()
+	assert(InviteCode.write(["192.168.178.24"], InviteCode.PORT, some_secret).length() == 24, "five groups of four in a home network")
+	assert(InviteCode.write(["192.168.1.1"], 5, some_secret) != InviteCode.write(["192.168.1.1"], 5, InviteCode.fresh_secret()))
+	assert(InviteCode.write([], 5, some_secret).is_empty() and InviteCode.write(["fe80::1", "Heimnetz"], 5, some_secret).is_empty())
 	for text: String in ["", "-", "ABC", "Hallo!", "U", "0000-0000-0000-0000"]:
 		assert(InviteCode.read(text).is_empty(), text)
 

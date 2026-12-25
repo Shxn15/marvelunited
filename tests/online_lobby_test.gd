@@ -71,7 +71,7 @@ func _check_door() -> void:
 	assert(late.me == 2 and host.name_of(2) == "Spieler 2")
 	# A code with another password, one with another port, none at all.
 	var where := InviteCode.read(host.code)
-	late.join(InviteCode.write(where.addresses, where.port, where.secret ^ 1), "Fremd")
+	late.join(InviteCode.write(where.addresses, where.port, InviteCode.fresh_secret()), "Fremd")
 	await _until(func() -> bool: return not late.problem.is_empty(), "the wrong password")
 	assert(late.problem.contains("gilt nicht mehr") and host.room.places.size() == 3)
 	late.join("ABCD-EFGH", "Fremd")
@@ -239,7 +239,12 @@ func _check_leaving() -> void:
 ## it is back the bot plays.
 func _check_dead_line() -> void:
 	NetLink.patience = Vector2i(400, 900)
+	# Not at the usual port: a test that runs at the same time may take it later on, and then the
+	# host of this one does not seem to be gone.
+	var usual := PacketPeerUDP.new()
+	usual.bind(InviteCode.PORT)
 	var seats: Array[Seat] = await _lobby(2)
+	usual.close()
 	var host := seats[0].session
 	for i in 3:
 		seats[i].session.pick(["storm", "gambit", "rogue"][i], true)

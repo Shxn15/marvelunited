@@ -4,8 +4,9 @@ extends Node
 ## friends join with the code it shows (InviteCode). Who sits there and with which hero is in the
 ## LobbyRoom; the host changes it and tells everybody. OnlineSession adds the match.
 ##
-## A guest whose line goes dead knocks again by itself. The pass it got with its place, or else its
-## name, brings it back there.
+## A guest looks for the host next door first, at the addresses in the code, and a moment later also
+## over the internet (Rendezvous). If its line goes dead, it knocks again by itself. The pass it got
+## with its place, or else its name, brings it back there.
 
 ## Places, plan, connection or lobby are not what they were.
 signal changed
@@ -15,18 +16,22 @@ signal told(text: String)
 enum Role {NONE, HOST, GUEST}
 
 const HOST := LobbyRoom.HOST
-## Where the host listens, if nothing else does.
-const PORT := 24816
 const NOBODY := "Unter diesem Code antwortet niemand. Ist die Lobby noch offen?"
+const OFFLINE := "In deinem Netz antwortet niemand, und übers Internet geht es gerade nicht."
+const BLOCKED := "Eure Router lassen keine direkte Verbindung zu. Lasst jemand anderen die Lobby öffnen."
 const OTHER_VERSION := "Ihr habt verschiedene Spielversionen. Alle brauchen dieselbe."
 const GONE := "Die Verbindung zum Gastgeber ist weg."
 const CLOSED := "Der Gastgeber hat die Lobby geschlossen."
 ## Milliseconds from the code to the place.
-const GETTING_IN := 12000
-## So long a guest knocks again after its line went dead: in the lobby and in a match. And the
-## pause between two times.
-const COMING_BACK := Vector2i(20000, 180000)
-const KNOCK_AGAIN := 1500
+const GETTING_IN := 40000
+## So long a guest knocks again after its line went dead: in the lobby and in a match.
+const COMING_BACK := Vector2i(40000, 180000)
+## The pause between two rounds of knocking, longer from one to the next up to the second; and how
+## long the host is looked for only next door.
+const KNOCK_AGAIN := Vector2i(1500, 15000)
+const NEXT_DOOR := 600
+## Rounds of a new guest, if the host is there but the routers stand in between.
+const MOST_ROUNDS := 2
 ## A sign of life goes out this often. After this long without one the line counts as silent.
 const BEAT := 1000
 const SILENT := 6000
@@ -44,14 +49,15 @@ var problem := ""
 var lost := false
 
 var _link := NetLink.new()
-var _secret := 0
+var _meeting := Rendezvous.new()
+var _secret := PackedByteArray()
 var _beat := 0
 ## Host: peer -> player; peer -> the question it has not answered yet; player -> pass.
 var _guests := {}
 var _questions := {}
 var _passes := {}
 ## Guest: the way to the host and the peer that is the host; its own name, pass and choice; when it
-## knocks again, and when it gives up.
+## knocks again, when it looks for the host over the internet, and when it gives up.
 var _way := {}
 var _host := 0
 var _name := ""
@@ -60,6 +66,9 @@ var _wish := ["", false]
 ## The host is on this computer: its port was taken here when this guest came in.
 var _next_door := false
 var _knock_at := 0
+var _visit_at := 0
+var _rounds := 0
+var _in_round := false
 var _give_up := 0
 
 
@@ -67,7 +76,7 @@ func _init() -> void:
 	_link.opened.connect(_on_opened)
 	_link.received.connect(_on_received)
 	_link.closed.connect(_on_closed)
-	_link.unanswered.connect(_on_unanswered)
+	_meeting.ready_to_meet.connect(_link.meet)
 
 
 func _process(_delta: float) -> void:
@@ -75,19 +84,58 @@ func _process(_delta: float) -> void:
 		_link.poll()
 	if role == Role.NONE:
 		return
+	_meeting.poll()
 	var now := Time.get_ticks_msec()
 	if role == Role.GUEST and (me == 0 or lost):
-		if now > _give_up:
-			_part(GONE if lost else NOBODY)
-		elif lost and not _link.is_open() and now > _knock_at:
-			_link.knock(_way.addresses, _way.port)
-	if now >= _beat:
+		_look_for_host(now)
+	if role != Role.NONE and now >= _beat:
 		_beat = now + BEAT
 		_send_signs()
 
 
+## Guest: one round after the other, until somebody answers. If the host has not said a word in the
+## first one, it is not there.
+func _look_for_host(now: int) -> void:
+	if now > _give_up:
+		_part(_why_not())
+	elif _visit_at > 0:
+		if now >= _visit_at:
+			_visit_at = 0
+			if _host == 0 and _may_go_out():
+				_meeting.visit(_secret)
+	elif _link.is_open() or _meeting.is_busy():
+		return
+	elif _in_round:
+		_in_round = false
+		if lost:
+			_knock_at = now + clampi(KNOCK_AGAIN.x * _rounds * _rounds, KNOCK_AGAIN.x, KNOCK_AGAIN.y)
+		elif not _meeting.answered or _rounds >= MOST_ROUNDS:
+			_part(_why_not())
+	elif now >= _knock_at:
+		_in_round = true
+		_rounds += 1
+		_host = 0
+		_visit_at = now + NEXT_DOOR
+		_link.knock(_way.addresses, _way.port)
+
+
+## A second window of this computer finds its host here or nowhere.
+func _may_go_out() -> bool:
+	return Rendezvous.exists() and not SecondWindow.is_this()
+
+
+## Guest: how far it is on its way into the lobby.
+func progress() -> String:
+	return "SUCHE DEN GASTGEBER …" if not _meeting.answered else "GASTGEBER GEFUNDEN, VERBINDE …" if _rounds < MOST_ROUNDS else "NOCH EIN VERSUCH AUF ANDEREM WEG …"
+
+
+func _why_not() -> String:
+	return GONE if lost else BLOCKED if _meeting.answered else OFFLINE if _may_go_out() and not _meeting.is_online() else NOBODY
+
+
 func _exit_tree() -> void:
 	_link.close()
+	_meeting.stop()
 
 
 # ---------------------------------------------------------------- what the match adds
@@ -121,7 +169,7 @@ func _end_match() -> void:
 ## Opens a lobby of one's own; `code` then leads here.
 func open_lobby(who: String, addresses: Array) -> bool:
 	leave()
-	if _link.host(PORT if NetLink.is_free(PORT) else 0) != OK:
+	if _link.host(InviteCode.PORT if NetLink.is_free(InviteCode.PORT) else 0) != OK:
 		problem = "Es lässt sich keine Lobby öffnen."
 		changed.emit()
 		return false
@@ -129,6 +177,7 @@ func open_lobby(who: String, addresses: Array) -> bool:
 	me = HOST
 	_secret = InviteCode.fresh_secret()
 	code = InviteCode.write(addresses, _link.port(), _secret)
+	_meeting.wait(_secret)
 	room.sit_down(who)
 	changed.emit()
 	return true
@@ -148,9 +197,18 @@ func join(text: String, who: String, first_try: Array = [], old_pass := PackedBy
 	_pass = old_pass
 	_secret = where.secret
 	_way = {"addresses": first_try + where.addresses, "port": where.port}
-	_give_up = Time.get_ticks_msec() + GETTING_IN
-	_link.knock(_way.addresses, _way.port)
+	_look_again(0, GETTING_IN)
 	changed.emit()
+
+
+## Guest: a new row of rounds, the first after `pause`.
+func _look_again(pause: int, patience: int) -> void:
+	_host = 0
+	_rounds = 0
+	_in_round = false
+	_knock_at = Time.get_ticks_msec() + pause
+	_visit_at = 0
+	_give_up = Time.get_ticks_msec() + patience
 
 
 ## In a lobby, and not only on the way there.
@@ -171,6 +229,11 @@ func orphaned() -> bool:
 
 func name_of(player: int) -> String:
 	return room.of(player).get("name", "Spieler %d" % player)
+
+
+## Host: whether friends from other homes find this lobby.
+func outlook() -> Rendezvous.Outlook:
+	return _meeting.outlook()
 
 
 ## For OnlineProfile: with it a game that was closed comes back to its place. Empty for the host.
@@ -226,6 +289,7 @@ func leave() -> void:
 
 
 func _clear() -> void:
+	_meeting.stop()
 	role = Role.NONE
 	me = 0
 	code = ""
@@ -280,6 +344,7 @@ func _send_all(message: Array) -> void:
 
 
 func _on_opened(peer: int) -> void:
+	_meeting.note_down("a line stands, %s" % _link.whereabouts(peer))
 	if role == Role.HOST:
 		_questions[peer] = Crypto.new().generate_random_bytes(16)
 		_link.send(peer, ["hello", OnlineMessages.VERSION, _questions[peer]])
@@ -355,6 +420,7 @@ func _as_guest(peer: int, message: Array) -> void:
 			_pass = message[2]
 			_next_door = not NetLink.is_free(_way.port)
 			lost = false
+			_meeting.stop()
 			if not _wish[0].is_empty():
 				pick(_wish[0], _wish[1])
 		"places":
@@ -367,13 +433,6 @@ func _as_guest(peer: int, message: Array) -> void:
 			_on_match_message(peer, message)
 
 
-func _on_unanswered() -> void:
-	if lost:
-		_knock_at = Time.get_ticks_msec() + KNOCK_AGAIN
-	else:
-		_part(NOBODY)
-
-
 func _on_closed(peer: int, for_good: bool) -> void:
 	if role == Role.GUEST:
 		if for_good or not seated():
@@ -381,9 +440,8 @@ func _on_closed(peer: int, for_good: bool) -> void:
 			return
 		if not lost:
 			lost = true
-			_give_up = Time.get_ticks_msec() + (COMING_BACK.y if in_match() else COMING_BACK.x)
+			_look_again(KNOCK_AGAIN.x, COMING_BACK.y if in_match() else COMING_BACK.x)
 			changed.emit()
-		_knock_at = Time.get_ticks_msec() + KNOCK_AGAIN
 		return
 	_questions.erase(peer)
 	if not _guests.has(peer):

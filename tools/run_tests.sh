@@ -71,6 +71,7 @@ declare -A MARKERS=(
   [menu_screens_test]=MENU_SCREENS_OK
   [mission_effects_test]=MISSION_EFFECTS_OK
   [new_heroes_test]=NEW_HEROES_TEST_OK
+  [online_internet_test]=ONLINE_INTERNET_OK
   [online_lobby_test]=ONLINE_LOBBY_OK
   [online_lobby_view_test]=ONLINE_LOBBY_VIEW_OK
   [online_match_test]=ONLINE_MATCH_OK

@@ -13,6 +13,12 @@ const Challenges := preload("res://scripts/view/menu/challenge_screen.gd")
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 const ALONE := ["127.0.0.1"]
 const PAGE := preload("res://assets/gui/glass/page.png")
+## Beside the code: how far it reaches (Rendezvous.Outlook).
+const REACH := {
+	Rendezvous.Outlook.ASKING: ["PRÜFE DAS INTERNET …", Kit.MUTED],
+	Rendezvous.Outlook.GOOD: ["GILT AUCH ÜBERS INTERNET", LobbyKit.GREEN],
+	Rendezvous.Outlook.HARD: ["ÜBERS INTERNET NICHT FÜR JEDEN", LobbyKit.GOLD],
+	Rendezvous.Outlook.NONE: ["GILT GERADE NUR BEI DIR ZU HAUSE", LobbyKit.GOLD]}
 ## Whom the list is open for, besides the ids of places.
 const NOBODY := 0
 const FOE := -1
@@ -31,6 +37,7 @@ var _canvas: Control
 var _rail := Control.new()
 var _rail_glass: GlassPane
 var _line: Label
+var _reach: Label
 var _keys := Control.new()
 var _figures: Array[Button] = []
 ## The list is open for this place, or FOE.
@@ -188,7 +195,8 @@ func _build_rail() -> void:
 func _show_code(middle: Control) -> void:
 	var words := Kit.lettering(middle, _session.code, Vector2(568, 35), 33, Kit.PAPER, 2, 420.0)
 	Kit.lettering(middle, "CODE", Vector2(569, 14), 17, LobbyKit.GOLD, 1)
-	Kit.lettering(middle, "NUR WER IHN HAT, KOMMT HEREIN", Vector2(623, 16), 13, Kit.MUTED, 1)
+	_reach = Kit.lettering(middle, "NUR WER IHN HAT, KOMMT HEREIN", Vector2(623, 16), 13, Kit.MUTED, 1)
+	_reach.name = "Reach"
 	var end := words.position.x + words.size.x + 24.0
 	var copy := LobbyKit.key(middle, "KOPIEREN", Rect2(end, 25, 126, 40), 18, PAGE, LobbyKit.GOLD)
 	copy.name = "Copy"
@@ -202,6 +210,21 @@ func _show_code(middle: Control) -> void:
 		split.default_color = Color(0.55, 0.80, 1.0, 0.28)
 		split.points = PackedVector2Array([Vector2(x + 8, 16), Vector2(x - 8, 73)])
 		middle.add_child(split)
+
+
+func _show_way_in() -> void:
+	entrance.update(_session.role == OnlineSession.Role.GUEST, _session.problem, _session.progress())
+
+
+## For the host: whether friends from other homes get in with this code.
+func _show_reach() -> void:
+	if not _inside or not Rendezvous.exists():
+		return
+	var words: Array = REACH[_session.outlook()]
+	if _reach.text != words[0]:
+		_reach.text = words[0]
+		_reach.add_theme_color_override("font_color", words[1])
+		_reach.reset_size()
 
 
 ## From the entrance into the lobby, or back.
@@ -226,7 +249,7 @@ func refresh() -> void:
 		stage.take_pose(LobbyStage.Pose.ROOM if _inside else LobbyStage.Pose.ENTRANCE)
 		if _inside:
 			_settle()
-	entrance.update(_session.role == OnlineSession.Role.GUEST, _session.problem)
+	_show_way_in()
 	if _inside:
 		_refresh_room()
 	_show_parts()
@@ -326,10 +349,15 @@ func _process(delta: float) -> void:
 	if stage.moving():
 		_follow()
 	_plan_in -= delta
-	if _plan_in <= 0.0 and _hosts() and not _starting:
+	if _plan_in > 0.0 or _starting:
+		return
+	_plan_in = 0.3
+	if _hosts():
 		# The settings are changed in windows of their own.
-		_plan_in = 0.3
 		_session.show_plan(LobbyPlan.of(_selection))
+		_show_reach()
+	elif not _inside and _session.role == OnlineSession.Role.GUEST:
+		_show_way_in()
 
 
 # ---------------------------------------------------------------- the list

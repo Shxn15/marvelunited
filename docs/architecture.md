@@ -52,9 +52,14 @@ scripts/core/            rules engine, no rendering
   turn_undo.gd           WIP: undo inside the own turn, stopped by new information
   state_snapshot.gd      WIP: in-place copy and restore of the match state, for undo
   match_stats.gd         WIP: damage and K.O. per hero for the end-of-match summary
-scripts/net/             online matches between friends, without any server (see below)
-  invite_code.gd         the code of a lobby: addresses, port and password in 16 to 30 signs
+scripts/net/             online matches between friends, without a server of ours (see below)
+  invite_code.gd         the code of a lobby: addresses, port and password in 20 signs or a few more
   net_link.gd            the wire (ENet, UDP): host, guests, messages in order, signs of life
+  rendezvous.gd          how computers in different homes find each other; it uses the next four
+  stun.gd                how a socket of this computer looks from outside, asked at public servers
+  mailbox.gd             a public place (ntfy.sh) where both sides leave each other a note
+  sealed.gd              these notes, which only somebody with the password of the lobby can read
+  router_door.gd         asks the own router for an open port (UPnP) where nothing else helps
   online_messages.gd     what the computers say to each other, and the version they have to share
   lobby_room.gd          the four places of a lobby: who, which hero, ready, bot, away
   lobby_connection.gd    the lobby over the wire: who gets in, who comes back to which place
@@ -190,9 +195,9 @@ calls `resume_presentation()`.
 
 ## Online matches
 
-One computer is the host; up to three friends join with its code (`InviteCode`). There is no
-server and no list of lobbies. `OnlineSession` lives below `ReleaseSession`, so the lobby stays
-when the scene starts over.
+One computer is the host; up to three friends join with its code (`InviteCode`), at home or over
+the internet. There is no server of ours and no list of lobbies. `OnlineSession` lives below
+`ReleaseSession`, so the lobby stays when the scene starts over.
 
 - Every screen plays the whole match on a table of its own, from the same scenario and seed.
   Only decisions go over the wire: the entries of the journal, and `{"undo": true}`.
@@ -217,7 +222,7 @@ when the scene starts over.
 ### Leaving and coming back
 
 - Whoever leaves a match or loses the line keeps the place (`away`), and the bot at the host's
-  table plays the hero. A dead line is picked up again by itself (`LobbyConnection.lost`): 20
+  table plays the hero. A dead line is picked up again by itself (`LobbyConnection.lost`): 40
   seconds long in the lobby, three minutes in a match. Meanwhile the own table is locked.
 - The same code leads back in the middle of a match: to the old place with the pass that came
   with it (`OnlineProfile`) or with the same name, otherwise to a place whose player is gone or to
@@ -229,7 +234,58 @@ when the scene starts over.
   six seconds without a word count as silence, and at the host the bars at the name are gone.
 - If the host leaves the match, it ends for everybody and the lobby stays. If the host is gone,
   every guest can go on alone.
-- Not there yet: a way through the internet, and saving an online match.
+- Not there yet: saving an online match.
+
+### Over the internet
+
+A router lets in only answers to what somebody inside has sent, and outside its computers have
+another address. So both sides find out how they look from there, tell each other, and then send at
+the same time: each router takes the packets of the other side for answers. From then on the line
+goes straight from one computer to the other (`Rendezvous`, `NetLink.meet`).
+
+1. As long as a lobby is open, its host listens at a mailbox (`Mailbox`: ntfy.sh). The name of the
+   place comes from the password of the code.
+2. A guest knocks at the addresses in the code first (`LobbyConnection.NEXT_DOOR`). If nobody
+   answers there at once, it asks public servers how a fresh socket looks from outside (`Stun`:
+   Cloudflare and Google, sipgate if both are silent) and leaves the answer at the mailbox.
+3. The host asks the same for a socket of its own, made for this guest, and answers.
+4. Both open an ENet wire at the port of that socket, greet all ways of the other side and knock at
+   the best: inside the same home (a firewall there may have kept the first knocking out), at an
+   open door, over IPv6 or IPv4. A second try takes another way (`Rendezvous.in_order`), first of
+   all one through a program like Tailscale if both have it.
+
+- What goes to the mailbox is `Sealed` with the password of the code. Whoever runs the mailbox
+  sees the name of the place, the size of the notes and the internet address of who leaves them;
+  the servers of `Stun` see that address too. Names, heroes and moves never go there. Nothing of
+  this happens before somebody opens a lobby or joins one.
+- Some routers use another port for every partner (`Stun.fickle`). The other side still gets
+  through if it has an easy router and opens a door in it (`RouterDoor`, UPnP), or if both have
+  IPv6. If neither helps, the guest reads `LobbyConnection.BLOCKED`: somebody else should open the
+  lobby. There is no detour through a server.
+- Beside its code the host reads how far it reaches (`Rendezvous.outlook`), and a guest reads how
+  far it is on its way (`LobbyConnection.progress`). The log file of the game says more in the
+  lines that begin with `Online`, without addresses: what is seen from outside, the ways of every
+  try, and when a line stands.
+- Tests and other scripted runs never go out (`Mailbox.ear` is empty, `RouterDoor.allowed` is
+  false), and neither does a second window. `tests/online_internet_test.gd` brings its own mailbox
+  and its own servers.
+
+Measured on 2026-12-25 on one Linux machine: three homes as network namespaces with nftables as
+routers, coturn and an ntfy server of its own, without any delay between them. In the real internet
+the distances come on top.
+
+| Host and guest | In the lobby after |
+| --- | --- |
+| ordinary routers | 0.8 to 0.9 s |
+| the same home, both firewalls let in only answers | 0.9 s |
+| one difficult router, a door at the other side | 1.9 s |
+| one difficult router, a door only there | 17.6 s (second try) |
+| two difficult routers with IPv6 (emulated machine, the meeting alone) | 0.5 s after the guest asked |
+| one difficult router, no door, but a tunnel like that of Tailscale | 16.5 s (second try) |
+| one difficult and one ordinary router, no door | not at all, message after 23 s |
+| a router that lets no UDP out | not at all, message after 24 s |
+
+Not measured: real routers, the real services, and Windows.
 
 ## Where new content goes
 
@@ -406,6 +462,7 @@ them from the loaded font, so they come from the fallback.
 | `tests/bot_mind_test.gd` | the bot's decision for a running match: always allowed, in every mode, and the live match stays as it is |
 | `tests/online_rules_test.gd` | the invite code, matches against every villain over a real connection, a table that went wrong |
 | `tests/online_lobby_test.gd` | who gets into a lobby, heroes and bots, leaving and coming back during a match, watching, dead lines |
+| `tests/online_internet_test.gd` | the way over the internet with a mailbox and address servers of its own: sealed notes, a guest from another home, a match, a dead line and the way back, what a guest reads when it does not work |
 | `tests/online_lobby_view_test.gd` | the lobby on the screen: entrance, list, two who want the same hero, bots, opponent, rules, the large button |
 | `tests/online_table_test.gd` | the table of the host in a match with a friend: set up anew in the villain's turn, news and menu when the friend leaves and comes back |
 | `tests/online_match_test.gd` | two real games: lobby, a whole match with mouse and playback, a dead line, restart, back to the lobby, the second window |
