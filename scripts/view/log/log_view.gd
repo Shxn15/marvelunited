@@ -62,6 +62,12 @@ func present(game: GameController) -> void:
 		_shown[i] = [stamp, block]
 		_list.add_child(block)
 		_list.move_child(block, _place(i))
+	_settle()
+
+
+## All turns stand in the list.
+func _settle() -> void:
+	pass
 
 
 ## The controls stand newest first.

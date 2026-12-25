@@ -75,11 +75,14 @@ func _init() -> void:
 	WipSettings.set_enabled(WipSettings.PLAN_SLAM,false)
 	assert(not session._thrown(villain_line))
 	WipSettings.use_defaults()
-	var preview := TableStyle.readable_tooltip("Eine längere deutsche Kartenbeschreibung muss korrekt umgebrochen werden.")
-	var preview_label := preview.get_child(0) as Label
-	assert(preview_label.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART)
-	assert(preview_label.custom_minimum_size.x == 354)
-	preview.free()
+	# Long texts wrap, in the glass of the HUD a little narrower than in the old frame.
+	for glass: bool in [false, true]:
+		WipSettings.set_enabled(WipSettings.GLASS_HUD, glass)
+		var preview := TableStyle.readable_tooltip("Eine längere deutsche Kartenbeschreibung muss korrekt umgebrochen werden.")
+		var preview_label := preview.get_child(0) as Label
+		assert(preview_label.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART)
+		assert(preview_label.custom_minimum_size.x == (320 if glass else 354))
+		preview.free()
 	assert(session._punches.size() == 3)
 	for clip in session._punches:
 		assert(clip is AudioStreamMP3 and clip.get_length() > 0.0)

@@ -118,7 +118,14 @@ scripts/view/            presentation: board, HUD, menus, animations
   glass/                 WIP: windows of frosted glass: glass_kit.gd (window, heading strips, lettering),
                          location_glass.gd (the window of a place; location_inspector.gd is the older
                          one), float_tokens.gd (pieces of the table floating in a window), end_secrets.gd
-                         (whose end-of-turn effect is still unknown), unlock_note.gd (tells it at the place)
+                         (whose end-of-turn effect is still unknown), unlock_note.gd (tells it at the place).
+                         threat_glass.gd (window of a threat; threat_preview.gd is the older one).
+                         GLASS_HUD: bar_glass.gd (look of the StorylineBar, which keeps nodes and logic),
+                         villain_glass.gd (window below the villain; faces in data/villain_faces.json),
+                         dock_glass.gd (look of the ActionDock), end_glass.gd (end of turn, undo),
+                         log_glass.gd (the log, with the pieces from token_prints.gd), glass_pane.gd and
+                         glass_key.gd (plate and quiet button, both without a look at the table behind).
+                         SOLID_DECKS: deck_piles.gd paints the stacks of the DeckTray from card_solid.gd
   choice/                WIP: questions answered with a click on the thing itself: choice_map.gd (which
                          answer is where, or which picture, in words), table_pick.gd (arrows, mouse),
                          choice_tray.gd (portraits and symbols above the hand), choice_stage.gd (the

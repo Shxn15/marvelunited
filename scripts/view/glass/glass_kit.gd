@@ -49,6 +49,10 @@ static func lettering(parent: Control, text: String, at: Vector2, fs: int, color
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)
 	label.reset_size()
+	if not label.is_inside_tree():
+		# Only the tree gives a label its real size.
+		var used := label.get_theme_font_size("font_size")
+		label.size = Vector2(ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, used).x), font.get_height(used))
 	label.position = at + Vector2(0, (font.get_height(fs) - label.size.y) * 0.5)
 	return label
 

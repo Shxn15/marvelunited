@@ -15,6 +15,8 @@ func run() -> void:
 	await _start()
 	hud.banner.finish()
 	await process_frame
+	# LogGlass has its own test (glass_hud_test); here the list with whole sentences.
+	WipSettings.set_enabled(WipSettings.GLASS_HUD, false)
 	await _check_view()
 	await _stop()
 	print("MATCH_LOG_OK")

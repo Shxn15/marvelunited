@@ -23,11 +23,15 @@ func _fit_chrome() -> void:
 
 func _align_end_actions() -> void:
 	var margin := 137 if hero_decks.expanded else 70
+	_end_actions.offset_left = -228 if WipSettings.enabled(WipSettings.GLASS_HUD) else -213
 	_end_actions.position.y = _root.size.y - margin - _end_actions.size.y
 
 
 func _end_button(action: Dictionary) -> void:
 	var local: bool = action.use_location
+	if WipSettings.enabled(WipSettings.GLASS_HUD):
+		_glass_end_button(action, local)
+		return
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(185,52 if local else 47)
 	HudSkin.button(btn,"btn_paper" if local else "btn_primary",15 if local else 19,HudSkin.INK if local else HudSkin.PAPER)
@@ -45,22 +49,40 @@ func _end_button(action: Dictionary) -> void:
 	end_bubble.resume(btn, action, game)
 
 
+func _glass_end_button(action: Dictionary, local: bool) -> void:
+	var btn: EndGlass
+	if local:
+		var loc: LocationState = game.locations[game.active_hero().location]
+		btn = EndGlass.place(str(LocationView.FREE_TEXT.get(loc.id,"Ortsaktion")).to_upper())
+		btn.tooltip_text = loc.end_of_turn_text
+	else:
+		btn = EndGlass.turn(TargetHints.unused(game), _end_actions.get_child_count() > 0)
+	TapFeel.give(btn, Vector2(-9, 0), 1.35)
+	btn.pressed.connect(_end_turn.bind(action, btn))
+	_end_actions.add_child(btn)
+	end_bubble.resume(btn, action, game)
+
+
 ## WIP undo: above the end buttons while this turn has something to take back.
 func _undo_button() -> void:
 	if not WipSettings.enabled(WipSettings.UNDO) or game.undo_stack.is_empty():
 		return
-	var btn := Button.new()
-	btn.name = "UndoButton"
-	btn.text = "RÜCKGÄNGIG"
-	btn.custom_minimum_size = Vector2(185,40)
-	HudSkin.button(btn,"btn_paper",16,HudSkin.INK)
 	var reason := TurnUndo.blocked_reason(game)
+	var glass := WipSettings.enabled(WipSettings.GLASS_HUD)
+	var btn: Button = EndGlass.back(reason.is_empty()) if glass else Button.new()
+	btn.name = "UndoButton"
+	if not glass:
+		btn.text = "RÜCKGÄNGIG"
+		btn.custom_minimum_size = Vector2(185,40)
+		HudSkin.button(btn,"btn_paper",16,HudSkin.INK)
 	btn.disabled = not reason.is_empty()
 	btn.tooltip_text = "Letzte Aktion zurücknehmen (Strg+Z)" if reason.is_empty() else "Rückgängig nicht mehr möglich: " + reason
 	TapFeel.give(btn, Vector2(-7, 0))
 	btn.pressed.connect(undo_last)
 	_end_actions.add_child(btn)
 	_end_actions.move_child(btn,0)
+	if glass:
+		(btn as EndGlass).stand_beside(_end_actions)
 
 
 func undo_last() -> void:
@@ -356,7 +378,10 @@ func _refresh_actions_and_hand() -> void:
 				var swap := Button.new()
 				swap.name = "ExchangeLocation"
 				swap.custom_minimum_size = Vector2(185,47)
-				HudSkin.button(swap, "btn_paper", 16, HudSkin.INK)
+				if WipSettings.enabled(WipSettings.GLASS_HUD):
+					GlassKey.dress(swap, 20)
+				else:
+					HudSkin.button(swap, "btn_paper", 16, HudSkin.INK)
 				swap.text = "ORT AUSTAUSCHEN"
 				swap.tooltip_text = game.locations[a.index].end_of_turn_text
 				TapFeel.give(swap, Vector2(-7, 0))
@@ -514,19 +539,9 @@ func show_threat(i: int) -> void:
 	_hover_index = i
 	_hover_is_threat = true
 	_tooltip.hide()
-	_threat_preview_title.text = t.name
-	var art: Texture2D = null
-	if not t.art.is_empty() and ResourceLoader.exists(t.art):
-		art = load(t.art) as Texture2D
-	_threat_preview_art.texture = art
-	_threat_preview_art.visible = art != null
-	_threat_preview_details.text = "%s: %s\n%s" % [t.trigger_text(), t.text, t.progress_text()]
-	var explained := preload("res://scripts/view/glossary.gd").lines(t.text, 2)
-	if not explained.is_empty():
-		_threat_preview_details.text += "\n\n" + explained
+	_threat_preview.present(t)
 	if not _threat_preview.visible:
-		_threat_preview.pivot_offset = Vector2(_threat_preview.size.x, 0)
-		preload("res://scripts/view/match_ui.gd").reveal(_threat_preview)
+		_threat_preview.open()
 	# Shrink to the new text (a shorter threat follows a longer one).
 	_threat_preview.offset_bottom = _threat_preview.offset_top
 	_threat_preview.reset_size()
@@ -549,4 +564,3 @@ func hide_location(i: int) -> void:
 		_hover_is_threat = false
 		_tooltip.visible = false
 		_threat_preview.hide()
-		_threat_preview_art.texture = null

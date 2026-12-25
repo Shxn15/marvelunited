@@ -19,12 +19,19 @@ class Entry extends RefCounted:
 	var tone := ""
 	## Symbols of a played card, shown as pictures behind the text.
 	var symbols: Array[String] = []
+	## How many of them, at the end, come from the card before.
+	var shared := 0
+	## The same in a few words, without the actor, and where ("" with a text that stands alone).
+	var brief := ""
+	var where := ""
+	## What the played card or plan brings, for one line per turn: symbol or token -> amount.
+	var gives := {}
 	var kind := ""
 	var place := ""
 	var amount := 1
 
 	func stamp() -> String:
-		return "%s|%s|%s|%s" % [icon, text, tone, ",".join(symbols)]
+		return "%s|%s|%s|%s|%s" % [icon, text, tone, ",".join(symbols), shared]
 
 
 class Section extends RefCounted:
@@ -99,6 +106,7 @@ static func _read(section: Section, text: String) -> void:
 		entry.icon = "masterplan"
 		var nameless := m.get_string(2).begins_with("Masterplan ") or m.get_string(2) == m.get_string(1)
 		entry.text = "%s spielt %s." % [m.get_string(1), "eine Masterplankarte" if nameless else "„%s“" % m.get_string(2)]
+		entry.brief = "Spielt einen Masterplan" if nameless else "Spielt [b]„%s“[/b]" % m.get_string(2)
 		section.entries.append(entry)
 		return
 	m = _match("^(SIEG|NIEDERLAGE|WERTUNG):? (.*)$", text)
@@ -159,9 +167,13 @@ static func _sentence(entry: Entry, text: String) -> void:
 		var plain := SYMBOLS.keys().any(func(word: String) -> bool: return m.get_string(2) == word) or " + " in m.get_string(2)
 		entry.text = "%s spielt %s." % [m.get_string(1), "eine Karte" if plain else "„%s“" % m.get_string(2)]
 		for list: String in [m.get_string(3), m.get_string(5)]:
+			entry.shared = 0
 			for word in list.split(" + "):
 				if SYMBOLS.has(word):
 					entry.symbols.append(SYMBOLS[word])
+					entry.shared += 1
+		for symbol in entry.symbols.slice(0, entry.symbols.size() - entry.shared):
+			entry.gives[symbol] = int(entry.gives.get(symbol, 0)) + 1
 		return
 	m = _match("^BAM! auf Bedrohung \"(.+)\" \\((.+)\\)\\.$", text)
 	if m != null:
@@ -191,6 +203,7 @@ static func _sentence(entry: Entry, text: String) -> void:
 	if m != null:
 		entry.icon = "move"
 		entry.text = "%s geht nach %s." % [m.get_string(1), m.get_string(2)]
+		entry.brief = "Geht nach [b]%s[/b]" % m.get_string(2)
 		return
 	m = _match("^(.+) erleidet (\\d+) Schaden(?: \\((\\d+)/(\\d+)\\))?\\.$", text)
 	if m != null:
@@ -235,6 +248,26 @@ static func _count(section: Section, last: Entry, kind: String, place: String, a
 		entry.tone = tone
 		section.entries.append(entry)
 	entry.text = wording.call(entry.amount)
+	entry.brief = brief_of(kind, entry.amount)
+	entry.where = place if not entry.brief.is_empty() else ""
+	if kind.begins_with("add "):
+		entry.gives = {{"Handlanger": Sym.THUG, "Zivilist": Sym.CIVILIAN, "Doombot": Sym.DOOMBOT}[kind.get_slice(" ", 1)]: entry.amount}
+
+
+static func brief_of(kind: String, amount: int) -> String:
+	var who := kind.get_slice(" ", 1)
+	match kind.get_slice(" ", 0):
+		"beat":
+			return "[b]%d %s[/b] besiegt" % [amount, _plural(who, amount)]
+		"rescue":
+			return "[b]%d %s[/b] gerettet" % [amount, _plural("Zivilist", amount)]
+		"add":
+			return "[b]%d %s[/b] %s" % [amount, _plural(who, amount), "erscheint" if amount == 1 else "erscheinen"]
+	return ""
+
+
+static func _plural(who: String, n: int) -> String:
+	return who if n == 1 else {"Zivilist": "Zivilisten", "Doombot": "Doombots"}.get(who, who)
 
 
 ## "zwei Zivilisten"; `whom` for the one something is done to ("einen Zivilisten").
