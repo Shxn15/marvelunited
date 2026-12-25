@@ -171,11 +171,13 @@ func _card(page: Control, file: String, box: Rect2) -> void:
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
 
+## Hiding it moves the mouse onto something else, and that may close it once more.
 func _close() -> void:
 	if is_instance_valid(reader):
-		reader.hide()
-		reader.queue_free()
+		var old := reader
 		reader = null
+		old.hide()
+		old.queue_free()
 
 
 func _input(event: InputEvent) -> void:

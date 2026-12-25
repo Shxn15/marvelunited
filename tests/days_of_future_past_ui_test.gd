@@ -81,7 +81,11 @@ func _run() -> void:
 	assert(tracker.reader == null)
 	tracker.read.pressed.emit()
 	assert(tracker.reader.visible)
+	# What is below the mouse then may close it once more.
+	tracker.reader.hidden.connect(tracker._close)
+	var closed: Control = tracker.reader
 	tracker._close()
+	assert(tracker.reader == null and closed.is_queued_for_deletion())
 	Engine.time_scale = 15
 	g.paced = true
 	var events := []
