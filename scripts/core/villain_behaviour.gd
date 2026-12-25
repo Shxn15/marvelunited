@@ -200,8 +200,8 @@ func after_hero_turn(_g: GameController, _hero: HeroState) -> void:
 	pass
 
 
-## Checked whenever the rule queue pauses: a Villainous Plot without a track ends the
-## match here (call g._lose).
+## Checked after every step with something to see and before every decision: a Villainous Plot
+## without a track ends the match here (call g._lose).
 func check_plot(_g: GameController) -> void:
 	pass
 

@@ -306,7 +306,7 @@ static func _villain_spawn(g: GameController, card: MasterPlanCard) -> void:
 			steps.append(_place_at.bind(g, g.locations[placement.location], placement, overflowed))
 		else:
 			steps.append(g.place_token.bind(placement.location, placement.token, placement.key, overflowed))
-	if g.paced and not steps.is_empty() and not g.villain.behaviour.changes_ring():
+	if not steps.is_empty() and not g.villain.behaviour.changes_ring():
 		g._collecting_placements = true
 		steps.append(g._publish_placements)
 	g._add_steps(steps)

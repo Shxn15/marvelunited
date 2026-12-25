@@ -148,10 +148,11 @@ func abandon() -> void:
 
 
 func cue(event: Dictionary) -> void:
+	if _collecting_placements:
+		_placement_cues.append(event)
+		return
+	_shown = true
 	if paced and not presentation.get_connections().is_empty():
-		if _collecting_placements:
-			_placement_cues.append(event)
-			return
 		flow_open = ActionFlow.runs_along(self, event)
 		waiting = not flow_open
 		presentation.emit(event)
@@ -189,7 +190,9 @@ func process() -> void:
 		return
 	_processing = true
 	while not waiting and not game_over and pending.is_empty():
-		if not _queue.is_empty():
+		if _shown:
+			_check_plot()
+		elif not _queue.is_empty():
 			var step: Callable = _queue.pop_front()
 			_exec_step(step)
 		elif phase in [Phase.HERO_PLAY, Phase.HERO_ACTIONS] and active_hero().ko:
@@ -201,10 +204,17 @@ func process() -> void:
 			break
 	if _collecting_placements and (game_over or not pending.is_empty()):
 		_publish_placements()
-	if not game_over and villain != null and not training_mode():
-		villain.behaviour.check_plot(self)
+	_check_plot()
 	_processing = false
 	changed.emit()
+
+
+## After every step with something to see, whether this table has a view that shows it or not:
+## a match ends at the same moment in a replay, in a save and on every screen.
+func _check_plot() -> void:
+	_shown = false
+	if not game_over and villain != null and not training_mode():
+		villain.behaviour.check_plot(self)
 
 
 func queue_effects(list: Array, ctx: Dictionary) -> void:
