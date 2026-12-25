@@ -64,7 +64,23 @@ static func make(id: String, portrait: Texture2D, color: Color, enemy: bool) -> 
 	return stand
 
 
-func _build(id: String, portrait: Texture2D, kind: String) -> void:
+## The foot and the frame alone, with `bay` in the frame: a place where nobody stands yet.
+static func empty(color: Color, bay: Material) -> HoloStand:
+	var stand := HoloStand.new()
+	stand.name = "EmptyStand"
+	stand._color = color
+	stand._add_part(stand._frame("hero"), "Portrait", FigureCut.sheet(_opening(), Rect2(0, 0, 1, 1)), bay)
+	stand._relight()
+	stand.set_process(false)
+	return stand
+
+
+## The plane of the frame, in which the figure stands.
+func bezel() -> Node3D:
+	return _turn.get_node("Bezel")
+
+
+func _frame(kind: String) -> Node3D:
 	var metal := _paint(METAL)
 	metal.set_shader_parameter("metal", _sheet(load(DIR + "stand_%s_metal.png" % kind)))
 	metal.set_shader_parameter("masks", _sheet(load(DIR + "stand_%s_masks.png" % kind)))
@@ -78,14 +94,23 @@ func _build(id: String, portrait: Texture2D, kind: String) -> void:
 	frame.position = FOOT
 	frame.rotation_degrees.x = LEAN
 	_turn.add_child(frame)
+	return frame
+
+
+static func _opening() -> PackedVector2Array:
+	var opening := PackedVector2Array(OPENING)
+	for i in range(OPENING.size() - 1, -1, -1):
+		opening.append(OPENING[i] * Vector2(-1, 1))
+	return opening
+
+
+func _build(id: String, portrait: Texture2D, kind: String) -> void:
+	var frame := _frame(kind)
 	# Pictures of another shape lose their edges, more of them below than above the head.
 	var ratio := FigureCut.ASPECT / portrait.get_size().aspect()
 	var part := Vector2(minf(1.0, ratio), minf(1.0, 1.0 / ratio))
 	var crop := Rect2((Vector2.ONE - part) * Vector2(0.5, 0.18), part)
 	var art := _with_mipmaps(portrait)
-	var opening := PackedVector2Array(OPENING)
-	for i in range(OPENING.size() - 1, -1, -1):
-		opening.append(OPENING[i] * Vector2(-1, 1))
 	var cut_out := ResourceLoader.exists(mask_path(id))
 	if not cut_out:
 		var share := (WHOLE_TOP - FigureCut.LOW) / FigureCut.HEIGHT
@@ -93,7 +118,7 @@ func _build(id: String, portrait: Texture2D, kind: String) -> void:
 	var picture := _paint(PICTURE)
 	picture.set_shader_parameter("art", art)
 	picture.set_shader_parameter("shade", 0.7 if cut_out else 1.0)
-	solid.append(_add_part(frame, "Portrait", FigureCut.sheet(opening, crop), picture))
+	solid.append(_add_part(frame, "Portrait", FigureCut.sheet(_opening(), crop), picture))
 	if not cut_out:
 		return
 	var wide := FigureCut.HALF + HEADROOM

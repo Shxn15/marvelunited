@@ -1,9 +1,10 @@
 extends SceneTree
 ## An online match between two real games: this process is the host, a second one is started as its
-## guest with the same script. Both go through the menus, play a match on their real tables with
-## the real playback and the mouse, take actions back, cannot act for each other, repair a table
-## that went wrong, start again and end in the lobby. The button "ZWEITES FENSTER ÖFFNEN" starts a game that
-## comes in by itself and leaves with the lobby.
+## guest with the same script. Both go through the lobby, choose their heroes there and take a bot
+## along. They play a match on their real tables with the real playback and the mouse, take actions
+## back, cannot act for each other, repair a table that went wrong, lose the line and find back,
+## start again and end in the lobby. The button "ZWEITES FENSTER" starts a game that comes in by
+## itself and leaves with the lobby.
 ## godot --headless --path . --script res://tests/online_match_test.gd
 
 const Bot := preload("res://tests/bot.gd")
@@ -15,6 +16,8 @@ var dice := RandomNumberGenerator.new()
 var decided := 0
 var taken_back := 0
 var clicked := 0
+## News from the session.
+var told: Array = []
 
 
 func _initialize() -> void:
@@ -24,12 +27,14 @@ func _initialize() -> void:
 func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	WipSettings.use_defaults()
+	NetLink.patience = Vector2i(5000, 9000)
 	Engine.time_scale = 20.0
 	guest = SecondWindow.is_this()
 	dice.seed = 11 if guest else 7
 	change_scene_to_file("res://scenes/main.tscn")
 	await _frames(5)
 	session = _main()._online
+	session.told.connect(func(text: String) -> void: told.append(text))
 	if guest:
 		await _as_guest()
 	else:
@@ -82,7 +87,7 @@ func _play(done: Callable, what: String, seconds := 100.0) -> void:
 		if not table._asked() or hud.laying_out or is_instance_valid(_main().playback.opening):
 			continue
 		if g.locked():
-			if not locked_seen and table.at_rest() and g.phase == GameController.Phase.HERO_ACTIONS and g.pending.is_empty():
+			if not locked_seen and not g.bot_decides() and not session.stalled() and table.at_rest() and g.phase == GameController.Phase.HERO_ACTIONS and g.pending.is_empty():
 				var seen := table._played
 				await _frames(2)
 				if is_instance_valid(table) and table._played == seen and session.course.size() == seen:
@@ -159,8 +164,9 @@ func _click(at: Vector2) -> void:
 func _check_locked(table: OnlineTable) -> void:
 	var g: GameController = table._game
 	var hud: Hud = table._hud
-	var who := "FENSTER 2" if not guest else "ANNA"
-	assert(g.away_player().to_upper() == who and hud.dock._state.text == who + " SPIELT", hud.dock._state.text)
+	var who := g.away_player().to_upper()
+	assert(who == "FENSTER 2" if not guest else who in ["ANNA", "BOT"])
+	assert(hud.dock._state.text == who + " SPIELT", hud.dock._state.text)
 	assert(table.note._turn.visible and table.note._turn.text == who + " IST DRAN", table.note._turn.text)
 	assert(hud._end_actions.get_child_count() == 0 and not hud.bot_switch.visible)
 	var before := MatchReferee.mark(g)
@@ -171,9 +177,14 @@ func _check_locked(table: OnlineTable) -> void:
 
 
 func _seats_are(table: OnlineTable) -> void:
-	assert(session.seats == {0: 1, 1: 2, 2: 1})
-	assert(table._game.away_heroes == ({0: "Anna", 2: "Anna"} if guest else {1: "Fenster 2"}))
+	assert(session.seats == {0: 1, 1: 2, 2: 1} and session.bots == [2])
+	assert(table._game.scenario.heroes == TEAM and table._game.scenario.villain == "loki")
+	assert(table._game.away_heroes == ({0: "Anna", 2: "Bot"} if guest else {1: "Fenster 2"}) and table._game.bot_heroes == ([] if guest else [2]))
 	assert(table._game.away_questions == ("Anna" if guest else "") and table._game.undo_enabled)
+	# Also a table that was set up in the middle of a turn can take it back.
+	var journal: Array = table._game.journal
+	var done := journal.slice(TurnUndo.open_turn(journal)).filter(func(entry: Dictionary) -> bool: return entry.has("action"))
+	assert(table._game.undo_stack.size() == done.size(), "%d of %d can be taken back" % [table._game.undo_stack.size(), done.size()])
 
 
 ## To the last blow, the same on both sides. The host does not wait for the guest with the next match.
@@ -198,44 +209,46 @@ func _as_host() -> void:
 	menu.open_online()
 	var lobby := _lobby()
 	await _check_second_window(lobby)
-	lobby.player_name.text = "Anna"
-	lobby.open_lobby()
+	lobby.entrance.player_name.text = "Anna"
+	lobby.entrance.create.pressed.emit()
 	assert(session.role == OnlineSession.Role.HOST and not InviteCode.read(session.code).is_empty())
+	await _frames(2)
+	assert(lobby.tray.visible and not session.room.of(1).ready)
+	_choose(lobby, TEAM[0])
+	assert(not lobby.tray.visible and lobby.go.text == "WARTE AUF FREUNDE" and lobby.go.disabled)
 	var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
 		"--script", "res://tests/online_match_test.gd", "--", SecondWindow.CODE + session.code])
-	await _until(func() -> bool: return session.players.size() == 2, "the guest")
-	assert(session.players[1].name == SecondWindow.title())
-	# The way of every match: heroes, villain, off.
-	var go: Button = lobby._room.get_node("Go")
-	assert(not go.disabled)
-	go.pressed.emit()
-	await _frames(20)
-	var s: Node = _main()._selection
-	s._set_count(3)
-	for id: String in TEAM:
-		if id not in s._selected:
-			s._toggle(id)
-	assert(s._selected == TEAM, str(s._selected))
-	s._show_foe_page()
-	s._choose_villain("ultron")
-	s._launch()
+	await _until(func() -> bool: return session.room.people().size() == 2, "the guest")
+	assert(session.room.of(2).name == SecondWindow.title() and lobby.go.disabled)
+	# A bot with a hero of one's choice, and another opponent.
+	(lobby.plates[2].get_node("Bot") as Button).pressed.emit()
+	await _frames(2)
+	(lobby.plates[2].get_node("Change") as Button).pressed.emit()
+	_choose(lobby, TEAM[2])
+	(lobby.plan.get_node("ChangeFoe") as Button).pressed.emit()
+	_choose(lobby, "loki")
+	await _until(func() -> bool: return session.room.team() == TEAM and not lobby.go.disabled, "the hero of the guest")
+	assert(lobby.go.text == "PARTIE STARTEN" and lobby.stage._foe == "loki")
+	await _wait_for_sign("the guest to look at its lobby")
+	lobby.go.pressed.emit()
 	await _whole_match()
 	# Again, from the end screen. The guest's next match comes by itself.
 	var number := session._number
 	_main().hud._overlay.next_button.pressed.emit()
 	await _until(func() -> bool: return session._number == number + 1 and _table() != null and _table()._played == 0, "the next match")
-	await _play(func() -> bool: return session.course.size() >= 12 and _table()._played >= 12, "the second match")
-	await _check_pause(["Weiterspielen", "Neustarten", "Einstellungen", "Regelbuch", "TvModus", "Hauptmenue"])
+	await _play(func() -> bool: return "Fenster 2 ist wieder da." in told and session.course.size() >= 12 and _table()._played >= 12, "the second match")
+	await _check_pause(["Weiterspielen", "Codekopieren", "Neustarten", "Einstellungen", "Regelbuch", "TvModus", "Hauptmenue"])
 	assert(not _main()._save_game().ok)
 	# The host leaves the match; the lobby stays, and with it the guest.
 	_main().hud.menu_requested.emit()
 	await _until(func() -> bool: return _lobby() != null, "the lobby")
-	assert(not session.in_match() and session.players.size() == 2)
-	# Time for the guest to come back to it.
-	await _until(func() -> bool: return FileAccess.file_exists(_sign()), "the guest in the lobby")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(_sign()))
-	_lobby()._middle.get_node("Leave").pressed.emit()
-	assert(session.role == OnlineSession.Role.NONE)
+	assert(not session.in_match() and session.room.people().size() == 2 and session.room.team() == TEAM and not _lobby().tray.visible)
+	await _wait_for_sign("the guest in the lobby")
+	# With a friend inside it asks first.
+	(_lobby()._keys.get_node("Back") as Button).pressed.emit()
+	assert(session.role == OnlineSession.Role.HOST and _lobby().has_node("MenuConfirm"))
+	session.leave()
+	assert(session.role == OnlineSession.Role.NONE and _lobby().entrance.visible)
 	await _until(func() -> bool: return not OS.is_process_running(pid), "the guest to close")
 	assert(OS.get_process_exit_code(pid) == 0)
 	Engine.time_scale = 1.0
@@ -243,17 +256,36 @@ func _as_host() -> void:
 	quit(0)
 
 
-## Left by the guest when it is back in the lobby.
+## From the open list, as with the mouse.
+func _choose(lobby: Control, id: String) -> void:
+	assert(lobby.tray.visible)
+	lobby.tray._choose(id)
+	assert(lobby.tray.current == id and not lobby.tray.about.button.disabled)
+	lobby.tray.about.button.pressed.emit()
+
+
+## A file by which the guest tells the host that it has seen enough of the lobby.
 func _sign() -> String:
 	return "user://online_match_test_%s.txt" % (SecondWindow.code() if guest else session.code)
 
 
+func _give_sign() -> void:
+	FileAccess.open(_sign(), FileAccess.WRITE).store_string("da")
+
+
+func _wait_for_sign(what: String) -> void:
+	await _until(func() -> bool: return FileAccess.file_exists(_sign()), what)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_sign()))
+
+
 func _check_second_window(lobby: Control) -> void:
 	lobby.open_lobby()
-	(lobby._middle.get_node("SecondWindow") as Button).pressed.emit()
-	await _until(func() -> bool: return session.players.size() == 2, "the second window")
-	assert(session.players[1].name == SecondWindow.title())
+	(lobby._keys.get_node("SecondWindow") as Button).pressed.emit()
+	await _until(func() -> bool: return session.room.people().size() == 2, "the second window")
+	assert(session.room.of(2).name == SecondWindow.title() and SecondWindow.started.size() == 1)
+	# Even at the very moment in which the other one comes in.
 	session.leave()
+	await _until(func() -> bool: return not OS.is_process_running(SecondWindow.started[0]), "the second window to close")
 
 
 func _check_pause(entries: Array) -> void:
@@ -262,15 +294,24 @@ func _check_pause(entries: Array) -> void:
 	var found: Array = menu._entries.filter(func(node: Control) -> bool: return node is Button).map(func(node: Control) -> String: return str(node.name))
 	assert(found == entries, str(found))
 	await _frames(2)
-	menu.close()
+	# The host may have ended the match by now, and with it the menu.
+	if is_instance_valid(menu):
+		menu.close()
 
 
 # ---------------------------------------------------------------- guest
 
 func _as_guest() -> void:
 	# main.gd has knocked with the code of the command line and opened the lobby.
-	await _until(func() -> bool: return session.seated() and session.players.size() == 2, "the seat")
-	assert(_lobby() != null and session.name_of(1) == "Anna" and AudioServer.is_bus_mute(0))
+	await _until(func() -> bool: return session.seated() and session.room.places.size() >= 2 and _lobby() != null and _lobby().tray.visible, "the seat")
+	assert(session.name_of(1) == "Anna" and AudioServer.is_bus_mute(0))
+	# The hero of the host is gone already.
+	_lobby().tray._choose(TEAM[0])
+	assert(_lobby().tray.about.button.disabled and session.room.taker(TEAM[0]).name == "Anna")
+	_choose(_lobby(), TEAM[1])
+	await _until(func() -> bool: return session.room.of(session.me).ready, "the own hero")
+	assert(not _lobby().tray.visible and _lobby().go.text == "WARTE AUF ANNA" and _lobby()._keys.get_node_or_null("SecondWindow") == null)
+	_give_sign()
 	await _whole_match()
 	# Until then the next one is up to the host.
 	var overlay: Control = _main().hud._overlay
@@ -278,20 +319,46 @@ func _as_guest() -> void:
 	await process_frame
 	assert(overlay.next_button.disabled and overlay.next_button.text.contains("ANNA"), overlay.next_button.text)
 	await _until(func() -> bool: return session._number == 2 and _table() != null and not _table()._leaving and not _table()._game.game_over, "the next match")
-	await _play(func() -> bool: return _table()._played >= 5, "the start of the second match")
-	# A table that shows something else is set up anew, in the middle of the match.
+	await _play(func() -> bool: return _table()._played >= 5 and not _table()._game.locked() and _table()._asked() and _table()._ahead.is_empty() \
+		and not _table()._game.undo_stack.is_empty(), "the start of the second match")
+	# A table that shows something else is set up anew, in the middle of one's own turn.
 	var old := _table().get_instance_id()
 	_table()._game.rng.state += 1
 	_table()._compared = -1
 	await _until(func() -> bool: return session._repairs == 1, "the mistake to be noticed")
 	await _until(func() -> bool: return _table() != null and _table().get_instance_id() != old and not session.calls(), "another table")
-	assert(session._repairs == 1 and _main().game.journal.size() > 0)
+	assert(session._repairs <= 1 and not _main().game.undo_stack.is_empty())
 	_seats_are(_table())
-	await _check_pause(["Weiterspielen", "Einstellungen", "Regelbuch", "TvModus", "Hauptmenue"])
+	await _lose_the_line()
+	await _check_pause(["Weiterspielen", "Codekopieren", "Einstellungen", "Regelbuch", "TvModus", "Hauptmenue"])
 	# The host ends it: back in the lobby.
 	await _play(func() -> bool: return _lobby() != null, "the second match")
-	assert(not session.in_match() and session.seated() and session._repairs <= 1)
-	FileAccess.open(_sign(), FileAccess.WRITE).store_string("da")
+	assert(not session.in_match() and session.seated() and session._repairs == 0)
+	_give_sign()
 	# It closes by itself with the lobby (SecondWindow).
 	await _frames(100000)
 	assert(false, "still open")
+
+
+## Not a word more, on neither side. The table is locked, the game knocks again by itself, and until
+## then the bot plays for it.
+func _lose_the_line() -> void:
+	await _play(func() -> bool: return _table() != null and _table()._played + session._from >= 7, "the match before the line goes dead")
+	var old := _table().get_instance_id()
+	for wire: ENetConnection in session._link._wires:
+		wire.destroy()
+	var peer: int = session._link._peers.keys()[0]
+	session._link._wires.clear()
+	session._link._peers.clear()
+	session._link.closed.emit(peer, false)
+	assert(session.lost and session.stalled() and session.in_match())
+	await _frames(2)
+	var table := _table()
+	assert(table._game.locked() and table.note._turn.visible and table.note._turn.text == "VERBINDE NEU …")
+	var before := table._game.journal.size()
+	for action: Dictionary in table._game.get_actions():
+		table._game.perform(action)
+	assert(table._game.journal.size() == before)
+	await _until(func() -> bool: return _table() != null and _table().get_instance_id() != old and not session.calls(), "the way back", 40.0)
+	assert(not session.lost and _main().game.journal.size() >= before)
+	_seats_are(_table())

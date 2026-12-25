@@ -7,6 +7,9 @@ extends RefCounted
 const CODE := "--beitreten="
 const NAME := "--fenster="
 
+## The processes started from this window.
+static var started: Array = []
+
 
 ## The code this window was opened with, "" for an ordinary start.
 static func code() -> String:
@@ -54,11 +57,15 @@ static func open(lobby: String, number: int, window: Window) -> bool:
 		var corner := Vector2i(usable.end.x - room.x, top) + Vector2i(-40, 40) * (number - 2)
 		arguments.append_array(["--windowed", "--resolution", "%dx%d" % [room.x, room.y], "--position", "%d,%d" % [corner.x, corner.y]])
 	arguments.append_array(["--", CODE + lobby, NAME + str(number)])
-	return OS.create_instance(arguments) > 0
+	var process := OS.create_instance(arguments)
+	if process > 0:
+		started.append(process)
+	return process > 0
 
 
 ## Right after its start: silent, named so that the windows can be told apart, and on its way into
-## the lobby. Once it was in, it closes when the lobby is gone.
+## the lobby. It closes together with the lobby, and also when the first window is gone without a
+## word, as after a stop in the editor. A line that went dead alone is no reason.
 static func settle_in(session: OnlineSession, window: Window) -> void:
 	AudioServer.set_bus_mute(0, true)
 	window.title = "Marvel United · " + title()
@@ -66,6 +73,13 @@ static func settle_in(session: OnlineSession, window: Window) -> void:
 	session.changed.connect(func() -> void:
 		if session.seated():
 			known.seated = true
-		elif known.seated:
+		elif session.problem == OnlineSession.CLOSED or (known.seated and session.problem in ["", OnlineSession.GONE]):
 			session.get_tree().quit())
+	var watch := Timer.new()
+	watch.ignore_time_scale = true
+	watch.timeout.connect(func() -> void:
+		if known.seated and session.orphaned():
+			session.get_tree().quit())
+	session.add_child(watch)
+	watch.start(1.0)
 	session.join(code(), title(), ["127.0.0.1"])

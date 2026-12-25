@@ -15,12 +15,7 @@ var _thrown: Array = []
 ## The villain's card goes from the deck to its place on the left, where the steps of the
 ## turn are shown on it.
 func _reveal(card: MasterPlanCard) -> void:
-	if not plan:
-		plan = MasterPlanView.new()
-		plan.held = held
-		hud._root.add_child(plan)
-		plan.position = Vector2(22,Hud.TOP_H+18)
-	plan.take(card,game.villain,hud.villain_deck)
+	_lay_out(card)
 	if WipSettings.enabled(WipSettings.PLAN_SLAM):
 		await _slam()
 		return
@@ -29,6 +24,16 @@ func _reveal(card: MasterPlanCard) -> void:
 	await _play(flip)
 	hud.story_bar.set_revealing(false)
 	await _delay(0.26)
+
+
+## The print on its place at the left, still to be turned over.
+func _lay_out(card: MasterPlanCard) -> void:
+	if not plan:
+		plan = MasterPlanView.new()
+		plan.held = held
+		hud._root.add_child(plan)
+		plan.position = Vector2(22,Hud.TOP_H+18)
+	plan.take(card,game.villain,hud.villain_deck)
 
 
 ## Thrown onto its place; the turn goes on shortly after the impact.

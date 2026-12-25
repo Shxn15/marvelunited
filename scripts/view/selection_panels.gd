@@ -162,6 +162,11 @@ func _open_location_pool() -> void:
 		_publish_location_previews()
 	_refresh_location_pool()
 	_location_dialog.popup_centered(Vector2i(1220, 650))
+	# Its text knows only now how wide it is; before that it made the window taller than the screen.
+	await get_tree().process_frame
+	if is_instance_valid(_location_dialog):
+		_location_dialog.reset_size()
+		_location_dialog.move_to_center()
 
 
 func _enable_all_locations() -> void:

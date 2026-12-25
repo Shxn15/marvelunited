@@ -5,6 +5,7 @@ extends GhostHand
 ## others decide is played here as soon as the table has shown what came before: pointed out for
 ## a moment, then done like a click. A table that lags behind leaves the pauses out. The marks of
 ## the host's referee tell whether this table still shows the same match; if not it is set up anew.
+## The table of the host also seats the bot, for heroes without a player.
 
 ## Who plays which hero is not what it was.
 signal seats_taken
@@ -34,6 +35,8 @@ var _wait := 0.0
 var _wrong := false
 ## The next match waits for this table.
 var _leaving := false
+## Nothing is heard from the host: nobody acts here, it would be lost.
+var _stalled := false
 
 
 func join(session: OnlineSession, game: GameController, hud: Hud, playback: BoardPlayback) -> void:
@@ -42,9 +45,8 @@ func join(session: OnlineSession, game: GameController, hud: Hud, playback: Boar
 	_session = session
 	_course = session.course
 	_start_mark = session.match_start.mark
-	note = OnlineNote.new(game)
+	note = OnlineNote.new(hud, session)
 	hud._root.add_child(note)
-	note.stand_at(hud._end_actions)
 	game.decided.connect(_on_decided)
 	session.seats_changed.connect(_take_seats)
 	session.told.connect(note.say)
@@ -52,6 +54,10 @@ func join(session: OnlineSession, game: GameController, hud: Hud, playback: Boar
 
 
 func _process(delta: float) -> void:
+	if _stalled != _session.stalled() and not (_wrong or _leaving or _game.game_over):
+		_stalled = not _stalled
+		_game.spectator = _stalled
+		seats_taken.emit()
 	if _wrong or not (_leaving or _session.in_match()):
 		return
 	if not _hud.exchange.moving():
@@ -154,6 +160,8 @@ func _compare() -> void:
 	_compared = _played
 	if MatchReferee.mark(_game) != (_course[_played - 1].mark if _played > 0 else _start_mark):
 		_go_wrong()
+	elif not _leaving:
+		_session.agree()
 
 
 func _go_wrong() -> void:
@@ -165,9 +173,7 @@ func _go_wrong() -> void:
 		# Nobody acts on it until the new one is there.
 		_game.spectator = true
 	else:
-		_session.leave_match(false)
-		_take_seats()
-		note.say("Eure Tische zeigen nicht mehr dasselbe. Habt ihr verschiedene Spielversionen? Du spielst allein weiter.")
+		_session.give_up()
 
 
 func _take_seats() -> void:
@@ -175,7 +181,9 @@ func _take_seats() -> void:
 	if _session.in_match():
 		for hero: int in _session.seats:
 			if _session.seats[hero] != _session.me:
-				away[hero] = _session.name_of(_session.seats[hero])
+				away[hero] = _session.player_of(hero)
 	_game.away_heroes = away
 	_game.away_questions = "" if not _session.in_match() or _session.me == OnlineSession.HOST else _session.name_of(OnlineSession.HOST)
+	if _session.role == OnlineSession.Role.HOST:
+		_hud.bot_switch.give(_session.bots.duplicate())
 	seats_taken.emit()

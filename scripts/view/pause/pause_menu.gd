@@ -54,6 +54,10 @@ func _build() -> void:
 	if _online().in_match():
 		# The match belongs to everybody: only the host may start it again.
 		items = items.filter(func(e: Array) -> bool: return e[0] != "SPEICHERN" and (e[0] != "NEU STARTEN" or _hosts()))
+		items.insert(1, ["CODE KOPIEREN", "Bringt Freunde an diesen Tisch, auch mitten in der Partie", "page", "", _copy_code])
+		if _hosts() and not SecondWindow.started.is_empty() and _lost_place() > 0:
+			items.insert(2, ["ZWEITES FENSTER", "Noch einmal öffnen, es kommt an seinen Platz zurück", "hero", "", _open_second])
+		items[-1][1] = "Partie für alle beenden, die Lobby bleibt offen" if _hosts() else "Partie verlassen, der Bot spielt für dich weiter"
 	elif game.tutorial_mode():
 		items = items.filter(func(e: Array) -> bool: return e[0] not in ["SPEICHERN", "NEU STARTEN"])
 	elif game.training_mode():
@@ -164,6 +168,26 @@ func _hosts() -> bool:
 	return _online().role == OnlineSession.Role.HOST
 
 
+func _copy_code() -> void:
+	DisplayServer.clipboard_set(_online().code)
+	toast("Code kopiert: %s" % _online().code)
+
+
+## A place whose player is gone, 0 for none.
+func _lost_place() -> int:
+	for place: Dictionary in _online().room.places:
+		if place.away:
+			return place.id
+	return 0
+
+
+func _open_second() -> void:
+	if SecondWindow.open(_online().code, _lost_place(), get_window()):
+		close()
+	else:
+		toast("Das zweite Fenster lässt sich nicht öffnen.", false)
+
+
 func _restart() -> void:
 	_ask("NEU STARTEN?", "Die Partie beginnt von vorn – mit demselben Team gegen denselben Schurken. Der aktuelle Fortschritt geht verloren.",
 		[["NEU STARTEN", "ruby", func() -> void: hud.restart_requested.emit()]])
@@ -172,7 +196,7 @@ func _restart() -> void:
 func _leave() -> void:
 	if _online().in_match():
 		_ask("ONLINE-PARTIE VERLASSEN?", "Die Partie endet dann für alle. Die Lobby bleibt offen." if _hosts() \
-			else "Du bist dann nicht mehr in der Lobby. %s spielt für dich weiter." % _online().name_of(OnlineSession.HOST),
+			else "Solange spielt der Bot für dich. Mit demselben Code kommst du an deinen Platz zurück.",
 			[["VERLASSEN", "ruby", func() -> void: hud.menu_requested.emit()]])
 		return
 	var options := [["OHNE SPEICHERN", "flat", func() -> void: hud.menu_requested.emit()]]

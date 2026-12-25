@@ -35,7 +35,8 @@ static func summary(settings: Dictionary) -> String:
 	return "%s   /   %s" % [Rules.TITLES[index], "Keine Zusatzregeln" if count == 0 else "%d Zusatzregel%s aktiv" % [count, "" if count == 1 else "n"]]
 
 
-func setup(settings: Dictionary, accept: Callable) -> void:
+## `friends`: for an online lobby, where nobody plays alone and the team is chosen elsewhere.
+func setup(settings: Dictionary, accept: Callable, friends := false) -> void:
 	name = "ChallengeScreen"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -52,9 +53,10 @@ func setup(settings: Dictionary, accept: Callable) -> void:
 		for j in 4:
 			Kit.box(card, Rect2(236 + 20*j, 30, 15, 18), Kit.GOLD if j <= i else Kit.EDGE, Color.TRANSPARENT, 2)
 	Kit.heading(_canvas, "02    ZUSATZREGELN   /   FREI KOMBINIERBAR", Vector2(76, 316), 850)
-	var w := (1448.0 - 13.0 * (MODULES.size() - 1)) / MODULES.size()
-	for i in MODULES.size():
-		var entry: Array = MODULES[i]
+	var modules := MODULES.filter(func(entry: Array) -> bool: return not (friends and entry[0] == "solo"))
+	var w := (1448.0 - 13.0 * (modules.size() - 1)) / modules.size()
+	for i in modules.size():
+		var entry: Array = modules[i]
 		var card := _card(entry[0], Rect2(74 + i * (w + 13), 359, w, 310), i + 4)
 		Kit.Draft.fit(Kit.label(card, "", Rect2(16, 20, w - 100, 25), 13, Kit.GOLD), entry[2], 13)
 		Kit.Draft.fit(Kit.label(card, "", Rect2(16, 46, w - 32, 46), 29, Kit.WHITE, Kit.Draft.title), entry[1], 29)
@@ -95,8 +97,11 @@ func setup(settings: Dictionary, accept: Callable) -> void:
 	Kit.button(_canvas, "ZURÜCKSETZEN", Rect2(276, 818, 220, 62), 20).pressed.connect(func():
 		_draft.clear()
 		_refresh())
-	Kit.button(_canvas, "ÜBERNEHMEN", Rect2(1016, 818, 220, 62), 21).pressed.connect(_apply.bind(false))
-	Kit.button(_canvas, "TEAM WÄHLEN", Rect2(1252, 818, 270, 62), 24, "gold").pressed.connect(_apply.bind(true))
+	if friends:
+		Kit.button(_canvas, "ÜBERNEHMEN", Rect2(1252, 818, 270, 62), 24, "gold").pressed.connect(_apply.bind(false))
+	else:
+		Kit.button(_canvas, "ÜBERNEHMEN", Rect2(1016, 818, 220, 62), 21).pressed.connect(_apply.bind(false))
+		Kit.button(_canvas, "TEAM WÄHLEN", Rect2(1252, 818, 270, 62), 24, "gold").pressed.connect(_apply.bind(true))
 	_refresh()
 
 

@@ -27,6 +27,18 @@ func on_turn(actor_id: String, _name: String) -> void:
 		_panel.hide()
 
 
+## For a table that is set up in the middle of the villain's turn (an online match, a recorded
+## one): his plan has been revealed already.
+func join_turn() -> void:
+	if not game.villain.resolving:
+		return
+	villain_turn = true
+	var at := game.storyline.rfind_custom(func(entry: Dictionary) -> bool: return entry.type == "villain" and not entry.get("facedown", false))
+	if at >= 0:
+		_lay_out(game.storyline[at].card)
+		plan.deal = 1.0
+
+
 func _input(event: InputEvent) -> void:
 	if finale and event is InputEventMouseButton and event.pressed:
 		skip_step()

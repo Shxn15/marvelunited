@@ -53,6 +53,12 @@ static func undo(g: GameController) -> bool:
 	return true
 
 
+## Where the turn that is still open begins in this journal. A table that is set up from it has to
+## have undo_enabled from there on, or it cannot take back what was done before.
+static func open_turn(journal: Array) -> int:
+	return journal.rfind_custom(func(entry: Dictionary) -> bool: return entry.get("action", {}).get("kind") == "end_turn") + 1
+
+
 ## Everything that would tell a player something new: deck contents and order, hidden
 ## threats, the revealed top plan and the random number generator.
 static func _seen(g: GameController) -> Dictionary:

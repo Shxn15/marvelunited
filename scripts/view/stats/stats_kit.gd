@@ -32,6 +32,7 @@ const TEXTURES := {
 	"life": "res://assets/gui/hud/life.png",
 	"lock": "res://assets/gui/hud/lock.png",
 	"check": "res://assets/textures/check.svg",
+	"page": "res://assets/gui/glass/page.png",
 }
 const TIERS := [Color("#5d7898"), Color("#d08a52"), Color("#c9d9ea"), Color("#ffd151")]
 const TIER_NAMES := ["Offen", "Bronze", "Silber", "Gold"]

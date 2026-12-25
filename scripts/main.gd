@@ -135,7 +135,11 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	game.presentation.connect(playback.enqueue)
 	if restore:
 		game.setup(db, int(saved.seed))
-		for entry in saved.journal:
+		# In an online match the others take back what they did in this turn, here too.
+		var open_turn: int = TurnUndo.open_turn(saved.journal) if not shared.is_empty() else saved.journal.size()
+		for i: int in saved.journal.size():
+			var entry: Dictionary = saved.journal[i]
+			game.undo_enabled = i >= open_turn
 			if entry.has("action"):
 				game.perform(entry.action)
 			elif entry.has("choice"):
@@ -181,7 +185,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
 		if not _online.in_match():
 			_session.clear_autosave()
-		if animate_turns and not game.played_by_bot() and not (game.prelude and game.prelude.finished) and not SecondWindow.is_this():
+		if animate_turns and not game.played_by_bot() and not (game.prelude and game.prelude.finished) and not SecondWindow.is_this() \
+				and not (_online.in_match() and _online.watches()):
 			MatchHistory.record(game,won))
 	board.setup(game)
 	hud.setup()
@@ -258,6 +263,8 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.wip_changed.connect(_on_wip_changed)
 	hud.tv_requested.connect(_tv.show_panel)
 	_tv.view.attach(null, hud, playback)
+	if restore:
+		playback.join_turn()
 	_refresh()
 	if hud.laying_out:
 		playback.opening = TableSetup.play(board, hud)

@@ -54,9 +54,13 @@ scripts/core/            rules engine, no rendering
   match_stats.gd         WIP: damage and K.O. per hero for the end-of-match summary
 scripts/net/             online matches between friends, without any server (see below)
   invite_code.gd         the code of a lobby: addresses, port and password in 16 to 30 signs
-  net_link.gd            the wire (ENet, UDP): host, guests, messages in order
-  online_session.gd      lobby, players, seats and the course of the match; outlasts the scenes
+  net_link.gd            the wire (ENet, UDP): host, guests, messages in order, signs of life
+  online_messages.gd     what the computers say to each other, and the version they have to share
+  lobby_room.gd          the four places of a lobby: who, which hero, ready, bot, away
+  lobby_connection.gd    the lobby over the wire: who gets in, who comes back to which place
+  online_session.gd      the match on top of it: seats, bots and the course; outlasts the scenes
   match_referee.gd       the host's table without a view, which makes every decision first
+  online_profile.gd      what this computer remembers: name, last hero, last place
   second_window.gd       starts the game a second time beside this window, to try it out alone
 scripts/view/            presentation: board, HUD, menus, animations
   hud.gd                 builds the HUD widgets, settings menus (extends hud_display.gd)
@@ -93,9 +97,13 @@ scripts/view/            presentation: board, HUD, menus, animations
   glossary.gd            explains the rule-book terms found in card, threat and location texts
   villain_markers.gd     tokens a villain's rules put on tiles and pawns (VillainBehaviour.board_markers)
   replay/                replay viewer: plays a recorded match (GameState.spectator locks input)
-  menu/online_lobby.gd   online lobby: open one, type in a code, who is there (provisional look)
-  online/                online_table.gd plays the decisions of the others on this table and passes on
-                         one's own; online_note.gd shows whose turn it is and news about the others
+  menu/online_lobby.gd   the online lobby; its parts are in online/: lobby_stage.gd (the holo table with
+                         four places and the opponent), lobby_entrance.gd (open one or type in a code),
+                         place_plate.gd (who sits there), actor_tray.gd with roster_tile.gd and
+                         actor_about.gd (the list of heroes or opponents), lobby_plan.gd (opponent and
+                         rules), lobby_button.gd, lobby_kit.gd (small parts in the glass look)
+  online/                in a match: online_table.gd plays the decisions of the others on this table and
+                         passes on one's own; online_note.gd shows whose turn it is and news about them
   ghost_hand.gd          a decision of somebody who does not sit here, shown and played like a click
                          (BotDriver, OnlineTable)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_actions.gd)
@@ -200,9 +208,28 @@ when the scene starts over.
   with another mark is set up anew from the journal, twice at most. So nothing in the rules may
   depend on time, on the view or on a setting: `tests/online_rules_test.gd` plays every villain
   on a silent and on an animated table and compares both after every decision.
-- A guest who leaves is replaced by the host. If the host is gone, everybody can go on alone.
-- For now the host chooses all heroes, and they are dealt out in turn. Not there yet: a way
-  through the internet, coming back after a lost connection, the bot as a substitute, saving.
+- An action made by a click has more in it than `get_actions()` offers (`action.slot = 2`), and
+  such a key is a `StringName`, not a `String`, also after the wire. Whoever checks what comes
+  over it has to accept both. `tests/online_match_test.gd` therefore plays with the mouse.
+- Before a match everybody has a place in the `LobbyRoom` and takes a hero there; the host may
+  give free places to bots. Without a hero nobody can start.
+
+### Leaving and coming back
+
+- Whoever leaves a match or loses the line keeps the place (`away`), and the bot at the host's
+  table plays the hero. A dead line is picked up again by itself (`LobbyConnection.lost`): 20
+  seconds long in the lobby, three minutes in a match. Meanwhile the own table is locked.
+- The same code leads back in the middle of a match: to the old place with the pass that came
+  with it (`OnlineProfile`) or with the same name, otherwise to a place whose player is gone or to
+  that of a bot. Whoever finds no hero free watches. The table is set up from the journal; from
+  the start of the open turn on it has to be able to take back what others did
+  (`TurnUndo.open_turn`), and in the villain's turn his plan lies there already
+  (`BoardPlayback.join_turn`). The menu of the match has the code to copy.
+- `NetLink` tells hanging up from a line that went dead. Everybody says "here" once a second;
+  six seconds without a word count as silence, and at the host the bars at the name are gone.
+- If the host leaves the match, it ends for everybody and the lobby stays. If the host is gone,
+  every guest can go on alone.
+- Not there yet: a way through the internet, and saving an online match.
 
 ## Where new content goes
 
@@ -377,8 +404,11 @@ them from the loaded font, so they come from the fallback.
 | `tests/repeat_match_test.gd` | three matches in a row in the real scene: object, resource and node counts do not grow |
 | `tests/planner_bot_test.gd` | the planning bot leaves the table untouched by its look-ahead and beats the simple bot on a fixed sample |
 | `tests/bot_mind_test.gd` | the bot's decision for a running match: always allowed, in every mode, and the live match stays as it is |
-| `tests/online_rules_test.gd` | the invite code, who gets into a lobby, matches against every villain over a real connection, a table that went wrong, players who leave |
-| `tests/online_match_test.gd` | two real games: menus, lobby, a whole match with the real playback, restart, back to the lobby, the second window |
+| `tests/online_rules_test.gd` | the invite code, matches against every villain over a real connection, a table that went wrong |
+| `tests/online_lobby_test.gd` | who gets into a lobby, heroes and bots, leaving and coming back during a match, watching, dead lines |
+| `tests/online_lobby_view_test.gd` | the lobby on the screen: entrance, list, two who want the same hero, bots, opponent, rules, the large button |
+| `tests/online_table_test.gd` | the table of the host in a match with a friend: set up anew in the villain's turn, news and menu when the friend leaves and comes back |
+| `tests/online_match_test.gd` | two real games: lobby, a whole match with mouse and playback, a dead line, restart, back to the lobby, the second window |
 | `tests/balance_report.gd` | not a test: win rates of both bots per villain and mode, recorded in `docs/balance.md` |
 | `tests/content_check_test.gd` | every data file: ids, card counts, symbols, art, ops, health, slots, maps, rule files listed |
 | `tests/hero_specials_test.gd` | every hero special against the text printed on its card |

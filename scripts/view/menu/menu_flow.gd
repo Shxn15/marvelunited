@@ -46,16 +46,10 @@ static func enter_mode(s: Node, mode: String, villain := "") -> void:
 				break
 	# S.H.I.E.L.D. solo (a challenge): one player, always three heroes.
 	var solo := SoloMode.chosen(s._db.scenario)
-	# In an online match everybody plays at least one hero.
-	var online := OnlineSession.of(s._session) if s._session != null else null
-	var players: int = online.players.size() if online != null and online.role == OnlineSession.Role.HOST else 0
 	for n in s._sizes:
-		s._sizes[n].disabled = n < players or (solo and n != SoloMode.HEROES)
+		s._sizes[n].disabled = solo and n != SoloMode.HEROES
 	if solo:
 		s._set_count(SoloMode.HEROES)
-	elif s._count < players:
-		s._sizes[players].button_pressed = true
-		s._set_count(players)
 	if not villain.is_empty() and s._db.villains.has(villain):
 		s._villain = villain
 		s._preview_id = villain
@@ -93,7 +87,7 @@ static func open_gauntlet(s: Node) -> void:
 	var screen: Control = preload("res://scripts/view/gauntlet_menu.gd").new()
 	s.add_child(screen)
 	screen.setup(s._db, state, s._selected if s._selected.size() == s._count else [],
-		LocationPool.enabled_ids(s._db, s._excluded_locations), _launch.bind(s),
+		LocationPool.enabled_ids(s._db, s._excluded_locations), launch.bind(s),
 		_pick_team.bind(s, "gauntlet", open_gauntlet))
 
 
@@ -105,7 +99,7 @@ static func open_phoenix(s: Node) -> void:
 	var screen: Control = preload("res://scripts/view/phoenix/phoenix_menu.gd").new()
 	s.add_child(screen)
 	screen.setup(s._db, state, s._selected if s._selected.size() == s._count else [],
-		LocationPool.enabled_ids(s._db, s._excluded_locations), _launch.bind(s),
+		LocationPool.enabled_ids(s._db, s._excluded_locations), launch.bind(s),
 		_pick_phoenix_team.bind(s))
 
 
@@ -126,7 +120,8 @@ static func _offer_team(s: Node, state: Dictionary) -> void:
 		s._set_count(team.size())
 
 
-static func _launch(ids: Array, s: Node) -> void:
+## The match begins with these heroes, once this frame has been drawn.
+static func launch(ids: Array, s: Node) -> void:
 	s._launching = true
 	await s.get_tree().process_frame
 	await s.get_tree().process_frame

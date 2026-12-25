@@ -7,21 +7,29 @@ extends RefCounted
 
 signal opened(peer: int)
 signal received(peer: int, message: Array)
-signal closed(peer: int)
+## `for_good`: the other side has hung up. Otherwise the line went dead, and it may be picked up again.
+signal closed(peer: int, for_good: bool)
 ## Guest: nobody has answered at any of the addresses.
 signal unanswered
 
 ## A computer that builds its table answers nothing for seconds, so it takes this long (at least,
 ## at most; milliseconds) until a silent one is given up.
-const PATIENCE := Vector2i(20000, 45000)
+static var patience := Vector2i(20000, 45000)
 const KNOCKING := 8000
 ## Nothing the game sends comes near this many bytes.
 const LARGEST := 1 << 20
-const MOST_PEERS := 8
+## More than ever come in: a guest knocks at every address of a code at once.
+const MOST_PEERS := 32
+## Goes with hanging up, so that it is not taken for a dead line.
+const BYE := 1
+## Round trips (milliseconds) up to which a line is as good as 4, 3 and 2.
+const QUALITY := [60, 120, 250]
 
 ## One for the host; a guest has one for every address until somebody answers.
 var _wires: Array[ENetConnection] = []
 var _peers := {}
+## Peer -> when it last said something (milliseconds).
+var _heard := {}
 var _hosting := false
 var _give_up := 0
 
@@ -72,7 +80,7 @@ func poll() -> void:
 				ENetConnection.EVENT_RECEIVE:
 					_take(peer)
 				ENetConnection.EVENT_DISCONNECT:
-					_shut(wire, peer)
+					_shut(wire, peer, event[2] == BYE)
 				_:
 					break
 	if not _hosting and _peers.is_empty() and not _wires.is_empty() and Time.get_ticks_msec() > _give_up:
@@ -95,51 +103,69 @@ func ping(peer: int) -> int:
 	return int((_peers[peer] as ENetPacketPeer).get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)) if _peers.has(peer) else -1
 
 
+## How good the line to `peer` is, from 4 down to 1, and 0 after `silent` milliseconds without a word.
+func quality(peer: int, silent: int) -> int:
+	return 0 if silence(peer) > silent else QUALITY.size() + 1 - QUALITY.bsearch(ping(peer))
+
+
+## Milliseconds since `peer` last said something; 0 for nobody.
+func silence(peer: int) -> int:
+	return Time.get_ticks_msec() - int(_heard[peer]) if _heard.has(peer) else 0
+
+
 ## Sends what was said last, then hangs up; `closed` tells when.
 func drop(peer: int) -> void:
 	if _peers.has(peer):
-		(_peers[peer] as ENetPacketPeer).peer_disconnect_later()
+		(_peers[peer] as ENetPacketPeer).peer_disconnect_later(BYE)
 
 
 ## Hangs up on everybody. Nothing is emitted.
 func close() -> void:
 	for wire in _wires:
-		wire.flush()
-		for peer in wire.get_peers():
-			if peer.is_active():
-				peer.peer_disconnect_now()
-		wire.flush()
-		wire.destroy()
+		_cut(wire)
 	_wires.clear()
 	_peers.clear()
+	_heard.clear()
 	_hosting = false
 
 
+func _cut(wire: ENetConnection) -> void:
+	wire.flush()
+	for peer in wire.get_peers():
+		if peer.is_active():
+			peer.peer_disconnect_now(BYE)
+	wire.flush()
+	wire.destroy()
+
+
 func _open(wire: ENetConnection, peer: ENetPacketPeer) -> void:
-	peer.set_timeout(0, PATIENCE.x, PATIENCE.y)
+	peer.set_timeout(0, patience.x, patience.y)
 	if not _hosting:
 		# The others were ways to the same host.
 		for other in _wires:
 			if other != wire:
-				other.destroy()
+				_cut(other)
 		_wires = [wire]
 	_peers[peer.get_instance_id()] = peer
+	_heard[peer.get_instance_id()] = Time.get_ticks_msec()
 	opened.emit(peer.get_instance_id())
 
 
 func _take(peer: ENetPacketPeer) -> void:
 	var packet := peer.get_packet()
+	_heard[peer.get_instance_id()] = Time.get_ticks_msec()
 	var message: Variant = bytes_to_var(packet) if packet.size() <= LARGEST else null
 	if message is Array and not message.is_empty() and message[0] is String and _peers.has(peer.get_instance_id()):
 		received.emit(peer.get_instance_id(), message)
 
 
-func _shut(wire: ENetConnection, peer: ENetPacketPeer) -> void:
+func _shut(wire: ENetConnection, peer: ENetPacketPeer, for_good: bool) -> void:
 	var known := _peers.erase(peer.get_instance_id())
+	_heard.erase(peer.get_instance_id())
 	if not _hosting:
 		_wires.erase(wire)
 	if known:
-		closed.emit(peer.get_instance_id())
+		closed.emit(peer.get_instance_id(), for_good)
 	elif not _hosting and _wires.is_empty():
 		_fail()
 

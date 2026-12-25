@@ -244,16 +244,13 @@ func open_rules() -> void:
 	preload("res://scripts/view/rules/rules_screen.gd").open(self, selection._db)
 
 
-## The online lobby (OnlineSession). Its host goes on like for any match; the solo mode is none for friends.
+## The online lobby (OnlineSession), from which its host starts a match for everybody.
 func open_online() -> void:
 	if has_node("OnlineLobby"):
 		return
 	var lobby := preload("res://scripts/view/menu/online_lobby.gd").new()
 	add_child(lobby)
-	lobby.setup(OnlineSession.of(ReleaseSessionService.lookup(selection)))
-	lobby.chosen.connect(func() -> void:
-		selection._db.scenario.get("challenges", {}).erase("solo")
-		_play())
+	lobby.setup(OnlineSession.of(ReleaseSessionService.lookup(selection)), selection)
 
 
 func play_future_past() -> void:

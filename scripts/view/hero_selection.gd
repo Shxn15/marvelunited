@@ -107,6 +107,11 @@ func resume() -> void:
 	MenuFlow.resume(self)
 
 
+## The match begins with these heroes, against the opponent of the scenario.
+func launch(ids: Array) -> void:
+	MenuFlow.launch(ids, self)
+
+
 func _open_stats() -> void:
 	if _gallery or _launching or has_node("StatsScreen"):
 		return

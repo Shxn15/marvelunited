@@ -1,214 +1,434 @@
 extends Control
-## The online lobby in the main-menu style: a host opens it and gets a code, friends type the code
-## in (OnlineSession). Lobbies are not listed anywhere. For now the host chooses all heroes in the
-## usual selection, and they are dealt out in turn. The look is provisional.
+## The online lobby, on the holo table of the match (LobbyStage). At its entrance a player opens a
+## lobby or types in the code of a friend (LobbyEntrance). Inside, everybody chooses a hero from the
+## list at the foot (ActorTray), the host also the opponent, the rules (LobbyPlan) and bots, and
+## starts the match once all are ready. Who is there comes from the OnlineSession, which goes on
+## without this view.
 
-const Kit := preload("res://scripts/view/stats/stats_kit.gd")
+const Kit := preload("res://scripts/view/glass/glass_kit.gd")
 const Layout := preload("res://scripts/view/selection_layout.gd")
-const MenuSky := preload("res://scripts/view/menu/menu_sky.gd")
 const Server := preload("res://scripts/tv/local_server.gd")
+const Confirm := preload("res://scripts/view/menu/menu_confirm.gd")
+const Challenges := preload("res://scripts/view/menu/challenge_screen.gd")
+const LocationPool := preload("res://scripts/core/location_pool.gd")
 const ALONE := ["127.0.0.1"]
+const PAGE := preload("res://assets/gui/glass/page.png")
+## Whom the list is open for, besides the ids of places.
+const NOBODY := 0
+const FOE := -1
 
-## The host goes on to the selection of heroes.
-signal chosen
-
-var player_name: LineEdit
-var seats: Array[Control] = []
+var stage := LobbyStage.new()
+var entrance := LobbyEntrance.new()
+var plan := LobbyPlan.new()
+var tray := ActorTray.new()
+var plates: Array[PlacePlate] = []
+var go: LobbyButton
 var _session: OnlineSession
+## The hero selection (hero_selection.gd): data, favourites, pictures, the settings of a match.
+var _selection: Node
+var _shade := LobbyKit.Shade.new()
 var _canvas: Control
-var _light: Pulse
-var _status: Label
-var _about: Label
-## What the middle shows at the moment, and its last content.
-var _middle: Control
-var _room: Control
-var _field: LineEdit
-var _news: Label
+var _rail := Control.new()
+var _rail_glass: GlassPane
+var _line: Label
+var _keys := Control.new()
+var _figures: Array[Button] = []
+## The list is open for this place, or FOE.
+var _open_for := NOBODY
+## One's own choice is on its way to the host.
+var _asked := false
+## The hero to go back to when the list is closed without a choice.
+var _before := ""
+var _inside := false
+var _starting := false
+var _plan_in := 0.0
 
 
-func setup(session: OnlineSession) -> void:
+func setup(session: OnlineSession, selection: Node) -> void:
 	name = "OnlineLobby"
 	_session = session
+	_selection = selection
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = TableStyle.theme()
-	MenuSky.add(self, 0.4)
+	add_child(stage)
+	add_child(_shade)
 	_canvas = Layout.make_canvas(self)
-	_header()
-	_profile()
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(entrance)
+	entrance.create_wanted.connect(open_lobby)
+	entrance.join_wanted.connect(join)
+	entrance.cancel_wanted.connect(session.leave)
+	_canvas.add_child(plan)
+	plan.foe_wanted.connect(_open_tray.bind(FOE))
+	plan.rules_wanted.connect(_open_rules)
+	plan.places_wanted.connect(func() -> void: _selection._open_location_pool())
+	for i in LobbyRoom.PLACES:
+		_build_place(i)
+	go = LobbyButton.new(_canvas, Rect2(620, 806, 360, 76), 34)
+	go.name = "Go"
+	go.pressed.connect(_on_go)
+	_canvas.add_child(tray)
+	tray.setup(selection)
+	tray.looked.connect(_on_looked)
+	tray.taken.connect(_on_taken)
+	_rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(_rail)
 	session.changed.connect(refresh)
+	resized.connect(_fit)
+	# An opponent of a campaign may still be chosen there.
+	var foes: Dictionary = selection._db.villains
+	if foes.get(selection._villain, {}).get("campaign_only", true):
+		selection._villain = foes.keys().filter(func(id: String) -> bool: return not foes[id].get("campaign_only", false))[0]
+	var mine := OnlineProfile.hero()
+	if not _selection._db.heroes.has(mine):
+		mine = _selection._db.scenario.get("heroes", ["iron_man"])[0]
+	stage.show_place(LobbyStage.OWN, mine, _tint(mine), true, true)
+	_inside = session.seated()
+	stage.take_pose(LobbyStage.Pose.ROOM if _inside else LobbyStage.Pose.ENTRANCE, true)
+	_enter()
 	refresh()
+	_fit()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.22)
 
 
-func _header() -> void:
-	Kit.box(_canvas, Rect2(-2, -4, 1604, 80), Color("#040e1eea"), Color(Kit.RIM, 0.55), 0)
-	Layout.place(_canvas, preload("res://scripts/view/brand.gd").new(), Rect2(38, 5, 109, 66))
-	Layout.make_line(_canvas, Rect2(169, 16, 1, 44), Color(Kit.PALE, 0.35))
-	Kit.label(_canvas, "ONLINE", Rect2(194, 9, 240, 36), 26, Kit.WHITE, Kit.Draft.title)
-	Kit.body(_canvas, "Gemeinsam mit Freunden", Rect2(196, 43, 260, 22), 13)
-	var badge := Kit.label(_canvas, "TESTVERSION", Rect2(620, 22, 360, 34), 20, Kit.INK, null, true)
-	badge.add_theme_stylebox_override("normal", Kit.Draft.panel(Kit.GOLD, Kit.GOLD, 6))
-	var back := Kit.button(_canvas, "ZURÜCK", Rect2(1432, 14, 130, 49), 18)
+func _build_place(index: int) -> void:
+	var figure := Button.new()
+	figure.name = "Figure%d" % index
+	figure.flat = true
+	figure.focus_mode = Control.FOCUS_NONE
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		figure.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	figure.pressed.connect(func() -> void: _open_tray(_place(index).id))
+	_canvas.add_child(figure)
+	_figures.append(figure)
+	var plate := PlacePlate.new()
+	plate.name = "Plate%d" % index
+	plate.change_wanted.connect(func() -> void: _open_tray(_place(index).id))
+	plate.bot_wanted.connect(_add_bot)
+	plate.bot_unwanted.connect(func() -> void: _session.remove_bot(_place(index).id))
+	_canvas.add_child(plate)
+	plates.append(plate)
+
+
+func _place(index: int) -> Dictionary:
+	return _session.room.places[index] if index < _session.room.places.size() else {}
+
+
+func _mine() -> Dictionary:
+	return _session.room.of(_session.me)
+
+
+func _hosts() -> bool:
+	return _session.role == OnlineSession.Role.HOST
+
+
+func _hero_name(id: String) -> String:
+	return str(_selection._db.heroes.get(id, {}).get("name", ""))
+
+
+func _tint(id: String) -> Color:
+	return Color(str(_selection._db.heroes.get(id, {}).get("color", "#36c4ff")))
+
+
+func _sound(key: String, offset := 0.0) -> void:
+	var release := ReleaseSessionService.lookup(self)
+	if release != null:
+		release.sound(key, offset)
+
+
+# ---------------------------------------------------------------- the picture
+
+## The rail as wide as the window; everything else keeps its place in the middle.
+func _fit() -> void:
+	if _rail_glass == null:
+		return
+	var beside := maxf(0.0, (size.x - 1600.0) * 0.5)
+	var above := maxf(0.0, (size.y - 900.0) * 0.5)
+	_rail.position = Vector2(-beside, -above)
+	_rail_glass.lay(Rect2(12, 4, 1576 + 2.0 * beside, 82))
+	_keys.position.x = 2.0 * beside
+	_rail.get_node("Code").position.x = beside
+	_follow()
+
+
+func _build_rail() -> void:
+	for child in _rail.get_children():
+		_rail.remove_child(child)
+		if child != _keys:
+			child.queue_free()
+	for child in _keys.get_children():
+		_keys.remove_child(child)
+		child.queue_free()
+	_rail_glass = LobbyKit.pane(_rail, Rect2(12, 4, 1576, 82), LobbyKit.SKY, {"corner": 18.0, "reach": 70.0})
+	Kit.lettering(_rail, "LOBBY" if _inside else "ONLINE", Vector2(31, 9), 30)
+	_line = Kit.lettering(_rail, "MIT FREUNDEN SPIELEN", Vector2(32, 47), 17, Kit.SOFT, 1)
+	var middle := Control.new()
+	middle.name = "Code"
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rail.add_child(middle)
+	if _inside:
+		_show_code(middle)
+	_keys.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rail.add_child(_keys)
+	var back := LobbyKit.key(_keys, "VERLASSEN" if _inside else "ZURÜCK", Rect2(1398, 26, 116, 38), 17)
 	back.name = "Back"
-	back.tooltip_text = "Zurück zum Hauptmenü (Esc)"
-	back.pressed.connect(close)
+	back.pressed.connect(_leave if _inside else close)
+	var gear := LobbyKit.key(_keys, "", Rect2(1524, 26, 40, 38), 17, preload("res://assets/gui/glass/gear.png"))
+	gear.name = "Settings"
+	gear.pressed.connect(func() -> void: _selection._open_settings())
+	if _inside and _hosts():
+		var second := LobbyKit.key(_keys, "ZWEITES FENSTER", Rect2(1236, 26, 150, 38), 15)
+		second.name = "SecondWindow"
+		second.tooltip_text = "Zum Ausprobieren: öffnet das Spiel noch einmal. Das neue Fenster kommt von selbst in deine Lobby."
+		second.pressed.connect(_open_second.bind(second))
 
 
-## Player name (stored locally) and the connection status.
-func _profile() -> void:
-	var box := Kit.box(_canvas, Rect2(40, 100, 360, 770), Kit.PANEL, Color(Kit.GOLD, 0.5), 16)
-	Kit.heading(box, "DEIN PROFIL", Vector2(22, 18))
-	var rank := MatchStats.rank(MatchStats.normalize(MatchHistory.load_history()))
-	Kit.label(box, "STUFE %d" % int(rank.level), Rect2(24, 56, 160, 40), 32, Kit.GOLD, Kit.Draft.title)
-	Kit.label(box, str(rank.name).to_upper(), Rect2(170, 62, 170, 30), 22, Kit.WHITE, Kit.Draft.title)
-	Kit.body(box, "Spielername", Rect2(24, 110, 300, 20), 13)
-	player_name = Layout.make_search_box(box, "Name eingeben …", Rect2(22, 134, 316, 44))
-	player_name.name = "PlayerName"
-	player_name.clear_button_enabled = false
-	player_name.max_length = OnlineSession.NAME_LENGTH
-	player_name.text = OnlineSession.my_name()
-	player_name.text_changed.connect(OnlineSession.remember_name)
-	Kit.heading(box, "VERBINDUNG", Vector2(22, 210))
-	_light = Pulse.new()
-	Layout.place(box, _light, Rect2(26, 252, 18, 18))
-	_status = Kit.label(box, "", Rect2(54, 244, 280, 32), 22, Kit.WHITE)
-	_status.name = "Status"
-	_about = Kit.body(box, "", Rect2(24, 284, 314, 110), 14)
-	Kit.heading(box, "SO LÄUFT ES", Vector2(22, 420))
-	var steps := ["Einer erstellt die Partie und schickt den Code", "Die anderen geben den Code ein", "Der Gastgeber wählt Helden und Schurken", "Jeder spielt an seinem eigenen Bildschirm"]
-	for i in steps.size():
-		var n := Kit.label(box, str(i + 1), Rect2(24, 460 + i * 66, 34, 34), 20, Kit.INK, null, true)
-		n.add_theme_stylebox_override("normal", Kit.Draft.panel(Kit.GOLD, Kit.GOLD, 4))
-		Kit.body(box, steps[i], Rect2(70, 462 + i * 66, 270, 40), 15, Kit.WHITE)
-
-
-## Everything that depends on the lobby is built anew.
-func refresh() -> void:
-	var host := _session.role == OnlineSession.Role.HOST
-	var seated := _session.seated()
-	player_name.editable = _session.role == OnlineSession.Role.NONE
-	_light.tint = Kit.WIN if seated else Color("#8aa0b8")
-	_status.text = "LOBBY OFFEN" if host else "VERBUNDEN" if seated else "VERBINDE …" if _session.role == OnlineSession.Role.GUEST else "OFFLINE"
-	_about.text = "Freunde kommen mit dem Code herein, auf diesem PC oder im selben WLAN. Über das Internet geht es noch nicht." if host \
-		else "Du bist in der Lobby von %s." % _session.name_of(OnlineSession.HOST) if seated \
-		else "Niemand sieht dich. Eine Partie finden nur Leute, die den Code haben."
-	var typed := _field.text if is_instance_valid(_field) else ""
-	for old: Control in [_middle, _room]:
-		if old != null:
-			old.hide()
-			old.queue_free()
-	_middle = Kit.box(_canvas, Rect2(420, 100, 600, 770), Kit.DEEP, Color(Kit.RIM, 0.6), 16)
-	if host:
-		_hosting()
-	elif _session.role == OnlineSession.Role.GUEST:
-		_waiting(seated)
-	else:
-		_entrance(typed)
-	_build_room(host)
-
-
-## Nobody's guest yet: open a lobby or type in a code.
-func _entrance(typed: String) -> void:
-	Kit.heading(_middle, "PARTIE ERSTELLEN", Vector2(22, 18))
-	Kit.body(_middle, "Du bekommst einen Code für deine Freunde und wählst Helden und Schurken.", Rect2(24, 50, 550, 24), 15)
-	var create := Kit.button(_middle, "PARTIE ERSTELLEN", Rect2(22, 88, 556, 84), 30, "ruby")
-	create.name = "Create"
-	create.pressed.connect(open_lobby)
-	Kit.heading(_middle, "CODE EINGEBEN", Vector2(22, 230))
-	Kit.body(_middle, "Du hast von einem Freund einen Code bekommen.", Rect2(24, 262, 550, 24), 15)
-	_field = Layout.make_search_box(_middle, "Code …", Rect2(22, 300, 556, 60))
-	_field.name = "Code"
-	_field.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_field.add_theme_font_size_override("font_size", 24)
-	_field.text = typed
-	_field.text_submitted.connect(func(_text: String) -> void: join())
-	var enter := Kit.button(_middle, "BEITRETEN", Rect2(22, 374, 556, 64), 26, "gold")
-	enter.name = "Join"
-	enter.pressed.connect(join)
-	_news = Kit.body(_middle, _session.problem, Rect2(24, 456, 550, 60), 17, Kit.LOSS)
-	_news.name = "Problem"
-
-
-func _hosting() -> void:
-	Kit.heading(_middle, "DEIN CODE", Vector2(22, 18))
-	Kit.body(_middle, "Schick ihn deinen Freunden. Er gilt, solange diese Lobby offen ist.", Rect2(24, 50, 550, 24), 15)
-	var plate := Kit.box(_middle, Rect2(22, 90, 556, 112), Kit.PANEL, Color(Kit.GOLD, 0.8), 14)
-	var code := Kit.label(plate, _session.code, Rect2(14, 10, 528, 92), 44, Kit.GOLD, null, true)
-	code.name = "Code"
-	code.add_theme_font_size_override("font_size", TableStyle.fit(_session.code, code.get_theme_font("font"), 44, 520))
-	var copy := Kit.button(_middle, "CODE KOPIEREN", Rect2(22, 220, 556, 64), 24, "gold")
+func _show_code(middle: Control) -> void:
+	var words := Kit.lettering(middle, _session.code, Vector2(568, 35), 33, Kit.PAPER, 2, 420.0)
+	Kit.lettering(middle, "CODE", Vector2(569, 14), 17, LobbyKit.GOLD, 1)
+	Kit.lettering(middle, "NUR WER IHN HAT, KOMMT HEREIN", Vector2(623, 16), 13, Kit.MUTED, 1)
+	var end := words.position.x + words.size.x + 24.0
+	var copy := LobbyKit.key(middle, "KOPIEREN", Rect2(end, 25, 126, 40), 18, PAGE, LobbyKit.GOLD)
 	copy.name = "Copy"
 	copy.pressed.connect(func() -> void:
 		DisplayServer.clipboard_set(_session.code)
-		copy.text = "KOPIERT ✓")
-	Kit.heading(_middle, "ZUM AUSPROBIEREN", Vector2(22, 344))
-	Kit.body(_middle, "Öffnet das Spiel ein zweites Mal neben diesem Fenster. Es kommt von selbst in deine Lobby, dann spielst du beide Seiten.", Rect2(24, 376, 550, 50), 15)
-	var second := Kit.button(_middle, "ZWEITES FENSTER ÖFFNEN" if _session.players.size() < 2 else "NOCH EIN FENSTER ÖFFNEN", Rect2(22, 436, 556, 60), 21)
-	second.name = "SecondWindow"
-	second.disabled = _session.players.size() >= OnlineSession.PLAYERS
-	second.pressed.connect(func() -> void:
-		second.disabled = true
-		second.text = "WIRD GEÖFFNET …" if SecondWindow.open(_session.code, _session.players.size() + 1, get_window()) else "DAS HAT NICHT GEKLAPPT")
-	_leave_button("LOBBY SCHLIESSEN")
+		copy.text = "KOPIERT")
+	for x: float in [543.0, end + 150.0]:
+		var split := Line2D.new()
+		split.antialiased = true
+		split.width = 1.4
+		split.default_color = Color(0.55, 0.80, 1.0, 0.28)
+		split.points = PackedVector2Array([Vector2(x + 8, 16), Vector2(x - 8, 73)])
+		middle.add_child(split)
 
 
-func _waiting(seated: bool) -> void:
-	var host := _session.name_of(OnlineSession.HOST)
-	Kit.heading(_middle, "DU BIST DABEI" if seated else "EINEN MOMENT …", Vector2(22, 18))
-	Kit.body(_middle, "%s wählt jetzt Helden und Schurken. Die Partie beginnt von selbst." % host if seated else "Die Lobby deines Freundes wird gesucht.", Rect2(24, 54, 550, 60), 18, Kit.WHITE)
-	_leave_button("LOBBY VERLASSEN" if seated else "ABBRECHEN")
+## From the entrance into the lobby, or back.
+func _enter() -> void:
+	_build_rail()
+	_open_for = NOBODY
+	_asked = false
+	tray.hide()
+	entrance.visible = not _inside
+	if not _inside:
+		entrance.look_at_clipboard()
+	_fit()
 
 
-func _leave_button(caption: String) -> void:
-	var leave := Kit.button(_middle, caption, Rect2(22, 684, 556, 60), 20, "flat")
-	leave.name = "Leave"
-	leave.pressed.connect(_session.leave)
-
-
-## The four seats and the way on.
-func _build_room(host: bool) -> void:
-	_room = Kit.box(_canvas, Rect2(1040, 100, 520, 770), Kit.PANEL, Color(Kit.RIM, 0.6), 16)
-	Kit.heading(_room, "DEINE LOBBY", Vector2(22, 18))
-	seats.clear()
-	for i in OnlineSession.PLAYERS:
-		var seat := Kit.box(_room, Rect2(22 + (i % 2) * 244, 56 + floori(i / 2.0) * 132, 232, 120), Kit.DEEP, Color(Kit.RIM, 0.5), 10)
-		seat.name = "Seat%d" % i
-		seats.append(seat)
-		_seat(seat, _session.players[i] if i < _session.players.size() else {})
-	Kit.heading(_room, "EINSTELLUNGEN", Vector2(22, 336))
-	var settings := [["HELDEN", "Reihum verteilt, der Gastgeber beginnt"], ["SCHURKE", "Vom Gastgeber gewählt"], ["HERAUSFORDERUNG", "Wie im Hauptmenü des Gastgebers"]]
-	for i in settings.size():
-		Kit.label(_room, settings[i][0], Rect2(24, 372 + i * 40, 200, 26), 17, Kit.PALE)
-		Kit.body(_room, settings[i][1], Rect2(200, 375 + i * 40, 300, 24), 15, Kit.WHITE)
-	var alone := _session.players.size() < 2
-	var go := Kit.button(_room, "HELDEN WÄHLEN" if host and not alone else "WARTE AUF FREUNDE …" if alone else "WARTE AUF DEN GASTGEBER …", Rect2(22, 672, 476, 72), 26, "gold")
-	go.name = "Go"
-	go.disabled = not host or alone
-	go.pressed.connect(func() -> void:
-		chosen.emit()
-		close())
-
-
-func _seat(seat: Control, player: Dictionary) -> void:
-	if player.is_empty():
-		Kit.icon(seat, "lock", Rect2(94, 20, 44, 44), Kit.PALE)
-		var wait := Kit.body(seat, "Freier Platz", Rect2(14, 74, 204, 24), 14, Kit.PALE)
-		wait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+## Everything that depends on the session.
+func refresh() -> void:
+	if _starting:
 		return
-	var who: String = player.name.to_upper()
-	Kit.label(seat, who, Rect2(14, 14, 204, 34), TableStyle.fit(who, Kit.Draft.title, 24, 200), Kit.GOLD if player.id == _session.me else Kit.WHITE, Kit.Draft.title)
-	Kit.body(seat, "Gastgeber" if player.id == OnlineSession.HOST else "Mitspieler", Rect2(16, 52, 204, 22), 13, Kit.WHITE)
-	Kit.label(seat, "DAS BIST DU" if player.id == _session.me else "VERBUNDEN", Rect2(14, 82, 204, 26), 16, Kit.PALE)
+	if _inside != _session.seated():
+		_inside = _session.seated()
+		_enter()
+		stage.take_pose(LobbyStage.Pose.ROOM if _inside else LobbyStage.Pose.ENTRANCE)
+		if _inside:
+			_settle()
+	entrance.update(_session.role == OnlineSession.Role.GUEST, _session.problem)
+	if _inside:
+		_refresh_room()
+	_show_parts()
 
+
+## Just come in: the place for a computer that is closed by mistake, and the first look at a hero.
+func _settle() -> void:
+	_sound("dock_open")
+	if _hosts():
+		LobbyEntrance.note_own(_session.code)
+	elif not _session.own_pass().is_empty():
+		OnlineProfile.remember_place(_session.code, _session.own_pass())
+	if _mine().get("hero", "") == "":
+		_open_tray.call_deferred(_session.me)
+
+
+func _refresh_room() -> void:
+	var room := _session.room
+	_line.text = "PARTIE VON %s" % _session.name_of(OnlineSession.HOST).to_upper() if not _hosts() \
+		else "ALLE PLÄTZE BESETZT" if room.places.size() == LobbyRoom.PLACES else "%d VON %d DABEI" % [room.places.size(), LobbyRoom.PLACES]
+	_line.reset_size()
+	var small := tray.visible
+	for i in LobbyRoom.PLACES:
+		var place := _place(i)
+		var hero: String = place.get("hero", "")
+		if not _selection._db.heroes.has(hero):
+			hero = ""
+		var mine: bool = place.get("id", 0) == _session.me
+		stage.show_place(i, hero, _tint(hero), place.get("ready", false), mine)
+		plates[i].show_place(place, _hero_name(hero), mine, _hosts(), small)
+		_figures[i].disabled = not (mine or (_hosts() and place.get("bot", false)))
+		_figures[i].mouse_default_cursor_shape = Control.CURSOR_ARROW if _figures[i].disabled else Control.CURSOR_POINTING_HAND
+	_show_plan()
+	_show_go()
+	if _open_for == NOBODY:
+		return
+	tray.update(_owners(), room.places.size())
+	if _asked and _mine().get("ready", false):
+		_asked = false
+		_sound("pawn_set")
+		_close_tray()
+	elif _open_for != FOE and room.of(_open_for).is_empty():
+		_close_tray()
+
+
+func _show_plan() -> void:
+	var known: Dictionary = _selection._db.villains.get(_session.plan.get("villain", ""), {})
+	if _open_for == FOE:
+		known = _selection._db.villains.get(tray.current, known)
+	plan.show_plan(_session.plan, known, _hosts(), _open_for == FOE)
+	if not known.is_empty():
+		stage.show_foe(known.id)
+
+
+func _show_go() -> void:
+	var others := _session.room.undecided()
+	var ready: bool = _mine().get("ready", false)
+	others.erase(_mine().get("name", ""))
+	if _session.lost:
+		go.say(LobbyButton.Look.OFF, "VERBINDE NEU …")
+	elif not ready:
+		go.say(LobbyButton.Look.GOLD, "HELD WÄHLEN")
+	elif not _hosts():
+		go.say(LobbyButton.Look.OFF, "WARTE AUF %s" % _session.name_of(OnlineSession.HOST).to_upper(), "DU BIST BEREIT")
+	elif _session.room.people().size() < 2:
+		go.say(LobbyButton.Look.OFF, "WARTE AUF FREUNDE", "SCHICK IHNEN DEN CODE")
+	elif not others.is_empty():
+		go.say(LobbyButton.Look.OPEN, "PARTIE STARTEN", "%s WÄHLT NOCH" % others[0].to_upper() if others.size() == 1 else "%s WÄHLEN NOCH" % " UND ".join(others).to_upper())
+	else:
+		go.say(LobbyButton.Look.GREEN, "PARTIE STARTEN", "ALLE SIND BEREIT")
+
+
+## What can be seen: the places without the list, the list with small plates, the opponent above.
+func _show_parts() -> void:
+	var foe := _open_for == FOE
+	plan.visible = _inside and (not tray.visible or foe)
+	go.visible = _inside and not tray.visible
+	for i in LobbyRoom.PLACES:
+		plates[i].visible = _inside and not foe
+		_figures[i].visible = _inside and not tray.visible
+	_follow()
+
+
+## The plates stand at the feet of the figures, also while the camera moves.
+func _follow() -> void:
+	var shift := -_canvas.position
+	for i in LobbyRoom.PLACES:
+		var foot := stage.foot(i) + shift
+		plates[i].position = (foot + Vector2(-plates[i].size.x * 0.5, 2.0 if tray.visible else 6.0)).round()
+		var frame := stage.frame(i)
+		_figures[i].position = frame.position + shift
+		_figures[i].size = frame.size
+	entrance.plate.position = (stage.foot(LobbyStage.OWN) + shift + Vector2(-LobbyEntrance.NAME_PLATE.x * 0.5, 2.0)).round()
+
+
+func _process(delta: float) -> void:
+	if stage.moving():
+		_follow()
+	_plan_in -= delta
+	if _plan_in <= 0.0 and _hosts() and not _starting:
+		# The settings are changed in windows of their own.
+		_plan_in = 0.3
+		_session.show_plan(LobbyPlan.of(_selection))
+
+
+# ---------------------------------------------------------------- the list
+
+func _owners() -> Dictionary:
+	var owners := {}
+	for place: Dictionary in _session.room.places:
+		if place.ready and place.id != _open_for:
+			owners[place.hero] = place.name
+	return owners
+
+
+## For one's own place, that of a bot, or the opponent (FOE).
+func _open_tray(target: int) -> void:
+	if not _inside or _starting or (target != FOE and _session.room.of(target).is_empty()):
+		return
+	_open_for = target
+	_asked = false
+	var team := _session.room.places.size()
+	if target == FOE:
+		tray.open("villain", "WÄHLE DEN GEGNER", _session.plan.get("villain", ""), {}, team)
+	else:
+		var place := _session.room.of(target)
+		var hero: String = place.hero
+		_before = hero if place.ready else ""
+		if hero.is_empty():
+			hero = _first_look()
+		tray.open("hero", "HELD FÜR DEN BOT" if place.bot else "WÄHLE DEINEN HELDEN", hero, _owners(), team)
+		if not place.bot:
+			_session.pick(hero, false)
+		stage.take_pose(LobbyStage.Pose.CHOICE)
+	tray.modulate.a = 0.0
+	tray.offset_transform_enabled = true
+	tray.offset_transform_position = Vector2(0, 60)
+	var way := tray.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	way.tween_property(tray, "modulate:a", 1.0, 0.25)
+	way.tween_property(tray, "offset_transform_position", Vector2.ZERO, 0.35)
+	refresh()
+
+
+## The hero of the last time, or any other that is still free.
+func _first_look() -> String:
+	var mine := OnlineProfile.hero()
+	var free := _free_heroes()
+	return mine if mine in free else free.pick_random()
+
+
+func _free_heroes() -> Array:
+	return _selection._db.heroes.keys().filter(func(id: String) -> bool: return _session.room.taker(id).is_empty() and not _selection._hidden_heroes.has(id))
+
+
+func _close_tray() -> void:
+	var was := _open_for
+	_open_for = NOBODY
+	tray.hide()
+	if was == _session.me and not _before.is_empty() and not _mine().get("ready", false):
+		_session.pick(_before, true)
+	stage.take_pose(LobbyStage.Pose.ROOM)
+	refresh()
+
+
+func _on_looked(id: String) -> void:
+	if _open_for == _session.me:
+		_session.pick(id, false)
+	elif _open_for == FOE:
+		_show_plan()
+
+
+func _on_taken(id: String) -> void:
+	if _open_for == FOE:
+		_selection._villain = id
+		_session.show_plan(LobbyPlan.of(_selection))
+		_sound("plan_slam", -8.0)
+		_close_tray()
+	elif _open_for == _session.me:
+		OnlineProfile.remember_hero(id)
+		_asked = true
+		_session.pick(id, true)
+	elif _open_for != NOBODY:
+		_session.pick(id, true, _open_for)
+		_close_tray()
+
+
+func _add_bot() -> void:
+	_session.add_bot(_free_heroes().pick_random())
+	_sound("pawn_set")
+
+
+# ---------------------------------------------------------------- what the player does
 
 func open_lobby() -> void:
-	_session.open_lobby(player_name.text, addresses())
+	_session.open_lobby(entrance.player_name.text, addresses())
 
 
-func join() -> void:
-	_session.join(_field.text, player_name.text)
+## With the pass of the last time, if it is the same lobby.
+func join(text: String) -> void:
+	var last := OnlineProfile.last_place()
+	var same: bool = InviteCode.plain(last.code) == InviteCode.plain(text)
+	_session.join(text, entrance.player_name.text, [], last["pass"] if same else PackedByteArray())
 
 
 ## Where friends reach this computer. Networks of virtual machines and the like only when there is
@@ -219,6 +439,53 @@ static func addresses() -> Array:
 	return home.slice(0, 3) if not home.is_empty() else all.slice(0, 2) if not all.is_empty() else ALONE
 
 
+func _on_go() -> void:
+	if not _mine().get("ready", false):
+		_open_tray(_session.me)
+	elif _hosts():
+		_start()
+
+
+## The heroes in the order of their places against the chosen opponent.
+func _start() -> void:
+	var db: ContentDB = _selection._db
+	db.scenario.get("challenges", {}).erase("solo")
+	db.scenario["training"] = false
+	db.scenario["location_pool"] = LocationPool.enabled_ids(db, _selection._excluded_locations)
+	db.scenario.villain = _selection._villain
+	go.say(LobbyButton.Look.OFF, "LÄDT …")
+	_starting = true
+	_sound("turn_crash", -8.0)
+	_selection.launch(_session.room.team())
+
+
+func _open_rules() -> void:
+	var db: ContentDB = _selection._db
+	var screen := Challenges.new()
+	add_child(screen)
+	screen.setup(db.scenario.get("challenges", {}), func(values: Dictionary, _play: bool) -> void:
+		db.scenario["challenges"] = values.duplicate(true)
+		_plan_in = 0.0, true)
+
+
+func _open_second(button: Button) -> void:
+	button.disabled = true
+	button.text = "WIRD GEÖFFNET …" if SecondWindow.open(_session.code, _session.room.people().size() + 1, get_window()) else "KLAPPT NICHT"
+	var way := button.create_tween()
+	way.tween_interval(4.0)
+	way.tween_callback(func() -> void:
+		button.disabled = false
+		button.text = "ZWEITES FENSTER")
+
+
+func _leave() -> void:
+	if _hosts() and _session.room.people().size() > 1:
+		Confirm.ask(self, "LOBBY SCHLIESSEN?", "Deine Freunde sind dann auch draußen. Der Code gilt danach nicht mehr.", "SCHLIESSEN", _session.leave)
+	else:
+		_session.leave()
+
+
+## Back to the main menu.
 func close() -> void:
 	if is_queued_for_deletion():
 		return
@@ -229,25 +496,14 @@ func close() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()
+	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE) or _starting:
+		return
+	get_viewport().set_input_as_handled()
+	if has_node("ChallengeScreen") or has_node("MenuConfirm"):
+		return
+	if tray.visible:
+		_close_tray()
+	elif _inside:
+		_leave()
+	else:
 		close()
-
-
-## Slowly pulsing status light (grey while offline).
-class Pulse extends Control:
-	var tint := Color("#8aa0b8")
-	var _t := 0.0
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _process(delta: float) -> void:
-		_t += delta
-		queue_redraw()
-
-	func _draw() -> void:
-		var c := size * 0.5
-		var r := minf(size.x, size.y) * 0.5
-		draw_circle(c, r * (1.0 + 0.4 * (0.5 + 0.5 * sin(_t * 2.4))), Color(tint, 0.2))
-		draw_circle(c, r * 0.7, tint)

@@ -239,6 +239,15 @@ func turn(hostile: bool, animate: bool, from := Vector3.ZERO) -> void:
 		_set_alarm(_target)
 
 
+## The stage of the online lobby: the red of the opponent covers this much around `from`, and the
+## rest stays blue.
+func divide(from: Vector3, radius: float) -> void:
+	_origin = Vector2(from.x, from.z)
+	_sweep(1.0 if radius > 0.0 else 0.0)
+	for mat: ShaderMaterial in [surface, buildings]:
+		mat.set_shader_parameter("alarm", radius / 50.0)
+
+
 func advance(delta: float, tiles: Array) -> void:
 	_show_shades()
 	_sectors(tiles)
