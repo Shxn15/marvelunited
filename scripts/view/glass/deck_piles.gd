@@ -14,12 +14,17 @@ const HIGH := 3.6
 ## Of one stack, in card widths.
 const BOX := Vector2(1.7, 1.8)
 const GOLD := Color("#ffcf4d")
+## Frames after a change in which the picture is taken once more: one that is taken while the
+## scene is still being set up (after a restart, for a guest of an online match) stays empty.
+const AGAIN := [1, 5, 20, 80]
 
 class Pile extends RefCounted:
 	var view := SubViewport.new()
 	var picture := TextureRect.new()
 	var node: MeshInstance3D
 	var stamp := ""
+	## Frames since the last change.
+	var age := 0
 	## Kept until the picture itself is gone: a stack that is freed right after a change still
 	## asks for them.
 	var materials: Array[Material] = []
@@ -89,6 +94,15 @@ func show_pile(index: int, box: Rect2, count: int, print_: Texture2D, tint: Colo
 	pile.node.position = Vector3(0, CARD.y * 0.5 * cos(deg_to_rad(LEAN)), 0) + pile.node.basis.z * DEEP * count
 	pile.view.size = pixels
 	pile.view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	pile.age = 0
+
+
+func _process(_delta: float) -> void:
+	for pile in _piles:
+		if pile.age < AGAIN[-1]:
+			pile.age += 1
+			if pile.node != null and pile.age in AGAIN:
+				pile.view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func hide_all() -> void:
