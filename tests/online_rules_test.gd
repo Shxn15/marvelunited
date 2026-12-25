@@ -175,6 +175,15 @@ func _check_referee() -> void:
 			{"action": {"kind": "play", "index": "0"}}, {"action": {"kind": "play", "index": 0, "x": []}}, {"action": {"kind": "end_turn"}}, {"training": {"kind": "win"}}]:
 		assert(not referee.take(1, nonsense) and MatchReferee.mark(g) == before, str(nonsense))
 	assert(referee.take(1, play) and MatchReferee.mark(g) != before)
+	# What a click adds to an action has a StringName for a key, also on the other side of a wire.
+	while g.phase != GameController.Phase.HERO_ACTIONS:
+		assert(referee.take(referee.decider(), {"choice": 0}))
+	var clicked: Dictionary = _end(g)
+	clicked.use_wild = false
+	clicked.slot = 1
+	assert(clicked.keys().any(func(key: Variant) -> bool: return key is StringName) and MatchReferee._plain(clicked))
+	var sent: Dictionary = bytes_to_var(var_to_bytes({"action": clicked}))
+	assert(sent.action == clicked and referee.take(1, sent))
 	# Card, turn and question of the other player.
 	while referee.decider() == 1:
 		assert(referee.take(1, {"choice": 0} if not g.pending.is_empty() else {"action": _end(g)}))

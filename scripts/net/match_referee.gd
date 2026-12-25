@@ -60,12 +60,13 @@ static func mark(g: GameController) -> String:
 	return (str([g.rng.state, g.journal.size(), g.phase, hero.index if hero != null else -1, asked]) + "\n".join(g.log_lines)).md5_text()
 
 
-## Whether an action from another computer has only the plain values the rules expect.
+## Whether an action from another computer has only the plain values the rules expect. What a click
+## adds to an offered action (`action.slot = 2`) has a StringName for a key.
 static func _plain(action: Dictionary) -> bool:
 	for key: Variant in action:
 		var value: Variant = action[key]
-		if not key is String or typeof(value) not in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING]:
+		if typeof(key) not in [TYPE_STRING, TYPE_STRING_NAME] or typeof(value) not in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_STRING_NAME]:
 			return false
-		if key in ["index", "to", "slot", "field", "location"] and not value is int:
+		if str(key) in ["index", "to", "slot", "field", "location"] and not value is int:
 			return false
 	return action.get("kind") is String

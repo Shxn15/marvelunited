@@ -1,8 +1,8 @@
 extends SceneTree
 ## An online match between two real games: this process is the host, a second one is started as its
 ## guest with the same script. Both go through the menus, play a match on their real tables with
-## the real playback, take actions back, cannot act for each other, repair a table that went
-## wrong, start again and end in the lobby. The button "ZWEITES FENSTER ÖFFNEN" starts a game that
+## the real playback and the mouse, take actions back, cannot act for each other, repair a table
+## that went wrong, start again and end in the lobby. The button "ZWEITES FENSTER ÖFFNEN" starts a game that
 ## comes in by itself and leaves with the lobby.
 ## godot --headless --path . --script res://tests/online_match_test.gd
 
@@ -14,6 +14,7 @@ var guest := false
 var dice := RandomNumberGenerator.new()
 var decided := 0
 var taken_back := 0
+var clicked := 0
 
 
 func _initialize() -> void:
@@ -107,10 +108,51 @@ func _decide(table: OnlineTable) -> void:
 		var action := Bot.choose(g, g.get_actions(), dice)
 		if action.kind == "play":
 			hud._play_index(action.index)
+		elif _by_mouse(table, action):
+			clicked += 1
 		else:
 			g.perform(action)
 		assert(g.journal.size() == known + 1)
 	decided += 1
+
+
+## A click writes more into an action than get_actions() offers: the token, the field, the wild
+## symbol. False if the mouse finds nothing to click for this one.
+func _by_mouse(table: OnlineTable, action: Dictionary) -> bool:
+	var g: GameController = table._game
+	var dock: ActionDock = table._hud.dock
+	var board: BoardView = _main().board
+	var known := g.journal.size()
+	var here := g.active_hero().location
+	if action.kind in ["attack_thug", "rescue"] and dice.randf() < 0.6:
+		var tile: LocationView = board.location_views[here]
+		var wanted := Sym.THUG if action.kind == "attack_thug" else Sym.CIVILIAN
+		for slot in g.locations[here].tokens.size():
+			if g.journal.size() == known and g.locations[here].matches(slot, wanted):
+				_click(board.camera.unproject_position(tile.token_place(slot)))
+	elif action.kind == "move":
+		board.select_move(true, g.remaining(Sym.MOVE) == 0)
+		_click(board.camera.unproject_position(board.location_position(action.to)))
+	elif dock._buttons.has(ActionArt.action_symbol(action)):
+		_click(dock._buttons[ActionArt.action_symbol(action)].get_global_rect().get_center())
+		if dock._flyout.visible:
+			_click(dock._choices.get_child(0).get_global_rect().get_center())
+	if g.journal.size() == known:
+		dock.clear_choices()
+		board._cancel()
+	return g.journal.size() > known
+
+
+func _click(at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = at
+	root.push_input(motion, true)
+	for held: bool in [true, false]:
+		var button := InputEventMouseButton.new()
+		button.button_index = MOUSE_BUTTON_LEFT
+		button.pressed = held
+		button.position = at
+		root.push_input(button, true)
 
 
 ## While the other side acts: its name is on show, there is nothing to click, and no way around.
@@ -142,8 +184,8 @@ func _whole_match() -> void:
 	var g: GameController = table._game
 	await _play(func() -> bool: return g.game_over and (table._leaving or (not g.waiting and table._ahead.is_empty() and table._played == table._course.size())), "the match")
 	assert(session._repairs == 0 and MatchReferee.mark(g) == table._course.back().mark)
-	print("%s: %d Entscheidungen von %d, %d zurückgenommen, %s" % ["Gast" if guest else "Gastgeber", decided, table._course.size(), taken_back, "Sieg" if g.won else "Niederlage"])
-	assert(decided > 10)
+	print("%s: %d Entscheidungen von %d, %d mit der Maus, %d zurückgenommen, %s" % ["Gast" if guest else "Gastgeber", decided, table._course.size(), clicked, taken_back, "Sieg" if g.won else "Niederlage"])
+	assert(decided > 10 and clicked > 5)
 	if not guest:
 		assert(MatchHistory.load_history().filter(func(row: Dictionary) -> bool: return row.id == MatchHistory.match_id(g)).size() == 1)
 		await _until(func() -> bool: return _main().hud._overlay.visible and _main().hud._overlay.next_button != null, "the end screen")
