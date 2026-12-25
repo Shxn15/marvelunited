@@ -1,0 +1,24 @@
+NEUE HELDENGALERIE, CONCEPT ART
+
+wand.jpg            alle 98 Helden, der Held unter der Maus steht in der Nische
+biografie.jpg       ein Held mit seiner Geschichte und einer Comic-Seite aus seinen Kartenbildern
+alle_ansichten.jpg  Wand, ein Team, Karten, eine Karte vorn, Biografie, Strategie, Schurken, ein Schurke
+szene/              die Szene dazu, aus den Teilen und Bildern des Spiels gebaut. Sie ist kein Teil des
+                    Spiels. Die Bühne ist die von design/hauptmenue/szene/.
+
+Neu zeichnen (wo das Bild liegt, steht danach in der Ausgabe):
+godot --path . --script res://design/galerie/szene/konzept.gd -- wand
+Statt wand auch: team, held, karte, biografie, strategie, schurken, schurke
+
+SO IST ES GEDACHT
+- Ein Museum bei Nacht: Bilder auf einer gebogenen Wand hinter dem Holo-Tisch. Nur um die Maus herum
+  haben sie ihre Farben, sonst sind sie blau, bei den Schurken rot.
+- Hinter der Figur hängt nie ein Bild. Alle sind auf einmal zu sehen, ohne Drehen und Scrollen; kommen
+  neue dazu, werden sie kleiner. Ein einzelnes Team hängt größer.
+- Ein Klick auf einen Helden: An der Wand hängen seine Karten. Unten links stehen KARTEN, BIOGRAFIE und
+  STRATEGIE, bei Schurken MASTERPLAN, GEFAHREN, TAFEL, BIOGRAFIE und STRATEGIE.
+- Biografie und Strategie kommen aus data/hero_profiles.json. Fehlt der Text, fehlt der Punkt. Die
+  Comic-Seite entsteht aus den Zeichnungen auf den Karten. Etwa 480 Zeichen passen auf die Tafel, mehr
+  wird gescrollt.
+- Ein Klick auf eine Karte holt sie nach vorn, daneben steht ihr deutscher Text.
+- Unten: Symbole im Deck, wie oft gespielt und gewonnen (aus der Statistik), Stern für Favoriten.

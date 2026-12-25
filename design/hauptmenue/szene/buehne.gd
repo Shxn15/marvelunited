@@ -1,5 +1,5 @@
 extends TextureRect
-## Concept: the stage of the main menu and the selection. City, opponent as large as the sky, mist,
+## Concept: the stage of the main menu, the selection and the gallery. City, opponent as large as the sky, mist,
 ## holo table, heroes.
 const DIR := "res://design/hauptmenue/szene/"
 const HoloTable := preload("res://scripts/view/holo_table.gd")
@@ -38,6 +38,8 @@ var foe_light := 1.0
 var team_light := 1.0
 var table_red := 14.5
 var table_dim := 0.52
+## Red sparks over the city.
+var embers := 90
 
 
 func shader(file: String) -> Shader:
@@ -107,7 +109,7 @@ func _ready() -> void:
 	_dim()
 	_city()
 	_opponent()
-	_sparks(90, Rect2(0.56, 0.05, 0.44, 0.72), Color(1.0, 0.30, 0.16), 120.0, 5)
+	_sparks(embers, Rect2(0.56, 0.05, 0.44, 0.72), Color(1.0, 0.30, 0.16), 120.0, 5)
 	_sparks(46, Rect2(0.30, 0.20, 0.42, 0.62), Color(0.35, 0.80, 1.0), 26.0, 11)
 	if not hero.is_empty():
 		_hero(hero, hero_at, hero_high, hero_foot, lamp)
