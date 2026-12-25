@@ -1,7 +1,7 @@
 class_name VillainFaces
 extends RefCounted
 ## Where the face is on the portrait of a villain (data/villain_faces.json: left, right, crown
-## and chin as parts of the picture), so that no window cuts off a head.
+## and chin as parts of the picture, then see glow()), so that no window cuts off a head.
 
 const DATA := "res://data/villain_faces.json"
 ## For portraits nobody has measured.
@@ -13,6 +13,13 @@ static func box(id: String) -> Array:
 	if _boxes.is_empty():
 		_boxes = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	return _boxes.get(id, USUAL)
+
+
+## How much of what is red or yellow in the picture may burn when the villain stands in the sky
+## (MenuStage): all of it where that is only its eyes, little where it is the whole costume.
+static func glow(id: String) -> float:
+	var face := box(id)
+	return face[4] if face.size() > 4 else 0.35
 
 
 ## The place of the whole picture that puts the face into `room` (its middle, at most that large).

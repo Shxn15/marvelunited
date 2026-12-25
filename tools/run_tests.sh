@@ -20,6 +20,7 @@ declare -A MARKERS=(
   [bot_mind_test]=BOT_MIND_OK
   [bot_play_test]=BOT_PLAY_OK
   [studio_test]=STUDIO_OK
+  [menu_stage_test]=MENU_STAGE_OK
   [table_ui_test]=TABLE_UI_OK
   [turn_banner_test]=TURN_BANNER_OK
   [match_log_test]=MATCH_LOG_OK

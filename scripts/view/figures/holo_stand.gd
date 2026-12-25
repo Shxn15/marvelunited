@@ -75,6 +75,22 @@ static func empty(color: Color, bay: Material) -> HoloStand:
 	return stand
 
 
+## The foot alone, as a projector for a picture of its own (MenuStage).
+static func projector(color: Color) -> HoloStand:
+	var stand := empty(color, null)
+	stand._turn.hide()
+	return stand
+
+
+## Another light for a projector, so much of it.
+func shine(color: Color, power: float) -> void:
+	_color = color
+	_relight()
+	_materials[0].set_shader_parameter("tint", color.lerp(Color.WHITE, 0.12))
+	for material in _materials:
+		material.set_shader_parameter("power", power)
+
+
 ## The plane of the frame, in which the figure stands.
 func bezel() -> Node3D:
 	return _turn.get_node("Bezel")

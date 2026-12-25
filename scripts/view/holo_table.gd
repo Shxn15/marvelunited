@@ -75,6 +75,12 @@ func build(radius: float) -> void:
 	set_boot(_boot)
 
 
+## The menus show the round table alone, in front of a drawn city.
+func round_only() -> void:
+	for i in [0, 2]:
+		(get_child(i) as Node3D).hide()
+
+
 ## Cards and boards bring their soft shadow along; it belongs to this table only.
 func _show_shades() -> void:
 	if is_inside_tree():

@@ -132,6 +132,22 @@ static func portrait(id: String) -> Texture2D:
 	return hero_texture(id, "portrait.webp")
 
 
+## The file portrait() reads, for those who load it in a thread. Empty where the picture has to be
+## put together first.
+static func portrait_path(id: String) -> String:
+	if PORTRAITS.has(id) and ResourceLoader.exists(PORTRAITS[id]):
+		return PORTRAITS[id]
+	if ResourceLoader.exists("res://assets/textures/%s/back.webp" % id):
+		return "res://assets/textures/%s/back.webp" % id
+	if ResourceLoader.exists("res://assets/textures/%s/back.tres" % id):
+		return ""
+	for ending: String in ["webp", "png", "jpg", "jpeg"]:
+		var path := "res://assets/heroes/%s/portrait.%s" % [id, ending]
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
+
 static func _custom_font() -> FontFile:
 	for path in ["user://custom_assets/AgencyFB-Bold.ttf","res://assets/fonts/AgencyFB-Bold.ttf"]:
 		if path.begins_with("res://") and ResourceLoader.exists(path):

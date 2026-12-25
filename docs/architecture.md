@@ -81,8 +81,14 @@ scripts/view/            presentation: board, HUD, menus, animations
   training/              training room window: hero, board, villain and general tabs, pickers,
                          hand editor, saved setups (training_room.gd builds it); Dev Tools page
                          and dev_stage.gd, which shows a test and clears the table after it
-  menu/                  main menu (over the selection), campaigns, Infinity Gauntlet parts,
-                         menu-style confirm, menu_sky (one-pass menu background);
+  stage/                 the 3D stage of the menus: menu_stage.gd, a night over the city with the opponent as a
+                         giant behind the houses and the holo table with up to four figures; one named look
+                         (LOOKS) per screen, places are parts of a 16:9 picture; stage_figure.gd (hero cut out of
+                         his portrait, tilted to the viewer), stage_pictures.gd (portraits from a thread, a few
+                         kept), stage_shade.gd (soft dark under writing) and the shaders. It rests while a
+                         screen of its own fills the window (`covered`)
+  menu/                  main menu (over the selection), its lines (menu_entry.gd), campaigns, Infinity
+                         Gauntlet parts, menu-style confirm, menu_sky (one-pass menu background);
                          menu_flow.gd hands over between them
   phoenix/               Phoenix Five: campaign screen and the stacked villain dashboards
   stats/                 statistics screen from the main menu: overview, heroes, villain

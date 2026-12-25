@@ -22,8 +22,13 @@ func _run() -> void:
 	await _frames()
 	var s = scene._selection
 	var menu: Control = s.get_node("MainMenu")
-	# One background node: paper and skyline fade together (no red flash).
-	assert(menu.get_child(0).name == "MenuSky" and not menu.get_children().any(func(c: Node) -> bool: return c is ColorRect))
+	# The stage lies behind everything, and rests while a screen of its own covers it.
+	assert(menu.get_child(0) == menu.stage and not menu._covered())
+	menu.open_rules()
+	menu.get_node("RulesScreen").modulate.a = 1.0
+	assert(menu._covered())
+	menu.get_node("RulesScreen").free()
+	assert(not menu._covered())
 	# Gallery from the main menu: grid, seasons, villains, detail and back.
 	menu._gallery()
 	var g: Control = s._gallery
