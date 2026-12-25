@@ -1,0 +1,9 @@
+NEUES HAUPTMENÜ, CONCEPT ART
+
+konzept.jpg         das Menü
+vier_zustaende.jpg  Spielen, mit Spielstand, Maus auf Kampagne, Maus auf Online
+szene/              die Szene dazu, aus den Teilen und Bildern des Spiels gebaut. Sie ist kein Teil des
+                    Spiels. haeuser.png trennt in assets/gui/selection/skyline.webp die Häuser vom Himmel.
+
+Neu zeichnen (wo das Bild liegt, steht danach in der Ausgabe):
+godot --path . --script res://design/hauptmenue/szene/konzept.gd -- haupt
