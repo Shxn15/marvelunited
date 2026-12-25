@@ -425,10 +425,10 @@ Bedrohungen können bei `bam`, `villain_arrives` oder `hero_starts` auslösen od
 - Es schaut anfangs zur Kamera und wird bei K.O. hingelegt und abgedunkelt.
 - Red Skull und Taskmaster haben Aufsteller aus ihren Kartenrückseiten. Ein hinterlegtes 3D-Modell hat Vorrang.
 
-**Online-Modus (später):**
+**Online-Modus (Technik):**
 - Alle Spielerentscheidungen laufen über `GameController.perform(action)` und `resolve_choice(index)`. `action` ist ein einfaches Dictionary.
 - Der Zufall läuft über ein seed-bares RNG (`setup(db, seed)`).
-- Ein Server kann also Aktionen und Seed verteilen, und alle Clients rechnen deterministisch dasselbe Spiel.
+- Übertragen werden nur Startwert und Entscheidungen. Jeder PC rechnet dasselbe Spiel, der des Gastgebers prüft jede Entscheidung (`scripts/net`, Abschnitt „Online matches“ in `docs/architecture.md`).
 
 ## Windows-EXE bauen
 
@@ -503,7 +503,7 @@ Das Spiel startet mit einem Hauptmenü:
 
 **Partien ansehen:** Jede neue Partie speichert ihr Zugprotokoll in der Statistik. In **STATISTIKEN → CHRONIK** startet **ANSEHEN** die Wiedergabe auf dem echten Spieltisch: Abspielen/Pause (P), Schritt vor (→), Schritt zurück (←), zum Anfang und Tempo 1×/2×/4×. Während der Wiedergabe kann niemand eingreifen; Statistik, Autosave und Kampagnenstand bleiben unberührt. Ältere Partien ohne Protokoll haben keinen Knopf.
 
-**Online:** eine vorbereitete Lobby im Stil des Hauptmenüs (Profil mit Spielername, offene Lobbys, eigene Lobby mit vier Plätzen, Chat). Sie verbindet sich noch nicht; die Knöpfe dafür sind deaktiviert. Aktionen sind schon heute einfache Dictionaries (`GameController.perform`), die ein Server weiterreichen kann.
+**Online (Testversion):** Einer klickt auf **PARTIE ERSTELLEN** und schickt den Code an bis zu drei Freunde, die ihn unter **CODE EINGEBEN** eintippen. Es gibt keinen Server und keine öffentlichen Lobbys. Der Gastgeber wählt Helden und Schurken, die Helden werden reihum verteilt. Jeder spielt an seinem Bildschirm und sieht die Züge der anderen auf dem eigenen Tisch. **ZWEITES FENSTER ÖFFNEN** startet das Spiel ein zweites Mal, um beide Seiten allein auszuprobieren. Geprüft ist es bisher mit zwei Fenstern auf einem PC. Zwei PCs im selben Heimnetz sind vorgesehen, aber noch nicht ausprobiert; über das Internet geht es noch nicht. Verlässt ein Gast die Partie, spielt der Gastgeber für ihn weiter.
 
 **Galerie:** im Stil des Hauptmenüs, in Türkis. Oben wechselst du zwischen Helden und Schurken und suchst nach Namen, links filterst du nach Season (**Alle**, **Season 1**, **Season 2** mit den X-Men, **Season 3**; ein Charakter-JSON kann mit `"season"` eine andere nennen). Der Spot links zeigt die Figur unter dem Mauszeiger groß. Ein Klick öffnet die bekannten Reiter (Profil, Karten, Ausrüstung bzw. Masterplan, Gefahren, Dashboard, Aufbau). Die Karten kippen unter dem Mauszeiger mit Holo-Schimmer; Spezialkarten zeigen dabei ihren Text auf Deutsch wie im Spiel. Esc führt zurück.
 

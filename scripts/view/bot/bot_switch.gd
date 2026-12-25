@@ -59,8 +59,10 @@ func restyle() -> void:
 		HudSkin.button(_take_over, "btn_paper", 17, HudSkin.INK)
 
 
+## Not while others play at their own screens (online match).
 func offered() -> bool:
-	return WipSettings.enabled(WipSettings.BOT_PLAYER) and not _game.spectator and not _game.tutorial_mode() and not _game.game_over
+	return WipSettings.enabled(WipSettings.BOT_PLAYER) and not _game.spectator and not _game.tutorial_mode() and not _game.game_over \
+		and _game.away_heroes.is_empty() and _game.away_questions.is_empty()
 
 
 ## From now on the bot plays exactly these heroes.

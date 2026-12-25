@@ -52,6 +52,12 @@ scripts/core/            rules engine, no rendering
   turn_undo.gd           WIP: undo inside the own turn, stopped by new information
   state_snapshot.gd      WIP: in-place copy and restore of the match state, for undo
   match_stats.gd         WIP: damage and K.O. per hero for the end-of-match summary
+scripts/net/             online matches between friends, without any server (see below)
+  invite_code.gd         the code of a lobby: addresses, port and password in 16 to 30 signs
+  net_link.gd            the wire (ENet, UDP): host, guests, messages in order
+  online_session.gd      lobby, players, seats and the course of the match; outlasts the scenes
+  match_referee.gd       the host's table without a view, which makes every decision first
+  second_window.gd       starts the game a second time beside this window, to try it out alone
 scripts/view/            presentation: board, HUD, menus, animations
   hud.gd                 builds the HUD widgets, settings menus (extends hud_display.gd)
   hud_display.gd         HUD refresh: villain, missions, turn, actions, hand, hover (extends hud_state.gd)
@@ -87,7 +93,11 @@ scripts/view/            presentation: board, HUD, menus, animations
   glossary.gd            explains the rule-book terms found in card, threat and location texts
   villain_markers.gd     tokens a villain's rules put on tiles and pawns (VillainBehaviour.board_markers)
   replay/                replay viewer: plays a recorded match (GameState.spectator locks input)
-  menu/online_lobby.gd   prepared online lobby (no connection yet)
+  menu/online_lobby.gd   online lobby: open one, type in a code, who is there (provisional look)
+  online/                online_table.gd plays the decisions of the others on this table and passes on
+                         one's own; online_note.gd shows whose turn it is and news about the others
+  ghost_hand.gd          a decision of somebody who does not sit here, shown and played like a click
+                         (BotDriver, OnlineTable)
   board_playback.gd      queues presentation cues and runs them in order (extends playback_actions.gd)
   action_lanes.gd        WIP: plays results that run along with the game, side by side where they
                          share no figure or card; click_guard.gd tells a double click from two
@@ -162,13 +172,37 @@ API and every Callable in the step queue stay stable.
 All rule steps go through the controller's step queue (`_add_steps`, `process`). When a
 step needs a decision, it calls `ask(...)`, which sets `pending` and pauses the queue
 until `resolve_choice(index)`. Players act only through `get_actions()` and
-`perform(action)`; actions are plain dictionaries, so a future online mode can send them
+`perform(action)`; actions are plain dictionaries, so an online match can send them
 over the network. Randomness comes from one seeded RNG, so the same seed and the same
-actions always give the same game.
+actions always give the same game, with animations or without.
 
 Views never change rules. In paced play the controller emits `presentation` cues
 (BAM!, drops, overflow, damage, missions) and waits; `BoardPlayback` animates them and
 calls `resume_presentation()`.
+
+## Online matches
+
+One computer is the host; up to three friends join with its code (`InviteCode`). There is no
+server and no list of lobbies. `OnlineSession` lives below `ReleaseSession`, so the lobby stays
+when the scene starts over.
+
+- Every screen plays the whole match on a table of its own, from the same scenario and seed.
+  Only decisions go over the wire: the entries of the journal, and `{"undo": true}`.
+- A decision counts at once on the table where it is made (`GameState.decided`). It goes to the
+  `MatchReferee` of the host, an ordinary `GameController` without a view. It refuses what is not
+  allowed or not this player's, and passes the rest on to all in one order, the `course`.
+- `OnlineTable` plays the course on this screen at the pace of its animations. A table that lags
+  behind leaves out the pauses.
+- `GameState.away_heroes` and `away_questions` say who decides at another screen; like
+  `bot_heroes` they lock out everybody here (`locked()`) and are no part of the match. A question
+  that names no hero between the turns is up to the host.
+- After every decision the referee sends a mark of its table (log, dice, open question). A table
+  with another mark is set up anew from the journal, twice at most. So nothing in the rules may
+  depend on time, on the view or on a setting: `tests/online_rules_test.gd` plays every villain
+  on a silent and on an animated table and compares both after every decision.
+- A guest who leaves is replaced by the host. If the host is gone, everybody can go on alone.
+- For now the host chooses all heroes, and they are dealt out in turn. Not there yet: a way
+  through the internet, coming back after a lost connection, the bot as a substitute, saving.
 
 ## Where new content goes
 
@@ -343,6 +377,8 @@ them from the loaded font, so they come from the fallback.
 | `tests/repeat_match_test.gd` | three matches in a row in the real scene: object, resource and node counts do not grow |
 | `tests/planner_bot_test.gd` | the planning bot leaves the table untouched by its look-ahead and beats the simple bot on a fixed sample |
 | `tests/bot_mind_test.gd` | the bot's decision for a running match: always allowed, in every mode, and the live match stays as it is |
+| `tests/online_rules_test.gd` | the invite code, who gets into a lobby, matches against every villain over a real connection, a table that went wrong, players who leave |
+| `tests/online_match_test.gd` | two real games: menus, lobby, a whole match with the real playback, restart, back to the lobby, the second window |
 | `tests/balance_report.gd` | not a test: win rates of both bots per villain and mode, recorded in `docs/balance.md` |
 | `tests/content_check_test.gd` | every data file: ids, card counts, symbols, art, ops, health, slots, maps, rule files listed |
 | `tests/hero_specials_test.gd` | every hero special against the text printed on its card |

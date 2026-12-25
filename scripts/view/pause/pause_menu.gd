@@ -51,7 +51,10 @@ func _build() -> void:
 		["TV-MODUS", "Ein Handy als Controller verbinden", "team", "", _tv],
 		["HAUPTMENÜ", "Partie beenden und zurück zum Menü", "skull", "ruby", _leave],
 	]
-	if game.tutorial_mode():
+	if _online().in_match():
+		# The match belongs to everybody: only the host may start it again.
+		items = items.filter(func(e: Array) -> bool: return e[0] != "SPEICHERN" and (e[0] != "NEU STARTEN" or _hosts()))
+	elif game.tutorial_mode():
 		items = items.filter(func(e: Array) -> bool: return e[0] not in ["SPEICHERN", "NEU STARTEN"])
 	elif game.training_mode():
 		items.insert(4, ["TRAININGSRAUM", "Helden, Brett und Schurke umbauen", "hero", "", _training])
@@ -153,12 +156,25 @@ func _save() -> void:
 	toast(str(result.text), bool(result.ok))
 
 
+func _online() -> OnlineSession:
+	return OnlineSession.of(ReleaseSessionService.lookup(hud))
+
+
+func _hosts() -> bool:
+	return _online().role == OnlineSession.Role.HOST
+
+
 func _restart() -> void:
 	_ask("NEU STARTEN?", "Die Partie beginnt von vorn – mit demselben Team gegen denselben Schurken. Der aktuelle Fortschritt geht verloren.",
 		[["NEU STARTEN", "ruby", func() -> void: hud.restart_requested.emit()]])
 
 
 func _leave() -> void:
+	if _online().in_match():
+		_ask("ONLINE-PARTIE VERLASSEN?", "Die Partie endet dann für alle. Die Lobby bleibt offen." if _hosts() \
+			else "Du bist dann nicht mehr in der Lobby. %s spielt für dich weiter." % _online().name_of(OnlineSession.HOST),
+			[["VERLASSEN", "ruby", func() -> void: hud.menu_requested.emit()]])
+		return
 	var options := [["OHNE SPEICHERN", "flat", func() -> void: hud.menu_requested.emit()]]
 	if not hud.game.training_mode():
 		options.append(["SPEICHERN & BEENDEN", "ruby", func() -> void:

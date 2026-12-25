@@ -43,7 +43,7 @@ func present(game: GameController) -> bool:
 			_close(0.12)
 		return false
 	# While the bot answers, the button that takes over from it stays within reach.
-	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE if game.bot_decides() else Control.MOUSE_FILTER_STOP
+	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE if game.others_decide() else Control.MOUSE_FILTER_STOP
 	if open and is_same(_request, next):
 		return true
 	_game = game

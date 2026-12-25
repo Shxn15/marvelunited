@@ -35,7 +35,7 @@ static func head(parent: Control, hero: HeroState, title: String, state: String)
 		pane.show_art(art, Rect2(-2.0, -maxf(0.0, top - 0.015) * high, wide, high))
 		pane.tune({"fade_right": Vector2(wide * 0.66, wide * 0.99)})
 	Kit.lettering(parent, title, Vector2(96, 8), 26, Kit.PAPER, 0, 172.0)
-	return Kit.lettering(parent, state, Vector2(97, 35), 18, Kit.GOLD, 1)
+	return Kit.lettering(parent, state, Vector2(97, 35), 18, Kit.GOLD, 1, 172.0)
 
 
 static func portrait(id: String) -> Texture2D:

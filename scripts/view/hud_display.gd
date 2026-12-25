@@ -86,8 +86,12 @@ func _undo_button() -> void:
 
 
 func undo_last() -> void:
-	if not WipSettings.enabled(WipSettings.UNDO) or not TurnUndo.can_undo(game):
-		return
+	if WipSettings.enabled(WipSettings.UNDO) and TurnUndo.can_undo(game):
+		take_back()
+
+
+## The table goes back by one action, whoever has asked for it.
+func take_back() -> void:
 	if flights != null:
 		flights.finish_all()
 	dock.clear_choices()
@@ -368,7 +372,7 @@ func _refresh_actions_and_hand() -> void:
 		hand_view.show_hand([], Color.WHITE, "", Callable())
 	elif game.phase == GameController.Phase.HERO_PLAY:
 		hand_view.show_hand(h.hand, h.color, "Ausspielen", _play_index, _drawn_by(h), banner.busy())
-	elif game.bot_decides():
+	elif game.others_decide():
 		_show_hand_readonly(h)
 	else:
 		for a in game.get_actions():

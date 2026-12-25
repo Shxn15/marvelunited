@@ -28,10 +28,12 @@ var caption: Label
 var held := HeldText.new()
 var _below: Label
 var _below_title := ""
+## A question is open, and who answers it at another screen ("" = here).
 var paused := false:
 	set(value):
 		paused = value
 		queue_redraw()
+var decider := ""
 var deal := 0.0:
 	set(value):
 		deal = value
@@ -302,7 +304,7 @@ func _footer(bottom: float) -> void:
 		draw_string(TableStyle.display_font,Vector2(11,above-4),_below_title,HORIZONTAL_ALIGNMENT_LEFT,WIDTH-22,
 			TableStyle.fit(_below_title,TableStyle.display_font,18,WIDTH-22),GOLD)
 	if paused:
-		draw_string(TableStyle.name_font,Vector2(11,bottom-13),"DEINE ENTSCHEIDUNG",HORIZONTAL_ALIGNMENT_LEFT,-1,15,GOLD)
+		draw_string(TableStyle.name_font,Vector2(11,bottom-13),"DEINE ENTSCHEIDUNG" if decider.is_empty() else decider.to_upper() + " ENTSCHEIDET",HORIZONTAL_ALIGNMENT_LEFT,WIDTH-22,15,GOLD)
 	else:
 		draw_style_box(TableStyle.panel(Color("#c4dff4"),0,3),Rect2(11,bottom-31,84,22))
 		draw_string(TableStyle.name_font,Vector2(11,bottom-15),"LEERTASTE",HORIZONTAL_ALIGNMENT_CENTER,84,14,INK)

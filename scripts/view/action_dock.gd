@@ -124,14 +124,14 @@ func refresh() -> void:
 		return
 	# Solo: before the card is chosen, S.H.I.E.L.D. acts, not one hero.
 	var title := "S.H.I.E.L.D." if game.solo_mode() and game.phase == GameController.Phase.HERO_PLAY else hero.name.to_upper()
-	var state := "BOT SPIELT" if game.bot_decides() else "KARTE WÄHLEN"
+	var state := _caption("KARTE WÄHLEN")
 	if glass:
 		_state = DockGlass.head(_head, hero, title, state)
 	else:
 		HudSkin.picture(_head,HudSkin.art("hero_ribbon"),Rect2(0,0,252,78))
 		_head.add_child(HudSkin.Portrait.new(hero.id,hero.warm_frame))
 		HudSkin.label(_head,title,Rect2(87,9,150,33),24,HudSkin.PAPER,HudSkin.italic)
-		_state = HudSkin.label(_head,state,Rect2(87,42,115,22),16,TableStyle.GOLD)
+		_state = HudSkin.label(_head,state,Rect2(87,42,155 if game.others_decide() else 115,22),16,TableStyle.GOLD)
 	if game.challenges.secret:
 		var photos := int(game.challenges.exposure.get(hero, 0))
 		var covered: bool = game.challenges.concealed.has(hero)
@@ -150,8 +150,7 @@ func refresh() -> void:
 		HudSkin.label(_head,str(game.crisis_tokens[hero]),Rect2(250 if glass else 220,35 if glass else 41,20,22),16,TableStyle.GOLD)
 	if game.phase != GameController.Phase.HERO_ACTIONS:
 		return
-	if not game.bot_decides():
-		_state.text = "AKTIONEN"
+	_state.text = _caption("AKTIONEN")
 	_accent = HudSkin.mark(_head,Vector2(165,51),TableStyle.GOLD) if not glass else null
 	var actions := game.get_actions()
 	for sym in Sym.ALL:
@@ -172,6 +171,12 @@ func refresh() -> void:
 		var explained := preload("res://scripts/view/glossary.gd").lines(card.special_text)
 		if not explained.is_empty():
 			_buttons.special.tooltip_text += "\n\n" + explained
+
+
+## The line below the name of the hero: what is to be done here, or who does it instead.
+func _caption(own: String) -> String:
+	var away := game.away_player()
+	return "BOT SPIELT" if game.bot_decides() else own if away.is_empty() else away.to_upper() + " SPIELT"
 
 
 func _add_button(sym: String, title: String, used: int, total: int, legal: bool) -> void:
@@ -251,7 +256,7 @@ func show_preview(preview: Dictionary) -> void:
 			row.queue_free()
 	_preview_rows.clear()
 	var choosing := visible and game.phase == GameController.Phase.HERO_PLAY
-	if is_instance_valid(_state) and choosing and not game.bot_decides():
+	if is_instance_valid(_state) and choosing and not game.others_decide():
 		_state.text = "KARTE WÄHLEN" if preview.is_empty() else "VORSCHAU"
 	if preview.is_empty() or not choosing:
 		return
@@ -501,7 +506,7 @@ func set_moving(on: bool) -> void:
 	_moving = on
 	clear_choices()
 	if _state and is_instance_valid(_state) and game.phase == GameController.Phase.HERO_ACTIONS:
-		_state.text = "ZIEL WÄHLEN" if on else "AKTIONEN"
+		_state.text = "ZIEL WÄHLEN" if on else _caption("AKTIONEN")
 		if is_instance_valid(_accent):
 			_accent.visible = not on
 

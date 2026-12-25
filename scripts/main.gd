@@ -16,10 +16,13 @@ var _selection: CanvasLayer
 const TvController := preload("res://scripts/tv/tv_controller.gd")
 var _tv: TvController
 var _session: ReleaseSessionService
+var _online: OnlineSession
 ## Journal length of the last autosave (-1: none in this match yet).
 var _autosaved_at := -1
 ## Watching a recorded match (replay_bar.gd drives it); nothing is recorded or saved.
 var watching := false
+## The scene starts over as soon as an online match has shown its end.
+var _leaving := false
 var _aim_marks: AimMarks
 const Watch := preload("res://scripts/view/replay/replay_bar.gd")
 
@@ -39,13 +42,19 @@ func _ready() -> void:
 		_tv = TvController.new()
 		_tv.name = "TvController"
 		_session.add_child(_tv)
+	var second := SecondWindow.is_this() and not _session.has_node("OnlineSession")
+	_online = OnlineSession.of(_session)
+	if second:
+		SecondWindow.settle_in(_online, get_window())
+	_online.table_called.connect(_start_over)
+	_online.match_closed.connect(_start_over.bind(true))
 	var start_ms := Time.get_ticks_msec()
 	var db := ContentDB.new()
 	db.load_all()
 	print("CONTENT_DB_MS ", Time.get_ticks_msec() - start_ms)
 	PerformanceTrace.record("content_db", Time.get_ticks_msec() - start_ms,
 		{"heroes": db.heroes.size(), "villains": db.villains.size(), "locations": db.locations.size()})
-	if not _session.training_replay.is_empty() or not _session.watch.is_empty():
+	if _online.calls() or not _session.training_replay.is_empty() or not _session.watch.is_empty():
 		_start_game([], db)
 		return
 	if not _session.restart_ids.is_empty():
@@ -77,6 +86,8 @@ func _ready() -> void:
 		_selection.setup(db, _start_game.bind(db))
 		_selection.tv_requested.connect(_tv.show_panel)
 		_tv.view.attach(_selection, null)
+		if _online.role != OnlineSession.Role.NONE:
+			_selection.get_node("MainMenu").open_online()
 	else:
 		_start_game(db.scenario.get("heroes", []), db)
 
@@ -90,7 +101,15 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	watching = not _session.watch.is_empty()
 	var restore := _session.resume_requested or training_restore or watching
 	_session.resume_requested = false
-	var saved: Dictionary = _session.training_replay if training_restore else Watch.start_point(_session.watch) if watching else _session.load_save() if restore else {}
+	# With friends in the lobby everybody gets the same match; a table set up anew also its past.
+	var shared := _online.take_table(db, {} if restore else db.scenario.merged({"heroes": ids}, true), setup_seed)
+	var seed_value := int(shared.get("seed", setup_seed))
+	if not shared.is_empty():
+		db.scenario = shared.scenario.duplicate(true)
+		ids = db.scenario.heroes
+		restore = not shared.journal.is_empty()
+	var saved: Dictionary = _session.training_replay if training_restore else Watch.start_point(_session.watch) if watching \
+		else {} if not restore else shared if not shared.is_empty() else _session.load_save()
 	_session.training_replay = {}
 	if not training_restore:
 		_session.training_epochs.clear()
@@ -145,27 +164,30 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.banner.parked = hud.laying_out
 	if not restore:
 		# The tutorial always deals the same table; otherwise 0 means a random seed.
-		game.setup(db, setup_seed if setup_seed != 0 else int(db.scenario.get("tutorial_seed", 0)))  # mischt alle Decks, spielt den ersten Schurkenzug
+		game.setup(db, seed_value if seed_value != 0 else int(db.scenario.get("tutorial_seed", 0)))  # mischt alle Decks, spielt den ersten Schurkenzug
 	game.game_ended.connect(func(won: bool, _reason: String):
 		# Training and tutorial have no save of their own: that of a normal match stays.
 		if watching or game.training_mode():
 			return
-		if game.gauntlet.enabled:
+		# The campaign of an online match is that of the host, and only a match of one's own is saved.
+		var guest := _online.in_match() and _online.role == OnlineSession.Role.GUEST
+		if game.gauntlet.enabled and not guest:
 			_session.next_gauntlet = game.gauntlet.checkpoint(game)
 			if not game.gauntlet.save_point(_session.next_gauntlet):
 				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
-		if PhoenixCampaign.active(game):
+		if PhoenixCampaign.active(game) and not guest:
 			_session.next_phoenix = PhoenixCampaign.checkpoint(game)
 			if not PhoenixCampaign.save_point(_session.next_phoenix):
 				game.log_msg("Kampagnenstand konnte nur für diese Sitzung gespeichert werden.")
-		_session.clear_autosave()
-		if animate_turns and not game.played_by_bot() and not (game.prelude and game.prelude.finished):
+		if not _online.in_match():
+			_session.clear_autosave()
+		if animate_turns and not game.played_by_bot() and not (game.prelude and game.prelude.finished) and not SecondWindow.is_this():
 			MatchHistory.record(game,won))
 	board.setup(game)
 	hud.setup()
 	hud.choice_stage.attach(board)
 	board.curtain = func() -> bool: return hud.banner.visible and not hud.banner.leaving()
-	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
+	_set_undo()
 	var music = get_node_or_null("/root/MusicManager")
 	# The 3D map under the board (data/maps), chosen in the settings.
 	var map_id: String = preload("res://scripts/view/settings/table_preferences.gd").load_all().map
@@ -205,15 +227,23 @@ func _start_game(ids: Array, db: ContentDB) -> void:
 	hud.campaign_requested.connect(func():
 		_session.open_gauntlet = game.gauntlet.enabled
 		_session.open_phoenix = PhoenixCampaign.active(game)
+		_online.leave_match(game.game_over)
 		get_tree().reload_current_scene.call_deferred())
 	hud.restart_requested.connect(_restart_same)
-	hud.menu_requested.connect(func(): get_tree().reload_current_scene())
+	hud.menu_requested.connect(func() -> void:
+		_online.leave_match(game.game_over)
+		get_tree().reload_current_scene())
 	if watching:
 		Watch.attach(hud, game, _session)
 	else:
 		var bot := BotDriver.new()
 		bot.setup(game, hud, playback)
 		add_child(bot)
+	if not shared.is_empty():
+		var table := OnlineTable.new()
+		table.join(_online, game, hud, playback)
+		add_child(table)
+		table.seats_taken.connect(_on_bot_switched)
 	hud.bot_switch.switched.connect(_on_bot_switched)
 	hud.save_handler = _save_game
 	hud.training_undo_requested.connect(_undo_training)
@@ -271,6 +301,23 @@ func _set_flow() -> void:
 		playback.finish_lanes()
 
 
+## An online match takes back what others take back, whatever the switch says here.
+func _set_undo() -> void:
+	game.undo_enabled = _online.in_match() or WipSettings.enabled(WipSettings.UNDO)
+
+
+## An online match begins, ends or needs this table to be set up anew. One that is over is shown
+## to its end before the next begins.
+func _start_over(at_once := false) -> void:
+	if _leaving:
+		return
+	_leaving = true
+	var table := get_node_or_null("OnlineTable") as OnlineTable
+	if table != null and not at_once:
+		await table.last_look()
+	get_tree().reload_current_scene.call_deferred()
+
+
 ## Somebody else plays from here on: nothing stays half chosen, and the table shows who decides.
 func _on_bot_switched() -> void:
 	board._cancel()
@@ -285,7 +332,7 @@ func _on_wip_changed(_key: String) -> void:
 	if game == null:
 		return
 	_apply_margins()
-	game.undo_enabled = WipSettings.enabled(WipSettings.UNDO)
+	_set_undo()
 	if not WipSettings.enabled(WipSettings.BOT_PLAYER):
 		hud.bot_switch.give([])
 	_set_flow()
@@ -346,7 +393,7 @@ func _restart_same() -> void:
 
 ## Saves on its own at the start of every hero turn, once per new journal state.
 func _autosave() -> void:
-	if not animate_turns or watching or game.game_over or game.training_mode() or game.is_busy():
+	if not animate_turns or watching or game.game_over or game.training_mode() or game.is_busy() or _online.in_match():
 		return
 	# Test scripts never touch a player's autosave unless they point it elsewhere.
 	if OS.get_cmdline_args().has("--script") and _session.autosave_path == ReleaseSessionService.AUTOSAVE_PATH:
@@ -360,6 +407,8 @@ func _autosave() -> void:
 func _save_game() -> Dictionary:
 	if game.training_mode():
 		return {"ok": false, "text": "Der Trainingsraum wird nicht gespeichert."}
+	if _online.in_match():
+		return {"ok": false, "text": "Online-Partien lassen sich noch nicht speichern."}
 	if _session.save_game(game):
 		return {"ok": true, "text": "Spielstand gespeichert. Im Hauptmenü mit FORTSETZEN weiterspielen."}
 	return {"ok": false, "text": "Speichern geht erst, wenn alle laufenden Effekte und Entscheidungen abgeschlossen sind."}

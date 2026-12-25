@@ -1,12 +1,9 @@
 class_name GameController
 extends GameState
-## Regel-Engine. Kennt keine Grafik - die View liest den Zustand und ruft
-## perform(action) bzw. resolve_choice(i) auf. Aktionen sind einfache Dictionaries
-## und damit spaeter direkt ueber das Netzwerk uebertragbar (Online-Modus).
-##
-## Ablauf intern: Alle Regelschritte laufen ueber eine Schritt-Warteschlange.
-## Braucht ein Schritt eine Entscheidung (z.B. welche Karte abwerfen), wird
-## "pending" gesetzt und die Warteschlange pausiert, bis resolve_choice() kommt.
+## Regel-Engine. Kennt keine Grafik - die View liest den Zustand und ruft perform(action) bzw.
+## resolve_choice(i) auf, beides einfache Daten, die auch übers Netzwerk gehen (scripts/net).
+## Alle Regelschritte laufen über eine Warteschlange. Braucht ein Schritt eine Entscheidung
+## (z.B. welche Karte abwerfen), wird "pending" gesetzt, und sie wartet auf resolve_choice().
 ##
 ## Aufbau: Der Controller besitzt den Spielzustand, die Warteschlange, die Zugfolge
 ## und die Präsentations-Cues. Die Regeln selbst liegen in statischen Modulen, die
@@ -245,6 +242,7 @@ func resolve_choice(index: int) -> void:
 		return
 	if pending.options.size() > 1:
 		journal.append({"choice": index})
+		decided.emit(journal.back())
 	var value = pending["options"][index]["value"]
 	var cb: Callable = pending["callback"]
 	pending = {}
@@ -474,6 +472,7 @@ func perform(action: Dictionary) -> void:
 		_rapid_attack_location = active_hero().location
 		_rapid_attack_window = true
 	journal.append({"action": action.duplicate(true)})
+	decided.emit(journal.back())
 	_exec_step(_do_action.bind(action))
 	process()
 

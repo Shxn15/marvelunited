@@ -46,10 +46,16 @@ static func enter_mode(s: Node, mode: String, villain := "") -> void:
 				break
 	# S.H.I.E.L.D. solo (a challenge): one player, always three heroes.
 	var solo := SoloMode.chosen(s._db.scenario)
+	# In an online match everybody plays at least one hero.
+	var online := OnlineSession.of(s._session) if s._session != null else null
+	var players: int = online.players.size() if online != null and online.role == OnlineSession.Role.HOST else 0
 	for n in s._sizes:
-		s._sizes[n].disabled = solo and n != SoloMode.HEROES
+		s._sizes[n].disabled = n < players or (solo and n != SoloMode.HEROES)
 	if solo:
 		s._set_count(SoloMode.HEROES)
+	elif s._count < players:
+		s._sizes[players].button_pressed = true
+		s._set_count(players)
 	if not villain.is_empty() and s._db.villains.has(villain):
 		s._villain = villain
 		s._preview_id = villain

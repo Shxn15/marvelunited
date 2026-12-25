@@ -17,6 +17,9 @@ signal villain_card_played(card: MasterPlanCard)
 ## The table is about to jump to another state (undo, training): what still runs along
 ## (ActionFlow) has to end first.
 signal interrupted
+## Every decision at the moment it is made: the entry of the journal, or {"undo": true}. An online
+## match tells it to the other screens.
+signal decided(entry: Dictionary)
 
 enum Phase { SETUP, VILLAIN, HERO_PLAY, HERO_ACTIONS, GAME_OVER, SENTINEL }
 
@@ -139,6 +142,11 @@ var _replaying := false
 var bot_heroes: Array = []
 ## Its decisions while it played every hero; see played_by_bot().
 var bot_moves := 0
+## Online: the heroes played at another screen, {index: name of the player}, and the name of the
+## one who answers there what is asked between the turns ("" = this screen). Like bot_heroes no
+## part of the match.
+var away_heroes := {}
+var away_questions := ""
 var undo_stack: Array = []
 ## WIP match summary bookkeeping (MatchStats): {hero index: {"damage", "ko"}}.
 var stats: Dictionary = {}
@@ -211,9 +219,22 @@ func bot_decides() -> bool:
 	return hero.index in bot_heroes if hero != null else not pending.is_empty() and bot_plays_all()
 
 
-## Nobody can act by hand: a recorded match is on show or the bot has the next decision.
+## Who has the next decision at another screen (online), "" if it is made at this one.
+func away_player() -> String:
+	if game_over or spectator or (away_heroes.is_empty() and away_questions.is_empty()):
+		return ""
+	var hero := decider()
+	return away_heroes.get(hero.index, "") if hero != null else "" if pending.is_empty() else away_questions
+
+
+## The next decision is up to the bot or to a player at another screen.
+func others_decide() -> bool:
+	return bot_decides() or not away_player().is_empty()
+
+
+## Nobody can act by hand: a recorded match is on show or somebody else has the next decision.
 func locked() -> bool:
-	return spectator or bot_decides()
+	return spectator or others_decide()
 
 
 ## The same for a decision that comes in now: whoever has the say acts in GameController.unlocked().

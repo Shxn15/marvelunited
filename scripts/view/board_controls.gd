@@ -256,7 +256,7 @@ func _highlight() -> void:
 	var symbols := []
 	if not moving:
 		var previewing := not preview_actions.is_empty()
-		for action in (preview_actions if previewing else [] if game.bot_decides() else game.get_actions()):
+		for action in (preview_actions if previewing else [] if game.others_decide() else game.get_actions()):
 			if previewing and action.kind == "move":
 				targets[int(action.to)] = int(action.cost)
 			if action.kind == "threat":
@@ -280,7 +280,7 @@ func _highlight() -> void:
 
 ## WIP board hints, refreshed on every sync: target hints and danger markers.
 func _refresh_wip() -> void:
-	target_hints = TargetHints.reachable(game) if WipSettings.enabled(WipSettings.TARGET_HINTS) and not game.bot_decides() else {}
+	target_hints = TargetHints.reachable(game) if WipSettings.enabled(WipSettings.TARGET_HINTS) and not game.others_decide() else {}
 	var risks := DangerForecast.at_risk(game) if WipSettings.enabled(WipSettings.DANGER) else {}
 	var totals := DangerForecast.totals(risks)
 	for hero: HeroState in game.heroes:
@@ -394,7 +394,7 @@ func _set_action_preview(symbols: Array) -> void:
 
 func _preview_at(pos: Vector2) -> void:
 	var symbols: Array = []
-	if game.active_hero() == null or game.is_busy() or game.phase != GameController.Phase.HERO_ACTIONS or game.bot_decides():
+	if game.active_hero() == null or game.is_busy() or game.phase != GameController.Phase.HERO_ACTIONS or game.others_decide():
 		_set_action_preview(symbols)
 		return
 	var hero := game.active_hero()

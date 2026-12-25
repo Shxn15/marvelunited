@@ -51,7 +51,7 @@ func _fit() -> void:
 
 func sync() -> void:
 	# While the bot chooses, the button that takes over from it stays within reach.
-	mouse_filter = MOUSE_FILTER_IGNORE if _game.bot_decides() else MOUSE_FILTER_STOP
+	mouse_filter = MOUSE_FILTER_IGNORE if _game.others_decide() else MOUSE_FILTER_STOP
 	var current := _game.pending
 	if visible and is_same(current, _request) and not _game.waiting:
 		return

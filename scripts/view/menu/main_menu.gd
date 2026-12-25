@@ -83,7 +83,7 @@ func _build() -> void:
 	learn.name = "Tutorial"
 	learn.pressed.connect(start_tutorial)
 	_entries.append(learn)
-	var online := _big_button(Rect2(1090, 754, 450, BIG.y), "ONLINE", "Lobby · in Vorbereitung", "team", "")
+	var online := _big_button(Rect2(1090, 754, 450, BIG.y), "ONLINE", "Mit Freunden spielen · Testversion", "team", "")
 	online.name = "Online"
 	online.pressed.connect(open_online)
 	_entries.append(online)
@@ -244,13 +244,16 @@ func open_rules() -> void:
 	preload("res://scripts/view/rules/rules_screen.gd").open(self, selection._db)
 
 
-## The online lobby (prepared, the online mode comes later).
+## The online lobby (OnlineSession). Its host goes on like for any match; the solo mode is none for friends.
 func open_online() -> void:
 	if has_node("OnlineLobby"):
 		return
 	var lobby := preload("res://scripts/view/menu/online_lobby.gd").new()
 	add_child(lobby)
-	lobby.setup()
+	lobby.setup(OnlineSession.of(ReleaseSessionService.lookup(selection)))
+	lobby.chosen.connect(func() -> void:
+		selection._db.scenario.get("challenges", {}).erase("solo")
+		_play())
 
 
 func play_future_past() -> void:

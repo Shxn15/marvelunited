@@ -228,6 +228,9 @@ extends Resource
 ## Pause once the table has come to rest, and for how long the choice can then be seen.
 @export_range(0, 3, 0.05, "suffix:s") var bot_denkpause: float = 0.55
 @export_range(0, 3, 0.05, "suffix:s") var bot_zeigen: float = 0.5
+@export_group("Online")
+## For how long the choice of a player at another screen can be seen before it happens here.
+@export_range(0, 2, 0.05, "suffix:s") var mitspieler_zeigen: float = 0.35
 @export_group("Figuren")
 ## Walking to a neighbouring location, take-off to rest; longer ways take a little longer.
 @export_range(0.2, 1.2, 0.02, "suffix:s") var laufen_dauer: float = 0.46

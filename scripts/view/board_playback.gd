@@ -98,6 +98,7 @@ func prepare() -> void:
 		if plan and game.game_over:
 			plan.clear()
 		if plan and plan.visible:
+			plan.decider = game.away_player()
 			plan.paused = true
 			hud._decision.position.x = plan.position.x + plan.size.x + 22
 		else:

@@ -60,7 +60,8 @@ func _ready() -> void:
 		sound_volume = clampf(float(config.get_value("audio", "effects", 0.35)), 0.0, 1.0)
 	if DisplayServer.get_name() == "headless":
 		return
-	preload("res://scripts/view/display_preferences.gd").restore(get_tree().root)
+	if not SecondWindow.is_this():
+		preload("res://scripts/view/display_preferences.gd").restore(get_tree().root)
 	for i in VOICES:
 		var player := AudioStreamPlayer.new()
 		add_child(player)

@@ -461,6 +461,13 @@ func _buttons(game: GameController) -> void:
 	if way_back.is_valid():
 		next_button.text = "ZURÜCK ZUM TRAINING   »"
 		menu.hide()
+	var online := OnlineSession.of(_session) if _session != null else null
+	if online != null and online.in_match() and online.role == OnlineSession.Role.GUEST:
+		# The next match is up to the host and then comes by itself.
+		next_button.text = "WARTE AUF %s …" % online.name_of(OnlineSession.HOST).to_upper()
+		next_button.disabled = true
+		next_button.add_theme_font_size_override("font_size", TableStyle.fit(next_button.text, next_button.get_theme_font("font"),
+			next_button.get_theme_font_size("font_size"), next_button.size.x - 60.0))
 	var peek := _button("BRETT ANSEHEN", Rect2(48, 808, 258, 58) if _comic else Rect2(40, 818, 230, 62), 18, "flat")
 	peek.tooltip_text = "Auswertung ausblenden, solange die Maustaste gedrückt ist"
 	peek.button_down.connect(_peek.bind(true))
