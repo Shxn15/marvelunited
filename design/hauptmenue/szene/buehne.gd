@@ -1,5 +1,6 @@
 extends TextureRect
-## Concept: the stage of the main menu. City, opponent as large as the sky, mist, holo table, hero.
+## Concept: the stage of the main menu and the selection. City, opponent as large as the sky, mist,
+## holo table, heroes.
 const DIR := "res://design/hauptmenue/szene/"
 const HoloTable := preload("res://scripts/view/holo_table.gd")
 const FIELD := 24.0
@@ -24,6 +25,17 @@ var middle := Vector3(0.0, 5.0, 4.0)
 var pitch := 7.5
 var far := 33.0
 var guests: Array = []
+## Free places: {"at", "high", "foot"}, and with "ghost" a hero that is only looked at.
+var open_places: Array = []
+## The drawn city lies so much lower than in the main menu.
+var city := 0.0
+## So much further down its foot and the mist reach, where the table does not hide them.
+var low := 0.0
+## Where the dark roofs below the drawn houses begin.
+var roofs := 0.795
+## How much of its light the opponent keeps.
+var foe_light := 1.0
+var team_light := 1.0
 var table_red := 14.5
 var table_dim := 0.52
 
@@ -97,9 +109,12 @@ func _ready() -> void:
 	_opponent()
 	_sparks(90, Rect2(0.56, 0.05, 0.44, 0.72), Color(1.0, 0.30, 0.16), 120.0, 5)
 	_sparks(46, Rect2(0.30, 0.20, 0.42, 0.62), Color(0.35, 0.80, 1.0), 26.0, 11)
-	_hero(hero, hero_at, hero_high, hero_foot, lamp)
+	if not hero.is_empty():
+		_hero(hero, hero_at, hero_high, hero_foot, lamp)
 	for g: Dictionary in guests:
-		_hero(g.id, g.at, g.high, g.foot, g.lamp, 0.10)
+		_hero(g.id, g.at, g.high, g.foot, g.get("lamp", lamp), g.get("past", 0.10), false, team_light, g.get("marked", false))
+	for f: Dictionary in open_places:
+		_hero(f.get("ghost", ""), f.at, f.high, f.foot, f.get("lamp", lamp), 0.0, true, 1.0, f.get("marked", false))
 
 
 ## The table is quieter than in a match: a sheet of night lies on it, thin around the hero.
@@ -162,7 +177,7 @@ func sheet(part: Rect2, away: float, material: Material, order := 0) -> MeshInst
 func _city() -> void:
 	var art: Texture2D = load("res://assets/gui/selection/skyline.webp")
 	var mask := own("haeuser.png")
-	var part := Rect2(-0.02, -0.235, 1.04, 1.04)
+	var part := Rect2(-0.02, -0.235 + city, 1.04, 1.04)
 	var at := Vector2((foe_at.x - part.position.x) / part.size.x, (0.40 - part.position.y) / part.size.y)
 	sheet(part, 190.0, paint(shader("himmel"), {"art": art, "mask": mask, "red_at": at, "red": red}), -20)
 	sheet(part, 150.0, paint(shader("himmel"), {"art": art, "mask": mask, "red_at": at, "red": red, "houses": 1.0}), -10)
@@ -170,7 +185,7 @@ func _city() -> void:
 	var floor_paint := StandardMaterial3D.new()
 	floor_paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	floor_paint.albedo_color = Color("#02070f")
-	sheet(Rect2(-0.05, 0.795, 1.1, 0.4), 149.0, floor_paint, -9)
+	sheet(Rect2(-0.05, roofs + city + low, 1.1, 0.66), 149.0, floor_paint, -9)
 
 
 func _opponent() -> void:
@@ -184,19 +199,20 @@ func _opponent() -> void:
 	if cut:
 		values["mask"] = HoloStand._with_mipmaps(load(outline))
 	values["eyes"] = foe_eyes
+	values["strength"] = foe_light
 	values["side_fade"] = 0.03 if not foe_gems.is_empty() else 0.10
 	if not foe_gems.is_empty():
 		values["gems"] = foe_gems.map(func(g: Array) -> Vector4: return Vector4(g[0], g[1], g[2], 0.0))
 		values["gem_tints"] = foe_gems.map(func(g: Array) -> Vector3: return Vector3(g[3].r, g[3].g, g[3].b))
 	sheet(Rect2(foe_at.x - wide * 0.5, foe_at.y, wide, foe_high), 170.0, paint(shader("riese"), values), -15)
-	sheet(Rect2(foe_at.x - 0.38, 0.40, 0.76, 0.34), 160.0, paint(shader("nebel"), {"thick": 0.80, "seed": 3.0, "top": 0.72}), -12)
-	sheet(Rect2(foe_at.x - 0.42, 0.47, 0.84, 0.28), 140.0, paint(shader("nebel"), {"thick": 0.85, "seed": 8.0, "top": 0.66, "size_in": Vector2(7.0, 2.0)}), -8)
+	sheet(Rect2(foe_at.x - 0.38, 0.40 + city, 0.76, 0.34 + low), 160.0, paint(shader("nebel"), {"thick": 0.80, "seed": 3.0, "top": 0.72}), -12)
+	sheet(Rect2(foe_at.x - 0.42, 0.47 + city, 0.84, 0.28 + low), 140.0, paint(shader("nebel"), {"thick": 0.85, "seed": 8.0, "top": 0.66, "size_in": Vector2(7.0, 2.0)}), -8)
 	# It creeps over the rim of the table.
-	sheet(Rect2(foe_at.x - 0.26, 0.565, 0.60, 0.20), 40.0, paint(shader("nebel"), {"thick": 0.72, "seed": 14.0, "top": 0.70, "foot": 0.45, "size_in": Vector2(6.0, 1.3), "tint": Vector3(0.16, 0.003, 0.010), "glow": Vector3(0.75, 0.02, 0.035)}), 2)
+	sheet(Rect2(foe_at.x - 0.26, 0.565 + city, 0.60, 0.20), 40.0, paint(shader("nebel"), {"thick": 0.72, "seed": 14.0, "top": 0.70, "foot": 0.45, "size_in": Vector2(6.0, 1.3), "tint": Vector3(0.16, 0.003, 0.010), "glow": Vector3(0.75, 0.02, 0.035)}), 2)
 
 
-func _hero(id: String, at: float, high: float, foot: float, light: Color, past := 0.20) -> void:
-	var portrait := TableStyle.portrait(id)
+func _hero(id: String, at: float, high: float, foot: float, light: Color, past := 0.20, open := false, bright := 1.0, marked := false) -> void:
+	var portrait := TableStyle.portrait(id) if not id.is_empty() else null
 	var outline := HoloStand.mask_path(id)
 	# Where on the table the foot stands: the ray of the camera through that point of the picture.
 	var way := cam.basis * Vector3((at - 0.5) * 2.0 * tan(deg_to_rad(FIELD * 0.5)) * 16.0 / 9.0, (0.5 - foot) * 2.0 * tan(deg_to_rad(FIELD * 0.5)), -1.0)
@@ -211,7 +227,7 @@ func _hero(id: String, at: float, high: float, foot: float, light: Color, past :
 	view.add_child(base)
 	base._turn.hide()
 	for m in base._materials:
-		m.set_shader_parameter("power", 1.6)
+		m.set_shader_parameter("power", 1.6 * bright)
 	var floor_of := Node3D.new()
 	view.add_child(floor_of)
 	BoardMesh.contact(floor_of, Vector2.ONE * 1.75 * zoom, spot + Vector3(0, 0.004, 0.02), 0.87 * zoom, 0.30 * zoom, 0.90)
@@ -220,15 +236,23 @@ func _hero(id: String, at: float, high: float, foot: float, light: Color, past :
 	var ring := MeshInstance3D.new()
 	ring.mesh = plane
 	ring.position = spot + Vector3(0, 0.02, 0)
-	ring.material_override = GlassKit.paint(preload("res://scripts/view/online/lobby_ring.gdshader"), {"tint": light, "strength": 1.3})
+	ring.material_override = GlassKit.paint(preload("res://scripts/view/online/lobby_ring.gdshader"), {"tint": Color("#ffb21e") if marked else light, "strength": 2.0 if marked else 1.3 * bright})
 	view.add_child(ring)
 	var wide := high * 0.7045 * 9.0 / 16.0
 	var lift := -0.005 * high
 	sheet(Rect2(at - wide * 0.62, foot - high * 0.62 - lift * 0.4, wide * 1.24, high * 0.62), away + 0.3, paint(shader("kegel"), {"lamp": light, "strength": 0.9}), 4)
+	if id.is_empty():
+		var tall_plus := high * 0.44
+		sheet(Rect2(at - tall_plus * 9.0 / 32.0, foot - high * 0.62, tall_plus * 9.0 / 16.0, tall_plus), away, paint(shader("plus"), {"lamp": light}), 6)
+		return
 	var values := {"art": HoloStand._with_mipmaps(portrait), "mask": HoloStand._with_mipmaps(load(outline)), "lamp": light}
+	if open:
+		sheet(Rect2(at - wide * 0.5, foot - high - lift, wide, high), away, paint(shader("geist"), values), 6)
+		return
 	if red <= 0.0:
 		values["foe"] = Color("#2f9bff")
 	values["past"] = past
+	values["bright"] = bright
 	values["side_from"] = 0.13 * past / 0.20
 	sheet(Rect2(at - wide * (0.5 + past), foot - high - lift, wide * (1.0 + 2.0 * past), high), away, paint(shader("held"), values), 6)
 	sheet(Rect2(at - wide * 0.56, foot - high * 0.30 - lift * 0.5, wide * 1.12, high * 0.30), away - 0.3, paint(shader("kegel"), {"lamp": light, "strength": 0.55}), 8)

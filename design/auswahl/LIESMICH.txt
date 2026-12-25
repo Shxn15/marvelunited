@@ -1,0 +1,27 @@
+NEUE CHARAKTERAUSWAHL, CONCEPT ART
+
+wo_ist_was.jpg      die Auswahl in Ruhe, mit Nummern: wo welche Funktion ist
+alle_ansichten.jpg  in Ruhe, Maus auf einem Helden, alle Helden, Gegner wechseln, Regeln, Orte
+alle_helden.jpg     das aufgeklappte Band groß
+szene/              die Szene dazu, aus den Teilen und Bildern des Spiels gebaut. Sie ist kein Teil des
+                    Spiels. Die Bühne (Stadt, Gegner, Holo-Tisch) ist die von design/hauptmenue/szene/.
+
+Neu zeichnen (wo das Bild liegt, steht danach in der Ausgabe):
+godot --path . --script res://design/auswahl/szene/konzept.gd -- ruhe
+Statt ruhe auch: held, alle, gegner, regeln, orte, team2, team4
+
+SO IST ES GEDACHT
+- Links steht immer das Team, rechts das, worauf die Maus zeigt, an derselben Stelle in jeder Ansicht.
+  Unten im Glas wird gewählt: Helden, Gegner, Regeln oder Orte.
+- Ein goldener Ring zeigt den Platz, der dran ist. Ein Klick auf einen Helden im Band stellt ihn dorthin,
+  der Ring geht weiter. Ein Klick auf eine Figur setzt den Ring auf ihren Platz. Steht der Held schon
+  woanders im Team, tauschen die beiden (so ändert sich die Reihenfolge).
+- Symbole: Aufkleber, Zahl und ein Kästchen für jedes. Die Kästchen werden schmaler, wenn mehr als acht
+  nötig sind (Drax, Quicksilver). Was fehlt, ist grau.
+- Beim Gegner sind es BAM!, Bewegung, Platzierung und Spezial aus seinem Masterplan-Deck, dazu die Leben für
+  diese Teamgröße. Die Sinister Six sind eine eigene Kachel.
+- Karten: Rechtsklick oder das Kartenzeichen auf der Kachel. Favorit: der Stern auf der Kachel oder F.
+  Zufall: der Würfel oder die Leertaste. Set, Sortierung und ausgeblendete Helden: hinter FILTER.
+- Der goldene Knopf ist grau und sagt, wie viele Helden fehlen. Im Training heißt er TRAINING, in einer
+  Kampagne WEITER; dort steht der Gegner fest.
+- S.H.I.E.L.D. Solo stellt die Teamgröße auf drei.

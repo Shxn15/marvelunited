@@ -7,6 +7,8 @@ uniform sampler2D mask : filter_linear_mipmap, repeat_disable;
 uniform vec3 lamp = vec3(0.10, 0.62, 1.0);
 uniform vec3 foe = vec3(1.0, 0.06, 0.06);
 uniform float cut = 1.0;
+// 1: in full light.
+uniform float bright = 1.0;
 uniform float grid = 58.0;
 uniform float side_from = 0.13;
 uniform float low_from = 0.17;
@@ -52,7 +54,8 @@ void fragment() {
 	float seen = smoothstep(at - 0.10, at + 0.10, solid * 1.12);
 	float burn = 1.0 - min(min(smoothstep(-0.02, side_from, to_side), smoothstep(0.0, 0.055, uv.y)), smoothstep(0.35, 0.98, smoothstep(0.0, low_from, 1.0 - uv.y)));
 	r = mix(r, lamp * (0.55 + 1.1 * l) + 0.05, burn * 0.80);
-	float halo = exp(min(away, 0.0) / 0.012) * (1.0 - inside) * cut;
+	r *= bright;
+	float halo = bright * exp(min(away, 0.0) / 0.012) * (1.0 - inside) * cut;
 	ALBEDO = mix(mix(vec3(0.12, 0.55, 1.0), foe, smoothstep(-0.3, 0.3, -to_in.x)), r, inside);
 	ALPHA = max(inside * seen, halo * 0.26 * smoothstep(0.02, 0.10, to_side) * smoothstep(0.0, 0.10, solid));
 }
