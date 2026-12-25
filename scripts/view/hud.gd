@@ -103,7 +103,16 @@ func setup() -> void:
 	WipSettings.notifier.changed.connect(_on_wip_changed)
 	wip_changed.connect(func(key: String) -> void:
 		if key in ["", WipSettings.GLASS_WINDOWS]:
-			_build_tooltip())
+			_build_tooltip()
+			_build_threat_preview()
+		if key in ["", WipSettings.GLASS_HUD]:
+			story_bar.restyle()
+			_build_log()
+			_align_end_actions()
+			bot_switch.restyle()
+		if key in ["", WipSettings.GLASS_HUD, WipSettings.SOLID_DECKS]:
+			villain_deck.restyle()
+			hero_decks.restyle())
 	if game.tutorial_mode():
 		tutorial = preload("res://scripts/view/tutorial/tutorial_coach.gd").new()
 		add_child(tutorial)
@@ -204,7 +213,6 @@ func apply_preference(key: String, value: Variant) -> void:
 
 func _build_controls() -> void:
 	dock = ActionDock.new()
-	dock.position = Vector2(26,129)
 	dock.build(game)
 	_chrome.add_child(dock)
 
@@ -327,27 +335,42 @@ func _build_right_panel() -> void:
 
 
 func _build_log() -> void:
+	var shown := _log_panel != null and _log_panel.visible
+	var at := -1
+	if _log_panel != null:
+		at = _log_panel.get_index()
+		_log_panel.queue_free()
+	var glass := WipSettings.enabled(WipSettings.GLASS_HUD)
 	_log_panel = PanelContainer.new()
-	var sb := HudSkin.panel("window_dark")
-	sb.set_content_margin_all(19)
-	sb.content_margin_top = 9
-	_log_panel.add_theme_stylebox_override("panel", sb)
+	var wide := LogGlass.WIDTH if glass else float(LOG_W)
+	if glass:
+		LogGlass.frame(_log_panel)
+	else:
+		var sb := HudSkin.panel("window_dark")
+		sb.set_content_margin_all(19)
+		sb.content_margin_top = 9
+		_log_panel.add_theme_stylebox_override("panel", sb)
 	_log_panel.anchor_left = 1
 	_log_panel.anchor_right = 1
 	_log_panel.anchor_top = 0
-	_log_panel.anchor_bottom = 0.6
-	_log_panel.offset_left = -LOG_W - 12
+	# The buttons that end the turn stay free.
+	_log_panel.anchor_bottom = 0.77 if glass else 0.6
+	_log_panel.offset_left = -wide - 12
 	_log_panel.offset_right = -12
-	_log_panel.offset_top = TOP_H + 6
-	_log_panel.visible = false
+	_log_panel.offset_top = TOP_H + (3 if glass else 6)
+	_log_panel.visible = shown
 	# At the end of the text the wheel must not reach the camera.
 	_log_panel.add_to_group("camera_wheel_block")
 	_root.add_child(_log_panel)
+	if at >= 0:
+		_root.move_child(_log_panel, at)
 	var v := VBoxContainer.new()
 	_log_panel.add_child(v)
 	var title := _title("PROTOKOLL")
 	title.add_theme_font_override("font",HudSkin.heading)
 	title.custom_minimum_size.y = 56
+	if glass:
+		LogGlass.headline(title)
 	v.add_child(title)
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
@@ -357,8 +380,10 @@ func _build_log() -> void:
 	_log.add_theme_font_size_override("bold_font_size", 16)
 	v.add_child(_log)
 	HudSkin.scrollbar(_log.get_v_scroll_bar())
-	log_view = LogView.new()
+	log_view = LogGlass.new() if glass else LogView.new()
 	v.add_child(log_view)
+	if shown:
+		_refresh_log()
 
 
 func _build_tooltip() -> void:
@@ -370,41 +395,18 @@ func _build_tooltip() -> void:
 
 
 func _build_threat_preview() -> void:
-	_threat_preview = PanelContainer.new()
-	_threat_preview.add_theme_stylebox_override("panel", TableStyle.tooltip_panel())
-	_threat_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _threat_preview != null:
+		_threat_preview.queue_free()
+	var glass := WipSettings.enabled(WipSettings.GLASS_WINDOWS)
+	_threat_preview = ThreatGlass.new() if glass else ThreatPreview.new()
+	var wide := ThreatGlass.WIDTH if glass else 335.0
+	var edge := 12.0 if glass else 20.0
 	_root.add_child(_threat_preview)
 	_threat_preview.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_threat_preview.offset_left = -355
-	_threat_preview.offset_right = -20
-	_threat_preview.offset_top = TOP_H + 18
-	_threat_preview.offset_bottom = TOP_H + 18
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 6)
-	_threat_preview.add_child(column)
-	_threat_preview_title = TableStyle.title("", 18, TableStyle.GOLD)
-	_threat_preview_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_threat_preview_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Fixed text width: an autowrapped label without one measures itself one word
-	# wide on the first frame and stretches the panel to the bottom of the screen.
-	_threat_preview_title.custom_minimum_size.x = 308
-	column.add_child(_threat_preview_title)
-	_threat_preview_art = TextureRect.new()
-	_threat_preview_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_threat_preview_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_threat_preview_art.custom_minimum_size = Vector2(308, 224)
-	_threat_preview_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(_threat_preview_art)
-	_threat_preview_details = Label.new()
-	_threat_preview_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_threat_preview_details.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_threat_preview_details.custom_minimum_size.x = 308
-	_threat_preview_details.add_theme_font_override("font",TableStyle.body_font)
-	_threat_preview_details.add_theme_font_size_override("font_size", 18)
-	_threat_preview_details.add_theme_constant_override("line_spacing",3)
-	column.add_child(_threat_preview_details)
-	_threat_preview.hide()
+	_threat_preview.offset_left = -wide - edge
+	_threat_preview.offset_right = -edge
+	_threat_preview.offset_top = TOP_H + (3 if glass else 18)
+	_threat_preview.offset_bottom = _threat_preview.offset_top
 
 
 func _build_overlay() -> void:

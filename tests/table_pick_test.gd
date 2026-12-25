@@ -232,7 +232,7 @@ func _check_threats() -> void:
 	await _hover(card)
 	await create_timer(0.65).timeout
 	assert(table._aim.option == 1 and stage._tip_text.text == "Sofort beseitigen")
-	assert(hud._threat_preview.visible and hud._threat_preview_title.text == g.locations[index].threat.name)
+	assert(hud._threat_preview.visible and hud._threat_preview.title.text == g.locations[index].threat.name)
 	assert(not stage._tip.get_global_rect().intersects(hud._threat_preview.get_global_rect()), "one covers the other")
 	await _hover(Vector2(120, 600))
 	await process_frame

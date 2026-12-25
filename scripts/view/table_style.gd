@@ -336,5 +336,21 @@ static func readable_tooltip(for_text: String) -> Control:
 	label.add_theme_color_override("font_color",PAPER)
 	label.add_theme_constant_override("line_spacing",4)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if WipSettings.enabled(WipSettings.GLASS_HUD):
+		var glass := StyleBoxFlat.new()
+		glass.bg_color = Color(0.022,0.044,0.088,0.96)
+		glass.border_color = Color(0.55,0.85,1.0,0.45)
+		glass.set_border_width_all(1)
+		glass.set_corner_radius_all(3)
+		glass.set_content_margin_all(13)
+		panel_box.add_theme_stylebox_override("panel",glass)
+		# The engine puts it into a popup with a frame of its own.
+		panel_box.tree_entered.connect(func() -> void:
+			var popup := panel_box.get_parent() as PopupPanel
+			if popup != null:
+				popup.add_theme_stylebox_override("panel",StyleBoxEmpty.new()))
+		label.add_theme_font_override("font",_font("OpenSans-Semibold"))
+		label.add_theme_font_size_override("font_size",16)
+		label.custom_minimum_size.x = minf(320.0,ceilf(label.get_theme_font("font").get_multiline_string_size(for_text,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x)+2.0)
 	panel_box.add_child(label)
 	return panel_box

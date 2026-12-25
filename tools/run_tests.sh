@@ -55,6 +55,7 @@ declare -A MARKERS=(
   [expansion_villains_test]=EXPANSION_VILLAINS_OK
   [focus_blur_test]=FOCUS_BLUR_OK
   [glass_window_test]=GLASS_WINDOW_OK
+  [glass_hud_test]=GLASS_HUD_OK
   [gauntlet_test]=GAUNTLET_OK
   [gauntlet_ui_test]=GAUNTLET_UI_OK
   [hero_batch_two_test]=HERO_BATCH_TWO_OK

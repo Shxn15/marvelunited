@@ -21,6 +21,9 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
    Bei Schurken danach `tools/make_villain_ink.py` mit demselben Bilderordner starten: Es tuscht das Porträt
    für die Impact-Bilder am Spielende (`assets/figures/ink/`, `data/villain_ink.json`). Ohne Tusche-Bild
    entfällt der Impact, `tests/end_screen_test.gd` meldet es.
+   Trage für neue Schurken die Lage des Gesichts in `data/villain_faces.json` ein (links, rechts, Scheitel, Kinn
+   als Anteil des Porträts), damit die obere Leiste und ihr Fenster den Kopf ganz zeigen; ohne Eintrag gilt ein
+   üblicher Ausschnitt.
 2. **Daten** `data/heroes/<id>.json` (Vorlage: `data/heroes/okoye.json`):
    - `id`, `name`, `color`, `teams` (Filter in der Auswahl), `expansion` (Set),
      `mutant` (`true`, wenn Schurkenregeln den Helden als Mutanten zählen),

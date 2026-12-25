@@ -18,6 +18,8 @@ var plot: Label
 var portrait: HudSkin.Portrait
 ## WIP: points until the villain plays, below the storyline label.
 var countdown := VillainCountdown.new()
+## The right end, with the villain, his cards and the buttons.
+var status: Control
 ## Optional button between the history and the villain status (e.g. the training room).
 var extra: Control
 var _prev := TextureButton.new()
@@ -36,6 +38,14 @@ var _revealing := false
 var landing := 0
 ## The last new card has pushed a full row on by one place.
 var _pushed := false
+var _title: Label
+var _plan_title: Label
+var _life_icon: TextureRect
+var _plan_icon: TextureRect
+## Parts only the old rail has.
+var classic_parts: Array[Control] = []
+## WIP: the look in glass, null for the old rail.
+var glass: BarGlass
 
 
 func build(game: GameController) -> void:
@@ -44,10 +54,11 @@ func build(game: GameController) -> void:
 	anchor_right = 1.0
 	offset_bottom = HEIGHT
 	mouse_force_pass_scroll_events = false
-	HudSkin.picture(self,preload("res://assets/gui/brand_logo.png"),Rect2(11,8,113,73))
-	HudSkin.label(self,"TRAINING" if game.training_mode() else "STORYLINE",Rect2(152,17,105,34),24)
+	classic_parts.append(HudSkin.picture(self,preload("res://assets/gui/brand_logo.png"),Rect2(11,8,113,73)))
+	_title = HudSkin.label(self,"TRAINING" if game.training_mode() else "STORYLINE",Rect2(152,17,105,34),24)
 	_number = HudSkin.label(self,"",Rect2(152,47,105,25),17,Color("#8bd9ff"))
 	_mark = HudSkin.mark(self,Vector2(231,56),Color("#337abb"))
+	classic_parts.append(_mark)
 	countdown.position = Vector2(153,71)
 	countdown.size = Vector2(104,15)
 	add_child(countdown)
@@ -56,7 +67,7 @@ func build(game: GameController) -> void:
 	cards.position = Vector2(FIRST_X,7)
 	cards.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(cards)
-	var status := Control.new()
+	status = Control.new()
 	status.anchor_left = 1.0
 	status.anchor_right = 1.0
 	status.offset_left = -RIGHT_WIDTH
@@ -66,10 +77,33 @@ func build(game: GameController) -> void:
 	_build_status(status,game.villain)
 	_build_buttons(status)
 	resized.connect(_layout)
+	restyle()
+
+
+## The rail of WipSettings.GLASS_HUD or the old one, also in the middle of a match.
+func restyle() -> void:
+	var wanted := WipSettings.enabled(WipSettings.GLASS_HUD)
+	if wanted and glass == null:
+		glass = BarGlass.new(self)
+		glass.dress()
+	elif not wanted and glass != null:
+		glass.undress()
+		glass = null
+		# Its texts are written anew with the next refresh.
+		_number.text = ""
+	status.offset_left = -_right_width()
 	_layout()
+	if not _shown.is_empty():
+		_rebuild()
+
+
+func _right_width() -> float:
+	return BarGlass.RIGHT if glass != null else float(RIGHT_WIDTH)
 
 
 func _draw() -> void:
+	if glass != null:
+		return
 	# Leave both ends at native size. Extra width belongs to history.
 	var tex := HudSkin.art("hud_rail")
 	var left := 252
@@ -91,14 +125,14 @@ func _build_status(parent: Control, villain: VillainState) -> void:
 	var extended := villain.plot_max > 0 or villain.protected_by_location_crises or villain.ko_limit > 0 \
 		or villain.behaviour.has_hud_counter()
 	_actor_title = HudSkin.label(parent,villain.name.to_upper(),Rect2(104,9 if extended else 16,85,27),TableStyle.fit(villain.name.to_upper(),HudSkin.heading,20,85),Color("#ffb6a2"))
-	HudSkin.picture(parent,preload("res://assets/gui/horsemen/sigil.svg") if _game.riders or _game.prelude else HudSkin.art("life"),Rect2(102,35 if extended else 45,29,26))
+	_life_icon = HudSkin.picture(parent,preload("res://assets/gui/horsemen/sigil.svg") if _game.riders or _game.prelude else HudSkin.art("life"),Rect2(102,35 if extended else 45,29,26))
 	_life = HudSkin.label(parent,"",Rect2(136,30 if extended else 39,51,34),26)
 	plot = HudSkin.label(parent,"",Rect2(96,61,92,21),15,TableStyle.GOLD)
 	if villain.protected_by_location_crises:
 		plot.add_theme_font_override("font",HudSkin.count_font)
-	var heading := HudSkin.label(parent,"MASTERPLAN",Rect2(201,15,104,26),18,Color("#a9d8fc"))
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	HudSkin.picture(parent,HudSkin.art("masterplan"),Rect2(205,39,30,34))
+	_plan_title = HudSkin.label(parent,"MASTERPLAN",Rect2(201,15,104,26),18,Color("#a9d8fc"))
+	_plan_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_plan_icon = HudSkin.picture(parent,HudSkin.art("masterplan"),Rect2(205,39,30,34))
 	_deck = HudSkin.label(parent,"",Rect2(243,39,65,34),26)
 	_deck.mouse_filter = Control.MOUSE_FILTER_STOP
 	_deck.tooltip_text = "Verbleibende Masterplankarten / Gesamtzahl"
@@ -107,16 +141,20 @@ func _build_status(parent: Control, villain: VillainState) -> void:
 func _build_buttons(parent: Control) -> void:
 	log_button.text = "PROTOKOLL"
 	log_button.toggle_mode = true
-	HudSkin.button(log_button,"log_icon",17,HudSkin.INK)
 	log_button.position = Vector2(328,23)
 	log_button.size = Vector2(116,51)
 	parent.add_child(log_button)
 	settings.flat = false
 	settings.tooltip_text = "Menü: Speichern, Neustart, Einstellungen (Esc)"
-	HudSkin.button(settings,"gear",17)
+	skin_buttons()
 	settings.position = Vector2(452,23)
 	settings.size = Vector2(51,51)
 	parent.add_child(settings)
+
+
+func skin_buttons() -> void:
+	HudSkin.button(log_button,"log_icon",17,HudSkin.INK)
+	HudSkin.button(settings,"gear",17)
 
 
 func _nav(btn: TextureButton, key: String, hint: String, step: int) -> void:
@@ -144,10 +182,16 @@ func add_extra(button: Control) -> void:
 func _layout() -> void:
 	var reserved := extra.size.x + 14 if extra != null else 0.0
 	if extra != null:
-		extra.position = Vector2(size.x-RIGHT_WIDTH-extra.size.x-8,(HEIGHT-10-extra.size.y)*0.5)
-	_prev.position = Vector2(261,17)
-	_next.position = Vector2(size.x-RIGHT_WIDTH-30-reserved,17)
-	var capacity := maxi(1,floori((_next.position.x-FIRST_X)/STEP))
+		extra.position = Vector2(size.x-_right_width()-extra.size.x-8,(HEIGHT-10-extra.size.y)*0.5)
+	var capacity := 1
+	if glass != null:
+		glass.layout(reserved)
+		capacity = maxi(1,floori((_next.position.x+4.0-BarGlass.FIRST_X+STEP-StoryStrip.CARD.x)/STEP))
+	else:
+		cards.position = Vector2(FIRST_X,7)
+		_prev.position = Vector2(261,17)
+		_next.position = Vector2(size.x-RIGHT_WIDTH-30-reserved,17)
+		capacity = maxi(1,floori((_next.position.x-FIRST_X)/STEP))
 	cards.size = Vector2(capacity*STEP-10,79)
 	if capacity != _slots:
 		var tail := _first + _slots >= _shown.size()
@@ -179,12 +223,18 @@ func refresh(summary: Dictionary) -> void:
 	plot.text = summary.plot
 	plot.visible = not plot.text.is_empty()
 	countdown.refresh(_game)
+	_refresh_history()
+	if glass != null:
+		glass.refresh()
+
+
+func _refresh_history() -> void:
 	var current := _game.storyline.map(func(e):
 		return [e.card, e.get("facedown", false), e.get("covered", []).size()])
 	if _shown == current and not _number.text.is_empty():
 		return
 	_shown = current
-	_mark.visible = current.size() < 100
+	_mark.visible = current.size() < 100 and glass == null
 	_number.text = "%02d KARTEN" % current.size() if current.size() != 1 else "01 KARTE"
 	var before := _first
 	_first = maxi(0,current.size()-_slots)
@@ -197,8 +247,12 @@ func page(delta: int) -> void:
 		return
 	var target := clampi(_first+delta,0,maxi(0,_shown.size()-_slots))
 	if target != _first:
+		var turned := target - _first
 		_first = target
 		_rebuild()
+		if glass != null:
+			glass.turn_page(turned)
+			return
 		for strip: StoryStrip in cards.get_children():
 			var slide := strip.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 			slide.tween_property(strip, "position:x", strip.position.x, 0.15).from(strip.position.x + signi(delta) * 17)
@@ -230,6 +284,8 @@ func _rebuild() -> void:
 			strip.mouse_exited.connect(preview.emit.bind(strip, false))
 			strip.tree_exiting.connect(preview.emit.bind(strip, false))
 		cards.add_child(strip)
+	if glass != null:
+		glass.rebuild()
 	_update_navigation()
 
 

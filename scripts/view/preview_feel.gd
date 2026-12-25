@@ -22,6 +22,11 @@ func _init(dock: Control, origin: Vector2) -> void:
 	dock.add_child(_layer)
 
 
+## The place of the first row in the dock.
+func settle(origin: Vector2) -> void:
+	_layer.position = origin
+
+
 ## The table was refreshed and the rows were taken away; the next ones just stand there.
 func forget(rows: Array[Control]) -> void:
 	for i in rows.size():

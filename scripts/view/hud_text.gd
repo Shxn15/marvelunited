@@ -1,5 +1,26 @@
 extends RefCounted
+
+const VULNERABLE := "Verwundbar"
+
 ## Read-only presentation strings; no widgets, animations or rule mutations.
+
+## Whether and when the villain can be attacked, in one sentence.
+static func villain_state(game: GameController) -> String:
+	var v := game.villain
+	if v.invulnerable:
+		return "Übersteht den letzten Masterplan."
+	if not v.in_play:
+		return "Auf dem Dashboard" if v.absent_on_dashboard else "Außerhalb des Spiels"
+	if v.hostages:
+		return "Entführte schützen Green Goblin · %d" % v.hostages
+	if not game.score.is_empty():
+		return "Bei 0 Leben regeneriert er sich. Ihr gewinnt eine Heldenkarte Zeit."
+	if game.can_damage_villain():
+		return VULNERABLE
+	if game.villain_damageable:
+		return "Durch Ortskrisen geschützt" if v.protected_by_location_crises else "Durch eine Bedrohung geschützt"
+	return str(game.db.villains[v.id].get("attack_hint", "Nach zwei Missionen angreifbar"))
+
 
 static func villain_summary(game: GameController) -> Dictionary:
 	var v := game.villain
@@ -26,19 +47,9 @@ static func villain_summary(game: GameController) -> Dictionary:
 	if v.invulnerable:
 		life = "∞"
 		hp_label = "UNVERWUNDBAR"
-		s = "Übersteht den letzten Masterplan."
-	elif not v.in_play:
-		s = "Auf dem Dashboard" if v.absent_on_dashboard else "Außerhalb des Spiels"
-	elif v.hostages:
-		s = "Entführte schützen Green Goblin · %d" % v.hostages
-	elif not game.score.is_empty():
-		s = "Bei 0 Leben regeneriert er sich. Ihr gewinnt eine Heldenkarte Zeit."
-	elif game.can_damage_villain():
-		s += "[color=#81e6a3]Verwundbar[/color]"
-	elif game.villain_damageable:
-		s += "Durch Ortskrisen geschützt" if v.protected_by_location_crises else "Durch eine Bedrohung geschützt"
-	else:
-		s += str(game.db.villains[v.id].get("attack_hint", "Nach zwei Missionen angreifbar"))
+	s = villain_state(game)
+	if s == VULNERABLE:
+		s = "[color=#81e6a3]%s[/color]" % s
 	if v.plot_max > 0:
 		s += "\n[color=#ff8d8a]%s  %d / %d[/color]      Masterplan  %d Karten" % [v.plot_name, v.plot_value, v.plot_max, v.deck.size()]
 	else:

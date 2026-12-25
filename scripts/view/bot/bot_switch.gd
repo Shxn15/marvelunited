@@ -11,7 +11,6 @@ signal switched
 const TAB := Vector2(DeckTray.TAB, 42)
 const PILL := Vector2(60, 23)
 const TAKE_OVER := Vector2(185, 47)
-const FACE := Color("#10223bea")
 const ABOUT := "Der Bot spielt alle Helden, du schaust zu.\nSchalte ihn aus, und du machst genau dort weiter.\nNur ein Held: auf sein Deck zeigen.\nSpielt er meistens allein, zählt die Partie nicht für die Karriere."
 
 var _game: GameController
@@ -46,11 +45,18 @@ func build(game: GameController, tray: DeckTray, ends: Control) -> void:
 	_take_over.size = TAKE_OVER
 	_take_over.focus_mode = Control.FOCUS_NONE
 	_take_over.tooltip_text = "Der Bot hört auf, und du machst genau hier weiter."
-	HudSkin.button(_take_over, "btn_paper", 17, HudSkin.INK)
+	restyle()
 	TapFeel.give(_take_over, Vector2(-9, 0), 1.35)
 	_take_over.pressed.connect(take_over)
 	add_child(_take_over)
 	_process(0.0)
+
+
+func restyle() -> void:
+	if WipSettings.enabled(WipSettings.GLASS_HUD):
+		GlassKey.dress(_take_over, 21)
+	else:
+		HudSkin.button(_take_over, "btn_paper", 17, HudSkin.INK)
 
 
 func offered() -> bool:
@@ -148,10 +154,7 @@ class Lamp extends Button:
 
 	func _draw() -> void:
 		var tint := TableStyle.GOLD if on or partly or is_hovered() else DeckTray.TRIM
-		var edge := TableStyle.panel(FACE, 0, 7)
-		edge.set_border_width_all(1)
-		edge.border_color = tint
-		draw_style_box(edge, Rect2(Vector2.ZERO, size))
+		DeckTray.draw_plate(self, Rect2(Vector2.ZERO, size), tint)
 		var upright := size.y > size.x * 0.8
 		var fs := 15
 		var face := HudSkin.heading

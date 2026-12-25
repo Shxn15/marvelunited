@@ -58,6 +58,8 @@ const ACTION_BUTTONS := "action_buttons"
 const HOLO_HIT := "holo_hit"
 const CRISIS_STAGE := "crisis_stage"
 const READABLE_LOG := "readable_log"
+const GLASS_HUD := "glass_hud"
+const SOLID_DECKS := "solid_decks"
 const TABLE_PICK := "table_pick"
 const HERO_PICK := "hero_pick"
 const SYMBOL_PICK := "symbol_pick"
@@ -119,7 +121,11 @@ const FEEL := [
 	{"key": FOCUS_BLUR, "label": "Tiefenunschärfe beim Heranfahren",
 		"hint": "Nah an einem Ort oder am Schurkenbrett wird alles drumherum weich. Aus spart Leistung."},
 	{"key": GLASS_WINDOWS, "label": "Fenster aus Glas",
-		"hint": "Das Fenster eines Ortes mit seinem Bild und schwebenden Spielsteinen. Aus: das blaue Fenster."},
+		"hint": "Fenster für Orte und Bedrohungen, mit schwebenden Spielsteinen und der Karte in 3D. Aus: die blauen Fenster."},
+	{"key": GLASS_HUD, "label": "Leiste und Knöpfe aus Glas",
+		"hint": "Storyline, Schurke, Aktionen, Zug beenden und Protokoll im neuen Stil. Aus: der blaue Rahmen."},
+	{"key": SOLID_DECKS, "label": "Kartenstapel in 3D",
+		"hint": "Echte Stapel mit Zahl, die beim Ziehen niedriger werden. Aus: flache Kartenrücken."},
 	{"key": END_SURPRISE, "label": "Zugende als Überraschung",
 		"hint": "Was ein Ort am Zugende tut, siehst du erst, wenn seine Bedrohung weg ist. Aus: immer sichtbar."},
 ]

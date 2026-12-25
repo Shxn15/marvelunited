@@ -322,9 +322,9 @@ func _check_threat_preview(board: BoardView, hud: Hud, game: GameController) -> 
 		assert(not hud._threat_preview.visible and hud._hover_timer.time_left > 0.0)
 		hud._show_hover()
 		assert(hud._threat_preview.visible and not hud._tooltip.visible)
-		assert(hud._threat_preview_title.text == game.locations[i].threat.name)
+		assert(hud._threat_preview.title.text == game.locations[i].threat.name)
 		if ResourceLoader.exists(game.locations[i].threat.art):
-			assert(hud._threat_preview_art.texture != null)
+			assert(hud._threat_preview.art != null)
 		hud.hide_location(-1)
 		assert(not hud._threat_preview.visible)
 		return

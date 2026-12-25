@@ -114,10 +114,8 @@ var tutorial: Control
 var pause_menu: Control
 var _hover_index := -1
 var _hover_is_threat := false
+## ThreatPreview, or ThreatGlass with WipSettings.GLASS_WINDOWS: `present(card)`, `open()`.
 var _threat_preview: PanelContainer
-var _threat_preview_art: TextureRect
-var _threat_preview_title: Label
-var _threat_preview_details: Label
 var discard_stage: DiscardStage
 var turn_indicator: TurnIndicator
 var flights: FlightLayer

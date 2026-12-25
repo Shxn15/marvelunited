@@ -3,6 +3,9 @@ extends Control
 ## Aktionspalette. Die erlaubten Ziele kommen ausschließlich aus der Engine.
 
 signal move_requested(on: bool, prefer_wild: bool)
+## Place in the chrome of the HUD and of the first button in the dock.
+const PLACE := Vector2(26,129)
+const ROWS := Vector2(7,86)
 ## WIP "Aktionsknöpfe mit Gefühl": what the button or target below the pointer could do, for
 ## the table to light up; empty when nothing is pointed at.
 signal aimed(actions: Array)
@@ -14,10 +17,13 @@ var _choices: VBoxContainer
 var _scroll: ScrollContainer
 var _group := ""
 var _state: Label
+## The slashes beside the state, only with the old skin.
 var _accent: TextureRect
 var _rows: VBoxContainer
 var _head: Control
-var _flyout: Control
+var _flyout: ChoicePanel
+var _old_title: Array[Control] = []
+var _glass_title: Label
 var _connector: TextureRect
 var _icons := {}
 ## Symbol -> how many of them its button shows as spent.
@@ -35,7 +41,15 @@ class PreviewButton extends Button:
 
 
 class ChoicePanel extends Control:
+	## WIP: the glass behind the targets (DockGlass), hidden with the old skin.
+	var pane := GlassPane.new()
+
+	func _init() -> void:
+		add_child(pane)
+
 	func _draw() -> void:
+		if pane.visible:
+			return
 		var skin := HudSkin.art("choices_panel")
 		# Keep the title band and the lower corners intact for one or many targets.
 		draw_texture_rect_region(skin,Rect2(0,0,256,32),Rect2(0,0,512,64))
@@ -51,15 +65,17 @@ func build(controller: GameController) -> void:
 	_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_head)
 	_rows = VBoxContainer.new()
-	_rows.position = Vector2(7,86)
+	position = PLACE
+	_rows.position = ROWS
 	_rows.add_theme_constant_override("separation",5)
 	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_rows)
 	_flyout = ChoicePanel.new()
 	add_child(_flyout)
 	_connector = HudSkin.picture(_flyout,HudSkin.art("connector"),Rect2(-16,37,19,34))
-	HudSkin.picture(_flyout,HudSkin.art("target"),Rect2(12,5,21,21))
-	HudSkin.label(_flyout,"ZIEL WÄHLEN",Rect2(40,2,155,25),17)
+	_old_title = [HudSkin.picture(_flyout,HudSkin.art("target"),Rect2(12,5,21,21)),
+		HudSkin.label(_flyout,"ZIEL WÄHLEN",Rect2(40,2,155,25),17)]
+	_glass_title = DockGlass.Kit.lettering(_flyout, "ZIEL WÄHLEN", Vector2(17, 6), 18, DockGlass.Kit.PAPER, 1)
 	_choices = VBoxContainer.new()
 	_choices.position = Vector2(6,32)
 	_choices.add_theme_constant_override("separation",1)
@@ -93,35 +109,50 @@ func refresh() -> void:
 	_icons.clear()
 	_spent.clear()
 	_buttons.clear()
+	var glass := DockGlass.on()
+	position = DockGlass.AT if glass else PLACE
+	_rows.position = DockGlass.ROWS if glass else ROWS
+	_change.settle(_rows.position)
+	_flyout.pane.visible = glass
+	_glass_title.visible = glass
+	for part in _old_title:
+		part.visible = not glass
 	var hero := game.active_hero()
 	feel.begin("%d/%d" % [hero.index if hero != null else -1, game.storyline.size()])
 	visible = not game.is_busy() and game.phase != GameController.Phase.VILLAIN and hero != null
 	if not visible:
 		return
-	HudSkin.picture(_head,HudSkin.art("hero_ribbon"),Rect2(0,0,252,78))
-	_head.add_child(HudSkin.Portrait.new(hero.id,hero.warm_frame))
 	# Solo: before the card is chosen, S.H.I.E.L.D. acts, not one hero.
 	var title := "S.H.I.E.L.D." if game.solo_mode() and game.phase == GameController.Phase.HERO_PLAY else hero.name.to_upper()
-	HudSkin.label(_head,title,Rect2(87,9,150,33),24,HudSkin.PAPER,HudSkin.italic)
-	_state = HudSkin.label(_head,"BOT SPIELT" if game.bot_decides() else "KARTE WÄHLEN",Rect2(87,42,115,22),16,TableStyle.GOLD)
+	var state := "BOT SPIELT" if game.bot_decides() else "KARTE WÄHLEN"
+	if glass:
+		_state = DockGlass.head(_head, hero, title, state)
+	else:
+		HudSkin.picture(_head,HudSkin.art("hero_ribbon"),Rect2(0,0,252,78))
+		_head.add_child(HudSkin.Portrait.new(hero.id,hero.warm_frame))
+		HudSkin.label(_head,title,Rect2(87,9,150,33),24,HudSkin.PAPER,HudSkin.italic)
+		_state = HudSkin.label(_head,state,Rect2(87,42,115,22),16,TableStyle.GOLD)
 	if game.challenges.secret:
 		var photos := int(game.challenges.exposure.get(hero, 0))
 		var covered: bool = game.challenges.concealed.has(hero)
 		var observed: bool = game.challenges.press.has(game.locations[hero.location])
+		var side := Control.new()
+		side.position.x = 34.0 if glass else 0.0
+		_head.add_child(side)
 		var badge := "journalist" if observed and photos < 3 else "exposure"
-		var bg := HudSkin.picture(_head,HudSkin.art("hero_ribbon"),Rect2(249,16,128,50))
+		var bg := HudSkin.picture(side,HudSkin.art("hero_ribbon"),Rect2(249,16,128,50))
 		bg.modulate = Color("#ffc2aa") if observed else Color.WHITE
-		HudSkin.picture(_head,load("res://assets/textures/tokens/%s.svg" % badge),Rect2(252,22,34,36)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		HudSkin.picture(side,load("res://assets/textures/tokens/%s.svg" % badge),Rect2(252,22,34,36)).stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		var text := "VERDECKT" if covered else "ENTTARNT" if photos == 3 else "%d/3 FOTOS" % photos
-		HudSkin.label(_head,text,Rect2(290,27,84,24),16,TableStyle.GOLD if covered or observed else HudSkin.PAPER)
+		HudSkin.label(side,text,Rect2(290,27,84,24),16,TableStyle.GOLD if covered or observed else HudSkin.PAPER)
 	if game.crisis_tokens.has(hero):
-		HudSkin.picture(_head,preload("res://assets/textures/tokens/crisis.svg"),Rect2(198,42,20,20))
-		HudSkin.label(_head,str(game.crisis_tokens[hero]),Rect2(220,41,20,22),16,TableStyle.GOLD)
+		HudSkin.picture(_head,preload("res://assets/textures/tokens/crisis.svg"),Rect2(228 if glass else 198,36 if glass else 42,20,20))
+		HudSkin.label(_head,str(game.crisis_tokens[hero]),Rect2(250 if glass else 220,35 if glass else 41,20,22),16,TableStyle.GOLD)
 	if game.phase != GameController.Phase.HERO_ACTIONS:
 		return
 	if not game.bot_decides():
 		_state.text = "AKTIONEN"
-	_accent = HudSkin.mark(_head,Vector2(165,51),TableStyle.GOLD)
+	_accent = HudSkin.mark(_head,Vector2(165,51),TableStyle.GOLD) if not glass else null
 	var actions := game.get_actions()
 	for sym in Sym.ALL:
 		var used := int(game.turn.spent.get(sym,0))
@@ -156,21 +187,17 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 		btn.add_theme_stylebox_override(key,HudSkin.panel(highlight))
 	if btn.disabled:
 		btn.mouse_default_cursor_shape = Control.CURSOR_ARROW
-	var wedge := "muted" if btn.disabled else sym
-	HudSkin.picture(btn,HudSkin.art("wedge_"+wedge),Rect2(0,0,70,50))
-	var icon := HudSkin.picture(btn,HudSkin.art(sym+"_sticker"),Rect2(3,1,49,49))
-	icon.pivot_offset = icon.size*0.5
-	_icons[sym] = icon
-	_spent[sym] = used
-	var fg := Color("#adc2db") if btn.disabled else HudSkin.PAPER
-	HudSkin.label(btn,title.to_upper(),Rect2(69,8,109,32),20,fg,HudSkin.italic)
-	if btn.disabled:
-		icon.modulate.a = 0.56
-		HudSkin.picture(btn,HudSkin.art("check" if used >= total else "lock"),Rect2(197,12,24,24))
 	var count: Label = null
-	if not btn.disabled:
-		count = HudSkin.label(btn,"×%d" % (total-used),Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
-		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if DockGlass.on():
+		var spent := used >= total
+		var parts := DockGlass.row(btn, sym, title, total-used, "" if not btn.disabled else "check" if spent else "lock",
+			"KEIN ZIEL HIER" if btn.disabled and not spent and sym != "special" else "")
+		_icons[sym] = parts.icon
+		count = parts.count
+	else:
+		count = _old_look(btn, sym, title, total-used, used >= total)
+	var icon: TextureRect = _icons[sym]
+	_spent[sym] = used
 	btn.tooltip_text = "%s · %d von %d verbraucht" % [title,used,total]
 	var meaning := preload("res://scripts/view/glossary.gd").explain(title)
 	if not meaning.is_empty():
@@ -193,6 +220,24 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 	btn.pressed.connect(_press.bind(sym))
 	_rows.add_child(btn)
 	_buttons[sym] = btn
+
+
+func _old_look(btn: Button, sym: String, title: String, left: int, spent: bool) -> Label:
+	var wedge := "muted" if btn.disabled else sym
+	HudSkin.picture(btn,HudSkin.art("wedge_"+wedge),Rect2(0,0,70,50))
+	var icon := HudSkin.picture(btn,HudSkin.art(sym+"_sticker"),Rect2(3,1,49,49))
+	icon.pivot_offset = icon.size*0.5
+	_icons[sym] = icon
+	var fg := Color("#adc2db") if btn.disabled else HudSkin.PAPER
+	HudSkin.label(btn,title.to_upper(),Rect2(69,8,109,32),20,fg,HudSkin.italic)
+	if btn.disabled:
+		icon.modulate.a = 0.56
+		HudSkin.picture(btn,HudSkin.art("check" if spent else "lock"),Rect2(197,12,24,24))
+	if not btn.disabled:
+		var count := HudSkin.label(btn,"×%d" % left,Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		return count
+	return null
 
 
 ## WIP hand preview: the symbols a hovered hand card would give (own and shared) as
@@ -235,21 +280,26 @@ func _preview_row(sym: String, title: String, total: int, shared: int, legal: bo
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.custom_minimum_size = Vector2(236,50)
-	HudSkin.button(btn,"action",18)
 	btn.disabled = not legal
-	HudSkin.picture(btn,HudSkin.art("wedge_"+(sym if legal else "muted")),Rect2(0,0,70,50))
-	var icon := HudSkin.picture(btn,HudSkin.art(sym+"_sticker"),Rect2(3,1,49,49))
-	var fg := HudSkin.PAPER if legal else Color("#adc2db")
-	HudSkin.label(btn,title.to_upper(),Rect2(69,4,109,26) if shared > 0 else Rect2(69,8,109,32),20,fg,HudSkin.italic)
-	if shared > 0:
-		HudSkin.label(btn,"%d GETEILT" % shared,Rect2(70,29,110,16),13,TableStyle.GOLD)
-	if legal:
-		var count := HudSkin.label(btn,"×%d" % total,Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
-		count.name = "Count"
-		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if DockGlass.on():
+		var parts := DockGlass.row(btn, sym, title, total, "" if legal else "lock", "%d GETEILT" % shared if shared > 0 else "")
+		if parts.count != null:
+			parts.count.name = "Count"
 	else:
-		icon.modulate.a = 0.56
-		HudSkin.picture(btn,HudSkin.art("lock"),Rect2(197,12,24,24))
+		HudSkin.button(btn,"action",18)
+		HudSkin.picture(btn,HudSkin.art("wedge_"+(sym if legal else "muted")),Rect2(0,0,70,50))
+		var icon := HudSkin.picture(btn,HudSkin.art(sym+"_sticker"),Rect2(3,1,49,49))
+		var fg := HudSkin.PAPER if legal else Color("#adc2db")
+		HudSkin.label(btn,title.to_upper(),Rect2(69,4,109,26) if shared > 0 else Rect2(69,8,109,32),20,fg,HudSkin.italic)
+		if shared > 0:
+			HudSkin.label(btn,"%d GETEILT" % shared,Rect2(70,29,110,16),13,TableStyle.GOLD)
+		if legal:
+			var count := HudSkin.label(btn,"×%d" % total,Rect2(184,5,44,37),23,HudSkin.PAPER,HudSkin.count_font)
+			count.name = "Count"
+			count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		else:
+			icon.modulate.a = 0.56
+			HudSkin.picture(btn,HudSkin.art("lock"),Rect2(197,12,24,24))
 	_rows.add_child(btn)
 	_preview_rows.append(btn)
 
@@ -303,17 +353,19 @@ func show_choices(actions: Array, group := "threat") -> void:
 		var source: Button = _buttons[group]
 		row = source.get_index()
 		source.set_pressed_no_signal(true)
-	var anchor := 86 + 55*row
+	var anchor := roundi(_rows.position.y) + 55*row
 	var row_count := mini(11,actions.size()) if _scroll else actions.size()
 	var height := 38 + 44*row_count
 	if _scroll:
 		_scroll.size = Vector2(260,44*row_count)
 		_scroll.scroll_vertical = 0
 	var top := mini(anchor-29,755-height)
-	_flyout.position = Vector2(262,maxi(0,top))
+	_flyout.position = Vector2(284 if DockGlass.on() else 262,maxi(0,top))
 	_flyout.size = Vector2(256,height)
 	_connector.position.y = anchor + 8 - _flyout.position.y
-	_connector.visible = _buttons.has(group)
+	_connector.visible = _buttons.has(group) and not DockGlass.on()
+	if DockGlass.on():
+		DockGlass.panel(_flyout.pane, _glass_title, _flyout.size, group)
 	_flyout.pivot_offset = Vector2(0, _connector.position.y)
 	for action in actions:
 		var b := PreviewButton.new()
@@ -341,8 +393,11 @@ func show_choices(actions: Array, group := "threat") -> void:
 			"clear_crisis": b.text = "Krise entfernen"
 		if action.kind in ["attack_thug","rescue","free_hostage","threat"] and action.get("cost",1) > 1:
 			b.text += "  (%d)" % action.cost
-		HudSkin.button(b,"choice",TableStyle.fit(b.text,HudSkin.heading,19,164),HudSkin.INK)
-		HudSkin.picture(b,HudSkin.art("go"),Rect2(215,12,12,19))
+		if DockGlass.on():
+			DockGlass.choice(b, group)
+		else:
+			HudSkin.button(b,"choice",TableStyle.fit(b.text,HudSkin.heading,19,164),HudSkin.INK)
+			HudSkin.picture(b,HudSkin.art("go"),Rect2(215,12,12,19))
 		_target_icon(b,action,group)
 		b.tooltip_text = action.label
 		if feel.active:
