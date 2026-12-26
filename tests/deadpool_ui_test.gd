@@ -22,11 +22,6 @@ func _run() -> void:
 	scene.animate_turns = false
 	scene.setup_seed = 19
 	var menu: Control = s.get_node("MainMenu")
-	menu.find_child("Challenges", true, false).pressed.emit()
-	var screen: Control = menu.get_node("ChallengeScreen")
-	screen._toggle("deadpool_chaos")
-	screen._apply(false)
-	await _frames()
 	# Wait for the shared preview cache before loading the same actor textures
 	# again in the campaign and board. Never destroy the menu mid-request.
 	for i in 800:
@@ -46,7 +41,11 @@ func _run() -> void:
 	s._set_count(3)
 	s._selected = ["deadpool_hero","lady_deadpool","bob_hero"]
 	s._refresh()
-	assert(s._next_hint.text.contains("DEADPOOL"))
+	assert(s.can_launch() and not s.foe_open() and s.launch_words() == "SPIELEN")
+	s.screen.open_board(SelectionScreen.Board.RULES)
+	var chaos: Array = s.screen.rules._tiles.filter(func(tile: RuleTile) -> bool: return tile.rule == "deadpool_chaos")
+	chaos[0].toggled.emit(1)
+	assert(s.challenges().deadpool_chaos and chaos[0].level == 1)
 	s._show_foe_page()
 	await _frames(8)
 	var g: GameController = scene.game

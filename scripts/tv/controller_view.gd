@@ -115,9 +115,7 @@ func _roster() -> Dictionary:
 	for id: String in s._selected:
 		state.team.append({"name":db.heroes[id].name, "image":media.portrait(id),
 			"cmd":-1 if villains else _offer(s._toggle.bind(id))})
-	for id: String in s._catalog.sorted_ids(actors, kind, "", "", "", false, 0):
-		if not villains and id in s._hidden_heroes:
-			continue
+	for id: String in s.standing(kind):
 		var actor: Dictionary = actors[id]
 		var item := {"name":actor.name, "id":id, "image":media.portrait(id),
 			"alias":actor.get("aliases", []),
@@ -128,29 +126,20 @@ func _roster() -> Dictionary:
 			item.cmd = _offer(s._toggle.bind(id))
 		state.items.append(item)
 	if villains:
-		# A mode selected on the PC need not be a standalone villain in the grid.
 		var foe: Dictionary = db.villains[s._villain]
-		state.info = {"name":foe.name, "image":media.portrait(s._villain), "health":s._foe_health.text,
+		state.info = {"name":foe.name, "image":media.portrait(s._villain), "health":RosterCatalog.health_text(foe, s._count),
 			"text":foe.description, "bam":foe.bam.text}
-		var mode := s._foe_page.get_node_or_null("SinisterSix") as Button
-		if mode and not mode.disabled:
-			state.mode = {"name":mode.text, "cmd":_offer(mode.emit_signal.bind("pressed"))}
 		state.back = _offer(s._show_hero_page)
-		if not s._play.disabled:
+		if s.can_launch():
 			state.next = _offer(s._launch)
 	else:
 		for count in [2,3,4]:
-			state.sizes.append(_offer(_team_size.bind(count)))
-		if not s._next.disabled:
+			state.sizes.append(_offer(s._set_count.bind(count)) if s.size_open(count) else -1)
+		if s.team_ready():
 			state.next = _offer(s._show_foe_page)
-		if not s._random.disabled:
+		elif not s.list_of("hero").all(func(id: String) -> bool: return id in s._selected):
 			state.random = _offer(s._choose_random)
 	return state
-
-
-func _team_size(count: int) -> void:
-	selection._sizes[count].button_pressed = true
-	selection._set_count(count)
 
 
 func _back() -> void:

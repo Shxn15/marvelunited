@@ -29,15 +29,15 @@ func _start(id: String) -> void:
 	root.add_child(scene)
 	scene.setup_seed = 88
 	var menu = scene._selection
-	assert(not menu._foe_ids.has("sinister_six"))
+	# The six stand among the opponents, each of them and all together.
+	assert(menu.list_of("villain").has("sinister_six"))
 	for member in menu._db.villains.sinister_six.members:
-		assert(menu._foe_ids.has(member.id))
+		assert(menu.list_of("villain").has(member.id))
 	menu._set_count(2)
 	menu._selected.assign(["iron_man","black_widow"])
 	menu._show_foe_page()
-	var button: Button = menu._foe_page.get_node("SinisterSix")
-	button.pressed.emit()
-	assert(menu._villain == "sinister_six" and not menu._play.disabled)
+	menu.screen.band.chosen.emit("sinister_six")
+	assert(menu._villain == "sinister_six" and menu.can_launch())
 	if id != "sinister_six":
 		menu._choose_villain(id)
 	menu._launch()

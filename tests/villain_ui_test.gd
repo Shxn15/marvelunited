@@ -25,6 +25,14 @@ func _click_at(pos: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 		root.push_input(event,true)
 
 
+## Clicks a face in the band of the selection.
+func _click_face(menu: Node, id: String, button := MOUSE_BUTTON_LEFT) -> void:
+	var band: FaceGrid = menu.screen.band
+	band.reveal(id)
+	band._offset = band._first
+	_click_at(band.get_global_transform() * band.rect_of(band.ids.find(id)).get_center(), button)
+
+
 func _space(echo := false) -> void:
 	var key := InputEventKey.new()
 	key.keycode = KEY_SPACE
@@ -63,31 +71,20 @@ func run() -> void:
 	preload("res://tests/base_match.gd").select(menu)
 	await process_frame
 	await process_frame
-	assert(menu._play.disabled and menu._foe_ids.size() >= 18 and menu._foes.size() <= 84)
-	assert(menu._hero_page.visible and not menu._foe_page.visible and menu._next.disabled)
-	# The roster outgrew one screen: search brings each hero into view.
-	for hero in ["Iron Man", "Black Widow"]:
-		menu._hero_search.text = hero
-		menu._apply_hero_filters()
+	assert(menu.screen.visible and menu.screen.go.disabled and menu.list_of("villain").size() >= 18)
+	for hero in ["iron_man", "black_widow"]:
+		_click_face(menu, hero)
 		await process_frame
-		_click(menu._tiles[hero.to_snake_case()])
-	menu._hero_search.text = ""
-	menu._apply_hero_filters()
+	assert(menu._selected == ["iron_man", "black_widow"] and not menu.screen.go.disabled)
+	# The pointer goes, and the opponent can be changed.
+	_click_at(Vector2(800, 120))
+	await create_timer(0.4).timeout
+	_click(menu.screen._change)
 	await process_frame
-	# Two-step selection: the villain page follows the hero page.
-	assert(not menu._next.disabled)
-	_click(menu._next)
-	await process_frame
-	assert(menu._choosing_foe and menu._foe_page.visible and not menu._hero_page.visible)
-	menu._foe_search.text = "Red Skull"
-	menu._apply_foe_filters()
-	await process_frame
-	_click(menu._foes.red_skull)
-	assert(not menu._play.disabled and menu._villain == "red_skull")
-	menu._foe_search.text = "Taskmaster"
-	menu._apply_foe_filters()
-	await process_frame
-	_click(menu._foes.taskmaster, MOUSE_BUTTON_RIGHT)
+	assert(menu._choosing_foe and menu.can_launch())
+	_click_face(menu, "red_skull")
+	assert(menu._villain == "red_skull")
+	_click_face(menu, "taskmaster", MOUSE_BUTTON_RIGHT)
 	await process_frame
 	assert(menu._page.get_child_count() == 12)
 	for tab in [1,2]:
@@ -96,10 +93,7 @@ func run() -> void:
 		assert(menu._page.get_child_count() == (6 if tab == 1 else 1))
 	menu._close_gallery()
 	await process_frame
-	menu._foe_search.text = "Kingpin"
-	menu._apply_foe_filters()
-	await process_frame
-	_click(menu._foes.kingpin, MOUSE_BUTTON_RIGHT)
+	_click_face(menu, "kingpin", MOUSE_BUTTON_RIGHT)
 	await process_frame
 	menu._show_page(menu._db.villains.kingpin, 3, false)
 	for frame in 10:
@@ -112,7 +106,7 @@ func run() -> void:
 	await process_frame
 	var data: Dictionary = menu._db.villains.red_skull
 	scene.setup_seed = 16
-	_click(menu._play)
+	_click(menu.screen.go)
 	await _wait_for_board()
 	g = scene.game
 	playback = scene.playback

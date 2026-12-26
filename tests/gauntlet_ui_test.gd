@@ -35,7 +35,7 @@ func _run() -> void:
 		root.add_child(scene)
 		scene.setup_seed = 88
 		var menu = scene._selection
-		assert(not menu._foe_ids.has("thanos") and menu._foe_ids.has("ebony_maw"))
+		assert(not menu.list_of("villain").has("thanos") and menu.list_of("villain").has("ebony_maw"))
 		menu._open_gauntlet()
 		await process_frame
 		var modal = menu.get_node("GauntletMenu")

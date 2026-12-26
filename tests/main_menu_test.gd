@@ -17,32 +17,17 @@ func _run() -> void:
 	var s = scene._selection
 	var menu: Control = s.get_node("MainMenu")
 	assert(menu.visible and menu.get_index() == s.get_child_count() - 1)
-	# Draft settings stay local until the user applies them.
-	var launch := menu.find_child("Challenges",true,false) as Button
-	launch.pressed.emit()
-	var screen = menu.get_node("ChallengeScreen")
-	screen._toggle("hard")
-	screen._toggle("secret_identity")
-	assert(not s._db.scenario.has("challenges"))
-	screen._apply(false)
-	await _frames()
-	assert(s._db.scenario.challenges == {"difficulty":"hard","secret_identity":true})
-	launch.pressed.emit()
-	screen = menu.get_node("ChallengeScreen")
-	screen._toggle("plan_b")
-	screen.queue_free()
-	await _frames()
-	assert(not s._db.scenario.challenges.has("plan_b"))
-	# SPIELEN: normal selection.
+	assert(s.get_child(0) == s.stage and menu.stage == s.stage and not s.screen.visible)
+	# SPIELEN: the selection over the same stage.
 	menu._play()
 	await create_timer(0.4).timeout
-	assert(not menu.visible and s._mode == "play" and s._hero_page.visible and s._play_title.text == "SPIELEN")
+	assert(not menu.visible and s._mode == "play" and s.screen.visible and s.launch_words() == "SPIELEN" and s.foe_open())
 	s.show_menu()
-	assert(menu.visible)
-	# TRAININGSRAUM: the launch button starts a training match.
+	assert(menu.visible and not s.screen.visible)
+	# TRAINING: the golden button starts a training match.
 	menu._training()
 	await create_timer(0.4).timeout
-	assert(s._mode == "training" and s._play_title.text == "TRAINING" and not s._training.visible)
+	assert(s._mode == "training" and s.launch_words() == "TRAINING")
 	s.show_menu()
 	# Sinister Six from the campaigns preselects the villain.
 	menu._campaigns()
@@ -64,11 +49,14 @@ func _run() -> void:
 	gauntlet._choose_team.call()
 	gauntlet.queue_free()
 	await _frames()
-	assert(s._mode == "gauntlet" and not menu.visible and s._hero_page.visible)
+	assert(s._mode == "gauntlet" and not menu.visible and s.screen.visible and s.launch_words() == "WEITER")
+	assert(not s.foe_open() and s.opponent().id == "thanos" and not s.can_launch())
 	s._selected = ["iron_man", "black_widow"]
-	s._show_foe_page()
+	s._refresh()
+	assert(not s.screen._change.visible and not s.screen.go.disabled)
+	s.screen.go.pressed.emit()
 	await _frames()
-	assert(s._mode == "play" and not s._choosing_foe)
+	assert(s._mode == "play" and not s._choosing_foe and menu.visible and not s.screen.visible)
 	var back: Control = s.get_node("GauntletMenu")
 	assert(back != gauntlet and back.team == ["iron_man", "black_widow"] and not back.begin.disabled)
 	back._select(back.candidates[1])

@@ -2,13 +2,13 @@
 
 [MU Studio · Windows-Einrichtung und Live-Test](docs/live-test.md)
 
-Wählt zwei bis vier der 98 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Porträt** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 98 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Gesicht** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
 Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
 
-**[TV-Modus mit einem Handy](docs/tv-modus.md)** · In der Heldenauswahl oder im Pause-Menü (Zahnrad oder Esc) den TV-Modus öffnen und den QR-Code im selben Heimnetz scannen. Im Querformat eine Karte zum Lesen halten und zum Ausspielen nach oben wischen. Dann ein Aktionssymbol und einen markierten Ort antippen.
+**[TV-Modus mit einem Handy](docs/tv-modus.md)** · Im Hauptmenü oder im Pause-Menü (Zahnrad oder Esc) den TV-Modus öffnen und den QR-Code im selben Heimnetz scannen. Im Querformat eine Karte zum Lesen halten und zum Ausspielen nach oben wischen. Dann ein Aktionssymbol und einen markierten Ort antippen.
 
 ## Fantastic Four (Season 2)
 
@@ -27,7 +27,7 @@ Sobald eines der vier Kernmitglieder mitspielt, liegt die **Fantastic-Four-Karte
 
 **Super-Skrull** kopiert beim BAM! die Symbole der letzten Heldenkarte. Jede Krise auf dem Dashboard schützt ihn. An seinem Ort entfernt ihr mit einer Heldentat eine Krise. Hat jeder Held einen K.O.-Marker, verliert ihr.
 
-**Orte** im Set sind Baxter Building, Mount Wundagore, 4 Yancy Street und Latveria. Unter **Herausforderungen** könnt ihr **Takeover** mit neun Feldern oder **Brutal Takeover** mit sechs Feldern aktivieren. Nach dem Überlauf kommen überzählige Personenmarker auf die Karte. Ist das letzte Feld belegt, verlieren die Helden.
+**Orte** im Set sind Baxter Building, Mount Wundagore, 4 Yancy Street und Latveria. Unter den **Zusatzregeln** könnt ihr **Takeover** mit neun Feldern oder **Brutal Takeover** mit sechs Feldern aktivieren. Nach dem Überlauf kommen überzählige Personenmarker auf die Karte. Ist das letzte Feld belegt, verlieren die Helden.
 
 ## Neue Schurken
 
@@ -393,7 +393,7 @@ Die Schritt-für-Schritt-Checkliste für neue Helden, Schurken, Orte, 3D-Karten 
 
 **Neue Erweiterungen:** 36 Ortskarten aus Asgard, Black Panther, Spider-Verse, Infinity Gauntlet, Thanos und Guardians (44 insgesamt). Die goldenen Thanos-Karten sind eigene Varianten, Titan bewegt ausschließlich Thanos. Sanctum unterstützt Bedrohungsmarker; Power-Up-Karten sind erst mit dem entsprechenden Spielmodus verfügbar.
 
-**Neuer Ort:** in `data/locations/` ergänzen. Neue spielbare Ortsdatensätze erscheinen automatisch im Hauptmenü unter **ORTE (aktiv/gesamt)**. Dort können einzelne Orte für die zufällige Auswahl deaktiviert, gesucht oder alle wieder aktiviert werden. Mindestens sechs Orte bleiben aktiv; neue Ortsdatensätze sind standardmäßig aktiviert. Die lokale Einstellung wird gespeichert, beim Start wird der gewählte Pool im Szenario festgehalten. Fortsetzen und Neustart einer Partie behalten den ursprünglichen Pool. Upload-Bilder ohne Ortsdatensatz sind noch nicht spielbar.
+**Neuer Ort:** in `data/locations/` ergänzen. Neue spielbare Ortsdatensätze erscheinen automatisch in der Auswahl unter dem Zahnrad-Knopf → **ORTE**. Dort können einzelne Orte für die zufällige Auswahl deaktiviert, gesucht oder alle wieder aktiviert werden. Mindestens sechs Orte bleiben aktiv; neue Ortsdatensätze sind standardmäßig aktiviert. Die lokale Einstellung wird gespeichert, beim Start wird der gewählte Pool im Szenario festgehalten. Fortsetzen und Neustart einer Partie behalten den ursprünglichen Pool. Upload-Bilder ohne Ortsdatensatz sind noch nicht spielbar.
 
 **Effekte** werden in den Daten als `{"op": "...", ...}` beschrieben. Vorhandene Operationen:
 - `damage_heroes`, `advance_plot`, `spawn`
@@ -462,12 +462,12 @@ godot --script res://tests/screenshot.gd -- spielbrett.png 0 board 26
 
 ### Ladeoptimierung der Charakterauswahl
 
-Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Porträts werden einzeln im Hintergrund geladen; im Windows-Build erzeugt `tools/generate_menu_previews.py` kleine WebP-Vorschauen (max. 384 × 512), ohne Originalbilder zu ändern. Im Editor funktioniert die Auswahl auch ohne Vorschauen. Die Konsolenausgaben `CONTENT_DB_MS`, `MENU_LAYOUT_MS` und `BOARD_SETUP_MS` trennen JSON-Import, Menüaufbau und Brettaufbau. `tests/selection_scaling_test.gd` prüft die Auswahl mit über 200 Einträgen.
+Alle Gesichter zeichnet ein einziges Element, und nur die sichtbaren. Kleine Bilder kommen im Hintergrund, zuerst die, die gerade zu sehen sind; im Windows-Build erzeugt `tools/generate_menu_previews.py` dafür WebP-Vorschauen (max. 384 × 512), ohne Originalbilder zu ändern. Im Editor verkleinert das Spiel die Originale nebenher selbst. Das große Bild lädt erst, wer auf dem Tisch oder am Himmel steht. Die Konsolenausgaben `CONTENT_DB_MS`, `MENU_LAYOUT_MS` und `BOARD_SETUP_MS` trennen JSON-Import, Menüaufbau und Brettaufbau. `tests/selection_scaling_test.gd` prüft die Auswahl mit über 200 Einträgen.
 
 
 ## Nächstes Release: Komfort und Trainingsraum
 
-- Die Fragezeichen-Kachel wählt jeweils einen noch nicht gewählten Helden. Die bisherige virtuelle Heldenleiste bleibt erhalten.
+- Der Würfel (oder die Leertaste) wählt jeweils einen noch nicht gewählten Helden aus der gefilterten Liste.
 - Im Pause-Menü (Zahnrad oder Esc): Weiterspielen, Speichern, Neu starten mit demselben Team und Schurken, Einstellungen, TV-Modus und Hauptmenü (fragt nach und bietet „Speichern & Beenden“). In den Einstellungen: getrennte Maus-/WASD-Regler, experimentelle automatische Kamerafokussierung und Soundeffekt-Lautstärke. Der Hauptbildschirm bietet Fortsetzen.
 - Speichern erfolgt an stabilen Spielpunkten. Der Spielstand enthält Szenario, Startseed, Entscheidungen, Aktionen und Protokoll. Beim Laden rekonstruiert die echte Regel-Engine den Zustand. Spielt eine neuere Version die Züge anders nach, geht die Partie mit dem ebenfalls gespeicherten vollständigen Zustand weiter (`scripts/core/state_codec.gd`); nur Spielstände ohne diesen Zustand (vor Version 2) werden dann zurückgewiesen. Partien in der Statistik merken sich einen Fingerabdruck ihres Protokolls; läuft die Wiedergabe heute anders ab, zeigt der Knopf **VERALTET** statt **ANSEHEN**.
 - Das Protokoll ist direkt über die obere Leiste erreichbar. Weitere Angaben stehen am Schurkenporträt als Tooltip.
@@ -487,18 +487,28 @@ Die Heldenleiste erzeugt nur sichtbare Kacheln plus einen kleinen Puffer. Portr�
 
 Das Spiel startet mit einem Hauptmenü:
 
-- **SPIELEN** führt in die Helden- und Schurkenauswahl, **TRAININGSRAUM** in dieselbe Auswahl, deren Startknopf dann eine Trainingspartie startet.
+- **SPIELEN** führt in die Auswahl, **TRAINING** in dieselbe Auswahl, deren goldener Knopf dann eine Trainingspartie startet. Gibt es eine gespeicherte Partie, steht **WEITERSPIELEN** ganz oben.
 - **KAMPAGNE** öffnet die Kampagnen mit den Tabs **Offiziell** (Phoenix Five, The Infinity Gauntlet, Return of the Sinister Six, Deadpool, The Horsemen of Apocalypse; die Pfeile blättern) und **Inoffiziell** (noch leer).
-- **HERAUSFORDERUNGEN** wählt Schwierigkeit und Zusatzregeln: Plan B, Gefährdete Orte, Geheimidentität und S.H.I.E.L.D. Solo.
 - **TUTORIAL** startet eine geführte Partie gegen Ultron, **ONLINE** öffnet die Lobby für Partien mit Freunden.
-- Darunter: Fortsetzen, Statistiken, Galerie, Optionen, TV-Modus. Rechts: Gegner des Tages (wechselt täglich, „Herausfordern“ wählt ihn direkt vor), Karriere-Stufe mit nächstem Ziel und der Stand der Infinity-Gauntlet-Kampagne.
-- Die Auswahl hat oben „‹ Hauptmenü“. Eine Auswahl am Handy (TV-Modus) schließt das Hauptmenü automatisch.
+- Auf dem Holo-Tisch steht der zuletzt gespielte Held, dahinter der Gegner des Tages (wechselt täglich, **HERAUSFORDERN** wählt ihn direkt vor). Die Bühne wechselt mit dem Eintrag, auf dem die Maus steht: gespeicherte Partie, Kampagne oder die vier Plätze online.
+- Unten: Galerie, Statistiken, Regeln, TV-Modus, Einstellungen und Beenden. Oben rechts: Karriere-Stufe.
+- Eine Auswahl am Handy (TV-Modus) schließt das Hauptmenü automatisch.
 
-**S.H.I.E.L.D. Solo:** nach den offiziellen Solo-Regeln führt ein Spieler drei Helden. Ihre Decks werden zu einem Heldendeck gemischt, die Starthand hat fünf Karten, Hand und Aktionsmarker gehören dem Spieler. In jedem Zug spielst du die Karte eines beliebigen Helden – dieser Held handelt in diesem Zug und nutzt wie gewohnt die Symbole der vorherigen Karte (nicht deren Spezialeffekt). Effekte für „einen anderen Spieler“ betreffen dich selbst. Wird ein Held K.O., ist die Partie sofort verloren. Die Bedrohung „zu Zugbeginn“ trifft den Helden, dessen Karte du spielst. Der Modus ist eine Zusatzregel unter **HERAUSFORDERUNGEN** und lässt sich mit den anderen kombinieren; solange er aktiv ist, ist die Teamgröße in der Auswahl auf drei festgelegt.
+**Auswahl:** Links steht das Team, rechts das, worauf die Maus zeigt, unten wird gewählt.
+
+- Das letzte Team und der letzte Gegner stehen schon da. **2**, **3** und **4** neben „Dein Team“ ändern die Teamgröße.
+- Ein goldener Ring zeigt den Platz, der dran ist. Ein Klick auf einen Helden stellt ihn dorthin. Ein Klick auf eine Figur setzt den Ring auf ihren Platz; steht ein Held schon woanders, tauschen die beiden. So ändert ihr die Zugfolge.
+- Zeigt die Maus auf jemanden, stehen rechts Name und Symbole mit Zahl und Balken: bei Helden Angriff, Bewegung, Heldentat und Joker, bei Gegnern BAM!, Bewegung, Platzierung und Spezial, dazu die Leben für eure Teamgröße. Rechtsklick oder das Kartenzeichen zeigt alle Karten.
+- **ALLE** klappt das Band auf: alle auf einen Blick, Suche, die größten Teams, und unter **FILTER** Reihenfolge, jedes Team, jedes Set und Helden, die ihr nie sehen wollt.
+- **WECHSELN** zeigt die Gegner; die Sinister Six sind eine eigene Kachel. In Kampagnen steht der Gegner fest.
+- Der Knopf mit dem Zahnrad zeigt die Schwierigkeit und öffnet **REGELN** und **ORTE**.
+- Tasten: F Favorit, Leertaste Zufall, Pfeile und Enter im Band, Esc zurück.
+
+**S.H.I.E.L.D. Solo:** nach den offiziellen Solo-Regeln führt ein Spieler drei Helden. Ihre Decks werden zu einem Heldendeck gemischt, die Starthand hat fünf Karten, Hand und Aktionsmarker gehören dem Spieler. In jedem Zug spielst du die Karte eines beliebigen Helden – dieser Held handelt in diesem Zug und nutzt wie gewohnt die Symbole der vorherigen Karte (nicht deren Spezialeffekt). Effekte für „einen anderen Spieler“ betreffen dich selbst. Wird ein Held K.O., ist die Partie sofort verloren. Die Bedrohung „zu Zugbeginn“ trifft den Helden, dessen Karte du spielst. Der Modus ist eine Zusatzregel in der Auswahl (Zahnrad-Knopf → **REGELN**) und lässt sich mit den anderen kombinieren; solange er aktiv ist, ist die Teamgröße in der Auswahl auf drei festgelegt.
 
 **Tutorial:** eine Partie gegen Ultron mit Captain America und Iron Man, die immer direkt zum erklärten Teil springt: Schurke, Storyline, Karte spielen, Symbole, Bewegen, Handlanger besiegen, Zug beenden, Symbole teilen, Zivilisten retten, Bedrohungen, Schurkenzug mit BAM!, Schaden und K.O., Missionen und der Sieg über Ultron. Ein goldener Rahmen markiert, worum es geht; ÜBERSPRINGEN geht zum nächsten Schritt. Die Schritte stehen in `data/tutorial.json` und bauen ihre Situation mit Trainingsbefehlen auf.
 
-**Automatisch speichern:** Zu Beginn jedes Heldenzugs wird die Partie gesichert. **FORTSETZEN** im Hauptmenü lädt den neueren Stand (automatisch oder manuell gespeichert); nach dem Spielende wird der automatische Stand gelöscht. Trainings, Tutorial und Wiedergaben werden nicht gespeichert.
+**Automatisch speichern:** Zu Beginn jedes Heldenzugs wird die Partie gesichert. **WEITERSPIELEN** im Hauptmenü lädt den neueren Stand (automatisch oder manuell gespeichert); nach dem Spielende wird der automatische Stand gelöscht. Trainings, Tutorial und Wiedergaben werden nicht gespeichert.
 
 **Regelbuch:** im Hauptmenü unter **REGELN**, im Pause-Menü oder mit **F1** während der Partie. Kapitel zu allen Regeln und Modi, ein Begriffslexikon von A bis Z und die Sonderregeln jedes Schurken mit Lebenspunkten, alles durchsuchbar. Die Texte stehen in `data/rules.json`. Dieselben Begriffe erklärt das Spiel auch direkt: Orts- und Bedrohungsanzeige, Kartenleser, Galerie und die Tooltips der Aktionsknöpfe hängen unter **BEGRIFFE** eine Zeile zu jedem Fachwort im Text an (höchstens drei, z. B. Krise, Handlanger, Aktionsmarker). Weitere Schreibweisen eines Begriffs stehen in dessen Feld `match`.
 
@@ -546,14 +556,14 @@ Neue Texturimporte verwenden standardmäßig hochqualitative verlustbehaftete Ko
 
 ### Ladezeiten und Ressourcen-Diagnose
 
-Die Helden- und Schurkenlisten halten nur sichtbare Kacheln samt kleinem Puffer im Speicher. Die Schurkenliste ist horizontal scrollbar. Die Karten-Galerie lädt höchstens eine vollständige Karte pro Frame; Tabwechsel und Schließen verwerfen ausstehende Karten. Das Zugbanner lädt sein Bild erst für den aktuellen Akteur und hält es nur während der Anzeige. HUD-Porträts nutzen die vorhandenen kompakten Menübilder. Die Regel-Engine liest die kleinen JSON-Definitionen; das Brett baut nur die ausgewählten Helden, den ausgewählten Schurken und die gezogenen Orte auf.
+Die Karten-Galerie lädt höchstens eine vollständige Karte pro Frame; Tabwechsel und Schließen verwerfen ausstehende Karten. Das Zugbanner lädt sein Bild erst für den aktuellen Akteur und hält es nur während der Anzeige. HUD-Porträts nutzen die vorhandenen kompakten Menübilder. Die Regel-Engine liest die kleinen JSON-Definitionen; das Brett baut nur die ausgewählten Helden, den ausgewählten Schurken und die gezogenen Orte auf.
 
 Die lokale Datei `user://performance.jsonl` wird pro Programmstart neu angelegt (Windows: `%APPDATA%/Godot/app_userdata/Marvel United – Storyline Heroes/performance.jsonl`). Sie enthält JSON-Zeilen für Datenbank, Menü-Layout, sichtbare Menüporträts, Brettaufbau und erste Brettframes. Die Zeitwerte sind CPU-/Frame-Messungen, keine Messung des vollständigen Betriebssystem-Starts. RAM-/VRAM-Monitore, die der Renderer bzw. Release-Build nicht unterstützt, stehen auf null. Die Werte werden zusätzlich als PERF-Zeilen ausgegeben. Der CI-Test prüft eine synthetische Sammlung von mehr als 300 Helden, 100 Schurken und 150 Orten sowie in einem separaten Prozess, dass unbeteiligte Karten, Modelle und Orte nicht geladen werden. Headless-Werte sind keine repräsentative Windows-GPU-Benchmark.
 
 
 ### Sammlung durchsuchen
 
-Helden nach Name, ID und bekannten Aliasnamen (z. B. Tony Stark) suchen, nach Team oder Set filtern, A–Z / Z–A oder nach Favoriten zuerst sortieren. Der Stern auf jeder Kachel speichert Helden- und Schurkenfavoriten lokal in `user://roster_favorites.cfg`. Die Schurkenliste hat eine eigene Suche und Favoritenansicht. Die Zufallsauswahl berücksichtigt den aktuellen Heldenfilter. Ausgewählte Helden bleiben beim Wechsel eines Filters im Team; unten können sie in Zugreihenfolge einzeln entfernt werden.
+Helden nach Name, ID und bekannten Aliasnamen (z. B. Tony Stark) suchen, nach Team oder Set filtern, A–Z / Z–A oder nach Favoriten zuerst sortieren. Der Stern auf jeder Kachel speichert Helden- und Schurkenfavoriten lokal in `user://roster_favorites.cfg`. Die Gegner haben eine eigene Suche und Favoritenansicht. Die Zufallsauswahl berücksichtigt den aktuellen Filter. Ausgewählte Helden bleiben beim Wechsel eines Filters im Team.
 
 Die UI-Metadaten kommen optional aus `teams` (Array), `expansion` (String) und `aliases` (Array) der JSON-Definitionen. Bestehende Teamgruppen sind thematische Zuordnungen in `scripts/view/roster_catalog.gd`, nicht Spielregeln. Das Grundspiel ist zugeordnet; nicht dokumentierte Erweiterungsnamen erscheinen als „Nicht zugeordnet“. Filter arbeiten nur mit Metadaten.
 
@@ -562,9 +572,9 @@ Die UI-Metadaten kommen optional aus `teams` (Array), `expansion` (String) und `
 
 Agency FB Bold (`assets/fonts/AgencyFB-Bold.ttf`) und die drei Treffergeräusche (`assets/audio/punch_1.mp3` bis `punch_3.mp3`) sind standardmäßig im Spiel enthalten, auch im Windows-Export. Optional lassen sich die Dateien lokal in `user://custom_assets/` überschreiben (Windows: `%APPDATA%/Godot/app_userdata/Marvel United – Storyline Heroes/custom_assets/`). Gedruckte Kartenbilder bleiben unverändert.
 
-### Herausforderungen und Set-Filter
+### Schwierigkeit, Zusatzregeln und Set-Filter
 
-Unter **Herausforderungen** im Hauptmenü wählst du den Schwierigkeitsgrad und kombinierst die gewünschten Zusatzregeln. **Team wählen** übernimmt die Auswahl und öffnet direkt die Heldenauswahl. **Übernehmen** zeigt die gewählten Einstellungen im Hauptmenü. Die laufende Partie übernimmt sie auch beim Fortsetzen und Neustarten.
+In der Auswahl öffnet der Knopf mit dem Zahnrad die **REGELN**: Ein Klick wählt den Schwierigkeitsgrad und schaltet Zusatzregeln an oder aus, sofort und frei kombinierbar. Zeigt die Maus darauf, steht rechts oben, was sie tun; ein Rechtsklick zeigt die gedruckte Karte. Die laufende Partie übernimmt sie auch beim Fortsetzen und Neustarten.
 
 | Schwierigkeit | Entfernte Karten pro Held |
 | --- | --- |
@@ -577,4 +587,4 @@ Unter **Herausforderungen** im Hauptmenü wählst du den Schwierigkeitsgrad und 
 - **Gefährdete Orte** verbindet jeden Helden mit einem anderen Ort. Die Nummern auf dem Brett zeigen, wer dort bei einem Überlauf 1 Schaden erleidet.
 - **Geheimidentität** legt Journalisten auf das Brett. Wer vor ihren Augen eine Aktion oder einen Spezialeffekt ausführt, erhält höchstens ein Foto pro Zug. Bewegung und Ortseffekte am Zugende sind sicher. Eine Heldentat versetzt einen beliebigen Journalisten an einen seiner Nachbarorte. Das dritte Foto verursacht 1 Schaden. Die nächste Karte wird verdeckt gespielt, die Symbole der vorherigen Heldenkarte bleiben nutzbar.
 
-In der Helden- und Schurkenauswahl findest du unter **Filter → Set** auch Tales of Asgard, Guardians of the Galaxy Remix, Rise of the Black Panther und Enter the Spider-Verse. Die Schurkin **Scarlet Witch** findest du in Witching Hour. Ihre Heldinnenversion hat ein eigenes Deck.
+In der Auswahl findest du unter **ALLE → FILTER** auch Tales of Asgard, Guardians of the Galaxy Remix, Rise of the Black Panther und Enter the Spider-Verse. Die Schurkin **Scarlet Witch** findest du in Witching Hour. Ihre Heldinnenversion hat ein eigenes Deck.

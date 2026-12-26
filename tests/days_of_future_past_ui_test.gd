@@ -37,21 +37,21 @@ func _run() -> void:
 	scene.animate_turns = false
 	var s: Node = scene._selection
 	var menu: Node = s.get_node("MainMenu")
-	menu.find_child("Challenges",true,false).pressed.emit()
-	var screen: Control = menu.get_node("ChallengeScreen")
-	for i in [3,2,1,0]:
-		screen._hunters[i].pressed.emit()
-		assert(screen._draft.sentinel == i and screen._read.disabled == (i == 0))
-	screen._hunters[3].pressed.emit()
-	screen._read.pressed.emit()
-	assert(screen._preview.visible)
-	screen._apply(false)
-	await _frames()
 	menu._campaigns()
 	var campaign: Control = menu.get_node("CampaignScreen")
 	campaign.find_child("NimrodStart",true,false).pressed.emit()
 	await create_timer(0.55).timeout
 	assert(s._mode == "days_of_future_past" and s._villain == "nimrod")
+	# The level of the hunter, and its printed card.
+	s.screen.open_board(SelectionScreen.Board.RULES)
+	var rules: RulesBoard = s.screen.rules
+	var hunter: RuleTile = rules._tiles.filter(func(tile: RuleTile) -> bool: return tile.rule == "sentinel")[0]
+	for i in [3,2,1,0,3]:
+		hunter.toggled.emit(i)
+		assert(s.challenges().sentinel == i and hunter.level == i and RulesBoard.active(s.challenges()) == int(i > 0))
+	hunter.print_wanted.emit()
+	assert(is_instance_valid(rules._print) and rules.put_away() and not rules.put_away())
+	s.screen.close_board()
 	s._set_count(3)
 	s._selected = ["logan","cyclops","mystique_hero"]
 	s._refresh()

@@ -173,7 +173,7 @@ func _footer(previous: Array) -> void:
 	if not locked:
 		use_pool = Kit.button(_canvas, "ORTE: GAUNTLET-ORTE", Rect2(40, 826, 300, 52), 16, "ruby")
 		use_pool.toggle_mode = true
-		use_pool.tooltip_text = "Umschalten: die sechs blauen Gauntlet-Orte oder dein eigener Orts-Pool aus der Schurkenauswahl."
+		use_pool.tooltip_text = "Umschalten: die sechs blauen Gauntlet-Orte oder deine eigenen Orte aus der Auswahl."
 		use_pool.toggled.connect(func(on: bool): use_pool.text = "ORTE: EIGENER POOL" if on else "ORTE: GAUNTLET-ORTE")
 	else:
 		Kit.label(_canvas, "FINALE · SECHS GOLDENE ORTE", Rect2(40, 836, 420, 32), 20, Kit.GOLD)

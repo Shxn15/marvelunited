@@ -33,7 +33,7 @@ func _check_stage(db: ContentDB) -> void:
 	stage.take(&"menu", true)
 	stage.take(&"board")
 	assert(stage.moving())
-	stage._settle(MenuStage.TURN * 0.5, false)
+	stage._settle(MenuStage.studio_profile.buehne_schwenk * 0.5, false)
 	assert(stage._look.middle < 5.0 and stage._look.middle > -0.35)
 	stage.finish()
 	assert(is_equal_approx(stage._look.middle, -0.35) and not stage.moving())

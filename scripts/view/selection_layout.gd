@@ -17,18 +17,6 @@ static func make_search_box(parent: Control, hint: String, rect: Rect2) -> LineE
 	return field
 
 
-static func make_option(parent: Control, rect: Rect2, initial: String, items: Array) -> OptionButton:
-	var option := OptionButton.new()
-	option.add_item(initial)
-	for item in items:
-		option.add_item(str(item))
-	style_option(option,16)
-	option.fit_to_longest_item = false
-	option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	place(parent,option,rect)
-	return option
-
-
 static func style_button(button: Button, skin: String, fs: int) -> void:
 	var primary := skin != "ice"
 	HudSkin.button(button,"btn_primary" if primary else "btn_paper",fs,HudSkin.PAPER if primary else HudSkin.INK)
@@ -51,17 +39,6 @@ static func style_scroll(scroll: ScrollContainer) -> void:
 static func style_dialog(dialog: AcceptDialog) -> void:
 	dialog.theme = TableStyle.theme()
 	HudSkin.dialog(dialog)
-
-
-static func style_check(check: CheckButton) -> void:
-	check.add_theme_icon_override("checked",HudSkin.art("check_on_normal"))
-	check.add_theme_icon_override("unchecked",HudSkin.art("check_off_normal"))
-	check.add_theme_icon_override("checked_disabled",HudSkin.art("check_on_normal"))
-	check.add_theme_icon_override("unchecked_disabled",HudSkin.art("check_off_normal"))
-
-
-static func selected_filter_value(option: OptionButton) -> String:
-	return "" if option.selected <= 0 else option.get_item_text(option.selected)
 
 
 static func make_canvas(parent: Control) -> Control:
@@ -103,25 +80,3 @@ static func make_line(parent: Control, rect: Rect2, ink := Color("#ceecff55")) -
 	var line := ColorRect.new()
 	line.color = ink
 	place(parent,line,rect)
-
-
-static func draw_rule(canvas: Control, y: int) -> void:
-	make_line(canvas,Rect2(77,y,1444,2))
-	make_line(canvas,Rect2(77,y-1,70,4),TableStyle.LILAC)
-
-
-## Inclusive visible range, including the existing off-screen buffer.
-static func hero_window(left: float, width: float, count: int, padding: float, step: float, rows: int, buffer: int) -> Vector2i:
-	if count <= 0:
-		return Vector2i(-1, -1)
-	var first := clampi((floori((left - padding) / step) - buffer) * rows, 0, count - 1)
-	var last := clampi((ceili((left + width - padding) / step) + buffer + 1) * rows - 1, first, count - 1)
-	return Vector2i(first, last)
-
-
-static func foe_window(left: float, width: float, count: int, step: float) -> Vector2i:
-	if count <= 0:
-		return Vector2i(-1, -1)
-	var first := clampi(floori(left / step) - 1, 0, count - 1)
-	var last := clampi(ceili((left + width) / step), first, count - 1)
-	return Vector2i(first, last)

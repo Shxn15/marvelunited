@@ -10,8 +10,8 @@ Tests run locally before every push to `codex/live-test`; the Windows workflow r
 Use the exported Windows build on the same PC, resolution, map and settings for before/after measurements. Run three cold starts and three warm starts; record median and worst observed timings for startup, selection, gallery, match load, and return to menu. Record idle and combat FPS with identical camera positions and animation settings; log RAM/VRAM and confirm resources are released after repeated matches. The local `user://performance.jsonl` log records elapsed stages and engine-reported memory, FPS and process time at instrumented points. Engine static memory is not the Windows process working set; check that separately in Task Manager. Headless FPS and unavailable memory monitors are not benchmarks.
 
 ## Manual release smoke test
-- Open hero and villain selection; search, filter, favorite, hide and unhide heroes; scroll and verify simultaneous previews.
-- Open gallery and switch profile, cards and equipment repeatedly. Toggle locations, check filters, inspect the high-res hover and restart to check saved preferences.
+- Open the selection; fill places, swap two heroes, change the team size and the opponent; open the board with everybody, search, filter, favorite, hide and unhide heroes; roll the band and verify that the pictures in sight come first.
+- Open gallery and switch profile, cards and equipment repeatedly. Set rules, switch places off and on, and restart to check saved preferences and the last team.
 - Play a full match for each base villain, including BAM, overflow, threats, moves, damage, rescues and all mission completions. Compare classic and Manhattan maps, traffic toggle, camera movement and animation speed.
 - Return to the menu and start a second match; check for stuck input, stale textures and excessive memory growth.
 

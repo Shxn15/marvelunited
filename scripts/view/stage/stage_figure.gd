@@ -19,10 +19,10 @@ const ASPECT := 0.7045
 const PAST := 0.12
 ## Width of the foot in its own units; it is as wide as the portrait.
 const FOOT := 1.75
-## Seconds: to another spot, a hero building up, the flash when he comes.
+## Seconds: to another spot, the flash when a hero comes.
 const WALK := 0.50
-const BUILD := 0.42
 const FLASH := 0.45
+static var studio_profile := preload("res://design/studio.tres")
 
 var kind := Kind.NONE
 var hero := ""
@@ -153,7 +153,7 @@ func advance(delta: float, at_once := false) -> void:
 		delta = 10.0
 	_way = minf(1.0, _way + delta / WALK)
 	spot = _from.lerp(_to, smoothstep(0.0, 1.0, _way))
-	_arrive = minf(1.0, _arrive + delta / BUILD)
+	_arrive = minf(1.0, _arrive + delta / studio_profile.buehne_held)
 	_flash = maxf(0.0, _flash - delta / FLASH)
 	_light = move_toward(_light, _light_to, delta * 3.0)
 	var size := move_toward(_size, 0.0 if kind == Kind.NONE else 1.0, delta * 4.5)

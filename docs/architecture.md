@@ -74,10 +74,17 @@ scripts/view/            presentation: board, HUD, menus, animations
   board_view.gd          3D scene and sync with the game (extends board_input.gd)
   board_input.gd         pointer and keyboard input: clicks, drags, pan, focus (extends board_controls.gd)
   board_controls.gd      camera, picking, hover previews, highlights
-  hero_selection.gd      selection screen: build, hero page, launch (extends selection_pages.gd)
-  selection_pages.gd     villain page, sky, page switching (extends hero_roster.gd)
-  hero_roster.gd         rosters: filters, favorites, visibility, portrait grids, team
-  selection_panels.gd    selection state, location pool dialog, opens the gallery
+  hero_selection.gd      the menus before a match: stage, selection, main menu, previews, last team, launch
+                         (extends hero_roster.gd)
+  hero_roster.gd         the choices without a look: team in turn order, whose turn it is, opponent, rules,
+                         lists with filters, favorites, hidden heroes; the phone remote uses it too
+                         (extends selection_panels.gd)
+  selection_panels.gd    location pool dialog of the online lobby, opens the gallery
+  selection/             the selection on the screen: selection_screen.gd (team left, whoever is looked at
+                         right, glass at the foot that opens to a board), face_grid.gd (all faces of a band or a
+                         board in one control), actor_board.gd (everybody at once, with filter_panel.gd and
+                         roster_filter.gd), rules_board.gd with rule_tile.gd, places_board.gd, actor_look.gd
+                         (name and symbols), symbol_rows.gd (sticker, number, cells), go_button.gd
   training/              training room window: hero, board, villain and general tabs, pickers,
                          hand editor, saved setups (training_room.gd builds it); Dev Tools page
                          and dev_stage.gd, which shows a test and clears the table after it
@@ -144,7 +151,8 @@ scripts/view/            presentation: board, HUD, menus, animations
   focus_blur.gd          WIP: depth of field in the close view, a layer between the table and the HUD
   shock_wave.gd          wave of a heavy impact over the table (BAM!, the villain's landing)
   wip_settings.gd        WIP switches (saved); wip_menu.gd: gear submenu and options dialog
-  glass/                 WIP: windows of frosted glass: glass_kit.gd (window, heading strips, lettering),
+  glass/                 windows of frosted glass: glass_kit.gd (window, heading strips, lettering),
+                         glyph.gd (small drawn signs on buttons), word_tabs.gd (words in a row to choose from),
                          location_glass.gd (the window of a place; location_inspector.gd is the older
                          one), float_tokens.gd (pieces of the table floating in a window), end_secrets.gd
                          (whose end-of-turn effect is still unknown), unlock_note.gd (tells it at the place).

@@ -6,12 +6,12 @@ Storyline und die Animationen auf dem Monitor oder Fernseher. Die Maus bleibt ak
 ## Verbinden
 
 1. PC und Handy ins gleiche Heimnetz bringen. Der PC kann auch per LAN am Router hängen.
-2. In der Heldenauswahl **TV-Modus** öffnen. Während einer Partie geht das auch über das Zahnrad.
+2. Im Hauptmenü unten **TV-MODUS** öffnen. Während einer Partie geht das auch über das Zahnrad.
 3. Den QR-Code mit der Handykamera scannen und den Link im Browser öffnen.
    Sobald das Handy gekoppelt ist, verschwindet der Code.
 4. Die Teamgröße einstellen und die Helden in Zugreihenfolge antippen.
    Ein weiterer Tipp auf ein gewähltes Porträt entfernt es.
-5. Mit **Weiter** zur Schurkenauswahl wechseln. Ein Tipp auf den gewählten Namen
+5. Mit **Weiter** zur Schurkenauswahl wechseln. Die Sinister Six stehen dort als eigene Kachel. Ein Tipp auf den gewählten Namen
    unten zeigt die Sonderregel und den BAM!-Effekt. **Spielen** startet die Partie.
 
 ## Am Zug

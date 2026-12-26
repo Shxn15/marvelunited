@@ -80,3 +80,37 @@ func sorted_ids(actors: Dictionary,kind: String,query: String,team: String,pack:
 			return str(a) < str(b)
 		return left > right if order == 1 else left < right)
 	return ids
+
+
+## Short names of teams and sets, for buttons.
+const SHORT := {"Guardians of the Galaxy": "GUARDIANS", "Return of the Sinister Six": "SINISTER SIX", "The Infinity Gauntlet": "GAUNTLET",
+	"Enter the Spider-Verse": "SPIDER-VERSE", "Guardians of the Galaxy Remix": "GUARDIANS", "The Horsemen of Apocalypse": "APOCALYPSE"}
+
+
+static func short(tag: String) -> String:
+	return SHORT.get(tag, tag.to_upper())
+
+
+## The teams (or with `sets` the sets) of these actors, the largest first; those of the same size by name.
+static func largest(actors: Array, sets := false) -> Array:
+	var counts := {}
+	for actor: Dictionary in actors:
+		for tag: String in ([expansion(actor)] if sets else teams(actor)):
+			if tag != "Nicht zugeordnet":
+				counts[tag] = int(counts.get(tag, 0)) + 1
+	var tags := counts.keys()
+	tags.sort_custom(func(a: String, b: String) -> bool: return counts[a] > counts[b] if counts[a] != counts[b] else a < b)
+	return tags
+
+
+## What an opponent has to lose against so many heroes.
+static func health_text(actor: Dictionary, team_size: int) -> String:
+	if actor.get("mode") == "prelude":
+		return "4 REITER  /  JE %d PLÄNE" % (2 if team_size == 2 else 3)
+	if actor.get("mode") == "survival":
+		return "ÜBERLEBEN  /  %d HELDEN" % team_size
+	if actor.has("members"):
+		return "%d GEGNER  /  JE %d LP" % [actor.members.size(), team_size]
+	if actor.get("invulnerable", false):
+		return "%d MASTERPLÄNE" % (8 + team_size)
+	return "%d LP  /  %d HELDEN" % [actor.health[str(team_size)], team_size]

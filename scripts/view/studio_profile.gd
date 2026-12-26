@@ -6,10 +6,13 @@ extends Resource
 @export_range(0.05, 0.6, 0.01, "suffix:s") var hover_dauer: float = 0.14
 @export_range(0.1, 1.0, 0.01, "suffix:s") var einflug_dauer: float = 0.42
 @export_range(0, 100, 1) var einflug_weg: float = 40.0
-@export_group("Figurenauswahl")
-@export_range(-25, 15, 1, "degrees") var portraet_neigung: float = -12.0
-@export_range(0, 12, 0.5) var schweben: float = 4.5
-@export_range(0.5, 10, 0.1) var einblendtempo: float = 4.4
+@export_group("Bühne der Menüs")
+## From the look of one screen to that of the next.
+@export_range(0.1, 2.0, 0.05, "suffix:s") var buehne_schwenk: float = 0.6
+## A hero builds up out of points of light.
+@export_range(0.1, 1.5, 0.02, "suffix:s") var buehne_held: float = 0.42
+## The next opponent comes up in the sky.
+@export_range(0.1, 1.5, 0.05, "suffix:s") var buehne_gegner: float = 0.45
 @export_group("Kamera und Licht")
 @export_range(18, 38, 1, "degrees") var sichtfeld: float = 25.0
 @export var umgebungsfarbe := Color("#dce8ff")

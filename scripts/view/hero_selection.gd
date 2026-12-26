@@ -1,12 +1,25 @@
-extends SelectionPages
-## Auswahlreihenfolge = Zugreihenfolge. Alle Profile zeigen das echte Deck.
+extends HeroRoster
+## The menus before a match, all over one stage (stage/menu_stage.gd): the selection of heroes and
+## opponent (selection/selection_screen.gd), the main menu over it (menu/main_menu.gd) and what these
+## open. It holds the data they share, and starts the match.
+
+const MenuFlow := preload("res://scripts/view/menu/menu_flow.gd")
+## Screens that fill the window; the stage rests behind them.
+const FULL := ["GalleryScreen", "StatsScreen", "GauntletMenu", "PhoenixMenu", "SettingsScreen",
+	"MainMenu/CampaignScreen", "MainMenu/ChallengeScreen", "MainMenu/OnlineLobby", "MainMenu/RulesScreen"]
+
+var stage := MenuStage.new()
+var screen := SelectionScreen.new()
+var last_path := "user://last_team.cfg"
+## Campaign team choice: called by WEITER instead of starting the match.
+var _team_return := Callable()
 
 
 func setup(db: ContentDB, start: Callable) -> void:
 	_session = ReleaseSessionService.lookup(self)
 	_menu_started_ms = Time.get_ticks_msec()
 	_db = db
-	var profile_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/hero_profiles.json"))
+	var profile_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/hero_profiles.json"))
 	if profile_data is Dictionary:
 		_wiki_profiles = profile_data
 	_excluded_locations = LocationPool.load_excluded(db)
@@ -14,22 +27,18 @@ func setup(db: ContentDB, start: Callable) -> void:
 	_hidden_heroes = HeroVisibility.load_hidden(hero_visibility_path)
 	_start = start
 	layer = 50
-	var background := Backdrop.new()
-	add_child(background)
-	background.setup()
-	background.theme = TableStyle.theme()
-	var canvas := SelectionLayout.make_canvas(background)
-	_hero_page = Control.new()
-	_foe_page = Control.new()
-	for page in [_hero_page, _foe_page]:
-		page.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		SelectionLayout.place(canvas, page, Rect2(0,0,1600,900))
-	_foe_page.hide()
-	_build_hero_page()
-	_build_foe_page()
-	get_viewport().size_changed.connect(_fit_sky)
-	_fit_sky()
 	_villain = str(db.scenario.villain)
+	_count_matches()
+	_recall_team()
+	stage.pictures.small = func(id: String) -> Texture2D: return _previews.texture("actor", id)
+	stage.busy_path = func(path: String) -> bool: return _previews.has_pending(path)
+	stage.covered = covered
+	add_child(stage)
+	add_child(screen)
+	screen.setup(self, stage)
+	_queue_menu_previews()
+	_refresh()
+	MenuFlow.attach_menu(self)
 	if _session != null and not _session.resume_error.is_empty():
 		var dialog := AcceptDialog.new()
 		SelectionLayout.style_dialog(dialog)
@@ -39,18 +48,6 @@ func setup(db: ContentDB, start: Callable) -> void:
 		add_child(dialog)
 		dialog.confirmed.connect(dialog.queue_free)
 		dialog.popup_centered.call_deferred()
-	_hero_search.text_changed.connect(func(_value): _apply_hero_filters())
-	_team_filter.item_selected.connect(func(_index): _apply_hero_filters())
-	_pack_filter.item_selected.connect(func(_index): _apply_hero_filters())
-	_sort_filter.item_selected.connect(func(_index): _apply_hero_filters())
-	_hero_favorites.toggled.connect(func(_value): _apply_hero_filters())
-	_foe_search.text_changed.connect(func(_value): _apply_foe_filters())
-	_foe_favorites.toggled.connect(func(_value): _apply_foe_filters())
-	_refresh_visible_heroes()
-	_refresh_visible_foes()
-	_queue_menu_previews()
-	_refresh()
-	MenuFlow.attach_menu(self)
 	if _session and _session.open_gauntlet:
 		_session.open_gauntlet = false
 		_open_gauntlet.call_deferred()
@@ -59,39 +56,41 @@ func setup(db: ContentDB, start: Callable) -> void:
 		open_phoenix.call_deferred()
 
 
-func _build_header(page: Control, foe: bool) -> void:
-	var pale := Draft.ROSE if foe else Draft.PALE
-	var rim := Draft.RUBY_RIM if foe else Draft.RIM
-	var skin := "ruby" if foe else ""
-	var plain := "ruby_flat" if foe else "flat"
-	var bg := Color("#180710ee") if foe else Color("#040e1eea")
-	Draft.box(page,Rect2(-2,-4,1604,80),bg,Color(rim,0.55),0)
-	SelectionLayout.place(page,Brand.new(),Rect2(38,5,109,66))
-	SelectionLayout.make_line(page,Rect2(169,16,1,44),Color(pale,0.35))
-	for i in 2:
-		var active := foe == (i == 1)
-		var x := 196 if i == 0 else 485
-		var number := Draft.label(page,"0%d" % (i+1),Rect2(x,22,32,31),18,Draft.INK if active else pale,Draft.bold,true)
-		number.add_theme_stylebox_override("normal",Draft.panel(Draft.GOLD if active else Color.TRANSPARENT,Draft.GOLD if active else rim,4))
-		Draft.label(page,"HELDEN" if i == 0 else "SCHURKE",Rect2(x+44,9,180,31),22,Draft.WHITE if active else pale)
-		Draft.label(page,"Team zusammenstellen" if i == 0 else "Gegner & Orte",Rect2(x+44,39,164,22),13,pale,Draft.body)
-	SelectionLayout.make_line(page,Rect2(411,36,55,2),Color("#d4ae51"))
-	if foe:
-		_six = Draft.button(page,"SINISTER SIX",Rect2(906,14,144,49),18,skin)
-		_six.name = "SinisterSix"
-		_six.toggle_mode = true
-		_six.tooltip_text = "Alle sechs Gegner gleichzeitig · 16 Masterpläne und sechs Schwachstellen"
-		_six.pressed.connect(_choose_villain.bind("sinister_six"))
-	var home := Draft.button(page,"‹  HAUPTMENÜ",Rect2(1056,14,150,49),17,plain)
-	home.tooltip_text = "Zurück zum Hauptmenü"
-	home.pressed.connect(show_menu)
-	var tv := Draft.button(page,"TV-MODUS",Rect2(1212,14,110,49),17,plain)
-	tv.name = "TvMode"
-	_wire_tv(tv)
-	var gallery := Draft.button(page,"GALERIE",Rect2(1328,14,96,49),17,plain)
-	gallery.pressed.connect(_open_hero_index.bind(foe))
-	Draft.button(page,"OPTIONEN",Rect2(1430,14,130,49),17,skin).pressed.connect(_open_settings)
+## The team and the opponent of the last match stand there again. The place of a hero who is hidden
+## since then is free.
+func _recall_team() -> void:
+	var file := ConfigFile.new()
+	if not WipSettings.persist or file.load(last_path) != OK:
+		return
+	var team: Variant = file.get_value("last", "heroes", [])
+	if team is Array and team.size() in [2, 3, 4]:
+		_count = team.size()
+		_selected = team.filter(func(id: Variant) -> bool: return id is String and _db.heroes.has(id) and not _unavailable(id))
+		_turn = _selected.size() % _count
+	var villain := str(file.get_value("last", "villain", ""))
+	if _db.villains.has(villain) and (not _db.villains[villain].get("campaign_only", false) or _db.villains[villain].has("members")):
+		_villain = villain
 
+
+func _keep_team() -> void:
+	if not WipSettings.persist or _mode != "play":
+		return
+	var file := ConfigFile.new()
+	file.set_value("last", "heroes", _selected.duplicate())
+	file.set_value("last", "villain", _villain)
+	file.save(last_path)
+
+
+## Whether a screen of its own fills the window.
+func covered() -> bool:
+	for path: String in FULL:
+		var over := get_node_or_null(path) as Control
+		if over != null and not over.is_queued_for_deletion() and over.is_visible_in_tree() and over.modulate.a > 0.99:
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- ways in and out
 
 ## Entry points for the main menu (menu_flow.gd).
 func enter_mode(mode: String, villain := "") -> void:
@@ -101,6 +100,11 @@ func enter_mode(mode: String, villain := "") -> void:
 func show_menu() -> void:
 	if not _launching:
 		MenuFlow.show_menu(self)
+
+
+## Back from the selection: a team chosen for a campaign takes the way it came.
+func leave_selection() -> void:
+	show_menu()
 
 
 func resume() -> void:
@@ -115,16 +119,9 @@ func launch(ids: Array) -> void:
 func _open_stats() -> void:
 	if _gallery or _launching or has_node("StatsScreen"):
 		return
-	var screen: Control = preload("res://scripts/view/stats/stats_screen.gd").new()
-	add_child(screen)
-	screen.setup(_db, MatchHistory.load_history())
-
-
-func _wire_tv(tv: Button) -> void:
-	tv.tooltip_text = "Ein Handy im selben WLAN per QR-Code verbinden"
-	tv.pressed.connect(func() -> void:
-		if not _gallery and not _launching:
-			tv_requested.emit())
+	var stats: Control = preload("res://scripts/view/stats/stats_screen.gd").new()
+	add_child(stats)
+	stats.setup(_db, MatchHistory.load_history())
 
 
 func _open_settings() -> void:
@@ -132,139 +129,9 @@ func _open_settings() -> void:
 		preload("res://scripts/view/game_options.gd").show_settings(self)
 
 
-func _build_hero_page() -> void:
-	_build_sky(_hero_page,false)
-	Draft.label(_hero_page,"DEIN TEAM",Rect2(40,89,202,42),34,Draft.WHITE,Draft.title)
-	_team_total = Draft.label(_hero_page,"",Rect2(238,94,90,35),23,Draft.GOLD)
-	_team_total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	Draft.label(_hero_page,"Reihenfolge der Spielzüge",Rect2(41,129,285,22),14,Draft.PALE,Draft.body)
-	Draft.label(_hero_page,"TEAMGRÖSSE",Rect2(41,163,105,43),16,Draft.PALE)
-	var group := ButtonGroup.new()
-	for n in [2,3,4]:
-		var button := Draft.button(_hero_page,str(n),Rect2(146+63*(n-2),162,56,46),23)
-		button.toggle_mode = true
-		button.button_group = group
-		_sizes[n] = button
-		button.button_pressed = n == _count
-		button.pressed.connect(_set_count.bind(n))
-	for i in 4:
-		var slot := TeamSlot.new()
-		SelectionLayout.place(_hero_page,slot,Rect2(40,222+i*110,288,100))
-		slot.setup(i+1)
-		slot.preview_requested.connect(_preview_hero)
-		slot.toggle_requested.connect(_toggle)
-		_slots.append(slot)
-	_random = _dice_button(_hero_page,false)
-	_random.pressed.connect(_choose_random)
-	_profile = Profile.new()
-	SelectionLayout.place(_hero_page,_profile,Rect2(356,92,708,704))
-	_profile.build()
-	_profile.action.pressed.connect(func() -> void: _toggle(_shown_id))
-	_profile.cards.pressed.connect(func() -> void: _open_gallery(_shown_id,1))
-	_profile.favorite.pressed.connect(func() -> void: _favorite("hero",_shown_id))
-	_no_profile = Draft.label(_hero_page,"KEIN HELD IM FILTER",Rect2(356,322,708,66),42,Draft.WHITE,Draft.title,true)
-	_build_footer()
-	_build_roster()
-
-
-func _shortcuts(page: Control, foe: bool) -> void:
-	var x := 234 if foe else 40
-	var bg := Color("#421420") if foe else Color("#142941")
-	var rim := Draft.RUBY_RIM if foe else Color("#769aba")
-	for item: Array in [["KLICK","Wählen",54,77],["RECHTSKLICK","Karten",100,73],["F","Favorit",32,81],["LEERTASTE","Zufall",88,73]]:
-		var cap := Draft.label(page,item[0],Rect2(x,840,item[2],31),14,Draft.WHITE,Draft.bold,true)
-		cap.add_theme_stylebox_override("normal",Draft.panel(bg,rim,5))
-		Draft.label(page,item[1],Rect2(x+item[2]+9,838,item[3],34),14,Draft.ROSE if foe else Draft.PALE,Draft.body)
-		x += item[2]+item[3]+16
-
-
-func _build_footer() -> void:
-	Draft.box(_hero_page,Rect2(-2,811,1604,90),Color("#040e1ef2"),Color("#6092b788"),0)
-	_shortcuts(_hero_page,false)
-	_team_status = Draft.label(_hero_page,"",Rect2(751,823,445,36),26,Draft.WHITE,Draft.title)
-	_team_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_team_hint = Draft.label(_hero_page,"",Rect2(721,860,475,25),14,Draft.PALE,Draft.body)
-	_team_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_team_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_next = SelectionLayout.make_button(_hero_page,"",Rect2(1216,820,348,73),"ruby",31)
-	_next.tooltip_text = "Zur Schurkenauswahl"
-	_next.pressed.connect(_show_foe_page)
-	Draft.label(_next,"WEITER",Rect2(32,3,247,40),31,Draft.WHITE,Draft.title)
-	_next_hint = Draft.label(_next,"",Rect2(33,38,245,21),15)
-	_next.draw.connect(func() -> void:
-		_next.draw_polyline(PackedVector2Array([Vector2(291,24),Vector2(302,34),Vector2(291,44)]),Draft.WHITE,4,true))
-
-
-func _build_roster() -> void:
-	var rail := Rail.new()
-	SelectionLayout.place(_hero_page,rail,Rect2(1092,92,468,704))
-	rail.build(false)
-	_status = rail.status
-	_hero_search = rail.search
-	_filter_button = rail.filter_button
-	_filter_all = rail.reset
-	_hero_favorites = rail.favorites
-	_filter_all.pressed.connect(_reset_hero_filters)
-	_build_filters(rail)
-	_hero_ids = _catalog.sorted_ids(_db.heroes,"hero","","","",false,0).filter(func(id): return not _hidden_heroes.has(id))
-	if not _hero_ids.is_empty():
-		_shown_id = _hero_ids.front()
-		for id in _db.scenario.get("heroes",[]):
-			if id in _hero_ids:
-				_shown_id = id
-				break
-	_hero_scroll = rail.scroll
-	_hero_content = rail.content
-	_hero_content.custom_minimum_size = _grid_size(_hero_ids.size())
-	_hero_empty = rail.empty
-	_hero_empty.visible = _hero_ids.is_empty()
-	rail.move_child(_filter_panel,-1)
-
-
-func _build_filters(rail: Control) -> void:
-	_filter_panel = Draft.box(rail,Rect2(65,62,392,326),Color("#081c36"),Draft.RIM,16)
-	_filter_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_filter_panel.hide()
-	_filter_button.toggled.connect(_filter_panel.set_visible)
-	var labels := ["TEAM","SET","SORTIERUNG"]
-	for i in labels.size():
-		Draft.label(_filter_panel,labels[i],Rect2(20,12+78*i,343,23),16,Draft.PALE)
-	_team_filter = SelectionLayout.make_option(_filter_panel,Rect2(18,39,356,42),"Alle Teams",_categories(true))
-	_pack_filter = SelectionLayout.make_option(_filter_panel,Rect2(18,117,356,42),"Alle Sets",_categories(false))
-	_sort_filter = SelectionLayout.make_option(_filter_panel,Rect2(18,195,356,42),"A–Z",["Z–A","Favoriten zuerst"])
-	for option: OptionButton in [_team_filter,_pack_filter,_sort_filter]:
-		Draft.style(option,17)
-		option.add_theme_constant_override("h_separation",10)
-	var reset := Draft.button(_filter_panel,"ZURÜCKSETZEN",Rect2(18,256,144,46),16)
-	reset.pressed.connect(_reset_hero_filters)
-	var manage := Draft.button(_filter_panel,"HELDEN VERWALTEN",Rect2(169,256,205,46),16)
-	manage.pressed.connect(func() -> void:
-		_filter_button.button_pressed = false
-		_manage_heroes())
-	var counts := {}
-	for actor in _db.heroes.values():
-		for tag in RosterCatalog.teams(actor):
-			if tag != "Nicht zugeordnet":
-				counts[tag] = int(counts.get(tag,0)) + 1
-	var teams := counts.keys()
-	teams.sort_custom(func(a: String, b: String) -> bool:
-		return counts[a] > counts[b] if counts[a] != counts[b] else a < b)
-	for i in mini(3,teams.size()):
-		var tag: String = teams[i]
-		var short := "GUARDIANS" if tag == "Guardians of the Galaxy" else tag.to_upper()
-		var chip := Draft.button(rail,short,Rect2(179+i*94,65,88,38),TableStyle.fit(short,Draft.bold,15,80))
-		chip.tooltip_text = tag
-		chip.toggle_mode = true
-		_team_chips[tag] = chip
-		chip.pressed.connect(func() -> void:
-			_team_filter.select(_categories(true).find(tag)+1 if chip.button_pressed else 0)
-			_apply_hero_filters())
-
-
 func _open_gauntlet() -> void:
-	if _gallery or _launching:
-		return
-	MenuFlow.open_gauntlet(self)
+	if not _gallery and not _launching:
+		MenuFlow.open_gauntlet(self)
 
 
 func open_phoenix() -> void:
@@ -272,28 +139,124 @@ func open_phoenix() -> void:
 		MenuFlow.open_phoenix(self)
 
 
-func _process(_delta: float) -> void:
-	if _hero_scroll == null:
+# ---------------------------------------------------------------- choosing
+
+func _refresh() -> void:
+	_refresh_location_pool()
+	super()
+
+
+func _refresh_location_pool() -> void:
+	super()
+	screen.refresh()
+
+
+## The band shows the opponents now.
+func choose_foe() -> void:
+	if _launching or _gallery or not foe_open():
 		return
-	if not _gallery and not _launching:
-		_refresh_visible_heroes()
-		_refresh_visible_foes()
+	_choosing_foe = true
+	screen.turn_page()
+	roster_changed.emit()
+
+
+## The step after the team on the phone: the opponent, or straight on where there is none to choose.
+func _show_foe_page() -> void:
+	if _launching or _gallery or not team_ready():
+		return
+	if foe_open():
+		choose_foe()
+	else:
+		_launch()
+
+
+func _show_hero_page() -> void:
+	if _launching or _gallery:
+		return
+	_choosing_foe = false
+	screen.turn_page()
+	roster_changed.emit()
+
+
+## Who is seen in the sky and by which name; in a campaign the one it leads to.
+func opponent() -> Dictionary:
+	return MenuFlow.campaign_foe(_db, _mode) if _mode in MenuFlow.CAMPAIGNS else _db.villains.get(_villain, {})
+
+
+## What the golden button says.
+func launch_words() -> String:
+	if _mode in MenuFlow.CAMPAIGNS:
+		return "WEITER"
+	return "TRAINING" if _mode == "training" else "SPIELEN"
+
+
+func _launch() -> void:
+	if _gallery or not can_launch():
+		return
+	if MenuFlow.return_team(self):
+		return
+	if _mode == "training":
+		_db.scenario["training"] = true
+	_db.scenario["location_pool"] = LocationPool.enabled_ids(_db, _excluded_locations)
+	_db.scenario.villain = _villain
+	_keep_team()
+	var chosen := _selected.duplicate()
+	_launching = true
+	# The button says so for an actual frame before the board is set up.
+	_refresh()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_start.call(chosen)
+
+
+# ---------------------------------------------------------------- pictures
+
+func _process(_delta: float) -> void:
 	if not _menu_reported:
 		_menu_reported = true
-		print("MENU_LAYOUT_MS ", Time.get_ticks_msec() - _menu_started_ms, " roster=", _hero_ids.size(), " live_tiles=", _tiles.size())
-		PerformanceTrace.record("menu_layout", Time.get_ticks_msec()-_menu_started_ms,
-			{"hero_roster": _hero_ids.size(), "villain_roster": _foe_ids.size(),
-			"hero_tiles": _tiles.size(), "villain_tiles": _foes.size()})
-	_pump_portraits()
+		print("MENU_LAYOUT_MS ", Time.get_ticks_msec() - _menu_started_ms, " roster=", _db.heroes.size())
+		PerformanceTrace.record("menu_layout", Time.get_ticks_msec() - _menu_started_ms,
+			{"hero_roster": _db.heroes.size(), "villain_roster": _db.villains.size()})
+	_pump_previews()
 	_pump_location_hover()
 	_pump_gallery()
 
 
+## Small pictures ahead of time: first those in sight.
+func _queue_menu_previews() -> void:
+	var seen := {}
+	for id: String in band_of("hero").slice(0, 12) + [_villain] + band_of("villain").slice(0, 12) + _db.heroes.keys() + _db.villains.keys():
+		if seen.has(id):
+			continue
+		seen[id] = true
+		var path := TableStyle.selection_portrait_path(id)
+		if not path.is_empty():
+			_previews.enqueue("actor", id, path, path.begins_with("res://assets/previews/"))
+	for id: String in _db.locations:
+		var path := "res://assets/previews/locations/%s.webp" % id
+		var compact := ResourceLoader.exists(path)
+		if not compact:
+			path = str(_db.locations[id].get("texture", ""))
+		if not path.is_empty() and ResourceLoader.exists(path):
+			_previews.enqueue("location", id, path, compact)
+
+
+func _pump_previews() -> void:
+	_previews.pump(_launching, _hover_request_path)
+	if _launching:
+		return
+	if not _portraits_reported and _previews.group_ready("actor"):
+		_portraits_reported = true
+		PerformanceTrace.record("menu_visible_portraits", Time.get_ticks_msec() - _menu_started_ms, {"cached_previews": _previews.cached_count()})
+	if not _location_previews_ready and _previews.group_ready("location"):
+		_location_previews_ready = true
+		_publish_location_previews()
+		PerformanceTrace.record("menu_location_previews", Time.get_ticks_msec() - _menu_started_ms,
+			{"locations": _db.locations.size(), "cached_previews": _previews.cached_count()})
+
+
 func _exit_tree() -> void:
 	if is_instance_valid(_session) and _session.is_inside_tree():
-		for profile in [_profile,_foe_profile]:
-			if profile and not profile.piece.pending_path.is_empty():
-				_session.retire_texture_request(profile.piece.pending_path)
 		for path in _previews.pending_paths():
 			_session.retire_texture_request(path)
 		if not _hover_request_path.is_empty():
@@ -302,120 +265,7 @@ func _exit_tree() -> void:
 	_hover_request_path = ""
 
 
-func _launch_training() -> void:
-	if _choosing_foe and not _play.disabled and not _gallery and not _launching:
-		_db.scenario["training"] = true
-		_launch()
-
-
-func _launch() -> void:
-	if _mode == "training":
-		_db.scenario["training"] = true
-	if _choosing_foe and not _play.disabled and not _gallery and not _launching:
-		var pool := LocationPool.enabled_ids(_db, _excluded_locations)
-		if pool.size() < LocationPool.required_count(_db):
-			return
-		_db.scenario["location_pool"] = pool
-		_launching = true
-		_play.disabled = true
-		_training.disabled = true
-		_locations_button.disabled = true
-		_db.scenario.villain = _villain
-		var chosen := _selected.duplicate()
-		# Give the loading label an actual frame to render before board setup.
-		_play_title.text = "LÄDT …"
-		await get_tree().process_frame
-		await get_tree().process_frame
-		_start.call(chosen)
-
-
 func _input(event: InputEvent) -> void:
 	if _gallery and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		_gallery.back()
-		return
-	if _gallery or _launching or not is_visible() or get_child_count() > 1:
-		return
-	var panel := _foe_panel if _choosing_foe else _filter_panel
-	var button := _foe_filter if _choosing_foe else _filter_button
-	if panel.visible:
-		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-			button.button_pressed = false
-			button.grab_focus()
-			get_viewport().set_input_as_handled()
-		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			if not panel.get_global_rect().has_point(event.position) and not button.get_global_rect().has_point(event.position):
-				button.button_pressed = false
-		return
-	var search := _foe_search if _choosing_foe else _hero_search
-	if not (event is InputEventKey and event.pressed) or event.echo or search.has_focus():
-		return
-	if event.ctrl_pressed or event.meta_pressed or event.alt_pressed:
-		return
-	if _choosing_foe:
-		if event.keycode == KEY_F and _foe_profile.favorite.visible:
-			_favorite("villain",_preview_id)
-		elif event.keycode == KEY_SPACE and not _foe_random.disabled:
-			_choose_random_foe()
-		elif event.keycode == KEY_ESCAPE:
-			_show_hero_page()
-		else:
-			return
-	elif event.keycode == KEY_F and not _shown_id.is_empty():
-		_favorite("hero",_shown_id)
-	elif event.keycode == KEY_SPACE and not _random.disabled:
-		_choose_random()
-	else:
-		return
-	get_viewport().set_input_as_handled()
-
-
-func _manage_heroes() -> void:
-	if _launching or _gallery:
-		return
-	var dialog := AcceptDialog.new()
-	dialog.title = "HELDEN VERWALTEN"
-	SelectionLayout.style_dialog(dialog)
-	dialog.ok_button_text = "Fertig"
-	add_child(dialog)
-	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(540,0)
-	dialog.add_child(column)
-	var hint := Label.new()
-	hint.text = "Ausgeblendete Helden erscheinen nicht im Raster oder Zufallspool."
-	column.add_child(hint)
-	var search := LineEdit.new()
-	search.placeholder_text = "Held suchen …"
-	column.add_child(search)
-	var all := Button.new()
-	all.text = "Alle einblenden"
-	SelectionLayout.style_button(all,"ice",16)
-	column.add_child(all)
-	var scroll := ScrollContainer.new()
-	SelectionLayout.style_scroll(scroll)
-	scroll.custom_minimum_size = Vector2(0,380)
-	column.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	var checks: Array[CheckButton] = []
-	for id in _catalog.sorted_ids(_db.heroes,"hero","","","",false,0):
-		var check := CheckButton.new()
-		SelectionLayout.style_check(check)
-		check.text = str(_db.heroes[id].name)
-		check.button_pressed = not _hidden_heroes.has(id)
-		list.add_child(check)
-		checks.append(check)
-		check.toggled.connect(_set_hero_visible.bind(str(id)))
-	all.pressed.connect(func():
-		_hidden_heroes.clear()
-		for check in checks:
-			check.set_pressed_no_signal(true)
-		_save_hero_visibility()
-		_apply_hero_filters())
-	search.text_changed.connect(func(query: String):
-		for check in checks:
-			check.visible = check.text.to_lower().contains(query.to_lower()))
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered()

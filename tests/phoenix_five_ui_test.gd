@@ -49,8 +49,9 @@ func _run() -> void:
 	await process_frame
 	assert(menu._mode == "phoenix")
 	for id in ["colossus", "cyclops", "cyclops_first_class"]:
-		assert(not menu._hero_ids.has(id), id)
+		assert(not menu.list_of("hero").has(id) and not menu.screen.band.ids.has(id), id)
 		menu._toggle(id)
+		menu.pick(id)
 		assert(not menu._selected.has(id), id)
 	assert(preload("res://scripts/view/menu/menu_flow.gd").return_team(menu))
 	await process_frame

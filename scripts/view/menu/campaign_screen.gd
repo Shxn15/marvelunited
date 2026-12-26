@@ -144,7 +144,7 @@ func _horsemen() -> void:
 	Kit.body(card,"Im Finale müsst ihr 2 Missionen erfüllen und mit Überleben die Apokalypse überholen.", Rect2(21,444,326,74),15,Kit.PALE)
 	var first := Kit.button(card,"MIT VORSPIEL",Rect2(20,526,328,62),22,"gold")
 	first.name = "Prelude"
-	first.tooltip_text = "Ohne Missionen. Nur der Schwierigkeitsgrad ist als Herausforderung aktiv."
+	first.tooltip_text = "Ohne Missionen. Der Schwierigkeitsgrad gilt, Zusatzregeln nicht."
 	first.pressed.connect(menu.play_horsemen.bind(true))
 	var direct := Kit.button(card,"DIREKT INS FINALE",Rect2(20,598,328,62),22,"ruby")
 	direct.name = "Survival"

@@ -22,9 +22,9 @@ func _run() -> void:
 			"menu":
 				assert(scene.selection.get_node("MainMenu").visible)
 			"heroes":
-				assert(scene.selection._hero_page.visible)
+				assert(scene.selection.screen.visible and not scene.selection._choosing_foe)
 			"villains":
-				assert(scene.selection._foe_page.visible)
+				assert(scene.selection.screen.visible and scene.selection._choosing_foe)
 			"board":
 				assert(scene.board.location_views.size() == 6)
 				assert(receiver._capture("preview", [{"sichtfeld": 35.0, "umgebungslicht": 9, "script": null}]))

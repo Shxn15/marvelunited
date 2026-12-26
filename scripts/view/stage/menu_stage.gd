@@ -38,16 +38,16 @@ const LOOKS := {
 	&"gallery": {"middle": 6.6, "city": 0.0, "roofs": 0.795, "low": 0.0, "face": Vector2(0.848, 0.322), "room": Vector2(0.330, 0.590), "light": 0.0, "red": 0.0, "flood": 0.0, "dim": 0.86, "veil": 0.66},
 	&"villains": {"middle": 6.6, "city": 0.0, "roofs": 0.795, "low": 0.0, "face": Vector2(0.848, 0.322), "room": Vector2(0.330, 0.590), "light": 0.0, "red": 1.0, "flood": 1.0, "dim": 0.86, "veil": 0.66},
 }
-const TURN := 0.60
-## Seconds the opponent needs to go and to come.
+## Seconds the opponent needs to go; how long all other ways take is in the shared profile.
 const GO := 0.16
-const COME := 0.45
 ## From where the red comes over the table, and how far.
 const RED_FROM := Vector3(10.5, 0.0, -15.0)
 const RED_FAR := 14.5
 const FLOOD_FAR := 34.0
 const BLUE_SIDE := Color("#2f9bff")
 const RED_SIDE := Color("#ff4444")
+
+static var studio_profile := preload("res://design/studio.tres")
 
 var figures: Array[StageFigure] = []
 var pictures := StagePictures.new()
@@ -298,7 +298,7 @@ func moving() -> bool:
 
 
 func _settle(delta: float, at_once: bool) -> void:
-	_way = minf(1.0, _way + delta / TURN)
+	_way = minf(1.0, _way + delta / studio_profile.buehne_schwenk)
 	var t := smoothstep(0.0, 1.0, _way)
 	for key: String in _to:
 		_look[key] = lerp(_from[key], _to[key], t)
@@ -307,7 +307,7 @@ func _settle(delta: float, at_once: bool) -> void:
 		if _shown_foe <= 0.0:
 			_dress_foe()
 	else:
-		_shown_foe = minf(1.0, _shown_foe + delta / COME)
+		_shown_foe = minf(1.0, _shown_foe + delta / studio_profile.buehne_gegner)
 	_aim()
 	_paint()
 	for figure in figures:

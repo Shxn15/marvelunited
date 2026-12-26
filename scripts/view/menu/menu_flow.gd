@@ -1,11 +1,12 @@
 extends RefCounted
 ## How the main menu, the campaigns and the hero selection hand over to each
 ## other. `s` is the hero selection (hero_selection.gd); its fields _mode and
-## _team_return decide what WEITER and SPIELEN do.
+## _team_return decide what its golden button does.
 
 const MainMenu := preload("res://scripts/view/menu/main_menu.gd")
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 const SoloMode := preload("res://scripts/core/solo_mode.gd")
+const Campaign := preload("res://scripts/core/gauntlet.gd")
 const DIRECT := ["score", "prelude", "survival", "days_of_future_past"]
 const CAMPAIGNS := ["gauntlet", "phoenix"]
 
@@ -30,6 +31,7 @@ static func show_menu(s: Node) -> void:
 	var menu := menu_of(s)
 	if menu != null:
 		s.move_child(menu, -1)
+		s.screen.hide()
 		menu.present()
 
 
@@ -45,41 +47,35 @@ static func enter_mode(s: Node, mode: String, villain := "") -> void:
 				villain = id
 				break
 	# S.H.I.E.L.D. solo (a challenge): one player, always three heroes.
-	var solo := SoloMode.chosen(s._db.scenario)
-	for n in s._sizes:
-		s._sizes[n].disabled = solo and n != SoloMode.HEROES
-	if solo:
+	if SoloMode.chosen(s._db.scenario):
 		s._set_count(SoloMode.HEROES)
 	if not villain.is_empty() and s._db.villains.has(villain):
 		s._villain = villain
-		s._preview_id = villain
-	s._show_hero_page()
-	_label_launch(s)
+	s._choosing_foe = false
+	s.screen.enter()
 	s._refresh()
 
 
-static func _label_launch(s: Node) -> void:
-	var training: bool = s._mode == "training"
-	var solo := SoloMode.chosen(s._db.scenario)
-	s._play_title.text = "TRAINING" if training else "SOLO SPIELEN" if solo else "SPIELEN"
-	s._training.visible = not training
-	s._next.tooltip_text = s._db.villains[s._villain].name + " starten" if s._mode in DIRECT else "Zurück zur Kampagne" if s._mode in CAMPAIGNS else "Zur Schurkenauswahl"
-
-
-## WEITER in campaign mode: hand the team back to the campaign screen.
+## The golden button in campaign mode: hand the team back to the campaign screen.
 static func return_team(s: Node) -> bool:
 	if s._mode not in CAMPAIGNS or not s._team_return.is_valid():
 		return false
 	var back: Callable = s._team_return
 	s._team_return = Callable()
 	s._mode = "play"
-	_label_launch(s)
 	back.call()
 	return true
 
 
+## Whom a campaign leads to: its last opponent, or the first who still stands under the name of all.
+static func campaign_foe(db: ContentDB, mode: String) -> Dictionary:
+	if mode == "gauntlet":
+		return db.villains[Campaign.FINAL_OPPONENT]
+	var left := PhoenixCampaign.candidates(db, PhoenixCampaign.load_point())
+	return {"id": (left if not left.is_empty() else PhoenixCampaign.villains(db))[0], "name": "Phoenix Five"}
+
+
 static func open_gauntlet(s: Node) -> void:
-	var Campaign := preload("res://scripts/core/gauntlet.gd")
 	var state: Dictionary = Campaign.load_point()
 	if s._session and not s._session.next_gauntlet.is_empty():
 		state = s._session.next_gauntlet.duplicate(true)
@@ -114,9 +110,8 @@ static func _offer_team(s: Node, state: Dictionary) -> void:
 	if not s._selected.is_empty() or state.is_empty():
 		return
 	var team: Array = state.team.filter(func(id: String) -> bool: return s._db.heroes.has(id))
-	if s._sizes.has(team.size()):
+	if team.size() in [2, 3, 4]:
 		s._selected = team.duplicate()
-		s._sizes[team.size()].button_pressed = true
 		s._set_count(team.size())
 
 
@@ -133,9 +128,10 @@ static func _pick_team(s: Node, mode: String, open: Callable) -> void:
 	s._team_return = func():
 		var menu := menu_of(s)
 		if menu != null:
-			menu.show()
-			menu.modulate.a = 1.0
+			s.screen.hide()
 			s.move_child(menu, -1)
+			menu.present()
+			menu.modulate.a = 1.0
 		open.call(s)
 	enter_mode(s, mode)
 	var menu := menu_of(s)

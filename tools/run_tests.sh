@@ -86,6 +86,7 @@ declare -A MARKERS=(
   [resource_scope_test]=RESOURCE_SCOPE_OK
   [restart_test]=RESTART_OK
   [selection_scaling_test]=SELECTION_SCALING_OK
+  [selection_test]=SELECTION_OK
   [sim_test]=SIM_TEST_OK
   [solo_mode_test]=SOLO_MODE_OK
   [state_codec_test]=STATE_CODEC_OK

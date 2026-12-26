@@ -23,12 +23,12 @@ func _run() -> void:
 	var s = scene._selection
 	var menu: Control = s.get_node("MainMenu")
 	# The stage lies behind everything, and rests while a screen of its own covers it.
-	assert(menu.get_child(0) == menu.stage and not menu._covered())
+	assert(s.get_child(0) == s.stage and not s.covered())
 	menu.open_rules()
 	menu.get_node("RulesScreen").modulate.a = 1.0
-	assert(menu._covered())
+	assert(s.covered())
 	menu.get_node("RulesScreen").free()
-	assert(not menu._covered())
+	assert(not s.covered())
 	# Gallery from the main menu: grid, seasons, villains, detail and back.
 	menu._gallery()
 	var g: Control = s._gallery

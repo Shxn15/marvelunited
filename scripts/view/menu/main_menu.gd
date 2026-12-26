@@ -1,6 +1,6 @@
 extends Control
 ## Main menu: the first screen. The hero played last stands on the holo table, the opponent of the
-## day in the sky behind the city (MenuStage); the entries on the left change what is shown there.
+## day in the sky behind the city (the stage of all menus); the entries on the left change that.
 ## SPIELEN leads to the selection of heroes and opponent, WEITERSPIELEN back into the saved match,
 ## KAMPAGNE to the campaigns, TRAINING to the selection in training mode. It lies over the selection
 ## (hero_selection.gd), which stays loaded underneath, so the phone remote keeps working.
@@ -9,7 +9,6 @@ const Kit := preload("res://scripts/view/glass/glass_kit.gd")
 const Layout := preload("res://scripts/view/selection_layout.gd")
 const Campaign := preload("res://scripts/core/gauntlet.gd")
 const CampaignScreen := preload("res://scripts/view/menu/campaign_screen.gd")
-const Challenges := preload("res://scripts/view/menu/challenge_screen.gd")
 const LEFT := 56.0
 const WIDE := 456.0
 ## The right edge of what is said about the opponent.
@@ -33,7 +32,9 @@ var _large: Array[MenuEntry] = []
 var _scenes := {}
 var _picked: MenuEntry
 var _about: Control
+## What the stage shows, "" when it belongs to another screen.
 var _shown := ""
+var _leaving := false
 var _rest := 0.0
 var _rows: Array = []
 var _save := {}
@@ -45,11 +46,7 @@ func setup(p_selection: Node) -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	theme = TableStyle.theme()
-	stage = MenuStage.new()
-	stage.pictures.small = func(id: String) -> Texture2D: return selection._previews.texture("actor", id)
-	stage.busy_path = func(path: String) -> bool: return selection._previews.has_pending(path)
-	stage.covered = _covered
-	add_child(stage)
+	stage = selection.stage
 	add_child(_shade)
 	_canvas = Layout.make_canvas(self)
 	_rows = MatchStats.normalize(MatchHistory.load_history())
@@ -58,15 +55,6 @@ func setup(p_selection: Node) -> void:
 		_save = session.load_save()
 	_build()
 	present()
-
-
-## Whether a screen of its own fills the window.
-func _covered() -> bool:
-	for path: String in ["CampaignScreen", "ChallengeScreen", "OnlineLobby", "RulesScreen", "../StatsScreen", "../GalleryScreen", "../GauntletMenu", "../PhoenixMenu"]:
-		var screen := get_node_or_null(path) as Control
-		if screen != null and screen.visible and screen.modulate.a > 0.99:
-			return true
-	return false
 
 
 # ---------------------------------------------------------------- the entries
@@ -130,7 +118,7 @@ func _rail() -> void:
 	_entries.append(glass)
 	var x := 44.0
 	var words := [["Gallery", "GALERIE", _gallery], ["Stats", "STATISTIKEN", _stats], ["Rules", "REGELN", open_rules],
-		["Challenges", "HERAUSFORDERUNGEN", open_challenges], ["Tv", "TV-MODUS", _tv], ["Options", "EINSTELLUNGEN", _options]]
+		["Tv", "TV-MODUS", _tv], ["Options", "EINSTELLUNGEN", _options]]
 	for i in words.size():
 		if i > 0:
 			_split(x + 6.0)
@@ -205,7 +193,7 @@ func _badge() -> void:
 # ---------------------------------------------------------------- the stage behind
 
 func _process(delta: float) -> void:
-	if not is_visible_in_tree() or _picked == null or _shown == str(_picked.name):
+	if not is_visible_in_tree() or _leaving or _picked == null or _shown == str(_picked.name):
 		return
 	_rest += delta
 	if _rest >= REST or _shown.is_empty():
@@ -355,6 +343,8 @@ func _record_against(id: String) -> String:
 
 ## Entrance: the entries slide in one after another.
 func present() -> void:
+	_shown = ""
+	_leaving = false
 	show()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)
@@ -376,13 +366,14 @@ func present() -> void:
 func leave() -> void:
 	if has_node("CampaignScreen"):
 		get_node("CampaignScreen").queue_free()
+	_leaving = true
 	var t := create_tween()
 	t.tween_property(self, "modulate:a", 0.0, 0.18)
 	t.tween_callback(hide)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not visible or not (event is InputEventKey) or not event.pressed or event.echo or _covered():
+	if not visible or not (event is InputEventKey) or not event.pressed or event.echo or selection.covered():
 		return
 	var step := int(event.keycode == KEY_DOWN) - int(event.keycode == KEY_UP)
 	if step != 0:
@@ -412,18 +403,6 @@ func _campaigns() -> void:
 	var screen := CampaignScreen.new()
 	add_child(screen)
 	screen.setup(self)
-
-
-## Difficulty and additional rules of the next match.
-func open_challenges() -> void:
-	if has_node("ChallengeScreen"):
-		return
-	var screen := Challenges.new()
-	add_child(screen)
-	screen.setup(selection._db.scenario.get("challenges", {}), func(values: Dictionary, play: bool) -> void:
-		selection._db.scenario["challenges"] = values.duplicate(true)
-		if play:
-			_play())
 
 
 ## Opens the Infinity Gauntlet screen on top of the menu.

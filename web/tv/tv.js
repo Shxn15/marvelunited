@@ -136,7 +136,6 @@ function render(keepScroll = false) {
 function roster() {
   const foes = state.page === 'foes'
   const size = state.size
-  const mode = state.mode ? button(esc(state.mode.name),command(state.mode.cmd)) : ''
   const team = Array.from({length:size}, (_,i) => {
     const who = state.team[i]
     if (!who) return `<span class="slot empty">${i+1}</span>`
@@ -157,7 +156,7 @@ function roster() {
     <div class="tools"><input type="search" autocapitalize="off" autocomplete="off" spellcheck="false"
       placeholder="${foes?'Schurken':'Helden'} suchen …" aria-label="Suchen" value="${esc(filter)}">
       ${button('★',`data-action="favorite" aria-label="Favoriten" aria-pressed="${favorites}"`,'star')}
-      <span id="matches"></span>${!foes?button('Zufall',command(state.random)):mode}</div>
+      <span id="matches"></span>${!foes?button('Zufall',command(state.random)):''}</div>
     <div class="grid">${tiles}<p class="empty-note" hidden>Keine Treffer. Ändere die Suche oder den Favoritenfilter.</p></div>
     <footer>${foes?`<button class="opponent" data-action="foe-info">${face(state.info, true)}
         <span><small>${esc(state.info.health)}</small>${esc(state.info.name)} &nbsp; ⓘ</span></button>`:

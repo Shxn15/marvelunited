@@ -57,8 +57,8 @@
 		},
 		{
 			"id": "herausforderungen",
-			"title": "Herausforderungen",
-			"text": "Schwierigkeit: Moderat, Schwer und Heroisch entfernen Jokerkarten aus den Heldendecks. Plan B: drei Missionen mit 12 Handlangern, 12 Zivilisten und 6 Bedrohungen; erfüllt ihr alle, gewinnt ihr sofort. Gefährdete Orte: Jeder Held ist an einen Ort gebunden und nimmt bei Überlauf dort Schaden. Geheimidentität: Journalisten fotografieren Aktionen; bei drei Fotos nimmst du Schaden und spielst verdeckt. S.H.I.E.L.D. Solo: siehe oben."
+			"title": "Schwierigkeit und Zusatzregeln",
+			"text": "Beides stellt ihr in der Auswahl ein, mit dem Knopf neben dem Gegner, der das Zahnrad trägt. Schwierigkeit: Moderat, Schwer und Heroisch entfernen Jokerkarten aus den Heldendecks. Plan B: drei Missionen mit 12 Handlangern, 12 Zivilisten und 6 Bedrohungen; erfüllt ihr alle, gewinnt ihr sofort. Gefährdete Orte: Jeder Held ist an einen Ort gebunden und nimmt bei Überlauf dort Schaden. Geheimidentität: Journalisten fotografieren Aktionen; bei drei Fotos nimmst du Schaden und spielst verdeckt. S.H.I.E.L.D. Solo: siehe oben."
 		},
 		{
 			"id": "gauntlet",
@@ -83,12 +83,12 @@
 		{
 			"id": "deadpool_chaos",
 			"title": "Deadpool · Chaos & Pflichtkarten",
-			"text": "Schaltet Deadpool-Chaos bei den Herausforderungen ein. Der Pfeil bestimmt den Startort. Endet ein Heldenzug bei der Chaosfigur, wird vor dem Ortseffekt eine Chaoskarte gezogen. Endet eine Schurkenbewegung dort, kommt sie nach dem Ankunftseffekt. Erst bewegt sich die Chaosfigur, danach gilt der Kartentext. Bei Aufgaben am Tisch gebt ihr das Ergebnis selbst an.\n\nSchwarze Textfelder auf Heldenkarten sind verpflichtend. Deadpool und Lady Deadpool beginnen mit „Regenerative Healing Factor“."
+			"text": "Schaltet Deadpool-Chaos bei den Zusatzregeln ein. Der Pfeil bestimmt den Startort. Endet ein Heldenzug bei der Chaosfigur, wird vor dem Ortseffekt eine Chaoskarte gezogen. Endet eine Schurkenbewegung dort, kommt sie nach dem Ankunftseffekt. Erst bewegt sich die Chaosfigur, danach gilt der Kartentext. Bei Aufgaben am Tisch gebt ihr das Ergebnis selbst an.\n\nSchwarze Textfelder auf Heldenkarten sind verpflichtend. Deadpool und Lady Deadpool beginnen mit „Regenerative Healing Factor“."
 		},
 		{
 			"id": "horsemen",
 			"title": "Die vier Reiter · Vorspiel",
-			"text": "Unter Kampagnen könnt ihr mit dem Vorspiel beginnen oder Apocalypse direkt herausfordern. Im Vorspiel spielt ihr ohne Missionen. Als Herausforderungen sind nur die Schwierigkeitsgrade erlaubt. Famine, War, Pestilence und Death sind unverwundbar und ziehen nach je zwei Heldenkarten. Bei zwei Spielern bleiben jedem Reiter zwei zufällige Pläne, sonst drei.\n\nEin Krisenmarker belegt einen Platz am Ort. Entfernt ihn dort mit einem Angriff oder einer Heldentat. Für Zivilisten, Handlanger und Krisen geht ihr bei einem vollen Ort im Uhrzeigersinn weiter.\n\nDen ersten drei Reitern genügt ein K. o. oder es sind am Ende des Schurkenzugs mindestens drei Orte voll. Death braucht zwei K. o. Wer bei Death ausfällt, verliert die eigenen Aktionsmarker und kehrt erst im Finale zurück. Übersteht ihr den letzten Plan eines Reiters, ohne dass er sein Ziel erreicht, ist er besiegt."
+			"text": "Unter Kampagnen könnt ihr mit dem Vorspiel beginnen oder Apocalypse direkt herausfordern. Im Vorspiel spielt ihr ohne Missionen. Es gelten nur die Schwierigkeitsgrade, keine Zusatzregeln. Famine, War, Pestilence und Death sind unverwundbar und ziehen nach je zwei Heldenkarten. Bei zwei Spielern bleiben jedem Reiter zwei zufällige Pläne, sonst drei.\n\nEin Krisenmarker belegt einen Platz am Ort. Entfernt ihn dort mit einem Angriff oder einer Heldentat. Für Zivilisten, Handlanger und Krisen geht ihr bei einem vollen Ort im Uhrzeigersinn weiter.\n\nDen ersten drei Reitern genügt ein K. o. oder es sind am Ende des Schurkenzugs mindestens drei Orte voll. Death braucht zwei K. o. Wer bei Death ausfällt, verliert die eigenen Aktionsmarker und kehrt erst im Finale zurück. Übersteht ihr den letzten Plan eines Reiters, ohne dass er sein Ziel erreicht, ist er besiegt."
 		},
 		{
 			"id": "apocalypse",

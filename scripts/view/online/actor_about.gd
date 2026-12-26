@@ -7,7 +7,6 @@ signal taken
 
 const Kit := preload("res://scripts/view/glass/glass_kit.gd")
 const Breakdown := preload("res://scripts/view/hero_breakdown.gd")
-const FoeProfile := preload("res://scripts/view/villain_profile.gd")
 const WIDE := 372.0
 const SYMBOLS := ["ANGRIFF", "BEWEGUNG", "HELDENTAT", "JOKER"]
 const MOST := 12
@@ -56,7 +55,7 @@ func show_hero(actor: Dictionary) -> void:
 
 func show_foe(actor: Dictionary, team_size: int) -> void:
 	var pack := RosterCatalog.expansion(actor)
-	_clear(actor.name, "%s  ·  %s" % ["SCHURKE" if pack == "Nicht zugeordnet" else pack.to_upper(), FoeProfile.health_text(actor, team_size)])
+	_clear(actor.name, "%s  ·  %s" % ["SCHURKE" if pack == "Nicht zugeordnet" else pack.to_upper(), RosterCatalog.health_text(actor, team_size)])
 	var text := str(actor.get("description", ""))
 	var bam := str(actor.get("bam", {}).get("summary", ""))
 	if not bam.is_empty():
