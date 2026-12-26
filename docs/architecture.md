@@ -74,12 +74,12 @@ scripts/view/            presentation: board, HUD, menus, animations
   board_view.gd          3D scene and sync with the game (extends board_input.gd)
   board_input.gd         pointer and keyboard input: clicks, drags, pan, focus (extends board_controls.gd)
   board_controls.gd      camera, picking, hover previews, highlights
-  hero_selection.gd      the menus before a match: stage, selection, main menu, previews, last team, launch
-                         (extends hero_roster.gd)
+  hero_selection.gd      the menus before a match: stage, selection, main menu, gallery, previews, last team,
+                         launch (extends hero_roster.gd)
   hero_roster.gd         the choices without a look: team in turn order, whose turn it is, opponent, rules,
                          lists with filters, favorites, hidden heroes; the phone remote uses it too
                          (extends selection_panels.gd)
-  selection_panels.gd    location pool dialog of the online lobby, opens the gallery
+  selection_panels.gd    what these share, and the location pool dialog of the online lobby
   selection/             the selection on the screen: selection_screen.gd (team left, whoever is looked at
                          right, glass at the foot that opens to a board), face_grid.gd (all faces of a band or a
                          board in one control), actor_board.gd (everybody at once, with filter_panel.gd and
@@ -100,8 +100,13 @@ scripts/view/            presentation: board, HUD, menus, animations
   phoenix/               Phoenix Five: campaign screen and the stacked villain dashboards
   stats/                 statistics screen from the main menu: overview, heroes, villain
                          album, chronicle, achievements (stats_screen.gd builds it)
-  gallery/               gallery screen (seasons, heroes/villains, detail tabs) and the
-                         tilting, shimmering cards; gallery_pages.gd fills the tabs
+  gallery/               the gallery on the stage of the menus: gallery_screen.gd (what is seen and what a
+                         click does), gallery_frame.gd (name, rail, keys), picture_wall.gd (the curved wall with
+                         the light that follows the pointer), wall_picture.gd (one picture and its image in the
+                         table), wall_layout.gd (places for any number of faces or cards, none behind the figure),
+                         wall_pages.gd (page to read, page of a comic), wall_art.gd (large pictures from a thread),
+                         front_card.gd and card_talk.gd (a picture taken off the wall, and its text);
+                         gallery_book.gd says what there is of an actor, page by page, out of the data
   settings/              tabbed settings window, its controls and the table preferences
   pause/                 in-game menu: continue, save, restart, settings, main menu
   end/                   end of match screen: result, match stats, XP, records, achievements;
@@ -480,6 +485,9 @@ them from the loaded font, so they come from the fallback.
 | `tests/online_lobby_view_test.gd` | the lobby on the screen: entrance, list, two who want the same hero, bots, opponent, rules, the large button |
 | `tests/online_table_test.gd` | the table of the host in a match with a friend: set up anew in the villain's turn, news and menu when the friend leaves and comes back |
 | `tests/online_match_test.gd` | two real games: lobby, a whole match with mouse and playback, a dead line, restart, back to the lobby, the second window |
+| `tests/menu_stage_test.gd` | the stage of the menus: its looks, figures, the opponent in the sky, the main menu on it with and without a saved match |
+| `tests/selection_test.gd` | the selection with the mouse in the real scene: places and turns, the board, filters, opponent, rules, places, keys, the match that starts |
+| `tests/gallery_test.gd` | the gallery: every number of pictures has room, every page of every hero and opponent shows something, the wall, a card in front and all ways back with the mouse |
 | `tests/balance_report.gd` | not a test: win rates of both bots per villain and mode, recorded in `docs/balance.md` |
 | `tests/content_check_test.gd` | every data file: ids, card counts, symbols, art, ops, health, slots, maps, rule files listed |
 | `tests/hero_specials_test.gd` | every hero special against the text printed on its card |

@@ -39,11 +39,12 @@ static func rows(high := 64.0, room := 306.0) -> SymbolRows:
 	return all
 
 
-## In one line; `size` is as wide as it needs after show_values().
-static func line(high := 34.0) -> SymbolRows:
+## In one line, at most `room` wide; `size` is as wide as it needs after show_values().
+static func line(high := 34.0, room := 900.0) -> SymbolRows:
 	var all := SymbolRows.new()
 	all._line = true
 	all._high = high
+	all._room = room
 	all.size.y = high
 	return all
 
@@ -109,7 +110,8 @@ func _grow(way: float, from: Array, to: Array) -> void:
 
 func _place(art: Array) -> void:
 	var one := GlassKit.Art._type(0).get_string_size("4", HORIZONTAL_ALIGNMENT_LEFT, -1, _number_size()).x
-	var step := 17.0 * _high / 34.0 if _line else minf(_high * 0.58, _room / maxf(1.0, values.max()))
+	var step := minf(17.0 * _high / 34.0, (_room - _high * 9.16 - GAP * 3.0) / maxf(1.0, values.reduce(func(a: int, b: int) -> int: return a + b))) if _line \
+		else minf(_high * 0.58, _room / maxf(1.0, values.max()))
 	var gap := step * 0.18 if _line else minf(_high * 0.095, step * 0.20)
 	var tall := _high * (0.53 if _line else 0.47)
 	var x := 0.0

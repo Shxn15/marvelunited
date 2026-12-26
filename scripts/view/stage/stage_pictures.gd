@@ -21,9 +21,9 @@ func of(id: String) -> Texture2D:
 		_known.erase(id)
 		_known[id] = picture
 		return picture
-	var path := TableStyle.portrait_path(id)
+	var path := TableStyle.menu_portrait_path(id)
 	if path.is_empty() or DisplayServer.get_name() == "headless" or not small.is_valid():
-		_keep(id, TableStyle.portrait(id))
+		_keep(id, load(path) as Texture2D if not path.is_empty() else TableStyle.portrait(id))
 		return _known[id]
 	if id not in _wanted and path not in _loading:
 		_wanted.append(id)
@@ -56,7 +56,7 @@ func news(busy := Callable()) -> Array[String]:
 	# The newest wish first: who the pointer has left behind can wait.
 	while not _wanted.is_empty() and _loading.size() < AT_ONCE:
 		var id: String = _wanted.pop_back()
-		var path := TableStyle.portrait_path(id)
+		var path := TableStyle.menu_portrait_path(id)
 		if busy.is_valid() and busy.call(path):
 			_wanted.push_back(id)
 			break

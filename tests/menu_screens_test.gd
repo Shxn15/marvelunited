@@ -1,7 +1,5 @@
 extends SceneTree
-## Menu screens: menu background, gallery (seasons, heroes and villains, detail
-## pages with tilting cards and the reader), settings tabs, pause menu and the
-## end of match screen.
+## Menu screens: the stage behind them, settings tabs, pause menu and the end of match screen.
 
 const Settings := preload("res://scripts/view/settings/settings_screen.gd")
 const Prefs := preload("res://scripts/view/settings/table_preferences.gd")
@@ -29,67 +27,6 @@ func _run() -> void:
 	assert(s.covered())
 	menu.get_node("RulesScreen").free()
 	assert(not s.covered())
-	# Gallery from the main menu: grid, seasons, villains, detail and back.
-	menu._gallery()
-	var g: Control = s._gallery
-	assert(g != null and menu.visible and g.get_index() == s.get_child_count() - 1)
-	# Only the rows in view are built; scrolling builds the rest.
-	var all_heroes: Array = g._ids(false, "")
-	assert(g.shown_ids == all_heroes and g.tiles.has(all_heroes[0]) and g.tiles.size() < all_heroes.size())
-	await _frames()
-	g._scroll.scroll_vertical = int(g._grid.custom_minimum_size.y)
-	await _frames()
-	g._build_visible()
-	assert(g.tiles.has(all_heroes.back()))
-	# Let the portraits requested by the scroll finish loading.
-	await create_timer(1.5).timeout
-	assert(g.season_buttons.size() == 3 and g.season_buttons[0].button_pressed)
-	g.season_buttons[1].pressed.emit()
-	assert(g.season == "Season 1" and g.shown_ids.size() == g._ids(false, "Season 1").size())
-	g.season_buttons[2].pressed.emit()
-	assert(g.season == "Season 2" and g.shown_ids.size() == 41 and g.shown_ids.has("logan") and g.shown_ids.has("the_thing"))
-	g.season_buttons[1].pressed.emit()
-	assert(RosterCatalog.season({"season": "Season 2"}) == "Season 2" and RosterCatalog.season({}) == "Season 1")
-	g._search.text = "iron"
-	g._search.text_changed.emit("iron")
-	assert(g.tiles.has("iron_man") and not g.tiles.has("hulk"))
-	g.kind_buttons[1].pressed.emit()
-	await _frames()
-	assert(g.villains and g.tiles.has("ultron") and not g.tiles.has("iron_man"))
-	g.open("ultron", 0, true)
-	assert(s._page == g.page and s._page.get_child_count() == 12 and not g._browse.visible)
-	g.back()
-	assert(g._browse.visible and s._page == null and s._gallery_pending.is_empty())
-	g.open("captain_america", 1, true)
-	assert(s._gallery_pending.size() == 12)
-	for i in 12:
-		s._pump_gallery()
-	var cards: Array = s._page.get_children()
-	assert(cards.all(func(c: Control) -> bool: return c.texture != null))
-	var special: Control = null
-	for card in cards:
-		if not str(card.text).is_empty():
-			special = card
-	assert(special != null and not str(special.title).is_empty())
-	special._enter()
-	await _frames()
-	assert(g._reader.visible and special.z_index > 0)
-	special._leave()
-	assert(not g._reader.visible)
-	g.open("captain_america", 2, true)
-	assert(s._page.get_child_count() == 0 and g._placeholder.visible)
-	g.open("invisible_woman", 3, true)
-	assert(s._gallery_pending.size() == 1 and not g._placeholder.visible)
-	s._pump_gallery()
-	assert(s._page.get_child(0).texture.resource_path.ends_with("/teams/fantastic_four.png"))
-	g.open("doctor_doom", 3, true)
-	assert(s._gallery_pending.size() == 2)
-	s._pump_gallery()
-	assert(s._page.get_child(0).texture.resource_path.ends_with("/tokens/doombot.svg"))
-	g.back()
-	g.back()
-	await _frames()
-	assert(s._gallery == null and menu.visible)
 	# Settings: every tab builds; table preferences are written.
 	var before := Prefs.load_all()
 	var screen: Control = Settings.open(s)

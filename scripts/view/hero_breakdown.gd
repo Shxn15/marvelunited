@@ -1,6 +1,6 @@
 extends RefCounted
 ## Pure UI summaries of the printed deck. Temporary effects and earned tokens
-## are not printed symbols. The presentation grades never affect game rules.
+## are not printed symbols.
 
 const SYMBOLS := [Sym.ATTACK, Sym.MOVE, Sym.HEROIC, Sym.WILD]
 const COLORS := [Color("#ff5659"), Color("#95e451"), Color("#ffd856"), Color("#a68aff")]
@@ -12,9 +12,6 @@ const HINTS := [
 	"Joker lassen dir die Wahl zwischen Angriff, Bewegung und Heldentat.",
 	"Dein Deck ist vielseitig. Passe deine Aktionen an die Lage auf dem Brett an."
 ]
-# Lower bounds of C, B, A and S for each symbol type.
-const BANDS := [[4, 5, 7, 9], [4, 5, 7, 9], [3, 4, 6, 7], [2, 4, 5, 6]]
-const GRADES := ["D", "C", "B", "A", "S"]
 
 var hero_id: String
 var title: String
@@ -58,10 +55,6 @@ func _init(actor: Dictionary) -> void:
 	ranked.sort()
 	if ranked[3] >= 6 and ranked[3] - ranked[2] >= 2:
 		role = counts.find(ranked[3])
-
-
-func grade(i: int) -> String:
-	return GRADES[BANDS[i].bsearch(counts[i], false)]
 
 
 func strength() -> String:

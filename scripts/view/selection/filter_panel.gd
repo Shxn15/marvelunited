@@ -1,7 +1,7 @@
 class_name FilterPanel
 extends Control
-## Over the board of the selection: the order, every team and every set as a small key, and the way to
-## heroes the player never wants to see.
+## Over the board of the selection and in the gallery: the order, every season, team and set as a small
+## key, and the way to heroes the player never wants to see.
 
 signal changed
 signal hiding_wanted
@@ -11,7 +11,8 @@ const WIDE := 700.0
 var _filter: RosterFilter
 var _teams: Array = []
 var _packs: Array = []
-var _hero := true
+var _seasons: Array = []
+var _hides := true
 var _keys: Array[Control] = []
 
 
@@ -21,9 +22,11 @@ func _init() -> void:
 	hide()
 
 
-func open(filter: RosterFilter, actors: Array, hero: bool) -> void:
+## `hides`: with the way to hidden heroes.
+func open(filter: RosterFilter, actors: Array, hero: bool, hides := false) -> void:
 	_filter = filter
-	_hero = hero
+	_hides = hides
+	_seasons = RosterCatalog.seasons(actors)
 	_teams = RosterCatalog.largest(actors) if hero else []
 	_packs = RosterCatalog.largest(actors, true)
 	_build()
@@ -40,6 +43,8 @@ func _build() -> void:
 	size.x = WIDE
 	var y := 18.0
 	y = _row("REIHENFOLGE", RosterFilter.ORDERS, _filter.order, y, func(i: int) -> void: _filter.order = i)
+	if _seasons.size() > 1:
+		y = _row("SEASON", _seasons.map(func(season: String) -> String: return season.to_upper()), _seasons.find(_filter.season), y, func(i: int) -> void: _filter.season = "" if _filter.season == _seasons[i] else _seasons[i])
 	if not _teams.is_empty():
 		y = _row("TEAM", _teams.map(RosterCatalog.short), _teams.find(_filter.team), y, func(i: int) -> void: _filter.team = "" if _filter.team == _teams[i] else _teams[i])
 	y = _row("SET", _packs.map(func(pack: String) -> String: return pack.to_upper()), _packs.find(_filter.pack), y, func(i: int) -> void: _filter.pack = "" if _filter.pack == _packs[i] else _packs[i])
@@ -50,7 +55,7 @@ func _build() -> void:
 		_filter.clear()
 		_build()
 		changed.emit())
-	if _hero:
+	if _hides:
 		var hide_some := LobbyKit.key(self, "HELDEN AUSBLENDEN", Rect2(22, y, 200, 38), 16)
 		hide_some.name = "HideHeroes"
 		hide_some.tooltip_text = "Helden, die du nie sehen willst, auch nicht beim Zufall"

@@ -70,7 +70,7 @@ func setup(selection: Node, room: Vector2) -> void:
 		elif _panel.visible:
 			_panel.hide()
 		else:
-			_panel.open(filter(), _actors().values(), kind == "hero"))
+			_panel.open(filter(), _actors().values(), kind == "hero", kind == "hero"))
 	_panel.changed.connect(func() -> void: _selection.filter_changed(kind))
 	_panel.hiding_wanted.connect(hide_heroes.bind(true))
 	grid.looked.connect(func(id: String) -> void: looked.emit(id))
@@ -108,7 +108,7 @@ func refresh() -> void:
 	Glyph.light(_star, now.favorites)
 	_filter_key.text = "FERTIG" if hiding else "       FILTER"
 	(_filter_key.get_child(-1) as Control).visible = not hiding
-	Glyph.light(_filter_key, now.order > 0 or (not tag.is_empty() and tag not in _tags) or (kind == "hero" and not now.pack.is_empty()))
+	Glyph.light(_filter_key, now.order > 0 or not now.season.is_empty() or (not tag.is_empty() and tag not in _tags) or (kind == "hero" and not now.pack.is_empty()))
 	for part: Control in [_star, _dice, _tabs]:
 		part.visible = not hiding
 	_hint.visible = hiding

@@ -4,7 +4,7 @@
 
 Wählt zwei bis vier der 98 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Gesicht** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
-[Charakterauswahl](docs/auswahl.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
+[Charakterauswahl](docs/auswahl.jpg) · [Galerie](docs/galerie.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
 Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
 
@@ -341,7 +341,7 @@ scripts/core/            <- Regel-Engine, komplett ohne Grafik
   *_state.gd, *_card.gd  Datenmodelle
   deck.gd, sym.gd        Kartenstapel, Symbole/Marker
 scripts/view/            <- Darstellung
-  hero_selection.gd      Heldenwahl, Schurkenwahl und Kartenansicht
+  hero_selection.gd      Menüs vor der Partie: Bühne (stage/), Hauptmenü (menu/), Auswahl (selection/), Galerie (gallery/)
   board_view.gd          3D-Brett, Kamera, Licht, Miniaturen
   mission_dashboard.gd   Schurkenkarte, Missionsfortschritt und Belohnungen
   mission_effects.gd     Rettungsflug, Lichtspur und Abschluss der Missionskarten
@@ -523,7 +523,7 @@ Das Spiel startet mit einem Hauptmenü:
 
 Fragt Windows, ob das Spiel durch die Firewall darf: zulassen.
 
-**Galerie:** im Stil des Hauptmenüs, in Türkis. Oben wechselst du zwischen Helden und Schurken und suchst nach Namen, links filterst du nach Season (**Alle**, **Season 1**, **Season 2** mit den X-Men, **Season 3**; ein Charakter-JSON kann mit `"season"` eine andere nennen). Der Spot links zeigt die Figur unter dem Mauszeiger groß. Ein Klick öffnet die bekannten Reiter (Profil, Karten, Ausrüstung bzw. Masterplan, Gefahren, Dashboard, Aufbau). Die Karten kippen unter dem Mauszeiger mit Holo-Schimmer; Spezialkarten zeigen dabei ihren Text auf Deutsch wie im Spiel. Esc führt zurück.
+**Galerie:** ein Museum bei Nacht auf derselben Bühne wie das Hauptmenü. Alle Helden oder alle Schurken hängen auf einer gebogenen Wand, das Licht folgt der Maus, und wer darunter ist, steht auf dem Holo-Tisch. Unten wählst du Team oder Set (weniger Bilder hängen größer), suchst nach Namen und findest im Filter Reihenfolge, Seasons, Teams und Sets. Ein Klick hängt die Karten des Helden an die Wand; dazu gibt es **BIOGRAFIE** und **STRATEGIE**, wo schon jemand den Text geschrieben hat, und bei Schurken **GEFAHREN**, **TAFEL** und **AUFBAU**. Unten stehen die Symbole im Deck und wie oft du ihn gespielt hast. Ein Klick auf eine Karte holt sie nach vorn, sie neigt sich zur Maus und schimmert, daneben steht ihr Text auf Deutsch. Pfeiltasten wandern über die Wand oder zum nächsten Helden, F merkt einen Favoriten, Esc führt Schritt für Schritt zurück. Aus der Auswahl führt ein Rechtsklick auf ein Gesicht direkt hierher.
 
 **Einstellungen:** ein Fenster mit sechs Reitern – Anzeige, Audio, Kamera, Spieltisch, Spielhilfen und WIP-Einstellungen. Änderungen gelten sofort, nur Fenstermodus und Auflösung warten auf **Übernehmen**. Im Spiel wirken Kamera- und Spieltisch-Einstellungen direkt aufs Brett.
 
@@ -556,7 +556,7 @@ Neue Texturimporte verwenden standardmäßig hochqualitative verlustbehaftete Ko
 
 ### Ladezeiten und Ressourcen-Diagnose
 
-Die Karten-Galerie lädt höchstens eine vollständige Karte pro Frame; Tabwechsel und Schließen verwerfen ausstehende Karten. Das Zugbanner lädt sein Bild erst für den aktuellen Akteur und hält es nur während der Anzeige. HUD-Porträts nutzen die vorhandenen kompakten Menübilder. Die Regel-Engine liest die kleinen JSON-Definitionen; das Brett baut nur die ausgewählten Helden, den ausgewählten Schurken und die gezogenen Orte auf.
+Die Galerie lädt große Karten in einem Nebenlauf, höchstens drei zugleich; wer weiterblättert, verwirft die ausstehenden. Das Zugbanner lädt sein Bild erst für den aktuellen Akteur und hält es nur während der Anzeige. HUD-Porträts nutzen die vorhandenen kompakten Menübilder. Die Regel-Engine liest die kleinen JSON-Definitionen; das Brett baut nur die ausgewählten Helden, den ausgewählten Schurken und die gezogenen Orte auf.
 
 Die lokale Datei `user://performance.jsonl` wird pro Programmstart neu angelegt (Windows: `%APPDATA%/Godot/app_userdata/Marvel United – Storyline Heroes/performance.jsonl`). Sie enthält JSON-Zeilen für Datenbank, Menü-Layout, sichtbare Menüporträts, Brettaufbau und erste Brettframes. Die Zeitwerte sind CPU-/Frame-Messungen, keine Messung des vollständigen Betriebssystem-Starts. RAM-/VRAM-Monitore, die der Renderer bzw. Release-Build nicht unterstützt, stehen auf null. Die Werte werden zusätzlich als PERF-Zeilen ausgegeben. Der CI-Test prüft eine synthetische Sammlung von mehr als 300 Helden, 100 Schurken und 150 Orten sowie in einem separaten Prozess, dass unbeteiligte Karten, Modelle und Orte nicht geladen werden. Headless-Werte sind keine repräsentative Windows-GPU-Benchmark.
 

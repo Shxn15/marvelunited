@@ -13,6 +13,7 @@ const SKY := preload("res://scripts/view/stage/stage_sky.gdshader")
 const GIANT := preload("res://scripts/view/stage/stage_giant.gdshader")
 const MIST := preload("res://scripts/view/stage/stage_mist.gdshader")
 const DIM := preload("res://scripts/view/stage/stage_dim.gdshader")
+const WARM := preload("res://scripts/view/stage/stage_warm.gdshader")
 const SPARKS := preload("res://scripts/view/stage/stage_sparks.gdshader")
 const ROOFS := preload("res://scripts/view/stage/stage_roofs.gdshader")
 const CITY := preload("res://assets/gui/selection/skyline.webp")
@@ -71,7 +72,6 @@ var _next_foe := ""
 var _shown_foe := 0.0
 var _aspect := StageFigure.ASPECT
 var _gems := []
-var _still := 0
 
 
 func _init() -> void:
@@ -126,6 +126,12 @@ func _build() -> void:
 	dim.material_override.render_priority = -2
 	_view.add_child(dim)
 	_parts.dim = dim
+	var warm := dim.duplicate() as MeshInstance3D
+	warm.position.y = 0.012
+	warm.material_override = GlassKit.paint(WARM, {})
+	warm.material_override.render_priority = -1
+	_view.add_child(warm)
+	_parts.warm = warm
 	_parts.roofs = sheet(GlassKit.paint(ROOFS, {}), -9)
 	_parts.sky = sheet(GlassKit.paint(SKY, {"art": CITY, "mask": HOUSES}), -20)
 	_parts.houses = sheet(GlassKit.paint(SKY, {"art": CITY, "mask": HOUSES, "houses": 1.0}), -10)
@@ -315,10 +321,15 @@ func _settle(delta: float, at_once: bool) -> void:
 		figure.settle(self)
 
 
-func _aim() -> void:
-	var middle := Vector3(0.0, _look.middle, 4.0)
+## How the camera stands once it looks at this height over the table.
+static func eye(height: float) -> Transform3D:
+	var middle := Vector3(0.0, height, 4.0)
 	var tilt := deg_to_rad(PITCH)
-	camera.look_at_from_position(middle + Vector3(0.0, sin(tilt), cos(tilt)) * FAR, middle)
+	return Transform3D(Basis.IDENTITY, middle + Vector3(0.0, sin(tilt), cos(tilt)) * FAR).looking_at(middle)
+
+
+func _aim() -> void:
+	camera.transform = eye(_look.middle)
 	# The canvas is 900 high whatever the window is: a higher one shows more above and below.
 	var higher := maxf(1.0, size.y / 900.0) if size.y > 0.0 else 1.0
 	camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(FIELD * 0.5)) * higher))
@@ -361,6 +372,8 @@ func _paint() -> void:
 	lay(_parts.veil, Rect2(0.5 - 0.55 * wide, -0.3, 1.1 * wide, 1.6), 120.0)
 	_parts.veil.visible = _look.veil > 0.01
 	(_parts.veil.material_override as StandardMaterial3D).albedo_color = Color(Color("#03121f").lerp(Color("#1f0309"), _look.flood), _look.veil)
+	_parts.warm.visible = _look.flood > 0.01
+	(_parts.warm.material_override as ShaderMaterial).set_shader_parameter("most", _look.flood)
 	_table.divide(RED_FROM.lerp(Vector3.ZERO, _look.flood), maxf(RED_FAR * red, FLOOD_FAR * _look.flood))
 
 

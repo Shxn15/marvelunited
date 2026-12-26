@@ -5,7 +5,7 @@ extends HeroRoster
 
 const MenuFlow := preload("res://scripts/view/menu/menu_flow.gd")
 ## Screens that fill the window; the stage rests behind them.
-const FULL := ["GalleryScreen", "StatsScreen", "GauntletMenu", "PhoenixMenu", "SettingsScreen",
+const FULL := ["StatsScreen", "GauntletMenu", "PhoenixMenu", "SettingsScreen",
 	"MainMenu/CampaignScreen", "MainMenu/ChallengeScreen", "MainMenu/OnlineLobby", "MainMenu/RulesScreen"]
 
 var stage := MenuStage.new()
@@ -13,15 +13,14 @@ var screen := SelectionScreen.new()
 var last_path := "user://last_team.cfg"
 ## Campaign team choice: called by WEITER instead of starting the match.
 var _team_return := Callable()
+## Hidden while the gallery is open.
+var _below: Control
 
 
 func setup(db: ContentDB, start: Callable) -> void:
 	_session = ReleaseSessionService.lookup(self)
 	_menu_started_ms = Time.get_ticks_msec()
 	_db = db
-	var profile_data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/hero_profiles.json"))
-	if profile_data is Dictionary:
-		_wiki_profiles = profile_data
 	_excluded_locations = LocationPool.load_excluded(db)
 	_catalog.load_favorites()
 	_hidden_heroes = HeroVisibility.load_hidden(hero_visibility_path)
@@ -139,6 +138,42 @@ func open_phoenix() -> void:
 		MenuFlow.open_phoenix(self)
 
 
+# ---------------------------------------------------------------- the gallery
+
+## All heroes, or all opponents, on the wall of the gallery.
+func _open_hero_index(villains := false) -> void:
+	if not _gallery and not _launching:
+		_open_gallery_screen().browse(villains)
+
+
+## One character. The way back leads here.
+func _open_gallery(id: String) -> void:
+	if not _gallery and not _launching:
+		_open_gallery_screen().open(id, false)
+
+
+## The gallery stands on the same stage: the screen that is seen now makes room for it.
+func _open_gallery_screen() -> GalleryScreen:
+	var menu := MenuFlow.menu_of(self)
+	_below = menu if menu != null and menu.visible else screen
+	_below.hide()
+	_gallery = GalleryScreen.new()
+	add_child(_gallery)
+	_gallery.setup(self)
+	return _gallery
+
+
+func _close_gallery() -> void:
+	if is_instance_valid(_gallery):
+		_gallery.hide()
+		_gallery.queue_free()
+	_gallery = null
+	if _below == screen:
+		screen.come_back()
+	else:
+		_below.call("present")
+
+
 # ---------------------------------------------------------------- choosing
 
 func _refresh() -> void:
@@ -201,6 +236,7 @@ func _launch() -> void:
 	_db.scenario.villain = _villain
 	_keep_team()
 	var chosen := _selected.duplicate()
+	_sound("turn_crash", -8.0)
 	_launching = true
 	# The button says so for an actual frame before the board is set up.
 	_refresh()
@@ -219,7 +255,6 @@ func _process(_delta: float) -> void:
 			{"hero_roster": _db.heroes.size(), "villain_roster": _db.villains.size()})
 	_pump_previews()
 	_pump_location_hover()
-	_pump_gallery()
 
 
 ## Small pictures ahead of time: first those in sight.
@@ -266,6 +301,9 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _gallery and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+	if _gallery and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
-		_gallery.back()
+		if _gallery.frame.search.has_focus():
+			_gallery.frame.search.release_focus()
+		else:
+			_gallery.back()

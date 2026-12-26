@@ -146,12 +146,11 @@ func _check_team() -> void:
 	assert(screen.band._first == before + 3)
 	# The other button shows his cards.
 	await _click(_face(screen.band, "hulk"), MOUSE_BUTTON_RIGHT)
-	assert(is_instance_valid(s._gallery))
+	assert(is_instance_valid(s._gallery) and s._gallery.shown_id == "hulk" and not screen.visible)
 	await create_timer(0.4).timeout
-	assert(s.covered())
 	s._gallery.back()
 	await create_timer(0.3).timeout
-	assert(not is_instance_valid(s._gallery) and not s.covered())
+	assert(not is_instance_valid(s._gallery) and screen.visible and s.stage.look_name() == &"team")
 
 
 # ---------------------------------------------------------------- everybody at once
@@ -180,7 +179,7 @@ func _check_board() -> void:
 	await _click(_middle(screen.actors._filter_key))
 	assert(screen.actors._panel.visible)
 	var packs := screen.actors._panel._packs
-	screen.actors._panel._keys[RosterFilter.ORDERS.size() + screen.actors._panel._teams.size() + packs.find("Grundspiel")].pressed.emit()
+	screen.actors._panel._keys[RosterFilter.ORDERS.size() + screen.actors._panel._seasons.size() + screen.actors._panel._teams.size() + packs.find("Grundspiel")].pressed.emit()
 	assert(grid.ids.size() == 7 and s.filters.hero.pack == "Grundspiel")
 	await process_frame
 	(screen.actors._panel.get_node("Reset") as Button).pressed.emit()

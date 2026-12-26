@@ -82,6 +82,37 @@ func sorted_ids(actors: Dictionary,kind: String,query: String,team: String,pack:
 	return ids
 
 
+## Everybody a filter leaves, in its order. Opponents who only appear in a campaign are missing, unless
+## they are fought together as one (Sinister Six) or `campaigns` asks for them.
+func filtered(actors: Dictionary, kind: String, by: RosterFilter, campaigns := false) -> Array:
+	var ids := actors.keys().filter(func(id: String) -> bool:
+		var actor: Dictionary = actors[id]
+		if actor.get("campaign_only", false) and not campaigns and not actor.has("members"):
+			return false
+		if not by.season.is_empty() and season(actor) != by.season or by.favorites and not is_favorite(kind, id):
+			return false
+		return matches("", actor, by.query, by.team, by.pack, false))
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		if by.order == 2 and is_favorite(kind, a) != is_favorite(kind, b):
+			return is_favorite(kind, a)
+		var left := str(actors[a].get("name", a)).to_lower()
+		var right := str(actors[b].get("name", b)).to_lower()
+		if left == right:
+			return a < b
+		return left > right if by.order == 1 else left < right)
+	return ids
+
+
+## The seasons these actors come from, in order.
+static func seasons(actors: Array) -> Array:
+	var all := []
+	for actor: Dictionary in actors:
+		if season(actor) not in all:
+			all.append(season(actor))
+	all.sort()
+	return all
+
+
 ## Short names of teams and sets, for buttons.
 const SHORT := {"Guardians of the Galaxy": "GUARDIANS", "Return of the Sinister Six": "SINISTER SIX", "The Infinity Gauntlet": "GAUNTLET",
 	"Enter the Spider-Verse": "SPIDER-VERSE", "Guardians of the Galaxy Remix": "GUARDIANS", "The Horsemen of Apocalypse": "APOCALYPSE"}

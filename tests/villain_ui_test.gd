@@ -86,22 +86,21 @@ func run() -> void:
 	assert(menu._villain == "red_skull")
 	_click_face(menu, "taskmaster", MOUSE_BUTTON_RIGHT)
 	await process_frame
-	assert(menu._page.get_child_count() == 12)
-	for tab in [1,2]:
-		menu._show_page(menu._db.villains.taskmaster,tab,false)
-		await process_frame
-		assert(menu._page.get_child_count() == (6 if tab == 1 else 1))
+	assert(menu._gallery.shown_id == "taskmaster" and menu._gallery.things.size() == 12)
+	menu._gallery.turn_to("threats")
+	assert(menu._gallery.things.size() == 6)
 	menu._close_gallery()
 	await process_frame
 	_click_face(menu, "kingpin", MOUSE_BUTTON_RIGHT)
 	await process_frame
-	menu._show_page(menu._db.villains.kingpin, 3, false)
-	for frame in 10:
+	menu._gallery.turn_to("setup")
+	assert(menu._gallery.things.size() == 8 and menu._gallery.wall.pictures.size() == 8)
+	# His board hangs above the tokens as soon as its shape is known.
+	for i in 600:
+		if menu._gallery.wall.picture_of("back") != null:
+			break
 		await process_frame
-	assert(menu._page.get_child_count() == 9)
-	for child in menu._page.get_children():
-		if child is TextureRect:
-			assert(child.texture != null)
+	assert(menu._gallery.wall.pictures.size() == 9 and menu._gallery.wall.picture_of("back") != null)
 	menu._close_gallery()
 	await process_frame
 	var data: Dictionary = menu._db.villains.red_skull

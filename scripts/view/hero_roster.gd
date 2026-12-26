@@ -35,32 +35,19 @@ func actors(kind: String) -> Dictionary:
 	return _db.heroes if kind == "hero" else _db.villains
 
 
-## Everybody the filters leave, in their order. Groups of opponents (Sinister Six) are opponents too.
+## Everybody the filters leave, in their order.
 func list_of(kind: String) -> Array:
-	var now: RosterFilter = filters[kind]
-	var ids := _catalog.sorted_ids(actors(kind), kind, now.query, now.team, now.pack, now.favorites, now.order)
-	if kind == "hero":
-		return ids.filter(func(id: String) -> bool: return not _unavailable(id))
-	var groups := _groups().filter(func(id: String) -> bool:
-		return not now.favorites and _catalog.matches("group", _db.villains[id], now.query, "", now.pack, false))
-	if groups.is_empty():
-		return ids
-	ids.append_array(groups)
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		var way := str(_db.villains[a].name).nocasecmp_to(str(_db.villains[b].name))
-		return way > 0 if now.order == 1 else way < 0)
-	return ids
+	return _available(kind, filters[kind])
 
 
 ## Everybody who can be chosen, by name and without the filters of the PC, for the phone.
 func standing(kind: String) -> Array:
-	var ids := _catalog.sorted_ids(actors(kind), kind, "", "", "", false, 0)
-	return ids.filter(func(id: String) -> bool: return not _unavailable(id)) if kind == "hero" else ids + _groups()
+	return _available(kind, RosterFilter.new())
 
 
-## Opponents that are fought together.
-func _groups() -> Array:
-	return _db.villains.keys().filter(func(id: String) -> bool: return _db.villains[id].has("members"))
+func _available(kind: String, by: RosterFilter) -> Array:
+	var ids := _catalog.filtered(actors(kind), kind, by)
+	return ids.filter(func(id: String) -> bool: return not _unavailable(id)) if kind == "hero" else ids
 
 
 ## The same for the band: favourites first, then who is played most.
@@ -159,11 +146,12 @@ func pick(id: String) -> void:
 	if now < 0 and place >= _selected.size():
 		_toggle(id)
 		return
-	_sound()
+	var leaves := now >= 0 and (now == place or place >= _selected.size())
+	_sound("click" if leaves else "pawn_set")
 	if now < 0:
 		_selected[place] = id
 		_turn = (place + 1) % _count
-	elif now == place or place >= _selected.size():
+	elif leaves:
 		_selected.erase(id)
 		_turn = _selected.size()
 	else:
@@ -179,11 +167,12 @@ func _toggle(id: String) -> void:
 		return
 	if _selected.has(id):
 		_selected.erase(id)
+		_sound()
 	elif _selected.size() >= _count or _unavailable(id):
 		return
 	else:
 		_selected.append(id)
-	_sound()
+		_sound("pawn_set")
 	_turn = _selected.size() % _count
 	_refresh()
 
@@ -227,7 +216,7 @@ func _choose_villain(id: String) -> void:
 	var actor: Dictionary = _db.villains[id]
 	if actor.get("campaign_only", false) and not actor.has("members"):
 		return
-	_sound()
+	_sound("plan_slam", -8.0)
 	_villain = id
 	_refresh()
 
@@ -262,9 +251,9 @@ func can_launch() -> bool:
 	return team_ready() and places_ready() and not _launching
 
 
-func _sound() -> void:
+func _sound(key := "click", volume := 0.0) -> void:
 	if _session != null:
-		_session.sound("click")
+		_session.sound(key, volume)
 
 
 ## Shows the choices; hero_selection.gd adds the screen.

@@ -1,21 +1,16 @@
 class_name SelectionPanels
 extends CanvasLayer
-## What the selection of a match opens: the window with the pool of locations (in the online lobby)
-## with its hover previews, and the gallery with the pages of a character.
+## State all menus before a match share, and the window with the pool of locations with its hover
+## previews, which the online lobby opens.
 
 const LocationPoolView := preload("res://scripts/view/location_pool_view.gd")
-const GalleryPages := preload("res://scripts/view/gallery_pages.gd")
 const SelectionLayout := preload("res://scripts/view/selection_layout.gd")
-const GalleryScreen := preload("res://scripts/view/gallery/gallery_screen.gd")
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 
 var _db: ContentDB
 var _start: Callable
 var _session: ReleaseSessionService
-var _gallery: Control
-var _wiki_profiles: Dictionary = {}
-var _page: Control
-var _return_focus: Control
+var _gallery: GalleryScreen
 var _count := 2
 const MenuPreviewCache := preload("res://scripts/view/menu_preview_cache.gd")
 
@@ -37,7 +32,6 @@ var _hover_request_id := ""
 var _menu_started_ms := 0
 var _menu_reported := false
 var _portraits_reported := false
-var _gallery_pending: Array[Dictionary] = []
 var _launching := false
 var _location_dialog: AcceptDialog
 var _location_count_label: Label
@@ -198,56 +192,3 @@ func _refresh_location_pool() -> void:
 		status.add_theme_color_override("font_color", Color("#17623c") if enabled else Color("#7b2941"))
 	if is_instance_valid(_location_dialog):
 		_filter_locations()
-
-
-## The gallery grid (heroes, or villains with villains = true).
-func _open_hero_index(villains := false) -> void:
-	if _gallery or _launching:
-		return
-	_open_gallery_screen().browse(villains)
-
-
-## One character's gallery page, opened from the selection (ZURÜCK closes it).
-func _open_gallery(id: String, tab_index := 0) -> void:
-	if _gallery or _launching:
-		return
-	_open_gallery_screen().open(id, tab_index, false)
-
-
-func _open_gallery_screen() -> Control:
-	_return_focus = get_viewport().gui_get_focus_owner()
-	var screen := GalleryScreen.new()
-	add_child(screen)
-	screen.setup(self)
-	_gallery = screen
-	return screen
-
-
-func _show_page(actor: Dictionary, tab: int, hero: bool) -> void:
-	GalleryPages.show_page(_page, _gallery_pending, _wiki_profiles, _count, _load_gallery_texture, actor, tab, hero)
-
-
-func _load_gallery_texture(path: String) -> Texture2D:
-	return load(path) as Texture2D if not path.is_empty() and ResourceLoader.exists(path) else null
-
-
-func _pump_gallery() -> void:
-	if not _gallery or _gallery_pending.is_empty():
-		return
-	# At most one full card per frame; switching tabs cancels unneeded work.
-	var job: Dictionary = _gallery_pending.pop_front()
-	var view: Control = job.view
-	var loader: Callable = job.loader
-	if is_instance_valid(view):
-		view.set("texture", loader.call())
-
-
-func _close_gallery() -> void:
-	_gallery_pending.clear()
-	if is_instance_valid(_gallery):
-		_gallery.hide()
-		_gallery.queue_free()
-	_gallery = null
-	_page = null
-	if is_instance_valid(_return_focus):
-		_return_focus.grab_focus()

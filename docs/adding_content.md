@@ -108,5 +108,14 @@ unter **Spieltisch** eine Auswahl.
 
 ## Season
 
-Eine Season ist nur das Feld `season` an Held, Schurke oder Ort. Die Galerie bildet die
-Seasons-Liste links aus den Daten, „Alle“ steht immer oben.
+Eine Season ist nur das Feld `season` an Held, Schurke oder Ort. In der Auswahl und in der Galerie steht
+sie im Filter, sobald es mehr als eine gibt.
+
+## Galerie
+
+Die Galerie zeigt neue Helden und Schurken von selbst: Porträt, Karten, Gefahren, Tafel und Aufbau kommen aus
+denselben Daten wie im Spiel, und die Wand rückt zusammen (`scripts/view/gallery/wall_layout.gd`). Biografie und
+Strategie sind Texte in `data/hero_profiles.json` unter der ID des Helden oder Schurken:
+`{"biography": "…", "strategy": "…", "source": "https://…"}`. Fehlt ein Text, fehlt die Seite. Etwa 480 Zeichen
+passen auf die Tafel, mehr wird gescrollt. Die Comic-Seite neben der Biografie entsteht aus den Zeichnungen auf den
+Karten ohne Spezialtext. `tests/gallery_test.gd` prüft, dass jede Seite etwas zeigt und jedes Bild da ist.

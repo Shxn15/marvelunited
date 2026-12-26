@@ -53,6 +53,11 @@ func show_words(words: Array, now := 0, room := 0.0) -> void:
 	pick(now, true)
 
 
+## How many words there was room for.
+func count() -> int:
+	return _words.size()
+
+
 func _press(index: int) -> void:
 	pick(index)
 	picked.emit(index)

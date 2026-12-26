@@ -99,7 +99,7 @@ func _build_head() -> void:
 		figure.mouse_exited.connect(func() -> void: _wish = "")
 		figure.gui_input.connect(func(event: InputEvent) -> void:
 			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and i < selection._selected.size():
-				selection._open_gallery(selection._selected[i], 1))
+				selection._open_gallery(selection._selected[i]))
 		_figures.append(figure)
 		var turn := Kit.lettering(_canvas, str(i + 1), Vector2.ZERO, 26)
 		Kit.shade(turn)
@@ -315,7 +315,7 @@ func _on_chosen(id: String) -> void:
 
 
 func _inspect(id: String) -> void:
-	selection._open_gallery(id, 0 if selection._choosing_foe else 1)
+	selection._open_gallery(id)
 
 
 func _random() -> void:
@@ -467,6 +467,7 @@ func open_board(next: Board) -> void:
 			places.refresh("")
 			_tell("ORTE", "Aus diesen Orten wird jede neue Partie ausgelegt. Ein Klick nimmt einen aus dem Spiel.")
 	if before == Board.NONE:
+		selection._sound("dock_open")
 		_pull(true)
 	refresh()
 
@@ -536,6 +537,14 @@ func enter() -> void:
 	if board != Board.NONE:
 		board = Board.NONE
 		_pull(false)
+	refresh()
+
+
+## From the gallery: everything is as it was.
+func come_back() -> void:
+	show()
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.25)
 	refresh()
 
 

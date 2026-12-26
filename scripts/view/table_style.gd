@@ -24,6 +24,8 @@ const PORTRAITS := {
 	"black_widow": "res://assets/heroes/black_widow/turn.webp",
 	"ultron": "res://assets/textures/turns/ultron.webp"
 }
+## Who has no portrait of their own is seen by this picture in the menus.
+const MENU_PORTRAITS := {"horsemen": "res://assets/textures/horsemen/death/back.webp"}
 const PAPER := Color("#edf6ff")
 const MUTED := Color("#bde4ff")
 const GOLD := Color("#ffcf52")
@@ -100,6 +102,8 @@ static func selection_portrait_path(id: String, preview := true) -> String:
 		"res://assets/textures/%s/back.tres" % id,
 		"res://assets/textures/turns/%s.webp" % id,
 		"res://assets/textures/portraits/%s.png" % id]
+	if MENU_PORTRAITS.has(id):
+		paths.append(MENU_PORTRAITS[id])
 	if preview:
 		paths.push_front("res://assets/previews/%s.webp" % id)
 	for path in paths:
@@ -146,6 +150,10 @@ static func portrait_path(id: String) -> String:
 		if ResourceLoader.exists(path):
 			return path
 	return ""
+
+
+static func menu_portrait_path(id: String) -> String:
+	return MENU_PORTRAITS[id] if MENU_PORTRAITS.has(id) else portrait_path(id)
 
 
 static func _custom_font() -> FontFile:
