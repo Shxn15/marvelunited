@@ -49,6 +49,19 @@ func inspect_location(idx: int) -> void:
 		reset_camera()
 
 
+## For somebody without the mouse (tv/couch.gd): over this point, so near. How the table is turned stays.
+func look_from(point: Vector3, distance: float) -> void:
+	_note_manual_camera()
+	_set_calm_focus(point)
+	_target_distance = distance
+
+
+## The same with two fingers: turns by so many pixels of a mouse and comes nearer by a factor.
+func turn_view(relative: Vector2, nearer: float) -> void:
+	_rotate_camera(relative)
+	_target_distance = clampf(_target_distance / maxf(0.1, nearer), DIST_MIN, DIST_MAX)
+
+
 func _cancel() -> void:
 	var had_grab := _grab != null
 	_right_pressed = false

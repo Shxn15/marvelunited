@@ -44,7 +44,7 @@ func _build() -> void:
 	_entries.append(sub)
 	var items := [
 		["WEITERSPIELEN", "Zurück an den Spieltisch (Esc)", "speed", "gold", close],
-		["SPEICHERN", "Spielstand für FORTSETZEN sichern", "check", "", _save],
+		["SPEICHERN", "Später im Hauptmenü weiterspielen", "check", "", _save],
 		["NEU STARTEN", "Gleiches Team, gleicher Schurke", "streak", "", _restart],
 		["EINSTELLUNGEN", "Anzeige, Audio, Kamera, Spielhilfen", "rate", "", _settings],
 		["REGELBUCH", "Regeln, Begriffe und Schurken nachschlagen (F1)", "matches", "", _rules],
@@ -207,7 +207,7 @@ func _leave() -> void:
 				hud.menu_requested.emit()
 			else:
 				toast(str(result.text), false)])
-	_ask("PARTIE BEENDEN?", "Zurück zum Hauptmenü. Gespeicherte Partien setzt du dort mit FORTSETZEN fort.", options)
+	_ask("PARTIE BEENDEN?", "Zurück zum Hauptmenü. Gespeicherte Partien gehen dort mit WEITERSPIELEN weiter.", options)
 
 
 func _settings() -> void:

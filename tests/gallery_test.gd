@@ -170,7 +170,8 @@ func _place(id: Variant) -> Vector2:
 
 
 func _until(done: Callable, what: String) -> void:
-	var late := Time.get_ticks_msec() + 9000
+	# The first start after a restart of the computer reads every picture from a cold disk.
+	var late := Time.get_ticks_msec() + 25000
 	while not done.call():
 		assert(Time.get_ticks_msec() < late, what)
 		if Time.get_ticks_msec() >= late:

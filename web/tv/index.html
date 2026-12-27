@@ -1,19 +1,37 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#07172e">
-  <meta name="referrer" content="same-origin">
-  <title>Marvel United · TV-Modus</title>
-  <link rel="stylesheet" href="/tv.css">
-  <script defer src="/tv.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Storyline">
+<meta name="theme-color" content="#030a18">
+<title>Storyline Heroes</title>
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="/phone.css">
 </head>
 <body>
-  <main id="app"><div class="center"><h1>Verbinde mit dem PC …</h1></div></main>
-  <div id="overlay" hidden></div>
-  <div id="status" role="status" hidden></div>
-  <div id="notice" role="status" hidden></div>
-  <noscript>Schalte JavaScript für den Handycontroller ein.</noscript>
+<div id="safe"></div>
+<div id="phone">
+  <div id="sky"><i></i></div>
+  <div id="stage"></div>
+  <canvas id="ring"></canvas>
+  <div id="board"></div>
+  <canvas id="air"></canvas>
+  <div id="near"></div>
+  <div id="left" class="side away"></div>
+  <div id="right" class="side away"></div>
+  <div id="page"></div>
+  <div id="hand"></div>
+  <canvas id="aim"></canvas>
+  <div id="say"></div>
+  <div id="head"></div>
+  <div id="sheet"></div>
+  <div id="note"></div>
+</div>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

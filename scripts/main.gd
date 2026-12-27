@@ -417,7 +417,7 @@ func _save_game() -> Dictionary:
 	if _online.in_match():
 		return {"ok": false, "text": "Online-Partien lassen sich noch nicht speichern."}
 	if _session.save_game(game):
-		return {"ok": true, "text": "Spielstand gespeichert. Im Hauptmenü mit FORTSETZEN weiterspielen."}
+		return {"ok": true, "text": "Spielstand gespeichert. Weiter geht es im Hauptmenü mit WEITERSPIELEN."}
 	return {"ok": false, "text": "Speichern geht erst, wenn alle laufenden Effekte und Entscheidungen abgeschlossen sind."}
 
 

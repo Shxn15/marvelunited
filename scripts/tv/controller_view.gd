@@ -1,41 +1,87 @@
 extends RefCounted
-## A projection of the current menu or match. Every enabled control gets a
-## server-side Callable valid only until the next revision. Never deserialize
-## rules, costs, card ids, filenames or target dictionaries from the phone.
+## What every phone sees now, and what it may do. A phone gets a picture of the menu or the match made
+## for it alone (menu_page.gd, match_page.gd). Everything it may do in it has a name here that belongs
+## to an action of the game; the phone only sends such a name, and only one it has been given counts.
+## No rules, costs, cards, files or targets are ever read from what a phone says.
+
 const Media := preload("res://scripts/tv/media.gd")
-const EndTurnGuard := preload("res://scripts/view/end_turn_guard.gd")
+const Phones := preload("res://scripts/tv/phones.gd")
+const Seats := preload("res://scripts/tv/seats.gd")
+const MenuPage := preload("res://scripts/tv/menu_page.gd")
+const MatchPage := preload("res://scripts/tv/match_page.gd")
+const Couch := preload("res://scripts/tv/couch.gd")
 const Selection := preload("res://scripts/view/hero_selection.gd")
 const CampaignMenu := preload("res://scripts/view/gauntlet_menu.gd")
+## Between two reactions of the same phone.
+const MOOD_MS := 900
+
+## A phone asks for the window with the code, or wants it closed.
+signal code_wanted(on: bool)
 
 var media := Media.new()
+var phones := Phones.new()
+var seats := Seats.new(phones)
+var menu := MenuPage.new(media, phones, seats)
+var table := MatchPage.new(media, seats)
+## The TV's part while phones play (tv_controller.gd sets it).
+var couch: Couch
 var selection: Selection
 var hud: Hud
 var playback: BoardPlayback
-var revision := 1
-## True while a paired phone steers the match. One player then plays every hero,
-## so a new hero's turn banner does not wait for a click at the PC.
+## The window with the code is on the TV.
+var code_shown := false
+## True while phones play. Nobody hands over the mouse then, so the banner of a new hero does not
+## wait for a click at the PC.
 var remote := false:
 	set(value):
-		remote = value
-		_hand_over()
-var _choices: Array[Callable] = []
-var _body := PackedByteArray()
+		if remote != value:
+			remote = value
+			_hand_over()
+## Number of a phone -> what it may do: name -> Callable.
+var _offers := {}
+## Number of a phone -> what it was told last, and on which line: a new line knows nothing yet.
+var _told := {}
+## The same for the list of heroes or opponents it has.
+var _listed := {}
+var _lists := {}
+var _shared := {}
+var _due := true
 var _blocked := false
+var _scene := []
+var _moods := {}
+## After the match straight to the team, not to the main menu.
+var _to_team := false
 
 
-func attach(menu: Selection, display: Hud, stage: BoardPlayback = null) -> void:
+func _init() -> void:
+	phones.changed.connect(_on_phones)
+
+
+func attach(p_menu: Selection, display: Hud, stage: BoardPlayback = null) -> void:
 	if is_instance_valid(selection) and selection.roster_changed.is_connected(invalidate):
 		selection.roster_changed.disconnect(invalidate)
 	if is_instance_valid(hud) and hud.game.changed.is_connected(invalidate):
 		hud.game.changed.disconnect(invalidate)
-	selection = menu
+	selection = p_menu
 	hud = display
 	playback = stage
-	if menu:
-		menu.roster_changed.connect(invalidate)
-	if display:
-		display.game.changed.connect(invalidate)
+	menu.places.clear()
+	menu.looks.clear()
+	_lists.clear()
+	_listed.clear()
+	if selection != null:
+		selection.roster_changed.connect(invalidate)
+		if _to_team:
+			_to_team = false
+			selection.enter_mode.call_deferred("play")
+			selection.get_node("MainMenu").hide()
+	if hud != null:
+		hud.game.changed.connect(invalidate)
+		if remote:
+			_sit_down()
 	_hand_over()
+	if couch != null:
+		couch.attach(selection, hud, playback)
 	invalidate()
 
 
@@ -46,247 +92,272 @@ func _hand_over() -> void:
 			hud.banner.release()
 
 
+## The heroes of a match go to the phones; those nobody plays to the bot.
+func _sit_down() -> void:
+	var bots: bool = hud.bot_switch.offered()
+	var rest := seats.give_out(hud.game, bots)
+	if seats.shared and bots:
+		hud.bot_switch.give(rest)
+
+
+func _on_phones() -> void:
+	var before := remote
+	remote = not phones.with_us().is_empty()
+	if remote and not before and is_instance_valid(hud) and seats.at.is_empty():
+		_sit_down()
+	invalidate()
+
+
 func invalidate() -> void:
-	revision += 1
-	_choices.clear()
-	_body.clear()
-	media.begin()
+	_due = true
+	_offers.clear()
+	_shared.clear()
 
 
+# ---------------------------------------------------------------- once a frame
+
+## Whether a window at the PC lies over everything, and what else changes without a word.
 func check_dialog() -> void:
 	var blocked := false
-	var parent: CanvasLayer = selection if is_instance_valid(selection) else hud
-	if is_instance_valid(parent):
-		for child in parent.get_children():
-			if (child is Window or child is CampaignMenu) and child.visible:
-				blocked = true
-				break
-		if is_instance_valid(selection) and is_instance_valid(selection._gallery):
-			blocked = true
-	if blocked != _blocked:
+	if is_instance_valid(selection):
+		blocked = selection.covered() or is_instance_valid(selection._gallery) or _window_in(selection)
+	elif is_instance_valid(hud):
+		blocked = _window_in(hud) or _over_table()
+	var scene := [selection != null and MenuPage.at_home(selection), code_shown, is_instance_valid(hud) and hud._overlay.visible and hud._overlay.next_button != null]
+	if blocked != _blocked or scene != _scene:
 		_blocked = blocked
+		_scene = scene
 		invalidate()
 
 
-func body() -> PackedByteArray:
-	if _body.is_empty():
-		var state := {"page":"loading"}
-		if _blocked:
-			state.page = "paused"
-		elif is_instance_valid(selection):
-			if not selection._launching:
-				state = _roster()
-		elif is_instance_valid(hud):
-			state = _match(hud.game)
-		state.rev = revision
-		_body = JSON.stringify(state).to_utf8_buffer()
-	return _body
+static func _window_in(parent: Node) -> bool:
+	return parent.get_children().any(func(child: Node) -> bool: return (child is Window or child is CampaignMenu) and child.visible)
 
 
-func choose(expected: int, index: int) -> bool:
-	check_dialog()
-	if revision != expected or index < 0 or index >= _choices.size():
-		return false
-	var apply := _choices[index]
-	if not apply.is_valid() or (is_instance_valid(selection) and selection._launching):
-		return false
-	invalidate()
-	# A choice on the phone means the players are picking: leave the main menu.
-	if is_instance_valid(selection) and selection.has_node("MainMenu") and selection.get_node("MainMenu").visible:
-		selection.enter_mode("play")
-		selection.get_node("MainMenu").hide()
-	apply.call()
-	return true
+## As Hud.covered(), but the end of the match is no window.
+func _over_table() -> bool:
+	return hud.get_children().any(func(node: Node) -> bool:
+		return node is Control and node not in [hud.banner, hud._overlay] and node.visible and node.mouse_filter == Control.MOUSE_FILTER_STOP)
 
 
-func _offer(action: Callable) -> int:
-	_choices.append(action)
-	return _choices.size()-1
+## Tells every phone what has changed for it.
+func tell() -> void:
+	if not _due:
+		return
+	_due = false
+	if is_instance_valid(selection):
+		menu.make_room(selection)
+		if couch != null:
+			couch.show_guests(menu.guests(selection) if remote and not selection._choosing_foe else {})
+	for phone in phones.here():
+		var state := state_of(phone)
+		if state.has("list"):
+			_send_list(phone, state.list)
+		var text := JSON.stringify(state)
+		var told := [phone.line.get_instance_id(), text]
+		if _told.get(phone.number) != told:
+			_told[phone.number] = told
+			phone.line.say(text)
 
 
-func _roster() -> Dictionary:
-	var s := selection
-	var villains := s._choosing_foe
-	var db := s._db
-	var actors := db.villains if villains else db.heroes
-	var kind := "villain" if villains else "hero"
-	var state := {"page":"foes" if villains else "heroes", "items":[], "team":[], "size":s._count,
-		"sizes":[], "next":-1, "random":-1, "back":-1, "selected":s._villain}
-	for id: String in s._selected:
-		state.team.append({"name":db.heroes[id].name, "image":media.portrait(id),
-			"cmd":-1 if villains else _offer(s._toggle.bind(id))})
-	for id: String in s.standing(kind):
-		var actor: Dictionary = actors[id]
-		var item := {"name":actor.name, "id":id, "image":media.portrait(id),
-			"alias":actor.get("aliases", []),
-			"favorite":s._catalog.is_favorite(kind, id), "order":s._selected.find(id)+1, "cmd":-1}
-		if villains:
-			item.cmd = _offer(s._choose_villain.bind(id))
-		elif item.order > 0 or s._selected.size() < s._count:
-			item.cmd = _offer(s._toggle.bind(id))
-		state.items.append(item)
-	if villains:
-		var foe: Dictionary = db.villains[s._villain]
-		state.info = {"name":foe.name, "image":media.portrait(s._villain), "health":RosterCatalog.health_text(foe, s._count),
-			"text":foe.description, "bam":foe.bam.text}
-		state.back = _offer(s._show_hero_page)
-		if s.can_launch():
-			state.next = _offer(s._launch)
-	else:
-		for count in [2,3,4]:
-			state.sizes.append(_offer(s._set_count.bind(count)) if s.size_open(count) else -1)
-		if s.team_ready():
-			state.next = _offer(s._show_foe_page)
-		elif not s.list_of("hero").all(func(id: String) -> bool: return id in s._selected):
-			state.random = _offer(s._choose_random)
+func state_of(phone: Phones.Phone) -> Dictionary:
+	var state := _page(phone)
+	state.t = "state"
+	state.me = phone.number
+	state.phones = phones.all.map(func(p: Phones.Phone) -> Array: return [p.number, p.here()])
+	var faces := {}
+	faces.merge(menu.table.faces)
+	faces.merge(table.table.faces)
+	state.faces = faces if state.page == "match" else {state.get("fig", ""): faces.get(state.get("fig", ""))} if state.has("fig") else {}
+	if state.page == "team":
+		for seat: Dictionary in state.seats:
+			if seat.has("fig"):
+				state.faces[seat.fig] = faces[seat.fig]
 	return state
 
 
-func _back() -> void:
-	hud.emit_signal.call_deferred("menu_requested")
+func _page(phone: Phones.Phone) -> Dictionary:
+	var offers := {}
+	_offers[phone.number] = offers
+	var offer := func(name: String, action: Callable) -> void: offers[name] = action
+	if not phone.ready:
+		return {"page": "hello"}
+	if code_shown:
+		offer.call("code/off", code_wanted.emit.bind(false))
+		return {"page": "code"}
+	if _blocked:
+		return _paused(offer)
+	if is_instance_valid(selection):
+		offer.call("code", code_wanted.emit.bind(true))
+		return menu.state(phone, selection, offer)
+	if is_instance_valid(hud) and hud.game != null and not hud.game.heroes.is_empty():
+		if _shared.is_empty():
+			_shared = table.table.state(hud.game)
+		var state := table.state(phone, hud, playback, _shared, offer)
+		_menu(state, offer)
+		return state
+	return {"page": "loading"}
 
 
-func _match(g: GameController) -> Dictionary:
-	var hero := g.active_hero()
-	var villain := g.villain
-	var result := {"page":"wait", "foe":{"name":villain.name, "image":media.portrait(villain.id),
-		"hp":villain.health, "plans":villain.deck.size(), "six":g.six != null, "immortal":villain.invulnerable},
-		"locations":[], "missions":[], "hand":[], "actions":[], "options":[], "symbols":{},
-		"prompt":"", "undo":-1, "end":-1, "local":-1, "warning":"", "log":[],
-		"villainTurn":g.phase == GameController.Phase.VILLAIN}
-	if not g.score.is_empty():
-		result.points = g.points()
-		result.rank = g.score_rank()
-	for line: String in g.log_lines.slice(maxi(0, g.log_lines.size()-6)):
-		result.log.append(line.strip_edges())
-	for loc: LocationState in g.locations:
-		result.locations.append(_place(g, loc))
-	for mission: Dictionary in g.missions:
-		result.missions.append({"name":mission.name, "symbol":mission.counter,
-			"done":mission.progress, "total":mission.slots})
-	if g.six:
-		for member: SixEncounter.Member in g.six.members.values():
-			result.missions.append({"name":member.name,"symbol":"threat","done":member.covered.count(true),"total":3})
-	if g.game_over and not g.waiting:
-		result.page = "end"
-		result.won = g.won
-		result.prompt = g.game_over_reason
-		result.back = _offer(_back)
-		return result
-	if g.waiting or g.locked():
-		if g.waiting and is_instance_valid(playback) and playback.can_skip() and g.pending.is_empty():
-			result.skip = _offer(playback.skip_step)
-		return result
-	if g.pending.get("chooser") is HeroState:
-		hero = g.pending.chooser
-	if hero:
-		result.hero = {"name":hero.name, "image":media.portrait(hero.id), "deck":hero.deck.size(),
-			"hand":hero.hand.size(), "location":hero.location, "color":"#" + hero.color.to_html(false), "warm":hero.warm_frame}
-	if not g.pending.is_empty():
-		_decision(g, hero, result)
-	elif hero and g.phase in [GameController.Phase.HERO_PLAY, GameController.Phase.HERO_ACTIONS]:
-		result.page = "hand" if g.phase == GameController.Phase.HERO_PLAY else "board"
-		for card: HeroCard in hero.hand:
-			result.hand.append(_card(card))
-		_actions(g, hero, result)
-	return result
+func _paused(offer: Callable) -> Dictionary:
+	# A lobby with friends is not left by a phone.
+	var lobby := is_instance_valid(selection) and selection.has_node("MainMenu/OnlineLobby")
+	if not lobby:
+		offer.call("close", _escape)
+	return {"page": "paused", "close": "" if lobby else "close"}
 
 
-func _place(g: GameController, loc: LocationState) -> Dictionary:
-	var tile := {"name":loc.name, "image":media.location(loc), "people":[], "threat":"",
-		"detail":loc.end_of_turn_text, "progress":"", "civilian":loc.count(Sym.CIVILIAN),
-		"thug":loc.count(Sym.THUG), "crisis":int(g.crisis_tokens.get(loc, 0)), "slots":loc.slots}
-	if g.chaos.at(g, loc.index):
-		tile.chaos = true
-	if loc.has_active_threat():
-		tile.threat = loc.threat.name
-		tile.detail = loc.threat.trigger_text() + " · " + loc.threat.text
-		tile.progress = loc.threat.progress_text()
-	elif loc.hidden_threat != null:
-		tile.threat = "Verdeckte Gefahr"
-		tile.detail = ""
-	for h: HeroState in g.heroes_at(loc.index):
-		tile.people.append({"name":h.name, "image":media.portrait(h.id), "foe":false, "ko":h.ko})
-	if g.six:
-		for m: SixEncounter.Member in g.six.at(loc.index):
-			tile.people.append({"name":m.name, "image":media.portrait(m.id), "foe":true, "hp":m.health})
-	elif g.villain_at(loc.index):
-		tile.people.append({"name":g.villain.name, "image":media.portrait(g.villain.id), "foe":true, "hp":g.villain.health})
-	return tile
+static func _escape() -> void:
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_ESCAPE
+		key.physical_keycode = KEY_ESCAPE
+		key.pressed = down
+		Input.parse_input_event(key)
 
 
-func _card(card: HeroCard) -> Dictionary:
-	return {"name":card.name, "image":media.front(card), "symbols":card.symbols, "text":card.special_text, "cmd":-1}
+## What the menu of a phone can do in a match.
+func _menu(state: Dictionary, offer: Callable) -> void:
+	var g := hud.game
+	state.menu = []
+	if state.mode != "end":
+		if hud.bot_switch.offered() and not (state.own as Array).is_empty():
+			state.menu.append("bot")
+			state.bot = (state.own as Array).all(func(i: int) -> bool: return i in g.bot_heroes)
+			offer.call("bot", _toggle_bot.bind(state.own, not state.bot))
+		if not g.training_mode() and not g.tutorial_mode() and not _online():
+			state.menu.append("save")
+		if not _online():
+			state.menu.append("again")
+			offer.call("again", hud.emit_signal.call_deferred.bind("restart_requested"))
+		state.menu.append("menu")
+		offer.call("menu", hud.emit_signal.call_deferred.bind("menu_requested"))
+	elif "team" in state.leave:
+		offer.call("team", func() -> void:
+			_to_team = true
+			hud.emit_signal.call_deferred("menu_requested"))
+	offer.call("code", code_wanted.emit.bind(true))
 
 
-func _decision(g: GameController, hero: HeroState, result: Dictionary) -> void:
-	var p := g.pending
-	result.prompt = p.prompt
-	result.page = "choice"
-	var use_cards: bool = p.kind in ["hand", "discard"] and hero != null and p.options.all(
-		func(o: Dictionary) -> bool: return o.has("card_index") and int(o.card_index) >= 0 and int(o.card_index) < hero.hand.size())
-	if use_cards:
-		result.page = p.kind
-		result.picking = true
-		if p.kind == "discard":
-			var outlook := HeroDamage.discard_outlook(g)
-			result.danger = outlook.get("knock_out", false)
-			result.step = "%d / %d" % [outlook.get("step", 1), outlook.get("steps", 1)]
-	for i in p.options.size():
-		var option: Dictionary = p.options[i]
-		if use_cards:
-			var card := _card(hero.hand[option.card_index])
-			card.cmd = _offer(hud._discard_index.bind(int(option.card_index)))
-			result.hand.append(card)
-		else:
-			var at := -1
-			if p.kind == "location" and option.value is int:
-				at = int(option.value)
-			elif option.value is Dictionary and option.value.has("location") and option.value.location is int:
-				at = int(option.value.location)
-			result.options.append({"name":option.label, "details":option.get("details", ""),
-				"at":at, "cmd":_offer(hud.choose_option.bind(i))})
+func _online() -> bool:
+	return not hud.game.away_heroes.is_empty() or not hud.game.away_questions.is_empty()
 
 
-func _actions(g: GameController, hero: HeroState, result: Dictionary) -> void:
-	if TurnUndo.can_undo(g):
-		result.undo = _offer(hud.undo_last)
-	if result.page == "board":
-		for sym in Sym.ALL:
-			result.symbols[sym] = {"left":g.remaining(sym), "spent":int(g.turn.spent.get(sym,0))}
-		if WipSettings.enabled(WipSettings.END_WARNING):
-			var left := TargetHints.unused(g)
-			if not left.is_empty():
-				result.warning = EndTurnGuard.message(g, left)
-		var played: HeroCard = g.turn.card
-		if played.has_special() and not g.turn.get("entry", {}).get("facedown", false):
-			result.symbols.special = {"left":int(not g.turn.special_used), "spent":int(g.turn.special_used)}
-			result.special = played.special_text
-			result.reason = g.special_unavailable_reason()
-	for action: Dictionary in g.get_actions():
-		match action.kind:
-			"play":
-				var card: Dictionary = result.hand[action.index]
-				card.cmd = _offer(hud._play_index.bind(action.index))
-				var preview := PlayPreview.preview(g, action.index)
-				card.shared = preview.get("shared", [])
-				card.down = preview.get("facedown", false)
-				card.minus = preview.get("ignore_one", false)
-			"end_turn":
-				if action.use_location:
-					result.local = _offer(g.perform.bind(action))
-					result.localText = action.label
-				else:
-					result.end = _offer(g.perform.bind(action))
-			_:
-				var symbol := ActionArt.action_symbol(action)
-				var target := int(action.get("to", action.get("location", hero.location)))
-				if action.kind in ["special","journalist","remote_action","power_up"] or g.effects.is_extra_action(action.kind):
-					target = -1
-				var item := {"name":action.label, "kind":action.kind, "symbol":symbol, "at":target,
-					"cost":action.get("cost",1), "cmd":_offer(g.perform.bind(action)), "wild":-1}
-				if symbol in Sym.ACTIONS and g.remaining(Sym.WILD) > 0:
-					var wild := action.duplicate()
-					wild.use_wild = true
-					item.wild = _offer(g.perform.bind(wild))
-				result.actions.append(item)
+func _toggle_bot(own: Array, on: bool) -> void:
+	var bots: Array = hud.game.bot_heroes.filter(func(i: int) -> bool: return i not in own)
+	hud.bot_switch.give(bots + own if on else bots)
+
+
+## Everybody to choose from is only sent once, and again when something about it changes.
+func _send_list(phone: Phones.Phone, kind: String) -> void:
+	var key := [kind, selection._catalog.favorites, selection._hidden_heroes, selection._banned_heroes, selection._count if kind == "villain" else 0]
+	var stamp := var_to_str(key).sha256_text()
+	if not _lists.has(kind) or _lists[kind][0] != stamp:
+		_lists[kind] = [stamp, JSON.stringify({"t": "list", "kind": kind, "items": menu.list(selection, kind)})]
+	var listed := [phone.line.get_instance_id(), stamp]
+	if _listed.get([phone.number, kind]) != listed:
+		_listed[[phone.number, kind]] = listed
+		phone.line.say(_lists[kind][1])
+
+
+# ---------------------------------------------------------------- what a phone says
+
+func hear(phone: Phones.Phone, text: String) -> void:
+	var json := JSON.new()
+	if json.parse(text) != OK or not json.data is Dictionary:
+		return
+	var said: Dictionary = json.data
+	var word := _word(said, "k")
+	match _word(said, "t"):
+		"hi":
+			phone.line.say('{"t":"hi"}')
+		"ready":
+			phone.ready = true
+			_due = true
+			if phones.here().all(func(p: Phones.Phone) -> bool: return p.ready):
+				code_wanted.emit(false)
+		"do":
+			if not act(phone, word):
+				phone.line.say('{"t":"no"}')
+		"save":
+			if is_instance_valid(hud) and not hud.game.training_mode():
+				phone.line.say(JSON.stringify({"t": "note", "text": hud.save_game().text}))
+		"log":
+			if is_instance_valid(hud):
+				phone.line.say(JSON.stringify({"t": "log", "turns": table.table.story(hud.game), "faces": table.table.faces}))
+		"look", "pick", "place", "foe", "star":
+			_choose(phone, said, word)
+		"lift", "aim", "view", "turn":
+			if couch != null and _is_on_turn(phone):
+				couch.hear(said, word, table, hud)
+		"mood":
+			_mood(phone, int(_number(said, "n", 0, MatchPage.MOODS.size() - 1)))
+
+
+static func _word(said: Dictionary, field: String) -> String:
+	var word: Variant = said.get(field, "")
+	return (word as String).left(160) if word is String else ""
+
+
+static func _number(said: Dictionary, field: String, low: float, high: float) -> float:
+	var number: Variant = said.get(field, low)
+	return clampf(number, low, high) if (number is float or number is int) and is_finite(number) else low
+
+
+## Does what `name` stands for, if this phone may do that now.
+func act(phone: Phones.Phone, name: String) -> bool:
+	check_dialog()
+	# If something has changed just now, first comes what may be done after that.
+	tell()
+	var action: Callable = _offers.get(phone.number, {}).get(name, Callable())
+	if not action.is_valid() or (is_instance_valid(selection) and selection._launching):
+		return false
+	invalidate()
+	if couch != null:
+		couch.done(name)
+	action.call()
+	return true
+
+
+func _choose(phone: Phones.Phone, said: Dictionary, word: String) -> void:
+	if not is_instance_valid(selection) or _blocked or MenuPage.at_home(selection):
+		return
+	var kind := "villain" if selection._choosing_foe else "hero"
+	var known: bool = word in selection.standing(kind)
+	match _word(said, "t"):
+		"look":
+			menu.looks[phone.number] = word if known else ""
+			_due = true
+			if couch != null:
+				couch.look_at_one(word if known else "")
+		"pick":
+			if not known or not menu.pick(phone, selection, word):
+				phone.line.say('{"t":"no"}')
+		"place":
+			menu.at_place(phone, selection, word, int(_number(said, "i", 0, 3)))
+		"foe":
+			menu.choose_foe(phone, selection, word)
+		"star":
+			if known:
+				selection._favorite(kind, word)
+
+
+## Only whose turn it is moves things on the TV.
+func _is_on_turn(phone: Phones.Phone) -> bool:
+	if not is_instance_valid(hud) or _blocked or code_shown:
+		return false
+	var g := hud.game
+	var hero := g.decider()
+	return not g.locked() and not g.game_over and (seats.plays(phone, hero.index) if hero != null else not g.pending.is_empty())
+
+
+func _mood(phone: Phones.Phone, number: int) -> void:
+	if couch == null or not is_instance_valid(hud) or Time.get_ticks_msec() - int(_moods.get(phone.number, -MOOD_MS)) < MOOD_MS:
+		return
+	_moods[phone.number] = Time.get_ticks_msec()
+	var own := seats.of_phone(phone)
+	if own.is_empty():
+		return
+	var g := hud.game
+	var hero: HeroState = g.active_hero() if g.active_hero() != null and g.active_hero().index in own else g.heroes[own[0]]
+	couch.show_mood(hero, number)

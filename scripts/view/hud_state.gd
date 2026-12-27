@@ -56,6 +56,10 @@ const MISSION_COLORS := {
 }
 
 var game: GameController
+## Phones play (tv/couch.gd): the hand and the keys are on them, not here.
+var couch := false
+## The card a phone holds over the table. It flies from there when it is played.
+var held_card: CardView
 ## The table is still being laid out (TableSetup): the first hero's hand is already on show,
 ## also when the villain begins.
 var laying_out := false

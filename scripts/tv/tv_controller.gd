@@ -1,129 +1,157 @@
 extends CanvasLayer
-## Lives with ReleaseSession so a rematch doesn't need another scan.
-const Layout := preload("res://scripts/view/selection_layout.gd")
+## The TV mode: up to four phones play, and this PC is their TV. It listens for them
+## (local_server.gd), shows them what they may do (controller_view.gd), lets the TV follow their
+## thumbs (couch.gd) and has the window with the code (tv_panel.gd). Lives with ReleaseSession, so
+## a rematch does not need another scan.
+
 const Server := preload("res://scripts/tv/local_server.gd")
-const Qr := preload("res://scripts/tv/pairing_qr.gd")
 const View := preload("res://scripts/tv/controller_view.gd")
+const Couch := preload("res://scripts/tv/couch.gd")
+const TvPanel := preload("res://scripts/tv/tv_panel.gd")
+
 var server := Server.new()
 var view := View.new()
-var _overlay: Control
+var couch := Couch.new()
+var _panel: TvPanel
 var _addresses := []
 var _index := 0
+var _with_us := 0
 
 
 func _ready() -> void:
 	layer = 100
-	server.paired.connect(_close)
-	server.paired.connect(_take_over)
-	set_process(false)
-	set_process_input(false)
+	view.couch = couch
+	view.code_wanted.connect(_on_code_wanted)
+	view.phones.changed.connect(_on_phones)
+	server.paired.connect(func() -> void: view.phones.keep(server.address(), true))
+	_listen(false)
+	_wake.call_deferred()
 
 
-func _process(_delta: float) -> void:
+## Phones were here the last time and the TV mode was still on: they come back by themselves.
+func _wake() -> void:
+	if SecondWindow.is_this() or server.is_open() or not bool(view.phones.recall("on", false)) or view.phones.key().is_empty():
+		return
+	_addresses = Server.interfaces()
+	_index = _addresses.find(str(view.phones.recall("address", "")))
+	if _index >= 0 and server.open(_addresses[_index], view.phones, view.media.serve):
+		_listen(true)
+
+
+func _listen(on: bool) -> void:
+	set_process(on)
+	set_process_input(on)
+
+
+func _process(delta: float) -> void:
+	server.poll()
+	for said: Array in view.phones.poll():
+		view.hear(said[0], said[1])
+	# Somebody has been away for too long, or nobody is left.
+	var count := view.phones.with_us().size()
+	if count != _with_us:
+		_with_us = count
+		view.phones.changed.emit()
 	view.check_dialog()
-	server.poll(view.revision)
+	view.tell()
+	couch.advance(delta, view.remote)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative.length() > 1.5):
+		couch.touched()
 
 
 func _exit_tree() -> void:
 	server.stop()
+	view.media.leave()
 
+
+# ---------------------------------------------------------------- the window with the code
 
 func show_panel() -> void:
-	if is_instance_valid(_overlay):
+	if is_instance_valid(_panel):
 		return
 	_addresses = Server.interfaces()
-	_index = 0
-	if not server.listener.is_listening():
-		_start()
-	else:
-		_draw_panel()
-
-
-func _start() -> void:
-	server.stop()
-	view.remote = false
-	view.invalidate()
-	if not _addresses.is_empty():
-		server.open(_addresses[_index], view.body, view.choose, view.media.serve)
-	set_process(server.listener.is_listening())
+	if not server.is_open():
+		_index = maxi(0, _addresses.find(str(view.phones.recall("address", ""))))
+		_open()
+	view.phones.show_code()
 	_draw_panel()
 
 
-func _next_address() -> void:
-	_index = (_index + 1) % _addresses.size()
-	_start()
+func _open() -> void:
+	server.stop()
+	if not _addresses.is_empty() and server.open(_addresses[_index], view.phones, view.media.serve):
+		_listen(true)
 
 
 func _draw_panel() -> void:
-	_close()
-	set_process_input(true)
-	_overlay = ColorRect.new()
-	_overlay.color = Color("#030924df")
-	add_child(_overlay)
-	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var canvas := Layout.make_canvas(_overlay)
-	var panel := Panel.new()
-	panel.theme = TableStyle.theme()
-	panel.add_theme_stylebox_override("panel", HudSkin.panel("window_dark"))
-	Layout.place(canvas, panel, Rect2(255,154,1090,592))
-	var online := server.listener.is_listening()
-	var paired := online and server.ticket.is_empty()
-	HudSkin.mark(panel, Vector2(70,79), TableStyle.GOLD)
-	HudSkin.label(panel, "TV-MODUS   /   SINGLEPLAYER", Rect2(103,60,428,45), 25, TableStyle.GOLD)
-	var title := "HANDY VERBUNDEN" if paired else "HANDY KOPPELN"
-	HudSkin.label(panel, title, Rect2(65,111,480,83), 52, HudSkin.PAPER, HudSkin.italic)
-	var lines := ["PC und Handy im selben WLAN verbinden.", "QR-Code mit der Handykamera scannen.", "Link öffnen und dein Team wählen."]
-	if not online:
-		lines = ["Kein lokales Netz verfügbar.", "Verbinde den PC mit deinem Heimnetz.", "Öffne den TV-Modus erneut."]
-	elif paired:
-		lines = ["Das Handy steuert die laufende Sitzung.", "Beim Neuverbinden wird der bisherige", "Zugriff beendet und ein neuer Code erzeugt."]
-	for i in lines.size():
-		HudSkin.label(panel, str(lines[i]), Rect2(70,208+i*47,470,44), 27, TableStyle.PAPER, TableStyle.body_font)
-	if online:
-		HudSkin.label(panel, "Lokales Netz   ·   " + server.authority, Rect2(70,370,472,44), 22, TableStyle.MUTED)
-		HudSkin.label(panel, "Nur in einem vertrauten Netzwerk verwenden.", Rect2(70,411,474,39), 19, TableStyle.MUTED)
-	if paired or not online:
-		Layout.place(panel, preload("res://scripts/view/brand.gd").new(), Rect2(605,123,378,258))
-		if paired:
-			Layout.make_button(panel, "NEU KOPPELN", Rect2(633,426,326,71), "ruby", 24).pressed.connect(_start)
-	else:
-		var code := HudSkin.picture(panel, ImageTexture.create_from_image(Qr.render(server.url())), Rect2(590,66,410,410))
-		code.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		if _addresses.size() > 1:
-			Layout.make_button(panel, "NETZWERK WECHSELN", Rect2(628,484,334,57), "ice", 20).pressed.connect(_next_address)
-		else:
-			HudSkin.label(panel, "WARTET AUF HANDY …", Rect2(590,485,410,46), 23, TableStyle.GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var close := Layout.make_button(panel, "TV-MODUS AUS" if online else "ZURÜCK", Rect2(65,478,222,64), "ice", 20)
-	close.pressed.connect(stop)
-	if paired:
-		Layout.make_button(panel, "WEITER", Rect2(302,478,201,64), "ruby", 23).pressed.connect(_close)
-	close.grab_focus()
-
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()
-		if server.ticket.is_empty():
-			_close()
-		else:
-			stop()
-
-
-func _take_over() -> void:
-	view.remote = true
-
-
-func stop() -> void:
-	server.stop()
-	view.remote = false
-	set_process(false)
+	_drop_panel()
+	_panel = TvPanel.new()
+	add_child(_panel)
+	_panel.setup(view.phones, server.url() if server.is_open() else "", _addresses.size())
+	_panel.closed.connect(_close)
+	_panel.stopped.connect(stop)
+	_panel.renewed.connect(func() -> void:
+		view.phones.forget()
+		view.phones.show_code()
+		_draw_panel())
+	_panel.network_wanted.connect(func() -> void:
+		_index = (_index + 1) % _addresses.size()
+		_open()
+		_draw_panel())
+	view.code_shown = true
 	view.invalidate()
-	_close()
 
 
+func _drop_panel() -> void:
+	if is_instance_valid(_panel):
+		_panel.hide()
+		_panel.queue_free()
+	_panel = null
+
+
+func _on_code_wanted(on: bool) -> void:
+	if on:
+		show_panel.call_deferred()
+	else:
+		_close()
+
+
+func _on_phones() -> void:
+	if is_instance_valid(_panel):
+		_panel.refresh()
+
+
+## The code is gone; whoever is there begins.
 func _close() -> void:
-	set_process_input(false)
-	if is_instance_valid(_overlay):
-		_overlay.hide()
-		_overlay.queue_free()
-		_overlay = null
+	_drop_panel()
+	view.phones.hide_code()
+	view.code_shown = false
+	for phone in view.phones.here():
+		phone.ready = true
+	view.invalidate()
+	if view.phones.all.is_empty() and view.phones.key().is_empty():
+		# Nobody ever came: there is nothing to listen for.
+		_quiet()
+
+
+## TV mode off. The phones may come back with their key once it is on again.
+func stop() -> void:
+	var address := server.address()
+	if not address.is_empty() and not view.phones.key().is_empty():
+		view.phones.keep(address, false)
+	view.phones.leave()
+	_drop_panel()
+	view.code_shown = false
+	_quiet()
+	view.invalidate()
+
+
+func _quiet() -> void:
+	server.stop()
+	_listen(false)
+	_with_us = 0
+	view.remote = false
+	couch.advance(0.0, false)

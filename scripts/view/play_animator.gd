@@ -38,7 +38,7 @@ func note_card(index: int) -> void:
 	_launch = {}
 	if index < 0 or index >= hud.hand_view._cards.size():
 		return
-	var view: CardView = hud.hand_view._cards[index]
+	var view := hud.card_shown(index)
 	var shown := view.size * view.scale
 	var height := view.height_at(view._expanded)
 	_launch = {"card": view.card, "rotation": view.rotation, "front": view._front,

@@ -77,7 +77,7 @@ static func discard_to_one(h: HeroState, g: GameController) -> void:
 static func hand_options(h: HeroState) -> Array:
 	var options := []
 	for i in h.hand.size():
-		options.append({"label": h.hand[i].name + " · " + Sym.list_text(h.hand[i].symbols), "value": i, "card_index": i})
+		options.append({"label": h.hand[i].name + " · " + Sym.list_text(h.hand[i].symbols), "value": i, "card_index": i, "card": h.hand[i]})
 	return options
 
 

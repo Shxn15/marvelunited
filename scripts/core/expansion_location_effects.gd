@@ -44,7 +44,7 @@ static func _story_options(game: GameController, except := -1) -> Array:
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
 		if i != except and entry.type == "hero" and not entry.get("facedown", false):
-			result.append({"label": "#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value": i, "details": entry.card.describe()})
+			result.append({"label": "#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value": i, "details": entry.card.describe(), "card": entry.card})
 	return result
 
 
@@ -207,7 +207,7 @@ static func _hand_options(hero: HeroState, optional := false) -> Array:
 	var result := []
 	for i in hero.hand.size():
 		var card: HeroCard = hero.hand[i]
-		var option := {"label": card.name + " · " + Sym.list_text(card.symbols), "value": i, "details": card.describe(), "card_index": i}
+		var option := {"label": card.name + " · " + Sym.list_text(card.symbols), "value": i, "details": card.describe(), "card_index": i, "card": card}
 		result.append(option)
 	if optional:
 		result.append({"label": "Fertig / überspringen", "value": -1})

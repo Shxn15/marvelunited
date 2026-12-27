@@ -4,6 +4,7 @@ extends "res://tests/wip_scene.gd"
 ## the overflow explanation, each on and off. Off must keep the previous behaviour.
 ## godot --headless --path . --script res://tests/wip_flow_test.gd
 const TvView := preload("res://scripts/tv/controller_view.gd")
+const Fake := preload("res://tests/tv_phone.gd")
 
 ## As a window; the speech bubble has a test of its own (end_bubble_test).
 func _check_end_warning() -> void:
@@ -238,7 +239,7 @@ func _check_hand_over_click() -> void:
 	tv.remote = false
 	banner.announce(next.id, next.name)
 	assert(banner.held)
-	main._tv.server.paired.emit()
+	assert(Fake.new(tv).phone.number == 1)
 	assert(tv.remote and not banner.visible and not banner.hand_over)
 	main._tv.stop()
 	assert(not tv.remote and banner.hand_over)

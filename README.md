@@ -8,7 +8,7 @@ Wählt zwei bis vier der 98 Helden und spielt am selben Rechner gegen einen Schu
 
 Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
 
-**[TV-Modus mit einem Handy](docs/tv-modus.md)** · Im Hauptmenü oder im Pause-Menü (Zahnrad oder Esc) den TV-Modus öffnen und den QR-Code im selben Heimnetz scannen. Im Querformat eine Karte zum Lesen halten und zum Ausspielen nach oben wischen. Dann ein Aktionssymbol und einen markierten Ort antippen.
+**[TV-Modus: Handys als Controller](docs/tv-modus.md)** · Im Hauptmenü oder im Pause-Menü (Zahnrad oder Esc) den TV-Modus öffnen und den Code mit dem Handy scannen, bis zu vier Handys gleichzeitig. Antippen schaut, hochziehen tut es, gedrückt halten liest vor. Zum Bewegen und Angreifen die Taste halten und zum Ziel schieben; der Fernseher zeigt mit.
 
 ## Fantastic Four (Season 2)
 
@@ -492,7 +492,7 @@ Das Spiel startet mit einem Hauptmenü:
 - **TUTORIAL** startet eine geführte Partie gegen Ultron, **ONLINE** öffnet die Lobby für Partien mit Freunden.
 - Auf dem Holo-Tisch steht der zuletzt gespielte Held, dahinter der Gegner des Tages (wechselt täglich, **HERAUSFORDERN** wählt ihn direkt vor). Die Bühne wechselt mit dem Eintrag, auf dem die Maus steht: gespeicherte Partie, Kampagne oder die vier Plätze online.
 - Unten: Galerie, Statistiken, Regeln, TV-Modus, Einstellungen und Beenden. Oben rechts: Karriere-Stufe.
-- Eine Auswahl am Handy (TV-Modus) schließt das Hauptmenü automatisch.
+- Mit dem Handy (TV-Modus) geht es über **SPIELEN** oder **WEITERSPIELEN** direkt weiter; auch die Auswahl läuft dort.
 
 **Auswahl:** Links steht das Team, rechts das, worauf die Maus zeigt, unten wird gewählt.
 

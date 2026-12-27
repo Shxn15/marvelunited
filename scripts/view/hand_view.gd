@@ -34,6 +34,9 @@ var danger := false
 var low := 0.0
 ## The cards of the comic fan reach up to here above the straight row.
 const FAN_RISE := 22.0
+## Below the picture altogether, while phones have the cards (tv/couch.gd).
+const AWAY := 330.0
+var _away := false
 var _lift := 0.0:
 	set(value):
 		_lift = value
@@ -181,6 +184,12 @@ func set_low(depth: float) -> void:
 		_rise()
 
 
+func set_away(on: bool) -> void:
+	if on != _away:
+		_away = on
+		_rise()
+
+
 func _rise() -> void:
 	if _lift_tween and _lift_tween.is_valid():
 		_lift_tween.kill()
@@ -189,12 +198,13 @@ func _rise() -> void:
 
 
 func _height() -> float:
-	return LIFT if danger else -low
+	return -AWAY if _away else LIFT if danger else -low
 
 
 ## Where the hand begins on the screen once it has come to rest.
 func top_edge() -> float:
-	return global_position.y + size.y - VISIBLE_HEIGHT - _height() - (FAN_RISE if comic else 0.0)
+	var foot := global_position.y + size.y
+	return minf(foot - 18.0, foot - VISIBLE_HEIGHT - _height() - (FAN_RISE if comic else 0.0))
 
 
 ## keep_hover: leave a raised card where it is (used while the fan slides).

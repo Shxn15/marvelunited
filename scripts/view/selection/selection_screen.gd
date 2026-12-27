@@ -38,6 +38,8 @@ var places := PlacesBoard.new()
 var go: GoButton
 ## Who is looked at: "" for nobody.
 var looked := ""
+## Place -> the hero a phone looks at for it (tv/couch.gd).
+var guests := {}
 var _wish := ""
 var _since := 0.0
 var _shade := StageShade.new(0.0, 0.72, 0.40, 0.60)
@@ -307,6 +309,13 @@ func look_at_one(id: String) -> void:
 	_set_stage()
 
 
+## Phones look at these heroes: place -> hero.
+func show_guests(now: Dictionary) -> void:
+	if now != guests:
+		guests = now
+		_set_stage()
+
+
 func _on_chosen(id: String) -> void:
 	if selection._choosing_foe:
 		selection._choose_villain(id)
@@ -412,7 +421,10 @@ func _set_stage(at_once := false) -> void:
 		figure.look(0.36 if foes and not above else 1.0, marked)
 		_turns[i].add_theme_color_override("font_color", LobbyKit.GOLD if marked else Kit.PAPER)
 		_turns[i].modulate.a = 0.35 if foes else 1.0
-		if marked and not ghost.is_empty():
+		var guest := str(guests.get(i, "")) if not foes and not above else ""
+		if not guest.is_empty() and guest not in team:
+			stage.show_figure(i, guest, StageFigure.Kind.LOOKED_AT)
+		elif marked and not ghost.is_empty() and ghost not in guests.values():
 			stage.show_figure(i, ghost, StageFigure.Kind.LOOKED_AT)
 		elif i < team.size():
 			stage.show_figure(i, team[i], StageFigure.Kind.THERE)

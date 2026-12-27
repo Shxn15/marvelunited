@@ -51,6 +51,8 @@ var screen_margin_right := 440.0
 var screen_margin_top := 110.0
 var screen_margin_bottom := 190.0
 var game: GameController
+## Phones play (tv/couch.gd): a pointer that lies forgotten on the table lights up nothing there.
+var pointer_off := false
 ## While a question is answered on the table (TablePick): takes every click, picks(pixel).
 var picks := Callable()
 var location_views: Array = []

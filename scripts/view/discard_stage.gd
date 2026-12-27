@@ -95,7 +95,7 @@ func build(root: Control) -> void:
 
 
 ## outlook: HeroDamage.discard_outlook(); empty hides the stage.
-func show_outlook(outlook: Dictionary, villain: VillainState) -> void:
+func show_outlook(outlook: Dictionary, villain: VillainState, on_phone := false) -> void:
 	if outlook.is_empty():
 		hide_stage()
 		return
@@ -110,7 +110,8 @@ func show_outlook(outlook: Dictionary, villain: VillainState) -> void:
 	_name.add_theme_color_override("font_color", h.color.lightened(0.25))
 	var steps := int(outlook.steps)
 	_counter.text = "ABWURF %d VON %d" % [int(outlook.step), steps] if steps > 1 else "1 SCHADEN"
-	_detail.text = "erleidet Schaden. Klicke eine Handkarte an: Sie kommt unter dein Deck."
+	_detail.text = "erleidet Schaden. Zieh am Handy eine Karte hoch: Sie kommt unter dein Deck." if on_phone \
+		else "erleidet Schaden. Klicke eine Handkarte an: Sie kommt unter dein Deck."
 	var later: Array = outlook.get("later", [])
 	_next.text = "Danach: " + ", dann ".join(later.map(func(other: HeroState) -> String: return other.name)) if not later.is_empty() else ""
 	_next.visible = not later.is_empty()

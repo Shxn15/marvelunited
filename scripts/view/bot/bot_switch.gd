@@ -104,7 +104,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	visible = offered()
+	# Phones have a key of their own for it.
+	visible = offered() and _ends.visible
 	if not visible:
 		return
 	# Above the handle, beside it while the decks are put away.

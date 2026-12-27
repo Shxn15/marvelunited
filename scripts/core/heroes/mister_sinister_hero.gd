@@ -34,7 +34,7 @@ static func _place_dna(game: GameController, hero: HeroState, _played: bool) -> 
 		var owner: Variant = entry.get("hero")
 		if entry.get("type") == "hero" and owner != hero and not entry.get("facedown", false) and not entry.get(DNA, false) \
 				and owner.location == hero.location and not owner.ko:
-			options.append({"label":"#%d · %s · %s" % [i + 1, owner.name, entry.card.name], "value":i})
+			options.append({"label":"#%d · %s · %s" % [i + 1, owner.name, entry.card.name], "value":i, "card":entry.card})
 	if options.is_empty():
 		return
 	options.append({"label":"Keinen DNA-Marker legen", "value":-1})
@@ -52,7 +52,7 @@ static func _secret_agenda(game: GameController, _p: Dictionary, ctx: Dictionary
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
 		if entry.get(DNA, false) and not entry.get("facedown", false) and entry.card.has_special():
-			options.append({"label":"#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value":i, "details":entry.card.special_text})
+			options.append({"label":"#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value":i, "card":entry.card, "details":entry.card.special_text})
 	if options.is_empty():
 		game.log_msg("  Secret Agenda · keine offene Karte mit DNA-Marker.")
 		return

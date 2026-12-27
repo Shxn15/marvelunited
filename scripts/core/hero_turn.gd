@@ -122,7 +122,7 @@ static func forced_card(g: GameController) -> void:
 		return
 	var options := []
 	for i in h.hand.size():
-		options.append({"label":h.hand[i].name + " · " + Sym.list_text(h.hand[i].symbols), "value":i, "card_index":i, "details":h.hand[i].describe()})
+		options.append({"label":h.hand[i].name + " · " + Sym.list_text(h.hand[i].symbols), "value":i, "card_index":i, "card":h.hand[i], "details":h.hand[i].describe()})
 	var play := func(i: int) -> void:
 		g.log_msg("  %s bestimmt die Karte von %s." % [chooser.name, h.name])
 		if g.solo_mode():

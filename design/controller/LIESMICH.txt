@@ -1,0 +1,18 @@
+HANDY-CONTROLLER, CONCEPT ART
+
+alle_ansichten.jpg  alle 18 Ansichten des Handys: verbinden, wählen, spielen, warten, Ende
+mit_fernseher.jpg   Handy und Fernseher zusammen in denselben Augenblicken
+
+Gebaut ist er in web/tv (die Seite auf dem Handy) und scripts/tv (die Seite des Spiels). Wie er sich
+bedient, steht in docs/tv-modus.md.
+
+SO IST ES GEDACHT
+- Das Handy ist die Fernbedienung, geschaut wird auf den Fernseher. Auf dem Handy steht nur, was der
+  Daumen braucht: sechs große Orte, so angeordnet wie auf dem Tisch, mit den Köpfen darauf.
+- Gleiche Bewegung, gleiche Wirkung: antippen schaut, hochziehen tut es, gedrückt halten liest vor.
+- Die Tasten haben feste Plätze unter den Daumen, auch wenn gerade nichts damit geht.
+- Gesichter und Karten statt Knöpfe mit Text.
+- Es gibt nur quer. Hält man das Handy hochkant, dreht sich die Seite selbst.
+- Der Fernseher zeigt, was der Daumen gerade tut: die hochgezogene Karte, das Ziel im Rahmen, die Kamera
+  am Ort. Die Karten und Tasten des PCs machen solange Platz.
+- Dunkles Glas, Comic-Schrift, schräge Ecken, gedruckte Punkte. ZUG BEENDEN ist rot.

@@ -2,7 +2,7 @@ class_name ReleaseSessionService
 extends Node
 ## Temporary session routing and versioned deterministic saves.
 const SAVE_PATH := "user://partie_v1.save"
-## Written automatically at the start of every hero turn; FORTSETZEN takes the newer
+## Written automatically at the start of every hero turn; WEITERSPIELEN takes the newer
 ## of this and the manual save. A finished match removes it.
 const AUTOSAVE_PATH := "user://autosave_v1.save"
 ## Where the two saves go (tests point them elsewhere, never at a player's saves).

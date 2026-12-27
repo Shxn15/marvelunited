@@ -51,11 +51,11 @@ static func _swap(game: GameController, xavier: HeroState, hero: HeroState, used
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
 		if i not in used_story and entry.get("hero") == hero and not entry.get("facedown", false):
-			stories.append({"label":"#%d · %s" % [i + 1, entry.card.name], "value":i})
+			stories.append({"label":"#%d · %s" % [i + 1, entry.card.name], "value":i, "card":entry.card})
 	var hands := [{"label":"Fertig","value":-1}]
 	for i in hero.hand.size():
 		if i not in used_hand:
-			hands.append({"label":hero.hand[i].name + " · " + Sym.list_text(hero.hand[i].symbols), "value":i})
+			hands.append({"label":hero.hand[i].name + " · " + Sym.list_text(hero.hand[i].symbols), "value":i, "card":hero.hand[i]})
 	if stories.size() <= 1 or hands.size() <= 1:
 		return
 	var choose_story := func(story_index: int) -> void:

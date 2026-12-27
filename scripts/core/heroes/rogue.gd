@@ -18,7 +18,7 @@ static func _cards(game: GameController, rogue: HeroState, special: bool) -> Arr
 		if entry.get("type") == "hero" and entry.get("hero") != rogue and not entry.get("facedown", false) \
 				and (not special or entry.card.has_special()):
 			var text: String = entry.card.special_text if special else Sym.list_text(GameController.story_symbols(entry))
-			options.append({"label":"#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value":i, "details":text})
+			options.append({"label":"#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value":i, "card":entry.card, "details":text})
 	return options
 
 

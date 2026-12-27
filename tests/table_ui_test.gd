@@ -107,11 +107,14 @@ func _swap() -> void:
 	assert(exchange._cards.size() == 5 and g.pending.options.size() == 8)
 	exchange._turn_page(1)
 	assert(exchange._cards.size() == 3 and exchange._cards.has(7))
-	var view = scene._tv.view
-	var state: Dictionary = JSON.parse_string(view.body().get_string_from_utf8())
-	assert(state.options.size() == 8)
-	assert(view.choose(int(state.rev), int(state.options[0].cmd)))
-	assert(not view.choose(int(state.rev), int(state.options[1].cmd)))
+	# A phone has all eight as cards, and only one answer counts.
+	var phone := preload("res://tests/tv_phone.gd").new(scene._tv.view)
+	var cards: Array = phone.state().ask.cards
+	assert(cards.size() == 8 and cards.all(func(c: Dictionary) -> bool: return str(c.pic).begins_with("c-")))
+	assert(phone.tap(cards[0].k))
+	# The first answer counts, whatever is tapped while the cards change places.
+	phone.tap(cards[1].k)
+	scene._tv.stop()
 	hud.choose_option(4)
 	await create_timer(0.74).timeout
 	assert(g.pending.is_empty() and hero.hand[0] == held)

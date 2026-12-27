@@ -171,7 +171,7 @@ static func _swap_previous_story(game: GameController, _p: Dictionary, ctx: Dict
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
 		if i != from and i != current and entry.type == "hero" and not entry.get("facedown", false):
-			options.append({"label":"#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value":i, "details":entry.card.describe()})
+			options.append({"label":"#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value":i, "card":entry.card, "details":entry.card.describe()})
 	if options.is_empty():
 		game.log_msg("  Telepathy · keine andere Heldenkarte in der Storyline.")
 		return

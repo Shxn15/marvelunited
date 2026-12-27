@@ -52,9 +52,15 @@ func _available(kind: String, by: RosterFilter) -> Array:
 
 ## The same for the band: favourites first, then who is played most.
 func band_of(kind: String) -> Array:
-	var ids := list_of(kind)
-	if filters[kind].order > 0:
-		return ids
+	return list_of(kind) if filters[kind].order > 0 else _by_liking(kind, list_of(kind))
+
+
+## Everybody for the phones, in the order of the band.
+func liked_first(kind: String) -> Array:
+	return _by_liking(kind, standing(kind))
+
+
+func _by_liking(kind: String, ids: Array) -> Array:
 	var weight := {}
 	for i in ids.size():
 		weight[ids[i]] = i - 100000 * int(_catalog.is_favorite(kind, ids[i])) - 1000 * int(_played.get(kind + ":" + ids[i], 0))

@@ -485,7 +485,7 @@ static func _swap_hand_story(game: GameController, hero: HeroState, title: Strin
 		var entry: Dictionary = game.storyline[i]
 		if entry.get("hero") == hero and (allow_facedown or not entry.get("facedown", false)):
 			var label: String = "Verdeckte Karte" if entry.get("facedown", false) else entry.card.name
-			stories.append({"label":"#%d · %s" % [i+1,label],"value":i})
+			stories.append({"label":"#%d · %s" % [i+1,label],"value":i,"card":null if entry.get("facedown", false) else entry.card})
 	if stories.is_empty():
 		return
 	stories.append({"label":"Nicht tauschen","value":-1})
@@ -495,7 +495,7 @@ static func _swap_hand_story(game: GameController, hero: HeroState, title: Strin
 		var hands := []
 		for i in hero.hand.size():
 			var card: HeroCard = hero.hand[i]
-			hands.append({"label":card.name + " · " + Sym.list_text(card.symbols),"value":i,"card_index":i})
+			hands.append({"label":card.name + " · " + Sym.list_text(card.symbols),"value":i,"card_index":i,"card":card})
 		hands.append({"label":"Nicht tauschen","value":-1})
 		var choose_hand := func(hand_index: int):
 			if hand_index < 0:

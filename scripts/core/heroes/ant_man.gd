@@ -33,7 +33,7 @@ static func _quantum(game: GameController, _p: Dictionary, ctx: Dictionary) -> v
 	for i in last:
 		var entry: Dictionary = game.storyline[i]
 		if entry.get("hero") == h and not entry.get("facedown", false):
-			options.append({"label":"#%d · %s" % [i+1,entry.card.name],"value":i})
+			options.append({"label":"#%d · %s" % [i+1,entry.card.name],"value":i,"card":entry.card})
 	var swap := func(i: int):
 		var replacement: HeroCard = game.storyline[i].card
 		var previous: Dictionary = game.storyline[i]

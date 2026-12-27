@@ -4,6 +4,8 @@ extends BoardInput
 static var studio_profile := preload("res://design/studio.tres")
 ## Camera push and shake of a running animation.
 var lens := BoardLens.new()
+## The push towards what a phone aims at (tv/couch.gd).
+var guest_lens := BoardLens.new()
 ## True while something hides the table (the turn banner, set by main.gd).
 var curtain := Callable()
 ## Asked before a figure walks: waits(pawn, place, size) is true if it is still busy and
@@ -319,8 +321,8 @@ func _process(delta: float) -> void:
 	var own_focus := _focus
 	var own_distance := _distance
 	lens.advance(delta)
-	_focus = lens.focus(own_focus)
-	_distance = lens.distance(own_distance)
+	_focus = lens.focus(guest_lens.focus(own_focus))
+	_distance = lens.distance(guest_lens.distance(own_distance))
 	camera.position = _focus + axis * (float(map_def.get("camera_distance", 96.0)) if _park != null else 32.0)
 	camera.look_at(_focus, Vector3.UP)
 	_apply_screen_offset()
@@ -333,7 +335,7 @@ func _process(delta: float) -> void:
 	if _late_ko and not curtain.call():
 		_sync_ko(true)
 
-	var free: bool = _initialized and not _pressing and not _right_pressed and not game.waiting and game.pending.is_empty() \
+	var free: bool = _initialized and not pointer_off and not _pressing and not _right_pressed and not game.waiting and game.pending.is_empty() \
 		and get_window().has_focus() and get_viewport().gui_get_hovered_control() == null
 	if _hand != null:
 		_carry(delta)

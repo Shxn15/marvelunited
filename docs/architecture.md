@@ -306,6 +306,47 @@ the distances come on top.
 
 Not measured: real routers, the real services, and Windows.
 
+## Phones as controllers
+
+Up to four phones play while the PC is their TV ([tv-modus.md](tv-modus.md) for players). One opt-in
+listener in the home network serves everything on one port; nothing is ever sent elsewhere.
+
+```
+web/tv/                  the page on the phone: plain modules, no library, German words only
+  app.js                 which page is in sight; pairing, pauses and everything without a match
+  line.js, touch.js      the way to the game; fingers (tap, hold, pull, two at once)
+  screen.js, kit.js      size, full screen, vibration; glass panes, lettering, icons
+  match.js               a match: it alone knows which gesture does what
+  table.js, keys.js, near.js, hand.js, ask.js   its parts: ring, thumb keys, targets, cards, answers
+  choose.js, stage.js, figure.js, sheets.js     selection; the stage; cut-out figures; pages of glass
+scripts/tv/
+  tv_controller.gd       listens, asks once a frame, owns the window with the code (tv_panel.gd)
+  local_server.gd        page, pictures and pairing over HTTP; turns `/line` into a WebSocket
+  live_line.gd           that WebSocket (RFC 6455), as Godot's own cannot take over a connection
+  phones.gd, seats.gd    who is let in and still there; who plays which hero, who stands in
+  controller_view.gd     what every phone sees and may do; the only door into the game
+  menu_page.gd, match_page.gd, table_page.gd, question_page.gd   the state of a page as plain data
+  media.gd               pictures, cut and packed in threads; only named ones are ever sent
+  couch.gd, couch_stage.gd, target_box.gd   the TV follows the thumbs: card, frame, camera, reactions
+```
+
+- **Offers by name.** With every state a phone gets names for what it may do (`offer`), and it only
+  sends such a name back. The name of an action carries the turn, that of an answer the number of
+  the question, so a late tap never means something else. Rules, costs, cards and targets are never
+  read from what a phone says; all other messages (look, aim, lift, camera) only change the picture.
+- A state goes out when something has changed (`invalidate()`, at most once a frame) and only if it
+  differs from the last one on this line. What all phones see alike is built once.
+- **One player or several.** `Seats` decides: a single phone plays every hero; with more, everybody
+  plays his own and the bot the rest. A phone that is away for more than `PATIENCE_MS` is
+  represented by another one until it is back.
+- An option of `GameController.ask()` that is a hero card names it as `card`; then the phone shows
+  the card instead of a key with words (`tests/tv_pages_test.gd` checks every question).
+- **Couch mode** (`Hud.set_couch`): hand and keys make room, the table takes the whole height. The
+  mouse at the PC brings everything back for `Couch.MOUSE_MS`. The frame around a target and the
+  leaning camera (`BoardView.guest_lens`) never touch rules or the player's own camera.
+- What the TV keeps to itself (`EndSecrets`, face-down cards) is not in any state either.
+- Pictures under `assets/gui/phone` are the game's own stage, rendered without anybody on it.
+
 ## Where new content goes
 
 Step by step (German): [adding_content.md](adding_content.md).
@@ -343,9 +384,9 @@ danger forecast, unused symbols, rewards); undo is the one exception that writes
 `GameController.perform()` takes a `StateSnapshot` only when the view set `undo_enabled`,
 and undo is never an action of `get_actions()`, so bots and replays are unaffected.
 Scripted runs (tests, screenshot tool) use the defaults and never touch the saved file.
-The TV controller (`scripts/tv`) follows the same switches. With `HERO_SWAP` off, a new
-hero's turn banner waits for a hand-over click at the PC, but not while a phone is paired
-(`ControllerView.remote`), because then one player steers every hero.
+The phones (`scripts/tv`, below) follow the same switches. With `HERO_SWAP` off, a new
+hero's turn banner waits for a hand-over click at the PC, but not while phones play
+(`ControllerView.remote`), because then nobody hands over the mouse.
 A moving hand or figure is presentation only: during the hero swap the new cards lie at
 their places for input from the start (`offset_transform_visual_only`), and a press ends
 the movement before the click is delivered.

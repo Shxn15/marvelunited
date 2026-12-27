@@ -13,7 +13,22 @@ func _on_wip_changed(key: String) -> void:
 func screen_margins() -> Dictionary:
 	# The opt-in turn plate sits below the top rail; keep the board clear of it.
 	var plate := TurnIndicator.PLATE_SPACE if WipSettings.enabled(WipSettings.TURN_PLATE) else 0.0
-	return {"left": 135.0, "right": 290.0 if six_view else 196.0 if gauntlet_view else 108.0, "top": float(TOP_H) + plate, "bottom": HandView.VISIBLE_HEIGHT+12.0}
+	return {"left": 135.0, "right": 290.0 if six_view else 196.0 if gauntlet_view else 108.0, "top": float(TOP_H) + plate, "bottom": 44.0 if couch else HandView.VISIBLE_HEIGHT+12.0}
+
+
+## Phones have the hand and the keys, or the mouse has them back.
+func set_couch(on: bool) -> void:
+	couch = on
+	hand_view.set_away(on)
+	hand_swoosh.visible = not on
+	_end_actions.visible = not on
+
+
+## What the card at `index` would give, as below the pointer; -1 for none.
+func preview_card(index: int) -> void:
+	if index != _preview_index:
+		_preview_index = index
+		_apply_hand_preview()
 
 
 func _fit_chrome() -> void:
@@ -326,7 +341,7 @@ func _refresh_actions_and_hand() -> void:
 	_prompt.text = ""
 	var h := game.active_hero()
 	if discard_stage != null:
-		discard_stage.show_outlook(HeroDamage.discard_outlook(game) if discarding else {}, game.villain)
+		discard_stage.show_outlook(HeroDamage.discard_outlook(game) if discarding else {}, game.villain, couch)
 	if game.waiting:
 		if game.phase in [GameController.Phase.VILLAIN, GameController.Phase.SENTINEL] and not laying_out:
 			hand_view.show_hand([], Color.WHITE, "", Callable())
@@ -463,6 +478,12 @@ func _apply_hand_preview() -> void:
 	hand_preview_changed.emit(preview.get("actions", []))
 
 
+## The card at `i` where it is seen: in the hand, or held up by a phone.
+func card_shown(i: int) -> CardView:
+	var view: CardView = hand_view._cards[i]
+	return held_card if is_instance_valid(held_card) and held_card.card == view.card else view
+
+
 func _discard_index(i: int) -> void:
 	if game.refuses():
 		bot_switch.nudge()
@@ -484,7 +505,7 @@ func _discard_flight(i: int) -> FlightLayer.Flight:
 			or not WipSettings.enabled(WipSettings.DISCARD) or i >= hand_view._cards.size():
 		return null
 	var hero: HeroState = chooser
-	var card: CardView = hand_view._cards[i]
+	var card := card_shown(i)
 	var flight := FlightLayer.Flight.new()
 	var shown := card.size * card.scale
 	flight.from = Rect2(card.get_global_transform() * (card.size * 0.5) - shown * 0.5, shown)

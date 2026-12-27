@@ -5,6 +5,8 @@ extends "res://tests/wip_scene.gd"
 ## every window of the game; and what a match counts for that it has played alone.
 ## godot --headless --path . --script res://tests/bot_play_test.gd
 
+const Fake := preload("res://tests/tv_phone.gd")
+
 var bot: BotDriver
 var lever: BotSwitch
 
@@ -176,7 +178,10 @@ func _check_hands_off() -> void:
 	for action: Dictionary in g.get_actions():
 		g.perform(action)
 	assert(_table() == before)
-	assert(JSON.parse_string(main._tv.view.body().get_string_from_utf8()).page == "wait")
+	# A phone comes: it only watches the bot, and can take over.
+	var phone := Fake.new(main._tv.view)
+	var page := phone.state()
+	assert(page.mode == "wait" and page.back == "mine" and not page.has("keys") and not phone.tap(page.stamp + "/end_turn/false"))
 	# The next hero's hand.
 	lever.give([])
 	_end_turn()
@@ -194,7 +199,9 @@ func _check_hands_off() -> void:
 	assert(_table() == before)
 	assert(lever._take_over.get_meta("tap") != rest, "the button to take over answers the click")
 	lever.give([])
-	assert(JSON.parse_string(main._tv.view.body().get_string_from_utf8()).page == "hand")
+	page = phone.state()
+	assert(page.mode == "play" and page.hand.any(func(c: Dictionary) -> bool: return c.has("k")))
+	main._tv.stop()
 	bot.set_process(true)
 
 
