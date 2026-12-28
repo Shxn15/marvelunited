@@ -46,7 +46,11 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
      oder lenkt um), `last_card` (letzte Handkarte bleibt). Beispiele: `okoye.gd`,
      `hawkeye.gd`, `moon_knight.gd`, `spider_ham.gd`, `adam_warlock.gd`.
    - **Zeitpunkte im Zug:** `library.register_hook("turn_start" | "card_played" | "turn_end", fn)`
-     (Beispiel: Toony Web in `spider_ham.gd`).
+     (Beispiel: Toony Web in `spider_ham.gd`). `"before_draw"` und `"villain_turn_start"` geben Schritte
+     zurück, die vor dem Ziehen oder vor dem Masterplan ablaufen (`dagger.gd`, `boom_boom.gd`).
+   - **Nicht einsetzbar?** Den Grund nennt `library.register_blocker("op", fn)` (`cloak.gd`).
+   - **Vorübergehend nicht im Spiel:** `hero.away` zusammen mit `hero.ko` setzen (`cloak.gd`); damit
+     übergehen ihn alle Regeln. `hero.knocked_out()` sagt, ob er wirklich K.O. ist.
    - **Eigene Zugaktion** (ein Knopf neben Bewegung, Angriff …):
      `library.register_action(kind, offer, run, button_text)` (Beispiel: Master Marksman
      in `hawkeye.gd`).

@@ -24,7 +24,7 @@ func hunted_hero(g: GameController) -> HeroState:
 
 func movement_target(g: GameController, _card: MasterPlanCard) -> int:
 	var h := hunted_hero(g)
-	return h.location if h != null else -1
+	return h.location if h != null and not h.away else -1
 
 
 func on_knock_out(g: GameController, hero: HeroState) -> bool:

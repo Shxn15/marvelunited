@@ -11,6 +11,8 @@ var start_tokens: Array = []
 var tokens: Array = []  # Sym.CIVILIAN / Sym.THUG / Sym.DOOMBOT
 var threat: ThreatCard = null
 var plan_number := 0
+## Bomb tokens that go off at the start of the next villain turn.
+var bombs := 0
 var marked_slots: Array[int] = []
 var blocked_slots := 0
 var end_blocked := false

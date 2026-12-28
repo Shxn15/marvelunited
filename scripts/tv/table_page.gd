@@ -30,7 +30,7 @@ func state(g: GameController) -> Dictionary:
 		result.places.append(_place(g, loc))
 	for hero: HeroState in g.heroes:
 		var one := person(hero.id)
-		one.merge({"i": hero.index, "name": hero.name, "at": hero.location, "cards": hero.hand.size(), "deck": hero.deck.size(), "ko": hero.ko, "out": hero.eliminated})
+		one.merge({"i": hero.index, "name": hero.name, "at": hero.location, "cards": hero.hand.size(), "deck": hero.deck.size(), "ko": hero.knocked_out(), "out": hero.eliminated, "away": hero.away})
 		result.heroes.append(one)
 	for mission: Dictionary in g.missions:
 		result.missions.append({"name": mission.name, "icon": ICONS.get(mission.counter, mission.counter), "done": mission.progress, "of": mission.slots})
@@ -143,6 +143,8 @@ func things(g: GameController, loc: LocationState) -> Array:
 	var crises := int(g.crisis_tokens.get(loc, 0))
 	if crises > 0:
 		found.append({"on": "crisis", "name": "Krise", "pic": "crisis", "life": crises})
+	if loc.bombs > 0:
+		found.append({"on": "bomb", "name": "Zeitbombe", "pic": "bomb", "life": loc.bombs})
 	return found
 
 

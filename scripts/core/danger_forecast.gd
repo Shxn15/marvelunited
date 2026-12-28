@@ -24,6 +24,8 @@ static func at_risk(g: GameController) -> Dictionary:
 		for bam: Dictionary in g.villain.behaviour.inherited_bams(g):
 			_scan(g, bam.effects, ctx, risks, "bam", "BAM! von %s" % bam.name)
 	for loc: LocationState in g.locations:
+		for hero: HeroState in _heroes(g, [loc.index]) if loc.bombs > 0 else []:
+			_add(risks, hero, _amount(g, hero, 1) * loc.bombs, "location", "Zeitbombe")
 		if not loc.has_active_threat():
 			continue
 		var t := loc.threat

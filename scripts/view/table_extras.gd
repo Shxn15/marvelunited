@@ -1,6 +1,8 @@
 extends Node3D
 ## Shared team actions and the optional overflow card, between the locations.
 ## Rebuild only when a marker changes, including when a turn is undone.
+const Markers := preload("res://scripts/view/challenge_markers.gd")
+const BOMB := Vector3(-2.5, 0.15, 1.2)
 const TEAM := "fantastic_four"
 var _last: Array = []
 
@@ -20,6 +22,14 @@ func sync(g: GameController) -> void:
 		_team(tokens)
 	if limit > 0:
 		_takeover(limit, excess, g.hunting())
+
+
+## Bomb tokens lie at the left edge of their location until they go off.
+func bombs(g: GameController, tiles: Array) -> void:
+	for i in tiles.size():
+		var count: int = g.locations[i].bombs
+		if count > 0 or tiles[i].has_node("Bomb"):
+			Markers._marker(tiles[i], "Bomb", BOMB, 1.12, "bomb" if count > 0 else "", "×%d" % count if count > 1 else "")
 
 
 func _team(tokens: Array) -> void:

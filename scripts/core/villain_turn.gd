@@ -13,7 +13,14 @@ static func _villain_turn(g: GameController) -> void:
 	g.hero_cards_since_villain = 0
 	g.villain_delay = 0
 	g.villain.behaviour.on_villain_turn(g)
-	_play_plan(g)
+	var first: Array = []
+	for hook: Callable in g.effects.hooks("villain_turn_start"):
+		first.append_array(hook.call(g))
+	if first.is_empty():
+		_play_plan(g)
+	else:
+		g.phase = GameController.Phase.VILLAIN
+		g._add_steps(first + [g._play_plan])
 	g._add_steps([g._villain_turn_end])
 
 

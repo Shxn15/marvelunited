@@ -559,6 +559,8 @@ func _check_card(id: String, card: HeroCard) -> void:
 			ok = preload("res://tests/deadpool_specials.gd").check(self, g, h, other, card, op)
 		"teamwork", "extended_reach", "rock_like_skin", "pain_is_for_lesser_men", "invisibility", "clobbering_time", "pyrogenesis", "nova_flame", "near_immortality", "dimensional_travel", "mine_is_the_power":
 			ok = preload("res://tests/fantastic_specials.gd").check(self, g, h, other, card, p)
+		"warp_portals", "time_bomb", "channel_energy", "darkforce_channelling", "teleport_moves", "bond", "lightforce_daggers", "lightforce_generation", "lightforce_purge":
+			ok = preload("res://tests/promo_specials.gd").check(self, g, h, other, card, p)
 		_:
 			why = XMen.check(self, g, h, other, card, p)
 			ok = why.is_empty()

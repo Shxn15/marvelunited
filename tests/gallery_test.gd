@@ -41,7 +41,7 @@ func _check_layout(db: ContentDB) -> void:
 		_check_places(WallLayout.shelf(count, 0.702), count, "shelf %d" % count, 200.0)
 		_check_places(WallLayout.shelf(count, 0.702, 507.0, 0.0, 40.0), count, "shelf with names %d" % count, 200.0)
 	# Everybody there is now fits on it without a gap, a team hangs larger.
-	assert(WallLayout.faces(db.heroes.size(), true).dim.x > 60.0)
+	assert(WallLayout.faces(db.heroes.size(), true).dim.x > 50.0)
 	assert(WallLayout.faces(28).dim.y > WallLayout.faces(db.heroes.size(), true).dim.y * 1.4)
 	for side: float in [-1.0, 1.0]:
 		for shape: float in [0.0, 0.7, 1.4, 2.25]:

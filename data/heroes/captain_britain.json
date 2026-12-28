@@ -1,0 +1,151 @@
+{
+  "id": "captain_britain",
+  "name": "Captain Britain",
+  "color": "#3b8ea8",
+  "model": "",
+  "texture": "",
+  "description": "Captain Britain",
+  "aliases": [
+    "Brian Braddock"
+  ],
+  "teams": [
+    "Excalibur"
+  ],
+  "mutant": false,
+  "expansion": "X-Men Promos",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "captain_britain_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/01.webp"
+    },
+    {
+      "id": "captain_britain_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/02.webp"
+    },
+    {
+      "id": "captain_britain_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/03.webp"
+    },
+    {
+      "id": "captain_britain_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/04.webp"
+    },
+    {
+      "id": "captain_britain_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/05.webp"
+    },
+    {
+      "id": "captain_britain_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/06.webp"
+    },
+    {
+      "id": "captain_britain_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/07.webp"
+    },
+    {
+      "id": "captain_britain_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/08.webp"
+    },
+    {
+      "id": "captain_britain_09",
+      "name": "Channel Interdimensional Energy",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/09.webp",
+      "special": {
+        "text": "Ziehe 1 Karte ODER nimm eine beliebige Kombination aus 2 Bewegungs-, Heldentat- oder Angriffsmarkern.",
+        "effects": [
+          {
+            "op": "channel_energy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_britain_10",
+      "name": "Channel Interdimensional Energy",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/10.webp",
+      "special": {
+        "text": "Ziehe 1 Karte ODER nimm eine beliebige Kombination aus 2 Bewegungs-, Heldentat- oder Angriffsmarkern.",
+        "effects": [
+          {
+            "op": "channel_energy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_britain_11",
+      "name": "Channel Interdimensional Energy",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/11.webp",
+      "special": {
+        "text": "Ziehe 1 Karte ODER nimm eine beliebige Kombination aus 2 Bewegungs-, Heldentat- oder Angriffsmarkern.",
+        "effects": [
+          {
+            "op": "channel_energy"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_britain_12",
+      "name": "Channel Interdimensional Energy",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/captain_britain/cards/12.webp",
+      "special": {
+        "text": "Ziehe 1 Karte ODER nimm eine beliebige Kombination aus 2 Bewegungs-, Heldentat- oder Angriffsmarkern.",
+        "effects": [
+          {
+            "op": "channel_energy"
+          }
+        ]
+      }
+    }
+  ]
+}

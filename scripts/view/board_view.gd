@@ -388,6 +388,7 @@ func sync(animate := true) -> void:
 	preload("res://scripts/view/villain_markers.gd").sync(game, location_views, hero_pucks)
 	_core.refresh(game)
 	_extras.sync(game)
+	_extras.bombs(game, location_views)
 	for id in rider_pucks:
 		var tile: int = game.riders.pawns.get(id,-1)
 		rider_pucks[id].visible = tile >= 0 and (_inspect == -1 or _inspect == tile)
@@ -448,7 +449,7 @@ func _sync_ko(animate: bool) -> void:
 	if _late_ko:
 		return
 	for h in game.heroes:
-		(hero_pucks[h.index] as Puck).set_ko(h.ko, animate)
+		(hero_pucks[h.index] as Puck).set_ko(h.knocked_out(), animate)
 
 
 func figures() -> Array:
@@ -483,10 +484,14 @@ func _place_pucks(anim: bool, villain_at := -1, only: Puck = null) -> void:
 		_core.place(self, anim)
 	var figures := hero_pucks + [villain_puck]
 	var actors := game.heroes + [game.villain]
+	for h: HeroState in game.heroes:
+		if h.away:
+			hero_pucks[h.index].hide()
+			hero_pucks[h.index].set_meta("away", true)
 	for i in location_views.size():
 		var group := []
 		for j in actors.size():
-			if (actors[j] is HeroState and actors[j].eliminated) or (actors[j] == game.villain and not game.villain.in_play):
+			if (actors[j] is HeroState and (actors[j].eliminated or actors[j].away)) or (actors[j] == game.villain and not game.villain.in_play):
 				continue
 			var loc: int = villain_at if figures[j] == villain_puck and villain_at >= 0 else actors[j].location
 			if loc == i:
@@ -508,7 +513,11 @@ func _place_pucks(anim: bool, villain_at := -1, only: Puck = null) -> void:
 				size = Vector3.ONE * slot.scale
 			if only != null and p != only:
 				continue
-			seat(p, location_position(i) + offset, size, anim)
+			var back := p.has_meta("away")
+			if back:
+				p.remove_meta("away")
+				p.visible = _inspect in [-1, i]
+			seat(p, location_position(i) + offset, size, anim and not back)
 			p.face_yaw(_figure_yaw)
 
 

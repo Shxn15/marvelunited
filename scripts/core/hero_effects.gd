@@ -81,6 +81,11 @@ const HERO_RULES := [
 	preload("res://scripts/core/heroes/wasp.gd"),
 	preload("res://scripts/core/heroes/wolverine.gd"),
 	preload("res://scripts/core/heroes/yondu.gd"),
+	preload("res://scripts/core/heroes/blink.gd"),
+	preload("res://scripts/core/heroes/boom_boom.gd"),
+	preload("res://scripts/core/heroes/captain_britain.gd"),
+	preload("res://scripts/core/heroes/cloak.gd"),
+	preload("res://scripts/core/heroes/dagger.gd"),
 ]
 
 
@@ -98,6 +103,9 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 			continue
 		if game.villain.protected_plan_deck and effect.op in EffectLibrary.PLAN_OPS:
 			return "Dieses Masterplan-Deck ist geschützt."
+		var blocked: String = game.effects.blocked_reason(game, effect, hero)
+		if not blocked.is_empty():
+			return blocked
 		match str(effect.get("op", "")):
 			"dimensional_travel":
 				if game.locations[hero.location] == game.villain_start:
@@ -333,11 +341,13 @@ static func _heroic_targets(game: GameController, hero: HeroState, loc: Location
 	return ChoiceSpots.at(loc.index, options)
 
 
-static func _heroic_at(game: GameController, hero: HeroState, i: int, amount: int) -> void:
+static func _heroic_at(game: GameController, hero: HeroState, i: int, amount: int, optional := false) -> void:
 	if amount <= 0 or game.game_over:
 		return
 	var loc: LocationState = game.locations[i]
 	var options := _heroic_targets(game, hero, loc, amount)
+	if optional and not options.is_empty():
+		options.append({"label":"Verzichten", "value":""})
 	var act := func(kind: String):
 		var spent := 1
 		if kind.begins_with("weak/"):

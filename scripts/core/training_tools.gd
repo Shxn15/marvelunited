@@ -92,6 +92,7 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 		"ko":
 			if hero.ko:
 				hero.ko = false
+				hero.away = false
 				if hero.hand.is_empty():
 					hero.draw_cards(4)
 			else:
@@ -105,6 +106,7 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 		"hero":
 			g.current_hero = idx
 			hero.ko = false
+			hero.away = false
 			g.turn = {}
 			g.phase = GameController.Phase.HERO_PLAY
 			if hero.hand.is_empty():
@@ -125,6 +127,7 @@ static func _do_training(g: GameController, command: Dictionary) -> void:
 				hand_idx = hero.hand.size() - 1
 			g.current_hero = idx
 			hero.ko = false
+			hero.away = false
 			g.turn = {}
 			g.phase = GameController.Phase.HERO_PLAY
 			g._play_card(hand_idx)

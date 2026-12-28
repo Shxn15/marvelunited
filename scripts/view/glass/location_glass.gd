@@ -47,6 +47,9 @@ func _ready() -> void:
 	warning.scroll_active = false
 	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	warning.mouse_filter = MOUSE_FILTER_IGNORE
+	# Without a width of its own the first text of a new window counts as one letter per line.
+	warning.custom_minimum_size.x = INNER
+	warning.size.x = INNER
 	warning.add_theme_font_override("normal_font", Kit.UI.body)
 	warning.add_theme_font_override("bold_font", HudSkin.count_font)
 	warning.add_theme_font_size_override("normal_font_size", 15)
@@ -138,6 +141,8 @@ func _head(game: GameController, loc: LocationState) -> void:
 	Kit.shade(Kit.lettering(row, text, Vector2(x, 64), 21, Kit.CORAL if free == 0 else Kit.PAPER, 1, INNER - x))
 	if game.crisis_tokens.has(loc):
 		_fact(preload("res://assets/textures/tokens/crisis.svg"), "%d %s hier" % [game.crisis_tokens[loc], "Krise" if game.crisis_tokens[loc] == 1 else "Krisen"], Kit.GOLD)
+	if loc.bombs > 0:
+		_fact(preload("res://assets/textures/tokens/bomb.svg"), "%s. Explodiert zu Beginn des nächsten Schurkenzugs." % ("Zeitbombe" if loc.bombs == 1 else "%d Zeitbomben" % loc.bombs), Kit.CORAL)
 
 
 static func _empty_place(parent: Control, rect: Rect2) -> void:

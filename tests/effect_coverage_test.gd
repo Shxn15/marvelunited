@@ -41,9 +41,9 @@ func _ops(effects: Array) -> void:
 		_ops(e.get("if_none",[]))
 
 
-func _fresh(foe: String, lead := "iron_man") -> GameController:
+func _fresh(foe: String, lead := "iron_man", partner := "") -> GameController:
 	db.scenario = original.duplicate(true)
-	db.scenario.merge({"villain":foe,"training":true,"heroes":[lead,"hulk" if lead != "hulk" else "thor"]}, true)
+	db.scenario.merge({"villain":foe,"training":true,"heroes":[lead,partner if not partner.is_empty() else "hulk" if lead != "hulk" else "thor"]}, true)
 	var g := GameController.new()
 	g.setup(db, 16)
 	_finish(g)
@@ -66,11 +66,12 @@ func _finish(g: GameController) -> void:
 
 
 func _hero(id: String, card: HeroCard) -> void:
-	var g := _fresh("ultron",id)
+	var first: Dictionary = card.special_effects.front()
+	var g := _fresh("ultron",id,str(first.get("partner","")))
 	var h := g.active_hero()
 	h.location = 0
 	# Throw Clumsily needs a second hero at the same location.
-	if card.special_effects.front().op == "clumsy_throw":
+	if first.op in ["clumsy_throw","bond"]:
 		g.heroes[1].location = 0
 	g.villain.location = 0
 	g.villain_damageable = true
@@ -81,6 +82,8 @@ func _hero(id: String, card: HeroCard) -> void:
 	g.storyline = [{"type":"hero","hero":h,"card":h.hand.pop_front()},
 		{"type":"villain","card":g.villain.deck.draw()},
 		{"type":"hero","hero":g.heroes[1],"card":g.heroes[1].hand.pop_front()}]
+	if first.op == "darkforce_channelling":
+		g.locations[0].threat = ThreatCard.from_dict({"id":"henchman","name":"Fixture","henchman":true,"health":4})
 	h.hand[0] = card
 	g.perform({"kind":"play","index":0})
 	assert(g.turn.card == card, card.id)

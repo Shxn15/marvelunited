@@ -1,0 +1,156 @@
+{
+  "id": "cloak",
+  "name": "Cloak",
+  "color": "#7f93ad",
+  "model": "",
+  "texture": "",
+  "description": "Cloak",
+  "aliases": [
+    "Tyrone Johnson"
+  ],
+  "teams": [
+    "Cloak & Dagger"
+  ],
+  "mutant": false,
+  "expansion": "X-Men Promos",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "cloak_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cloak/cards/01.webp"
+    },
+    {
+      "id": "cloak_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cloak/cards/02.webp"
+    },
+    {
+      "id": "cloak_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/cloak/cards/03.webp"
+    },
+    {
+      "id": "cloak_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/cloak/cards/04.webp"
+    },
+    {
+      "id": "cloak_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cloak/cards/05.webp"
+    },
+    {
+      "id": "cloak_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cloak/cards/06.webp"
+    },
+    {
+      "id": "cloak_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cloak/cards/07.webp"
+    },
+    {
+      "id": "cloak_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/cloak/cards/08.webp"
+    },
+    {
+      "id": "cloak_09",
+      "name": "Darkforce Channelling",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cloak/cards/09.webp",
+      "special": {
+        "text": "Entferne Cloak und einen Schergen an seinem Ort aus dem Spiel; dein Zug endet damit. Zu Beginn deines nächsten Zugs: Setze beide an einen beliebigen Ort ohne Bedrohung und füge dem Schergen 2 Schaden zu.",
+        "effects": [
+          {
+            "op": "darkforce_channelling"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cloak_10",
+      "name": "Darkforce Channelling",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cloak/cards/10.webp",
+      "special": {
+        "text": "Entferne Cloak und einen Schergen an seinem Ort aus dem Spiel; dein Zug endet damit. Zu Beginn deines nächsten Zugs: Setze beide an einen beliebigen Ort ohne Bedrohung und füge dem Schergen 2 Schaden zu.",
+        "effects": [
+          {
+            "op": "darkforce_channelling"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cloak_11",
+      "name": "Bond",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cloak/cards/11.webp",
+      "special": {
+        "text": "Ist Dagger an deinem Ort, darf sie Karten ziehen, bis sie 3 auf der Hand hat.",
+        "effects": [
+          {
+            "op": "bond",
+            "partner": "dagger",
+            "limit": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "cloak_12",
+      "name": "Darkforce Teleportation",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cloak/cards/12.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, kannst du dich mit einer Bewegung an jeden beliebigen Ort bewegen. Ist Dagger an deinem Ort, kann sie sich mit dir bewegen.",
+        "effects": [
+          {
+            "op": "teleport_moves",
+            "partner": "dagger"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -16,7 +16,7 @@ const MAX_STEPS := 4000
 ## Releases after the original roster, in the order they were added. A release's games
 ## play after all earlier ones, with the heroes and locations available at that point,
 ## so adding a release leaves every earlier digest as it was.
-const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class", "X-Force", "Phoenix Five", "Days of Future Past", "Fantastic Four"]
+const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class", "X-Force", "Phoenix Five", "Days of Future Past", "Fantastic Four", "X-Men Promos"]
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 ## Games of earlier releases were recorded before this set's locations existed; effects
 ## that offer every location in the database (e.g. the Pyramid exchange) must not see them.
@@ -156,8 +156,28 @@ func _play_all() -> PackedStringArray:
 			(buckets[release - 1] if release > 0 else lines).append(_play(db, 7000 + k * 13 + s, s == 1, label))
 		db.heroes = all_heroes
 		db.locations = all_locations
+	for r in range(1, RELEASES.size() + 1):
+		if not villains.any(func(id: String) -> bool: return _release(db.villains[id]) == r):
+			buckets[r - 1].append_array(_heroes_only(db, original, villains, rosters[r], pools[r], r))
 	for bucket: PackedStringArray in buckets:
 		lines.append_array(bucket)
+	return lines
+
+
+## A set without a villain of its own: its heroes, two at a time with one of the others, against
+## every villain of the earlier releases.
+func _heroes_only(db: ContentDB, original: Dictionary, villains: Array, roster: Array, pool: Array, release: int) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	var fresh := roster.filter(func(id: String) -> bool: return _release(db.heroes[id]) == release)
+	var known := roster.filter(func(id: String) -> bool: return id not in fresh)
+	for i in villains.size():
+		if _release(db.villains[villains[i]]) > release:
+			continue
+		db.scenario = original.duplicate(true)
+		db.scenario.villain = villains[i]
+		db.scenario.heroes = [fresh[i % fresh.size()], fresh[(i + 1) % fresh.size()], known[(i * 7) % known.size()]]
+		db.scenario.location_pool = pool.duplicate()
+		lines.append(_play(db, 9000 + i * 31, i % 2 == 1, "%s/%s" % [RELEASES[release - 1], villains[i]]))
 	return lines
 
 

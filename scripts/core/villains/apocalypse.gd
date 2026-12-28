@@ -170,7 +170,7 @@ func movement_target(_g: GameController, _card: MasterPlanCard) -> int:
 func ordered_bam(g: GameController) -> void:
 	var count := 0
 	for id in sequence:
-		if pawns.has(id):
+		if int(pawns.get(id, -1)) >= 0:
 			g._add_steps([_activate.bind(g, id)])
 			count += 1
 			if count == 2:
@@ -178,7 +178,8 @@ func ordered_bam(g: GameController) -> void:
 
 
 func _activate(g: GameController, id: String) -> void:
-	if not pawns.has(id):
+	# -1: out of play with a hero.
+	if int(pawns.get(id, -1)) < 0:
 		return
 	var t: ThreatCard = cards[id]
 	if VillainTurn.stunned(g,t):

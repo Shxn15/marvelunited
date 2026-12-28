@@ -146,6 +146,8 @@ func _heroes(g: GameController, unit: VillainCompanion) -> Array:
 
 
 func _approach(g: GameController, unit: VillainCompanion, hero: HeroState) -> void:
+	if hero.away:
+		return
 	if unit.location == hero.location:
 		if not challenge:
 			g.advance_plot(1)

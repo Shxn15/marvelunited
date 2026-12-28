@@ -1,0 +1,159 @@
+{
+  "id": "blink",
+  "name": "Blink",
+  "color": "#e0567e",
+  "model": "",
+  "texture": "",
+  "description": "Blink",
+  "aliases": [
+    "Clarice Ferguson"
+  ],
+  "teams": [
+    "X-Men"
+  ],
+  "mutant": true,
+  "expansion": "X-Men Promos",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "blink_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/blink/cards/01.webp"
+    },
+    {
+      "id": "blink_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/blink/cards/02.webp"
+    },
+    {
+      "id": "blink_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/blink/cards/03.webp"
+    },
+    {
+      "id": "blink_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/blink/cards/04.webp"
+    },
+    {
+      "id": "blink_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/blink/cards/05.webp"
+    },
+    {
+      "id": "blink_06",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/blink/cards/06.webp"
+    },
+    {
+      "id": "blink_07",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/blink/cards/07.webp"
+    },
+    {
+      "id": "blink_08",
+      "name": "Warp Portals",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/blink/cards/08.webp",
+      "special": {
+        "text": "Bewege dich zu einem beliebigen Ort. Danach darfst du beliebige Helden an deinen Ort bewegen.",
+        "effects": [
+          {
+            "op": "warp_portals"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blink_09",
+      "name": "Warp Portals",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/blink/cards/09.webp",
+      "special": {
+        "text": "Bewege dich zu einem beliebigen Ort. Danach darfst du beliebige Helden an deinen Ort bewegen.",
+        "effects": [
+          {
+            "op": "warp_portals"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blink_10",
+      "name": "Warp Portals",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/blink/cards/10.webp",
+      "special": {
+        "text": "Bewege dich zu einem beliebigen Ort. Danach darfst du beliebige Helden an deinen Ort bewegen.",
+        "effects": [
+          {
+            "op": "warp_portals"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blink_11",
+      "name": "Warp Portals",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/blink/cards/11.webp",
+      "special": {
+        "text": "Bewege dich zu einem beliebigen Ort. Danach darfst du beliebige Helden an deinen Ort bewegen.",
+        "effects": [
+          {
+            "op": "warp_portals"
+          }
+        ]
+      }
+    },
+    {
+      "id": "blink_12",
+      "name": "Warp Portals",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/blink/cards/12.webp",
+      "special": {
+        "text": "Bewege dich zu einem beliebigen Ort. Danach darfst du beliebige Helden an deinen Ort bewegen.",
+        "effects": [
+          {
+            "op": "warp_portals"
+          }
+        ]
+      }
+    }
+  ]
+}

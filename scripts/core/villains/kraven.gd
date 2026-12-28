@@ -2,7 +2,7 @@ extends VillainBehaviour
 
 
 func on_knock_out(g: GameController, _hero: HeroState) -> bool:
-	if g.heroes.all(func(h): return h.ko):
+	if g.heroes.all(func(h): return h.knocked_out()):
 		g._lose("Kraven hat alle Helden gleichzeitig K.O. geschlagen.")
 	else:
 		g.request_plan()

@@ -95,7 +95,7 @@ static func villain_summary(game: GameController) -> Dictionary:
 		if hero.eliminated:
 			overview += "\n%s · ausgeschieden" % hero.name
 			continue
-		overview += "\n%s · %s · Hand %d · Deck %d%s%s" % [hero.name, game.locations[hero.location].name, hero.hand.size(), hero.deck.size(), " · K.O." if hero.ko else "", " · geschützt" if hero.invulnerable else ""]
+		overview += "\n%s · %s · Hand %d · Deck %d%s%s" % [hero.name, game.locations[hero.location].name, hero.hand.size(), hero.deck.size(), " · K.O." if hero.knocked_out() else " · nicht im Spiel" if hero.away else "", " · geschützt" if hero.invulnerable else ""]
 		if hero.ko_tokens > 0:
 			overview += " · K.O.-Marker ×%d" % hero.ko_tokens
 		if hero.total_tokens() > 0:
@@ -141,9 +141,11 @@ static func location_text(game: GameController, i: int) -> String:
 		s += "[color=#ffcf52]Krisen  ×%d[/color]\n" % game.crisis_tokens[loc]
 		if game.villain.protected_by_location_crises:
 			s += "Erst alle Personen entfernen. Dann 1 Krise mit Angriff oder Heldentat entfernen.\n"
+	if loc.bombs > 0:
+		s += "[color=#ff7cc4]Zeitbombe%s · 1 Schaden für alles hier zu Beginn des nächsten Schurkenzugs[/color]\n" % (" ×%d" % loc.bombs if loc.bombs > 1 else "")
 	var here: PackedStringArray = []
 	for h in game.heroes:
-		if h.location == i and not h.eliminated:
+		if h.location == i and not h.eliminated and not h.away:
 			here.append(h.name)
 	if game.villain.in_play and game.villain.location == i:
 		here.append(game.villain.name)

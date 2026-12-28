@@ -287,7 +287,7 @@ func _refresh_turn() -> void:
 		if other.eliminated:
 			state = "    AUSGESCHIEDEN"
 		elif other.ko:
-			state = "    K.O."
+			state = "    K.O." if other.knocked_out() else "    NICHT IM SPIEL"
 		elif other.invulnerable:
 			state += "    GESCHÜTZT"
 		if game.chaos.seats != 0:

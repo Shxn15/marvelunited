@@ -1,6 +1,7 @@
 class_name BoardPlayback
 extends PlaybackActions
 const SixPlayback := preload("res://scripts/view/six_playback.gd")
+const TableExtras := preload("res://scripts/view/table_extras.gd")
 ## Cues after which damage no longer belongs to the last BAM! of the villain.
 const ENDS_BAM := ["reveal", "move", "effect", "six_move", "rider_move", "rider_enter", "sentinel_move", "chaos", "stone"]
 ## The table of a new match is still being laid out; the first turn waits for it.
@@ -258,6 +259,9 @@ func _show_cue(e: Dictionary) -> void:
 			else:
 				_show(e.title,null,e.message,true,"SONDERREGEL")
 				await _delay(_reading_time(e.message))
+				if e.has("blast") and not skipping:
+					ComicImpact.play(hud._root,board.camera,board.location_views[e.location].to_global(TableExtras.BOMB),ComicImpact.Kind.STRIKE,2.6,Color("#fdb813"))
+					await _pulse(e.location,0.5,Color("#ee1688"))
 		"six_move","six_bam","weak_spot","six_defeat":
 			await SixPlayback.play(self,e)
 		"move":

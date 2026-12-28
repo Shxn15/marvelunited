@@ -11,7 +11,7 @@ func setup(g: GameController, _threats: Array, _start: int) -> void:
 
 
 func on_knock_out(g: GameController, _hero: HeroState) -> bool:
-	if g.heroes.all(func(hero: HeroState) -> bool: return hero.ko):
+	if g.heroes.all(func(hero: HeroState) -> bool: return hero.knocked_out()):
 		g._lose("Alle Helden sind gleichzeitig K.O.")
 		return true
 	if not g.villain.in_play:

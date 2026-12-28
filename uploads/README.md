@@ -6,6 +6,7 @@ Alle neuen Kartenbilder und Porträts können direkt in diesen Ordner hochgelade
 
 - `Spider_Man_1.png` bis `Spider_Man_12.png`: Heldenkarten.
 - `Spider_Man_portrait.png` oder `Spider_Man_back.png`: Porträt/Kartenrückseite (bei eindeutiger Zuordnung).
+- `Cloak_12_starterhand.webp`: Der Zusatz `_starterhand` markiert eine garantierte Starthandkarte (`starting_hand` in den Daten).
 - PNG, WebP und JPEG sind möglich. Originaldateinamen können beibehalten werden, wenn Charakter und Kartennummer eindeutig erkennbar sind.
 - Bei Schurken bitte nach Möglichkeit Masterplan, Threat und Dashboard im Dateinamen unterscheiden.
 

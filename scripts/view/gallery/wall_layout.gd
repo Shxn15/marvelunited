@@ -50,6 +50,11 @@ static func _ring(count: int) -> Dictionary:
 		for column: int in best.across:
 			if column >= 2 and column < best.across - 2 if row == 0 else column < best.side or column >= best.across - best.side:
 				places.append(Vector2((column - (best.across - 1) * 0.5) * best.pitch.x * PictureWall.unit() / PictureWall.ROUND, row_at(row, best.rows, best.pitch.y)))
+	# What the last row lacks is missing on both sides next to the niche, not on one side alone.
+	var last := places.size() - int(best.side) * 2
+	var rest := count - last
+	if rest > 0:
+		places = places.slice(0, last + ceili(rest / 2.0)) + places.slice(places.size() - rest / 2)
 	best.places = places.slice(0, count)
 	best.dim = best.pitch - Vector2(8, 8)
 	return best

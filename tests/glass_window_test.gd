@@ -40,6 +40,15 @@ func _check_window() -> void:
 	var window := _window(0)
 	assert(window != null and window.visible and window.z_index == 55)
 	assert(window.size.x < 520.0 and window.size.y < 800.0)
+	# The first warning in a new window does not blow it up, and a bomb is named.
+	loc.bombs = 1
+	g.heroes[0].location = 0
+	var fresh := LocationGlass.new()
+	hud._root.add_child(fresh)
+	fresh.present(g, loc)
+	assert(fresh.warning.visible and fresh.size.y < 800.0 and "Zeitbombe" in _texts(fresh))
+	fresh.free()
+	loc.bombs = 0
 	var texts := _texts(window)
 	assert(loc.name.to_upper() in texts and loc.threat.name.to_upper() in texts and loc.threat.text in texts)
 	assert(("%d PLÄTZE FREI" % loc.free_slots() if loc.free_slots() != 1 else "1 PLATZ FREI") in texts)

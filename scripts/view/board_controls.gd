@@ -169,7 +169,7 @@ func _show_location(idx: int) -> void:
 	for lv in location_views:
 		lv.visible = idx == -1 or lv.index == idx
 	for hero in game.heroes:
-		hero_pucks[hero.index].visible = not hero.eliminated and (idx == -1 or hero.location == idx)
+		hero_pucks[hero.index].visible = not hero.eliminated and not hero.away and (idx == -1 or hero.location == idx)
 	villain_puck.visible = _villain_visible(idx)
 	for id in rider_pucks:
 		rider_pucks[id].visible = game.riders.pawns.has(id) and (idx == -1 or game.riders.pawns[id] == idx)

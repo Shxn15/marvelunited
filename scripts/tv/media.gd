@@ -4,7 +4,7 @@ extends RefCounted
 ## from the file itself where there is one, in a build out of the imported texture.
 
 const HUD := ["move_sticker", "attack_sticker", "heroic_sticker", "wild_sticker", "special_sticker", "life", "masterplan", "lock", "check"]
-const TOKENS := ["civilian", "thug", "doombot", "threat", "crisis", "bam", "journalist", "senator_kelly", "cerebro", "dna", "hunted"]
+const TOKENS := ["civilian", "thug", "doombot", "threat", "crisis", "bam", "journalist", "senator_kelly", "cerebro", "dna", "hunted", "bomb"]
 ## Pictures of the empty table of the menus and of a projector on it, in blue and in red.
 const STAGES := {"stage-blue": "res://assets/gui/phone/stage_blue.webp", "stage-red": "res://assets/gui/phone/stage_red.webp",
 	"foot-blue": "res://assets/gui/phone/foot_blue.webp", "foot-red": "res://assets/gui/phone/foot_red.webp"}

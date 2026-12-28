@@ -36,16 +36,27 @@ static func start(g: GameController) -> void:
 		g.turn_started.emit(h.id, h.name)
 	h.invulnerable = false
 	h.guards.clear()
-	h.specials_blanked = g.locations[h.location].has_passive("blank_specials_lasting")
+	h.specials_blanked = not h.away and g.locations[h.location].has_passive("blank_specials_lasting")
 	if h.specials_blanked:
 		g.log_msg("  %s · die Spezialeffekte von %s gelten bis zum nächsten Zug als leer." % [Passives.card_name(g, "blank_specials_lasting"), h.name])
-	h.specials_blanked_turn = g.locations[h.location].has_passive("blank_specials_turn")
+	h.specials_blanked_turn = not h.away and g.locations[h.location].has_passive("blank_specials_turn")
 	if h.specials_blanked_turn:
 		g.log_msg("  %s · alle Spezialeffekte von %s gelten in diesem Zug als leer." % [Passives.card_name(g, "blank_specials_turn"), h.name])
 	g.effect_location = -1
 	for hook: Callable in g.effects.hooks("turn_start"):
 		hook.call(g, h)
 	g.log_msg("[color=#%s][b]Zug von %s[/b][/color]" % [h.color.to_html(false), h.name])
+	var first: Array = []
+	for hook: Callable in g.effects.hooks("before_draw"):
+		first.append_array(hook.call(g, h))
+	if first.is_empty():
+		_open(g, h)
+	else:
+		g._add_steps(first + [_open.bind(g, h)])
+
+
+## The rest of the start of a turn: the threat at the hero's location, then the draw.
+static func _open(g: GameController, h: HeroState) -> void:
 	var tile: LocationState = g.locations[h.location]
 	if not h.ko and not g.solo_mode() and _starts_on_threat(tile) and g.villain.threats_before_draw:
 		g._add_steps([g._trigger_threat.bind(tile), g._after_ambush])
@@ -209,6 +220,8 @@ static func finish(g: GameController, played: bool) -> void:
 		hook.call(g, h, played)
 	h.specials_blanked_turn = false
 	# Wer seine letzte Karte gespielt hat, fuehrt den Zug komplett aus und ist dann K.O.
+	if played and h.away and h.hand.is_empty():
+		h.ko = false
 	if played and h.hand.is_empty() and not h.ko:
 		g._knock_out(h)
 	g.turn = {}

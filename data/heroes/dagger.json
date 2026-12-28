@@ -1,0 +1,158 @@
+{
+  "id": "dagger",
+  "name": "Dagger",
+  "color": "#f4c84a",
+  "model": "",
+  "texture": "",
+  "description": "Dagger",
+  "aliases": [
+    "Tandy Bowen"
+  ],
+  "teams": [
+    "Cloak & Dagger"
+  ],
+  "mutant": false,
+  "expansion": "X-Men Promos",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "dagger_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/dagger/cards/01.webp"
+    },
+    {
+      "id": "dagger_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/dagger/cards/02.webp"
+    },
+    {
+      "id": "dagger_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/dagger/cards/03.webp"
+    },
+    {
+      "id": "dagger_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/dagger/cards/04.webp"
+    },
+    {
+      "id": "dagger_05",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/dagger/cards/05.webp"
+    },
+    {
+      "id": "dagger_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/dagger/cards/06.webp"
+    },
+    {
+      "id": "dagger_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/dagger/cards/07.webp"
+    },
+    {
+      "id": "dagger_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/dagger/cards/08.webp"
+    },
+    {
+      "id": "dagger_09",
+      "name": "Lightforce Daggers",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/dagger/cards/09.webp",
+      "special": {
+        "text": "1 Angriff gegen bis zu 3 verschiedene Ziele an deinem Ort.",
+        "effects": [
+          {
+            "op": "lightforce_daggers",
+            "targets": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "dagger_10",
+      "name": "Lightforce Generation",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/dagger/cards/10.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt: Beginnst du deinen Zug mit 2 oder mehr Handkarten (vor dem Ziehen), darfst du sofort eine kostenlose Heldentat an deinem Ort ausführen.",
+        "effects": [
+          {
+            "op": "lightforce_generation",
+            "hand": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "dagger_11",
+      "name": "Lightforce Purge",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/dagger/cards/11.webp",
+      "special": {
+        "text": "Verwandle bis zu 2 Handlanger an deinem Ort in Zivilisten. Rette sie dann.",
+        "effects": [
+          {
+            "op": "lightforce_purge",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "dagger_12",
+      "name": "Bond",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/dagger/cards/12.webp",
+      "special": {
+        "text": "Ist Cloak an deinem Ort, darf er Karten ziehen, bis er 3 auf der Hand hat.",
+        "effects": [
+          {
+            "op": "bond",
+            "partner": "cloak",
+            "limit": 3
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -37,7 +37,7 @@ static func previous_hero_entry(storyline: Array, before_index: int) -> Dictiona
 static func heroes_at(heroes: Array, loc_index: int) -> Array:
 	var r: Array = []
 	for h in heroes:
-		if h.location == loc_index:
+		if h.location == loc_index and not h.away:
 			r.append(h)
 	return r
 

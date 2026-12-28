@@ -7,6 +7,8 @@ extends RefCounted
 static func register_into(library: EffectLibrary) -> void:
 	library.register("extended_reach", ongoing, true)
 	library.register("teamwork", _teamwork)
+	library.register("bond", _bond)
+	library.register_blocker("bond", _bond_blocked)
 	library.register("plan_resistance", _resist, true)
 	library.register("unpredictable", _random_next)
 	library.register("energy_projection", _energy)
@@ -22,6 +24,29 @@ static func register_into(library: EffectLibrary) -> void:
 
 static func ongoing(g: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	g.log_msg("  %s · Der Effekt gilt, solange die Karte offen ausliegt." % ctx.hero.name)
+
+
+## Bond: the partner the card names draws up to `limit` cards, if they stand together.
+static func _bond(g: GameController, p: Dictionary, ctx: Dictionary) -> void:
+	var partner := _partner(g, p, ctx.hero)
+	if partner != null:
+		_draw_to_hand_size(g, {"limit":p.limit, "title":"Bond"}, {"hero":partner})
+
+
+static func _partner(g: GameController, p: Dictionary, hero: HeroState) -> HeroState:
+	for other: HeroState in g.heroes_at(hero.location):
+		if other.id == p.partner and not other.ko and not other.eliminated:
+			return other
+	return null
+
+
+static func _bond_blocked(g: GameController, p: Dictionary, hero: HeroState) -> String:
+	var partner := _partner(g, p, hero)
+	if partner == null:
+		return "%s ist nicht an deinem Ort." % g.db.heroes[p.partner].name
+	if partner.deck.is_empty() or partner.hand.size() >= int(p.limit):
+		return "%s kann keine Karte ziehen." % partner.name
+	return ""
 
 
 static func _teamwork(g: GameController, p: Dictionary, _ctx: Dictionary) -> void:

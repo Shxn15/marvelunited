@@ -27,6 +27,7 @@ const PLAN_OPS := ["book_vishanti", "eye_agamotto", "orb_agamotto", "quantum_mag
 
 var _ops: Dictionary = {}
 var _on_play: Dictionary = {}
+var _blockers: Dictionary = {}
 var _guards: Dictionary = {}
 var _hooks: Dictionary = {}
 var _actions := {}
@@ -67,6 +68,17 @@ func register(op: String, fn: Callable, on_play := false) -> void:
 		_on_play[op] = true
 
 
+## Why a hero cannot use the special `op` now: fn(game, effect, hero) -> String, empty when nothing
+## stands in the way. (HeroEffects.unavailable_reason knows the older ones itself.)
+func register_blocker(op: String, fn: Callable) -> void:
+	_blockers[op] = fn
+
+
+func blocked_reason(game: GameController, effect: Dictionary, hero: HeroState) -> String:
+	var op := str(effect.get("op", ""))
+	return str(_blockers[op].call(game, effect, hero)) if _blockers.has(op) else ""
+
+
 func plays_on_reveal(op: String) -> bool:
 	return _on_play.has(op)
 
@@ -92,9 +104,11 @@ func guards(stage: String) -> Array:
 
 ## Hero hooks at fixed moments of a hero turn (HeroTurn), in registration order:
 ##   "turn_start"  fn(game, hero)
+##   "before_draw" fn(game, hero) -> Array   steps to resolve between the start and the draw
 ##   "card_played" fn(game, hero, card)      after the play is logged, before on-play effects
 ##   "turn_end"    fn(game, hero, played)    before the last-card K.O. check
 ##   "hero_moved"  fn(game, hero, origin, destination)  after any hero move
+##   "villain_turn_start" fn(game) -> Array   steps to resolve before the plan of a regular villain turn
 ##   "villain_turn_end" fn(game)              after a regular villain turn and its extra plans
 ##   "plan_skipped" fn(game)                  a master plan was played face down without effect
 func register_hook(event: String, fn: Callable) -> void:

@@ -2,13 +2,29 @@
 
 [MU Studio · Windows-Einrichtung und Live-Test](docs/live-test.md)
 
-Wählt zwei bis vier der 98 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Gesicht** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 103 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Gesicht** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Galerie](docs/galerie.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
 Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
 
 **[TV-Modus: Handys als Controller](docs/tv-modus.md)** · Im Hauptmenü oder im Pause-Menü (Zahnrad oder Esc) den TV-Modus öffnen und den Code mit dem Handy scannen, bis zu vier Handys gleichzeitig. Antippen schaut, hochziehen tut es, gedrückt halten liest vor. Zum Bewegen und Angreifen die Taste halten und zum Ziel schieben; der Fernseher zeigt mit.
+
+## X-Men Promos (Season 2)
+
+| Held | Garantierte Starthandkarte |
+| --- | --- |
+| Blink | – |
+| Boom-Boom | – |
+| Captain Britain | – |
+| Cloak | Darkforce Teleportation |
+| Dagger | Lightforce Generation |
+
+**Boom-Boom** legt mit *Time Bomb* einen Bombenmarker an ihren Ort oder einen Nachbarort. Er liegt links auf der Ortskarte. Zu Beginn des nächsten Schurkenzugs, noch vor dem Masterplan, erleidet alles andere dort 1 Schaden: Helden, Handlanger, Schergen und der Schurke, falls er verwundbar ist. Zivilisten werden abgelegt, nicht gerettet. Die Gefahrenanzeige warnt vorher.
+
+**Cloak** nimmt mit *Darkforce Channelling* einen Schergen an seinem Ort mit aus dem Spiel. Damit endet sein Zug, der Ort ist frei, und nichts betrifft die beiden, bis Cloak wieder dran ist. Dann kehren sie vor dem Ziehen an einen Ort ohne Bedrohung zurück und der Scherge erleidet 2 Schaden. Liegt überall eine Bedrohung, kommt Cloak allein zurück und der Scherge bei nächster Gelegenheit.
+
+**Cloak und Dagger** ergänzen sich: Mit *Bond* zieht der andere am selben Ort bis auf 3 Handkarten nach, und bei *Darkforce Teleportation* kann Dagger mitkommen.
 
 ## Fantastic Four (Season 2)
 

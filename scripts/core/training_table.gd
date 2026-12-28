@@ -59,6 +59,7 @@ static func set_hand(g: GameController, h: HeroState, ids: Array) -> void:
 			h.hand.append(card)
 	if h.hand.size() > 0 and h.ko:
 		h.ko = false
+		h.away = false
 	g.log_msg("[color=#9edbff]Training: Hand von %s · %d Karten.[/color]" % [h.name, h.hand.size()])
 
 
@@ -72,6 +73,7 @@ static func set_location(g: GameController, index: int, id: String) -> void:
 	fresh.threat = old.threat
 	fresh.hidden_threat = old.hidden_threat
 	fresh.plan_number = old.plan_number
+	fresh.bombs = old.bombs
 	fresh.blocked_slots = old.blocked_slots
 	fresh.end_blocked = old.end_blocked
 	fresh.occupied = old.occupied
@@ -137,7 +139,7 @@ static func snapshot(g: GameController) -> Dictionary:
 	var heroes: Array = []
 	for h in g.heroes:
 		heroes.append({"location": h.location, "hand": h.hand.map(func(c: HeroCard) -> String: return c.id),
-			"tokens": h.tokens.duplicate(), "ko": h.ko})
+			"tokens": h.tokens.duplicate(), "ko": h.knocked_out()})
 	var missions: Array = []
 	for m in g.missions:
 		missions.append({"id": m.id, "progress": m.progress})

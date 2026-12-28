@@ -1,0 +1,160 @@
+{
+  "id": "boom_boom",
+  "name": "Boom-Boom",
+  "color": "#ee3f93",
+  "model": "",
+  "texture": "",
+  "description": "Boom-Boom",
+  "aliases": [
+    "Tabitha Smith",
+    "Boom Boom",
+    "Meltdown"
+  ],
+  "teams": [
+    "X-Force"
+  ],
+  "mutant": true,
+  "expansion": "X-Men Promos",
+  "season": "Season 2",
+  "deck": [
+    {
+      "id": "boom_boom_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/01.webp"
+    },
+    {
+      "id": "boom_boom_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/02.webp"
+    },
+    {
+      "id": "boom_boom_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/03.webp"
+    },
+    {
+      "id": "boom_boom_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/04.webp"
+    },
+    {
+      "id": "boom_boom_05",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/05.webp"
+    },
+    {
+      "id": "boom_boom_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/06.webp"
+    },
+    {
+      "id": "boom_boom_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/07.webp"
+    },
+    {
+      "id": "boom_boom_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/08.webp"
+    },
+    {
+      "id": "boom_boom_09",
+      "name": "Meltdown",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/09.webp",
+      "special": {
+        "text": "2 Angriffe gegen ein einzelnes Ziel an einem Nachbarort.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "single": true,
+            "title": "Meltdown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "boom_boom_10",
+      "name": "Meltdown",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/10.webp",
+      "special": {
+        "text": "2 Angriffe gegen ein einzelnes Ziel an einem Nachbarort.",
+        "effects": [
+          {
+            "op": "remote_attack",
+            "amount": 2,
+            "single": true,
+            "title": "Meltdown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "boom_boom_11",
+      "name": "Time Bomb",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/11.webp",
+      "special": {
+        "text": "Lege einen Bombenmarker an deinen Ort oder einen Nachbarort. Zu Beginn des nächsten Schurkenzugs: Entferne den Marker, alles andere an dem Ort erleidet 1 Schaden und alle Zivilisten dort werden abgelegt.",
+        "effects": [
+          {
+            "op": "time_bomb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "boom_boom_12",
+      "name": "Time Bomb",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/boom_boom/cards/12.webp",
+      "special": {
+        "text": "Lege einen Bombenmarker an deinen Ort oder einen Nachbarort. Zu Beginn des nächsten Schurkenzugs: Entferne den Marker, alles andere an dem Ort erleidet 1 Schaden und alle Zivilisten dort werden abgelegt.",
+        "effects": [
+          {
+            "op": "time_bomb"
+          }
+        ]
+      }
+    }
+  ]
+}

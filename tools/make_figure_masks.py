@@ -36,7 +36,10 @@ HEADS = EDGES.with_name("figure_heads.json")
 # Hair, capes and weapons beside the head: left and right side of the head itself.
 HEAD_SIDES = {
     "mister_sinister": (0.22, 0.85), "mister_sinister_hero": (0.22, 0.85), "punisher": (0.22, 0.88),
-    "spider_woman": (0.12, 0.84), "spider_man_2099": (0.0, 0.66), "storm": (0.06, 0.82)}
+    "spider_woman": (0.12, 0.84), "spider_man_2099": (0.0, 0.66), "storm": (0.06, 0.82),
+    "boom_boom": (0.20, 0.95)}
+# Something held higher than the head: where the head itself begins.
+HEAD_TOP = {"boom_boom": 0.125}
 # Loose pieces smaller than this part of the picture are leftovers of the background.
 CRUMB = 0.004
 # Portraits whose backdrop has a colour of its own: what is left of it goes by colour.
@@ -54,6 +57,14 @@ DOT_WIDTH = 700
 DOT_GRIDS = (((11, 4), (-4, 11)), ((7, 2), (-2, 7)), ((13, 4), (-4, 13)))
 # Their own dress looks like dots.
 NO_DOTS = {"mystique", "mystique_hero"}
+# Drawn by hand, in thousandths of the picture: a black costume before a dark backdrop, and
+# corners of the backdrop that go for a part of the figure.
+BODY = {"cloak": [[(257, 658), (292, 710), (285, 784), (264, 852), (254, 896), (271, 930), (342, 1000), (742, 1000), (799, 930), (806, 881), (792, 784), (777, 754), (767, 686), (799, 646), (571, 627)]]}
+GAPS = {
+    "dagger": [[(163, 596), (214, 586), (246, 616), (276, 680), (276, 698), (154, 696), (177, 680), (184, 641)],
+        [(0, 567), (39, 580), (57, 641), (114, 693), (179, 693), (279, 695), (200, 738), (177, 799), (197, 848), (190, 907), (211, 937), (214, 1000), (0, 1000)],
+        [(286, 971), (369, 922), (407, 873), (374, 1000), (286, 1000)]],
+    "captain_britain": [[(81, 840), (107, 692), (150, 692), (179, 751), (221, 791), (214, 840), (121, 879), (69, 1000), (0, 1000), (0, 929), (36, 921), (71, 882)]]}
 # Tight pictures cut from dashboards: they stay whole and fill the frame (HoloStand).
 WHOLE = {"stryfe", "sinister_six", "scarlet_witch_quicksilver__quicksilver", "scarlet_witch_quicksilver__scarlet_witch"}
 
@@ -132,7 +143,7 @@ def head(name: str, mask: np.ndarray) -> list[float]:
     steps = np.flatnonzero(np.diff(full.astype(int)))
     left, right = max(zip(steps[::2], steps[1::2]), key=lambda run: run[1] - run[0])
     sides = HEAD_SIDES.get(name, (left / solid.shape[1], right / solid.shape[1]))
-    return [round(float(v), 3) for v in (*sides, top / solid.shape[0])]
+    return [round(float(v), 3) for v in (*sides, HEAD_TOP.get(name, top / solid.shape[0]))]
 
 
 def cut(name: str, picture: Image.Image, session) -> Image.Image:
@@ -144,6 +155,10 @@ def cut(name: str, picture: Image.Image, session) -> Image.Image:
             solid = without_backdrop(picture, solid)
         if name not in NO_DOTS:
             solid &= ~dotted(picture, solid)
+    for shapes, inside in ((BODY, 1), (GAPS, 0)):
+        for shape in shapes.get(name, []):
+            points = np.array(shape) * np.array([picture.width, picture.height]) / 1000.0
+            solid = cv2.fillPoly(solid.astype(np.uint8), [points.round().astype(np.int32)], inside) > 0
     for fill in (True, False):
         shape = solid if fill else ~solid
         parts, count = ndimage.label(shape)

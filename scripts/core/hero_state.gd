@@ -19,6 +19,10 @@ var location := 0
 var ko := false
 var ko_tokens := 0
 var eliminated := false
+## Out of play until his next turn, together with the henchman `away_with`. `ko` is set along with
+## it, so that every rule passes him over; knocked_out() tells the two apart.
+var away := false
+var away_with: ThreatCard = null
 var invulnerable := false
 var random_next := false
 ## Lasting effects from specials until this hero's next turn (EffectLibrary guards),
@@ -72,6 +76,11 @@ func starting_hand_on_top() -> void:
 	if first.is_empty():
 		return
 	deck.cards = first + deck.cards.filter(func(c: HeroCard) -> bool: return not c.starting_hand)
+
+
+## Really knocked out, not just out of play (`away`).
+func knocked_out() -> bool:
+	return ko and (not away or hand.is_empty())
 
 
 func has_guard(id: String) -> bool:

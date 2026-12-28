@@ -45,6 +45,11 @@ static func move_targets(g: GameController) -> Dictionary:
 				var cost := 2 if g.locations[origin].has_passive("entangling_trap") else 1
 				if cost <= budget:
 					targets[loc.index] = mini(cost, int(targets.get(loc.index, cost)))
+	if not g.ongoing(g.active_hero(), "teleport_moves").is_empty():
+		var cost := 2 if g.locations[g.active_hero().location].has_passive("entangling_trap") else 1
+		for loc: LocationState in g.locations:
+			if cost <= budget and loc.index not in [g.active_hero().location, blocked]:
+				targets[loc.index] = cost
 	# Entry and passenger effects resolve after each individual move.
 	if g.turn.get("speed_rescue", false) or g.turn.get("speed_fight", false) or g.turn.get("speed_passengers", false) or g.turn.get("radar_sense", false):
 		for i in targets.keys():
