@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(file:///home/user/marvelunited/assets/fonts/BarlowCondensed-Bold.ttf)}
+@font-face{font-family:O;src:url(file:///home/user/marvelunited/assets/fonts/OpenSans-Semibold.ttf)}
+*{box-sizing:border-box;margin:0}body{background:#04101f;color:#f4f8ff;font-family:B}
+.p{position:relative;width:1600px;height:900px;overflow:hidden;background-size:cover}
+.a{position:absolute}.t{font-style:italic;text-transform:uppercase;letter-spacing:.2px;text-shadow:0 2px 6px #000a}
+.g{position:absolute;background:linear-gradient(180deg,#0b1f38ee,#061224f2);border:1.5px solid #4fb4e688;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.red{border-color:#ff6a5e99;background:linear-gradient(180deg,#38101aee,#1c0810f4)}
+.disc{position:absolute;height:44px;border-radius:50%;background:radial-gradient(#dff6ff 0,#5cc6ff 32%,#0f3b66 60%,#12283f 74%,#6f8aa5 76%,#1b2c40 100%);box-shadow:0 0 34px #35a8ff99}
+.fig{position:absolute;filter:drop-shadow(0 0 3px #a9ddff) drop-shadow(0 0 16px #2e9bffaa)}
+.k{border-radius:9px;box-shadow:0 8px 20px #000a}
+.on{outline:4px solid #ffcf4d;box-shadow:0 0 26px #ffb92baa,0 8px 20px #000a}
+.go{position:absolute;background:linear-gradient(100deg,#ffd23b,#f7a915);color:#1a1206;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);display:flex;align-items:center;justify-content:center;font-style:italic}
+.s{font-family:O;text-shadow:0 1px 4px #000c}
+.back{position:absolute;left:28px;top:26px;width:50px;height:50px;border:1.5px solid #5fb7e6;background:#0d2745;display:flex;align-items:center;justify-content:center;font-size:30px;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+</style><body><script>
+const G='file:///home/user/marvelunited/assets/',H=n=>`${G}heroes/${n}/cards/`,q=(x,y,w,h,s,c='',e='')=>`<div class="a ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${e}">${s}</div>`
+const T=(x,y,z,s,c='#f4f8ff',e='')=>`<div class="a t" style="left:${x}px;top:${y}px;font-size:${z}px;color:${c};white-space:nowrap;${e}">${s}</div>`
+const S=(x,y,w,z,s,c='#cfe0f2',e='')=>`<div class="a s" style="left:${x}px;top:${y}px;width:${w}px;font-size:${z}px;line-height:1.4;color:${c};${e}">${s}</div>`
+const I=(x,y,w,s,c='',e='')=>`<img class="a ${c}" src="${s}" style="left:${x}px;top:${y}px;width:${w}px;${e}">`
+const fig=(n,x,y,w)=>`<div class="disc" style="left:${x+w*.08}px;top:${y+w*1.40}px;width:${w*.84}px;height:${w*.17}px"></div>`+I(x,y,w,n+'.png','fig')
+const page=(id,bg,s)=>`<div class="p" id="${id}" style="background-image:url(${bg})">${s}</div>`
+const pip=(x,y,on)=>q(x,y,34,24,'','',`background:${on?'#ffcf4d':'#2a4058'};clip-path:polygon(24% 0,100% 0,76% 100%,0 100%);`)
+const card=(n,x,y,w,on,e='')=>I(x,y,w,'cards/'+n+'.png',(on?'on ':'')+'k',e)
+const strip=q(0,728,1600,172,'','',`background:url(team_ui.png) 0 -728px`)
+let o=''
+// 1 team
+const sup=[['symbiote_spider_man','SYMBIOTE',[9,10,11],2],['spider_man_noir','NOIR',[7,9,12],3],['peni_parker','PENI PARKER',[6,9,11],3],['spider_punk','SPIDER-PUNK',[9,11,12],3]]
+o+=page('k1','bg_team.png',`<div class="back">‹</div>`+T(100,24,46,'COMMANDER')+T(330,42,22,'EIN HELD, VIER HELFER','#ffcf4d')
+ +fig('scarlet_spider',40,170,330)+T(120,672,34,'SCARLET SPIDER')
+ +sup.map(([n,t,c,k],i)=>{const x=430+i*182;return fig(n,x,300,150)+T(x+75,538,22,t,'#f4f8ff','transform:translateX(-50%)')+c.slice(0,3).map((j,m)=>m<k?I(x-6+m*54,572,50,H(n)+String(j).padStart(2,'0')+'.webp','k','border-radius:4px;height:70px'):q(x-6+m*54,572,50,70,'','',`border:2px dashed #7fc4ef88;border-radius:4px`)).join('')+T(x+75,652,18,k+'/3 KARTEN',k<3?'#ffcf4d':'#8dffce','transform:translateX(-50%)')}).join('')
+ +T(1220,560,58,'MORLUN')+T(1222,628,22,'WIE GEGEN 2 HELDEN','#ff9a92')+strip)
+// 2 pick 3
+o+=page('k2','bg_team.png',q(0,0,1600,900,'','',`background:#030b18aa`)+`<div class="back">‹</div>`+T(100,24,46,'SYMBIOTE SPIDER-MAN HILFT')+T(610,42,22,'WÄHLE 3 KARTEN MIT SPEZIALEFFEKT','#ffcf4d')
+ +fig('symbiote_spider_man',60,190,340)
+ +[[9,1],[10,1],[11,0],[12,0]].map(([j,on],i)=>I(500+i*262,190,238,H('symbiote_spider_man')+String(j).padStart(2,'0')+'.webp',(on?'on ':'')+'k',(j>11?'filter:grayscale(.9) brightness(.45);':'')+'border-radius:12px')).join('')
+ +T(1286+119,150,22,'STARTHAND','#ffb3ac','transform:translateX(-50%)')
+ +S(500,560,1040,19,'Starthandkarten dürfen nicht mit. Aus den 12 Karten eurer 4 Helfer wird ein eigener Stapel.')
+ +`<div class="g" style="left:500px;top:650px;width:760px;height:150px">`+T(26,18,24,'DEIN HELFERSTAPEL')+Array.from({length:12},(_,i)=>q(26+i*59,62,52,70,'','',i<11?`background:linear-gradient(160deg,#2f86c8,#123a63);border:1.5px solid #8fd9f7;border-radius:5px`:`border:2px dashed #ffcf4d;border-radius:5px`)).join('')+`</div>`
+ +`<div class="go" style="left:1290px;top:690px;width:270px;height:84px;font-size:36px">FERTIG</div>`)
+// 3 plans
+const plans=['calling_for_help','no_time_for_thugs','saving_a_friend','high_mobility','let_the_villain_talk','heroic_leaning','better_preparation','mutual_support','change_of_plan','power_restoration','quick_reactions','well_armed']
+o+=page('k3','bg_team.png',q(0,0,1600,900,'','',`background:#030b18bb`)+`<div class="back">‹</div>`+T(100,24,46,'KAMPFPLÄNE')
+ +`<div class="g" style="left:372px;top:26px;width:360px;height:56px">`+T(22,12,25,'2 VON 2 PUNKTEN')+pip(248,16,1)+pip(288,16,1)+`</div>`
+ +plans.map((n,i)=>{const on=n=='heroic_leaning'||n=='quick_reactions',two=i<5;return card(n,44+(i%4)*284,112+Math.floor(i/4)*192,268,on,two?'filter:brightness(.45)':'')}).join('')
+ +`<div class="g" style="left:1196px;top:112px;width:364px;height:560px">`+T(26,22,40,'QUICK REACTIONS')+T(26,70,22,'1 PUNKT','#ffcf4d')+S(26,116,312,19,'Spielst du eine Helferkarte ohne Bewegung am unteren Rand, bekommst du <b>1 Bewegung</b> dazu.')
+ +T(26,300,24,'SO GEHT ES')+S(26,338,312,17,'Du hast 2 Punkte. Blaue Karten kosten 2, gelbe 1. Weniger Punkte machen es schwerer. Die Karten gelten die ganze Partie.')+`</div>`
+ +`<div class="go" style="left:1196px;top:716px;width:364px;height:100px;font-size:52px">SPIELEN »</div>`
+ +S(44,716,1100,18,'Dunkel ist, was gerade nicht mehr in deine 2 Punkte passt. Ein Klick auf eine gewählte Karte legt sie zurück.'))
+// 4 table commander
+o+=page('k4','table_c.png',`<div class="a k" style="left:1494px;top:790px;width:84px;height:94px;transform:rotate(6deg);overflow:hidden;border:2px solid #8fd9f7;border-radius:6px;background:#123a63">`+['symbiote_spider_man','spider_man_noir','peni_parker','spider_punk'].map((n,i)=>I((i%2)*41,Math.floor(i/2)*46,40,G+'heroes/'+n+'/portrait.webp','','height:45px;object-fit:cover;object-position:top')).join('')+`</div>`+q(1550,866,34,22,'','','background:#0a1626')+T(1558,862,20,'10')
+ +`<div class="g" style="left:1262px;top:300px;width:322px;height:300px">`+T(20,14,27,'HELFER')+T(120,20,18,'STATT ZU ZIEHEN','#ffcf4d')+I(22,58,132,H('spider_punk')+'12.webp','k on')+I(168,58,132,H('peni_parker')+'09.webp','k')+S(20,254,290,14,'Noch 10 im Stapel')+`</div>`
+ +`<div class="g" style="left:14px;top:176px;width:250px;height:212px">`+T(18,12,24,'KAMPFPLÄNE')+card('heroic_leaning',18,48,104)+card('quick_reactions',130,48,104)+S(18,126,216,14,'Passt ein Plan zur Helferkarte, leuchtet er auf und gibt dir sein Symbol.')+`</div>`)
+// 5 villain setup
+const sv=[['caught_alone',1],['flexible_plans',1],['sabotage',0],['now_you_see_me',1]]
+o+=page('k5','bg_team.png',q(0,0,1600,900,'','',`background:linear-gradient(90deg,#03183088,#2a050ccc 60%)`)+`<div class="back">‹</div>`+T(100,24,46,'SUPER VILLAIN')+T(385,42,22,'EINER VON EUCH SPIELT DEN SCHURKEN','#ff9a92')
+ +['silk','spider_man_noir','spider_punk'].map((n,i)=>fig(n,40+i*200,190,190)+T(135+i*200,510,24,['ANNA','BEN','CEM'][i],'#f4f8ff','transform:translateX(-50%)')).join('')
+ +`<div class="g" style="left:40px;top:566px;width:600px;height:212px">`+T(22,14,24,'STARTHILFE DER HELDEN')+T(22,48,18,'VERTEILT DIE MARKER, JEDER BEKOMMT 1 HELDENKARTE','#8fd9f7')
+ +['heroic','attack','move','wild'].map((n,i)=>I(26+i*68,84,58,G+'textures/actions/'+n+'.svg')).join('')+['to_the_rescue','shake_it_off','crowd_control','get_ready'].map((n,i)=>card(n,318+i*68,82,82,0,`transform:rotate(${i*4-6}deg)`)).join('')+`</div>`
+ +`<div class="g red" style="left:690px;top:120px;width:870px;height:560px">`+T(28,18,36,'DEINE SCHURKENKARTEN')+T(376,32,22,'BEHALTE 3 VON 4','#ffcf4d')+sv.map(([n,on],i)=>card(n,30+i*206,86,190,on,on?'':'filter:brightness(.42)')).join('')
+ +S(30,376,810,19,'Pro Zug darfst du 1 davon ausspielen, wenn ihr Auslöser passt. Danach ist sie weg.')
+ +T(30,428,24,'STARTORT')+S(30,462,560,17,'Wo du beginnst, bestimmen die Helden.')+`</div>`
+ +T(1330,24,46,'DAVID','#ffb3ac')+I(1488,14,70,'morlun.png')
+ +`<div class="go" style="left:1196px;top:716px;width:364px;height:100px;font-size:52px">SPIELEN »</div>`)
+// 6 table and phone
+o+=page('k6','table.png',q(0,0,1600,900,'','',`background:#02060fcc`)
+ +`<div class="a" style="left:40px;top:70px;width:900px;height:506px;border:10px solid #10151d;border-radius:12px;box-shadow:0 20px 60px #000;overflow:hidden"><img src="table.png" style="width:880px"><div class="a" style="left:250px;top:392px;width:400px;height:110px;background:#050d1a00"></div></div>`
+ +T(40,18,30,'DER FERNSEHER ZEIGT NUR DIE RÜCKSEITEN')
+ +`<div class="a" style="left:560px;top:330px;width:1000px;height:462px;border:14px solid #0a0d13;border-radius:54px;box-shadow:0 30px 80px #000;overflow:hidden;background:linear-gradient(180deg,#2a0c14,#0d0509)">`
+ +T(34,16,30,'MORLUN IST DRAN')+T(270,24,19,'SPIELE 1 VON 2 MASTERPLÄNEN','#ffcf4d')
+ +I(34,70,214,G+'textures/morlun/3.webp','k on')+I(268,70,214,G+'textures/morlun/7.webp','k')
+ +`<div class="a" style="left:510px;top:66px;width:2px;height:330px;background:#ff6a5e66"></div>`+T(534,16,24,'DAZU? HÖCHSTENS 1','#ffb3ac')
+ +card('caught_alone',534,70,132,0)+card('flexible_plans',678,70,132,1)+card('now_you_see_me',822,70,132,0,'filter:brightness(.4)')
+ +S(534,268,410,15,'<b>Flexible Plans</b> · Ziehe 0 bis 6 Orte weit, egal was auf dem Masterplan steht.')
+ +`<div class="go" style="left:700px;top:344px;width:246px;height:62px;font-size:30px">AUSSPIELEN</div>`+T(34,392,18,'NOCH 8 IM STAPEL','#ff9a92')+`</div>`
+ +S(40,620,480,21,'Auf dem Handy des Schurken liegen seine Karten geheim.<br><br>Ohne Handy fragt das Spiel am PC kurz „Wegschauen!“, bevor es sie zeigt.')
+ +T(1080,286,30,'DAS HANDY DES SCHURKEN'))
+document.body.innerHTML=o
+</script>

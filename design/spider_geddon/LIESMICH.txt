@@ -1,0 +1,9 @@
+Spider-Geddon: Fotos der Karten und Marker sowie Konzepte für die zwei neuen Spielarten.
+Noch nicht eingebaut; erst nach der Freigabe durch den Projektinhaber.
+
+commander_konzept.jpg       Commander (allein): Held und 4 Helfer, 3 Karten je Helfer, Kampfpläne, Tisch
+super_villain_konzept.jpg   Super Villain: ein Spieler führt den Schurken, mit dem Handy als geheimer Hand
+konzept.html                Aufbau der Entwürfe (die Hintergründe waren Bilder aus dem Spiel und liegen nicht bei)
+karten/                     die 12 Kampfpläne, 12 Schurkenkarten und 8 Heldenkarten, aus den Fotos geschnitten
+
+Silk, Scarlet Spider und Mystique haben nur 2 passende Karten und können deshalb keine Helfer sein.
