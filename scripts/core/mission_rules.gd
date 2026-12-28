@@ -56,6 +56,8 @@ static func _record_rescue_civilian(g: GameController, loc_index: int, slot: int
 static func contribute_threat(g: GameController, loc: LocationState, symbol: String, field := -1) -> bool:
 	if g.villain.behaviour.protects_threats(g) or not loc.has_active_threat() or not loc.threat.needs(symbol) or (loc.threat.henchman and not g.can_hit_henchman(loc)):
 		return false
+	if loc.threat.henchman and symbol == Sym.ATTACK:
+		HeroEffects.note_hit(g, "henchman/" + loc.threat.id)
 	var tough: bool = g.villain.behaviour.henchmen_ignore_first_damage(g) or loc.threat.passives.has("ignores_first_hit")
 	if loc.threat.henchman and symbol == Sym.ATTACK and tough and not g.villain.resolving:
 		var shielded: Array = g.turn.get("henchmen_shielded", [])
@@ -97,6 +99,7 @@ static func _threat_cleared(g: GameController, loc: LocationState) -> void:
 static func damage_villain(g: GameController, amount: int) -> void:
 	if amount <= 0 or g.villain.behaviour.blocks_damage(g) or not VillainPlan.can_take_damage(true, g.villain, g.locations, g.crisis_tokens):
 		return
+	HeroEffects.note_hit(g, "villain")
 	var tile: LocationState = g.locations[g.villain.location]
 	if tile.has_passive("decoys") and not g.turn.get("precision_shot", false):
 		amount -= 1

@@ -1,0 +1,370 @@
+{
+  "id": "superior_spider_man",
+  "name": "Superior Spider-Man",
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "color": "#d8352c",
+  "dashboard": "res://assets/textures/superior_spider_man/dashboard.webp",
+  "dashboard_back": "res://assets/textures/superior_spider_man/dashboard_back.webp",
+  "back": "res://assets/textures/superior_spider_man/back.webp",
+  "description": "Was er rettet, besiegt oder was beim Überlauf keinen Platz hat, kommt auf seine 3 Missionen. Sind 2 davon voll, verliert ihr. Ein K.O. bringt ihm 1 Bedrohungsmarker statt eines BAM!. 1 Heldentat oder 1 Angriff entfernt einen Spider-Bot an eurem Ort.",
+  "setup_text": "Je 1 Spider-Bot kommt an die beiden Orte 2 Schritte neben seinem Startort.",
+  "hero_ids": [
+    "superior_spider_man_hero"
+  ],
+  "ko_text": "Ein K.O. bringt ihm 1 Bedrohungsmarker auf seine Mission.",
+  "health": {
+    "2": 4,
+    "3": 5,
+    "4": 6
+  },
+  "bam": {
+    "text": "1 Held an seinem Ort erleidet 2 Schaden, je 1 Held an jedem Nachbarort 1. An Orten mit Spider-Bot rettet er 1 Zivilisten und besiegt 1 Handlanger. Dann kommt 1 Spider-Bot an seinen Ort oder im Uhrzeigersinn an den nächsten ohne.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Der Marker ohne Platz kommt auf seine passende Missionskarte.",
+    "per_token": "always",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "super_villain_tokens": [
+    "wild",
+    "move",
+    "heroic",
+    "attack"
+  ],
+  "master_plan": [
+    {
+      "id": "superior_spider_man_1",
+      "name": "I Am Superior",
+      "art": "res://assets/textures/superior_spider_man/1.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Lege 1 Spider-Bot an seinen Ort und den Ort gegenüber (falls dort keiner ist). Dann erleidet jeder Held an einem Ort mit Spider-Bot 1 Schaden.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "i_am_superior"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "superior_spider_man_2",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/2.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_3",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/3.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_4",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/4.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_5",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/5.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_6",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/6.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_7",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/7.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_8",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/8.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_9",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/9.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_10",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/10.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_11",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/11.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_12",
+      "name": "Superior Spider-Man",
+      "art": "res://assets/textures/superior_spider_man/12.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "boundless_ambition",
+      "name": "Boundless Ambition",
+      "art": "res://assets/textures/superior_spider_man/threat1.webp",
+      "trigger": "villain_arrives",
+      "text": "Der nächste Schurkenzug kommt 1 Karte früher. Wird diese Bedrohung beseitigt, kommt der nächste Schurkenzug 1 Karte später.",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "ambition"
+        }
+      ]
+    },
+    {
+      "id": "spider_bot_army_1",
+      "name": "Spider-Bot Army",
+      "art": "res://assets/textures/superior_spider_man/threat2.webp",
+      "trigger": "bam",
+      "text": "BAM!: Lege 1 Spider-Bot hierher, falls hier keiner ist, sonst an den nächsten Ort im Uhrzeigersinn ohne Spider-Bot. Geht das nicht, erleidet 1 Held hier 1 Schaden.",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "army"
+        }
+      ]
+    },
+    {
+      "id": "spider_bot_army_2",
+      "name": "Spider-Bot Army",
+      "art": "res://assets/textures/superior_spider_man/threat3.webp",
+      "trigger": "bam",
+      "text": "BAM!: Lege 1 Spider-Bot hierher, falls hier keiner ist, sonst an den nächsten Ort im Uhrzeigersinn ohne Spider-Bot. Geht das nicht, erleidet 1 Held hier 1 Schaden.",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "army"
+        }
+      ]
+    },
+    {
+      "id": "unparalleled_genius",
+      "name": "Unparalleled Genius",
+      "art": "res://assets/textures/superior_spider_man/threat4.webp",
+      "trigger": "villain_arrives",
+      "text": "Jeder Held hier und an den Nachbarorten dreht eine seiner offenen Karten mit Spezialeffekt in der Storyline um. Wird diese Bedrohung beseitigt, darf jeder Held eine seiner verdeckten Karten in der Storyline aufdecken.",
+      "requirements": {
+        "heroic": 3
+      },
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "genius"
+        }
+      ]
+    },
+    {
+      "id": "unstable_behavior_1",
+      "name": "Unstable Behavior",
+      "art": "res://assets/textures/superior_spider_man/threat5.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, kann Superior Spider-Man keinen Schaden erleiden und die Helden können nicht gewinnen.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "villain_invulnerable",
+        "no_win"
+      ]
+    },
+    {
+      "id": "unstable_behavior_2",
+      "name": "Unstable Behavior",
+      "art": "res://assets/textures/superior_spider_man/threat6.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, kann Superior Spider-Man keinen Schaden erleiden und die Helden können nicht gewinnen.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "villain_invulnerable",
+        "no_win"
+      ]
+    }
+  ]
+}

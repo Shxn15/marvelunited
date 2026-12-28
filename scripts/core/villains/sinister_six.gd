@@ -128,6 +128,7 @@ func _move(g: GameController, m: Member, card: MasterPlanCard, i: int, count: in
 	g.log_msg("  %s · %s · %s" % [activation, m.name, message])
 	g.cue({"kind":"six_move","id":m.id,"from":origin,"steps":distance,"location":m.location,
 		"message":message,"number":activation,"row":card.order.find(m.id)})
+	VillainTurn.ends_move(g, m.location)
 	VillainTurn.after_arrival(g, m.location, distance)
 
 
@@ -235,6 +236,7 @@ func hit(g: GameController, id: String, amount: int) -> void:
 	var m: Member = members.get(id)
 	if not m or not m.vulnerable() or amount <= 0:
 		return
+	HeroEffects.note_hit(g, "six/" + id)
 	if id == "vulture" and (protected_this_turn or not reserve.is_empty()):
 		if not protected_this_turn:
 			protected_this_turn = true

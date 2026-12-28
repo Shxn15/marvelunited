@@ -13,6 +13,12 @@ var threat: ThreatCard = null
 var plan_number := 0
 ## Bomb tokens that go off at the start of the next villain turn.
 var bombs := 0
+## Spider-Bots of Superior Spider-Man, as a hero or as the villain.
+var spider_bots := 0
+## Heroic tokens lying here (Sims Tower): each stops 1 damage to a hero here.
+var shelter := 0
+## A rule that holds here all the time, beside the end-of-turn effect.
+var permanent_text := ""
 var marked_slots: Array[int] = []
 var blocked_slots := 0
 var end_blocked := false
@@ -40,6 +46,8 @@ static func from_dict(d: Dictionary, p_index: int) -> LocationState:
 	l.mandatory = bool(eot.get("mandatory", false))
 	l.end_of_turn_text = str(eot.get("text", ""))
 	l.end_of_turn_effects = eot.get("effects", []).duplicate(true)
+	l.shelter = int(d.get("shelter", 0))
+	l.permanent_text = str(d.get("permanent_text", ""))
 	l.texture = str(d.get("texture", ""))
 	l.model = str(d.get("model", ""))
 	return l

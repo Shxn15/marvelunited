@@ -100,6 +100,8 @@ static func villain_summary(game: GameController) -> Dictionary:
 			overview += " · K.O.-Marker ×%d" % hero.ko_tokens
 		if hero.total_tokens() > 0:
 			overview += " · " + Sym.dict_text(hero.tokens)
+		for card: EquipmentCard in hero.equipment:
+			overview += " · %s%s" % [card.name, "" if card.faceup else " (verbraucht)"]
 	for target in game.crisis_tokens:
 		overview += "\nKrise bei %s: %d" % [target.name, game.crisis_tokens[target]]
 	for mission in game.missions:
@@ -141,8 +143,10 @@ static func location_text(game: GameController, i: int) -> String:
 		s += "[color=#ffcf52]Krisen  ×%d[/color]\n" % game.crisis_tokens[loc]
 		if game.villain.protected_by_location_crises:
 			s += "Erst alle Personen entfernen. Dann 1 Krise mit Angriff oder Heldentat entfernen.\n"
-	if loc.bombs > 0:
-		s += "[color=#ff7cc4]Zeitbombe%s · 1 Schaden für alles hier zu Beginn des nächsten Schurkenzugs[/color]\n" % (" ×%d" % loc.bombs if loc.bombs > 1 else "")
+	for token: Dictionary in PlaceTokens.at(game, loc):
+		s += "[color=#ff7cc4]%s · %s[/color]\n" % [token.name, token.text]
+	for marker: Dictionary in PlaceTokens.on_enemies(game, loc):
+		s += "[color=#ffcf52]%s[/color]\n" % marker.text
 	var here: PackedStringArray = []
 	for h in game.heroes:
 		if h.location == i and not h.eliminated and not h.away:

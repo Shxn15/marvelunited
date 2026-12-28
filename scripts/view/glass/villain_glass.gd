@@ -58,6 +58,7 @@ func present(game: GameController, texture: Texture2D, id: String, title: String
 		_rule(RED, "BAM!", preload("res://assets/textures/tokens/bam.svg"), Rect2(-7, 5, 42, 28), villain.bam_text)
 	if not villain.overflow_text.is_empty():
 		_rule(AMBER, "ÜBERLAUF", LocationView.TOKENS.thug, Rect2(2, 7, 24, 24), villain.overflow_text)
+	_missions(villain.behaviour.own_missions())
 	var about := (villain.description + ("\n" + villain.ko_text if hunt else "")).strip_edges()
 	if not about.is_empty():
 		Kit.body(_stack, about, INNER, 15, Color("#ffb38a"))
@@ -65,6 +66,19 @@ func present(game: GameController, texture: Texture2D, id: String, title: String
 	if plan != null:
 		Kit.body(_stack, "Orb of Agamotto · " + plan.describe(), INNER, 15, Kit.GOLD)
 	reset_size()
+
+
+## The missions he works on himself.
+func _missions(missions: Array) -> void:
+	if missions.is_empty():
+		return
+	var row := _row(38)
+	Kit.strip(row, Rect2(-12, 0, INNER + 24, 38), RED)
+	Kit.lettering(row, "SEINE MISSIONEN", Vector2(2, 6), 19, Kit.PAPER, 0, 128.0)
+	for i in missions.size():
+		var x := INNER - (missions.size() - i) * 72.0
+		HudSkin.picture(row, MissionDashboard.TOKENS[missions[i].token], Rect2(x, 7, 24, 24))
+		Kit.lettering(row, "%d/%d" % [missions[i].progress, missions[i].slots], Vector2(x + 27, 7), 20)
 
 
 func _row(height: float) -> Control:

@@ -24,7 +24,9 @@ static func _ignite(g: GameController, _action: Dictionary) -> void:
 static func _nova(g: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var h: HeroState = ctx.hero
 	var pay := func(i: int) -> void:
-		h.deck.put_bottom(h.hand.pop_at(i))
+		var paid: HeroCard = h.hand.pop_at(i)
+		h.deck.put_bottom(paid)
+		g.villain.behaviour.on_card_discarded(g, paid)
 		var loc: LocationState = g.locations[h.location]
 		var steps := []
 		for target: Dictionary in HeroEffects._targets(g, loc.index, 2):

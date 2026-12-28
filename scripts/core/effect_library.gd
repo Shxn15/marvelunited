@@ -108,6 +108,7 @@ func guards(stage: String) -> Array:
 ##   "card_played" fn(game, hero, card)      after the play is logged, before on-play effects
 ##   "turn_end"    fn(game, hero, played)    before the last-card K.O. check
 ##   "hero_moved"  fn(game, hero, origin, destination)  after any hero move
+##   "villain_ends_move" fn(game, destination)  a villain has stopped, before the threat there reacts
 ##   "villain_turn_start" fn(game) -> Array   steps to resolve before the plan of a regular villain turn
 ##   "villain_turn_end" fn(game)              after a regular villain turn and its extra plans
 ##   "plan_skipped" fn(game)                  a master plan was played face down without effect
@@ -175,6 +176,7 @@ func execute(game: GameController, effect: Dictionary, ctx: Dictionary) -> void:
 	if game.villain.protected_plan_deck and op in PLAN_OPS:
 		return
 	game.effect_location = int(ctx.get("location", -1))
+	game.effect_threat = source
 	if not _ops.has(op):
 		push_warning("EffectLibrary: unbekannte Operation '%s'" % op)
 		return

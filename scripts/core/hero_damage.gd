@@ -13,7 +13,8 @@ const VillainRules := preload("res://scripts/core/villain_rules.gd")
 static func damage_hero(g: GameController, h: HeroState, amount: int) -> void:
 	if h.ko or g.protected_from_plan(h) or amount <= 0:
 		return
-	if h.invulnerable:
+	var firm := unpreventable(g, h)
+	if h.invulnerable and not firm:
 		g.log_msg("  %s ist unverwundbar." % h.name)
 		return
 	amount += extra_damage(g, h)
@@ -21,6 +22,11 @@ static func damage_hero(g: GameController, h: HeroState, amount: int) -> void:
 		if guard.handler.call(g, h, amount):
 			return
 	_apply_hero_damage(g, h, amount)
+
+
+## Damage no effect can prevent, reduce or ignore; another hero may still take it.
+static func unpreventable(g: GameController, h: HeroState) -> bool:
+	return g.villain.resolving and (g.has_threat_rule("unpreventable") or g.villain.behaviour.hits_for_sure(g, h))
 
 
 ## What the threat at the hero's location adds to any damage there.
@@ -39,6 +45,9 @@ static func flooded(g: GameController, loc: LocationState) -> bool:
 
 ## Damage that passed the covering heroes (a cover guard calls this for the hero it chose).
 static func _apply_hero_damage(g: GameController, h: HeroState, amount: int) -> void:
+	if unpreventable(g, h):
+		_deal_hero_damage(g, h, amount, true)
+		return
 	if h.ko or h.invulnerable or amount <= 0:
 		return
 	if g.plan_psionic_field and h not in g.psionic_protected:
@@ -50,6 +59,16 @@ static func _apply_hero_damage(g: GameController, h: HeroState, amount: int) -> 
 	for guard: Dictionary in g.effects.guards("dodge"):
 		if guard.handler.call(g, h, amount):
 			return
+	_deal_hero_damage(g, h, amount)
+
+
+## What is left after the guard `id` took its part: the guards behind it are asked next.
+static func reduced(g: GameController, h: HeroState, amount: int, id: String) -> void:
+	var behind := false
+	for guard: Dictionary in g.effects.guards("dodge"):
+		if behind and amount > 0 and guard.handler.call(g, h, amount):
+			return
+		behind = behind or guard.id == id
 	_deal_hero_damage(g, h, amount)
 
 
@@ -134,6 +153,7 @@ static func _discard_card(g: GameController, index: int, h: HeroState) -> void:
 	var card: HeroCard = h.hand.pop_at(index)
 	h.deck.put_bottom(card)
 	g.log_msg("  %s legt \"%s\" unter das Deck." % [h.name, card.name])
+	g.villain.behaviour.on_card_discarded(g, card)
 	if h.hand.is_empty():
 		_knock_out(g, h)
 

@@ -1,0 +1,402 @@
+{
+  "id": "morlun",
+  "name": "Morlun",
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "color": "#8a5bb0",
+  "dashboard": "res://assets/textures/morlun/dashboard.webp",
+  "dashboard_back": "res://assets/textures/morlun/dashboard_back.webp",
+  "back": "res://assets/textures/morlun/back.webp",
+  "description": "Geht ein Held K.O., erhält jeder Scherge an seinem Ort 1 Leben. Der Held wird aus dem Spiel entfernt, und im nächsten Zug dieses Spielers kommt ein neuer Held am Startort der Helden dazu. Sind 4 Helden entfernt, verliert ihr.",
+  "setup_text": "Der Masterplan „Life Force Absorption“ liegt nach dem Mischen oben. Morlun beginnt in Loomworld, gegenüber liegt Sims Tower.",
+  "first_card": "morlun_9",
+  "opposite_locations": [
+    "loomworld",
+    "sims_tower"
+  ],
+  "ko_limit": {
+    "base": 4
+  },
+  "ko_text": "Ein K.O. entfernt den Helden aus dem Spiel. Beim vierten verliert ihr.",
+  "health": {
+    "2": 5,
+    "3": 6,
+    "4": 7
+  },
+  "bam": {
+    "text": "1 Held an Morluns Ort erleidet 2 Schaden.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "1 Held an diesem Ort erleidet 1 Schaden. Ist dort keiner, kommen die Marker an den nächsten Ort im Uhrzeigersinn mit freiem Platz.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "super_villain_tokens": [
+    "wild",
+    "move",
+    "attack"
+  ],
+  "master_plan": [
+    {
+      "id": "morlun_1",
+      "name": "Morlun",
+      "art": "res://assets/textures/morlun/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "morlun_2",
+      "name": "Morlun",
+      "art": "res://assets/textures/morlun/2.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "morlun_3",
+      "name": "Morlun",
+      "art": "res://assets/textures/morlun/3.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "morlun_4",
+      "name": "Morlun",
+      "art": "res://assets/textures/morlun/4.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "morlun_5",
+      "name": "Morlun",
+      "art": "res://assets/textures/morlun/5.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "morlun_6",
+      "name": "Morlun",
+      "art": "res://assets/textures/morlun/6.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "morlun_7",
+      "name": "Morlun",
+      "art": "res://assets/textures/morlun/7.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "morlun_8",
+      "name": "Morlun",
+      "art": "res://assets/textures/morlun/8.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "morlun_9",
+      "name": "Life Force Absorption",
+      "art": "res://assets/textures/morlun/9.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, löst ein K.O. kein BAM! aus. Stattdessen erhält Morlun 2 Leben.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "absorption"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "morlun_10",
+      "name": "Fierce Hunting",
+      "art": "res://assets/textures/morlun/10.webp",
+      "move": 1,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Schaden an Helden mit Krisenmarkern lässt sich in diesem Zug nicht verhindern. BAM!, dann legen alle Helden ihre Krisenmarker ab.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "hunting"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "morlun_11",
+      "name": "Sensing Life Force",
+      "art": "res://assets/textures/morlun/11.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "1 Held an Morluns Ort und je 1 Held an beiden Nachbarorten erhalten 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "sensing"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "morlun_12",
+      "name": "Sensing Life Force",
+      "art": "res://assets/textures/morlun/12.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "1 Held an Morluns Ort und je 1 Held an beiden Nachbarorten erhalten 1 Krise.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "sensing"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    }
+  ],
+  "threats": [
+    {
+      "id": "bora",
+      "name": "Bora",
+      "art": "res://assets/textures/morlun/threat1.webp",
+      "trigger": "bam",
+      "text": "BAM!: Je 1 Held an jedem Nachbarort erleidet 1 Schaden. Bora ignoriert in jedem Heldenzug 1 Schaden.",
+      "henchman": true,
+      "health": 3,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "bora"
+        }
+      ],
+      "passives": [
+        "ignores_first_hit"
+      ]
+    },
+    {
+      "id": "brix",
+      "name": "Brix",
+      "art": "res://assets/textures/morlun/threat2.webp",
+      "trigger": "bam",
+      "text": "BAM!: Jeder Held hier erleidet 1 Schaden.",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "damage_heroes",
+          "where": "here",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "daemos",
+      "name": "Daemos",
+      "art": "res://assets/textures/morlun/threat3.webp",
+      "trigger": "bam",
+      "text": "BAM!: 1 Held hier erleidet 2 Schaden. Ist kein Held hier, werden alle Zivilisten hier abgelegt.",
+      "henchman": true,
+      "health": {
+        "base": 1,
+        "per_hero": 1
+      },
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "daemos"
+        }
+      ]
+    },
+    {
+      "id": "jennix",
+      "name": "Jennix",
+      "art": "res://assets/textures/morlun/threat4.webp",
+      "trigger": "bam",
+      "text": "BAM!: 1 Held hier und je 1 Held an jedem Nachbarort erhalten 1 Krise. Dann erleidet jeder Held mit Krisen 1 Schaden.",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "jennix"
+        }
+      ]
+    },
+    {
+      "id": "karn",
+      "name": "Karn",
+      "art": "res://assets/textures/morlun/threat5.webp",
+      "trigger": "bam",
+      "text": "BAM!: Karn zieht zum nächsten Ort im Uhrzeigersinn mit Helden und ohne Bedrohung, falls möglich. Dann erleidet 1 Held dort 2 Schaden.",
+      "henchman": true,
+      "health": 4,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "karn"
+        }
+      ]
+    },
+    {
+      "id": "verna",
+      "name": "Verna",
+      "art": "res://assets/textures/morlun/threat6.webp",
+      "trigger": "bam",
+      "text": "BAM!: 1 Held an einem beliebigen Ort erleidet 1 Schaden.",
+      "henchman": true,
+      "health": 3,
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "verna"
+        }
+      ]
+    }
+  ]
+}

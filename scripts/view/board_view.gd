@@ -388,7 +388,7 @@ func sync(animate := true) -> void:
 	preload("res://scripts/view/villain_markers.gd").sync(game, location_views, hero_pucks)
 	_core.refresh(game)
 	_extras.sync(game)
-	_extras.bombs(game, location_views)
+	_extras.pieces(game, location_views, _enemies())
 	for id in rider_pucks:
 		var tile: int = game.riders.pawns.get(id,-1)
 		rider_pucks[id].visible = tile >= 0 and (_inspect == -1 or _inspect == tile)
@@ -450,6 +450,16 @@ func _sync_ko(animate: bool) -> void:
 		return
 	for h in game.heroes:
 		(hero_pucks[h.index] as Puck).set_ko(h.knocked_out(), animate)
+
+
+func _enemies() -> Dictionary:
+	var pawns := {game.villain: villain_puck}
+	for c: VillainCompanion in game.board_companions():
+		pawns[c] = companion_pucks.get(c.id)
+	if game.six:
+		for m: SixEncounter.Member in game.six.members.values():
+			pawns[m] = six_pucks.get(m.id)
+	return pawns
 
 
 func figures() -> Array:

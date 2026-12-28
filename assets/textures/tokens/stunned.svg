@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 640 640">
+ <path fill="#fbfbfa" stroke="#c9cbcd" stroke-width="5" d="M298 38C400 38 470 82 512 138C600 146 622 196 616 250C606 300 582 330 580 380C552 520 440 604 312 604C140 604 26 484 26 322C26 160 148 38 298 38Z"/>
+ <circle cx="292" cy="320" r="186" fill="none" stroke="#120f15" stroke-width="86"/>
+ <circle cx="292" cy="320" r="186" fill="none" stroke="#bf1722" stroke-width="66"/>
+ <g transform="translate(92 214) rotate(-14 200 130) scale(1.78)"> <g stroke="#151018" stroke-width="12" stroke-linejoin="round">
+ <path d="M32 89L56 77Q76 68 77 94Q104 96 87 124L58 141ZM94 60L117 53L145 106L151 50L169 49L175 82L188 48L205 48L206 113H190V82L180 112H167L161 84L157 112L128 114L123 105L112 108V118L95 122Z M224 55L251 61L231 98L216 94Z" fill="#131017"/>
+ <circle cx="221" cy="112" r="10" fill="#fff"/>
+ </g>
+ <path fill="#fff" fill-rule="evenodd" d="M30 88L55 76C78 65 84 89 73 97C94 89 102 114 79 128L58 140ZM51 94L56 104C68 98 62 87 51 94ZM61 113L66 123C82 116 75 105 61 113ZM94 60L117 53L146 109L151 50L169 49L175 82L188 48L205 48L206 113H190V82L180 112H167L161 84L157 112L128 114L123 105L112 108V118L95 122ZM110 70L111 95L119 93ZM224 55L251 61L231 98L216 94Z"/>
+</g>
+ <path d="M158 190L426 452" stroke="#120f15" stroke-width="78"/><path d="M156 188L428 454" stroke="#bf1722" stroke-width="58"/>
+</svg>

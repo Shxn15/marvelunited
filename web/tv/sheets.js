@@ -78,7 +78,7 @@ export function readPlace(p) {
   glass(e, w, h, {cut: [18, 0, 18, 0], solid: .95, arm: 60})
   e.insertAdjacentHTML('afterbegin', `<svg width="${w}" height="92" style="position:absolute;left:0;top:0"><defs><clipPath id="ok"><path d="${outline(w, h, [18, 0, 18, 0])}"/></clipPath><linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071528" stop-opacity=".25"/><stop offset="1" stop-color="#071528"/></linearGradient></defs><g clip-path="url(#ok)"><image href="${media(p.img)}" width="${w}" height="230" y="-62" preserveAspectRatio="xMidYMid slice"/><rect width="${w}" height="92" fill="url(#og)"/></g></svg>`)
   fit(text(e, 't shade', safe(p.name), 'left:24px;top:16px'), 32, w - 48)
-  const row = text(e, 'row', p.things.filter(t => !t.on.startsWith('threat')).map(t => pic(t.pic, 30) + ((t.on === 'crisis' || t.on === 'bomb') && t.life > 1 ? `<b class="t">×${t.life}</b>` : '')).join('') || `<span class="t" style="font-size:15px;color:${SOFT}">LEER</span>`, 'left:24px;top:57px;gap:6px')
+  const row = text(e, 'row', p.things.filter(t => !t.on.startsWith('threat')).map(t => pic(t.pic, 30) + (t.many > 1 ? `<b class="t">×${t.many}</b>` : '')).join('') || `<span class="t" style="font-size:15px;color:${SOFT}">LEER</span>`, 'left:24px;top:57px;gap:6px')
   row.style.alignItems = 'center'
   const who = text(e, 'row', '', 'right:22px;top:54px;gap:5px')
   for (const h of p.heads) who.appendChild(mug(h.fig, 34, {foe: h.foe, dark: h.ko}))

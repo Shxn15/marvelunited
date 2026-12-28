@@ -17,6 +17,7 @@ const RULES := [
 	["endangered_locations", "GEFÄHRDETE|ORTE", "GEFÄHRDETE ORTE", "Jeder Held wählt zu Beginn einen eigenen Ort. Läuft er über, erleidet der Held 1 Schaden, egal wo er gerade steht.", "okoye", "challenges/endangered_locations.webp"],
 	["secret_identity", "GEHEIM-|IDENTITÄT", "GEHEIMIDENTITÄT", "Sieht ein Journalist deine Aktion, bekommst du 1 Foto pro Zug, außer bei Bewegung. Mit einer Heldentat versetzt du ihn. Bei 3 Fotos erleidest du 1 Schaden und spielst die nächste Karte verdeckt.", "ghost_spider", "challenges/secret_identity.webp"],
 	["deadpool_chaos", "DEADPOOL-|CHAOS", "DEADPOOL-CHAOS", "Endet ein Zug bei Deadpool, zieht er weiter und ihr zieht eine Chaoskarte. Das gilt auch für den Schurken.", "deadpool_hero", "challenges/deadpool_chaos.webp"],
+	["equipment", "AUS-|RÜSTUNG", "AUSRÜSTUNG", "Peni Parker, Scarlet Spider, Spider-Punk und Superior Spider-Man geben ihre Karte mit 2 Jokern ab und bekommen dafür Ausrüstung. Benutzt eine Karte in eurem Zug, danach liegt sie verdeckt. 1 Aktionsmarker lädt sie zu Beginn eures Zugs wieder auf.", "scarlet_spider", "res://assets/heroes/scarlet_spider/equipment/1.webp"],
 	["solo", "S.H.I.E.L.D.|SOLO", "S.H.I.E.L.D. SOLO", "Ein Spieler führt drei Helden mit einem gemeinsamen Deck und fünf Karten Starthand. Wird ein Held K.O., ist die Partie verloren.", "nick_fury", ""],
 	["sentinel", "SENTINEL", "SENTINEL", "Ein Jäger reagiert auf jede gespielte Heldenkarte. Erst unter Druck ist er verwundbar.", "res://assets/textures/sentinels/back.webp", "sentinels/challenge%d.webp", ["I", "II", "III"], [1, 2, 3]],
 	["takeover", "TAKEOVER", "TAKEOVER", "Überzählige Handlanger und Zivilisten kommen auf eine Karte mit 9 Feldern, brutal mit 6. Ist das letzte Feld belegt, verliert ihr.", "super_skrull", "", ["9", "6"], [9, 6]],
@@ -151,7 +152,7 @@ func _show_print(rule: Array, tile: RuleTile) -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.size = _print.size
 	_print.add_child(shade)
-	var picture := HudSkin.picture(_print, load("res://assets/textures/" + path), Rect2(Vector2(0, 40), _print.size - Vector2(0, 80)))
+	var picture := HudSkin.picture(_print, load(path if path.begins_with("res://") else "res://assets/textures/" + path), Rect2(Vector2(0, 40), _print.size - Vector2(0, 80)))
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_print.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed:

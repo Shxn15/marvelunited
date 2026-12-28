@@ -16,7 +16,7 @@ static func sync(g: GameController, tiles: Array, pawns: Array) -> void:
 			amounts[int(marker.hero)] = str(marker.get("amount", ""))
 	for i in tiles.size():
 		if tiles[i].get_node_or_null("VillainMarker") != null or on_tiles.has(i):
-			Markers._marker(tiles[i], "VillainMarker", Vector3(2.6,0.14,1.3), 1.0, on_tiles.get(i, ""))
+			Markers._marker(tiles[i], "VillainMarker", Vector3(2.5,0.14,1.15), 1.2, on_tiles.get(i, ""))
 	for i in pawns.size():
 		if pawns[i].get_node_or_null("VillainMarker") != null or on_pawns.has(i):
 			Markers._marker(pawns[i], "VillainMarker", Vector3(0.54,0.25,0.38), 0.64, on_pawns.get(i, ""), amounts.get(i, ""))

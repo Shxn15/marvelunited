@@ -16,7 +16,7 @@ const MAX_STEPS := 4000
 ## Releases after the original roster, in the order they were added. A release's games
 ## play after all earlier ones, with the heroes and locations available at that point,
 ## so adding a release leaves every earlier digest as it was.
-const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class", "X-Force", "Phoenix Five", "Days of Future Past", "Fantastic Four", "X-Men Promos"]
+const RELEASES := ["X-Men", "X-Men Gold Team", "X-Men Blue Team", "Deadpool", "The Horsemen of Apocalypse", "X-Men First Class", "X-Force", "Phoenix Five", "Days of Future Past", "Fantastic Four", "X-Men Promos", "Spider-Geddon"]
 const LocationPool := preload("res://scripts/core/location_pool.gd")
 ## Games of earlier releases were recorded before this set's locations existed; effects
 ## that offer every location in the database (e.g. the Pyramid exchange) must not see them.
@@ -170,6 +170,12 @@ func _heroes_only(db: ContentDB, original: Dictionary, villains: Array, roster: 
 	var lines: PackedStringArray = []
 	var fresh := roster.filter(func(id: String) -> bool: return _release(db.heroes[id]) == release)
 	var known := roster.filter(func(id: String) -> bool: return id not in fresh)
+	var all_heroes := db.heroes
+	var all_locations := _hide_later_locations(db, release)
+	db.heroes = {}
+	for id: String in all_heroes:
+		if _release(all_heroes[id]) <= release:
+			db.heroes[id] = all_heroes[id]
 	for i in villains.size():
 		if _release(db.villains[villains[i]]) > release:
 			continue
@@ -178,6 +184,8 @@ func _heroes_only(db: ContentDB, original: Dictionary, villains: Array, roster: 
 		db.scenario.heroes = [fresh[i % fresh.size()], fresh[(i + 1) % fresh.size()], known[(i * 7) % known.size()]]
 		db.scenario.location_pool = pool.duplicate()
 		lines.append(_play(db, 9000 + i * 31, i % 2 == 1, "%s/%s" % [RELEASES[release - 1], villains[i]]))
+	db.heroes = all_heroes
+	db.locations = all_locations
 	return lines
 
 

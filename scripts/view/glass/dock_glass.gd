@@ -13,7 +13,7 @@ const HEAD := Vector2(278, 67)
 const PAD := 24.0
 const TONES := {
 	Sym.MOVE: Color("#5fd03a"), Sym.ATTACK: Color("#ff4a3d"), Sym.HEROIC: Color("#ffbf2e"), Sym.WILD: Color("#48c8ff"),
-	"special": Color("#b06bff"), "threat": Color("#b06bff")}
+	"special": Color("#b06bff"), "threat": Color("#b06bff"), "equipment": Color("#b9c6d6")}
 const DIM := Color("#7f95b0")
 
 

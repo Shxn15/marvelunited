@@ -168,7 +168,8 @@ static func get_actions(g: GameController) -> Array:
 		return actions
 	var loc: LocationState = g.locations[h.location]
 	if g.phase == GameController.Phase.HERO_PLAY:
-		for i in h.hand.size():
+		var forced := h.forced_card()
+		for i in h.hand.size() if forced < 0 else [forced]:
 			actions.append({"kind": "play", "index": i, "label": "Spielen: " + h.hand[i].name})
 		return actions
 	if g.phase != GameController.Phase.HERO_ACTIONS:
@@ -377,6 +378,7 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			for c: VillainCompanion in g.figures_at(target):
 				if c.id == str(a.get("id", "")) and _pool_has(g, Sym.ATTACK) and g.can_damage_companion(c) and _action_reaches(g, target, Sym.ATTACK, a.kind):
 					g.log_msg("  Angriff%s:" % _pay(g, Sym.ATTACK, wild))
+					HeroEffects.note_hit(g, "companion/" + c.id)
 					if g.sentinels and c in g.sentinels.units:
 						g.sentinels.hit(g, c, 1)
 					else:
@@ -455,6 +457,9 @@ static func move_hero(g: GameController, h: HeroState, to: int, note := "") -> v
 		return
 	if g.protected_from_plan(h):
 		return
+	if g.villain.resolving and g.has_threat_rule("no_villain_turn_moves"):
+		g.log_msg("  %s · %s kann sich im Schurkenzug nicht bewegen." % [Passives.card_name(g, "no_villain_turn_moves"), h.name])
+		return
 	var origin := h.location
 	h.location = to
 	g.log_msg("  %s bewegt sich nach %s%s." % [h.name, g.locations[to].name, note])
@@ -465,14 +470,19 @@ static func move_hero(g: GameController, h: HeroState, to: int, note := "") -> v
 
 
 static func _has_reach(g: GameController, symbol: String) -> bool:
-	return symbol in [Sym.ATTACK, Sym.HEROIC] and not g.turn.get("reach_used", false) and not g.ongoing(g.active_hero(), "extended_reach").is_empty()
+	return symbol in [Sym.ATTACK, Sym.HEROIC] and not g.turn.get("reach_used", false) \
+		and (not g.ongoing(g.active_hero(), "extended_reach").is_empty() or not g.ongoing(g.active_hero(), "spider_bots").is_empty())
 
 
 static func _extended(g: GameController, index: int, symbol: String) -> bool:
 	if not _has_reach(g, symbol):
 		return false
 	var h := g.active_hero()
-	return g.is_adjacent(h.location, index) or int(g.ongoing(h, "extended_reach").range) < 0
+	# Spider-Bots: one action per turn as if he stood beside one of them.
+	if g.locations[index].spider_bots > 0 and not g.ongoing(h, "spider_bots").is_empty():
+		return true
+	var reach := g.ongoing(h, "extended_reach")
+	return not reach.is_empty() and (g.is_adjacent(h.location, index) or int(reach.range) < 0)
 
 
 static func _action_reaches(g: GameController, target: int, symbol: String, kind: String) -> bool:

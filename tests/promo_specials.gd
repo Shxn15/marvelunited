@@ -23,7 +23,7 @@ static func check(t: SceneTree, g: GameController, h: HeroState, other: HeroStat
 			t._settle(g)
 			return g.locations[1].bombs == 0 and t._thugs(g, 1) == 0 and t._civs(g, 1) == 0 and g.rescued_total == 0 \
 				and g.villain.health == 7 and other.hand.size() == hands[1] - 1 and h.hand.size() == hands[0]
-		"channel_energy":
+		"choose_tokens":
 			var drawn := h.hand.size() + 1
 			t._prefer = ["karte ziehen"]
 			if not t._play(g, card) or h.hand.size() != drawn or h.total_tokens() != 0:

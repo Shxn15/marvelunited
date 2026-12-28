@@ -8,6 +8,7 @@
   "model": "",
   "texture": "",
   "description": "Spider-Man",
+  "spider_man": true,
   "deck": [
     {
       "id": "spider_man_01",

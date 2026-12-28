@@ -1,6 +1,7 @@
 class_name LocationEffects
 extends RefCounted
 
+const Geddon := preload("res://scripts/core/spider_geddon_locations.gd")
 const Expansion := preload("res://scripts/core/expansion_location_effects.gd")
 ## Optionale Ortsaktionen. Der Controller wartet auf jede Entscheidung,
 ## auch auf den zweiten Marker im Central Park.
@@ -16,6 +17,7 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("add_crisis", _add_crisis)
 	preload("res://scripts/core/fantastic_locations.gd").register_into(library)
 	Expansion.register_into(library)
+	Geddon.register_into(library)
 
 
 static func available(game: GameController, loc: LocationState, hero: HeroState) -> bool:
@@ -50,7 +52,7 @@ static func available(game: GameController, loc: LocationState, hero: HeroState)
 			return game._has_normal_plans()
 	if effect.get("op", "") in Expansion.OPS:
 		return Expansion.available(game, loc, hero, effect)
-	return true
+	return Geddon.available(game, loc, hero, effect)
 
 
 static func _draw_to(game: GameController, params: Dictionary, ctx: Dictionary) -> void:
@@ -116,6 +118,7 @@ static func _swap_storyline(game: GameController, params: Dictionary, ctx: Dicti
 				return
 			var card: HeroCard = hero.hand.pop_at(i)
 			hero.deck.put_bottom(card)
+			game.villain.behaviour.on_card_discarded(game, card)
 			game.log_msg("  %s legt „%s“ unter das Deck." % [hero.name, card.name])
 			_swap_storyline(game, {}, ctx)
 		game.ask("Welche Handkarte unter das Deck legen, um zu tauschen?", options, pay, hero, "option")
@@ -173,6 +176,7 @@ static func _discard_for_crisis(game: GameController, _params: Dictionary, ctx: 
 		var remove := func(target):
 			var card: HeroCard = hero.hand.pop_at(i)
 			hero.deck.put_bottom(card)
+			game.villain.behaviour.on_card_discarded(game, card)
 			if target is Dictionary and target.has("entry"):
 				var entry: Dictionary = target.entry
 				entry.covered.erase(target.symbol)

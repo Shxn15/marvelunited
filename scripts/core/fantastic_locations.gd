@@ -32,7 +32,9 @@ static func _redraw(g: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 			continue
 		var amount := h.hand.size()
 		while not h.hand.is_empty():
-			h.deck.put_bottom(h.hand.pop_front())
+			var card: HeroCard = h.hand.pop_front()
+			h.deck.put_bottom(card)
+			g.villain.behaviour.on_card_discarded(g, card)
 		h.draw_cards(amount)
 		g.log_msg("  %s tauscht %d Handkarten aus." % [h.name, amount])
 		if g.solo_mode():

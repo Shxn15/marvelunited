@@ -1,0 +1,418 @@
+{
+  "id": "anti_venom",
+  "name": "Anti-Venom",
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "color": "#dfe5ea",
+  "dashboard": "res://assets/textures/anti_venom/dashboard.webp",
+  "dashboard_back": "res://assets/textures/anti_venom/dashboard_back.webp",
+  "back": "res://assets/textures/anti_venom/back.webp",
+  "description": "Immer wenn eine Heldenkarte mit Spezialeffekt abgelegt oder umgedreht wird, steigt die Anti-Venom-Leiste um 1. Erreicht sie 6 (2 Helden), 7 (3 Helden) oder 8 (4 Helden), verliert ihr.",
+  "setup_text": "Der Masterplan „Cleansing“ liegt nach dem Mischen oben auf dem Deck.",
+  "first_card": "anti_venom_4",
+  "hero_ids": [
+    "anti_venom_hero"
+  ],
+  "plot": {
+    "name": "Anti-Venom",
+    "text": "Die Leiste füllt sich mit abgelegten und umgedrehten Spezialkarten.",
+    "max": {
+      "2": 6,
+      "3": 7,
+      "4": 8
+    },
+    "track": {
+      "origin": [
+        345,
+        322
+      ],
+      "first": [
+        414,
+        322
+      ],
+      "step": [
+        69,
+        0
+      ],
+      "columns": 8
+    }
+  },
+  "health": {
+    "2": 4,
+    "3": 6,
+    "4": 8
+  },
+  "bam": {
+    "text": "Jeder Held an seinem Ort legt 1 Handkarte mit Spezialeffekt ab. Hat er keine, erleidet er 1 Schaden und dreht eine seiner Karten mit Spezialeffekt in der Storyline um, falls möglich.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held an diesem Ort legt 1 Handkarte mit Spezialeffekt ab. Hat er keine, erleidet er 1 Schaden und dreht eine seiner Karten mit Spezialeffekt in der Storyline um, falls möglich.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "super_villain_tokens": [
+    "move",
+    "heroic",
+    "attack"
+  ],
+  "master_plan": [
+    {
+      "id": "anti_venom_1",
+      "name": "Anti-Venom",
+      "art": "res://assets/textures/anti_venom/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "anti_venom_2",
+      "name": "Anti-Venom",
+      "art": "res://assets/textures/anti_venom/2.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "anti_venom_3",
+      "name": "Anti-Venom",
+      "art": "res://assets/textures/anti_venom/3.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "anti_venom_4",
+      "name": "Cleansing",
+      "art": "res://assets/textures/anti_venom/4.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "1 Held an seinem Ort legt 1 Handkarte mit Spezialeffekt ab, falls möglich.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "cleansing"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "anti_venom_5",
+      "name": "Symbiote Mutation",
+      "art": "res://assets/textures/anti_venom/5.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Eine zufällige beseitigte Bedrohung kehrt an seinen Ort zurück, sonst an den nächsten Ort im Uhrzeigersinn ohne Bedrohung.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "mutation"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "anti_venom_6",
+      "name": "Symbiote Mutation",
+      "art": "res://assets/textures/anti_venom/6.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Eine zufällige beseitigte Bedrohung kehrt an seinen Ort zurück, sonst an den nächsten Ort im Uhrzeigersinn ohne Bedrohung.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "mutation"
+          }
+        ]
+      },
+      "special_before_spawn": true
+    },
+    {
+      "id": "anti_venom_7",
+      "name": "Anti-Venom",
+      "art": "res://assets/textures/anti_venom/7.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "anti_venom_8",
+      "name": "Anti-Venom",
+      "art": "res://assets/textures/anti_venom/8.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "anti_venom_9",
+      "name": "Anti-Venom",
+      "art": "res://assets/textures/anti_venom/9.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn",
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "anti_venom_10",
+      "name": "Anti-Venom",
+      "art": "res://assets/textures/anti_venom/10.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden im Uhrzeigersinn",
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "anti_venom_11",
+      "name": "Anti-Venom",
+      "art": "res://assets/textures/anti_venom/11.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden gegen den Uhrzeigersinn",
+      "direction": -1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "anti_venom_12",
+      "name": "Anti-Venom",
+      "art": "res://assets/textures/anti_venom/12.webp",
+      "movement": "charge",
+      "movement_text": "Zum nächsten Ort mit Helden gegen den Uhrzeigersinn",
+      "direction": -1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "body_cleansing_1",
+      "name": "Body Cleansing",
+      "art": "res://assets/textures/anti_venom/threat1.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, kann Anti-Venom keine Marker irgendeiner Art erhalten.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "no_villain_tokens"
+      ]
+    },
+    {
+      "id": "camouflage_1",
+      "name": "Camouflage",
+      "art": "res://assets/textures/anti_venom/threat2.webp",
+      "trigger": "constant",
+      "text": "Solange mindestens eine Bedrohung Camouflage im Spiel ist, ignoriert Anti-Venom in jedem Heldenzug 1 Schaden.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "super_tough"
+      ]
+    },
+    {
+      "id": "power_negation_1",
+      "name": "Power Negation",
+      "art": "res://assets/textures/anti_venom/threat3.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, können sich Helden in Schurkenzügen nicht bewegen.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "no_villain_turn_moves"
+      ]
+    },
+    {
+      "id": "body_cleansing_2",
+      "name": "Body Cleansing",
+      "art": "res://assets/textures/anti_venom/threat4.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, kann Anti-Venom keine Marker irgendeiner Art erhalten.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "no_villain_tokens"
+      ]
+    },
+    {
+      "id": "camouflage_2",
+      "name": "Camouflage",
+      "art": "res://assets/textures/anti_venom/threat5.webp",
+      "trigger": "constant",
+      "text": "Solange mindestens eine Bedrohung Camouflage im Spiel ist, ignoriert Anti-Venom in jedem Heldenzug 1 Schaden.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "super_tough"
+      ]
+    },
+    {
+      "id": "power_negation_2",
+      "name": "Power Negation",
+      "art": "res://assets/textures/anti_venom/threat6.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, können sich Helden in Schurkenzügen nicht bewegen.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "no_villain_turn_moves"
+      ]
+    }
+  ]
+}

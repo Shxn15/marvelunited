@@ -117,7 +117,7 @@ func _bomb() -> void:
 	assert(DangerForecast.at_risk(g)[g.heroes[1]].any(func(r: Dictionary) -> bool: return "Zeitbombe" in r.reason))
 	# The phones see it lying there.
 	var thing: Dictionary = TablePage.new(null).things(g, g.locations[1]).back()
-	assert(thing.pic == "bomb" and thing.life == 1 and thing.pic in Media.TOKENS)
+	assert(thing.pic == "bomb" and thing.many == 1 and thing.pic in Media.TOKENS)
 	# The bomb is part of the match: an undone turn and a save know it.
 	var saved := StateCodec.encode(g)
 	var snapshot := StateSnapshot.capture(g)

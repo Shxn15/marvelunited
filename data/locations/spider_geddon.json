@@ -1,0 +1,178 @@
+[
+  {
+    "id": "great_weaver_temple",
+    "name": "Great Weaver Temple",
+    "expansion": "Spider-Geddon",
+    "season": "Season 3",
+    "slots": 3,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/great_weaver_temple.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 Handkarte unter dein Deck legen, um 1 Heldentat- und 1 Angriffsmarker zu erhalten.",
+      "effects": [
+        {
+          "op": "discard_for_tokens",
+          "tokens": {
+            "heroic": 1,
+            "attack": 1
+          }
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "horizon_labs",
+    "name": "Horizon Labs",
+    "expansion": "Spider-Geddon",
+    "season": "Season 3",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/horizon_labs.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 deiner offenen Ausrüstungskarten umdrehen, um eine beliebige andere Ausrüstung im Spiel aufzuladen.",
+      "effects": [
+        {
+          "op": "share_equipment"
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "japan",
+    "name": "Japan",
+    "expansion": "Spider-Geddon",
+    "season": "Season 3",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/japan.webp",
+    "end_of_turn": {
+      "text": "Sind hier mindestens 2 Plätze frei, darfst du 2 Handlanger hierher legen, um 1 Bewegungs-, Heldentat- oder Angriffsmarker zu erhalten.",
+      "effects": [
+        {
+          "op": "thugs_for_token",
+          "amount": 2
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "las_vegas",
+    "name": "Las Vegas",
+    "expansion": "Spider-Geddon",
+    "season": "Season 3",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/las_vegas.webp",
+    "end_of_turn": {
+      "text": "Ist der oberste Masterplan nicht aufgedeckt, darfst du raten, ob er mehr Handlanger oder mehr Zivilisten bringt. Decke ihn auf. Richtig: Erhalte 1 Joker-Marker, die Karte bleibt offen. Falsch: Lege sie unter das Deck.",
+      "effects": [
+        {
+          "op": "guess_plan"
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "loomworld",
+    "name": "Loomworld",
+    "expansion": "Spider-Geddon",
+    "season": "Season 3",
+    "slots": 4,
+    "start": [
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/loomworld.webp",
+    "end_of_turn": {
+      "text": "Du darfst dich zu einem beliebigen anderen Ort bewegen.",
+      "effects": [
+        {
+          "op": "move_hero",
+          "where": "choose_any"
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "parker_residence",
+    "name": "Parker Residence",
+    "expansion": "Spider-Geddon",
+    "season": "Season 3",
+    "slots": 3,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/parker_residence.webp",
+    "end_of_turn": {
+      "text": "Hast du 1 oder 2 Handkarten, darfst du 1 Karte ziehen.",
+      "effects": [
+        {
+          "op": "draw_if_low"
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "sims_tower",
+    "name": "Sims Tower",
+    "expansion": "Spider-Geddon",
+    "season": "Season 3",
+    "slots": 3,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/sims_tower.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 Heldentatmarker von diesem Ort nehmen ODER 1 aus dem Vorrat hierher legen.",
+      "effects": [
+        {
+          "op": "sims_tokens"
+        }
+      ],
+      "mandatory": false
+    },
+    "shelter": 2,
+    "permanent_text": "Beginnt mit 2 Heldentatmarkern. Helden hier dürfen beliebig viele davon ablegen, um ebenso viel Schaden zu ignorieren."
+  },
+  {
+    "id": "spider_island",
+    "name": "Spider-Island",
+    "expansion": "Spider-Geddon",
+    "season": "Season 3",
+    "slots": 5,
+    "start": [
+      "civilian",
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/spider_island.webp",
+    "end_of_turn": {
+      "text": "Ist hier mindestens 1 Handlanger, MUSST du 1 Schaden erleiden.",
+      "effects": [
+        {
+          "op": "thug_damage"
+        }
+      ],
+      "mandatory": true
+    }
+  }
+]

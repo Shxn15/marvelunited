@@ -58,6 +58,14 @@ var next_spawn_block := -1
 ## Location of the effect being resolved (EffectLibrary.execute), -1 outside effects:
 ## where damage it deals comes from (e.g. "damage dealt from adjacent Locations").
 var effect_location := -1
+## The threat card behind that effect, null for anything else.
+var effect_threat: ThreatCard = null
+## Target tokens on villains (Spider-Man Noir): {VillainState, SixEncounter.Member or companion: count}.
+var target_tokens := {}
+## Ids of heroes who have left this match for good (HeroReplacement).
+var removed_heroes: Array = []
+## The plan that lies face up on top of the deck (Las Vegas), as long as it is the top one.
+var open_plan: MasterPlanCard = null
 ## Villains and henchmen (ThreatCard) whose BAM! the next villain turn skips (Stunned).
 var stunned: Array = []
 ## Heroes whose next card another hero chooses: {target HeroState: chooser HeroState}.

@@ -2,13 +2,34 @@
 
 [MU Studio · Windows-Einrichtung und Live-Test](docs/live-test.md)
 
-Wählt zwei bis vier der 103 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Gesicht** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 111 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Gesicht** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Galerie](docs/galerie.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
 Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
 
 **[TV-Modus: Handys als Controller](docs/tv-modus.md)** · Im Hauptmenü oder im Pause-Menü (Zahnrad oder Esc) den TV-Modus öffnen und den Code mit dem Handy scannen, bis zu vier Handys gleichzeitig. Antippen schaut, hochziehen tut es, gedrückt halten liest vor. Zum Bewegen und Angreifen die Taste halten und zum Ziel schieben; der Fernseher zeigt mit.
+
+## Spider-Geddon (Season 3)
+
+| Held | Garantierte Starthandkarten |
+| --- | --- |
+| Silk | Organic Webbing, Silk-Sense |
+| Symbiote Spider-Man | Spider-Sense |
+| Spider-Man Noir | Black Suit |
+| Peni Parker | Metal Armor |
+| Scarlet Spider | Spider-Sense |
+| Spider-Punk | – |
+| Superior Spider-Man | Spider-Bots, Spider-Bot Decoys (*Final Understanding* beginnt ganz unten im Deck) |
+| Anti-Venom | Webbing Generation |
+
+**Dauerhafte Karten** wie *Spider-Sense* oder *Metal Armor* wirken, solange sie offen in der Storyline liegen. Wird eine umgedreht, ist die Wirkung weg.
+
+**Superior Spider-Man, der Schurke,** hat drei eigene Missionen über dem Dashboard. Was er rettet oder besiegt und was keinen Platz findet, kommt darauf. Sind zwei voll, verliert ihr. Spider-Bots liegen links auf den Orten; mit 1 Heldentat oder 1 Angriff entfernt ihr den an eurem Ort. **Anti-Venom** beginnt mit *Cleansing* und gewinnt, wenn ihr zu viele Karten mit Spezialeffekt verliert. **Spot** springt zwischen den Löchern A bis F, und seine Krisen fangen Treffer ab. **Morlun** beginnt mit *Life Force Absorption* in Loomworld, gegenüber liegt Sims Tower. Wer gegen ihn K.O. geht, scheidet aus, und ein neuer Held kommt dazu.
+
+**Orte** im Set sind Great Weaver Temple, Horizon Labs, Japan, Las Vegas, Loomworld, Parker Residence, Sims Tower und Spider-Island. Die Heldentatmarker im Sims Tower liegen auf der Ortskarte und fangen Schaden ab.
+
+Unter den **Zusatzregeln** schaltet ihr **Ausrüstung** ein: Peni Parker, Scarlet Spider, Spider-Punk und Superior Spider-Man geben dafür ihre Karte mit zwei Jokern ab. Im Zug erscheint links der Knopf **Ausrüstung**. Benutzte Karten lädt 1 Aktionsmarker zu Beginn des Zugs wieder auf; leere Batterien verlassen das Spiel.
 
 ## X-Men Promos (Season 2)
 

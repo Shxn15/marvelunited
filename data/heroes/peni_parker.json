@@ -1,0 +1,245 @@
+{
+  "id": "peni_parker",
+  "name": "Peni Parker",
+  "color": "#ef5a3c",
+  "model": "",
+  "texture": "",
+  "description": "Peni Parker",
+  "aliases": [
+    "SP//dr"
+  ],
+  "teams": [
+    "Spider-Verse"
+  ],
+  "mutant": false,
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "deck": [
+    {
+      "id": "peni_parker_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/01.webp"
+    },
+    {
+      "id": "peni_parker_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/02.webp"
+    },
+    {
+      "id": "peni_parker_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/03.webp"
+    },
+    {
+      "id": "peni_parker_04",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/04.webp"
+    },
+    {
+      "id": "peni_parker_05",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/05.webp"
+    },
+    {
+      "id": "peni_parker_06",
+      "name": "Webs",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/06.webp",
+      "special": {
+        "text": "1 zusätzliche Bewegung. Du darfst 1 Batterie für 1 Joker-Aktion verwenden.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "move": 1
+            }
+          },
+          {
+            "op": "battery",
+            "power": "wild"
+          }
+        ]
+      }
+    },
+    {
+      "id": "peni_parker_07",
+      "name": "Webs",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/07.webp",
+      "special": {
+        "text": "1 zusätzliche Bewegung. Du darfst 1 Batterie für 1 Joker-Aktion verwenden.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "move": 1
+            }
+          },
+          {
+            "op": "battery",
+            "power": "wild"
+          }
+        ]
+      }
+    },
+    {
+      "id": "peni_parker_08",
+      "name": "Metal Armor",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/08.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du in jedem Schurkenzug 1 Schaden ignorieren.",
+        "effects": [
+          {
+            "op": "villain_turn_armor",
+            "title": "Metal Armor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "peni_parker_09",
+      "name": "Safety Net",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/09.webp",
+      "special": {
+        "text": "Rette 1 Zivilisten an deinem Ort. Du darfst 1 Batterie verwenden, um 1 weiteren an deinem Ort oder einem Nachbarort zu retten.",
+        "effects": [
+          {
+            "op": "safety_net"
+          },
+          {
+            "op": "battery",
+            "power": "rescue"
+          }
+        ]
+      }
+    },
+    {
+      "id": "peni_parker_10",
+      "name": "Safety Net",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/10.webp",
+      "special": {
+        "text": "Rette 1 Zivilisten an deinem Ort. Du darfst 1 Batterie verwenden, um 1 weiteren an deinem Ort oder einem Nachbarort zu retten.",
+        "effects": [
+          {
+            "op": "safety_net"
+          },
+          {
+            "op": "battery",
+            "power": "rescue"
+          }
+        ]
+      }
+    },
+    {
+      "id": "peni_parker_11",
+      "name": "Robot Strength",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/11.webp",
+      "special": {
+        "text": "1 zusätzlicher Angriff. Du darfst 1 Batterie verwenden, um einem Gegner, dem du in diesem Zug Schaden zufügst, 1 zusätzlichen Schaden zuzufügen.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 1
+            }
+          },
+          {
+            "op": "battery",
+            "power": "damage"
+          }
+        ]
+      }
+    },
+    {
+      "id": "peni_parker_12",
+      "name": "Robot Strength",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/peni_parker/cards/12.webp",
+      "special": {
+        "text": "1 zusätzlicher Angriff. Du darfst 1 Batterie verwenden, um einem Gegner, dem du in diesem Zug Schaden zufügst, 1 zusätzlichen Schaden zuzufügen.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "attack": 1
+            }
+          },
+          {
+            "op": "battery",
+            "power": "damage"
+          }
+        ]
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "peni_parker_equipment_1",
+      "name": "Battery",
+      "text": "In deinem Zug: Aktiviere den Zusatzeffekt einer Karte Webs, Safety Net oder Robot Strength, die du in diesem Zug gespielt hast. Drehe diese Karte dann um.",
+      "back_text": "Leer: Entferne diese Karte aus dem Spiel.",
+      "use": "battery",
+      "recharge": "",
+      "art": "res://assets/heroes/peni_parker/equipment/1.webp",
+      "back": "res://assets/heroes/peni_parker/equipment/1_back.webp"
+    },
+    {
+      "id": "peni_parker_equipment_2",
+      "name": "Battery",
+      "text": "In deinem Zug: Aktiviere den Zusatzeffekt einer Karte Webs, Safety Net oder Robot Strength, die du in diesem Zug gespielt hast. Drehe diese Karte dann um.",
+      "back_text": "Leer: Entferne diese Karte aus dem Spiel.",
+      "use": "battery",
+      "recharge": "",
+      "art": "res://assets/heroes/peni_parker/equipment/2.webp",
+      "back": "res://assets/heroes/peni_parker/equipment/2_back.webp"
+    },
+    {
+      "id": "peni_parker_equipment_3",
+      "name": "Battery",
+      "text": "In deinem Zug: Aktiviere den Zusatzeffekt einer Karte Webs, Safety Net oder Robot Strength, die du in diesem Zug gespielt hast. Drehe diese Karte dann um.",
+      "back_text": "Leer: Entferne diese Karte aus dem Spiel.",
+      "use": "battery",
+      "recharge": "",
+      "art": "res://assets/heroes/peni_parker/equipment/3.webp",
+      "back": "res://assets/heroes/peni_parker/equipment/3_back.webp"
+    }
+  ]
+}

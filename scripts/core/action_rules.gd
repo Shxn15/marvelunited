@@ -23,7 +23,12 @@ static func person_cost(loc: LocationState, token: String) -> int:
 	return 2 if loc.has_passive("elite_thugs" if token == Sym.THUG else "explosive_trap") else 1
 
 
+## Genius Intellect (turn.tokens_as_wild): the tokens of every kind count as wild ones, and only so.
 static func remaining(turn: Dictionary, tokens: Dictionary, sym: String) -> int:
+	if turn.get("tokens_as_wild", false):
+		if sym == Sym.WILD:
+			return int(turn.pool.get(sym, 0)) + tokens.values().reduce(func(sum: int, n: Variant) -> int: return sum + int(n), 0) * (2 if turn.get("double_tokens", false) else 1)
+		return int(turn.pool.get(sym, 0))
 	return int(turn.pool.get(sym, 0)) + int(tokens.get(sym, 0)) * (2 if turn.get("double_tokens", false) else 1)
 
 
@@ -54,6 +59,8 @@ static func pay(turn: Dictionary, tokens: Dictionary, sym: String, prefer_wild :
 		order.reverse()
 	var keys := [sym] if Sym.WILD in turn.get("barred", []) else [sym, Sym.WILD]
 	for source in order:
+		if source == tokens and turn.get("tokens_as_wild", false) and Sym.WILD in keys:
+			keys = ([sym, Sym.WILD] + Sym.ALL)
 		for key: String in keys:
 			if int(source.get(key, 0)) <= 0:
 				continue

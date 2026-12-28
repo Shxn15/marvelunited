@@ -4,6 +4,7 @@ extends RefCounted
 ## Heroes whose special abilities need their own code (scripts/core/heroes/<id>.gd).
 ## Ops several heroes share that no hero file calls directly.
 const SharedOps := preload("res://scripts/core/hero_shared_ops.gd")
+const SpiderOps := preload("res://scripts/core/hero_spider_ops.gd")
 const HERO_RULES := [
 	preload("res://scripts/core/heroes/doctor_doom_hero.gd"),
 	preload("res://scripts/core/heroes/human_torch.gd"),
@@ -83,9 +84,15 @@ const HERO_RULES := [
 	preload("res://scripts/core/heroes/yondu.gd"),
 	preload("res://scripts/core/heroes/blink.gd"),
 	preload("res://scripts/core/heroes/boom_boom.gd"),
-	preload("res://scripts/core/heroes/captain_britain.gd"),
+	preload("res://scripts/core/heroes/symbiote_spider_man.gd"),
 	preload("res://scripts/core/heroes/cloak.gd"),
 	preload("res://scripts/core/heroes/dagger.gd"),
+	preload("res://scripts/core/heroes/anti_venom_hero.gd"),
+	preload("res://scripts/core/heroes/peni_parker.gd"),
+	preload("res://scripts/core/heroes/scarlet_spider.gd"),
+	preload("res://scripts/core/heroes/spider_man_noir.gd"),
+	preload("res://scripts/core/heroes/spider_punk.gd"),
+	preload("res://scripts/core/heroes/superior_spider_man_hero.gd"),
 ]
 
 
@@ -94,6 +101,8 @@ static func register_into(library: EffectLibrary) -> void:
 		rules.register_into(library)
 	library.register("remote_attack", _remote_attack)
 	SharedOps.register_into(library)
+	SpiderOps.register_into(library)
+	Equipment.register_into(library)
 	library.register("bonus_actions", _bonus_actions)
 	library.register("turn_ability", _turn_ability, true)
 
@@ -214,6 +223,7 @@ static func _hit(game: GameController, loc_index: int, kind: String, amount: int
 	if kind.begins_with("companion/"):
 		for c: VillainCompanion in game.companions_at(loc_index):
 			if c.id == kind.get_slice("/", 1) and game.can_damage_companion(c):
+				note_hit(game, kind)
 				game.villain.behaviour.damage_companion(game, c, amount)
 		return
 	if kind.begins_with("six/") and game.six:
@@ -234,6 +244,16 @@ static func _hit(game: GameController, loc_index: int, kind: String, amount: int
 		"villain":
 			if game.can_damage_villain():
 				game.damage_villain(amount)
+
+## The enemies damaged in this hero turn, for effects that ask for them.
+static func note_hit(game: GameController, key: String) -> void:
+	if not game.turn.is_empty():
+		game.turn["hurt"] = game.turn.get("hurt", []) + [key]
+
+
+static func hit_key(game: GameController, loc_index: int, kind: String) -> String:
+	return "henchman/" + game.locations[loc_index].threat.id if kind == "henchman" else kind
+
 
 static func can_redirect_attack(game: GameController, hero: HeroState) -> bool:
 	return game.gauntlet.can_spend_special(game, hero, Sym.ATTACK) or (game.six != null and not game.six.special_options(game, hero, Sym.ATTACK).is_empty())

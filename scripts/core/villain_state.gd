@@ -118,7 +118,9 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.plot_health = plot.get("health", false)
 	v.plot_name = str(plot.get("name", ""))
 	v.plot_text = str(plot.get("text", ""))
-	v.plot_max = int(plot.get("max", 0))
+	# One number, or one for each size of the team.
+	var most: Variant = plot.get("max", 0)
+	v.plot_max = int(most.get(str(clampi(hero_count, 2, 4)), 0)) if most is Dictionary else int(most)
 	v.plot_track = plot.get("track", {})
 	v.protected_by_location_crises = d.get("protected_by_location_crises", false)
 	var cards: Array = []

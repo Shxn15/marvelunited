@@ -23,6 +23,10 @@ var eliminated := false
 ## it, so that every rule passes him over; knocked_out() tells the two apart.
 var away := false
 var away_with: ThreatCard = null
+## Who may take the seat of this eliminated hero (HeroReplacement), empty for nobody.
+var successor := ""
+## Equipment cards in front of the hero (Equipment); dealt by MatchChallenges.prepare_deck.
+var equipment: Array = []
 var invulnerable := false
 var random_next := false
 ## Lasting effects from specials until this hero's next turn (EffectLibrary guards),
@@ -54,6 +58,8 @@ static func from_dict(d: Dictionary, p_index: int) -> HeroState:
 		for i in int(entry.get("count", 1)):
 			cards.append(HeroCard.from_dict(entry, h.id))
 	h.deck = Deck.new(cards)
+	for entry: Dictionary in d.get("equipment", []):
+		h.equipment.append(EquipmentCard.from_dict(entry))
 	return h
 
 
@@ -70,12 +76,17 @@ func draw_cards(n: int) -> int:
 
 
 ## Cards marked "Starting Hand" go on top of the shuffled deck (rulebook, setup 7),
-## so the opening draw takes them. Their order among themselves is kept.
+## so the opening draw takes them; "Bottom of the Deck" cards go below. Their order among themselves is kept.
 func starting_hand_on_top() -> void:
 	var first: Array = deck.cards.filter(func(c: HeroCard) -> bool: return c.starting_hand)
-	if first.is_empty():
-		return
-	deck.cards = first + deck.cards.filter(func(c: HeroCard) -> bool: return not c.starting_hand)
+	var last: Array = deck.cards.filter(func(c: HeroCard) -> bool: return c.bottom_of_deck)
+	if not first.is_empty() or not last.is_empty():
+		deck.cards = first + deck.cards.filter(func(c: HeroCard) -> bool: return not c.starting_hand and not c.bottom_of_deck) + last
+
+
+## A card the hero has to play now, or -1.
+func forced_card() -> int:
+	return hand.find_custom(func(c: HeroCard) -> bool: return c.must_play)
 
 
 ## Really knocked out, not just out of play (`away`).

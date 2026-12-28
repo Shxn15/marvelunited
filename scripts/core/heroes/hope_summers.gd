@@ -30,6 +30,7 @@ static func _plan_skipped(g: GameController) -> void:
 				g.log_msg("  Denying · Der oberste Masterplan verlässt das Spiel.")
 				break
 		entry.facedown = true
+		g.villain.behaviour.on_card_turned(g, entry.card)
 		entry.erase("covered")
 		g.villain.behaviour.on_storyline_flipped(g)
 

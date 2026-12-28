@@ -1,0 +1,162 @@
+{
+  "id": "silk",
+  "name": "Silk",
+  "color": "#e23a4c",
+  "model": "",
+  "texture": "",
+  "description": "Silk",
+  "aliases": [
+    "Cindy Moon"
+  ],
+  "teams": [
+    "Spider-Verse"
+  ],
+  "mutant": false,
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "deck": [
+    {
+      "id": "silk_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/silk/cards/01.webp"
+    },
+    {
+      "id": "silk_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/silk/cards/02.webp"
+    },
+    {
+      "id": "silk_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/silk/cards/03.webp"
+    },
+    {
+      "id": "silk_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/silk/cards/04.webp"
+    },
+    {
+      "id": "silk_05",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/silk/cards/05.webp"
+    },
+    {
+      "id": "silk_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/silk/cards/06.webp"
+    },
+    {
+      "id": "silk_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/silk/cards/07.webp"
+    },
+    {
+      "id": "silk_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/silk/cards/08.webp"
+    },
+    {
+      "id": "silk_09",
+      "name": "Spider Agility",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/silk/cards/09.webp",
+      "special": {
+        "text": "Eine zusätzliche Bewegung und eine zusätzliche Heldentat.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "move": 1,
+              "heroic": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "silk_10",
+      "name": "Claws",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/silk/cards/10.webp",
+      "special": {
+        "text": "Eine zusätzliche Bewegung und ein zusätzlicher Angriff.",
+        "effects": [
+          {
+            "op": "bonus_actions",
+            "tokens": {
+              "move": 1,
+              "attack": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "silk_11",
+      "name": "Organic Webbing",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/silk/cards/11.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt: Zeigen die 2 neuesten Heldenkarten in der Storyline unten keine Bewegung, darfst du in deinem Zug 1 kostenlose Bewegung ausführen.",
+        "effects": [
+          {
+            "op": "free_move",
+            "title": "Organic Webbing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "silk_12",
+      "name": "Silk-Sense",
+      "symbols": [],
+      "art": "res://assets/heroes/silk/cards/12.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt: Beendet ein Schurke seine Bewegung an deinem Ort, darfst du dich einmal pro Schurkenzug sofort an einen Nachbarort bewegen. Tust du das, ignorierst du den ersten Schaden, den du in diesem Zug erleiden würdest.",
+        "effects": [
+          {
+            "op": "spider_sense",
+            "title": "Silk-Sense",
+            "shield": true
+          }
+        ]
+      }
+    }
+  ]
+}

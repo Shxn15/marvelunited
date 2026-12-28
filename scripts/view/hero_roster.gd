@@ -47,7 +47,20 @@ func standing(kind: String) -> Array:
 
 func _available(kind: String, by: RosterFilter) -> Array:
 	var ids := _catalog.filtered(actors(kind), kind, by)
-	return ids.filter(func(id: String) -> bool: return not _unavailable(id)) if kind == "hero" else ids
+	return ids.filter(func(id: String) -> bool: return not (_unavailable(id) if kind == "hero" else _on_both_sides(id)))
+
+
+## Nobody is hero and villain in the same match (data: "hero_ids" of a villain).
+func _on_both_sides(villain: String) -> bool:
+	return _db.villains[villain].get("hero_ids", []).any(func(id: String) -> bool: return id in _selected)
+
+
+## Another opponent steps in for one who is now in the team.
+func _part_sides() -> void:
+	if _db.villains.has(_villain) and _on_both_sides(_villain):
+		var others := standing("villain")
+		if not others.is_empty():
+			_villain = str(others.pick_random())
 
 
 ## The same for the band: favourites first, then who is played most.
@@ -264,4 +277,5 @@ func _sound(key := "click", volume := 0.0) -> void:
 
 ## Shows the choices; hero_selection.gd adds the screen.
 func _refresh() -> void:
+	_part_sides()
 	roster_changed.emit()

@@ -33,7 +33,11 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
    - `deck`: zwölf Karten (`count` für Kopien), je `id`, `name`, `symbols`
      (`move`, `attack`, `heroic`, `wild`), `art`, optional `special` mit deutschem `text`
      und `effects` (Effekt-Operationen) und `starting_hand: true` für Karten mit
-     „Starting Hand“ auf der Rückseite (liegen nach dem Mischen oben).
+     „Starting Hand“ auf der Rückseite (liegen nach dem Mischen oben). `bottom_of_deck: true` legt die
+     Karte nach unten, `must_play: true` heißt: Sie muss als Nächstes gespielt werden.
+   - `equipment` (Zusatzregel „Ausrüstung“, `scripts/core/equipment.gd`): je Karte `id`, `name`, `use`, `text`,
+     `back_text`, `recharge` (`"token"` oder leer), `art` und `back`. `spider_man: true` zählt für Karten, die
+     einen anderen Spider-Man suchen (`hero_replacement.gd`).
 3. **Fähigkeiten:** Erst vorhandene Operationen nutzen (siehe README, „Effekte“, und
    `hero_effects.gd`). Eine Operation, die nur dieser Held hat, kommt in
    `scripts/core/heroes/<id>.gd` mit `static func register_into(library)` und wird in
@@ -48,6 +52,7 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
    - **Zeitpunkte im Zug:** `library.register_hook("turn_start" | "card_played" | "turn_end", fn)`
      (Beispiel: Toony Web in `spider_ham.gd`). `"before_draw"` und `"villain_turn_start"` geben Schritte
      zurück, die vor dem Ziehen oder vor dem Masterplan ablaufen (`dagger.gd`, `boom_boom.gd`).
+     `"villain_ends_move"` läuft, wenn der Schurke seine Bewegung beendet, bevor die Bedrohung dort reagiert.
    - **Nicht einsetzbar?** Den Grund nennt `library.register_blocker("op", fn)` (`cloak.gd`).
    - **Vorübergehend nicht im Spiel:** `hero.away` zusammen mit `hero.ko` setzen (`cloak.gd`); damit
      übergehen ihn alle Regeln. `hero.knocked_out()` sagt, ob er wirklich K.O. ist.
@@ -93,6 +98,10 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
    - **BAM! mit eigenem Schaden** (im Code statt als `damage_heroes`): `bam_targets()` nennt
      die Helden, die er sicher trifft. Sie rutschen beim Schlag des Schurken zurück;
      `bam_hits_test` vergleicht die Angabe mit dem Schaden.
+   - **Marker auf dem Brett:** `board_markers()` nennt sie; mit `name` und `text` erklären sie auch die
+     Ortsfenster und die Handys (`scripts/view/place_tokens.gd` sammelt alles, was an einem Ort liegt).
+     `own_missions()` zeigt eigene Missionen des Schurken über dem Dashboard. `first_card` legt einen
+     Masterplan nach dem Mischen nach oben, `opposite_locations` legt zwei Orte gegenüber.
 4. `effect_coverage_test` spielt jeden Masterplan und jede Bedrohung einmal; eine eigene
    Regel bekommt einen gezielten Test (Vorbild: `tests/villains_test.gd`).
 
@@ -100,7 +109,7 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
 
 `data/locations/<datei>.json` (eine Datei darf viele Orte enthalten): `id`, `name`,
 `expansion`, `slots` (1–6), `start` (Marker), `texture`, `end_of_turn` mit `text` und
-`effects`. Neue Orte sind sofort im Ortspool der Auswahl.
+`effects`, optional `permanent_text` für eine Regel, die dort immer gilt. Neue Orte sind sofort im Ortspool der Auswahl.
 
 ## Karte (3D-Spielbrett)
 

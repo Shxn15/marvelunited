@@ -89,6 +89,7 @@ func hit(g: GameController, id: String, tile: int, amount: int) -> void:
 	var t: ThreatCard = cards[id]
 	if not t.is_active():
 		return
+	HeroEffects.note_hit(g, "rider/" + id)
 	for i in amount:
 		if t.contribute(Sym.ATTACK):
 			break

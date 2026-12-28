@@ -58,6 +58,7 @@ static func _turn_end(game: GameController, _hero: HeroState, _played: bool) -> 
 		return
 	for entry: Dictionary in absorbed:
 		entry.facedown = true
+		game.villain.behaviour.on_card_turned(game, entry.card)
 		entry.erase("covered")
 		game.log_msg("  Die Karte „%s“ von %s wird umgedreht." % [entry.card.name, entry.hero.name])
 	game.villain.behaviour.on_storyline_flipped(game)

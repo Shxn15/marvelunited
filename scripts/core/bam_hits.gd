@@ -56,9 +56,11 @@ static func _queued(g: GameController) -> Array:
 
 
 static func _may_avoid(g: GameController, h: HeroState) -> bool:
+	if not h.ko and not h.eliminated and HeroDamage.unpreventable(g, h):
+		return false
 	if h.ko or h.eliminated or h.invulnerable or g.protected_from_plan(h) or h in g.bam_shields:
 		return true
-	if g.plan_psionic_field and h not in g.psionic_protected:
+	if (g.plan_psionic_field and h not in g.psionic_protected) or g.locations[h.location].shelter > 0:
 		return true
 	if h.hand.size() <= 1 and HeroDamage.protects_last_card(g, h):
 		return true

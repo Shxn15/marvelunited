@@ -1,0 +1,165 @@
+{
+  "id": "symbiote_spider_man",
+  "name": "Symbiote Spider-Man",
+  "color": "#8f98ab",
+  "model": "",
+  "texture": "",
+  "description": "Symbiote Spider-Man",
+  "aliases": [
+    "Peter Parker",
+    "Black Suit"
+  ],
+  "teams": [
+    "Spider-Verse"
+  ],
+  "mutant": false,
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "spider_man": true,
+  "deck": [
+    {
+      "id": "symbiote_spider_man_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/01.webp"
+    },
+    {
+      "id": "symbiote_spider_man_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/02.webp"
+    },
+    {
+      "id": "symbiote_spider_man_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/03.webp"
+    },
+    {
+      "id": "symbiote_spider_man_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/04.webp"
+    },
+    {
+      "id": "symbiote_spider_man_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/05.webp"
+    },
+    {
+      "id": "symbiote_spider_man_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/06.webp"
+    },
+    {
+      "id": "symbiote_spider_man_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/07.webp"
+    },
+    {
+      "id": "symbiote_spider_man_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/08.webp"
+    },
+    {
+      "id": "symbiote_spider_man_09",
+      "name": "Great Power",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/09.webp",
+      "special": {
+        "text": "2 Angriffe. Für jeden damit besiegten Handlanger erhältst du am Ende deines Zugs 1 Angriffsmarker.",
+        "effects": [
+          {
+            "op": "great_deeds",
+            "action": "attack",
+            "amount": 2,
+            "token": "attack",
+            "title": "Great Power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "symbiote_spider_man_10",
+      "name": "Great Responsibility",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/10.webp",
+      "special": {
+        "text": "2 Heldentaten. Für jeden damit geretteten Zivilisten erhältst du am Ende deines Zugs 1 Joker-Marker.",
+        "effects": [
+          {
+            "op": "great_deeds",
+            "action": "heroic",
+            "amount": 2,
+            "token": "wild",
+            "title": "Great Responsibility"
+          }
+        ]
+      }
+    },
+    {
+      "id": "symbiote_spider_man_11",
+      "name": "Symbiote Enhancement",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/11.webp",
+      "special": {
+        "text": "Du darfst 2 Angriffe ausführen. Wenn du das tust, musst du deine Karte im nächsten Zug zufällig spielen.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 2
+          },
+          {
+            "op": "random_next"
+          }
+        ]
+      }
+    },
+    {
+      "id": "symbiote_spider_man_12",
+      "name": "Spider-Sense",
+      "symbols": [],
+      "art": "res://assets/heroes/symbiote_spider_man/cards/12.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt: Beendet ein Schurke seine Bewegung an deinem Ort, darfst du dich einmal pro Schurkenzug sofort an einen Nachbarort bewegen.",
+        "effects": [
+          {
+            "op": "spider_sense",
+            "title": "Spider-Sense"
+          }
+        ]
+      }
+    }
+  ]
+}

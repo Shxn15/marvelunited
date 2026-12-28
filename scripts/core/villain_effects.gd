@@ -14,6 +14,7 @@ const VILLAIN_RULES := [
 	preload("res://scripts/core/villains/corvus_glaive.gd"),
 	preload("res://scripts/core/villains/doctor_doom.gd"),
 	preload("res://scripts/core/villains/super_skrull.gd"),
+	preload("res://scripts/core/villains/superior_spider_man.gd"),
 	preload("res://scripts/core/villains/dormammu.gd"),
 	preload("res://scripts/core/villains/ebony_maw.gd"),
 	preload("res://scripts/core/villains/emma_frost_phoenix.gd"),

@@ -6,6 +6,7 @@ extends SceneTree
 
 const Report := preload("res://tests/balance_report.gd")
 const Campaign := preload("res://scripts/core/gauntlet.gd")
+const Places := preload("res://tests/base_match.gd")
 const TEAM := ["iron_man", "black_widow", "captain_america"]
 
 var db := ContentDB.new()
@@ -34,6 +35,8 @@ func _init() -> void:
 func _match(villain: String, mode: String, seed_value := 77) -> GameController:
 	db.scenario = original.duplicate(true)
 	assert(Report._configure(db, mode, villain, TEAM))
+	if db.scenario.get("location_pool", []).is_empty():
+		db.scenario["location_pool"] = Places.original_pool()
 	var game := GameController.new()
 	game.setup(db, seed_value)
 	return game

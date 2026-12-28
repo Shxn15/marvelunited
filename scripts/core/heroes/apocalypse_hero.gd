@@ -42,5 +42,6 @@ static func _turn_over(g: GameController, _h: HeroState, _played: bool) -> void:
 	var entry: Dictionary = g.turn.get("flip_ancient", {})
 	if not entry.is_empty() and not entry.get("facedown", false) and entry in g.storyline:
 		entry.facedown = true
+		g.villain.behaviour.on_card_turned(g, entry.card)
 		g.villain.behaviour.on_storyline_flipped(g)
 		g.log_msg("  %s wird umgedreht." % entry.card.name)

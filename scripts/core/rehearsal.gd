@@ -176,6 +176,9 @@ static func _prepare(g: GameController, what: String) -> void:
 				if g.solo_mode():
 					Solo.choose_hero(g, maxi(0, plain))
 				g._play_card(maxi(0, plain))
+				# A card or a threat may ask something about this play.
+				g.pending = {}
+				g._staging.clear()
 			hero = g.active_hero()
 			hero.tokens[Sym.WILD] = int(hero.tokens.get(Sym.WILD, 0)) + 1
 			_need(g.locations[hero.location], Sym.CIVILIAN)

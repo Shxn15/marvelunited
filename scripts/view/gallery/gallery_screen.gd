@@ -217,8 +217,8 @@ func _hang_things() -> Array:
 			var hung := WallLayout.cards(things.size(), 0.702 if page in ["cards", "plans"] else 1.41)
 			for i in things.size():
 				entries.append({"id": things[i].key, "at": hung.places[i], "dim": hung.dim, "growth": 0.06, "looks": cards})
-		"strategy":
-			var hung := WallLayout.shelf(things.size(), 0.702, 507.0, 0.0, 40.0)
+		"strategy", "equipment":
+			var hung := WallLayout.shelf(things.size(), 0.702 if page == "strategy" else 1.43, 507.0, 0.0, 40.0)
 			for i in things.size():
 				entries.append({"id": things[i].key, "at": hung.places[i], "dim": hung.dim, "growth": 0.06, "looks": cards})
 			frame.name_cards(things.map(func(thing: Dictionary) -> String: return thing.title), hung)

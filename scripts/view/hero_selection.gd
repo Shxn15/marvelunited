@@ -177,6 +177,7 @@ func _close_gallery() -> void:
 # ---------------------------------------------------------------- choosing
 
 func _refresh() -> void:
+	_part_sides()
 	_refresh_location_pool()
 	super()
 

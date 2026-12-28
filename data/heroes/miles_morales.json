@@ -9,6 +9,7 @@
   "model": "",
   "texture": "",
   "description": "Miles Morales",
+  "spider_man": true,
   "deck": [
     {
       "id": "miles_morales_01",

@@ -43,7 +43,8 @@ func setup(entry: Dictionary, villain: VillainState, index: int, last: bool) -> 
 			for _symbol in entry.covered:
 				_symbols.append("crisis")
 	var special: bool = not card.special_effects.is_empty()
-	var title := HudSkin.label(self,actor.name.to_upper(),Rect2(61,4,79 if special else 100,22),17)
+	var title := HudSkin.label(self,actor.name.to_upper(),Rect2(61,4,79 if special else 100,22),
+		TableStyle.fit(actor.name.to_upper(),HudSkin.heading,17,79 if special else 100))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if special:
 		HudSkin.picture(self,HudSkin.art("special_sticker"),Rect2(141.5,4,21.4,21.4))

@@ -1,0 +1,165 @@
+{
+  "id": "spider_punk",
+  "name": "Spider-Punk",
+  "color": "#c6d23a",
+  "model": "",
+  "texture": "",
+  "description": "Spider-Punk",
+  "aliases": [
+    "Hobie Brown"
+  ],
+  "teams": [
+    "Spider-Verse"
+  ],
+  "mutant": false,
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "deck": [
+    {
+      "id": "spider_punk_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/01.webp"
+    },
+    {
+      "id": "spider_punk_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/02.webp"
+    },
+    {
+      "id": "spider_punk_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/03.webp"
+    },
+    {
+      "id": "spider_punk_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/04.webp"
+    },
+    {
+      "id": "spider_punk_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/05.webp"
+    },
+    {
+      "id": "spider_punk_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/06.webp"
+    },
+    {
+      "id": "spider_punk_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/07.webp"
+    },
+    {
+      "id": "spider_punk_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/08.webp"
+    },
+    {
+      "id": "spider_punk_09",
+      "name": "15,000 Watts of Punk Rock",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/09.webp",
+      "special": {
+        "text": "Betäube einen Schurken oder Schergen an deinem Ort. Im nächsten Schurkenzug entfällt sein BAM!",
+        "effects": [
+          {
+            "op": "cryokinesis",
+            "title": "15,000 Watts of Punk Rock"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_punk_10",
+      "name": "Angry Heart",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/10.webp",
+      "special": {
+        "text": "Führe so viele Angriffe aus, wie Zivilisten an deinem Ort sind.",
+        "effects": [
+          {
+            "op": "angry_heart"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_punk_11",
+      "name": "Anarchy in Earth-138",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/11.webp",
+      "special": {
+        "text": "Je 1 Angriff an bis zu 3 Orten mit Zivilisten. Lege dann an jedem dieser Orte 1 Zivilisten ab.",
+        "effects": [
+          {
+            "op": "anarchy",
+            "places": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_punk_12",
+      "name": "Search & Destroy",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_punk/cards/12.webp",
+      "special": {
+        "text": "Bewege dich zu einem beliebigen Ort mit einem Schergen oder Schurken. Führe dort 1 Angriff aus.",
+        "effects": [
+          {
+            "op": "search_and_destroy"
+          }
+        ]
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "spider_punk_equipment_1",
+      "name": "Web-Shooters",
+      "text": "In deinem Zug: 1 Bewegung ODER bewege 1 Zivilisten oder Handlanger von einem Nachbarort an deinen Ort. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Lege zu Beginn deines Zugs 1 Aktionsmarker ab, um diese Karte aufzudecken.",
+      "use": "web_shooters",
+      "recharge": "token",
+      "art": "res://assets/heroes/spider_punk/equipment/1.webp",
+      "back": "res://assets/heroes/spider_punk/equipment/1_back.webp"
+    }
+  ]
+}

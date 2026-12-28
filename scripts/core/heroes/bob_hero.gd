@@ -62,7 +62,9 @@ static func _clear(g: GameController, _params: Dictionary, ctx: Dictionary) -> v
 
 static func _discard_all(g: GameController, h: HeroState) -> void:
 	while not h.hand.is_empty():
-		h.deck.put_bottom(h.hand.pop_front())
+		var card: HeroCard = h.hand.pop_front()
+		h.deck.put_bottom(card)
+		g.villain.behaviour.on_card_discarded(g, card)
 	g.log_msg("  %s legt die ganze Hand unter das Deck." % h.name)
 	if not h.ko:
 		g._knock_out(h)

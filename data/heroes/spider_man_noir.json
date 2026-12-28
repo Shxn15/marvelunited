@@ -1,0 +1,183 @@
+{
+  "id": "spider_man_noir",
+  "name": "Spider-Man Noir",
+  "color": "#a49cb4",
+  "model": "",
+  "texture": "",
+  "description": "Spider-Man Noir",
+  "aliases": [
+    "Peter Parker"
+  ],
+  "teams": [
+    "Spider-Verse"
+  ],
+  "mutant": false,
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "spider_man": true,
+  "deck": [
+    {
+      "id": "spider_man_noir_01",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/01.webp"
+    },
+    {
+      "id": "spider_man_noir_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/02.webp"
+    },
+    {
+      "id": "spider_man_noir_03",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/03.webp"
+    },
+    {
+      "id": "spider_man_noir_04",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/04.webp"
+    },
+    {
+      "id": "spider_man_noir_05",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/05.webp"
+    },
+    {
+      "id": "spider_man_noir_06",
+      "name": "Black Suit",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/06.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt: Bist du allein an deinem Ort, darfst du in jedem Schurkenzug 1 Schaden durch eine Bedrohung ignorieren.",
+        "effects": [
+          {
+            "op": "villain_turn_armor",
+            "title": "Black Suit",
+            "threats_only": true,
+            "alone": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_noir_07",
+      "name": "If There Is Too Much Power…",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/07.webp",
+      "special": {
+        "text": "Lege 1 Zielmarker auf einen Schurken an deinem Ort oder einem Nachbarort.",
+        "effects": [
+          {
+            "op": "attach_target"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_noir_08",
+      "name": "If There Is Too Much Power…",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/08.webp",
+      "special": {
+        "text": "Lege 1 Zielmarker auf einen Schurken an deinem Ort oder einem Nachbarort.",
+        "effects": [
+          {
+            "op": "attach_target"
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_noir_09",
+      "name": "…It’s the Responsibility of the People to Take It Away",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/09.webp",
+      "special": {
+        "text": "2 Angriffe gegen einen Schurken mit Zielmarker an deinem Ort oder einem Nachbarort. Lege dann 1 Zielmarker von diesem Schurken ab.",
+        "effects": [
+          {
+            "op": "strike_target",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_noir_10",
+      "name": "…It’s the Responsibility of the People to Take It Away",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/10.webp",
+      "special": {
+        "text": "2 Angriffe gegen einen Schurken mit Zielmarker an deinem Ort oder einem Nachbarort. Lege dann 1 Zielmarker von diesem Schurken ab.",
+        "effects": [
+          {
+            "op": "strike_target",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_noir_11",
+      "name": "…It’s the Responsibility of the People to Take It Away",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/11.webp",
+      "special": {
+        "text": "2 Angriffe gegen einen Schurken mit Zielmarker an deinem Ort oder einem Nachbarort. Lege dann 1 Zielmarker von diesem Schurken ab.",
+        "effects": [
+          {
+            "op": "strike_target",
+            "amount": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "spider_man_noir_12",
+      "name": "If There Is Too Much Power…",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/spider_man_noir/cards/12.webp",
+      "special": {
+        "text": "Lege 1 Zielmarker auf einen Schurken an deinem Ort oder einem Nachbarort.",
+        "effects": [
+          {
+            "op": "attach_target"
+          }
+        ]
+      }
+    }
+  ]
+}

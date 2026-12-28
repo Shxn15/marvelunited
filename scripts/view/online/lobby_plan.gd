@@ -31,7 +31,7 @@ static func of(selection: Node) -> Dictionary:
 	var db: ContentDB = selection._db
 	var rules: Dictionary = db.scenario.get("challenges", {})
 	var extra := int(int(rules.get("sentinel", 0)) > 0) + int(int(rules.get("takeover", 0)) in [6, 9])
-	for key: String in ["plan_b", "endangered_locations", "secret_identity", "deadpool_chaos"]:
+	for key: String in ["plan_b", "endangered_locations", "secret_identity", "deadpool_chaos", "equipment"]:
 		extra += int(bool(rules.get(key, false)))
 	return {"villain": str(selection._villain), "difficulty": maxi(0, Rules.LEVELS.find(rules.get("difficulty", "standard"))), "rules": extra,
 		"places": LocationPool.enabled_ids(db, selection._excluded_locations).size(), "all": LocationPool.enabled_ids(db, []).size()}

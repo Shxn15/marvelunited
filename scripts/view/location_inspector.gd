@@ -85,10 +85,13 @@ func _occupancy(game: GameController, loc: LocationState) -> void:
 		var linked := _row(34)
 		HudSkin.picture(linked, load("res://assets/textures/tokens/risk%d.svg" % (owner.index+1)), Rect2(0,0,34,34))
 		UI.title(linked, "%s erleidet bei Überlauf 1 Schaden." % owner.name, Rect2(43,0,321,34), 18, UI.CORAL)
-	if loc.bombs > 0:
-		var ticking := _row(34)
-		HudSkin.picture(ticking, preload("res://assets/textures/tokens/bomb.svg"), Rect2(0,0,34,34))
-		UI.title(ticking, "Explodiert im nächsten Schurkenzug.", Rect2(43,0,321,34), 18, UI.CORAL)
+	for token: Dictionary in PlaceTokens.at(game, loc):
+		var line := _row(34)
+		HudSkin.picture(line, token.icon, Rect2(0,0,34,34))
+		UI.title(line, token.name, Rect2(43,0,321,34), 18, UI.CORAL if token.alarm else UI.GOLD)
+		_body(token.text, UI.CORAL if token.alarm else UI.GOLD)
+	for marker: Dictionary in PlaceTokens.on_enemies(game, loc):
+		_body(marker.text, UI.GOLD)
 	if loc.plan_number > 0:
 		_body("Plan %d" % loc.plan_number, UI.GOLD)
 	if not loc.marked_slots.is_empty():

@@ -190,6 +190,7 @@ func _wild(g: GameController, unit: VillainCompanion, hero: HeroState) -> void:
 			for entry: Dictionary in g.storyline:
 				if entry.get("hero") == hero and not entry.get("facedown", false) and entry.card.has_special():
 					entry.facedown = true
+					g.villain.behaviour.on_card_turned(g, entry.card)
 					entry.erase("covered")
 					g.log_msg("  %s dreht %s um." % [unit.name, entry.card.name])
 					g.villain.behaviour.on_storyline_flipped(g)

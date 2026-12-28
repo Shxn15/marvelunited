@@ -34,8 +34,9 @@ func _game(villain: String, heroes: Array, seed_value := 7, pool: Array = []) ->
 	db.scenario = original.duplicate(true)
 	db.scenario.villain = villain
 	db.scenario.heroes = heroes
-	if not pool.is_empty():
-		db.scenario.location_pool = pool
+	# Without the locations of later seasons, which would change every shuffle.
+	db.scenario.location_pool = pool if not pool.is_empty() else preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
+		func(id: String) -> bool: return db.locations[id].get("season") != "Season 3")
 	var g := GameController.new()
 	games.append(g)
 	g.setup(db, seed_value)
@@ -149,7 +150,7 @@ func _test_blank_specials() -> void:
 func _test_sabretooth() -> void:
 	# Keep the original setup. A changed shuffle can KO the hunted hero before this test starts.
 	var pool: Array = preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
-		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class","X-Force"])
+		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class","X-Force"] and db.locations[id].get("season") != "Season 3")
 	var g := _game("sabretooth", ["wolverine", "beast", "storm"], 7, pool)
 	_settle(g)
 	var rules: VillainBehaviour = g.villain.behaviour
@@ -432,7 +433,7 @@ func _test_blue_team() -> void:
 	assert("Master Geneticist" in hero_game.heroes[0].hand.map(func(c: HeroCard) -> String: return c.name))
 	# The pool of the Blue Team release, so later sets do not change the shuffle.
 	var pool: Array = preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
-		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class","X-Force"])
+		func(id): return db.locations[id].get("expansion") not in ["Deadpool","The Horsemen of Apocalypse","X-Men First Class","X-Force"] and db.locations[id].get("season") != "Season 3")
 	var g := _game("mister_sinister", ["gambit", "jubilee", "banshee"], 9, pool)
 	_settle(g)
 	var rules: VillainBehaviour = g.villain.behaviour

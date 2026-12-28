@@ -14,6 +14,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	db.load_all()
+	db.scenario.location_pool = preload("res://tests/base_match.gd").original_pool()
 	original = db.scenario.duplicate(true)
 	villains = db.villains.keys()
 	villains.sort()

@@ -8,7 +8,8 @@ const ICONS := {
 	Sym.ATTACK: preload("res://assets/textures/actions/attack.svg"),
 	Sym.HEROIC: preload("res://assets/textures/actions/heroic.svg"),
 	Sym.WILD: preload("res://assets/textures/actions/wild.svg"),
-	"special": preload("res://assets/textures/actions/special.svg")
+	"special": preload("res://assets/textures/actions/special.svg"),
+	"equipment": preload("res://assets/textures/tokens/equipment.svg")
 }
 const COLORS := {
 	Sym.MOVE: Color("#a5eb68"), Sym.ATTACK: Color("#ff6860"),

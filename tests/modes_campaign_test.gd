@@ -83,7 +83,9 @@ func _campaign(team: Array, seed_value: int, stats: Dictionary) -> void:
 		g.setup(db, seed_value + battle)
 		var run := g.gauntlet
 		assert(run.enabled and run.finale == final_game and g.villain.id == opponent)
-		assert(g.locations.all(func(l: LocationState) -> bool: return l.id in Campaign.locations(db, final_game)))
+		# Some opponents bring locations of their own.
+		var own: Array = db.villains[opponent].get("opposite_locations", []) + [db.villains[opponent].get("starting_location", "")]
+		assert(g.locations.all(func(l: LocationState) -> bool: return l.id in Campaign.locations(db, final_game) or l.id in own))
 		# setup resolves the opening plan. An immediate defeat (e.g. all
 		# locations in crisis) already awards the three stones in this deck.
 		var expected: Array = state.get("stones", []).duplicate()

@@ -1,0 +1,409 @@
+{
+  "id": "spot",
+  "name": "Spot",
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "color": "#f1f1ee",
+  "dashboard": "res://assets/textures/spot/dashboard.webp",
+  "dashboard_back": "res://assets/textures/spot/dashboard_back.webp",
+  "back": "res://assets/textures/spot/back.webp",
+  "description": "Liegen Krisenmarker auf seiner Karte, wird statt 1 Schaden 1 Krise entfernt, und Spot springt zum nächsten Spot-Marker im Alphabet, an dessen Ort kein Held ist. Bei einem K.O. wird vor dem BAM! zusätzlich ein Masterplan verdeckt angelegt.",
+  "setup_text": "Je 1 zufälliger Spot-Marker (A bis F) liegt an jedem Ort. Auf seiner Karte liegen 3, 4 oder 5 Krisenmarker (2, 3 oder 4 Helden).",
+  "spot_crises": {
+    "2": 3,
+    "3": 4,
+    "4": 5
+  },
+  "ko_text": "Ein K.O. legt einen Masterplan verdeckt an und löst BAM! aus.",
+  "health": {
+    "2": 2,
+    "3": 3,
+    "4": 4
+  },
+  "bam": {
+    "text": "1 Held an seinem Ort erleidet 1 Schaden. Ist dort keiner, trifft es 1 Held am Ort mit dem nächsten Spot-Marker im Alphabet, an dem Helden sind.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Jeder Held an diesem Ort erleidet 1 Schaden.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "here",
+        "amount": 1
+      },
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "super_villain_tokens": [
+    "move",
+    "move",
+    "attack"
+  ],
+  "master_plan": [
+    {
+      "id": "spot_1",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/1.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker A",
+      "order": [
+        "A"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "spot_2",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/2.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker A",
+      "order": [
+        "A"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "spot_3",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/3.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker B",
+      "order": [
+        "B"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "spot_4",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/4.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker B",
+      "order": [
+        "B"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "spot_5",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/5.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker C",
+      "order": [
+        "C"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "spot_6",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/6.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker C",
+      "order": [
+        "C"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "spot_7",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/7.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker D",
+      "order": [
+        "D"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "spot_8",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/8.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker D",
+      "order": [
+        "D"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "spot_9",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/9.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker E",
+      "order": [
+        "E"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "spot_10",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/10.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker E",
+      "order": [
+        "E"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "spot_11",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/11.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker F",
+      "order": [
+        "F"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "spot_12",
+      "name": "Spot",
+      "art": "res://assets/textures/spot/12.webp",
+      "movement": "marked",
+      "movement_text": "Zum Ort mit Spot-Marker F",
+      "order": [
+        "F"
+      ],
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "spotted_dimension_1",
+      "name": "Attack from the Spotted Dimension",
+      "art": "res://assets/textures/spot/threat1.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, lässt sich Schaden an Helden im Schurkenzug nicht verhindern.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "unpreventable"
+      ]
+    },
+    {
+      "id": "spotted_dimension_2",
+      "name": "Attack from the Spotted Dimension",
+      "art": "res://assets/textures/spot/threat2.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, lässt sich Schaden an Helden im Schurkenzug nicht verhindern.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "unpreventable"
+      ]
+    },
+    {
+      "id": "spotted_dimension_3",
+      "name": "Attack from the Spotted Dimension",
+      "art": "res://assets/textures/spot/threat3.webp",
+      "trigger": "constant",
+      "text": "Solange diese Bedrohung im Spiel ist, lässt sich Schaden an Helden im Schurkenzug nicht verhindern.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "unpreventable"
+      ]
+    },
+    {
+      "id": "cant_escape_1",
+      "name": "You Can’t Escape",
+      "art": "res://assets/textures/spot/threat4.webp",
+      "trigger": "constant",
+      "text": "Kommt es hier zum Überlauf und ist kein Held hier, erleidet 1 Held an einem beliebigen Ort 1 Schaden.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "cant_escape"
+      ]
+    },
+    {
+      "id": "cant_escape_2",
+      "name": "You Can’t Escape",
+      "art": "res://assets/textures/spot/threat5.webp",
+      "trigger": "constant",
+      "text": "Kommt es hier zum Überlauf und ist kein Held hier, erleidet 1 Held an einem beliebigen Ort 1 Schaden.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "cant_escape"
+      ]
+    },
+    {
+      "id": "cant_escape_3",
+      "name": "You Can’t Escape",
+      "art": "res://assets/textures/spot/threat6.webp",
+      "trigger": "constant",
+      "text": "Kommt es hier zum Überlauf und ist kein Held hier, erleidet 1 Held an einem beliebigen Ort 1 Schaden.",
+      "requirements": {
+        "heroic": 3
+      },
+      "passives": [
+        "cant_escape"
+      ]
+    }
+  ]
+}

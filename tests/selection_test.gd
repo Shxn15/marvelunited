@@ -37,6 +37,7 @@ func _run() -> void:
 	await _check_foe()
 	await _check_rules()
 	await _check_places()
+	_check_both_sides()
 	await _check_keys()
 	await _check_modes()
 	await _check_start()
@@ -262,7 +263,7 @@ func _check_rules() -> void:
 		var body: RichTextLabel = screen._words.get_child(-1)
 		assert(body.position.y + body.get_content_height() < SelectionScreen.BOARD.position.y, other.rule)
 	# One player alone always leads three.
-	var solo: RuleTile = screen.rules._tiles[4]
+	var solo: RuleTile = screen.rules._tiles.filter(func(one: RuleTile) -> bool: return one.rule == "solo")[0]
 	await _click(_middle(solo))
 	assert(s.challenges().solo and s._count == 3 and s.size_open(3) and not s.size_open(2))
 	await _click(_middle(solo))
@@ -270,6 +271,21 @@ func _check_rules() -> void:
 	await _click(_middle(screen._place_key))
 	assert(s.challenges().is_empty() and screen._rules_key.text == "STANDARD")
 	s._set_count(2)
+
+
+## Nobody is hero and villain in the same match: another opponent steps in.
+func _check_both_sides() -> void:
+	var team: Array = s._selected.duplicate()
+	var foe: String = s._villain
+	s._selected.clear()
+	s._refresh()
+	s._choose_villain("superior_spider_man")
+	assert(s._villain == "superior_spider_man" and "superior_spider_man" in s.standing("villain"))
+	s.pick("superior_spider_man_hero")
+	assert(s._villain != "superior_spider_man" and "superior_spider_man" not in s.standing("villain"))
+	s._selected.assign(team)
+	s._villain = foe
+	s._refresh()
 
 
 func _check_places() -> void:

@@ -186,8 +186,19 @@ func on_hero_moved(_g: GameController, _hero: HeroState, _origin: int, _destinat
 
 ## Markers the board shows: [{"location": index, "art": token name}] on a tile or
 ## [{"hero": index, "art": token name, "amount": optional label}] on a pawn (assets/textures/tokens/<art>.svg).
+## With "name" and "text" the windows of the location explain it.
 func board_markers(_g: GameController) -> Array:
 	return []
+
+
+## Missions the villain works on himself: [{"token": counter, "progress": n, "slots": n}], as in GameState.missions.
+func own_missions() -> Array:
+	return []
+
+
+## What a Spider-Bot (LocationState.spider_bots) means in this match.
+func spider_bot_text() -> String:
+	return "Er liegt für Superior Spider-Man bereit."
 
 
 ## End of a regular villain turn, after its extra plans.
@@ -253,6 +264,21 @@ func defeat_wins(_g: GameController) -> bool:
 ## `cost` is the printed value with the location's passives.
 func person_cost(_g: GameController, _loc: LocationState, _token: String, cost: int) -> int:
 	return cost
+
+
+## `card` went from a hero's hand under the deck, by damage or for an effect.
+func on_card_discarded(_g: GameController, _card: HeroCard) -> void:
+	pass
+
+
+## `card` was turned face down in the storyline.
+func on_card_turned(_g: GameController, _card: HeroCard) -> void:
+	pass
+
+
+## Damage to `hero` in this villain turn cannot be prevented (besides the passive "unpreventable").
+func hits_for_sure(_g: GameController, _hero: HeroState) -> bool:
+	return false
 
 
 ## Resolve limited supplies before each drop.

@@ -66,6 +66,7 @@ declare -A MARKERS=(
   [hero_specials_test]=HERO_SPECIALS_OK
   [fantastic_four_test]=FANTASTIC_FOUR_OK
   [x_men_promos_test]=X_MEN_PROMOS_OK
+  [spider_geddon_test]=SPIDER_GEDDON_OK
   [interaction_test]=INTERACTION_TEST_OK
   [locations_test]=LOCATIONS_TEST_OK
   [main_menu_test]=MAIN_MENU_OK

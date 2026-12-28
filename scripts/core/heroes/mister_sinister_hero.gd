@@ -67,6 +67,7 @@ static func _secret_agenda(game: GameController, _p: Dictionary, ctx: Dictionary
 
 static func _turn_down(game: GameController, entry: Dictionary) -> void:
 	entry.facedown = true
+	game.villain.behaviour.on_card_turned(game, entry.card)
 	entry.erase("covered")
 	game.villain.behaviour.on_storyline_flipped(game)
 

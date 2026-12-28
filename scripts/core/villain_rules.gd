@@ -30,6 +30,9 @@ static func bam_shielded(g: GameController, h: HeroState) -> bool:
 static func add_crisis(g: GameController, target: Variant, amount := 1) -> void:
 	if target is HeroState and (bam_shielded(g, target) or g.protected_from_plan(target)):
 		return
+	if target is VillainState and g.has_threat_rule("no_villain_tokens"):
+		g.log_msg("  %s · %s kann keine Marker erhalten." % [Passives.card_name(g, "no_villain_tokens"), target.name])
+		return
 	if target is LocationState and g.prelude and amount > 1:
 		for i in amount:
 			add_crisis(g,target)

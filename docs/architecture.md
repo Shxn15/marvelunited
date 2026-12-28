@@ -37,7 +37,9 @@ scripts/core/            rules engine, no rendering
   bot_planner.gd         the bot: tries every card, action and answer to the end of the turn
   bot_mind.gd            what it does next in a running match, thought out on a table of its own
   hero_effects.gd        HERO_RULES, availability checks, helpers for hero ops
-  hero_shared_ops.gd     effect ops several heroes share
+  hero_shared_ops.gd     effect ops several heroes share; hero_spider_ops.gd those of the Spider-Heroes
+  hero_replacement.gd    a hero leaves the match and a new one takes the place
+  equipment.gd           the additional rule "Ausrüstung": equipment cards, their use and recharging
   heroes/<id>.gd         one file per hero with own special abilities
   effect_library.gd      registry: effect ops (with on-play flag), hero guards (damage stages)
                          and hero turn hooks
@@ -118,6 +120,9 @@ scripts/view/            presentation: board, HUD, menus, animations
   tutorial/              tutorial coach: stages each step with training commands, frames the HUD
   rules/                 rule book: chapters and terms (data/rules.json), villain rules, search
   glossary.gd            explains the rule-book terms found in card, threat and location texts
+  place_tokens.gd        what else lies at a location (bombs, Spider-Bots, letters …) and the markers on the
+                         enemies there: one list for the windows and the phones; table_extras.gd puts them on
+                         the table, with the own missions of a villain, the team card and Takeover
   villain_markers.gd     tokens a villain's rules put on tiles and pawns (VillainBehaviour.board_markers)
   replay/                replay viewer: plays a recorded match (GameState.spectator locks input)
   menu/online_lobby.gd   the online lobby; its parts are in online/: lobby_stage.gd (the holo table with

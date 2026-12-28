@@ -10,16 +10,21 @@ static func _marker(on: Node3D, key: String, at: Vector3, size: float, art: Stri
 			mesh.hide()
 		return
 	if mesh == null:
-		mesh = BoardMesh.decal(on, Vector2.ONE * size, at, load(DIR + art + ".svg"))
+		mesh = BoardMesh.decal(on, Vector2.ONE * size, at, _art(art))
 		mesh.name = key
 		var text := BoardMesh.label(mesh, "", Vector3(size*0.52,0.04,0.11), 0.34, 0.73, Color.WHITE)
 		text.outline_size = 18
 		text.outline_modulate = TableStyle.INK
 	if mesh.get_meta("art", "") != art:
-		mesh.material_override.albedo_texture = load(DIR + art + ".svg")
+		mesh.material_override.albedo_texture = _art(art)
 		mesh.set_meta("art", art)
 	mesh.visible = true
 	mesh.get_child(0).text = amount
+
+
+## `art`: the name of a token, or the path of another picture.
+static func _art(art: String) -> Texture2D:
+	return load(art if art.begins_with("res://") else DIR + art + ".svg")
 
 
 static func sync(g: GameController, tiles: Array, pawns: Array) -> void:

@@ -158,6 +158,11 @@ func _check_card(id: String, card: HeroCard) -> void:
 	var other: HeroState = g.heroes[1]
 	var ok := true
 	var why := ""
+	if db.heroes[id].get("expansion") == "Spider-Geddon" and op != "bonus_actions":
+		if not preload("res://tests/geddon_specials.gd").check(self, g, h, other, card, p):
+			failures.append("%s · %s (%s)\n    %s" % [id, card.name, op, "\n    ".join(g.log_lines.slice(-7))])
+		g.abandon()
+		return
 	match op:
 		"withstand_pain":
 			ok = card.starting_hand and _play(g, card)
@@ -559,7 +564,7 @@ func _check_card(id: String, card: HeroCard) -> void:
 			ok = preload("res://tests/deadpool_specials.gd").check(self, g, h, other, card, op)
 		"teamwork", "extended_reach", "rock_like_skin", "pain_is_for_lesser_men", "invisibility", "clobbering_time", "pyrogenesis", "nova_flame", "near_immortality", "dimensional_travel", "mine_is_the_power":
 			ok = preload("res://tests/fantastic_specials.gd").check(self, g, h, other, card, p)
-		"warp_portals", "time_bomb", "channel_energy", "darkforce_channelling", "teleport_moves", "bond", "lightforce_daggers", "lightforce_generation", "lightforce_purge":
+		"warp_portals", "time_bomb", "choose_tokens", "darkforce_channelling", "teleport_moves", "bond", "lightforce_daggers", "lightforce_generation", "lightforce_purge":
 			ok = preload("res://tests/promo_specials.gd").check(self, g, h, other, card, p)
 		_:
 			why = XMen.check(self, g, h, other, card, p)

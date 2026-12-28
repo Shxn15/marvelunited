@@ -142,9 +142,9 @@ func things(g: GameController, loc: LocationState) -> Array:
 		found.append({"on": "hidden", "name": "Verdeckte Gefahr", "pic": "threat"})
 	var crises := int(g.crisis_tokens.get(loc, 0))
 	if crises > 0:
-		found.append({"on": "crisis", "name": "Krise", "pic": "crisis", "life": crises})
-	if loc.bombs > 0:
-		found.append({"on": "bomb", "name": "Zeitbombe", "pic": "bomb", "life": loc.bombs})
+		found.append({"on": "crisis", "name": "Krise", "pic": "crisis", "many": crises})
+	for token: Dictionary in PlaceTokens.at(g, loc):
+		found.append({"on": "token/" + str(token.key), "name": token.name, "pic": token.art if not token.art.is_empty() else "heroic_sticker", "many": token.count})
 	return found
 
 

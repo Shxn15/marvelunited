@@ -19,6 +19,8 @@ static func start(g: GameController) -> void:
 	if g.active_hero().eliminated and g.villain.behaviour.replace_eliminated(g, g.active_hero()):
 		return
 	while g.active_hero().eliminated:
+		if HeroReplacement.fill(g, g.active_hero()):
+			return
 		g.current_hero = (g.current_hero + 1) % g.heroes.size()
 	var h := g.active_hero()
 	g.turn = {}
@@ -115,6 +117,8 @@ static func random_card(g: GameController) -> void:
 		return
 	g.log_msg("  %s spielt eine zufällige Heldenkarte." % h.name)
 	var pick := g.rng.randi_range(0, h.hand.size()-1)
+	if h.forced_card() >= 0:
+		pick = h.forced_card()
 	if g.solo_mode():
 		Solo.choose_hero(g, pick)
 	g._play_card(pick)
@@ -132,7 +136,7 @@ static func forced_card(g: GameController) -> void:
 	if h.ko or h.hand.is_empty() or chooser == null:
 		return
 	var options := []
-	for i in h.hand.size():
+	for i in h.hand.size() if h.forced_card() < 0 else [h.forced_card()]:
 		options.append({"label":h.hand[i].name + " · " + Sym.list_text(h.hand[i].symbols), "value":i, "card_index":i, "card":h.hand[i], "details":h.hand[i].describe()})
 	var play := func(i: int) -> void:
 		g.log_msg("  %s bestimmt die Karte von %s." % [chooser.name, h.name])

@@ -43,7 +43,7 @@ export function showNear(spot, ways, kind, pick) {
       const line = el('line', b)
       line.style.backgroundImage = frame(t.z, t.z, [t.z * .22, 0, t.z * .22, 0], '#c9a2ff', 2)
     } else b.innerHTML = pic(t.pic, t.z)
-    if (t.life !== undefined) text(b, 't shade', t.on === 'crisis' || t.on === 'bomb' ? '×' + t.life : `${t.life} LEBEN`, `left:-20px;right:-20px;top:${t.z + 2}px;text-align:center;font-size:14.5px`)
+    if (t.many !== undefined || t.life !== undefined) text(b, 't shade', t.many !== undefined ? '×' + t.many : `${t.life} LEBEN`, `left:-20px;right:-20px;top:${t.z + 2}px;text-align:center;font-size:14.5px`)
     else if (t.extra || (t.way && !t.on.startsWith('slot/'))) text(b, 't shade', safe(t.name), `left:-14px;right:-14px;top:${t.z + 2}px;text-align:center;font-size:12.5px;white-space:normal;line-height:.95`)
     if (t.way) {
       const mark = el('mark', b, '<i></i><i></i><i></i><i></i>')

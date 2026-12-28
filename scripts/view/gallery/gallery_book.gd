@@ -3,10 +3,11 @@ extends RefCounted
 ## What there is to see of a hero or an opponent in the gallery, page by page, out of the data: his
 ## cards, his boards, his story. How it hangs on the wall is up to gallery_screen.gd.
 
-const WORDS := {"cards": "KARTEN", "team": "TEAMKARTE", "plans": "MASTERPLAN", "threats": "GEFAHREN", "weak": "SCHWACHSTELLEN",
+const WORDS := {"cards": "KARTEN", "team": "TEAMKARTE", "equipment": "AUSRÜSTUNG", "plans": "MASTERPLAN", "threats": "GEFAHREN", "weak": "SCHWACHSTELLEN",
 	"board": "TAFEL", "setup": "AUFBAU", "biography": "BIOGRAFIE", "strategy": "STRATEGIE"}
 const PROFILES := "res://data/hero_profiles.json"
 const TEAMWORK := "Führe die Aktionen der ausliegenden Marker aus. Lege danach den auf deiner Teamwork-Karte gezeigten Marker dazu."
+const GEAR := "Mit der Zusatzregel „Ausrüstung“ gibt der Held seine Karte mit 2 Jokern ab und bekommt dafür diese Karten. Eine benutzte Karte liegt danach verdeckt."
 const DOOMBOTS := "Doombots zählen als Handlanger. Ist der Vorrat leer, nimm einen normalen Handlanger."
 const SUPER := "Die sechs Aktionsmarker unter „Super Villain“ gelten nur für diese Spielvariante."
 const Sentinels := preload("res://scripts/view/sentinels/print.gd")
@@ -31,6 +32,8 @@ static func pages(actor: Dictionary, hero: bool) -> Array[String]:
 		all.append("cards")
 		if actor.has("team_card"):
 			all.append("team")
+		if actor.has("equipment"):
+			all.append("equipment")
 	else:
 		all.append("plans")
 		if not actor.get("threats", []).is_empty():
@@ -84,6 +87,9 @@ static func things(actor: Dictionary, page: String, team: int) -> Array[Dictiona
 				all.append({"key": "token%d" % i, "path": str(actor.plan_tokens[i]), "title": "Plan %d" % i if i > 0 else "Rückseite", "text": "", "small": true})
 			if actor.has("doombot_supply"):
 				all.append({"key": "doombot", "path": "res://assets/textures/tokens/doombot.svg", "title": "Doombot", "text": DOOMBOTS, "small": true})
+		"equipment":
+			for card: Dictionary in actor.equipment:
+				all.append({"key": "equipment%d" % all.size(), "path": str(card.art), "title": str(card.name), "text": "%s\n\n%s" % [card.text, card.back_text]})
 		"team":
 			all.append({"key": "team", "path": "res://assets/textures/teams/%s.png" % actor.team_card, "title": "", "text": "", "wide": true})
 	return all
@@ -120,6 +126,9 @@ static func words(actor: Dictionary, page: String, hero: bool) -> Dictionary:
 			return {"head": str(names[0] if hero and not names.is_empty() else actor.name), "text": str(about.biography), "foot": facts(actor, hero)}
 		"strategy":
 			return {"head": Breakdown.ROLES[Breakdown.new(actor).role] if hero else "SO GEWINNT IHR", "text": str(about.strategy), "foot": ""}
+		"equipment":
+			var first: Dictionary = actor.equipment[0]
+			return {"head": "AUSRÜSTUNG", "text": GEAR + "\n\n[b]%s[/b]  %s" % [str(first.name).to_upper(), first.back_text], "foot": ""}
 		"team":
 			return {"head": "TEAMWORK", "text": TEAMWORK, "foot": ""}
 		"board":

@@ -171,6 +171,18 @@ func refresh() -> void:
 		var explained := preload("res://scripts/view/glossary.gd").lines(card.special_text)
 		if not explained.is_empty():
 			_buttons.special.tooltip_text += "\n\n" + explained
+	if not hero.equipment.is_empty():
+		_equipment(hero, not _matches(actions, Equipment.KIND).is_empty())
+
+
+## The equipment in front of the hero: how many cards are still face up.
+func _equipment(hero: HeroState, legal: bool) -> void:
+	var all := hero.equipment.size()
+	_add_button(Equipment.KIND, "Ausrüstung", all - Equipment.faceup(hero).size(), all, legal)
+	var lines := PackedStringArray()
+	for card: EquipmentCard in hero.equipment:
+		lines.append("%s · %s" % [card.name, card.text if card.faceup else card.back_text])
+	_buttons[Equipment.KIND].tooltip_text = "\n\n".join(lines)
 
 
 ## The line below the name of the hero: what is to be done here, or who does it instead.
@@ -196,7 +208,7 @@ func _add_button(sym: String, title: String, used: int, total: int, legal: bool)
 	if DockGlass.on():
 		var spent := used >= total
 		var parts := DockGlass.row(btn, sym, title, total-used, "" if not btn.disabled else "check" if spent else "lock",
-			"KEIN ZIEL HIER" if btn.disabled and not spent and sym != "special" else "")
+			"GERADE NICHT" if btn.disabled and not spent and sym == Equipment.KIND else "KEIN ZIEL HIER" if btn.disabled and not spent and sym != "special" else "")
 		_icons[sym] = parts.icon
 		count = parts.count
 	else:
@@ -378,7 +390,7 @@ func show_choices(actions: Array, group := "threat") -> void:
 		b.clip_text = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		if game.effects.is_extra_action(action.kind):
-			b.text = game.effects.action_button(action.kind)
+			b.text = str(action.get("name", "")) if group == Equipment.KIND else game.effects.action_button(action.kind)
 		match action.kind:
 			"move": b.text = "Ort wählen"
 			"escape": b.text = "Entkommen"

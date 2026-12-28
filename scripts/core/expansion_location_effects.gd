@@ -217,6 +217,7 @@ static func _hand_options(hero: HeroState, optional := false) -> Array:
 static func _discard(game: GameController, hero: HeroState, index: int) -> void:
 	var card: HeroCard = hero.hand.pop_at(index)
 	hero.deck.put_bottom(card)
+	game.villain.behaviour.on_card_discarded(game, card)
 	game.log_msg("  %s legt „%s“ unter das Deck." % [hero.name, card.name])
 
 

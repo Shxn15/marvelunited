@@ -226,10 +226,16 @@ static func _arrive(g: GameController, destination: int, distance: int, directio
 		g.log_msg("  %s bleibt in %s." % [g.villain.name, loc.name])
 	else:
 		g.log_msg("  %s erscheint in %s." % [g.villain.name, loc.name])
+	ends_move(g, destination)
 	if loc.has_active_threat() and loc.threat.trigger == "villain_arrives":
 		g.log_msg("  Bedrohung \"%s\" wird ausgelöst." % loc.threat.name)
 		g._add_steps([g._trigger_threat.bind(loc)])
 	after_arrival(g, destination, distance)
+
+
+static func ends_move(g: GameController, destination: int) -> void:
+	for hook: Callable in g.effects.hooks("villain_ends_move"):
+		hook.call(g, destination)
 
 
 static func after_arrival(g: GameController, destination: int, distance: int) -> void:
@@ -413,6 +419,8 @@ static func advance_plot(g: GameController, amount: int) -> void:
 static func revealed_top_plan(g: GameController) -> MasterPlanCard:
 	if g.villain == null or g.villain.protected_plan_deck or g.villain.deck.is_empty():
 		return null
+	if g.open_plan != null and g.villain.deck.cards[0] == g.open_plan:
+		return g.open_plan
 	for entry in g.storyline:
 		if entry.get("type") == "hero" and not entry.get("facedown", false):
 			var card: HeroCard = entry.card

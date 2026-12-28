@@ -45,5 +45,6 @@ static func _flip(g: GameController, _h: HeroState, _played: bool) -> void:
 	if g.turn.has("power_cards"):
 		for entry: Dictionary in g.turn.power_cards:
 			entry.facedown = true
+			g.villain.behaviour.on_card_turned(g, entry.card)
 			entry.erase("covered")
 		g.villain.behaviour.on_storyline_flipped(g)

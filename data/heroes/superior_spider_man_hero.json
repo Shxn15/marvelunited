@@ -1,0 +1,192 @@
+{
+  "id": "superior_spider_man_hero",
+  "name": "Superior Spider-Man",
+  "color": "#d8473d",
+  "model": "",
+  "texture": "",
+  "description": "Superior Spider-Man",
+  "aliases": [
+    "Otto Octavius"
+  ],
+  "teams": [
+    "Spider-Verse"
+  ],
+  "mutant": false,
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "spider_man": true,
+  "deck": [
+    {
+      "id": "superior_spider_man_hero_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/01.webp"
+    },
+    {
+      "id": "superior_spider_man_hero_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/02.webp"
+    },
+    {
+      "id": "superior_spider_man_hero_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/03.webp"
+    },
+    {
+      "id": "superior_spider_man_hero_04",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/04.webp"
+    },
+    {
+      "id": "superior_spider_man_hero_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/05.webp"
+    },
+    {
+      "id": "superior_spider_man_hero_06",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/06.webp"
+    },
+    {
+      "id": "superior_spider_man_hero_07",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/07.webp"
+    },
+    {
+      "id": "superior_spider_man_hero_08",
+      "name": "Parker Industries",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/08.webp",
+      "special": {
+        "text": "Nimm eine beliebige Kombination aus 2 Bewegungs-, Heldentat- oder Angriffsmarkern.",
+        "effects": [
+          {
+            "op": "choose_tokens",
+            "amount": 2,
+            "title": "Parker Industries"
+          }
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_hero_09",
+      "name": "Spider-Bots",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/09.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du in deinem Zug 1 Spider-Bot an deinen Ort legen (falls dort keiner ist). Einmal in jedem deiner Züge darfst du 1 Heldentat oder Angriff so verwenden, als wärst du am Ort eines Spider-Bots.",
+        "effects": [
+          {
+            "op": "spider_bots",
+            "title": "Spider-Bots"
+          }
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_hero_10",
+      "name": "Spider-Bot Decoys",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/10.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Solange diese Karte offen in der Storyline liegt, darfst du in deinem Zug 1 Spider-Bot an deinen Ort legen (falls dort keiner ist). Einmal pro Schurkenzug darfst du 1 Spider-Bot an deinem Ort ablegen, um 1 Schaden zu ignorieren.",
+        "effects": [
+          {
+            "op": "spider_bot_decoys",
+            "title": "Spider-Bot Decoys"
+          }
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_hero_11",
+      "name": "Genius Intellect",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/11.webp",
+      "special": {
+        "text": "In diesem Zug darfst du alle deine Aktionsmarker als Joker-Marker verwenden.",
+        "effects": [
+          {
+            "op": "tokens_as_wild"
+          }
+        ]
+      }
+    },
+    {
+      "id": "superior_spider_man_hero_12",
+      "name": "Final Understanding",
+      "symbols": [
+        "heroic",
+        "wild"
+      ],
+      "art": "res://assets/heroes/superior_spider_man_hero/cards/12.webp",
+      "bottom_of_deck": true,
+      "must_play": true,
+      "special": {
+        "text": "Hast du diese Karte auf der Hand, MUSST du sie spielen. Am Ende dieses Zugs gehst du K.O. Du darfst Superior Spider-Man aus dem Spiel entfernen. Dann wählst du in deinem nächsten Zug einen anderen Spider-Man-Helden, der an einem beliebigen Ort ins Spiel kommt.",
+        "effects": [
+          {
+            "op": "final_understanding"
+          }
+        ],
+        "mandatory": true
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "superior_spider_man_hero_equipment_1",
+      "name": "Mechanical Spider Arms",
+      "text": "In deinem Zug: 1 Heldentat oder 1 Angriff. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Lege zu Beginn deines Zugs 1 Aktionsmarker ab, um diese Karte aufzudecken.",
+      "use": "spider_arms",
+      "recharge": "token",
+      "art": "res://assets/heroes/superior_spider_man_hero/equipment/1.webp",
+      "back": "res://assets/heroes/superior_spider_man_hero/equipment/1_back.webp"
+    },
+    {
+      "id": "superior_spider_man_hero_equipment_2",
+      "name": "Web-Shooters",
+      "text": "In deinem Zug: 1 Bewegung ODER bewege 1 Zivilisten oder Handlanger von einem Nachbarort an deinen Ort. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Lege zu Beginn deines Zugs 1 Aktionsmarker ab, um diese Karte aufzudecken.",
+      "use": "web_shooters",
+      "recharge": "token",
+      "art": "res://assets/heroes/superior_spider_man_hero/equipment/2.webp",
+      "back": "res://assets/heroes/superior_spider_man_hero/equipment/2_back.webp"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "id": "scarlet_spider",
+  "name": "Scarlet Spider",
+  "color": "#3fa7a2",
+  "model": "",
+  "texture": "",
+  "description": "Scarlet Spider",
+  "aliases": [
+    "Ben Reilly"
+  ],
+  "teams": [
+    "Spider-Verse"
+  ],
+  "mutant": false,
+  "expansion": "Spider-Geddon",
+  "season": "Season 3",
+  "deck": [
+    {
+      "id": "scarlet_spider_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/01.webp"
+    },
+    {
+      "id": "scarlet_spider_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/02.webp"
+    },
+    {
+      "id": "scarlet_spider_03",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/03.webp"
+    },
+    {
+      "id": "scarlet_spider_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/04.webp"
+    },
+    {
+      "id": "scarlet_spider_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/05.webp"
+    },
+    {
+      "id": "scarlet_spider_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/06.webp"
+    },
+    {
+      "id": "scarlet_spider_07",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/07.webp"
+    },
+    {
+      "id": "scarlet_spider_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/08.webp"
+    },
+    {
+      "id": "scarlet_spider_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/09.webp"
+    },
+    {
+      "id": "scarlet_spider_10",
+      "name": "Great Power",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/10.webp",
+      "special": {
+        "text": "2 Angriffe. Für jeden damit besiegten Handlanger erhältst du am Ende deines Zugs 1 Angriffsmarker.",
+        "effects": [
+          {
+            "op": "great_deeds",
+            "action": "attack",
+            "amount": 2,
+            "token": "attack",
+            "title": "Great Power"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scarlet_spider_11",
+      "name": "Great Responsibility",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/11.webp",
+      "special": {
+        "text": "2 Heldentaten. Für jeden damit geretteten Zivilisten erhältst du am Ende deines Zugs 1 Joker-Marker.",
+        "effects": [
+          {
+            "op": "great_deeds",
+            "action": "heroic",
+            "amount": 2,
+            "token": "wild",
+            "title": "Great Responsibility"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scarlet_spider_12",
+      "name": "Spider-Sense",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/scarlet_spider/cards/12.webp",
+      "starting_hand": true,
+      "special": {
+        "text": "Erhalte 1 Joker-Marker. Solange diese Karte offen in der Storyline liegt, darfst du beliebig viele Joker-Marker ablegen, um ebenso viel Schaden zu ignorieren.",
+        "effects": [
+          {
+            "op": "wild_shield",
+            "title": "Spider-Sense"
+          }
+        ]
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "scarlet_spider_equipment_1",
+      "name": "Web-Shooters",
+      "text": "In deinem Zug: 1 Bewegung ODER bewege 1 Zivilisten oder Handlanger von einem Nachbarort an deinen Ort. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Lege zu Beginn deines Zugs 1 Aktionsmarker ab, um diese Karte aufzudecken.",
+      "use": "web_shooters",
+      "recharge": "token",
+      "art": "res://assets/heroes/scarlet_spider/equipment/1.webp",
+      "back": "res://assets/heroes/scarlet_spider/equipment/1_back.webp"
+    }
+  ]
+}

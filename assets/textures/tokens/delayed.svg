@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="256" viewBox="0 0 640 680">
+ <defs><linearGradient id="g" x2="1" y2=".6"><stop offset="0" stop-color="#e9efe6"/><stop offset=".55" stop-color="#2fa84a"/><stop offset="1" stop-color="#157a30"/></linearGradient></defs>
+ <path fill="#0c0e0f" stroke="#33383a" stroke-width="8" d="M176 124C190 40 250 18 330 22C420 26 452 60 470 92C540 110 562 150 570 196C640 280 640 440 570 540C500 640 380 670 300 660C160 650 40 540 22 390C14 270 80 160 176 124Z"/>
+ <path fill="#c8202c" stroke="#0c0e0f" stroke-width="6" d="M284 118H356V152H284ZM416 170L450 190L434 220L400 200Z"/>
+ <circle cx="320" cy="360" r="186" fill="#4a4d50" stroke="#0c0e0f" stroke-width="8"/>
+ <circle cx="320" cy="360" r="152" fill="url(#g)" stroke="#0c0e0f" stroke-width="8"/>
+ <g stroke="#0c0e0f" stroke-width="13" fill="none"><path transform="rotate(0 320 360)" d="M320 222V244"/><path transform="rotate(25 320 360)" d="M320 222V244"/><path transform="rotate(50 320 360)" d="M320 222V244"/><path transform="rotate(75 320 360)" d="M320 222V244"/><path transform="rotate(100 320 360)" d="M320 222V244"/></g>
+ <path d="M210 326H298L286 298L336 286L436 360L336 434L286 422L298 394H210Z" fill="#fff" stroke="#0c0e0f" stroke-width="15" stroke-linejoin="round"/>
+</svg>

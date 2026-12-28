@@ -94,7 +94,10 @@
         "text": "Ziehe 1 Karte ODER nimm eine beliebige Kombination aus 2 Bewegungs-, Heldentat- oder Angriffsmarkern.",
         "effects": [
           {
-            "op": "channel_energy"
+            "op": "choose_tokens",
+            "amount": 2,
+            "or_draw": true,
+            "title": "Channel Interdimensional Energy"
           }
         ]
       }
@@ -110,7 +113,10 @@
         "text": "Ziehe 1 Karte ODER nimm eine beliebige Kombination aus 2 Bewegungs-, Heldentat- oder Angriffsmarkern.",
         "effects": [
           {
-            "op": "channel_energy"
+            "op": "choose_tokens",
+            "amount": 2,
+            "or_draw": true,
+            "title": "Channel Interdimensional Energy"
           }
         ]
       }
@@ -126,7 +132,10 @@
         "text": "Ziehe 1 Karte ODER nimm eine beliebige Kombination aus 2 Bewegungs-, Heldentat- oder Angriffsmarkern.",
         "effects": [
           {
-            "op": "channel_energy"
+            "op": "choose_tokens",
+            "amount": 2,
+            "or_draw": true,
+            "title": "Channel Interdimensional Energy"
           }
         ]
       }
@@ -142,7 +151,10 @@
         "text": "Ziehe 1 Karte ODER nimm eine beliebige Kombination aus 2 Bewegungs-, Heldentat- oder Angriffsmarkern.",
         "effects": [
           {
-            "op": "channel_energy"
+            "op": "choose_tokens",
+            "amount": 2,
+            "or_draw": true,
+            "title": "Channel Interdimensional Energy"
           }
         ]
       }

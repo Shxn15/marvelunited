@@ -12,6 +12,8 @@ var links := {}
 var press := {}
 var exposure := {}
 var concealed := {}
+## Heroes with equipment cards play with them and without the double wild (Equipment).
+var equipment := false
 var takeover_limit := 0
 var excess: Array = []
 
@@ -24,13 +26,17 @@ func configure(scenario: Dictionary, definition: Dictionary) -> void:
 	plan_b = rules.get("plan_b", false) and not definition.has("mode") and not scenario.has("gauntlet")
 	secret = rules.get("secret_identity", false)
 	endangered = rules.get("endangered_locations", false)
+	equipment = rules.get("equipment", false)
 	var limit := int(rules.get("takeover", 0))
 	takeover_limit = limit if limit in [6, 9] else 0
 
 
 func prepare_deck(h: HeroState) -> void:
+	if not equipment:
+		h.equipment.clear()
 	for count in [1, 2]:
-		if difficulty != "heroic" and difficulty != LEVELS[count]:
+		var traded: bool = count == 2 and not h.equipment.is_empty()
+		if difficulty != "heroic" and difficulty != LEVELS[count] and not traded:
 			continue
 		for c: HeroCard in h.deck.cards:
 			if not c.has_special() and c.symbols.size() == count and c.symbols.count(Sym.WILD) == count:
