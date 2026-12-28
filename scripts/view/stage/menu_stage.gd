@@ -23,7 +23,7 @@ const SHAPE := 16.0 / 9.0
 const FIELD := 24.0
 const PITCH := 7.5
 const FAR := 33.0
-const PLACES := 4
+const PLACES := 5
 ## middle: height of the middle of the picture over the table; city: so much lower the drawn city
 ## lies; roofs: where the dark below its houses begins; low: so much further down the mist reaches;
 ## face, room: where the face of the opponent is and how large it may be; light: how much of its light it

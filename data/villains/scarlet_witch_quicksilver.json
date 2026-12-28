@@ -6,6 +6,7 @@
   "color": "#7fbf3f",
   "dashboard": "res://assets/textures/scarlet_witch_quicksilver/dashboard.webp",
   "dashboard_back": "res://assets/textures/scarlet_witch_quicksilver/dashboard_back.webp",
+  "super_villain_tokens": ["wild", "wild", "attack", "attack"],
   "back": "res://assets/textures/scarlet_witch_quicksilver/back.webp",
   "description": "Zwei Gegner mit eigenen Leben: Quicksilver (Figur des Masterplans) und Scarlet Witch. Wer besiegt ist, bleibt im Spiel und handelt weiter. Ihr gewinnt erst, wenn beide gleichzeitig besiegt sind.",
   "setup_text": "Scarlet Witch und Quicksilver beginnen am selben Ort. Handlanger und Zivilisten kommen an Quicksilvers Ort und dessen Nachbarorte.",

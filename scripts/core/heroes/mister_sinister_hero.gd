@@ -21,7 +21,7 @@ static func _geneticist(game: GameController, h: HeroState) -> bool:
 	if game.specials_blank(h):
 		return false
 	return game.storyline.any(func(e: Dictionary) -> bool:
-		return e.get("hero") == h and not e.get("facedown", false) and e.card.special_effects.any(func(x: Dictionary) -> bool: return x.get("op") == "master_geneticist"))
+		return game.in_force(e, h) and not e.get("facedown", false) and e.card.special_effects.any(func(x: Dictionary) -> bool: return x.get("op") == "master_geneticist"))
 
 
 ## End of his turn at a location with other heroes: 1 DNA on one of their face-up cards.

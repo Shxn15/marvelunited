@@ -21,7 +21,7 @@ func setup(entry: Dictionary, villain: VillainState, index: int, last: bool) -> 
 	number = index
 	_latest = last
 	var enemy: bool = entry.type == "villain"
-	var actor = villain if enemy else entry.hero
+	var actor = villain if enemy else entry.get("helper", entry.hero)
 	actor_id = actor.id
 	actor_name = actor.name
 	_face = HudSkin.portrait(actor_id)

@@ -6,6 +6,7 @@
   "color": "#c8302b",
   "dashboard": "res://assets/textures/mister_sinister/dashboard.webp",
   "dashboard_back": "res://assets/textures/mister_sinister/dashboard_back.webp",
+  "super_villain_tokens": ["wild", "wild", "move", "move", "move", "move", "heroic", "heroic"],
   "back": "res://assets/textures/mister_sinister/back.webp",
   "description": "Die Helden teilen sich 12 DNA-Proben. Wer keine mehr hat, hat leere Spezialeffekte. Sammelt Mister Sinister 9 Proben, verliert ihr.",
   "setup_text": "Die 12 DNA-Proben werden gleichmäßig auf die Helden verteilt.",

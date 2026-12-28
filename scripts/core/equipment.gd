@@ -96,7 +96,7 @@ static func _recharge(g: GameController, h: HeroState) -> Array:
 
 
 static func _offer_recharge(g: GameController, h: HeroState, card: EquipmentCard) -> void:
-	if h.ko or h.total_tokens() == 0 or card.faceup:
+	if h.ko or h.total_tokens() == 0 or card.faceup or HeroActions.usable_tokens(g).is_empty():
 		return
 	var options := []
 	for symbol: String in Sym.ALL:

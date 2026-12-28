@@ -51,7 +51,7 @@ static func _quantum_order(game: GameController, hero: HeroState, slots: Array, 
 ## Immortality: protects the last hand card while the card lies face up.
 static func _keeps_last_card(game: GameController, h: HeroState) -> bool:
 	for entry in game.storyline:
-		if entry.get("type") == "hero" and entry.get("hero") == h and not entry.get("facedown", false):
+		if entry.get("type") == "hero" and game.in_force(entry, h) and not entry.get("facedown", false):
 			var card: HeroCard = entry.card
 			if card.special_effects.any(func(effect): return effect.get("op") == "immortality"):
 				return true

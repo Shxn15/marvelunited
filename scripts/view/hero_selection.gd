@@ -62,10 +62,11 @@ func _recall_team() -> void:
 	if not WipSettings.persist or file.load(last_path) != OK:
 		return
 	var team: Variant = file.get_value("last", "heroes", [])
-	if team is Array and team.size() in [2, 3, 4]:
+	if team is Array and team.size() in [2, 3, 4, COMMANDER]:
 		_count = team.size()
 		_selected = team.filter(func(id: Variant) -> bool: return id is String and _db.heroes.has(id) and not _unavailable(id))
 		_turn = _selected.size() % _count
+	helping.recall(file, _db)
 	var villain := str(file.get_value("last", "villain", ""))
 	if _db.villains.has(villain) and (not _db.villains[villain].get("campaign_only", false) or _db.villains[villain].has("members")):
 		_villain = villain
@@ -77,6 +78,7 @@ func _keep_team() -> void:
 	var file := ConfigFile.new()
 	file.set_value("last", "heroes", _selected.duplicate())
 	file.set_value("last", "villain", _villain)
+	helping.save(file)
 	file.save(last_path)
 
 
@@ -223,11 +225,17 @@ func opponent() -> Dictionary:
 func launch_words() -> String:
 	if _mode in MenuFlow.CAMPAIGNS:
 		return "WEITER"
-	return "TRAINING" if _mode == "training" else "SPIELEN"
+	return "TRAINING" if _mode == "training" else "WEITER" if commander() else "SPIELEN"
 
 
-func _launch() -> void:
+## `straight`: without the way over the Battle Plans.
+func _launch(straight := false) -> void:
 	if _gallery or not can_launch():
+		return
+	if commander() and not straight:
+		if _choosing_foe:
+			_show_hero_page()
+		screen.helpers.open_plans()
 		return
 	if MenuFlow.return_team(self):
 		return
@@ -237,6 +245,12 @@ func _launch() -> void:
 	_db.scenario.villain = _villain
 	_keep_team()
 	var chosen := _selected.duplicate()
+	var rules := challenges().duplicate(true)
+	rules.erase(CommanderMode.KIND)
+	if commander():
+		chosen = _selected.slice(0, 1)
+		rules[CommanderMode.KIND] = helping.settings(_db, _selected.slice(1))
+	_db.scenario["challenges"] = rules
 	_sound("turn_crash", -8.0)
 	_launching = true
 	# The button says so for an actual frame before the board is set up.

@@ -184,7 +184,7 @@ func open(id: String, from_wall := true) -> void:
 	if id not in shown_ids:
 		shown_ids = selection._catalog.filtered(_actors(), _kind(), RosterFilter.new(), true)
 	var pages := GalleryBook.pages(_actor(), not villains)
-	frame.show_actor(_actor(), villains, pages.map(func(key: String) -> String: return GalleryBook.WORDS[key]), selection._count, _rows)
+	frame.show_actor(_actor(), villains, pages.map(func(key: String) -> String: return GalleryBook.WORDS[key]), selection.team_size(), _rows)
 	turn_to(pages[0])
 
 
@@ -194,7 +194,7 @@ func turn_to(next: String) -> void:
 	_put_back()
 	_forget_page()
 	frame.pages.pick(GalleryBook.pages(_actor(), not villains).find(page))
-	things = GalleryBook.things(_actor(), page, selection._count)
+	things = GalleryBook.things(_actor(), page, selection.team_size())
 	wall.reach = 0.0
 	wall.noon = 0.86
 	var entries := _hang_things()

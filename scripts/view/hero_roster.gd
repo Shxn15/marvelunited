@@ -11,6 +11,11 @@ signal tv_requested
 const HeroVisibility := preload("res://scripts/view/hero_visibility.gd")
 const SoloMode := preload("res://scripts/core/solo_mode.gd")
 
+## A Commander match has five places here: the hero, then the four helpers.
+const COMMANDER := CommanderMode.HELPERS + 1
+
+## The cards of the helpers and the Battle Plans.
+var helping := HelperChoice.new()
 var filters := {"hero": RosterFilter.new(), "villain": RosterFilter.new()}
 var hero_visibility_path := "user://hero_visibility.cfg"
 var _selected: Array = []
@@ -47,7 +52,21 @@ func standing(kind: String) -> Array:
 
 func _available(kind: String, by: RosterFilter) -> Array:
 	var ids := _catalog.filtered(actors(kind), kind, by)
-	return ids.filter(func(id: String) -> bool: return not (_unavailable(id) if kind == "hero" else _on_both_sides(id)))
+	return ids.filter(func(id: String) -> bool: return not (_unavailable(id) or not _helps(id) if kind == "hero" else _on_both_sides(id)))
+
+
+func commander() -> bool:
+	return _count == COMMANDER
+
+
+## How many heroes the villain counts.
+func team_size() -> int:
+	return CommanderMode.TEAM if commander() else _count
+
+
+## Whether this hero can come to the place whose turn it is: not everybody has enough cards for a helper.
+func _helps(id: String) -> bool:
+	return not commander() or turn() == 0 or CommanderMode.can_help(_db.heroes[id])
 
 
 ## Nobody is hero and villain in the same match (data: "hero_ids" of a villain).
@@ -158,10 +177,12 @@ func take_turn(place: int) -> void:
 ## A hero for the place whose turn it is. Whoever stands somewhere else already changes places with
 ## the one there; on his own place, or while another is free, he leaves the table.
 func pick(id: String) -> void:
-	if _launching or _gallery or not _db.heroes.has(id) or _unavailable(id):
+	if _launching or _gallery or not _db.heroes.has(id) or _unavailable(id) or not _helps(id):
 		return
 	var place := turn()
 	var now := _selected.find(id)
+	if now > 0 and place == 0 and commander() and not CommanderMode.can_help(_db.heroes[_selected[0]]):
+		return
 	if now < 0 and place >= _selected.size():
 		_toggle(id)
 		return
@@ -200,6 +221,9 @@ func _set_count(n: int) -> void:
 	if _launching or not size_open(n):
 		return
 	_count = n
+	if commander():
+		# Whoever cannot help makes room; the first hero stays the main one.
+		_selected = _selected.slice(0, 1) + _selected.slice(1).filter(func(id: String) -> bool: return CommanderMode.can_help(_db.heroes[id]))
 	while _selected.size() > _count:
 		_selected.pop_back()
 	_turn = _selected.size() % _count
@@ -208,11 +232,13 @@ func _set_count(n: int) -> void:
 
 ## S.H.I.E.L.D. solo always has three heroes.
 func size_open(n: int) -> bool:
+	if n == COMMANDER and _mode != "play":
+		return false
 	return not SoloMode.chosen(_db.scenario) or n == SoloMode.HEROES
 
 
 func team_ready() -> bool:
-	return _selected.size() == _count
+	return _selected.size() == _count and (not commander() or _selected.slice(1).all(func(id: String) -> bool: return helping.full(_db, id)))
 
 
 ## Somebody from the list who is not in the team, for the place whose turn it is.

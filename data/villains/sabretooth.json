@@ -6,6 +6,7 @@
   "color": "#d9822b",
   "dashboard": "res://assets/textures/sabretooth/dashboard.webp",
   "dashboard_back": "res://assets/textures/sabretooth/dashboard_back.webp",
+  "super_villain_tokens": ["wild", "wild", "move", "move"],
   "back": "res://assets/textures/sabretooth/back.webp",
   "description": "Der Startspieler ist der gejagte Held. Kehrt der Hunted-Marker zu ihm zurück, verliert ihr (bei zwei Helden erst beim zweiten Mal).",
   "setup_text": "Der Startspieler erhält den Hunted-Marker.",

@@ -23,7 +23,7 @@ func setup(g: GameController, _threats: Array, p_start: int) -> void:
 	var data: Dictionary = g.db.villains[g.villain.id]
 	var c: Dictionary = data.get("companion", {})
 	var hp: Dictionary = c.get("health", {})
-	var health := int(hp.get(str(g.heroes.size()), hp.get("default", 3)))
+	var health := int(hp.get(str(g.team_count()), hp.get("default", 3)))
 	witch = VillainCompanion.make(str(c.get("id", "")), str(c.get("name", "")), Color(str(c.get("color", "#ffffff"))),
 		str(c.get("art", "")), g.villain.location, health)
 	start = g.villain.location

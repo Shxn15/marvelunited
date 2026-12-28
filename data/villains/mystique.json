@@ -6,6 +6,7 @@
   "color": "#3c8fb0",
   "dashboard": "res://assets/textures/mystique/dashboard.webp",
   "dashboard_back": "res://assets/textures/mystique/dashboard_back.webp",
+  "super_villain_tokens": ["wild", "wild", "attack", "attack"],
   "back": "res://assets/textures/mystique/back.webp",
   "description": "Senator Kelly gilt als Held: Ein Held an seinem Ort fängt Schaden für ihn ab und kann ihn beim Bewegen mitnehmen. Erleidet er Schaden, verliert ihr.",
   "setup_text": "Senator Kelly startet am Ort der Helden.",

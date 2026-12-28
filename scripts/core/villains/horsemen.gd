@@ -22,7 +22,7 @@ func setup(g: GameController, _threats: Array, _start: int) -> void:
 			if item.id.begins_with(stage.id + "_"):
 				deck.put_bottom(MasterPlanCard.from_dict(item))
 		deck.shuffle(g.rng)
-		for i in (2 if g.heroes.size() == 2 else 1):
+		for i in (2 if g.team_count() == 2 else 1):
 			deck.draw()
 		decks.append(deck)
 	_enter(g)

@@ -36,6 +36,10 @@ var sentinels: SentinelProtocol
 var six: SixEncounter
 var riders: Variant
 var prelude: Variant
+## Commander solo mode: the supporting heroes, null in any other match.
+var commander: CommanderMode = null
+## Super Villain mode: the hand and the cards of the player who leads the villain, else null.
+var super_villain: SuperVillain = null
 var gauntlet := preload("res://scripts/core/gauntlet.gd").new()
 var challenges := preload("res://scripts/core/match_challenges.gd").new()
 var storyline: Array = []   # {"type": "hero"/"villain", "card": ..., "hero": HeroState}
@@ -221,7 +225,7 @@ func decider() -> HeroState:
 ## Whether the bot has the next decision. Between the turns the people answer a question as long
 ## as one of them plays.
 func bot_decides() -> bool:
-	if bot_heroes.is_empty() or game_over or spectator:
+	if bot_heroes.is_empty() or game_over or spectator or pending.get("side", "") == "villain":
 		return false
 	var hero := decider()
 	return hero.index in bot_heroes if hero != null else not pending.is_empty() and bot_plays_all()
@@ -318,12 +322,28 @@ func specials_blank(hero: HeroState = null) -> bool:
 		and locations[h.location].has_passive("blank_specials")
 
 
+## How many heroes the numbers of the villain are read for.
+func team_count() -> int:
+	return CommanderMode.TEAM if commander != null else heroes.size()
+
+
+## Whoever "another hero" on a card may be: in the Commander mode that is the main hero.
+func other_heroes(h: HeroState) -> Array:
+	return heroes.filter(func(other: HeroState) -> bool: return (other != h or commander != null) and not other.ko)
+
+
+## Whether what holds as long as this card lies face up holds for `h`: his own card, or in the
+## Commander mode one of a supporting hero.
+func in_force(entry: Dictionary, h: HeroState) -> bool:
+	return entry.get("hero") == h or (commander != null and entry.has("helper") and h == heroes[0])
+
+
 ## Active, face-up effects owned by this hero (including a card just played).
 func ongoing(h: HeroState, op: String) -> Dictionary:
 	if specials_blank(h):
 		return {}
 	for entry: Dictionary in storyline:
-		if entry.get("hero") == h and not entry.get("facedown", false):
+		if in_force(entry, h) and not entry.get("facedown", false):
 			for effect: Dictionary in entry.card.special_effects:
 				if effect.op == op:
 					return effect

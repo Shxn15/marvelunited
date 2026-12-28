@@ -29,7 +29,7 @@ static func start(g: GameController) -> void:
 		g.challenges.prepare_deck(fresh)
 		h.deck = fresh.deck
 		h.draw_cards(3)
-	if h.hand.is_empty() and h.deck.is_empty():
+	if h.hand.is_empty() and h.deck.is_empty() and (g.commander == null or not g.commander.offers(g)):
 		g._lose("%s beginnt den Zug ohne Karten in Hand und Deck." % h.name)
 		return
 	if g.solo_mode():
@@ -78,6 +78,13 @@ static func after_ambush(g: GameController) -> void:
 
 
 static func draw_for_turn(g: GameController) -> void:
+	if g.commander != null:
+		g.commander.start_turn(g)
+	else:
+		draw_card(g)
+
+
+static func draw_card(g: GameController) -> void:
 	var h := g.active_hero()
 	var hand_before_draw := h.hand.duplicate()
 	if h.ko:
@@ -93,6 +100,9 @@ static func draw_for_turn(g: GameController) -> void:
 			amount = int(hook.call(g, h, amount))
 		if h.draw_cards(amount) == 0:
 			g.log_msg("  Deck leer - keine Karte gezogen.")
+	if h.hand.is_empty() and g.commander != null:
+		g._lose("%s hat keine Karte zum Spielen." % h.name)
+		return
 	if h.hand.is_empty():
 		g.log_msg("  %s hat keine Karte zum Spielen." % h.name)
 		g._add_steps([g._finish_hero_turn.bind(false)])
@@ -151,16 +161,23 @@ static func forced_card(g: GameController) -> void:
 
 
 static func play_card(g: GameController, index: int) -> void:
+	put_down(g, g.active_hero().hand.pop_at(index))
+
+
+## `support` (CommanderMode): the "helper" the card belongs to, and "forfeit": it gives nothing.
+static func put_down(g: GameController, card: HeroCard, support := {}) -> void:
 	var h := g.active_hero()
-	var card: HeroCard = h.hand.pop_at(index)
 	var entry := {"type":"hero", "card":card, "hero":h}
+	if support.has("helper"):
+		entry.helper = support.helper
+	var forfeit := not str(support.get("forfeit", "")).is_empty()
 	if g.challenges.concealed.erase(h) or g.locations[h.location].has_passive("face_down") or (g.villain.hero_crisis_play == "face_down" and g.crisis_tokens.has(h)):
 		entry.facedown = true
 		if g.villain.hero_crisis_play == "face_down":
 			g.crisis_tokens.erase(h)
 	g.storyline.append(entry)
 	var pool := {Sym.MOVE: 0, Sym.ATTACK: 0, Sym.HEROIC: 0, Sym.WILD: 0}
-	for s in GameController.story_symbols(entry):
+	for s in GameController.story_symbols(entry) if not forfeit else []:
 		pool[s] = int(pool.get(s, 0)) + 1
 	var prev := g.previous_hero_entry(g.storyline.size() - 1)
 	var shared := ""
@@ -171,7 +188,7 @@ static func play_card(g: GameController, index: int) -> void:
 		for s in GameController.story_symbols(prev):
 			pool[s] = int(pool.get(s, 0)) + 1
 		shared = " + Symbole von \"%s\" (%s)" % [prev["card"].name, Sym.list_text(GameController.story_symbols(prev))]
-	g.turn = {"hero": h, "card": card, "entry": entry, "pool": pool, "spent": {}, "pool_spent": {}, "special_used": not card.has_special()}
+	g.turn = {"hero": h, "card": card, "entry": entry, "pool": pool, "spent": {}, "pool_spent": {}, "special_used": forfeit or not card.has_special()}
 	g.turn["no_sharing"] = no_sharing
 	g.turn["barred"] = barred_symbols(g.locations[h.location])
 	g.phase = GameController.Phase.HERO_ACTIONS
@@ -226,8 +243,10 @@ static func finish(g: GameController, played: bool) -> void:
 	# Wer seine letzte Karte gespielt hat, fuehrt den Zug komplett aus und ist dann K.O.
 	if played and h.away and h.hand.is_empty():
 		h.ko = false
-	if played and h.hand.is_empty() and not h.ko:
+	if played and h.hand.is_empty() and not h.ko and not g.turn.get("entry", {}).has("helper"):
 		g._knock_out(h)
+	if g.commander != null:
+		g.commander.end_turn(g)
 	g.turn = {}
 	if played:
 		g.hero_cards_since_villain += 1
@@ -236,6 +255,8 @@ static func finish(g: GameController, played: bool) -> void:
 	if g.training_mode() and g.training_loop_hero >= 0 and g.training_loop_hero < g.heroes.size() \
 			and not g.heroes[g.training_loop_hero].eliminated:
 		g.current_hero = g.training_loop_hero
+	if g.super_villain != null and not g.game_over:
+		g._add_steps([g.super_villain.after_hero.bind(g)])
 	if not g.game_over:
 		var hunting := g.hunting()
 		g.villain.behaviour.after_hero_turn(g, h)

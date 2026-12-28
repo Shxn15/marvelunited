@@ -86,6 +86,8 @@ static func _deal_hero_damage(g: GameController, h: HeroState, amount: int, unav
 	g.cue({"kind":"damage","actor":h,"amount":amount})
 	g.log_msg("  %s erleidet %d Schaden." % [h.name, amount])
 	MatchStats.on_damage(g, h, amount)
+	if g.commander != null:
+		BattlePlans.damaged(g.commander)
 	for hook: Callable in g.effects.hooks("damaged"):
 		hook.call(g, h, amount)
 	if g.riders and g.riders.in_turn:
@@ -116,7 +118,7 @@ static func protects_last_card(g: GameController, h: HeroState) -> bool:
 
 ## step/steps: which discard of one damage this is ("1 of 2"); the view shows it.
 static func _discard_for_damage(g: GameController, h: HeroState, step := 1, steps := 1, unavoidable := false) -> void:
-	if h.ko or h.hand.is_empty() or (not unavoidable and protects_last_card(g, h) and h.hand.size() == 1):
+	if h.ko or h.hand.is_empty() or (not unavoidable and protects_last_card(g, h) and h.hand.size() == 1) or BattlePlans.talks(g, h, unavoidable):
 		return
 	var options: Array = []
 	for i in h.hand.size():
@@ -169,4 +171,6 @@ static func _knock_out(g: GameController, h: HeroState) -> void:
 			g.villain.behaviour.on_knock_out(g, h)
 		g._lose("%s ist K.O. – im S.H.I.E.L.D.-Solomodus endet die Partie sofort." % h.name)
 		return
+	if g.super_villain != null:
+		SuperHeroCards.knocked_out(g, h)
 	VillainRules.on_ko(g, h)

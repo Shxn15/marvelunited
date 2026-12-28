@@ -2,7 +2,7 @@ extends VillainBehaviour
 
 
 func setup(g: GameController, _threats: Array, _start: int) -> void:
-	g.villain.plot_max = int(g.db.villains[g.villain.id].loot_limit[str(g.heroes.size())])
+	g.villain.plot_max = int(g.db.villains[g.villain.id].loot_limit[str(g.team_count())])
 	for loc in g.locations:
 		g.crisis_tokens[loc] = 3
 

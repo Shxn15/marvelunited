@@ -6,6 +6,7 @@
   "color": "#ef3448",
   "dashboard": "res://assets/textures/scarlet_witch_villain/dashboard.webp",
   "dashboard_back": "res://assets/textures/scarlet_witch_villain/dashboard_back.webp",
+  "super_villain_tokens": ["move", "heroic", "attack", "wild"],
   "back": "res://assets/textures/scarlet_witch_villain/back.tres",
   "description": "Mit Angriff oder Heldentat verwundbar, sobald zwei Missionen erfüllt sind. Jede dritte Krise auf einer Seite beseitigt sie und heilt Scarlet Witch um 2. Sind alle Seiten weg, verliert ihr.",
   "setup_text": "Legt je 3 Spezialkarten beiseite. Nach jeder Mission darf jeder Held eine davon oben auf sein Deck legen. Possessed by Chthon beginnt.",

@@ -50,7 +50,7 @@ func setup(g: GameController, _threats: Array, _start: int) -> void:
 		m.bam = data.bam
 		m.art = data.weak_art
 		m.symbols = data.symbols.duplicate()
-		m.health = g.heroes.size()
+		m.health = g.team_count()
 		m.location = posmod(g.villain.location + int(places[m.index]), g.locations.size())
 		members[m.id] = m
 		g.log_msg("  %s beginnt in %s." % [m.name, g.locations[m.location].name])

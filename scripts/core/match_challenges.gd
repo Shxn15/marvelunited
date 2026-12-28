@@ -14,6 +14,8 @@ var exposure := {}
 var concealed := {}
 ## Heroes with equipment cards play with them and without the double wild (Equipment).
 var equipment := false
+## The main hero of the Commander mode plays without the double wild.
+var commander := false
 var takeover_limit := 0
 var excess: Array = []
 
@@ -27,6 +29,7 @@ func configure(scenario: Dictionary, definition: Dictionary) -> void:
 	secret = rules.get("secret_identity", false)
 	endangered = rules.get("endangered_locations", false)
 	equipment = rules.get("equipment", false)
+	commander = CommanderMode.chosen(scenario)
 	var limit := int(rules.get("takeover", 0))
 	takeover_limit = limit if limit in [6, 9] else 0
 
@@ -35,7 +38,7 @@ func prepare_deck(h: HeroState) -> void:
 	if not equipment:
 		h.equipment.clear()
 	for count in [1, 2]:
-		var traded: bool = count == 2 and not h.equipment.is_empty()
+		var traded: bool = count == 2 and (commander or not h.equipment.is_empty())
 		if difficulty != "heroic" and difficulty != LEVELS[count] and not traded:
 			continue
 		for c: HeroCard in h.deck.cards:

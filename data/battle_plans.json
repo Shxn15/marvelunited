@@ -1,0 +1,86 @@
+{
+  "calling_for_help": {
+    "name": "Calling for Help",
+    "cost": 2,
+    "text": "Spielst du eine Helferkarte, darfst du in diesem Zug jederzeit 1 Zivilisten an deinem Ort retten.",
+    "short": "1 Zivilisten retten",
+    "art": "res://assets/textures/battle_plans/calling_for_help.webp"
+  },
+  "no_time_for_thugs": {
+    "name": "No Time for Thugs",
+    "cost": 2,
+    "text": "Spielst du eine Helferkarte, darfst du in diesem Zug jederzeit 1 Handlanger an deinem Ort besiegen.",
+    "short": "1 Handlanger besiegen",
+    "art": "res://assets/textures/battle_plans/no_time_for_thugs.webp"
+  },
+  "saving_a_friend": {
+    "name": "Saving a Friend",
+    "cost": 2,
+    "text": "Spielst du eine Helferkarte, darfst du auf alle ihre Aktionen und Spezialeffekte verzichten und bis auf 3 Handkarten nachziehen.",
+    "short": "bis auf 3 Handkarten ziehen",
+    "art": "res://assets/textures/battle_plans/saving_a_friend.webp"
+  },
+  "high_mobility": {
+    "name": "High Mobility",
+    "cost": 2,
+    "text": "Spielst du eine Helferkarte, darfst du dich zum gegenüberliegenden Ort bewegen.",
+    "short": "zum Ort gegenüber",
+    "art": "res://assets/textures/battle_plans/high_mobility.webp"
+  },
+  "let_the_villain_talk": {
+    "name": "Let the Villain Talk",
+    "cost": 2,
+    "text": "Immer wenn du Schaden erleidest, darfst du den nächsten Schurkenzug um 1 Karte vorziehen, um deine letzte Handkarte nicht abzulegen.",
+    "short": "letzte Karte behalten",
+    "art": "res://assets/textures/battle_plans/let_the_villain_talk.webp"
+  },
+  "heroic_leaning": {
+    "name": "Heroic Leaning",
+    "cost": 1,
+    "text": "Jede Helferkarte mit einer Heldentat am unteren Rand gibt dir beim Ausspielen 1 Heldentat zusätzlich.",
+    "short": "1 Heldentat zusätzlich",
+    "art": "res://assets/textures/battle_plans/heroic_leaning.webp"
+  },
+  "better_preparation": {
+    "name": "Better Preparation",
+    "cost": 1,
+    "text": "Spielst du eine Helferkarte, darfst du auf alle ihre Aktionen und Spezialeffekte verzichten und 2 Joker-Marker nehmen.",
+    "short": "2 Joker-Marker nehmen",
+    "art": "res://assets/textures/battle_plans/better_preparation.webp"
+  },
+  "mutual_support": {
+    "name": "Mutual Support",
+    "cost": 1,
+    "text": "Einmal in jedem deiner Züge darfst du 1 Heldentat ausgeben, um 1 Krise von deinem Helden oder deinem Ort zu entfernen.",
+    "short": "1 Krise ablegen",
+    "art": "res://assets/textures/battle_plans/mutual_support.webp"
+  },
+  "change_of_plan": {
+    "name": "Change of Plan",
+    "cost": 1,
+    "text": "Am Ende des Schurkenzugs darfst du die 2 offenen Helferkarten unter den Helferstapel legen und durch die obersten 2 ersetzen.",
+    "short": "2 neue Helferkarten",
+    "art": "res://assets/textures/battle_plans/change_of_plan.webp"
+  },
+  "power_restoration": {
+    "name": "Power Restoration",
+    "cost": 1,
+    "text": "Spielst du eine Helferkarte, darfst du auf alle ihre Aktionen und Spezialeffekte verzichten und bis zu 2 verdeckte Heldenkarten in der Storyline aufdecken.",
+    "short": "bis zu 2 Karten aufdecken",
+    "art": "res://assets/textures/battle_plans/power_restoration.webp"
+  },
+  "quick_reactions": {
+    "name": "Quick Reactions",
+    "cost": 1,
+    "text": "Jede Helferkarte ohne Bewegung am unteren Rand gibt dir beim Ausspielen 1 Bewegung.",
+    "short": "1 Bewegung",
+    "art": "res://assets/textures/battle_plans/quick_reactions.webp"
+  },
+  "well_armed": {
+    "name": "Well Armed",
+    "cost": 1,
+    "text": "Jede Helferkarte mit einem Angriff am unteren Rand gibt dir beim Ausspielen 1 Angriff zusätzlich.",
+    "short": "1 Angriff zusätzlich",
+    "art": "res://assets/textures/battle_plans/well_armed.webp"
+  }
+}

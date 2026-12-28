@@ -55,6 +55,10 @@ func setup() -> void:
 		six_view = preload("res://scripts/view/six_tracker.gd").new()
 		_root.add_child(six_view)
 		six_view.build(game,dock)
+	if game.commander != null:
+		commander_view = CommanderView.new()
+		_root.add_child(commander_view)
+		commander_view.build(game)
 	if game.sentinels:
 		sentinel_view = preload("res://scripts/view/sentinels/tracker.gd").new()
 		_root.add_child(sentinel_view)

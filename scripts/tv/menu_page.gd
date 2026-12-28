@@ -68,7 +68,7 @@ func _team(phone: Phones.Phone, s: Selection, offer: Callable) -> Dictionary:
 	for i: int in s._count:
 		result.seats.append(_seat(phone, s, i, waiting))
 	offer.call("back", s.leave_selection)
-	for size: int in [2, 3, 4]:
+	for size: int in [2, 3, 4] if not s.commander() else []:
 		if absi(size - s._count) == 1 and s.size_open(size) and (size > s._count or size >= _phones.with_us().size()):
 			result["more" if size > s._count else "less"] = "size/%d" % size
 			offer.call("size/%d" % size, s._set_count.bind(size))
@@ -222,7 +222,7 @@ func _foe(phone: Phones.Phone, s: Selection, offer: Callable) -> Dictionary:
 	var foe: Dictionary = s._db.villains[s._villain]
 	var result := {"page": "foe", "list": "villain", "id": s._villain, "leads": _phones.leader() == phone, "go": "",
 		"rules": RulesBoard.summary(s.challenges()), "level": maxi(0, Rules.LEVELS.find(s.challenges().get("difficulty", "standard"))),
-		"text": str(foe.get("description", "")), "bam": str(foe.get("bam", {}).get("text", "")), "health": RosterCatalog.health_text(foe, s._count)}
+		"text": str(foe.get("description", "")), "bam": str(foe.get("bam", {}).get("text", "")), "health": RosterCatalog.health_text(foe, s.team_size())}
 	if not result.leads:
 		result.by = "HANDY %d" % _phones.leader().number if _phones.leader() != null else ""
 		return result
@@ -231,7 +231,7 @@ func _foe(phone: Phones.Phone, s: Selection, offer: Callable) -> Dictionary:
 	if s.can_launch():
 		result.go = "go"
 		result.word = s.launch_words()
-		offer.call("go", s._launch)
+		offer.call("go", s._launch.bind(true))
 	result.levels = []
 	for i: int in Rules.LEVELS.size():
 		result.levels.append([Rules.TITLES[i], RulesBoard.LEVEL_TEXT[i]])
@@ -272,7 +272,7 @@ func list(s: Selection, kind: String) -> Array:
 		item.merge({"id": id, "name": actor.name, "small": _media.head(id), "head": table.faces[item.fig],
 			"star": s._catalog.is_favorite(kind, id), "worth": SymbolRows.of_hero(actor) if kind == "hero" else _worth(s, id, actor)})
 		if kind == "villain":
-			item.health = _life(actor, s._count)
+			item.health = _life(actor, s.team_size())
 		items.append(item)
 	return items
 
@@ -282,7 +282,7 @@ func _worth(s: Selection, id: String, actor: Dictionary) -> Array:
 		_foes_for = s._count
 		_foes.clear()
 	if not _foes.has(id):
-		_foes[id] = SymbolRows.of_foe(actor, s._count)
+		_foes[id] = SymbolRows.of_foe(actor, s.team_size())
 	return _foes[id]
 
 

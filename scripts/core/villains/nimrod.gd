@@ -18,7 +18,7 @@ func setup(g: GameController, _threats: Array, _start: int) -> void:
 	yellow = int(def.plot.yellow)
 	red = int(def.plot.red)
 	g.sentinels = SentinelProtocol.new()
-	g.sentinels.setup(g, def.sentinel_health[str(g.heroes.size())])
+	g.sentinels.setup(g, def.sentinel_health[str(g.team_count())])
 
 
 func has_hud_counter() -> bool:

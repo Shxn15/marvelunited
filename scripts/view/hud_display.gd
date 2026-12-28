@@ -334,7 +334,7 @@ func _refresh_actions_and_hand() -> void:
 	# First, as the pictures of a choice lie right above the hand.
 	hand_view.set_danger(discarding)
 	var tailored := decision.present(game)
-	tailored = crisis_stage.present(game) or tailored
+	tailored = crisis_stage.present(game) or (commander_view != null and commander_view.present(game)) or tailored
 	tailored = choice_stage.present(game, tailored) or tailored
 	var new_choice := not _decision.visible
 	_decision.visible = asked

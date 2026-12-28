@@ -173,6 +173,10 @@ func refresh() -> void:
 			_buttons.special.tooltip_text += "\n\n" + explained
 	if not hero.equipment.is_empty():
 		_equipment(hero, not _matches(actions, Equipment.KIND).is_empty())
+	var plans := _matches(actions, BattlePlans.KIND)
+	if not plans.is_empty():
+		_add_button(BattlePlans.KIND, "Kampfplan", 0, plans.size(), true)
+		_buttons[BattlePlans.KIND].tooltip_text = "\n".join(plans.map(func(a: Dictionary) -> String: return a.label))
 
 
 ## The equipment in front of the hero: how many cards are still face up.
@@ -390,7 +394,7 @@ func show_choices(actions: Array, group := "threat") -> void:
 		b.clip_text = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		if game.effects.is_extra_action(action.kind):
-			b.text = str(action.get("name", "")) if group == Equipment.KIND else game.effects.action_button(action.kind)
+			b.text = str(action.get("name", "")) if action.has("name") and action.kind != "attack_companion" else game.effects.action_button(action.kind)
 		match action.kind:
 			"move": b.text = "Ort wählen"
 			"escape": b.text = "Entkommen"

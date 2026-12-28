@@ -10,8 +10,8 @@ static func register_into(library: EffectLibrary) -> void:
 
 static func _other_heroes(game: GameController, hero: HeroState, only_here := false) -> Array:
 	var result := []
-	for h in game.heroes:
-		if h != hero and not h.ko and (not only_here or h.location == hero.location):
+	for h in game.other_heroes(hero):
+		if (not only_here or h.location == hero.location):
 			result.append({"label": h.name, "value": h})
 	return result
 

@@ -41,7 +41,7 @@ func on_knock_out(g: GameController, hero: HeroState) -> bool:
 	g.log_msg("  Der Hunted-Marker geht an %s." % hunted_hero(g).name)
 	if hunted == start_hero:
 		returns += 1
-		if g.heroes.size() != 2 or returns >= 2:
+		if g.team_count() != 2 or returns >= 2:
 			g._lose("Der Hunted-Marker ist zum Startspieler zurückgekehrt.")
 			return true
 		g.log_msg("  Zwei Helden · beim nächsten Mal verliert ihr.")

@@ -66,7 +66,7 @@ func _return_avatar(g: GameController, direction: int) -> void:
 	for data: Dictionary in g.db.villains[g.villain.id].threats:
 		if data.id == source.threat.id:
 			source.threat = null
-			target.threat = ThreatCard.from_dict(data, g.heroes.size())
+			target.threat = ThreatCard.from_dict(data, g.team_count())
 			break
 	g.log_msg("  Crimson Cosmo Armor · %s kehrt in %s zurück." % [target.threat.name, target.name])
 	g.cue({"kind":"notice", "title":"Crimson Cosmo Armor", "message":"%s kehrt in %s zurück." % [target.threat.name, target.name]})

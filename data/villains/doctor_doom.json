@@ -366,6 +366,7 @@
     }
   ],
   "dashboard_back": "res://assets/textures/doctor_doom/dashboard_back.webp",
+  "super_villain_tokens": ["move", "move", "heroic", "heroic", "attack", "attack"],
   "starting_location": "latveria",
   "protected_plan_deck": true,
   "doombot_supply": 8,

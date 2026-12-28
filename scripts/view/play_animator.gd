@@ -78,6 +78,10 @@ func play(entry: Dictionary, launch: Dictionary) -> void:
 	var facedown := bool(entry.get("facedown", false))
 	if launch.get("card") != card or not launch.has("rect"):
 		launch = _from_the_fan(card)
+		if entry.has("helper") and hud.commander_view != null:
+			launch.rect = hud.commander_view.place_of(card)
+			launch.centre = launch.rect.get_center()
+			launch.zoom = launch.rect.size.x / CardView.CARD_SIZE.x
 	var swing := WipSettings.enabled(WipSettings.STORY_PLAY)
 	var flight := PlayedCard.flight(entry, hud.game.villain, launch, target) if swing else _glide(entry, launch, target)
 	flight.duration = timing.card * studio_profile.flugzeit_faktor
@@ -129,7 +133,7 @@ func _strike(number: int) -> void:
 ## The straight flight without STORY_PLAY; the card changes when it arrives.
 func _glide(entry: Dictionary, launch: Dictionary, target: StoryStrip) -> FlightLayer.Flight:
 	var card: HeroCard = entry.card
-	var hero: HeroState = entry.hero
+	var hero: HeroState = entry.get("helper", entry.hero)
 	var facedown := bool(entry.get("facedown", false))
 	var slot := target.get_global_rect()
 	var landing := Vector2(slot.size.y * CardView.CARD_SIZE.aspect(), slot.size.y)

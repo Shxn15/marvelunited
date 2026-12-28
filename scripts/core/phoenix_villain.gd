@@ -76,7 +76,7 @@ func _place_force(g: GameController, start: int) -> void:
 	g._shuffle(places)
 	var burning := places.slice(0, defeated.size())
 	for i in burning.size():
-		g.locations[burning[i]].threat = ThreatCard.from_dict(force[i], g.heroes.size())
+		g.locations[burning[i]].threat = ThreatCard.from_dict(force[i], g.team_count())
 	if burning.has(start):
 		var step := Rules.next_location(g, start, func(l: LocationState) -> bool: return l.index not in burning)
 		var other: LocationState = g.locations[(start + step) % g.locations.size()]

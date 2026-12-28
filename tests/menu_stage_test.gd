@@ -122,7 +122,7 @@ func _check_menu() -> void:
 	assert(menu._shown == "Play")
 	await _until(func() -> bool: return menu._shown == "Online")
 	assert(menu.stage.look_name() == &"friends")
-	assert(menu.stage.figures.all(func(figure: StageFigure) -> bool: return figure.kind == StageFigure.Kind.THERE))
+	assert(menu.stage.figures.slice(0, MainMenu.FRIENDS.size()).all(func(figure: StageFigure) -> bool: return figure.kind == StageFigure.Kind.THERE))
 	menu._show_scene("Campaigns")
 	assert(menu.stage._next_foe == Campaign.FINAL_OPPONENT and MainMenu._stones().size() == 4)
 	assert(menu.stage.figures[1].kind == StageFigure.Kind.NONE)

@@ -76,5 +76,5 @@ static func _may_avoid(g: GameController, h: HeroState) -> bool:
 ## Some protections work as long as their card lies face up in the storyline.
 static func _in_storyline(g: GameController, h: HeroState, op: String) -> bool:
 	return g.storyline.any(func(entry: Dictionary) -> bool:
-		return entry.get("hero") == h and not entry.get("facedown", false) \
+		return g.in_force(entry, h) and not entry.get("facedown", false) \
 			and entry.card.special_effects.any(func(e: Dictionary) -> bool: return e.get("op") == op))

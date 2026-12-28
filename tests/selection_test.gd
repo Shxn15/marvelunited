@@ -38,6 +38,7 @@ func _run() -> void:
 	await _check_rules()
 	await _check_places()
 	_check_both_sides()
+	await _check_commander()
 	await _check_keys()
 	await _check_modes()
 	await _check_start()
@@ -115,13 +116,13 @@ func _check_team() -> void:
 	assert(s._selected == ["captain_america"] and s.turn() == 1 and screen.go.disabled)
 	await _click(_face(screen.band, "iron_man"))
 	# Four places, and back to two.
-	await _click(_middle(screen._sizes[2]))
+	await _click(_middle(screen._sizes[3]))
 	assert(s._count == 4 and s._selected.size() == 2 and s.turn() == 2 and screen._figures[3].visible)
 	assert(s.stage.figures[3].kind == StageFigure.Kind.FREE)
 	await _click(_face(screen.band, "hulk"))
 	await _click(_face(screen.band, "captain_america"))
 	assert(s._selected == ["iron_man", "hulk"], "with a free place a second click takes him out")
-	await _click(_middle(screen._sizes[0]))
+	await _click(_middle(screen._sizes[1]))
 	assert(s._count == 2 and s._selected == ["iron_man", "hulk"] and s.stage.figures[2].kind == StageFigure.Kind.NONE)
 	# The pointer has left: the opponent is seen again.
 	_move(Vector2(800, 200))
@@ -384,3 +385,52 @@ func _check_start() -> void:
 	scene.queue_free()
 	await process_frame
 	await process_frame
+
+
+## Alone: the Commander mode with one hero, four helpers, their cards and the Battle Plans.
+func _check_commander() -> void:
+	var team: Array = s._selected.duplicate()
+	var before: int = s._count
+	await _click(_middle(screen._sizes[0]))
+	assert(s.commander() and s._count == 5 and s.team_size() == 2 and screen._title.text == "COMMANDER" and screen.helpers.visible)
+	s._selected.clear()
+	s._refresh()
+	s.pick("silk")
+	assert(s._selected == ["silk"] and s.turn() == 1)
+	assert("scarlet_spider" not in s.list_of("hero") and "peni_parker" in s.list_of("hero"), "only who has three cards helps")
+	s.pick("scarlet_spider")
+	assert(s._selected == ["silk"])
+	for id: String in ["peni_parker", "spider_punk", "anti_venom_hero", "spider_man_noir"]:
+		s.pick(id)
+	assert(s.team_ready() and screen.go._words.text == "WEITER" and s.launch_words() == "WEITER")
+	# The cards of a helper.
+	screen.helpers.open_cards(1)
+	assert(screen.helpers.covers() and not screen.go.visible and not screen._title.visible)
+	var over: Control = screen.helpers._over
+	assert((over.get_node("peni_parker_08") as Button).disabled, "a starting hand card")
+	var own: Array = s.helping.of(s._db, "peni_parker").duplicate()
+	assert(own.size() == 3)
+	(over.get_node(own[0]) as Button).pressed.emit()
+	assert(s.helping.of(s._db, "peni_parker").size() == 2 and not s.team_ready() and (over.get_node("Done") as Button).disabled)
+	(over.get_node("peni_parker_07") as Button).pressed.emit()
+	assert("peni_parker_07" in s.helping.of(s._db, "peni_parker") and s.team_ready())
+	screen.step_back()
+	assert(not screen.helpers.covers() and screen.go.visible)
+	# The Battle Plans for two points, on the way into the match.
+	s._launch()
+	assert(screen.helpers.page == HelperPart.Page.PLANS and not s._launching)
+	for id: String in ["high_mobility", "well_armed", "high_mobility", "well_armed", "quick_reactions"]:
+		var plan: Button = over.get_node(id)
+		if not plan.disabled:
+			plan.pressed.emit()
+	assert(s.helping.plans == ["well_armed", "quick_reactions"] and (over.get_node("calling_for_help") as Button).disabled)
+	var settings: Dictionary = s.helping.settings(s._db, s._selected.slice(1))
+	assert(CommanderMode.problem(s._db, settings, "silk").is_empty())
+	assert(not (over.get_node("Play") as Button).disabled)
+	screen.step_back()
+	# Two again: those who are left stay.
+	s._set_count(2)
+	assert(not s.commander() and s._selected.size() == 2 and not screen.helpers.visible)
+	s._set_count(before)
+	s._selected.assign(team)
+	s._refresh()

@@ -103,6 +103,8 @@ static func register_into(library: EffectLibrary) -> void:
 	SharedOps.register_into(library)
 	SpiderOps.register_into(library)
 	Equipment.register_into(library)
+	BattlePlans.register_into(library)
+	SuperHeroCards.register_into(library)
 	library.register("bonus_actions", _bonus_actions)
 	library.register("turn_ability", _turn_ability, true)
 
@@ -126,7 +128,7 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 				if _targets(game, hero.location, 2).is_empty():
 					return "Kein angreifbares Ziel an deinem Ort."
 			"clumsy_throw":
-				if not game.heroes_at(hero.location).any(func(h): return h != hero and not h.ko):
+				if not game.other_heroes(hero).any(func(h): return h.location == hero.location):
 					return "Kein anderer Held an deinem Ort."
 			"accidentally_heroic":
 				var loc: LocationState = game.locations[hero.location]
@@ -146,7 +148,7 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 				if effect.get("where") == "here" and game.locations[hero.location].count(Sym.CIVILIAN) == 0:
 					return "An deinem Ort ist kein Zivilist."
 			"give_other_wild", "give_other_token", "move_other_adjacent":
-				if not game.heroes.any(func(h): return h != hero and not h.ko):
+				if game.other_heroes(hero).is_empty():
 					return "Kein anderer aktiver Held verfügbar."
 			"swap_threats":
 				if game.villain.behaviour.protects_threats(game):
@@ -332,9 +334,8 @@ static func _bonus_actions(game: GameController, p: Dictionary, _ctx: Dictionary
 
 static func _other_options(game: GameController, hero: HeroState) -> Array:
 	var options := []
-	for other in game.heroes:
-		if other != hero and not other.ko:
-			options.append({"label": other.name, "value": other})
+	for other in game.other_heroes(hero):
+		options.append({"label": other.name, "value": other})
 	return options
 
 

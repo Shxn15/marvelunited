@@ -14,7 +14,12 @@ static func remaining(g: GameController, sym: String) -> int:
 		return 0
 	if sym == Sym.WILD and barred(g, sym):
 		return 0
-	return ActionRules.remaining(g.turn, g.active_hero().tokens, sym)
+	return ActionRules.remaining(g.turn, usable_tokens(g), sym)
+
+
+## The action tokens the active hero may spend (Saw That Coming forbids them).
+static func usable_tokens(g: GameController) -> Dictionary:
+	return {} if g.super_villain != null and g.super_villain.tokens_frozen else g.active_hero().tokens
 
 
 ## Whether the active hero cannot perform `sym` actions this turn (Passives no_*_actions).
@@ -147,7 +152,7 @@ static func _pay(g: GameController, sym: String, prefer_wild := false, exact_fir
 		g.turn["performed_at"] = done
 	if sym == Sym.ATTACK:
 		g.turn["attack_action_used"] = true
-	return ActionRules.pay(g.turn, g.active_hero().tokens, sym, prefer_wild, exact_first)
+	return ActionRules.pay(g.turn, usable_tokens(g), sym, prefer_wild, exact_first)
 
 
 ## A special action must have a legal target and must not silently disappear.

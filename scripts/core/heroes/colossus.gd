@@ -18,8 +18,8 @@ static func register_into(library: EffectLibrary) -> void:
 static func _fastball_special(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var hero: HeroState = ctx.hero
 	var options := []
-	for other: HeroState in game.heroes_at(hero.location):
-		if other != hero and not other.ko and not other.eliminated:
+	for other: HeroState in game.other_heroes(hero):
+		if other.location == hero.location:
 			options.append({"label":other.name, "value":other})
 	var pick := func(other: HeroState) -> void:
 		var places := []
@@ -45,7 +45,7 @@ static func _steel(game: GameController, h: HeroState, amount: int) -> bool:
 	if game.phase != GameController.Phase.VILLAIN or game.specials_blank(h):
 		return false
 	for entry: Dictionary in game.storyline:
-		if entry.get("hero") == h and not entry.get("facedown", false) and not entry.get(USED, false) \
+		if game.in_force(entry, h) and not entry.get("facedown", false) and not entry.get(USED, false) \
 				and entry.card.special_effects.any(func(e: Dictionary) -> bool: return e.get("op") == "organic_steel_body"):
 			entry[USED] = true
 			game.log_msg("  Organic Steel Body · %s ignoriert 1 Schaden." % h.name)

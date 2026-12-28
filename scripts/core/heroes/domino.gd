@@ -21,7 +21,7 @@ static func active(game: GameController) -> bool:
 			continue
 		for i in range(game.storyline.size() - 1, -1, -1):
 			var entry: Dictionary = game.storyline[i]
-			if entry.type == "hero" and entry.get("hero") == h:
+			if entry.type == "hero" and game.in_force(entry, h):
 				if not entry.get("facedown", false) and entry.card.special_effects.any(func(e: Dictionary) -> bool: return e.get("op") == "probability_manipulation"):
 					return true
 				break

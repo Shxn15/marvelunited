@@ -317,9 +317,8 @@ func _draw(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
 					do_draw.call(h)
 		"choose_other":
 			var options: Array = []
-			for h in game.heroes:
-				if not h.ko and h != ctx.get("hero", null):
-					options.append({"label": h.name, "value": h})
+			for h: HeroState in game.other_heroes(ctx.get("hero", null)):
+				options.append({"label": h.name, "value": h})
 			if options.is_empty():
 				return
 			game.ask("Welcher Held zieht?", options, do_draw, ctx.get("hero", null), "hero")

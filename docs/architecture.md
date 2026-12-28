@@ -24,6 +24,9 @@ scripts/core/            rules engine, no rendering
   match_history.gd       finished matches (user://match_history_v1.dat), each with its replay
   match_stats.gd         statistics from that history: totals, rank/XP, records, achievements
   solo_mode.gd           S.H.I.E.L.D. solo: three heroes share deck, hand and tokens; K.O. loses
+  commander_mode.gd      Commander solo: one hero, deck and display of the helpers, whose card it is; the numbers of
+                         a villain come from GameState.team_count(), "another hero" from other_heroes()
+  battle_plans.gd        its Battle Plans (data/battle_plans.json)
   tutorial_setup.gd      scenario of the interactive tutorial (data/tutorial.json)
   villain_rules.gd       shared villain rules: setup order, movement types, K.O. limits
   villain_behaviour.gd   hooks for villain mechanics that need code
@@ -87,6 +90,8 @@ scripts/view/            presentation: board, HUD, menus, animations
                          board in one control), actor_board.gd (everybody at once, with filter_panel.gd and
                          roster_filter.gd), rules_board.gd with rule_tile.gd, places_board.gd, actor_look.gd
                          (name and symbols), symbol_rows.gd (sticker, number, cells), go_button.gd
+  commander/             helpers and Battle Plans on the table; the choice of them is selection/helper_part.gd and
+                         helper_choice.gd
   training/              training room window: hero, board, villain and general tabs, pickers,
                          hand editor, saved setups (training_room.gd builds it); Dev Tools page
                          and dev_stage.gd, which shows a test and clears the table after it

@@ -30,9 +30,9 @@ func blocks_damage(g: GameController) -> bool:
 	for i in range(g.storyline.size()-1, -1, -1):
 		var e: Dictionary = g.storyline[i]
 		if e.type == "hero":
-			played[e.hero] = true
+			played[e.hero if g.commander == null else i] = true
 		elif not e.get("facedown", false) and e.card.special_effects.any(func(op): return op.get("rule") == "dematerialize"):
-			return played.size() < g.heroes.size()
+			return played.size() < g.team_count()
 	return false
 
 

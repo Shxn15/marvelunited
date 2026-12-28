@@ -6,6 +6,7 @@
   "color": "#c8302b",
   "dashboard": "res://assets/textures/magneto/dashboard.webp",
   "dashboard_back": "res://assets/textures/magneto/dashboard_back.webp",
+  "super_villain_tokens": ["wild", "wild", "wild", "wild", "attack", "attack"],
   "back": "res://assets/textures/magneto/back.webp",
   "description": "Zu Beginn jedes Schurkenzugs kommt 1 Zivilist an den Ort gegenüber von Magneto. Ist kein Zivilist mehr auf dem Brett, verliert ihr. „Cerebro benutzen“ ersetzt die Rettungsmission.",
   "setup_text": "„Cerebro benutzen“ ersetzt die Mission „Zivilisten retten“: Heldentat plus Bewegung in einem Zug legen ein Markerpaar auf die Karte (3 Paare).",

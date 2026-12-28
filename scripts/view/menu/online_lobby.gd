@@ -477,7 +477,8 @@ func _on_go() -> void:
 ## The heroes in the order of their places against the chosen opponent.
 func _start() -> void:
 	var db: ContentDB = _selection._db
-	db.scenario.get("challenges", {}).erase("solo")
+	for alone: String in ["solo", CommanderMode.KIND]:
+		db.scenario.get("challenges", {}).erase(alone)
 	db.scenario["training"] = false
 	db.scenario["location_pool"] = LocationPool.enabled_ids(db, _selection._excluded_locations)
 	db.scenario.villain = _selection._villain

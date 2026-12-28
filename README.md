@@ -31,6 +31,14 @@ Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schu
 
 Unter den **Zusatzregeln** schaltet ihr **Ausrüstung** ein: Peni Parker, Scarlet Spider, Spider-Punk und Superior Spider-Man geben dafür ihre Karte mit zwei Jokern ab. Im Zug erscheint links der Knopf **Ausrüstung**. Benutzte Karten lädt 1 Aktionsmarker zu Beginn des Zugs wieder auf; leere Batterien verlassen das Spiel.
 
+### Commander: allein spielen
+
+Wähle in der Auswahl oben die **1**. Du führst einen Helden, dazu kommen vier Helfer. Jeder Helfer bringt drei Karten mit Spezialeffekt mit (keine Starthandkarten); ein Klick auf die kleinen Karten unter ihm öffnet die Wahl. Silk, Scarlet Spider und Mystique haben nur zwei solche Karten und können deshalb keine Helfer sein. Danach wählst du **Kampfpläne** für höchstens 2 Punkte.
+
+- Am Tisch liegen rechts zwei Helferkarten offen. In deinem Zug ziehst und spielst du wie gewohnt, **oder** du spielst statt des Ziehens eine Helferkarte. Direkt nach jedem Schurkenzug muss es eine eigene Karte sein.
+- Der Schurke zählt wie gegen zwei Helden. „Ein anderer Held“ auf einer Karte bist du selbst. Am Zugende bleiben höchstens drei Aktionsmarker.
+- Du verlierst, wenn du in deinem Zug keine Karte spielen kannst. Leere Helferkarten allein sind keine Niederlage.
+
 ## X-Men Promos (Season 2)
 
 | Held | Garantierte Starthandkarte |

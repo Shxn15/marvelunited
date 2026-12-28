@@ -47,8 +47,8 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	if pool.is_empty():
 		pool = preload("res://scripts/core/location_pool.gd").enabled_ids(db, [])
 	# A rebuilt training room keeps its locations in their slots.
-	var fixed: Array = scenario.get("training_locations", [])
-	if training_mode() and not fixed.is_empty():
+	var fixed: Array = scenario.get("training_locations", []) if training_mode() else SuperVillain.table(scenario)
+	if not fixed.is_empty():
 		pool = fixed.duplicate()
 	else:
 		_shuffle(pool)
@@ -71,7 +71,10 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 
 	# 2) Schurke + Lebenspunkte je nach Heldenanzahl
 	var hero_ids: Array = scenario.get("heroes", [])
-	villain = VillainState.from_dict(vdef, hero_ids.size())
+	if CommanderMode.chosen(scenario):
+		commander = CommanderMode.new()
+	var team := CommanderMode.TEAM if commander != null else hero_ids.size()
+	villain = VillainState.from_dict(vdef, team)
 	for id in hero_ids:
 		var team_card := str(db.heroes[id].get("team_card", ""))
 		if not team_card.is_empty():
@@ -81,7 +84,7 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	# 3) Bedrohungen mischen, je eine pro Ort
 	var threats: Array = []
 	for td in vdef.get("threats", []):
-		threats.append(ThreatCard.from_dict(td, hero_ids.size()))
+		threats.append(ThreatCard.from_dict(td, team))
 	_shuffle(threats)
 	for i in locations.size():
 		if i < threats.size():
@@ -91,6 +94,9 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 	villain.behaviour.before_shuffle(self)
 	villain.deck.shuffle(rng)
 	villain.location = rng.randi_range(0, locations.size() - 1) if opposite.is_empty() and starting.is_empty() else 0
+
+	if not fixed.is_empty() and not training_mode():
+		villain.location = clampi(int(scenario.challenges.super_villain.get("start", 0)), 0, locations.size() - 1)
 
 	# 5) Helden gegenueber vom Schurken, Decks mischen, Starthand ziehen
 	villain_start = locations[villain.location]
@@ -106,19 +112,13 @@ func setup(p_db: ContentDB, seed_value: int = 0) -> void:
 		heroes.append(h)
 	if solo_mode():
 		Solo.setup(self)
-
-	# 6) Missionen
-	for m in scenario.get("missions", []):
-		missions.append({
-			"id": str(m.get("id", "")),
-			"name": str(m.get("name", "")),
-			"counter": str(m.get("counter", "")),
-			"slots": int(challenges.SLOTS[m.counter]) if challenges.plan_b else int(m.get("slots", 1)),
-			"progress": 0,
-			"complete": false,
-		})
-
+	if commander != null:
+		commander.setup(self)
+	MissionRules.setup(self)
 	VillainRules.setup(self, threats, start_loc)
+	if SuperVillain.chosen(scenario):
+		super_villain = SuperVillain.new()
+		super_villain.setup(self)
 	gauntlet.setup(self)
 	challenges.setup(self)
 	chaos.setup(self)

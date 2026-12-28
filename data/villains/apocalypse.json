@@ -439,6 +439,7 @@
   "season": "Season 2",
   "dashboard": "res://assets/textures/apocalypse/dashboard.webp",
   "dashboard_back": "res://assets/textures/apocalypse/dashboard_back.webp",
+  "super_villain_tokens": ["move", "move", "heroic", "heroic"],
   "back": "res://assets/textures/apocalypse/back.webp",
   "attack_hint": "Nach 2 Missionen in Überleben umwandeln",
   "first_card": "apocalypse_7",

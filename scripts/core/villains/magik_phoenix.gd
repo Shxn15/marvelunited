@@ -74,7 +74,7 @@ func effect(g: GameController, key: String, _ctx: Dictionary) -> void:
 func _raise(g: GameController, id: String, loc: LocationState) -> void:
 	for data: Dictionary in g.db.villains[g.villain.id].threats:
 		if data.id == id:
-			loc.threat = ThreatCard.from_dict(data, g.heroes.size())
+			loc.threat = ThreatCard.from_dict(data, g.team_count())
 			g.log_msg("  %s kehren in %s zurück." % [DEMONS, loc.name])
 			g.cue({"kind": "notice", "title": DEMONS, "message": "Rückkehr in " + loc.name})
 

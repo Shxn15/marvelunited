@@ -67,6 +67,8 @@ var laying_out := false
 var training_room: TrainingRoom
 var dock: ActionDock
 var banner: TurnBanner
+## Commander mode: the supporting cards and the Battle Plans, null in any other match.
+var commander_view: CommanderView
 var crisis_stage: CrisisStage
 var choice_stage: ChoiceStage
 var _right: PanelContainer

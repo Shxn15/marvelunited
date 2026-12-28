@@ -33,6 +33,8 @@ func point_out(idea: Dictionary) -> void:
 			_hud.hand_view.present(_card_of(option))
 		elif _hud.choice_stage.open:
 			_hud.choice_stage.point(option)
+		elif _hud.commander_view != null and _hud.commander_view.present(_hud.game):
+			_hud.commander_view.point(option)
 		elif _hud.crisis_stage.open:
 			_hud.crisis_stage.point(option)
 		elif _hud.exchange.visible:

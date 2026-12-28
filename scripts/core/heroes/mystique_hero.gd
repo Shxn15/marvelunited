@@ -36,7 +36,7 @@ static func _metamorph(game: GameController, _p: Dictionary, ctx: Dictionary) ->
 static func _armed(game: GameController, h: HeroState) -> bool:
 	if game.phase != GameController.Phase.VILLAIN or game.specials_blank(h):
 		return false
-	return game.storyline.any(func(e: Dictionary) -> bool: return e.get(ARMED, false) and e.get("hero") == h and not e.get("facedown", false))
+	return game.storyline.any(func(e: Dictionary) -> bool: return e.get(ARMED, false) and game.in_force(e, h) and not e.get("facedown", false))
 
 
 static func _disarm(game: GameController) -> void:

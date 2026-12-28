@@ -34,6 +34,8 @@ static func villain_turn_end(g: GameController) -> void:
 		g.log_msg("  Die Betäubt-Marker werden abgelegt.")
 	for hook: Callable in g.effects.hooks("villain_turn_end"):
 		hook.call(g)
+	if g.commander != null:
+		g.commander.villain_done(g)
 
 
 static func _draw_plan(g: GameController) -> MasterPlanCard:
@@ -62,9 +64,15 @@ static func blind_plan(g: GameController) -> void:
 		return
 	if _claim_marker(g, g.blind_plan):
 		return
-	var card := _draw_plan(g)
-	if card == null:
+	if g.super_villain != null:
+		g.super_villain.lay_blind(g, _lay_blind.bind(g))
 		return
+	var card := _draw_plan(g)
+	if card != null:
+		_lay_blind(card, g)
+
+
+static func _lay_blind(card: MasterPlanCard, g: GameController) -> void:
 	var denied := g.skip_next_plan
 	g.skip_next_plan = false
 	g.next_resistance.clear()
@@ -91,6 +99,10 @@ static func plan_skipped(g: GameController) -> void:
 static func request_plan(g: GameController) -> void:
 	if g.hunting():
 		return
+	if g.super_villain != null:
+		# In that mode an extra plan only comes face down out of his hand.
+		g._add_steps([g.blind_plan])
+		return
 	# Finish all steps of the current card before resolving any extra cards.
 	g.log_msg("  %s spielt einen zusätzlichen Masterplan." % g.villain.name)
 	if g.villain.resolving:
@@ -112,9 +124,15 @@ static func _play_plan(g: GameController) -> void:
 	g.villain.behaviour.start_plan()
 	if _claim_marker(g, g._play_plan):
 		return
-	var card := _draw_plan(g)
-	if card == null:
+	if g.super_villain != null:
+		g.super_villain.play(g)
 		return
+	var card := _draw_plan(g)
+	if card != null:
+		use_plan(g, card)
+
+
+static func use_plan(g: GameController, card: MasterPlanCard) -> void:
 	if g.skip_next_plan:
 		g.skip_next_plan = false
 		g.next_resistance.clear()
@@ -172,6 +190,8 @@ static func _resolve_revealed_plan(g: GameController, card: MasterPlanCard) -> v
 	g.cue({"kind":"reveal","card":card})
 	for hook: Callable in g.effects.hooks("plan_revealed"):
 		g._add_steps([hook.bind(g)])
+	if g.super_villain != null:
+		g._add_steps([SuperVillainCards.begin.bind(g, g.super_villain)])
 	if g.six:
 		g.six.plan(g, card)
 		return
@@ -210,7 +230,7 @@ static func _end_plan(g: GameController) -> void:
 static func _villain_move(g: GameController, card: MasterPlanCard) -> void:
 	# A stone has no movement icon, including no "move zero" arrival.
 	if card.movement != "stone" and not (g.riders and g.riders.unleashed):
-		VillainRules.move(g, card)
+		VillainRules.move(g, card if g.super_villain == null else SuperVillainCards.moved(g.super_villain, card))
 
 
 static func _arrive(g: GameController, destination: int, distance: int, direction: int, message: String) -> void:
@@ -236,6 +256,8 @@ static func _arrive(g: GameController, destination: int, distance: int, directio
 static func ends_move(g: GameController, destination: int) -> void:
 	for hook: Callable in g.effects.hooks("villain_ends_move"):
 		hook.call(g, destination)
+	if g.super_villain != null and g.villain.resolving:
+		SuperVillainCards.arrived(g, g.super_villain, destination)
 
 
 static func after_arrival(g: GameController, destination: int, distance: int) -> void:
@@ -245,7 +267,11 @@ static func after_arrival(g: GameController, destination: int, distance: int) ->
 
 
 static func _villain_bam(g: GameController, card: MasterPlanCard) -> void:
-	if card.bam and not g.plan_bam_cancel:
+	if not card.bam or g.plan_bam_cancel:
+		return
+	if g.super_villain != null and g.super_villain.now == "now_you_see_me":
+		SuperVillainCards.bam_next_door(g, trigger_bam.bind(g, true))
+	else:
 		trigger_bam(g, true)
 
 
@@ -311,6 +337,9 @@ static func _trigger_threat(g: GameController, loc: LocationState) -> void:
 
 static func _villain_spawn(g: GameController, card: MasterPlanCard) -> void:
 	if not g.villain.in_play:
+		return
+	if g.super_villain != null and g.super_villain.now == "misdirection":
+		SuperVillainCards.split(g, VillainPlan.placements(card, g.villain.location, g.locations.size()), {})
 		return
 	var steps := []
 	var overflowed := {}
@@ -397,12 +426,19 @@ static func place_token(g: GameController, loc_index: int, token: String, spawn_
 			return
 		if not per_token:
 			overflowed[key] = true
-		g.log_msg("  [color=#ffab40]Überlauf in %s![/color] %s" % [loc.name, g.villain.overflow_text])
-		g.cue({"kind":"overflow", "location":loc_index, "token":token, "message":g.villain.overflow_text, "spawn_key":spawn_key, "origin":origin})
-		g.challenges.overflow(g, loc, overflowed)
-		g.queue_effects(g.villain.overflow_effects, {"location": loc_index, "token":token})
-		if g.challenges.takeover_limit:
-			g._add_steps([g.challenges.takeover.bind(g, token)])
+		var overflow := _overflow.bind(g, loc, token, spawn_key, origin, overflowed)
+		if g.super_villain == null or not SuperHeroCards.holds_crowd(g, loc_index, overflow):
+			overflow.call()
+
+
+static func _overflow(g: GameController, loc: LocationState, token: String, spawn_key: String, origin: int, overflowed: Dictionary) -> void:
+	var loc_index := loc.index
+	g.log_msg("  [color=#ffab40]Überlauf in %s![/color] %s" % [loc.name, g.villain.overflow_text])
+	g.cue({"kind":"overflow", "location":loc_index, "token":token, "message":g.villain.overflow_text, "spawn_key":spawn_key, "origin":origin})
+	g.challenges.overflow(g, loc, overflowed)
+	g.queue_effects(g.villain.overflow_effects, {"location": loc_index, "token":token})
+	if g.challenges.takeover_limit:
+		g._add_steps([g.challenges.takeover.bind(g, token)])
 
 
 static func advance_plot(g: GameController, amount: int) -> void:
@@ -432,4 +468,4 @@ static func revealed_top_plan(g: GameController) -> MasterPlanCard:
 
 
 static func _has_normal_plans(g: GameController) -> bool:
-	return g.villain.deck.cards.any(func(c): return not g.gauntlet.marker(c))
+	return g.villain.deck.cards.any(func(c): return not g.gauntlet.marker(c)) or (g.super_villain != null and not g.super_villain.hand.is_empty())

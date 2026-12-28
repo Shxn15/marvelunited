@@ -113,8 +113,8 @@ static func _mess(g: GameController, _params: Dictionary, ctx: Dictionary) -> vo
 
 static func _throw(g: GameController, _params: Dictionary, ctx: Dictionary) -> void:
 	var options := []
-	for h: HeroState in g.heroes_at(ctx.hero.location):
-		if not h.ko and h != ctx.hero:
+	for h: HeroState in g.other_heroes(ctx.hero):
+		if h.location == ctx.hero.location:
 			options.append({"label":h.name, "value":h})
 	var give := func(h: HeroState) -> void:
 		h.tokens[Sym.ATTACK] += 2

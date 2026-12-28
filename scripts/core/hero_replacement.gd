@@ -22,7 +22,7 @@ static func candidates(g: GameController, successor: String) -> Array:
 	var foe: Array = g.db.villains[g.villain.id].get("hero_ids", [])
 	var options := []
 	for id: String in g.db.heroes:
-		if id in g.removed_heroes or id in foe or g.heroes.any(func(h: HeroState) -> bool: return h.id == id):
+		if id in g.removed_heroes or (g.commander != null and g.commander.helpers.has(id)) or id in foe or g.heroes.any(func(h: HeroState) -> bool: return h.id == id):
 			continue
 		if successor == SPIDER_MAN and not g.db.heroes[id].get("spider_man", false):
 			continue

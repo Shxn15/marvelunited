@@ -15,7 +15,7 @@ func setup(g: GameController, _threats: Array, _start: int) -> void:
 	g._shuffle(letters)
 	for i in mini(letters.size(), g.locations.size()):
 		holes[letters[i]] = g.locations[i]
-	var count := clampi(g.heroes.size(), 2, 4)
+	var count := clampi(g.team_count(), 2, 4)
 	g.crisis_tokens[g.villain] = int(g.db.villains[g.villain.id].spot_crises[str(count)])
 
 

@@ -35,7 +35,7 @@ func has_hud_counter() -> bool:
 
 
 func hud_counter(g: GameController) -> String:
-	return "KRISEN  %d    K.O.  %d/%d" % [g.crisis_tokens.get(g.villain, 0), g.villain.ko_count, g.heroes.size()]
+	return "KRISEN  %d    K.O.  %d/%d" % [g.crisis_tokens.get(g.villain, 0), g.villain.ko_count, g.team_count()]
 
 
 static func _offers(g: GameController) -> Array:

@@ -13,7 +13,7 @@ var collected := 0
 
 
 func setup(g: GameController, _threats: Array, _start: int) -> void:
-	var share := int(TOTAL / maxi(1, g.heroes.size()))
+	var share := int(TOTAL / maxi(1, g.team_count()))
 	for h: HeroState in g.heroes:
 		dna[h] = share
 	g.log_msg("  Jeder Held erhält %d DNA-Proben." % share)

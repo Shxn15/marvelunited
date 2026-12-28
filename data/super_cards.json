@@ -1,0 +1,126 @@
+{
+  "villain": {
+    "more_crises": {
+      "name": "More Crises!",
+      "trigger": "Du spielst einen Masterplan.",
+      "text": "Lege 1 Krise an einen beliebigen Ort oder gib sie einem Helden.",
+      "art": "res://assets/textures/super_cards/more_crises.webp"
+    },
+    "getting_stronger": {
+      "name": "Getting Stronger? Me Too!",
+      "trigger": "Ein Held hat am Ende eines Heldenzugs 4 oder mehr Handkarten.",
+      "text": "Erhalte 2 Leben, auch über den Startwert hinaus.",
+      "art": "res://assets/textures/super_cards/getting_stronger.webp"
+    },
+    "sabotage": {
+      "name": "Sabotage",
+      "trigger": "Du spielst einen Masterplan.",
+      "text": "Nimm alle Aktionsmarker der Helden. Lege 1 davon ab und verteile die übrigen, wie du willst.",
+      "art": "res://assets/textures/super_cards/sabotage.webp"
+    },
+    "nasty_surprise": {
+      "name": "Nasty Surprise",
+      "trigger": "Alle Helden sind am Ende eines Heldenzugs an Orten ohne Bedrohung.",
+      "text": "Bringe 1 beseitigte Bedrohung an einen Ort ohne Bedrohung zurück.",
+      "art": "res://assets/textures/super_cards/nasty_surprise.webp"
+    },
+    "terror_in_the_streets": {
+      "name": "Terror in the Streets",
+      "trigger": "Am Ende eines Heldenzugs sind an einem Ort weder Zivilisten noch Handlanger.",
+      "text": "Lege an jeden solchen Ort 2 Zivilisten oder Handlanger nach Wahl.",
+      "art": "res://assets/textures/super_cards/terror_in_the_streets.webp"
+    },
+    "personal_nemesis": {
+      "name": "Personal Nemesis",
+      "trigger": "Dein Masterplan führt dich zu einem Ort mit mehr als 1 Held.",
+      "text": "1 Held deiner Wahl an deinem Ort erleidet 1 Schaden.",
+      "art": "res://assets/textures/super_cards/personal_nemesis.webp"
+    },
+    "flexible_plans": {
+      "name": "Flexible Plans",
+      "trigger": "Du spielst einen Masterplan.",
+      "text": "Ziehe 0 bis 6 Orte weit, egal was auf dem Masterplan steht.",
+      "art": "res://assets/textures/super_cards/flexible_plans.webp"
+    },
+    "caught_alone": {
+      "name": "Caught Alone",
+      "trigger": "Dein Masterplan führt dich zu einem Ort mit genau 1 Held.",
+      "text": "Der Held an deinem Ort erleidet 2 Schaden.",
+      "art": "res://assets/textures/super_cards/caught_alone.webp"
+    },
+    "now_you_see_me": {
+      "name": "Now You See Me",
+      "trigger": "Du spielst einen Masterplan mit BAM!.",
+      "text": "Dein BAM! wirkt, als wärst du an einem Nachbarort.",
+      "art": "res://assets/textures/super_cards/now_you_see_me.webp"
+    },
+    "covert_operation": {
+      "name": "Covert Operation",
+      "trigger": "Du spielst einen Masterplan.",
+      "text": "Lege bis zu 2 Masterpläne von der Hand unter das Deck und ziehe ebenso viele nach.",
+      "art": "res://assets/textures/super_cards/covert_operation.webp"
+    },
+    "saw_that_coming": {
+      "name": "Saw That Coming",
+      "trigger": "Du spielst einen Masterplan.",
+      "text": "Bis zum nächsten Schurkenzug können die Helden keine Aktionsmarker einsetzen.",
+      "art": "res://assets/textures/super_cards/saw_that_coming.webp"
+    },
+    "misdirection": {
+      "name": "Misdirection",
+      "trigger": "Dein Masterplan bringt Zivilisten oder Handlanger.",
+      "text": "Verteile sie frei auf deinen Ort und die Nachbarorte.",
+      "art": "res://assets/textures/super_cards/misdirection.webp"
+    }
+  },
+  "hero": {
+    "to_the_rescue": {
+      "name": "To the Rescue",
+      "trigger": "Ein anderer Held soll im Schurkenzug Schaden erleiden.",
+      "text": "Du nimmst den Schaden und erhältst 1 Heldentatmarker.",
+      "art": "res://assets/textures/super_cards/to_the_rescue.webp"
+    },
+    "thwart_the_plan": {
+      "name": "Thwart the Plan",
+      "trigger": "Der Schurke beendet seine Bewegung an deinem Ort.",
+      "text": "Sieh dir seine Masterpläne auf der Hand an. 1 davon darfst du unter sein Deck legen, er zieht nach.",
+      "art": "res://assets/textures/super_cards/thwart_the_plan.webp"
+    },
+    "shake_it_off": {
+      "name": "Shake It Off",
+      "trigger": "Du sollst im Schurkenzug Schaden erleiden.",
+      "text": "Ignoriere bis zu 2 Schaden.",
+      "art": "res://assets/textures/super_cards/shake_it_off.webp"
+    },
+    "eye_of_the_hurricane": {
+      "name": "Eye of the Hurricane",
+      "trigger": "Am Ende des Schurkenzugs ist an deinem Ort niemand.",
+      "text": "Ziehe 1 Karte.",
+      "art": "res://assets/textures/super_cards/eye_of_the_hurricane.webp"
+    },
+    "get_ready": {
+      "name": "Get Ready",
+      "trigger": "Der Schurke beendet seine Bewegung an deinem Ort.",
+      "text": "Erhalte 1 Joker-Marker.",
+      "art": "res://assets/textures/super_cards/get_ready.webp"
+    },
+    "strategic_retreat": {
+      "name": "Strategic Retreat",
+      "trigger": "Der Schurke beendet seine Bewegung an deinem Ort.",
+      "text": "Bewege dich an einen beliebigen anderen Ort.",
+      "art": "res://assets/textures/super_cards/strategic_retreat.webp"
+    },
+    "taking_you_with_me": {
+      "name": "Taking You With Me",
+      "trigger": "Du gehst K.O.",
+      "text": "Der nächste Schurkenzug kommt 1 Karte später.",
+      "art": "res://assets/textures/super_cards/taking_you_with_me.webp"
+    },
+    "crowd_control": {
+      "name": "Crowd Control",
+      "trigger": "An deinem Ort gibt es einen Überlauf.",
+      "text": "Der Überlauf an deinem Ort entfällt.",
+      "art": "res://assets/textures/super_cards/crowd_control.webp"
+    }
+  }
+}

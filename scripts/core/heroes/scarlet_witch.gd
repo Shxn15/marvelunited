@@ -17,7 +17,7 @@ static func _chaos_magic(game: GameController, _p: Dictionary, ctx: Dictionary) 
 	var hero: HeroState = ctx.hero
 	var options := []
 	for other in game.heroes:
-		if other == hero or other.ko or other.eliminated or other.hand.is_empty():
+		if (other == hero and game.commander == null) or other.ko or other.eliminated or other.hand.is_empty():
 			continue
 		if game.storyline.any(func(entry): return entry.get("hero") == other and not entry.get("facedown", false)):
 			options.append({"label":other.name,"value":other})

@@ -9,9 +9,8 @@ static func register_into(library: EffectLibrary) -> void:
 
 static func _give_other_wild(game: GameController, _p: Dictionary, ctx: Dictionary) -> void:
 	var options := []
-	for h in game.heroes:
-		if h != ctx.hero and not h.ko:
-			options.append({"label":h.name,"value":h})
+	for h in game.other_heroes(ctx.hero):
+		options.append({"label":h.name,"value":h})
 	var give := func(h):
 		h.tokens[Sym.WILD] += 1
 		game.log_msg("%s erhält einen Joker-Marker." % h.name)

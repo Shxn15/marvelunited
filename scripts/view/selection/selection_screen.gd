@@ -22,7 +22,9 @@ const PLACES := {
 	3: [Vector3(0.145, 0.500, 0.762), Vector3(0.338, 0.477, 0.737), Vector3(0.523, 0.455, 0.715)],
 	4: [Vector3(0.122, 0.475, 0.768), Vector3(0.292, 0.455, 0.744), Vector3(0.455, 0.435, 0.722), Vector3(0.612, 0.415, 0.703)]}
 ## Over a board they are smaller, but stay where they are across the picture: height and foot.
-const ABOVE := [Vector2(0.318, 0.374), Vector2(0.308, 0.362), Vector2(0.298, 0.351), Vector2(0.288, 0.341)]
+const ABOVE := [Vector2(0.318, 0.374), Vector2(0.308, 0.362), Vector2(0.298, 0.351), Vector2(0.288, 0.341), Vector2(0.278, 0.332)]
+## How many heroes the keys above stand for; one is the Commander mode.
+const SIZES := [HeroRoster.COMMANDER, 2, 3, 4]
 ## Seconds until the opponent is shown again after the pointer has left a hero.
 const LEAVE := 0.22
 const GROW := 0.28
@@ -35,6 +37,7 @@ var band := FaceGrid.new()
 var actors := ActorBoard.new()
 var rules := RulesBoard.new()
 var places := PlacesBoard.new()
+var helpers := HelperPart.new()
 var go: GoButton
 ## Who is looked at: "" for nobody.
 var looked := ""
@@ -81,6 +84,8 @@ func setup(p_selection: Node, p_stage: MenuStage) -> void:
 	_build_right()
 	_build_foot()
 	_build_board()
+	_canvas.add_child(helpers)
+	helpers.setup(self, selection)
 	hide()
 
 
@@ -110,11 +115,11 @@ func _build_head() -> void:
 	back.pressed.connect(step_back)
 	_title = Kit.lettering(_canvas, "DEIN TEAM", Vector2(98, 22), 42)
 	Kit.shade(_title)
-	for i in 3:
-		var many := i + 2
-		var key := LobbyKit.key(_canvas, str(many), Rect2(124.0 + _title.size.x + i * 54.0, 29, 48, 44), 29)
+	for many: int in SIZES:
+		var alone := many == HeroRoster.COMMANDER
+		var key := LobbyKit.key(_canvas, "1" if alone else str(many), Rect2(0, 29, 48, 44), 29)
 		key.name = "Size%d" % many
-		key.tooltip_text = "%d Helden" % many
+		key.tooltip_text = "Allein: Commander, ein Held mit vier Helfern" if alone else "%d Helden" % many
 		key.pressed.connect(func() -> void: selection._set_count(many))
 		_sizes.append(key)
 
@@ -228,13 +233,19 @@ func _kind() -> String:
 func refresh() -> void:
 	var foes: bool = selection._choosing_foe
 	var team: Array = selection._selected
-	_title.text = "DEIN GEGNER" if foes else "DEIN TEAM"
-	_title.visible = board == Board.NONE
+	_title.text = "DEIN GEGNER" if foes else "COMMANDER" if selection.commander() else "DEIN TEAM"
+	_title.reset_size()
+	helpers.refresh()
+	_title.visible = board == Board.NONE and not helpers.covers()
+	helpers.visible = helpers.visible and board == Board.NONE
+	for part: Control in [_band_part, _pane, go]:
+		part.visible = not helpers.covers() and (board == Board.NONE or part == _pane)
 	for i in _sizes.size():
 		var key := _sizes[i]
-		var on: bool = i + 2 == selection._count
-		key.visible = board == Board.NONE and not foes
-		key.disabled = not selection.size_open(i + 2)
+		var on: bool = SIZES[i] == selection._count
+		key.position.x = 124.0 + _title.size.x + i * 54.0
+		key.visible = _title.visible and not foes
+		key.disabled = not selection.size_open(SIZES[i])
 		key.add_theme_stylebox_override("normal", GlassKey.make(Color("#ffe9a8"), Color("#ffc22e")) if on else GlassKey.make(GlassKey.LINE, GlassKey.FILL))
 		key.add_theme_color_override("font_color", MenuEntry.INK if on else Kit.SOFT)
 	var ids: Array = selection.band_of(_kind())
@@ -260,6 +271,8 @@ func refresh() -> void:
 	var missing: int = selection._count - team.size()
 	if selection._launching:
 		go.say("LÄDT …", false)
+	elif selection.commander() and missing in range(1, HeroRoster.COMMANDER):
+		go.say("NOCH 1 HELFER" if missing == 1 else "NOCH %d HELFER" % missing, false)
 	elif missing > 0:
 		go.say("NOCH 1 HELD" if missing == 1 else "NOCH %d HELDEN" % missing, false)
 	else:
@@ -341,16 +354,16 @@ func _show_right() -> void:
 	if above and id.is_empty() and not selection._selected.is_empty():
 		id = selection._selected[0]
 	var look := _look_above if above else _look
-	var on := not id.is_empty() and board in [Board.NONE, Board.ACTORS]
+	var on := not id.is_empty() and board in [Board.NONE, Board.ACTORS] and not helpers.covers()
 	(_look if above else _look_above).hide()
 	if on and (look.id != id or foes):
 		var actor: Dictionary = selection.actors(_kind())[id]
 		if foes:
-			look.show_foe(actor, selection._count)
+			look.show_foe(actor, selection.team_size())
 		else:
 			look.show_hero(actor)
 	look.visible = on
-	_foe.visible = board == Board.NONE and not on
+	_foe.visible = _title.visible and not on
 	_words.visible = board in [Board.RULES, Board.PLACES]
 	if board == Board.NONE:
 		_shade.go(0.0, 0.72, 0.40, 0.60 if not on else 0.66)
@@ -413,8 +426,14 @@ func _set_stage(at_once := false) -> void:
 		if i >= many:
 			stage.show_figure(i, "", StageFigure.Kind.NONE)
 			continue
-		var spot: Vector3 = PLACES[many][i]
-		if above:
+		var spot: Vector3 = helpers.spot(i) if selection.commander() else PLACES[many][i]
+		if spot == Vector3.ZERO:
+			_figures[i].hide()
+			stage.show_figure(i, "", StageFigure.Kind.NONE)
+			continue
+		if above and selection.commander():
+			spot = Vector3([0.10, 0.27, 0.40, 0.53, 0.66][i], ABOVE[i].x * (1.0 if i == 0 else 0.74), ABOVE[i].y)
+		elif above:
 			spot = Vector3(spot.x, ABOVE[i].x, ABOVE[i].y)
 		var marked := i == turn and not foes and board in [Board.NONE, Board.ACTORS]
 		figure.stand(spot, at_once)
@@ -442,6 +461,7 @@ func _process(delta: float) -> void:
 		if _since > LEAVE:
 			look_at_one("")
 	for i in MenuStage.PLACES:
+		_turns[i].visible = _turns[i].visible and not selection.commander()
 		if not _figures[i].visible:
 			continue
 		var frame := stage.figures[i].frame()
@@ -516,7 +536,7 @@ func _pull(up: bool) -> void:
 
 ## Esc and the arrow: first what lies on top, then the board, then the opponent, then the menu.
 func step_back() -> void:
-	if rules.put_away() or (board == Board.ACTORS and actors.step_back()):
+	if rules.put_away() or helpers.step_back() or (board == Board.ACTORS and actors.step_back()):
 		return
 	if board != Board.NONE:
 		close_board()
@@ -573,7 +593,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_SPACE when board in [Board.NONE, Board.ACTORS]:
 			_random()
 		KEY_ENTER, KEY_KP_ENTER when board == Board.NONE and not go.disabled:
-			selection._launch()
+			selection._launch(helpers.covers())
 		_:
 			return
 	get_viewport().set_input_as_handled()

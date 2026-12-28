@@ -36,7 +36,7 @@ static func _resist(game: GameController, h: HeroState, _amount: int) -> bool:
 	if game.effect_location < 0 or not game.is_adjacent(h.location, game.effect_location) or game.specials_blank(h):
 		return false
 	for entry: Dictionary in game.storyline:
-		if entry.get("hero") == h and not entry.get("facedown", false) and entry.card.special_effects.any(func(e: Dictionary) -> bool: return e.get("op") == "energy_resistance"):
+		if game.in_force(entry, h) and not entry.get("facedown", false) and entry.card.special_effects.any(func(e: Dictionary) -> bool: return e.get("op") == "energy_resistance"):
 			game.log_msg("  Energy Resistance · %s erleidet keinen Schaden von %s." % [h.name, game.locations[game.effect_location].name])
 			return true
 	return false

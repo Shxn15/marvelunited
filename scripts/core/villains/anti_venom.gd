@@ -85,7 +85,7 @@ func _mutate(g: GameController) -> void:
 		var id: String = cleared.pop_at(g.rng.randi_range(0, cleared.size() - 1))
 		for data: Dictionary in g.db.villains[g.villain.id].threats:
 			if data.id == id:
-				loc.threat = ThreatCard.from_dict(data, g.heroes.size())
+				loc.threat = ThreatCard.from_dict(data, g.team_count())
 		g.log_msg("  Symbiote Mutation · %s ist zurück in %s." % [loc.threat.name, loc.name])
 		g.cue({"kind":"notice", "title":loc.threat.name, "location":loc.index, "message":"Zurück in " + loc.name})
 		return

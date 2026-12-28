@@ -18,7 +18,7 @@ static func _survives(g: GameController, h: HeroState) -> bool:
 	if g.specials_blank(h):
 		return false
 	for entry: Dictionary in g.storyline:
-		if entry.get("hero") == h and not entry.get("facedown", false) and entry.card.special_effects.any(func(e): return e.op == "eternal_mutant"):
+		if g.in_force(entry, h) and not entry.get("facedown", false) and entry.card.special_effects.any(func(e): return e.op == "eternal_mutant"):
 			g.log_msg("  Immortality · Kein Schurkeneffekt durch dieses K. o.")
 			return true
 	return false

@@ -22,7 +22,7 @@ static func _faceup(game: GameController, h: HeroState, op: String) -> bool:
 	if game.specials_blank(h):
 		return false
 	for entry: Dictionary in game.storyline:
-		if entry.get("hero") == h and not entry.get("facedown", false) and entry.card.special_effects.any(func(e: Dictionary) -> bool: return e.get("op") == op):
+		if game.in_force(entry, h) and not entry.get("facedown", false) and entry.card.special_effects.any(func(e: Dictionary) -> bool: return e.get("op") == op):
 			return true
 	return false
 

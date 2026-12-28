@@ -207,7 +207,7 @@ func _show_scene(id: String) -> void:
 
 ## Who stands on the table: the first in front, the others only with friends.
 func _heroes(ids: Array, together := false) -> void:
-	for i in MenuStage.PLACES:
+	for i in FRIENDS.size() + 1:
 		var id: String = ids[i] if i < ids.size() and (i == 0 or together) else ""
 		var figure := stage.figures[i]
 		figure.look(1.0, false)
@@ -312,7 +312,7 @@ func _campaign_line() -> String:
 func _show_friends() -> void:
 	var team := _last_team()
 	for id: String in selection._db.heroes:
-		if team.size() < MenuStage.PLACES and id not in team:
+		if team.size() <= FRIENDS.size() and id not in team:
 			team.append(id)
 	_heroes(team, true)
 	stage.take(&"friends")

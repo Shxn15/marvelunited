@@ -19,7 +19,7 @@ static func _guard(g: GameController, h: HeroState, amount: int) -> bool:
 	if not g.villain.resolving or h.has_guard(GUARD) or g.specials_blank(h):
 		return false
 	for entry: Dictionary in g.storyline:
-		if entry.get("hero") == h and not entry.get("facedown", false) and entry.card.special_effects.any(
+		if g.in_force(entry, h) and not entry.get("facedown", false) and entry.card.special_effects.any(
 				func(e: Dictionary) -> bool: return e.op == GUARD):
 			g._add_steps([g._guard_step.bind(h, amount, GUARD)])
 			return true

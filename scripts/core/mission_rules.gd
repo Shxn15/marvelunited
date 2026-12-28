@@ -6,6 +6,18 @@ extends RefCounted
 const VillainPlan := preload("res://scripts/core/villain_plan.gd")
 
 
+static func setup(g: GameController) -> void:
+	for m: Dictionary in g.scenario.get("missions", []):
+		g.missions.append({
+			"id": str(m.get("id", "")),
+			"name": str(m.get("name", "")),
+			"counter": str(m.get("counter", "")),
+			"slots": int(g.challenges.SLOTS[m.counter]) if g.challenges.plan_b else int(m.get("slots", 1)),
+			"progress": 0,
+			"complete": false,
+		})
+
+
 static func defeat_thug(g: GameController, loc_index: int) -> void:
 	var loc: LocationState = g.locations[loc_index]
 	var slot := loc.find_token(Sym.THUG)
@@ -76,6 +88,8 @@ static func contribute_threat(g: GameController, loc: LocationState, symbol: Str
 
 static func _threat_cleared(g: GameController, loc: LocationState) -> void:
 	g.crisis_tokens.erase(loc.threat)
+	if g.super_villain != null:
+		g.super_villain.cleared.append(loc.threat.id)
 	if not g.score.is_empty():
 		g.score.clears += 1
 		if loc.threat.points == 10:
@@ -83,7 +97,7 @@ static func _threat_cleared(g: GameController, loc: LocationState) -> void:
 	if g.villain != null and not g.villain.cleared_threats.is_empty():
 		for data in g.db.villains[g.villain.id].threats:
 			if data.id == loc.threat.id:
-				g.villain.threat_deck.append(ThreatCard.from_dict(data, g.heroes.size()))
+				g.villain.threat_deck.append(ThreatCard.from_dict(data, g.team_count()))
 				if g.villain.cleared_threats == "shuffle_back":
 					g._shuffle(g.villain.threat_deck)
 				break

@@ -29,7 +29,7 @@ func _init(db: ContentDB, scenario: Dictionary, seed_value: int, p_seats: Dictio
 ## Training, tutorial and the solo mode are for one person.
 static func suits(scenario: Dictionary) -> bool:
 	return not (scenario.get("heroes", []).is_empty() or scenario.get("training", false) or scenario.get("tutorial", false) \
-		or scenario.get("solo", false) or scenario.get("challenges", {}).get("solo", false))
+		or scenario.get("solo", false) or scenario.get("challenges", {}).get("solo", false) or CommanderMode.chosen(scenario) or SuperVillain.chosen(scenario))
 
 
 ## The player whose decision is next.
