@@ -23,10 +23,7 @@ func _init(media: Media, table: TablePage) -> void:
 ## The question of `g`, with `offer`: func(name, action) that lets the phone do something.
 func state(g: GameController, hud: Hud, offer: Callable) -> Dictionary:
 	var p := g.pending
-	if not is_same(p, _asked):
-		_asked = p
-		_number += 1
-	var ask := {"n": _number, "kind": p.kind, "places": [], "cards": [], "plain": []}
+	var ask := {"n": number(g), "kind": p.kind, "places": [], "cards": [], "plain": []}
 	_words(p, ask)
 	var own := g.decider()
 	var map := ChoiceMap.read(g)
@@ -53,6 +50,14 @@ func state(g: GameController, hud: Hud, offer: Callable) -> Dictionary:
 			ask.cards.append(card_like)
 	_special(g, ask)
 	return ask
+
+
+## The number of the question asked now.
+func number(g: GameController) -> int:
+	if not is_same(g.pending, _asked):
+		_asked = g.pending
+		_number += 1
+	return _number
 
 
 ## Which option an answer of a phone means, -1 if it is not about the question asked now.

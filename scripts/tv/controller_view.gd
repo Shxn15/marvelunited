@@ -77,8 +77,9 @@ func attach(p_menu: Selection, display: Hud, stage: BoardPlayback = null) -> voi
 			selection.get_node("MainMenu").hide()
 	if hud != null:
 		hud.game.changed.connect(invalidate)
-		if remote:
+		if not phones.with_us().is_empty():
 			_sit_down()
+	_play()
 	_hand_over()
 	if couch != null:
 		couch.attach(selection, hud, playback)
@@ -102,10 +103,39 @@ func _sit_down() -> void:
 
 func _on_phones() -> void:
 	var before := remote
-	remote = not phones.with_us().is_empty()
-	if remote and not before and is_instance_valid(hud) and seats.at.is_empty():
+	if not phones.with_us().is_empty() and not before and is_instance_valid(hud) and seats.at.is_empty():
 		_sit_down()
+	_play()
+	settle_villain()
 	invalidate()
+
+
+## Phones play, unless the only one leads the villain and the heroes have the mouse.
+func _play() -> void:
+	remote = not phones.with_us().is_empty() and not (is_instance_valid(hud) and seats.only_villain())
+
+
+## Who leads the villain: before a match as it is chosen there (VillainDeal), and the table knows it.
+func settle_villain() -> void:
+	if is_instance_valid(selection):
+		var with_hero: Array = seats.chosen.values()
+		selection.dealing.show_phones(phones.with_us().map(func(p: Phones.Phone) -> int: return p.number), with_hero)
+		seats.villain = selection.dealing.leader if selection.villain_led() else Seats.OPEN
+	elif is_instance_valid(hud) and hud.villain_desk != null:
+		var name := seats.villain_name()
+		if hud.villain_desk.phone != name:
+			hud.villain_desk.phone = name
+			hud.refresh()
+
+
+## A phone takes the villain, or gives him back to the PC.
+func _lead(phone: Phones.Phone) -> void:
+	var mine := seats.villain_player() == phone
+	seats.lead(0 if mine else phone.number)
+	if mine and seats.only_villain():
+		_sit_down()
+	_play()
+	settle_villain()
 
 
 func invalidate() -> void:
@@ -123,7 +153,7 @@ func check_dialog() -> void:
 		blocked = selection.covered() or is_instance_valid(selection._gallery) or _window_in(selection)
 	elif is_instance_valid(hud):
 		blocked = _window_in(hud) or _over_table()
-	var scene := [selection != null and MenuPage.at_home(selection), code_shown, is_instance_valid(hud) and hud._overlay.visible and hud._overlay.next_button != null]
+	var scene := [selection != null and MenuPage.at_home(selection), is_instance_valid(selection) and selection.screen.helpers.dealing(), code_shown, is_instance_valid(hud) and hud._overlay.visible and hud._overlay.next_button != null]
 	if blocked != _blocked or scene != _scene:
 		_blocked = blocked
 		_scene = scene
@@ -145,6 +175,7 @@ func tell() -> void:
 	if not _due:
 		return
 	_due = false
+	settle_villain()
 	if is_instance_valid(selection):
 		menu.make_room(selection)
 		if couch != null:
@@ -194,7 +225,7 @@ func _page(phone: Phones.Phone) -> Dictionary:
 		if _shared.is_empty():
 			_shared = table.table.state(hud.game)
 		var state := table.state(phone, hud, playback, _shared, offer)
-		_menu(state, offer)
+		_menu(phone, state, offer)
 		return state
 	return {"page": "loading"}
 
@@ -217,7 +248,7 @@ static func _escape() -> void:
 
 
 ## What the menu of a phone can do in a match.
-func _menu(state: Dictionary, offer: Callable) -> void:
+func _menu(phone: Phones.Phone, state: Dictionary, offer: Callable) -> void:
 	var g := hud.game
 	state.menu = []
 	if state.mode != "end":
@@ -225,6 +256,9 @@ func _menu(state: Dictionary, offer: Callable) -> void:
 			state.menu.append("bot")
 			state.bot = (state.own as Array).all(func(i: int) -> bool: return i in g.bot_heroes)
 			offer.call("bot", _toggle_bot.bind(state.own, not state.bot))
+		if g.super_villain != null:
+			state.menu.append("lead")
+			offer.call("lead", _lead.bind(phone))
 		if not g.training_mode() and not g.tutorial_mode() and not _online():
 			state.menu.append("save")
 		if not _online():
@@ -250,7 +284,7 @@ func _toggle_bot(own: Array, on: bool) -> void:
 
 ## Everybody to choose from is only sent once, and again when something about it changes.
 func _send_list(phone: Phones.Phone, kind: String) -> void:
-	var key := [kind, selection._catalog.favorites, selection._hidden_heroes, selection._banned_heroes, selection._count if kind == "villain" else 0]
+	var key := [kind, selection._catalog.favorites, selection._hidden_heroes, selection._banned_heroes, selection._count if kind == "villain" else 0, selection.villain_led()]
 	var stamp := var_to_str(key).sha256_text()
 	if not _lists.has(kind) or _lists[kind][0] != stamp:
 		_lists[kind] = [stamp, JSON.stringify({"t": "list", "kind": kind, "items": menu.list(selection, kind)})]
@@ -348,6 +382,8 @@ func _is_on_turn(phone: Phones.Phone) -> bool:
 		return false
 	var g := hud.game
 	var hero := g.decider()
+	if g.pending.get("side", "") == "villain":
+		return not g.locked() and seats.villain_player() == phone and not SuperVillain.secret(g.pending)
 	return not g.locked() and not g.game_over and (seats.plays(phone, hero.index) if hero != null else not g.pending.is_empty())
 
 

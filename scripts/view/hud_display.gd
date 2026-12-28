@@ -335,6 +335,9 @@ func _refresh_actions_and_hand() -> void:
 	hand_view.set_danger(discarding)
 	var tailored := decision.present(game)
 	tailored = crisis_stage.present(game) or (commander_view != null and commander_view.present(game)) or tailored
+	if villain_desk != null:
+		side_cards.refresh(game)
+		tailored = villain_desk.present(game) or tailored
 	tailored = choice_stage.present(game, tailored) or tailored
 	var new_choice := not _decision.visible
 	_decision.visible = asked

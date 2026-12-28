@@ -100,7 +100,8 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
      `bam_hits_test` vergleicht die Angabe mit dem Schaden.
    - **Marker auf dem Brett:** `board_markers()` nennt sie; mit `name` und `text` erklären sie auch die
      Ortsfenster und die Handys (`scripts/view/place_tokens.gd` sammelt alles, was an einem Ort liegt).
-     `own_missions()` zeigt eigene Missionen des Schurken über dem Dashboard. `first_card` legt einen
+     `own_missions()` zeigt eigene Missionen des Schurken über dem Dashboard. `super_villain_tokens` (Liste der
+     Aktionsmarker für die Helden) gibt den Schurken für den Modus Super Villain frei. `first_card` legt einen
      Masterplan nach dem Mischen nach oben, `opposite_locations` legt zwei Orte gegenüber.
 4. `effect_coverage_test` spielt jeden Masterplan und jede Bedrohung einmal; eine eigene
    Regel bekommt einen gezielten Test (Vorbild: `tests/villains_test.gd`).

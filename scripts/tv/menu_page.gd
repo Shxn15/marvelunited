@@ -7,6 +7,7 @@ const Media := preload("res://scripts/tv/media.gd")
 const Phones := preload("res://scripts/tv/phones.gd")
 const Seats := preload("res://scripts/tv/seats.gd")
 const TablePage := preload("res://scripts/tv/table_page.gd")
+const SchemePage := preload("res://scripts/tv/scheme_page.gd")
 const Selection := preload("res://scripts/view/hero_selection.gd")
 const MenuFlow := preload("res://scripts/view/menu/menu_flow.gd")
 const Rules := preload("res://scripts/core/match_challenges.gd")
@@ -36,6 +37,8 @@ func state(phone: Phones.Phone, s: Selection, offer: Callable) -> Dictionary:
 		return {"page": "loading"}
 	if at_home(s):
 		return _home(s, offer)
+	if s.screen.helpers.dealing():
+		return _deal(phone, s, offer)
 	return _foe(phone, s, offer) if s._choosing_foe else _team(phone, s, offer)
 
 
@@ -85,7 +88,8 @@ func several() -> bool:
 
 ## Everybody with a phone needs a place in the team.
 func make_room(s: Selection) -> void:
-	var many := _phones.with_us().size()
+	# One of them leads the villain.
+	var many := _phones.with_us().size() - int(s.villain_led() and _phones.with_us().size() > 1)
 	if many > s._count and s.size_open(many) and not s._choosing_foe and not s._launching and not at_home(s):
 		s._set_count(many)
 
@@ -239,7 +243,7 @@ func _foe(phone: Phones.Phone, s: Selection, offer: Callable) -> Dictionary:
 	result.extra = []
 	for rule: Array in RulesBoard.RULES:
 		var values: Array = [0] + (rule[7] if rule.size() > 7 else [1])
-		var value := int(s.challenges().get(rule[0], 0))
+		var value := int(RulesBoard.holds(s.challenges().get(rule[0], 0))) if rule.size() <= 7 else int(s.challenges().get(rule[0], 0))
 		result.extra.append({"id": rule[0], "name": rule[2], "text": rule[3], "on": values.find(value), "steps": rule[6] if rule.size() > 6 else []})
 		for step: int in values.size():
 			offer.call("rule/%s/%d" % [rule[0], step], _set_rule.bind(s, rule[0], values[step] if rule.size() > 7 else values[step] > 0))
@@ -258,6 +262,21 @@ func choose_foe(phone: Phones.Phone, s: Selection, id: String) -> bool:
 	if id != s._villain:
 		s._choose_villain(id)
 	return true
+
+
+## Before a Super Villain match: his phone shows the four cards, the TV all the rest.
+func _deal(phone: Phones.Phone, s: Selection, offer: Callable) -> Dictionary:
+	var deal: VillainDeal = s.dealing
+	var result := {"page": "deal", "title": "SCHAUT AUF DEN FERNSEHER", "words": "Verteilt dort Marker und Heldenkarten und bestimmt den Startort.", "next": ""}
+	if deal.ready() and s.can_launch():
+		result.next = "next"
+		offer.call("next", s._launch.bind(true))
+	if deal.leader != phone.number:
+		return result
+	result.scheme = SchemePage.dealt(deal, _media, result.next)
+	for card: Dictionary in result.scheme.cards:
+		offer.call(card.k, deal.toggle.bind(card.id))
+	return result
 
 
 # ---------------------------------------------------------------- everybody to choose from

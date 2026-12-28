@@ -41,6 +41,9 @@ denselben Helden weiter. Ist jemand länger als 15 Sekunden weg, spielt so lange
   und zoomen. Die Kamera bewegt nur, wer am Zug ist.
 - **Warten:** Die eigene Hand lässt sich weiter lesen. Die vier Gesichter schicken einen Ausruf auf den
   Fernseher.
+- **Super Villain:** Ein Handy führt den Schurken und bekommt als einziges seine Karten: Masterplan
+  antippen, dazu höchstens eine Schurkenkarte, **AUSSPIELEN**. Das Schloss oben zeigt ihm jederzeit seine
+  Karten, den Helden ihre Heldenkarten. Wer den Schurken führt, ändert ihr im Menü.
 - **Menü:** Protokoll, Bot spielt für mich, weiteres Handy, Speichern, Neu starten, Hauptmenü.
 
 Wer am PC die Maus bewegt, hat dort sofort wieder die gewohnte Ansicht mit Karten und Tasten. Greift

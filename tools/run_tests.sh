@@ -69,6 +69,7 @@ declare -A MARKERS=(
   [spider_geddon_test]=SPIDER_GEDDON_OK
   [commander_test]=COMMANDER_OK
   [super_villain_test]=SUPER_VILLAIN_OK
+  [super_villain_ui_test]=SUPER_VILLAIN_UI_OK
   [interaction_test]=INTERACTION_TEST_OK
   [locations_test]=LOCATIONS_TEST_OK
   [main_menu_test]=MAIN_MENU_OK

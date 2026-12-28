@@ -208,3 +208,8 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#030a1
 #note.on{opacity:1;transform:none}
 #note>div{max-width:70%;padding:9px 18px 7px;background:rgba(5,16,34,.95);box-shadow:inset 0 0 0 1.4px #a98638;color:#ffd05a;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);white-space:normal;text-align:center;line-height:1.15}
 .lost::after{content:"VERBINDET NEU …";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;font:oblique 700 24px/1 Comic,sans-serif;color:#ffd05a;background:rgba(3,10,24,.92);padding:14px 24px 11px;box-shadow:0 0 0 100vmax rgba(3,10,24,.55)}
+
+/* the printed cards of the villain */
+.card.print{background-size:100% 100%;transition:filter .2s,box-shadow .2s}
+.card.print.ready,.red .card.print.ready{box-shadow:0 14px 28px rgba(0,3,12,.7),0 0 0 3px #ffd05a,0 0 24px rgba(255,190,60,.6)}
+.card.print.shut{filter:brightness(.42) saturate(.6)}

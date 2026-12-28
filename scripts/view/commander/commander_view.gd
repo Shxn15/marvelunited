@@ -73,41 +73,12 @@ func _plan(id: String, at: Vector2) -> Control:
 	plate.mouse_filter = MOUSE_FILTER_STOP
 	plate.tooltip_text = str(plan.text)
 	_left.add_child(plate)
-	var rim := _rim(plate, PLAN)
+	var rim := PickCard.rim(plate, PLAN)
 	rim.hide()
 	HudSkin.picture(plate, load(plan.art), Rect2(Vector2.ZERO, PLAN))
 	plate.pivot_offset = Vector2(0, PLAN.y)
-	_grow(plate, LARGE + 0.4)
+	PickCard.grow(plate, LARGE + 0.4)
 	return plate
-
-
-static func _rim(parent: Control, dim: Vector2) -> Panel:
-	var rim := Panel.new()
-	rim.name = "Rim"
-	rim.mouse_filter = MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(TableStyle.GOLD, 0.9)
-	style.set_corner_radius_all(9)
-	style.shadow_color = Color(1.0, 0.69, 0.12, 0.5)
-	style.shadow_size = 12
-	rim.add_theme_stylebox_override("panel", style)
-	rim.position = -Vector2.ONE * 3.0
-	rim.size = dim + Vector2.ONE * 6.0
-	parent.add_child(rim)
-	return rim
-
-
-## Whoever looks at a small card sees it large.
-static func _grow(card: Control, factor: float) -> void:
-	var turn := func(on: bool) -> void:
-		card.z_index = 30 if on else 0
-		if card.has_meta("motion"):
-			card.get_meta("motion").kill()
-		var motion := card.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		card.set_meta("motion", motion)
-		motion.tween_property(card, "scale", Vector2.ONE * (factor if on else 1.0), 0.16)
-	card.mouse_entered.connect(turn.bind(true))
-	card.mouse_exited.connect(turn.bind(false))
 
 
 ## True while the question at the start of the turn is asked here.
@@ -160,10 +131,10 @@ func _lay(display: Array) -> void:
 		button.pivot_offset = Vector2(CARD.x if i == 1 else CARD.x * 0.9, CARD.y * 0.45)
 		button.set_meta("card", card)
 		_side.add_child(button)
-		_rim(button, CARD)
+		PickCard.rim(button, CARD)
 		var front := ActionArt.front(card)
 		HudSkin.picture(button, front if front != null else TableStyle.portrait(card.owner_id), Rect2(Vector2.ZERO, CARD))
-		_grow(button, LARGE)
+		PickCard.grow(button, LARGE)
 		button.pressed.connect(_answer.bind(i))
 		_cards.append(button)
 		if card not in known and is_inside_tree():

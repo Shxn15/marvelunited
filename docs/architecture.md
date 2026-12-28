@@ -27,6 +27,10 @@ scripts/core/            rules engine, no rendering
   commander_mode.gd      Commander solo: one hero, deck and display of the helpers, whose card it is; the numbers of
                          a villain come from GameState.team_count(), "another hero" from other_heroes()
   battle_plans.gd        its Battle Plans (data/battle_plans.json)
+  super_villain.gd       Super Villain: a player leads the villain. His hand of plans, his cards, the deal of the
+                         setup (scenario.challenges.super_villain); his questions carry "side": "villain" in
+                         GameState.pending, secret() says which of them the heroes must not see
+  super_villain_cards.gd, super_hero_cards.gd   the cards of both sides (data/super_cards.json)
   tutorial_setup.gd      scenario of the interactive tutorial (data/tutorial.json)
   villain_rules.gd       shared villain rules: setup order, movement types, K.O. limits
   villain_behaviour.gd   hooks for villain mechanics that need code
@@ -92,6 +96,9 @@ scripts/view/            presentation: board, HUD, menus, animations
                          (name and symbols), symbol_rows.gd (sticker, number, cells), go_button.gd
   commander/             helpers and Battle Plans on the table; the choice of them is selection/helper_part.gd and
                          helper_choice.gd
+  super_villain/         the secret page of the villain at the PC (villain_desk.gd), the same words for it and the
+                         phone (villain_choice.gd), the cards of the heroes on the table (side_cards.gd); the page
+                         before the match is selection/deal_part.gd with its choices in villain_deal.gd
   training/              training room window: hero, board, villain and general tabs, pickers,
                          hand editor, saved setups (training_room.gd builds it); Dev Tools page
                          and dev_stage.gd, which shows a test and clears the table after it
@@ -327,7 +334,8 @@ web/tv/                  the page on the phone: plain modules, no library, Germa
   line.js, touch.js      the way to the game; fingers (tap, hold, pull, two at once)
   screen.js, kit.js      size, full screen, vibration; glass panes, lettering, icons
   match.js               a match: it alone knows which gesture does what
-  table.js, keys.js, near.js, hand.js, ask.js   its parts: ring, thumb keys, targets, cards, answers
+  table.js, keys.js, near.js, hand.js, ask.js, scheme.js   its parts: ring, thumb keys, targets, cards, answers, the
+                         secret cards of a villain led by a player
   choose.js, stage.js, figure.js, sheets.js     selection; the stage; cut-out figures; pages of glass
 scripts/tv/
   tv_controller.gd       listens, asks once a frame, owns the window with the code (tv_panel.gd)
@@ -335,7 +343,7 @@ scripts/tv/
   live_line.gd           that WebSocket (RFC 6455), as Godot's own cannot take over a connection
   phones.gd, seats.gd    who is let in and still there; who plays which hero, who stands in
   controller_view.gd     what every phone sees and may do; the only door into the game
-  menu_page.gd, match_page.gd, table_page.gd, question_page.gd   the state of a page as plain data
+  menu_page.gd, match_page.gd, table_page.gd, question_page.gd, scheme_page.gd   the state of a page as plain data
   media.gd               pictures, cut and packed in threads; only named ones are ever sent
   couch.gd, couch_stage.gd, target_box.gd   the TV follows the thumbs: card, frame, camera, reactions
 ```

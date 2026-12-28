@@ -56,6 +56,16 @@
 			"text": "Ein Spieler führt drei Helden. Ihre Decks werden zu einem Heldendeck gemischt, die Starthand hat fünf Karten, Hand und Aktionsmarker gehören dem Spieler. In jedem Zug spielst du die Karte eines beliebigen Helden; dieser Held handelt und nutzt die Symbole der vorherigen Karte. Effekte für „einen anderen Spieler“ betreffen dich selbst. Wird ein Held K.O., ist die Partie verloren."
 		},
 		{
+			"id": "commander",
+			"title": "Commander",
+			"text": "Ein Spieler führt einen Helden, vier Helfer bringen je drei Karten mit Spezialeffekt mit. Dazu kommen Kampfpläne für höchstens 2 Punkte. Zwei Helferkarten liegen offen.\n\nIn eurem Zug zieht und spielt ihr wie gewohnt oder ihr spielt statt des Ziehens eine Helferkarte. Direkt nach jedem Schurkenzug muss es eine eigene Karte sein. Der Schurke zählt wie gegen zwei Helden, und „ein anderer Held“ ist euer Held selbst. Am Zugende bleiben höchstens drei Aktionsmarker.\n\nIhr verliert, wenn ihr in eurem Zug keine Karte spielen könnt."
+		},
+		{
+			"id": "super_villain",
+			"title": "Super Villain",
+			"text": "Einer von euch spielt den Schurken. Er behält 3 von 4 Schurkenkarten. Die Helden verteilen die Aktionsmarker des Schurken-Dashboards, bekommen je 1 Heldenkarte und bestimmen seinen Startort.\n\nIm Schurkenzug zieht er einen Masterplan, spielt einen aus der Hand und darf eine Schurkenkarte dazulegen, deren Auslöser passt. Pro Zug ist es höchstens eine, auch am Ende eines Heldenzugs. Was er verdeckt anlegt, kommt ebenfalls aus seiner Hand. Muss er ziehen und kann nichts mehr spielen, hat er gewonnen.\n\nJeder Held spielt pro Zug höchstens eine Heldenkarte. Ausgespielte Karten beider Seiten verlassen das Spiel. Bei Gleichstand entscheiden weiter die Helden."
+		},
+		{
 			"id": "herausforderungen",
 			"title": "Schwierigkeit und Zusatzregeln",
 			"text": "Beides stellt ihr in der Auswahl ein, mit dem Knopf neben dem Gegner, der das Zahnrad trägt. Schwierigkeit: Moderat, Schwer und Heroisch entfernen Jokerkarten aus den Heldendecks. Plan B: drei Missionen mit 12 Handlangern, 12 Zivilisten und 6 Bedrohungen; erfüllt ihr alle, gewinnt ihr sofort. Gefährdete Orte: Jeder Held ist an einen Ort gebunden und nimmt bei Überlauf dort Schaden. Geheimidentität: Journalisten fotografieren Aktionen; bei drei Fotos nimmst du Schaden und spielst verdeckt. S.H.I.E.L.D. Solo: siehe oben."

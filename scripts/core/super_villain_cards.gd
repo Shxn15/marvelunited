@@ -121,7 +121,7 @@ static func _covert(g: GameController, s: SuperVillain, laid: int) -> void:
 		for k in n:
 			s._draw(g)
 		g.log_msg("  %s tauscht %d Masterpläne." % [g.villain.name, n])
-	SuperVillain.decide(g, "Covert Operation · Welchen Masterplan legst du unter das Deck?", options, lay, "super_villain_blind")
+	SuperVillain.decide(g, "Covert Operation · Welchen Masterplan legst du unter das Deck?", options, lay, SuperVillain.BLIND)
 
 
 # ---------------------------------------------------------------- while the plan is resolved
@@ -229,7 +229,7 @@ static func _threat_back(g: GameController, s: SuperVillain) -> void:
 			loc.threat = ThreatCard.from_dict(entry, g.team_count())
 			g.log_msg("  „%s“ kommt in %s zurück." % [entry.name, loc.name])
 		SuperVillain.decide(g, "Nasty Surprise · Wohin damit?", free, lay, "location", ChoiceSpots.harm("Bedrohung hierher"))
-	SuperVillain.decide(g, "Nasty Surprise · Welche Bedrohung kommt zurück?", options, place, "super_villain_blind")
+	SuperVillain.decide(g, "Nasty Surprise · Welche Bedrohung kommt zurück?", options, place, "threat")
 
 
 static func _terror(g: GameController, loc: LocationState) -> void:

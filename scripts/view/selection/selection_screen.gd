@@ -418,7 +418,7 @@ func _set_stage(at_once := false) -> void:
 	var many: int = selection._count
 	var turn: int = selection.turn()
 	var above := board != Board.NONE
-	var ghost := looked if not foes and board in [Board.NONE, Board.ACTORS] and looked not in team else ""
+	var ghost := looked if not foes and board in [Board.NONE, Board.ACTORS] and looked not in team and not helpers.covers() else ""
 	for i in MenuStage.PLACES:
 		var figure := stage.figures[i]
 		_figures[i].visible = i < many
@@ -426,7 +426,7 @@ func _set_stage(at_once := false) -> void:
 		if i >= many:
 			stage.show_figure(i, "", StageFigure.Kind.NONE)
 			continue
-		var spot: Vector3 = helpers.spot(i) if selection.commander() else PLACES[many][i]
+		var spot: Vector3 = helpers.spot(i) if selection.commander() or helpers.covers() else PLACES[many][i]
 		if spot == Vector3.ZERO:
 			_figures[i].hide()
 			stage.show_figure(i, "", StageFigure.Kind.NONE)
@@ -461,7 +461,7 @@ func _process(delta: float) -> void:
 		if _since > LEAVE:
 			look_at_one("")
 	for i in MenuStage.PLACES:
-		_turns[i].visible = _turns[i].visible and not selection.commander()
+		_turns[i].visible = _turns[i].visible and not selection.commander() and not helpers.covers()
 		if not _figures[i].visible:
 			continue
 		var frame := stage.figures[i].frame()

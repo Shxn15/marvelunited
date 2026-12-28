@@ -8,10 +8,11 @@ import * as line from './line.js'
 import * as match from './match.js'
 import * as choose from './choose.js'
 import * as sheets from './sheets.js'
+import * as scheme from './scheme.js'
 
 const root = $('page'), phone = $('phone')
 let S = null, shown = '', words = null, later = 0, seenOnce = line.recall('ready') === '1'
-const MINE = ['play', 'act', 'discard', 'pick', 'ask']
+const MINE = ['play', 'act', 'discard', 'pick', 'ask', 'scheme']
 
 // ---------------------------------------------------------------- which page
 
@@ -21,6 +22,7 @@ function turnTo(name) {
   if (shown === 'choose') choose.leave()
   if (!['match', 'choose'].includes(name)) { root.replaceChildren(); root.classList.add('on'); phone.classList.remove('red') }
   sheets.close()
+  if (name !== 'deal') scheme.hideScheme()
   shown = name
   if (name === 'match') { root.replaceChildren(); match.enter() }
   if (name === 'choose') { root.replaceChildren(); choose.enter() }
@@ -47,9 +49,20 @@ function show() {
   if (S.page === 'match') { turnTo('match'); return match.update(S) }
   if (['home', 'team', 'foe'].includes(S.page)) { turnTo('choose'); choose.update(S); return choose.refreshSheets() }
   if (S.page === 'hello') return hello()
+  if (S.page === 'deal') return deal()
   if (S.page === 'code') return plate('WEITERES HANDY?', 'Scanne den Code am Fernseher. Bis zu vier können mitspielen.', 'WEITER', () => line.send({t: 'do', k: 'code/off'}))
   if (S.page === 'paused') return plate('AM PC IST EIN FENSTER OFFEN', 'Danach geht es hier weiter.', S.close ? 'SCHLIESSEN' : '', () => line.send({t: 'do', k: S.close}))
   plate('GLEICH GEHT ES LOS', '')
+}
+
+// Before a Super Villain match: the villain chooses on his phone, all others look at the TV.
+function deal() {
+  const send = k => line.send({t: 'do', k})
+  if (!S.scheme) return plate(S.title, S.words, S.next ? 'SPIELEN' : '', () => send(S.next))
+  turnTo('deal')
+  stage.show({red: true, cast: []})
+  phone.classList.add('red')
+  scheme.showScheme(S.scheme, send)
 }
 
 // Only words on the empty stage, and perhaps a key.
@@ -103,7 +116,7 @@ function hello() {
 // ---------------------------------------------------------------- everything else the game says
 
 line.on('list', m => choose.learnList(m))
-line.on('no', () => { if (shown === 'match') match.refuse(); else buzz('no') })
+line.on('no', () => { scheme.again(); if (shown === 'match') match.refuse(); else buzz('no') })
 line.on('note', m => note(m.text))
 line.on('log', m => { learnFaces(m.faces); sheets.log(m.turns) })
 line.on('open', () => phone.classList.remove('lost'))
@@ -130,5 +143,5 @@ function note(words_) {
   clearTimeout(fading)
   fading = setTimeout(() => e.classList.remove('on'), 2600)
 }
-onLayout(() => { if (shown && !['match', 'choose'].includes(shown)) { shown = '-'; show() } })
+onLayout(() => { if (shown && !['match', 'choose', 'deal'].includes(shown)) { shown = '-'; show() } })
 Promise.all([document.fonts.load('18px Comic'), document.fonts.load('18px Read')]).catch(() => {}).finally(() => { if (!S && !words) { words = ['VERBINDE …', '']; show(); words = null } line.start() })

@@ -19,6 +19,7 @@ const RULES := [
 	["deadpool_chaos", "DEADPOOL-|CHAOS", "DEADPOOL-CHAOS", "Endet ein Zug bei Deadpool, zieht er weiter und ihr zieht eine Chaoskarte. Das gilt auch für den Schurken.", "deadpool_hero", "challenges/deadpool_chaos.webp"],
 	["equipment", "AUS-|RÜSTUNG", "AUSRÜSTUNG", "Peni Parker, Scarlet Spider, Spider-Punk und Superior Spider-Man geben ihre Karte mit 2 Jokern ab und bekommen dafür Ausrüstung. Benutzt eine Karte in eurem Zug, danach liegt sie verdeckt. 1 Aktionsmarker lädt sie zu Beginn eures Zugs wieder auf.", "scarlet_spider", "res://assets/heroes/scarlet_spider/equipment/1.webp"],
 	["solo", "S.H.I.E.L.D.|SOLO", "S.H.I.E.L.D. SOLO", "Ein Spieler führt drei Helden mit einem gemeinsamen Deck und fünf Karten Starthand. Wird ein Held K.O., ist die Partie verloren.", "nick_fury", ""],
+	["super_villain", "SUPER|VILLAIN", "SUPER VILLAIN", "Einer von euch spielt den Schurken. Er spielt seine Masterpläne aus der Hand und hat 3 Schurkenkarten, die Helden bekommen Aktionsmarker und je 1 Heldenkarte. 11 Schurken können mitspielen. Nur in einer freien Partie.", "morlun", ""],
 	["sentinel", "SENTINEL", "SENTINEL", "Ein Jäger reagiert auf jede gespielte Heldenkarte. Erst unter Druck ist er verwundbar.", "res://assets/textures/sentinels/back.webp", "sentinels/challenge%d.webp", ["I", "II", "III"], [1, 2, 3]],
 	["takeover", "TAKEOVER", "TAKEOVER", "Überzählige Handlanger und Zivilisten kommen auf eine Karte mit 9 Feldern, brutal mit 6. Ist das letzte Feld belegt, verliert ihr.", "super_skrull", "", ["9", "6"], [9, 6]],
 ]
@@ -110,7 +111,7 @@ func show_settings(values: Dictionary) -> void:
 	for tile in _tiles:
 		var rule: Array = _rule(tile.rule)
 		var value: Variant = settings.get(tile.rule, 0)
-		tile.hold(rule[7].find(int(value)) + 1 if rule.size() > 7 else int(bool(value)))
+		tile.hold(rule[7].find(int(value)) + 1 if rule.size() > 7 else int(holds(value)))
 
 
 static func _rule(id: String) -> Array:
@@ -123,9 +124,13 @@ func _hold(level: int, rule: Array) -> void:
 	changed.emit(settings)
 
 
+static func holds(value: Variant) -> bool:
+	return bool(value) if not value is Dictionary else not value.is_empty()
+
+
 ## Of these settings: how many additional rules hold.
 static func active(values: Dictionary) -> int:
-	return RULES.filter(func(rule: Array) -> bool: return int(values.get(rule[0], 0)) > 0).size()
+	return RULES.filter(func(rule: Array) -> bool: return holds(values.get(rule[0], 0))).size()
 
 
 ## Short, for the key that opens the board.

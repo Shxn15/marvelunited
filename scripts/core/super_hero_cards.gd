@@ -24,7 +24,7 @@ static func _take(g: GameController, h: HeroState, id: String) -> void:
 	g.super_villain.hero_cards[h.index].erase(id)
 	g.super_villain.heroes_spent.append(h.index)
 	g.log_msg("  [color=#84dfff]Super Hero · %s[/color] · %s" % [h.name, SuperVillain.title(id)])
-	g.cue({"kind":"notice", "title":SuperVillain.title(id), "message":"%s · %s" % [h.name, SuperVillain.card(id).text], "art":str(SuperVillain.card(id).art)})
+	g.cue({"kind":"notice", "title":SuperVillain.title(id), "message":"%s · %s" % [h.name, SuperVillain.card(id).text], "art":str(SuperVillain.card(id).art), "stage":"HELDENKARTE"})
 
 
 ## Asks the owner; `use` runs with a yes, `leave` with a no.

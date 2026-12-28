@@ -257,7 +257,7 @@ func _show_cue(e: Dictionary) -> void:
 					ComicImpact.play(hud._root,board.camera,pawn.global_position,ComicImpact.Kind.RIPPLE,1.3,Color("#ed4878"))
 				await _delay(1.05)
 			else:
-				_show(e.title,null,e.message,true,"SONDERREGEL")
+				_show(e.title,load(e.art) if e.has("art") else null,e.message,true,e.get("stage","SONDERREGEL"))
 				await _delay(_reading_time(e.message))
 				if e.has("blast") and not skipping:
 					ComicImpact.play(hud._root,board.camera,board.location_views[e.location].to_global(TableExtras.BOMB),ComicImpact.Kind.STRIKE,2.6,Color("#fdb813"))

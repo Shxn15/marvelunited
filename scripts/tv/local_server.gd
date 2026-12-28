@@ -16,7 +16,7 @@ const FOLDER := "res://web/tv/"
 const TYPES := {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8", "js": "text/javascript; charset=utf-8"}
 ## All files of the page; nothing else in the folder is ever sent.
 const FILES := ["index.html", "phone.css", "app.js", "kit.js", "screen.js", "line.js", "touch.js", "figure.js", "table.js", "keys.js",
-	"near.js", "hand.js", "stage.js", "awake.js", "match.js", "choose.js", "ask.js", "sheets.js"]
+	"near.js", "hand.js", "stage.js", "awake.js", "match.js", "choose.js", "ask.js", "scheme.js", "sheets.js"]
 const FONTS := {"/comic.ttf": "res://assets/fonts/BarlowCondensed-Bold.ttf", "/read.ttf": "res://assets/fonts/OpenSans-Semibold.ttf"}
 ## Words in the names of adapters that lead to no phone.
 const VIRTUAL := ["virtual", "vmware", "vethernet", "hyper-v", "wsl", "docker", "vpn", "tap-", "zerotier", "tailscale", "hamachi", "wireguard", "loopback"]

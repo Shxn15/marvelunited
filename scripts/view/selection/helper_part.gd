@@ -2,10 +2,10 @@ class_name HelperPart
 extends Control
 ## The Commander mode in the selection: one hero large, four helpers behind with their three cards
 ## below. A click on the cards opens all that fit of this helper; the golden button leads to the
-## Battle Plans first. Lies on the canvas of SelectionScreen (1600 x 900).
+## Battle Plans first. The page before a Super Villain match (DealPart) opens here as well. Lies on the canvas of SelectionScreen (1600 x 900).
 
 const Kit := preload("res://scripts/view/glass/glass_kit.gd")
-enum Page {TEAM, CARDS, PLANS}
+enum Page {TEAM, CARDS, PLANS, DEAL}
 ## As SelectionScreen.PLACES: the main hero and the helpers.
 const SPOTS := [Vector3(0.128, 0.560, 0.752), Vector3(0.330, 0.285, 0.590), Vector3(0.445, 0.285, 0.580), Vector3(0.560, 0.285, 0.580), Vector3(0.675, 0.285, 0.590)]
 const LARGE := Vector3(0.150, 0.600, 0.800)
@@ -22,6 +22,7 @@ var _selection: Node
 var _screen: Control
 var _team := Control.new()
 var _over := Control.new()
+var _deal := DealPart.new()
 var _shade := ColorRect.new()
 var _go: GoButton
 var _told := Control.new()
@@ -41,6 +42,8 @@ func setup(screen: Control, selection: Node) -> void:
 	_shade.mouse_filter = MOUSE_FILTER_STOP
 	add_child(_shade)
 	add_child(_over)
+	add_child(_deal)
+	_deal.setup(screen, selection)
 	hide()
 
 
@@ -49,7 +52,9 @@ static func _night() -> Shader:
 	var shader := Shader.new()
 	shader.code = "shader_type canvas_item;
 uniform float left = 0.30;
-void fragment() { COLOR = vec4(0.008, 0.030, 0.070, mix(left, 0.80, smoothstep(0.36, 0.46, UV.x))); }"
+uniform float right = 0.80;
+uniform vec3 far = vec3(0.008, 0.030, 0.070);
+void fragment() { float way = smoothstep(0.36, 0.46, UV.x); COLOR = vec4(mix(vec3(0.008, 0.030, 0.070), far, way), mix(left, right, way)); }"
 	return shader
 
 
@@ -61,6 +66,8 @@ func covers() -> bool:
 func spot(index: int) -> Vector3:
 	if page == Page.TEAM:
 		return SPOTS[index]
+	if page == Page.DEAL:
+		return _deal.spot(index)
 	return LARGE if page == Page.CARDS and index == place else Vector3.ZERO
 
 
@@ -73,7 +80,18 @@ func open_plans() -> void:
 	_open(Page.PLANS)
 
 
+## The choices before a Super Villain match (VillainDeal).
+func open_deal() -> void:
+	_deal.open()
+	_open(Page.DEAL)
+
+
+func dealing() -> bool:
+	return visible and page == Page.DEAL
+
+
 func _open(next: Page) -> void:
+	_screen.close_board()
 	page = next
 	_selection._sound("dock_open" if next != Page.TEAM else "click")
 	_screen.refresh()
@@ -91,16 +109,20 @@ func step_back() -> bool:
 
 
 func refresh() -> void:
-	visible = _selection.commander() and not _selection._choosing_foe
-	if not _selection.commander():
+	if not (_selection.villain_led() if page == Page.DEAL else _selection.commander()):
 		page = Page.TEAM
+	visible = (_selection.commander() or page == Page.DEAL) and not _selection._choosing_foe
 	_shade.visible = covers()
-	(_shade.material as ShaderMaterial).set_shader_parameter("left", 0.18 if page == Page.CARDS else 0.80)
+	var paint := _shade.material as ShaderMaterial
+	paint.set_shader_parameter("left", 0.18 if page in [Page.CARDS, Page.DEAL] else 0.80)
+	paint.set_shader_parameter("right", 0.62 if page == Page.DEAL else 0.80)
+	paint.set_shader_parameter("far", Vector3(0.105, 0.012, 0.030) if page == Page.DEAL else Vector3(0.008, 0.030, 0.070))
 	for part: Control in [_team, _over]:
 		for child in part.get_children():
 			part.remove_child(child)
 			child.queue_free()
 	_team.visible = page == Page.TEAM
+	_deal.visible = page == Page.DEAL
 	if not visible:
 		return
 	match page:
@@ -110,6 +132,8 @@ func refresh() -> void:
 			_show_cards()
 		Page.PLANS:
 			_show_plans()
+		Page.DEAL:
+			_deal.refresh()
 
 
 # ---------------------------------------------------------------- the team
@@ -183,27 +207,6 @@ func _head(title: String, note: String) -> void:
 	Kit.lettering(_over, note, Vector2(116 + words.size.x, 34), 22, LobbyKit.GOLD, 1)
 
 
-## A picture to click: golden around it when chosen, dark when it cannot be.
-func _choice(name_of: String, art: Texture2D, rect: Rect2, on: bool, open: bool) -> Button:
-	var button := Button.new()
-	button.name = name_of
-	button.focus_mode = FOCUS_NONE
-	button.disabled = not open and not on
-	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND if open or on else CURSOR_ARROW
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	button.position = rect.position
-	button.size = rect.size
-	button.pivot_offset = rect.size * 0.5
-	_over.add_child(button)
-	if on:
-		CommanderView._rim(button, rect.size)
-	HudSkin.picture(button, art, Rect2(Vector2.ZERO, rect.size)).modulate = Color.WHITE if open or on else Color(0.42, 0.45, 0.50)
-	if open or on:
-		TapFeel.give(button, Vector2(0, -4))
-	return button
-
-
 # ---------------------------------------------------------------- three cards of a helper
 
 func _show_cards() -> void:
@@ -228,7 +231,7 @@ func _show_cards() -> void:
 		var card: Dictionary = all[i]
 		var starts: bool = card.get("starting_hand", false)
 		var rect := Rect2(Vector2(500 + (i % columns) * gap, 116 + floori(i / float(columns)) * (dim.y + 16.0) + (70.0 if rows == 1 else 0.0)), dim)
-		var button := _choice(str(card.id), _front(id, card), rect, card.id in own, not starts)
+		var button := PickCard.make(_over, str(card.id), _front(id, card), rect, card.id in own, not starts)
 		if starts:
 			Kit.shade(LobbyKit.centered(button, "STARTHAND", dim.x * 0.5, dim.y * 0.26, 24, LobbyKit.CORAL))
 		else:
@@ -274,7 +277,7 @@ func _show_plans() -> void:
 		var id: String = ids[i]
 		var on: bool = id in choice.plans
 		var rect := Rect2(Vector2(44 + (i % 4) * 284, 112 + floori(i / 4.0) * 192), PLAN)
-		var button := _choice(id, load(BattlePlans.all()[id].art), rect, on, choice.affordable(id))
+		var button := PickCard.make(_over, id, load(BattlePlans.all()[id].art), rect, on, choice.affordable(id))
 		button.mouse_entered.connect(_tell.bind(id))
 		button.pressed.connect(func() -> void:
 			choice.toggle_plan(id)

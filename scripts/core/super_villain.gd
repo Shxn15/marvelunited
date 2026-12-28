@@ -13,6 +13,8 @@ const HAND := 2
 const DEALT := 4
 const KEPT := 3
 const DATA := "res://data/super_cards.json"
+const BLIND := "super_villain_blind"
+const CARD := "super_villain_card"
 
 static var _data := {}
 
@@ -59,6 +61,26 @@ static func fits(villain: Dictionary) -> bool:
 ## Whether the heroes choose where he starts; some villains bring their own place.
 static func start_open(villain: Dictionary) -> bool:
 	return not villain.has("starting_location") and not villain.has("opposite_locations")
+
+
+## Whether the open question shows what the heroes must not see.
+static func secret(pending: Dictionary) -> bool:
+	return pending.get("kind", "") in [KIND, BLIND, CARD]
+
+
+## Six locations out of the pool, those that belong to him where they have to lie.
+static func lay_out(villain: Dictionary, pool: Array, count := 6) -> Array:
+	var ids := pool.duplicate()
+	ids.shuffle()
+	var own: Array = villain.get("opposite_locations", []) + ([villain.starting_location] if villain.has("starting_location") else [])
+	for id: String in own:
+		ids.erase(id)
+	if villain.has("opposite_locations"):
+		ids.push_front(own[0])
+		ids.insert(3, own[1])
+	if villain.has("starting_location"):
+		ids.push_front(str(villain.starting_location))
+	return ids.slice(0, count)
 
 
 ## The six locations laid out during the setup, [] where chance decides.
@@ -150,7 +172,7 @@ func take(g: GameController, id: String) -> void:
 	cards.erase(id)
 	spent = true
 	g.log_msg("  [color=#ff8a80]Super Villain · %s[/color] · %s" % [title(id), card(id).text])
-	g.cue({"kind":"notice", "title":title(id), "message":str(card(id).text), "art":str(card(id).art)})
+	g.cue({"kind":"notice", "title":title(id), "message":str(card(id).text), "art":str(card(id).art), "stage":"SCHURKENKARTE"})
 
 
 ## A plan laid face down out of his hand, after he has drawn one.
@@ -162,7 +184,7 @@ func lay_blind(g: GameController, lay: Callable) -> void:
 	var options := []
 	for i in hand.size():
 		options.append({"label":hand[i].name, "value":i, "art":hand[i].art, "details":hand[i].describe()})
-	decide(g, "Welchen Masterplan legst du verdeckt an?", options, func(i: int) -> void: lay.call(hand.pop_at(i)), "super_villain_blind")
+	decide(g, "Welchen Masterplan legst du verdeckt an?", options, func(i: int) -> void: lay.call(hand.pop_at(i)), BLIND)
 
 
 ## After every hero turn, once the end-of-turn effect of the location is done.
@@ -180,4 +202,4 @@ func after_hero(g: GameController) -> void:
 		if not id.is_empty():
 			take(g, id)
 			SuperVillainCards.after_turn(g, self, id)
-	decide(g, "Zugende der Helden · Spielst du eine Schurkenkarte?", options, answer, "super_villain_card")
+	decide(g, "Zugende der Helden · Spielst du eine Schurkenkarte?", options, answer, CARD)

@@ -8,6 +8,7 @@ const Phones := preload("res://scripts/tv/phones.gd")
 const Seats := preload("res://scripts/tv/seats.gd")
 const TablePage := preload("res://scripts/tv/table_page.gd")
 const QuestionPage := preload("res://scripts/tv/question_page.gd")
+const SchemePage := preload("res://scripts/tv/scheme_page.gd")
 const EndScreen := preload("res://scripts/view/end/end_screen.gd")
 const KEYS := [Sym.HEROIC, Sym.MOVE, Sym.WILD, Sym.ATTACK]
 ## The four faces: by the symbol that all cards with the same picture share.
@@ -40,12 +41,20 @@ func state(phone: Phones.Phone, hud: Hud, playback: BoardPlayback, shared: Dicti
 		"alone": not _seats.shared, "stamp": _stamp(g)}
 	if g.game_over and not g.waiting and not g.spectator:
 		return _ending(g, hud, result, offer)
-	if own.is_empty() and not g.spectator and not g.heroes.is_empty():
+	var leads := _seats.villain_player() == phone
+	if leads:
+		result.lead = true
+		result.plot = SchemePage.plot(g, _media)
+	elif g.super_villain != null and not own.is_empty():
+		result.aid = SchemePage.aid(g, own, _media)
+	if own.is_empty() and not leads and not g.spectator and not g.heroes.is_empty():
 		return _free_seats(phone, g, hud, result, offer)
 	var decider := g.decider()
+	if g.pending.get("side", "") == "villain":
+		return _villain_side(phone, hud, playback, result, offer)
 	var mine := decider != null and _seats.plays(phone, decider.index) and not g.locked()
 	# Between the turns everybody may answer.
-	if decider == null and not g.pending.is_empty() and not g.locked():
+	if decider == null and not g.pending.is_empty() and not g.locked() and not own.is_empty():
 		mine = true
 	_who(g, phone, decider, result)
 	var hero := decider if mine and decider != null else _next_own(g, own)
@@ -69,6 +78,30 @@ func state(phone: Phones.Phone, hud: Hud, playback: BoardPlayback, shared: Dicti
 		_acts(g, decider, hud, result, offer)
 	if result.get("busy", false):
 		_waiting(g, own, hud, playback, result, offer, false)
+	return result
+
+
+## Super Villain: a decision of the villain. What he holds only his own phone gets to see.
+func _villain_side(phone: Phones.Phone, hud: Hud, playback: BoardPlayback, result: Dictionary, offer: Callable) -> Dictionary:
+	var g := hud.game
+	var own: Array = result.own
+	_who(g, phone, null, result)
+	var hero := _next_own(g, own)
+	if hero != null:
+		result.hero = {"i": hero.index, "bot": hero.index in g.bot_heroes, "for": _seats.stands_in(phone, hero.index)}
+		result.moods = _moods(g, hero)
+		_hand(g, hero, result)
+	if not result.has("lead") or g.waiting or g.locked():
+		if not result.has("lead"):
+			result.turn.by = _seats.villain_name() if _seats.villain_player() != null else "AM PC"
+		_waiting(g, own, hud, playback, result, offer)
+	elif SuperVillain.secret(g.pending):
+		result.mode = "scheme"
+		result.scheme = SchemePage.asked(g, _media, question.number(g), func(k: String, option: int) -> void: offer.call(k, hud.choose_option.bind(option)))
+		# Others play with this phone as well: they must not see it by accident.
+		result.scheme.veil = not own.is_empty()
+	else:
+		_ask(g, hud, result, offer)
 	return result
 
 

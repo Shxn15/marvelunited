@@ -35,6 +35,7 @@ func setup(db: ContentDB, start: Callable) -> void:
 	add_child(stage)
 	add_child(screen)
 	screen.setup(self, stage)
+	dealing.changed.connect(roster_changed.emit)
 	_queue_menu_previews()
 	_refresh()
 	MenuFlow.attach_menu(self)
@@ -225,17 +226,23 @@ func opponent() -> Dictionary:
 func launch_words() -> String:
 	if _mode in MenuFlow.CAMPAIGNS:
 		return "WEITER"
-	return "TRAINING" if _mode == "training" else "WEITER" if commander() else "SPIELEN"
+	return "TRAINING" if _mode == "training" else "WEITER" if commander() or villain_led() else "SPIELEN"
 
 
-## `straight`: without the way over the Battle Plans.
+## `straight`: without the way over the Battle Plans or the cards of the villain.
 func _launch(straight := false) -> void:
 	if _gallery or not can_launch():
 		return
-	if commander() and not straight:
+	if (commander() or villain_led()) and not (straight and (not villain_led() or (screen.helpers.dealing() and dealing.ready()))):
+		if screen.helpers.dealing():
+			return
 		if _choosing_foe:
 			_show_hero_page()
-		screen.helpers.open_plans()
+		if villain_led():
+			dealing.lay_out(_db, _selected.slice(0, 1) if commander() else _selected, _villain, LocationPool.enabled_ids(_db, _excluded_locations))
+			screen.helpers.open_deal()
+		else:
+			screen.helpers.open_plans()
 		return
 	if MenuFlow.return_team(self):
 		return
@@ -250,6 +257,10 @@ func _launch(straight := false) -> void:
 	if commander():
 		chosen = _selected.slice(0, 1)
 		rules[CommanderMode.KIND] = helping.settings(_db, _selected.slice(1))
+	if villain_led():
+		rules[SuperVillain.KIND] = dealing.settings()
+	else:
+		rules.erase(SuperVillain.KIND)
 	_db.scenario["challenges"] = rules
 	_sound("turn_crash", -8.0)
 	_launching = true

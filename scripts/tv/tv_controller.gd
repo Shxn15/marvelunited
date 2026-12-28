@@ -154,4 +154,5 @@ func _quiet() -> void:
 	_listen(false)
 	_with_us = 0
 	view.remote = false
+	view.settle_villain()
 	couch.advance(0.0, false)

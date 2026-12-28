@@ -16,6 +16,8 @@ const COMMANDER := CommanderMode.HELPERS + 1
 
 ## The cards of the helpers and the Battle Plans.
 var helping := HelperChoice.new()
+## What is settled before a match in which a player leads the villain.
+var dealing := VillainDeal.new()
 var filters := {"hero": RosterFilter.new(), "villain": RosterFilter.new()}
 var hero_visibility_path := "user://hero_visibility.cfg"
 var _selected: Array = []
@@ -52,11 +54,16 @@ func standing(kind: String) -> Array:
 
 func _available(kind: String, by: RosterFilter) -> Array:
 	var ids := _catalog.filtered(actors(kind), kind, by)
-	return ids.filter(func(id: String) -> bool: return not (_unavailable(id) or not _helps(id) if kind == "hero" else _on_both_sides(id)))
+	return ids.filter(func(id: String) -> bool: return not (_unavailable(id) or not _helps(id) if kind == "hero" else _on_both_sides(id) or (villain_led() and not SuperVillain.fits(_db.villains[id]))))
 
 
 func commander() -> bool:
 	return _count == COMMANDER
+
+
+## Super Villain: one of the players leads the opponent. Only in an ordinary match.
+func villain_led() -> bool:
+	return _mode == "play" and RulesBoard.holds(challenges().get(SuperVillain.KIND, false))
 
 
 ## How many heroes the villain counts.
@@ -74,9 +81,9 @@ func _on_both_sides(villain: String) -> bool:
 	return _db.villains[villain].get("hero_ids", []).any(func(id: String) -> bool: return id in _selected)
 
 
-## Another opponent steps in for one who is now in the team.
+## Another opponent steps in for one who is now in the team, or whom no player can lead.
 func _part_sides() -> void:
-	if _db.villains.has(_villain) and _on_both_sides(_villain):
+	if _db.villains.has(_villain) and (_on_both_sides(_villain) or (villain_led() and not SuperVillain.fits(_db.villains[_villain]))):
 		var others := standing("villain")
 		if not others.is_empty():
 			_villain = str(others.pick_random())

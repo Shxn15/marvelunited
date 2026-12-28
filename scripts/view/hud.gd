@@ -59,6 +59,9 @@ func setup() -> void:
 		commander_view = CommanderView.new()
 		_root.add_child(commander_view)
 		commander_view.build(game)
+	if game.super_villain != null:
+		side_cards = SideCards.new()
+		_root.add_child(side_cards)
 	if game.sentinels:
 		sentinel_view = preload("res://scripts/view/sentinels/tracker.gd").new()
 		_root.add_child(sentinel_view)
@@ -97,6 +100,9 @@ func setup() -> void:
 	exchange = StoryExchange.new()
 	_root.add_child(exchange)
 	exchange.build(game, story_bar, hand_view)
+	if game.super_villain != null:
+		villain_desk = VillainDesk.new()
+		_root.add_child(villain_desk)
 	play_animator = PlayAnimator.new(self)
 	move_child(banner,-1)
 	_hover_timer = Timer.new()

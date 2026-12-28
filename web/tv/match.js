@@ -11,10 +11,13 @@ import * as hand from './hand.js'
 import * as stage from './stage.js'
 import * as sheets from './sheets.js'
 import * as ask from './ask.js'
+import * as scheme from './scheme.js'
 import * as line from './line.js'
 
 let S = null, on = false
 // Looking at the table instead of the cards, the own hand up to read, reactions in sight.
+// Looking at the own secret cards: those of the villain, or the Super Hero cards.
+let secret = false
 let peek = false, up = false, moods = false, joker = false, camera = -1, handed = ''
 let aim = null, stood = {}, beat = '', learnt = +(line.recall('turns') || 0)
 const phone = $('phone'), say = $('say'), head = $('head')
@@ -24,7 +27,8 @@ const act = k => { buzz('tap'); if (camera !== -1) camera = -1; line.send({t: 'd
 const mode = () => S.mode
 const hero = () => S.hero ? S.table.heroes[S.hero.i] : null
 const whose = () => S.turn && S.turn.i >= 0 ? S.table.heroes[S.turn.i] : null
-const mine = () => ['play', 'act', 'discard', 'pick', 'ask'].includes(S?.mode)
+const MINE = ['play', 'act', 'discard', 'pick', 'ask', 'scheme']
+const mine = () => MINE.includes(S?.mode)
 
 // ---------------------------------------------------------------- what the game says
 
@@ -35,8 +39,8 @@ export function update(state) {
   fetchAhead(S.soon)
   const now = S.stamp + S.mode + (S.ask?.n || '')
   if (now !== beat) {
-    if (!before || before.mode !== S.mode || before.stamp !== S.stamp) { peek = up = moods = false; if (before && S.mode === 'act' && before.mode === 'play') learnt++ }
-    if (mine() && !(before && ['play', 'act', 'discard', 'pick', 'ask'].includes(before.mode) && before.hero?.i === S.hero?.i)) buzz(S.mode === 'discard' ? 'hit' : 'turn')
+    if (!before || before.mode !== S.mode || before.stamp !== S.stamp) { peek = up = moods = secret = false; if (before && S.mode === 'act' && before.mode === 'play') learnt++ }
+    if (mine() && !(before && MINE.includes(before.mode) && before.hero?.i === S.hero?.i)) buzz(S.mode === 'discard' ? 'hit' : 'turn')
     else if (S.mode === 'discard') buzz('hit')
     if (S.mode === 'play' && S.stamp !== handed) { handed = S.stamp; line.keep('turns', learnt) }
     beat = now
@@ -57,7 +61,7 @@ export function leave() {
   beat = ''
   dropAim()
   phone.classList.remove('match', 'dim', 'far', 'red', 'busy')
-  hand.setHand([], {mode: 'off'}); keys.showKeys(false); keys.showFlat([]); near.hideNear(); ask.hideAsk(); keys.drawPad(null)
+  hand.setHand([], {mode: 'off'}); keys.showKeys(false); keys.showFlat([]); near.hideNear(); ask.hideAsk(); scheme.hideScheme(); keys.drawPad(null)
   $('board').classList.remove('on'); $('ring').classList.remove('on')
   say.replaceChildren(); head.replaceChildren(); $('page').classList.remove('on')
   said = headed = ''
@@ -75,34 +79,36 @@ function walk() {
 
 function draw() {
   if (!on || !S) return
-  const m = mode(), red = m === 'villain' || m === 'discard', quiet = ['wait', 'villain', 'watch', 'opening', 'end'].includes(m) && !peek
+  const m = mode(), schemes = !peek && (m === 'scheme' || secret), red = m === 'villain' || m === 'discard' || schemes && !!S.lead, quiet = ['wait', 'villain', 'watch', 'opening', 'end'].includes(m) && !peek && !schemes
   const places = m === 'ask' && S.ask.places.length > 0, pictures = m === 'ask' && !places, seats = m === 'seat'
   const cards = (m === 'play' && !peek) || m === 'discard' || m === 'pick' || (up && !quiet) || (up && m !== 'end')
-  const board = !quiet && !pictures && !seats, turn = whose()
+  const board = !quiet && !pictures && !seats && !schemes, turn = whose()
   phone.classList.toggle('red', red)
   phone.classList.toggle('dim', board && cards)
   phone.classList.toggle('far', !!aim?.local)
   phone.classList.toggle('busy', !!S.busy)
   table.setRed(red)
-  $('board').classList.toggle('on', board); $('ring').classList.toggle('on', !quiet)
+  $('board').classList.toggle('on', board); $('ring').classList.toggle('on', !quiet && !schemes)
   table.update(S.table, {...lit(), here: turn ? turn.at : -1, camera: aim ? -1 : camera})
   if (quiet) setStage(m, red); else stage.hide()
   // The hand
-  const show = m === 'end' || m === 'opening' || seats || pictures ? 'off' : cards && !aim ? 'up' : 'low'
-  hand.setHand(S.hand, {mode: show, red: m === 'discard', choosing: m === 'play' || m === 'discard' || m === 'pick'})
+  const show = m === 'end' || m === 'opening' || seats || pictures || schemes || !S.hand ? 'off' : cards && !aim ? 'up' : 'low'
+  hand.setHand(S.hand || [], {mode: show, red: m === 'discard', choosing: m === 'play' || m === 'discard' || m === 'pick'})
   // The keys
-  const acting = m === 'act' && !up, question = places ? DEED[S.ask.deed] || 'move' : ''
+  const acting = m === 'act' && !up && !schemes, question = places ? DEED[S.ask.deed] || 'move' : ''
   if (acting) keys.drawKeys(S.keys, {held: aim?.kind, joker})
   else if (question) keys.drawKeys({[question]: {have: 1, spent: 0, ways: S.ask.places}}, {held: aim?.kind, plain: true, word: 'WÄHLEN'})
   if (!gives) keys.showKeys(acting || !!question, question ? [question] : null)
   keys.showFlat(acting ? [S.special || S.more.length ? 'special' : '', S.undo ? 'undo' : '', S.local.k ? 'local' : '', S.end.k ? 'end' : ''].filter(Boolean) : [])
   keys.faintFlat(!!aim)
-  if (pictures) ask.showAsk(S.ask); else if (seats) ask.showAsk(seatAsk()); else ask.hideAsk()
-  drawPage(m, places)
+  if (schemes) { ask.hideAsk(); scheme.showScheme(secret ? closer(S.lead ? S.plot : S.aid) : S.scheme, act) } else scheme.hideScheme()
+  if (schemes) {} else if (pictures) ask.showAsk(S.ask); else if (seats) ask.showAsk(seatAsk()); else ask.hideAsk()
+  if (!schemes) drawPage(m, places)
   drawHead(m)
   drawSay(m)
 }
 
+const closer = s => ({...s, close: () => { secret = false; draw() }})
 const lit = () => {
   if (aim && !aim.local) return {go: new Map(aim.ways.map(w => [w.at, w.cost || 1])), ink: HOT[aim.joker ? 'wild' : aim.kind], now: aim.way?.at}
   if (S.mode === 'ask' && S.ask.places.length) return {go: new Map(S.ask.places.map(p => [p.at, 1])), ink: HOT[DEED[S.ask.deed] || 'move'], now: aim?.way?.at}
@@ -115,7 +121,7 @@ function setStage(m, red) {
     const team = S.table.heroes.filter(h => !h.out).slice(0, 4), n = team.length, many = n > 2, high = (many ? .50 : .60) * P.H, gap = many ? .19 : .23
     stage.show({red: !S.won, cast: S.won ? team.map((h, i) => ({fig: h.fig, x: .5 + (i - (n - 1) / 2) * gap, y: many ? .80 : .90, high})) : [{fig: foe.fig, x: .5, y: .96, high: .66 * P.H}]})
   } else if (m === 'opening') stage.show({red: false, cast: []})
-  else if (red) stage.show({red: true, cast: [{fig: foe.fig, x: .5, y: .97, high: .645 * P.H}]})
+  else if (red || S.lead && !hero()) stage.show({red: true, cast: [{fig: foe.fig, x: .5, y: .97, high: .645 * P.H}]})
   else { const h = whose() || hero(); stage.show({red: false, cast: h ? [{fig: h.fig, x: .5, y: .97, high: .645 * P.H}] : []}) }
 }
 
@@ -129,12 +135,14 @@ function drawSay(m) {
     small = !aim.ways.length ? why(aim.kind) : aim.way?.note ? aim.way.note : aim.sticky ? (aim.local ? 'ZIEL ANTIPPEN' : 'ORT ANTIPPEN') : aim.way ? (aim.kind === 'move' && S.mode === 'act' ? (aim.way.cost > 1 ? `${aim.way.cost} SCHRITTE` : '1 SCHRITT') : 'LOSLASSEN = ' + {attack: 'ZUSCHLAGEN', heroic: 'HELDENTAT', move: 'WÄHLEN', wild: 'WÄHLEN'}[aim.kind]) : 'DAUMEN SCHIEBEN'
     soft = aim.kind === 'move' && aim.way ? HOT.move : SOFT; top = 10
   } else if (warn) { words = `NOCH ${warn} ÜBRIG`; small = holding ? 'WEITER HALTEN = TROTZDEM BEENDEN' : 'HALTEN = TROTZDEM BEENDEN'; soft = PINK; top = 10 }
+  else if (secret) { const s = S.lead ? S.plot : S.aid; words = s.title; small = s.words; top = 10 }
   else if (m === 'play') { if (peek) words = ''; else { words = 'WÄHL EINE KARTE'; if (learnt < 3) { small = 'HOCHZIEHEN SPIELT SIE AUS · HALTEN = LESEN'; top = 12 } } }
   else if (m === 'act') { if (joker) { words = 'JOKER'; small = 'WOFÜR SETZT DU IHN EIN?'; soft = HOT.wild; top = 10 } else if (learnt < 3 && !up) { small = 'TASTE HALTEN · SCHIEBEN · LOSLASSEN'; top = -8 } }
   else if (m === 'discard') { words = 'WIRF 1 KARTE AB'; small = S.ask.out ? 'LETZTE KARTE: DANN BIST DU K.O.' : S.ask.steps > 1 ? `KARTE ${S.ask.step} VON ${S.ask.steps}` : `${foe} TRIFFT DICH`; soft = PINK; top = 10 }
   else if (m === 'pick' || m === 'ask') { words = S.ask.title; small = S.ask.from || (S.ask.places.length ? 'LEUCHTENDEN ORT ANTIPPEN' : ''); top = small ? 10 : 17 }
   else if (m === 'seat') { words = 'WEN SPIELST DU?'; small = 'HOCHZIEHEN NIMMT IHN'; top = 10 }
   else if (peek) words = ''
+  else if (m === 'scheme') { words = S.scheme.title; small = S.scheme.words; soft = GOLD; top = 10 }
   else if (m === 'wait') { words = `${turn.name} IST DRAN`; small = S.turn.by; top = small ? 10 : 17 }
   else if (m === 'villain') { words = `${foe} IST DRAN`; ink = '#ffd0c9'; small = S.turn.by }
   else if (m === 'opening') words = 'DER TISCH WIRD GEDECKT'
@@ -151,9 +159,9 @@ const why = kind => kind === 'move' ? 'HIER KOMMST DU NICHT WEG' : kind === 'att
 
 // ---- who this phone plays, and the keys at the top
 let headed = ''
-const ROLES = {play: 'DU BIST DRAN', act: 'DU BIST DRAN', discard: 'SCHADEN', pick: 'DU BIST DRAN', ask: 'DU BIST DRAN', villain: 'SCHURKENZUG', wait: 'GLEICH DRAN', opening: 'GLEICH GEHT ES LOS', watch: ''}
+const ROLES = {scheme: 'DU BIST DRAN', play: 'DU BIST DRAN', act: 'DU BIST DRAN', discard: 'SCHADEN', pick: 'DU BIST DRAN', ask: 'DU BIST DRAN', villain: 'SCHURKENZUG', wait: 'GLEICH DRAN', opening: 'GLEICH GEHT ES LOS', watch: ''}
 function drawHead(m) {
-  const h = hero(), eye = ['play', 'wait', 'villain'].includes(m) && !up, all = m === 'ask' && !S.alone && !whose(), now = [m, all, h?.fig, S.hero?.bot, S.hero?.for, eye, peek, moods, up, P.W, P.M].join()
+  const h = hero(), eye = ['play', 'wait', 'villain', 'scheme'].includes(m) && !up && !secret, own = S.lead ? S.plot : S.aid?.cards.length ? S.aid : null, all = m === 'ask' && !S.alone && !whose(), now = [m, all, h?.fig, S.hero?.bot, S.hero?.for, eye, peek, moods, up, secret, !!own, S.lead, P.W, P.M].join()
   if (now === headed) return
   headed = now
   head.replaceChildren()
@@ -166,6 +174,13 @@ function drawHead(m) {
     text(e, 't', role, `left:48px;top:23px;font-size:12.5px;color:${m === 'discard' || m === 'villain' ? '#ff8478' : ['play', 'act', 'pick', 'ask'].includes(m) ? GOLD : SOFT}`)
     grab(e, {tap: () => { up = !up; hand.lower(); draw() }})
   }
+  else if (S.lead && !['end', 'seat'].includes(m)) {
+    const e = place(el('who', head), P.M, 12, 158, 40)
+    glass(e, 158, 40, {cut: [10, 0, 10, 0], solid: .8, line: '#a5443f'})
+    e.appendChild(mug(S.table.foe.fig, 40, {line: null}))
+    fit(text(e, 't shade', safe(S.table.foe.name), 'left:49px;top:5px'), 18, 102)
+    text(e, 't', m === 'villain' || mine() ? 'DU BIST DRAN' : 'DU SPIELST IHN', 'left:48px;top:23px;font-size:12.5px;color:#ff8478')
+  }
   let x = P.W - P.M - 46
   const round = (sign, tap) => {
     const e = place(el('round', head), x, 12, 46, 40, icon(sign, 22, 1.9))
@@ -175,6 +190,7 @@ function drawHead(m) {
     x -= 54
   }
   if (m !== 'end') round('menu', menu)
+  if (own && !up && !['end', 'seat', 'scheme'].includes(m)) round('lock', () => { secret = !secret; if (secret) peek = false; draw() })
   if (eye) round(peek ? 'cards' : 'table', () => { peek = !peek; hand.lower(); if (!peek && camera !== -1) lookAt(-1); draw() })
   if (up) round('close', () => { up = false; draw() })
 }
@@ -221,6 +237,7 @@ function menu() {
   if (S.moods) rows.push(['face', 'REAGIEREN', '', () => { moods = !moods; draw() }])
   if (has('bot')) rows.push(['bot', 'BOT SPIELT FÜR MICH', S.bot ? 'AN' : 'AUS', () => act('bot')])
   rows.push(['phone', 'WEITERES HANDY', '', () => act('code')])
+  if (has('lead')) rows.push(['face', 'ICH SPIELE DEN SCHURKEN', S.lead ? 'AN' : 'AUS', () => act('lead')])
   if (has('save')) rows.push(['save', 'SPEICHERN', '', () => line.send({t: 'save'})])
   if (has('again')) rows.push(['again', 'NEU STARTEN', '', () => sheets.confirm('NEU STARTEN?', 'Gleiches Team, gleicher Gegner, alles von vorn.', 'NEU STARTEN', () => act('again'))])
   if (has('menu')) rows.push(['door', 'HAUPTMENÜ', '', () => sheets.confirm('PARTIE BEENDEN?', 'Zurück zum Hauptmenü. Ohne Speichern geht dort nur der Anfang deines letzten Zugs weiter.', 'BEENDEN', () => act('menu')), true])
@@ -250,7 +267,7 @@ hand.hands.low = () => { if (aim) return; buzz('tick'); if (mode() === 'play') p
 ask.hands.look = k => line.send({t: 'aim', k})
 ask.hands.choose = act
 ask.hands.up = on => say.classList.toggle('away', on)
-export const refuse = () => { hand.refuse(); ask.again(); buzz('no'); if (aim) dropAim(); draw() }
+export const refuse = () => { hand.refuse(); ask.again(); scheme.again(); buzz('no'); if (aim) dropAim(); draw() }
 
 // ---------------------------------------------------------------- aiming
 

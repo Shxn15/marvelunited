@@ -69,6 +69,9 @@ var dock: ActionDock
 var banner: TurnBanner
 ## Commander mode: the supporting cards and the Battle Plans, null in any other match.
 var commander_view: CommanderView
+## Super Villain mode: the villain's secret decisions and the cards against him, null in any other match.
+var villain_desk: VillainDesk
+var side_cards: SideCards
 var crisis_stage: CrisisStage
 var choice_stage: ChoiceStage
 var _right: PanelContainer

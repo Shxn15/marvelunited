@@ -39,6 +39,16 @@ Wähle in der Auswahl oben die **1**. Du führst einen Helden, dazu kommen vier 
 - Der Schurke zählt wie gegen zwei Helden. „Ein anderer Held“ auf einer Karte bist du selbst. Am Zugende bleiben höchstens drei Aktionsmarker.
 - Du verlierst, wenn du in deinem Zug keine Karte spielen kannst. Leere Helferkarten allein sind keine Niederlage.
 
+### Super Villain: einer spielt den Schurken
+
+Schaltet unter **Zusatzregeln** die Karte **Super Villain** ein. Dann führt einer von euch den Schurken, die anderen spielen wie gewohnt die Helden. Elf Schurken können das: Anti-Venom, Doctor Doom, Magneto, Mister Sinister, Morlun, Mystique, Sabretooth, Scarlet Witch, Scarlet Witch & Quicksilver, Spot und Superior Spider-Man. Der Modus gilt in einer freien Partie, nicht online.
+
+- Vor der Partie behält der Schurke 3 von 4 **Schurkenkarten**. Die Helden verteilen ihre Aktionsmarker, bekommen je 1 **Heldenkarte** und bestimmen, wo der Schurke beginnt (wenn er keinen eigenen Startort hat).
+- Der Schurke hat Masterpläne auf der Hand: Er zieht 1, wählt 1 aus und darf dazu 1 passende Schurkenkarte spielen. Manche Schurkenkarten kommen am Ende eines Heldenzugs. Ausgespielte Karten verlassen das Spiel.
+- **Mit Handy** (TV-Modus) sieht nur sein Handy die Karten. Ist es das einzige, spielen die Helden mit der Maus am PC. Wer den Schurken führt, stellt ihr oben rechts auf der Vorbereitungsseite um, in der Partie im Menü des Handys.
+- **Ohne Handy** sagt das Spiel „Wegschauen!“, bevor es seine Karten zeigt. Mit **Tisch ansehen** liegen sie wieder verdeckt.
+- Links am Tisch liegen die Heldenkarten verdeckt. Haltet eine gedrückt, um sie zu lesen.
+
 ## X-Men Promos (Season 2)
 
 | Held | Garantierte Starthandkarte |
