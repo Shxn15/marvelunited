@@ -4,7 +4,7 @@ const Rules := preload("res://scripts/core/villain_rules.gd")
 ## Ops several villains share. An op only one villain uses lives in its own rule file
 ## (scripts/core/villains/<id>.gd) and uses the helpers below.
 const OPS := [
-	"blind_plan", "crisis_here", "discard_people", "discard_to_one", "hit_active", "hit_any", "hit_one", "hit_one_twice", "location_crisis", "printed_bam",
+	"blind_plan", "crisis_here", "discard_people", "discard_to_one", "hit_active", "hit_any", "hit_near", "hit_one", "hit_one_twice", "location_crisis", "printed_bam",
 ]
 
 
@@ -27,6 +27,12 @@ static func choose(g: GameController, targets: Array, amount: int, crisis := fal
 		else:
 			g.damage_hero(h, amount)
 	g.ask(prompt, choices, apply, null, "hero", ChoiceSpots.harm().merged({"crisis":amount} if crisis else {}))
+
+
+## 1 hero at each location next to `index`, and at `index` itself unless `own` is false.
+static func hit_near(g: GameController, index: int, amount: int, own := true) -> void:
+	for i: int in ([index] if own else []) + g.neighbors(index):
+		g._add_steps([func() -> void: choose(g, Rules.present(g, i), amount)])
 
 
 static func damage(g: GameController, targets: Array, amount: int) -> void:
@@ -120,13 +126,14 @@ static func story_count(g: GameController, op: String, before_current: bool) -> 
 	return count
 
 
-static func execute(g: GameController, _params: Dictionary, ctx: Dictionary, op: String) -> void:
+static func execute(g: GameController, params: Dictionary, ctx: Dictionary, op: String) -> void:
 	var i := index(g, ctx)
 	var loc: LocationState = g.locations[i]
 	var here := Rules.present(g, i)
 	match op:
 		"hit_one": choose(g, here, 1)
 		"hit_one_twice": choose(g, here, 2)
+		"hit_near": hit_near(g, i, int(params.amount), params.get("here", true))
 		"hit_any": choose(g, g.heroes, 1)
 		"hit_active": g.damage_hero(ctx.hero, 1)
 		"crisis_here": choose(g, here, 1, true)

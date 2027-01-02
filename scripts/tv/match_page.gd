@@ -128,7 +128,7 @@ func _who(g: GameController, phone: Phones.Phone, decider: HeroState, result: Di
 ## The hero of this phone whose turn comes next.
 func _next_own(g: GameController, own: Array) -> HeroState:
 	for step in g.heroes.size():
-		var hero: HeroState = g.heroes[(g.current_hero + step) % g.heroes.size()]
+		var hero: HeroState = g.heroes[posmod(g.current_hero + step * g.turn_direction, g.heroes.size())]
 		if hero.index in own and not hero.eliminated:
 			return hero
 	return null

@@ -1,0 +1,390 @@
+{
+  "id": "immortus",
+  "name": "Immortus",
+  "expansion": "Multiverse",
+  "season": "Season 3",
+  "color": "#b04a78",
+  "dashboard": "res://assets/textures/immortus/dashboard.webp",
+  "dashboard_back": "res://assets/textures/immortus/dashboard_back.webp",
+  "back": "res://assets/textures/immortus/back.webp",
+  "invulnerable": true,
+  "missions_win": true,
+  "description": "Helden können Immortus keinen Schaden zufügen. Sie gewinnen, sobald alle 3 Missionen erfüllt sind.",
+  "setup_text": "Der Masterplan „Infinity Watch Assemble“ liegt nach dem Mischen oben.",
+  "first_card": "immortus_5",
+  "ko_text": "Ein K.O. legt einen Masterplan verdeckt an (kein BAM!).",
+  "health": {
+    "default": 1
+  },
+  "bam": {
+    "text": "Lege von Immortus’ Ort 1 Handlanger und 1 Zivilisten ab. Für jeden verliert die passende Mission 1 Marker, falls sie noch nicht erfüllt ist.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Ein Masterplan wird verdeckt in die Storyline gelegt.",
+    "effects": [
+      {
+        "op": "blind_plan"
+      }
+    ]
+  },
+  "super_villain_tokens": [
+    "wild",
+    "heroic",
+    "attack"
+  ],
+  "master_plan": [
+    {
+      "id": "immortus_1",
+      "name": "Immortus",
+      "art": "res://assets/textures/immortus/1.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "immortus_2",
+      "name": "Messing with the Timeline",
+      "art": "res://assets/textures/immortus/2.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held nimmt alle seine offenen Karten aus der Storyline, mischt sie und legt sie unter sein Deck.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "timeline"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_3",
+      "name": "Interfering with History",
+      "art": "res://assets/textures/immortus/3.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held gibt seine Aktionsmarker dem Helden zu seiner Rechten. Für den Rest des Spiels geht es gegen den Uhrzeigersinn reihum.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "history"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_4",
+      "name": "Stopping the Heroes",
+      "art": "res://assets/textures/immortus/4.webp",
+      "move": 1,
+      "bam": true,
+      "special": {
+        "text": "Lege an jeden Ort außer Immortus’ Ort 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "thugs_elsewhere"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_5",
+      "name": "Infinity Watch Assemble",
+      "art": "res://assets/textures/immortus/5.webp",
+      "move": 3,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Lege alle Zivilisten und Handlanger an Immortus’ Ort ab.",
+        "effects": [
+          {
+            "op": "discard_people"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_6",
+      "name": "Space Phantoms",
+      "art": "res://assets/textures/immortus/6.webp",
+      "move": 2,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Bis zum nächsten Schurkenzug spielt jeder Held, der seinen Zug an einem Ort mit Handlangern beginnt, eine zufällige Karte.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "phantoms"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_7",
+      "name": "Influencing Events",
+      "art": "res://assets/textures/immortus/7.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held vertauscht seine früheste und seine neueste offene Heldenkarte in der Storyline.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "influence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_8",
+      "name": "Influencing Events",
+      "art": "res://assets/textures/immortus/8.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Jeder Held vertauscht seine früheste und seine neueste offene Heldenkarte in der Storyline.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "influence"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_9",
+      "name": "Stopping the Heroes",
+      "art": "res://assets/textures/immortus/9.webp",
+      "move": 3,
+      "bam": true,
+      "special": {
+        "text": "Lege an jeden Ort außer Immortus’ Ort 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "thugs_elsewhere"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_10",
+      "name": "Stopping the Heroes",
+      "art": "res://assets/textures/immortus/10.webp",
+      "move": 4,
+      "bam": true,
+      "special": {
+        "text": "Lege an jeden Ort außer Immortus’ Ort 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "thugs_elsewhere"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_11",
+      "name": "Delaying the Heroes",
+      "art": "res://assets/textures/immortus/11.webp",
+      "move": 2,
+      "bam": true,
+      "special": {
+        "text": "Lege an jeden Ort außer Immortus’ Ort 1 Zivilisten.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "civilians_elsewhere"
+          }
+        ]
+      }
+    },
+    {
+      "id": "immortus_12",
+      "name": "Delaying the Heroes",
+      "art": "res://assets/textures/immortus/12.webp",
+      "move": 5,
+      "bam": true,
+      "special": {
+        "text": "Lege an jeden Ort außer Immortus’ Ort 1 Zivilisten.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "civilians_elsewhere"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "tachyon_field",
+      "name": "Tachyon Field Generator",
+      "art": "res://assets/textures/immortus/threat1.webp",
+      "requirements": {
+        "heroic": 4
+      },
+      "trigger": "constant",
+      "text": "Der letzte Zivilisten-, Handlanger- oder Bedrohungsmarker einer Mission kann nicht gelegt werden. Er wird abgelegt.",
+      "passives": [
+        "no_last_mission_token"
+      ]
+    },
+    {
+      "id": "annihilus",
+      "name": "Annihilus",
+      "art": "res://assets/textures/immortus/threat2.webp",
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam",
+      "text": "Jeder Held an diesem Ort und beiden Nachbarorten legt 1 Krisenmarker auf 1 Symbol seiner neuesten Karte in der Storyline. Annihilus ignoriert in jedem Heldenzug 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "annihilus"
+        }
+      ],
+      "passives": [
+        "ignores_first_hit"
+      ]
+    },
+    {
+      "id": "captain_marvel_immortus",
+      "name": "Captain Marvel",
+      "art": "res://assets/textures/immortus/threat3.webp",
+      "henchman": true,
+      "health": 4,
+      "trigger": "bam",
+      "text": "1 Held an jedem Nachbarort erleidet 2 Schaden. Fügt ihr ein Held in seinem Zug mehr als 1 Schaden zu, erleidet er 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_near",
+          "amount": 2,
+          "here": false
+        }
+      ]
+    },
+    {
+      "id": "silver_surfer_immortus",
+      "name": "Silver Surfer",
+      "art": "res://assets/textures/immortus/threat4.webp",
+      "henchman": true,
+      "health": 5,
+      "trigger": "bam",
+      "text": "Er geht im Uhrzeigersinn zum nächsten Ort mit Helden und ohne Bedrohung, falls möglich. Danach erleidet 1 Held an seinem Ort 2 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "surfer"
+        }
+      ]
+    },
+    {
+      "id": "starfox",
+      "name": "Starfox",
+      "art": "res://assets/textures/immortus/threat5.webp",
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam",
+      "text": "1 Held an diesem Ort und an beiden Nachbarorten erleidet 1 Schaden. Hat das mindestens 1 Helden getroffen, kann Starfox bis zum nächsten Schurkenzug keinen Schaden erleiden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "starfox"
+        }
+      ]
+    },
+    {
+      "id": "yondu_immortus",
+      "name": "Yondu",
+      "art": "res://assets/textures/immortus/threat6.webp",
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam",
+      "text": "Jeder Held an diesem Ort und beiden Nachbarorten legt 1 Aktionsmarker ab oder erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "yondu"
+        }
+      ]
+    }
+  ]
+}

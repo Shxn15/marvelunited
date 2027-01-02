@@ -28,8 +28,7 @@ func _game(heroes: Array, seed_value := 7, villain := "stryfe", pool: Array = []
 	db.scenario = original.duplicate(true)
 	db.scenario.villain = villain
 	db.scenario.heroes = heroes
-	if not pool.is_empty():
-		db.scenario.location_pool = pool
+	db.scenario.location_pool = pool if not pool.is_empty() else preload("res://tests/base_match.gd").pool_before_multiverse(db)
 	var g := GameController.new()
 	games.append(g)
 	g.setup(db, seed_value)

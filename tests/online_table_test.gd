@@ -47,6 +47,7 @@ func _begin() -> void:
 	await _until(func() -> bool: return session.room.team() == TEAM, "the heroes")
 	current_scene._selection._db.scenario.villain = "baron_zemo"
 	current_scene.setup_seed = SEED
+	current_scene._selection._db.scenario.location_pool = preload("res://tests/base_match.gd").pool_before_multiverse(db)
 	current_scene._selection.launch(session.room.team())
 	await _until(func() -> bool: return _table() != null and ben.session.calls(), "the match")
 	ben.sit(db)

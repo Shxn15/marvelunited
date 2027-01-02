@@ -185,7 +185,7 @@ func _facts(game: GameController, loc: LocationState) -> void:
 	if loc.plan_number > 0:
 		_fact(null, "Plan %d" % loc.plan_number, Kit.GOLD)
 	if not loc.marked_slots.is_empty():
-		_fact(null, "Markierte Zivilisten ×%d" % loc.marked_slots.size(), Kit.GOLD)
+		_fact(null, loc.marked_text(), Kit.GOLD)
 	if game.crisis_tokens.has(loc) and game.villain.protected_by_location_crises:
 		_fact(null, "Erst alle Personen entfernen. Dann 1 Krise mit Angriff oder Heldentat entfernen.", Kit.GOLD)
 

@@ -24,9 +24,9 @@ static func can_queue_rapid_attack(g: GameController, slot: int) -> bool:
 	var loc: LocationState = g.locations[h.location]
 	if not loc.matches(slot, Sym.THUG) or slot in g.rapid_attack_slots:
 		return false
-	var cost := g._person_cost(loc, loc.tokens[slot])
+	var cost := g._person_cost(loc, loc.tokens[slot], slot)
 	for other in g.rapid_attack_slots:
-		cost += g._person_cost(loc, loc.tokens[other])
+		cost += g._person_cost(loc, loc.tokens[other], other)
 	return g.remaining(Sym.ATTACK) + g.remaining(Sym.WILD) >= cost
 
 

@@ -84,6 +84,8 @@ func _hero(id: String, card: HeroCard) -> void:
 		{"type":"hero","hero":g.heroes[1],"card":g.heroes[1].hand.pop_front()}]
 	if first.op == "darkforce_channelling":
 		g.locations[0].threat = ThreatCard.from_dict({"id":"henchman","name":"Fixture","henchman":true,"health":4})
+	elif first.op == "maximum_firepower":
+		h.tokens[Sym.MOVE] = 1
 	elif first.op == "strike_target":
 		g.target_tokens[g.villain] = 1
 	h.hand[0] = card

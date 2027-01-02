@@ -1,0 +1,420 @@
+{
+  "id": "emperor_doom",
+  "name": "Emperor Doom",
+  "expansion": "Multiverse",
+  "season": "Season 3",
+  "color": "#5d9c63",
+  "dashboard": "res://assets/textures/emperor_doom/dashboard.webp",
+  "dashboard_back": "res://assets/textures/emperor_doom/dashboard_back.webp",
+  "back": "res://assets/textures/emperor_doom/back.webp",
+  "hero_ids": [
+    "doctor_doom_hero"
+  ],
+  "description": "Doombots zählen als Handlanger, einer mit Krisenmarker kostet 2 Angriffe. Die Helden verlieren, wenn ein Doombot nirgends mehr Platz hat. Sie gewinnen auch, wenn sie Purple Man beseitigen.",
+  "ko_text": "Ein K.O. legt 1 Doombot an den Ort des Helden (kein BAM!).",
+  "health": {
+    "2": 9,
+    "3": 10,
+    "4": 11
+  },
+  "bam": {
+    "text": "Ohne Druck: Der nächste Schurkenzug kommt 1 Karte früher. Unter Druck: Jeder Held an Dooms Ort erleidet 1 Schaden, dort kommt 1 Doombot dazu, und der nächste Schurkenzug kommt 1 Karte später.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Stattdessen kommt 1 Doombot an den nächsten Ort mit Platz im Uhrzeigersinn.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "overflow"
+      }
+    ]
+  },
+  "super_villain_tokens": [
+    "move",
+    "heroic",
+    "attack"
+  ],
+  "master_plan": [
+    {
+      "id": "emperor_doom_1",
+      "name": "Rapid Escape Plan",
+      "art": "res://assets/textures/emperor_doom/1.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "doombot"
+        ],
+        "center": [
+          "doombot",
+          "doombot"
+        ],
+        "right": [
+          "doombot"
+        ]
+      },
+      "special": {
+        "text": "Betritt bis zum nächsten Schurkenzug ein Held Dooms Ort, geht Doom sofort zum gegenüberliegenden Ort.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "escape"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_2",
+      "name": "Rapid Escape Plan",
+      "art": "res://assets/textures/emperor_doom/2.webp",
+      "move": 0,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "doombot"
+        ],
+        "center": [
+          "doombot",
+          "doombot"
+        ],
+        "right": [
+          "doombot"
+        ]
+      },
+      "special": {
+        "text": "Betritt bis zum nächsten Schurkenzug ein Held Dooms Ort, geht Doom sofort zum gegenüberliegenden Ort.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "escape"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_3",
+      "name": "Ending World Hunger",
+      "art": "res://assets/textures/emperor_doom/3.webp",
+      "move": 1,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Doom erhält für jeden Ort mit Zivilisten 1 Leben zurück, höchstens bis zu seinem Startleben.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "hunger"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_4",
+      "name": "Ending World Hunger",
+      "art": "res://assets/textures/emperor_doom/4.webp",
+      "move": 1,
+      "bam": false,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Doom erhält für jeden Ort mit Zivilisten 1 Leben zurück, höchstens bis zu seinem Startleben.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "hunger"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_5",
+      "name": "Ending Crime",
+      "art": "res://assets/textures/emperor_doom/5.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "doombot"
+        ],
+        "center": [
+          "doombot"
+        ],
+        "right": [
+          "doombot"
+        ]
+      },
+      "special": {
+        "text": "Alle Handlanger im Spiel werden zu Zivilisten. Doombots bleiben.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "crime"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_6",
+      "name": "Ending Crime",
+      "art": "res://assets/textures/emperor_doom/6.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "doombot"
+        ],
+        "center": [
+          "doombot"
+        ],
+        "right": [
+          "doombot"
+        ]
+      },
+      "special": {
+        "text": "Alle Handlanger im Spiel werden zu Zivilisten. Doombots bleiben.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "crime"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_7",
+      "name": "Advanced Doombots",
+      "art": "res://assets/textures/emperor_doom/7.webp",
+      "move": 3,
+      "bam": true,
+      "special": {
+        "text": "Lege an Dooms Ort und beide Nachbarorte je 1 Doombot. Dann erhält dort jeder Doombot ohne Krisenmarker 1 Krisenmarker.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "advanced"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_8",
+      "name": "Advanced Doombots",
+      "art": "res://assets/textures/emperor_doom/8.webp",
+      "move": 3,
+      "bam": true,
+      "special": {
+        "text": "Lege an Dooms Ort und beide Nachbarorte je 1 Doombot. Dann erhält dort jeder Doombot ohne Krisenmarker 1 Krisenmarker.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "advanced"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_9",
+      "name": "Ending Poverty",
+      "art": "res://assets/textures/emperor_doom/9.webp",
+      "move": 4,
+      "bam": true,
+      "special": {
+        "text": "Lege an jeden Ort mit Zivilisten 1 Zivilisten.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "poverty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_10",
+      "name": "Ending Poverty",
+      "art": "res://assets/textures/emperor_doom/10.webp",
+      "move": 4,
+      "bam": true,
+      "special": {
+        "text": "Lege an jeden Ort mit Zivilisten 1 Zivilisten.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "poverty"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_11",
+      "name": "End to All Wars",
+      "art": "res://assets/textures/emperor_doom/11.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "doombot"
+        ],
+        "center": [
+          "doombot"
+        ],
+        "right": [
+          "doombot"
+        ]
+      },
+      "special": {
+        "text": "Bis zum nächsten Schurkenzug muss jeder Held in seinem Zug 1 verfügbaren Angriff aufgeben.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "wars"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emperor_doom_12",
+      "name": "End to All Wars",
+      "art": "res://assets/textures/emperor_doom/12.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "doombot"
+        ],
+        "center": [
+          "doombot"
+        ],
+        "right": [
+          "doombot"
+        ]
+      },
+      "special": {
+        "text": "Bis zum nächsten Schurkenzug muss jeder Held in seinem Zug 1 verfügbaren Angriff aufgeben.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "wars"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "doombots_1",
+      "name": "Doombots",
+      "art": "res://assets/textures/emperor_doom/threat1.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "1 Held an jedem Ort mit Doombots erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "doombots"
+        }
+      ]
+    },
+    {
+      "id": "doombots_2",
+      "name": "Doombots",
+      "art": "res://assets/textures/emperor_doom/threat2.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "1 Held an jedem Ort mit Doombots erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "doombots"
+        }
+      ]
+    },
+    {
+      "id": "namor_emperor",
+      "name": "Namor",
+      "art": "res://assets/textures/emperor_doom/threat3.webp",
+      "henchman": true,
+      "health": 5,
+      "trigger": "bam",
+      "text": "1 Held an diesem Ort und an jedem Nachbarort erleidet 2 Schaden.",
+      "effects": [
+        {
+          "op": "hit_near",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "loyal_subjects_1",
+      "name": "Loyal Subjects of Doom",
+      "art": "res://assets/textures/emperor_doom/threat4.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "1 Held an jedem Ort mit Zivilisten erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "loyal"
+        }
+      ]
+    },
+    {
+      "id": "loyal_subjects_2",
+      "name": "Loyal Subjects of Doom",
+      "art": "res://assets/textures/emperor_doom/threat5.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "1 Held an jedem Ort mit Zivilisten erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "loyal"
+        }
+      ]
+    },
+    {
+      "id": "purple_man",
+      "name": "Purple Man",
+      "art": "res://assets/textures/emperor_doom/threat6.webp",
+      "henchman": true,
+      "health": {
+        "base": 1,
+        "per_hero": 1
+      },
+      "trigger": "constant",
+      "text": "Kann erst nach allen 3 Missionen Schaden erleiden. Dann muss er sein ganzes Leben in einem Heldenzug verlieren, sonst ignoriert er allen Schaden. Ist er beseitigt, gewinnen die Helden."
+    }
+  ]
+}

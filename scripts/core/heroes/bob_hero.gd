@@ -53,7 +53,7 @@ static func _clear(g: GameController, _params: Dictionary, ctx: Dictionary) -> v
 			g._add_steps([_discard_all.bind(g, h)])
 		g.ask("Welchen Reiter hier besiegen?", targets, remove, h, "option", ChoiceSpots.harm("Sofort besiegen"))
 		return
-	if not tile.has_active_threat() or tile.threat.needs(Sym.WILD) or g.villain.behaviour.protects_threats(g):
+	if not tile.has_active_threat() or tile.threat.needs(Sym.WILD) or g.threat_kept(tile):
 		return
 	tile.threat.cleared = true
 	g._threat_cleared(tile)

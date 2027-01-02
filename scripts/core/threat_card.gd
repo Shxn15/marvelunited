@@ -120,6 +120,13 @@ func contribute(symbol: String, field := -1) -> bool:
 	return true
 
 
+## All tokens and damage come off again.
+func restore() -> void:
+	for symbol: String in progress:
+		progress[symbol] = 0
+	placed.clear()
+
+
 func remaining_health() -> int:
 	return int(requirements.get(Sym.ATTACK, 0)) - int(progress.get(Sym.ATTACK, 0))
 

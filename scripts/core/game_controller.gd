@@ -433,8 +433,8 @@ func _threat_cost(loc: LocationState, sym: String) -> int:
 	return HeroActions._threat_cost(self, loc, sym)
 
 
-func _person_cost(loc: LocationState, token: String) -> int:
-	return HeroActions._person_cost(self, loc, token)
+func _person_cost(loc: LocationState, token: String, slot := -1) -> int:
+	return HeroActions._person_cost(self, loc, token, slot)
 
 
 func _can_remove(loc: LocationState, token: String, sym: String, slot: int = -1) -> bool:

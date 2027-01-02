@@ -1,0 +1,162 @@
+{
+  "id": "loki_hero",
+  "name": "Loki",
+  "color": "#3fae62",
+  "model": "",
+  "texture": "",
+  "description": "Loki",
+  "aliases": [
+    "Loki Laufeyson"
+  ],
+  "teams": [
+    "Asgard",
+    "Young Avengers"
+  ],
+  "mutant": false,
+  "expansion": "Multiverse",
+  "season": "Season 3",
+  "deck": [
+    {
+      "id": "loki_hero_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/01.webp"
+    },
+    {
+      "id": "loki_hero_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/02.webp"
+    },
+    {
+      "id": "loki_hero_03",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/03.webp"
+    },
+    {
+      "id": "loki_hero_04",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/04.webp"
+    },
+    {
+      "id": "loki_hero_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/05.webp"
+    },
+    {
+      "id": "loki_hero_06",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/06.webp"
+    },
+    {
+      "id": "loki_hero_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/07.webp"
+    },
+    {
+      "id": "loki_hero_08",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/08.webp"
+    },
+    {
+      "id": "loki_hero_09",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/09.webp"
+    },
+    {
+      "id": "loki_hero_10",
+      "name": "Scepter",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/10.webp",
+      "special": {
+        "text": "Führe eine Heldentat aus ODER lade am Ende deines Zugs deine Ausrüstung Scepter auf.",
+        "effects": [
+          {
+            "op": "act_or_recharge",
+            "act": "heroic",
+            "use": "scepter",
+            "title": "Scepter"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loki_hero_11",
+      "name": "Misleading",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/11.webp",
+      "special": {
+        "text": "Im nächsten Schurkenzug bestimmst du beim Aufdecken des Masterplans, an welchen Ort sich der Schurke bewegt. Die Bewegung auf der Karte entfällt.",
+        "effects": [
+          {
+            "op": "misleading"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loki_hero_12",
+      "name": "Shapeshifting",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/loki_hero/cards/12.webp",
+      "special": {
+        "text": "Bis zum Beginn deines nächsten Zugs darfst du Schaden, den du erleidest, auf einen anderen Helden oder einen Schergen an einem beliebigen Ort umleiten.",
+        "effects": [
+          {
+            "op": "shapeshifting"
+          }
+        ]
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "loki_hero_equipment_1",
+      "name": "Scepter",
+      "text": "In deinem Zug: Lege 2 Handlanger an einen beliebigen Ort und führe zwei Angriffe an einem beliebigen anderen Ort aus. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Lege zu Beginn deines Zugs 2 Aktionsmarker ab, um diese Karte aufzudecken.",
+      "use": "scepter",
+      "recharge": "token",
+      "pay": {
+        "tokens": 2
+      },
+      "art": "res://assets/heroes/loki_hero/equipment/1.webp",
+      "back": "res://assets/heroes/loki_hero/equipment/1_back.webp"
+    }
+  ]
+}

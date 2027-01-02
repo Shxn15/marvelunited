@@ -1,0 +1,173 @@
+{
+  "id": "captain_carter",
+  "name": "Captain Carter",
+  "color": "#4f7fd0",
+  "model": "",
+  "texture": "",
+  "description": "Captain Carter",
+  "aliases": [
+    "Peggy Carter"
+  ],
+  "teams": [
+    "Avengers"
+  ],
+  "mutant": false,
+  "expansion": "Multiverse",
+  "season": "Season 3",
+  "deck": [
+    {
+      "id": "captain_carter_01",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/01.webp"
+    },
+    {
+      "id": "captain_carter_02",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/02.webp"
+    },
+    {
+      "id": "captain_carter_03",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/03.webp"
+    },
+    {
+      "id": "captain_carter_04",
+      "name": "Heldentat + Angriff",
+      "symbols": [
+        "heroic",
+        "attack"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/04.webp"
+    },
+    {
+      "id": "captain_carter_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/05.webp"
+    },
+    {
+      "id": "captain_carter_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/06.webp"
+    },
+    {
+      "id": "captain_carter_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/07.webp"
+    },
+    {
+      "id": "captain_carter_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/08.webp"
+    },
+    {
+      "id": "captain_carter_09",
+      "name": "Shield Throw",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/09.webp",
+      "special": {
+        "text": "Führe einen Angriff an einem Nachbarort aus ODER lade am Ende deines Zugs deine Ausrüstung Captain Carter’s Shield auf.",
+        "effects": [
+          {
+            "op": "act_or_recharge",
+            "act": "remote_attack",
+            "use": "carter_shield",
+            "title": "Shield Throw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_carter_10",
+      "name": "Shield Throw",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/10.webp",
+      "special": {
+        "text": "Führe einen Angriff an einem Nachbarort aus ODER lade am Ende deines Zugs deine Ausrüstung Captain Carter’s Shield auf.",
+        "effects": [
+          {
+            "op": "act_or_recharge",
+            "act": "remote_attack",
+            "use": "carter_shield",
+            "title": "Shield Throw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_carter_11",
+      "name": "Inspiring Leadership",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/11.webp",
+      "special": {
+        "text": "Gib einem anderen Helden 1 Joker-Marker aus dem Vorrat. Er zieht dann 1 Karte.",
+        "effects": [
+          {
+            "op": "give_wild_and_draw",
+            "draw": 1,
+            "title": "Inspiring Leadership"
+          }
+        ]
+      }
+    },
+    {
+      "id": "captain_carter_12",
+      "name": "Resourceful",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/captain_carter/cards/12.webp",
+      "special": {
+        "text": "Gib einem anderen Helden 1 Bewegungs-, Heldentat- oder Angriffsmarker aus dem Vorrat.",
+        "effects": [
+          {
+            "op": "give_other_token",
+            "title": "Resourceful"
+          }
+        ]
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "captain_carter_equipment_1",
+      "name": "Captain Carter’s Shield",
+      "text": "In deinem Zug: 1 Angriff an einem Nachbarort. ODER in einem Schurkenzug: Ignoriere 1 Schaden, den ein beliebiger Held an deinem Ort erleidet. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Lege zu Beginn deines Zugs 1 Aktionsmarker ab, um diese Karte aufzudecken.",
+      "use": "carter_shield",
+      "recharge": "token",
+      "art": "res://assets/heroes/captain_carter/equipment/1.webp",
+      "back": "res://assets/heroes/captain_carter/equipment/1_back.webp"
+    }
+  ]
+}

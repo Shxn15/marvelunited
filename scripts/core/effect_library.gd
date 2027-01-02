@@ -23,7 +23,8 @@ extends RefCounted
 ## Operations which reveal, move, remove or replace a Master Plan. Effects with
 ## unrelated second parts check only their deck operation instead.
 const PLAN_OPS := ["book_vishanti", "eye_agamotto", "orb_agamotto", "quantum_magic", "cat_luck",
-	"avatar_of_life", "denying", "night_vision", "expert_detective", "interrogate", "pay_interrogate"]
+	"avatar_of_life", "denying", "night_vision", "expert_detective", "interrogate", "pay_interrogate",
+	"gifted_strategist", "accelerated_vision"]
 
 var _ops: Dictionary = {}
 var _on_play: Dictionary = {}

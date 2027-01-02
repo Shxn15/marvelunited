@@ -8,7 +8,7 @@ const VULNERABLE := "Verwundbar"
 static func villain_state(game: GameController) -> String:
 	var v := game.villain
 	if v.invulnerable:
-		return "Übersteht den letzten Masterplan."
+		return "Besiegt durch alle drei Missionen." if v.missions_win else "Übersteht den letzten Masterplan."
 	if not v.in_play:
 		return "Auf dem Dashboard" if v.absent_on_dashboard else "Außerhalb des Spiels"
 	if v.hostages:
@@ -138,7 +138,7 @@ static func location_text(game: GameController, i: int) -> String:
 	if loc.plan_number > 0:
 		s += "[color=#cbf354]Kingpins Plan %d[/color]\n" % loc.plan_number
 	if not loc.marked_slots.is_empty():
-		s += "Markierte Zivilisten ×%d\n" % loc.marked_slots.size()
+		s += loc.marked_text() + "\n"
 	if game.crisis_tokens.has(loc):
 		s += "[color=#ffcf52]Krisen  ×%d[/color]\n" % game.crisis_tokens[loc]
 		if game.villain.protected_by_location_crises:

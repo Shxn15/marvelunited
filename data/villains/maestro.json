@@ -1,0 +1,392 @@
+{
+  "id": "maestro",
+  "name": "Maestro",
+  "expansion": "Multiverse",
+  "season": "Season 3",
+  "color": "#7fa83a",
+  "dashboard": "res://assets/textures/maestro/dashboard.webp",
+  "dashboard_back": "res://assets/textures/maestro/dashboard_back.webp",
+  "back": "res://assets/textures/maestro/back.webp",
+  "cleared_threats": "return_to_bottom",
+  "description": "Nach 2 Missionen erscheint Rick Jones gegenüber von Maestro. Ist Rick Jones nicht an Maestros Ort, ignoriert Maestro in jedem Zug die ersten 2 Schaden. Helden nehmen Rick Jones mit, wenn sie sich bewegen, oder schicken ihn für 1 Heldentat an einen Nachbarort.",
+  "ko_text": "Bei einem K.O. erhält Maestro 1 Leben (kein BAM!).",
+  "health": {
+    "2": 3,
+    "3": 4,
+    "4": 5
+  },
+  "bam": {
+    "text": "1 Held an Maestros Ort erleidet 3 Schaden.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "bam"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Maestro erhält 1 Leben, auch über sein Startleben hinaus.",
+    "effects": [
+      {
+        "op": "villain_rule",
+        "rule": "heal"
+      }
+    ]
+  },
+  "super_villain_tokens": [
+    "move",
+    "heroic",
+    "heroic",
+    "attack"
+  ],
+  "master_plan": [
+    {
+      "id": "maestro_1",
+      "name": "Maestro",
+      "art": "res://assets/textures/maestro/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "maestro_2",
+      "name": "Maestro",
+      "art": "res://assets/textures/maestro/2.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "maestro_3",
+      "name": "Maestro",
+      "art": "res://assets/textures/maestro/3.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "maestro_4",
+      "name": "Maestro",
+      "art": "res://assets/textures/maestro/4.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "maestro_5",
+      "name": "Maestro",
+      "art": "res://assets/textures/maestro/5.webp",
+      "movement": "fewest_cards",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit dem Helden mit den wenigsten Handkarten",
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "maestro_6",
+      "name": "Maestro",
+      "art": "res://assets/textures/maestro/6.webp",
+      "movement": "fewest_cards",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit dem Helden mit den wenigsten Handkarten",
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "maestro_7",
+      "name": "Maestro",
+      "art": "res://assets/textures/maestro/7.webp",
+      "movement": "fewest_cards",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort mit dem Helden mit den wenigsten Handkarten",
+      "direction": -1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "maestro_8",
+      "name": "Maestro",
+      "art": "res://assets/textures/maestro/8.webp",
+      "movement": "fewest_cards",
+      "movement_text": "Gegen den Uhrzeigersinn zum nächsten Ort mit dem Helden mit den wenigsten Handkarten",
+      "direction": -1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "maestro_9",
+      "name": "Unleash the Dogs",
+      "art": "res://assets/textures/maestro/9.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Bringe 2 bereits beseitigte Bedrohungen an den nächsten 2 Orten ohne Bedrohung im Uhrzeigersinn zurück ins Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "unleash"
+          }
+        ]
+      }
+    },
+    {
+      "id": "maestro_10",
+      "name": "Unleash the Dogs",
+      "art": "res://assets/textures/maestro/10.webp",
+      "move": 3,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian"
+        ],
+        "center": [
+          "civilian"
+        ],
+        "right": [
+          "civilian"
+        ]
+      },
+      "special": {
+        "text": "Bringe 2 bereits beseitigte Bedrohungen an den nächsten 2 Orten ohne Bedrohung im Uhrzeigersinn zurück ins Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "unleash"
+          }
+        ]
+      }
+    },
+    {
+      "id": "maestro_11",
+      "name": "Ruling Dystopia",
+      "art": "res://assets/textures/maestro/11.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Der nächste Schurkenzug kommt 1 Karte früher. Steht Maestro unter Druck, entferne stattdessen die oberste Masterplan-Karte aus dem Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "dystopia"
+          }
+        ]
+      }
+    },
+    {
+      "id": "maestro_12",
+      "name": "Ruling Dystopia",
+      "art": "res://assets/textures/maestro/12.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug"
+        ]
+      },
+      "special": {
+        "text": "Der nächste Schurkenzug kommt 1 Karte früher. Steht Maestro unter Druck, entferne stattdessen die oberste Masterplan-Karte aus dem Spiel.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "dystopia"
+          }
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "dogs_of_war_1",
+      "name": "Dogs of War",
+      "art": "res://assets/textures/maestro/threat1.webp",
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam",
+      "text": "1 Held an diesem Ort erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_one"
+        }
+      ]
+    },
+    {
+      "id": "dogs_of_war_2",
+      "name": "Dogs of War",
+      "art": "res://assets/textures/maestro/threat2.webp",
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam",
+      "text": "1 Held an diesem Ort erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_one"
+        }
+      ]
+    },
+    {
+      "id": "dogs_of_war_3",
+      "name": "Dogs of War",
+      "art": "res://assets/textures/maestro/threat3.webp",
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam",
+      "text": "1 Held an diesem Ort erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_one"
+        }
+      ]
+    },
+    {
+      "id": "dogs_of_war_4",
+      "name": "Dogs of War",
+      "art": "res://assets/textures/maestro/threat4.webp",
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam",
+      "text": "1 Held an diesem Ort erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_one"
+        }
+      ]
+    },
+    {
+      "id": "dogs_of_war_5",
+      "name": "Dogs of War",
+      "art": "res://assets/textures/maestro/threat5.webp",
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam",
+      "text": "1 Held an diesem Ort erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_one"
+        }
+      ]
+    },
+    {
+      "id": "dogs_of_war_6",
+      "name": "Dogs of War",
+      "art": "res://assets/textures/maestro/threat6.webp",
+      "henchman": true,
+      "health": 3,
+      "trigger": "bam",
+      "text": "1 Held an diesem Ort erleidet 1 Schaden.",
+      "effects": [
+        {
+          "op": "hit_one"
+        }
+      ]
+    }
+  ]
+}

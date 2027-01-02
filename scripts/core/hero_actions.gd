@@ -85,9 +85,11 @@ static func _can_clear_crisis(g: GameController, loc: LocationState, symbol: Str
 		and g.crisis_tokens.has(loc) and symbol in [Sym.ATTACK, Sym.HEROIC] and _pool_has(g, symbol)
 
 
-static func _person_cost(g: GameController, loc: LocationState, token: String) -> int:
+## Without a `slot` the cost of the one that an effect would take.
+static func _person_cost(g: GameController, loc: LocationState, token: String, slot := -1) -> int:
 	var kind := Sym.THUG if token == Sym.DOOMBOT else token
-	return g.villain.behaviour.person_cost(g, loc, token, ActionRules.person_cost(loc, kind))
+	var cost := g.villain.behaviour.person_cost(g, loc, token, ActionRules.person_cost(loc, kind))
+	return g.villain.behaviour.slot_cost(loc, slot if slot >= 0 else loc.find_token(token), cost)
 
 
 static func _can_remove(g: GameController, loc: LocationState, token: String, sym: String, slot: int = -1) -> bool:
@@ -124,7 +126,7 @@ static func _hunter_multiplier(g: GameController, loc: LocationState, kind: Stri
 
 
 static func _paid_person_cost(g: GameController, loc: LocationState, token: String, slot: int) -> int:
-	var cost := _person_cost(g, loc, loc.tokens[slot] if loc.matches(slot, token) else token)
+	var cost := _person_cost(g, loc, loc.tokens[slot] if loc.matches(slot, token) else token, slot)
 	if token == Sym.THUG and _hunter_multiplier(g, loc, "thug", slot) == 2:
 		return ceili(cost / 2.0)
 	return cost
@@ -438,7 +440,10 @@ static func _do_action(g: GameController, a: Dictionary) -> void:
 			if g.sentinels and g.sentinels.captive == h:
 				g._add_steps([g._finish_hero_turn.bind(true)])
 				return
-			if g.chaos.at(g, h.location):
+			var borrowed := int(g.turn.get("borrowed", -1))
+			if borrowed >= 0:
+				g._add_steps([_borrow_location.bind(g, g.locations[borrowed], h)])
+			elif g.chaos.at(g, h.location):
 				g._add_steps([g.chaos.encounter.bind(g, true, h), g.chaos.offer_location.bind(g, h)])
 			elif (loc.mandatory or bool(a.get("use_location", false))) and LocationEffects.available(g, loc, h):
 				g._add_steps([g._use_location.bind(loc, h)])
@@ -453,6 +458,28 @@ static func _use_location(g: GameController, loc: LocationState, h: HeroState) -
 	if not h.ko and h.location == loc.index and LocationEffects.available(g, loc, h):
 		g.log_msg("  Ortseffekt %s: %s" % [loc.name, loc.end_of_turn_text])
 		g.queue_effects(loc.end_of_turn_effects, {"hero":h, "location":h.location})
+
+
+## Whether `h` could use the end-of-turn effect of `loc` if he stood there.
+static func usable_there(g: GameController, loc: LocationState, h: HeroState) -> bool:
+	var home := h.location
+	h.location = loc.index
+	var usable := not g.chaos.at(g, loc.index) and LocationEffects.available(g, loc, h)
+	h.location = home
+	return usable
+
+
+## Remote Possession: as if he were there. He is back afterwards, unless the effect moved him.
+static func _borrow_location(g: GameController, loc: LocationState, h: HeroState) -> void:
+	if h.ko or not usable_there(g, loc, h):
+		return
+	var home := h.location
+	h.location = loc.index
+	g.log_msg("  Ortseffekt %s, als wäre %s dort: %s" % [loc.name, h.name, loc.end_of_turn_text])
+	g.queue_effects(loc.end_of_turn_effects, {"hero":h, "location":loc.index})
+	g._add_steps([func() -> void:
+		if h.location == loc.index:
+			h.location = home])
 
 
 static func move_hero(g: GameController, h: HeroState, to: int, note := "") -> void:

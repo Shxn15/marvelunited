@@ -48,7 +48,11 @@ var missions_completed := 0
 var crisis_tokens: Dictionary = {}
 var villain_interval := 3
 var villain_delay := 0
+## 1: the heroes take turns clockwise, -1: counter-clockwise (Interfering with History).
+var turn_direction := 1
 var skip_villain_move := false
+## The hero who chooses where the villain goes with the next plan, whatever its card says (Misleading).
+var misleader: HeroState = null
 var skip_next_plan := false
 var plan_luck_hero: HeroState
 ## Names of the hero specials behind the flags above, for texts in the shared rule
@@ -360,8 +364,13 @@ func henchmen_at(loc: LocationState) -> Array:
 	return [loc.threat] if loc.has_active_threat() and loc.threat.henchman else []
 
 
+## Nobody clears the active threat at `loc` now, whatever the effect.
+func threat_kept(loc: LocationState) -> bool:
+	return villain.behaviour.protects_threats(self) or (loc.has_active_threat() and villain.behaviour.keeps_threat(self, loc.threat))
+
+
 func can_hit_henchman(loc: LocationState) -> bool:
-	if riders or not loc.has_active_threat() or not loc.threat.henchman or has_threat_rule("protect_henchmen"):
+	if riders or not loc.has_active_threat() or not loc.threat.henchman or has_threat_rule("protect_henchmen") or villain.behaviour.shields_henchman(self, loc.threat):
 		return false
 	var required := loc.threat.required_mission
 	return required.is_empty() or missions.any(func(m): return m.counter == required and m.complete)

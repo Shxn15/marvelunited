@@ -2,13 +2,31 @@
 
 [MU Studio · Windows-Einrichtung und Live-Test](docs/live-test.md)
 
-Wählt zwei bis vier der 111 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Gesicht** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
+Wählt zwei bis vier der 118 Helden und spielt am selben Rechner gegen einen Schurken. Thanos tritt im Infinity-Gauntlet-Feldzug an. Die Reihenfolge eurer Auswahl bestimmt die Zugfolge. Ein **Rechtsklick auf ein Gesicht** öffnet die Kartenansicht. Bei Schurken könnt ihr auch die sechs Gefahren und das Dashboard durchsehen.
 
 [Charakterauswahl](docs/auswahl.jpg) · [Galerie](docs/galerie.jpg) · [Spieltisch](docs/tisch.jpg) · [Ort mit Gefahrenkarte](docs/ort.jpg) · [Furchtleiste](docs/furcht.jpg)
 
 Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schurke hat zwölf Masterpläne und sechs Gefahren. Die Sonderregeln des gewählten Schurken gelten ab dem Aufbau.
 
 **[TV-Modus: Handys als Controller](docs/tv-modus.md)** · Im Hauptmenü oder im Pause-Menü (Zahnrad oder Esc) den TV-Modus öffnen und den Code mit dem Handy scannen, bis zu vier Handys gleichzeitig. Antippen schaut, hochziehen tut es, gedrückt halten liest vor. Zum Bewegen und Angreifen die Taste halten und zum Ziel schieben; der Fernseher zeigt mit.
+
+## Multiverse (Season 3)
+
+| Held | Garantierte Starthandkarte | Ausrüstung |
+| --- | --- | --- |
+| Black Panther (Shuri) | – | Spear of Bashenga, Hard Light Shield |
+| Captain Carter | – | Captain Carter’s Shield |
+| Cosmic Ghost Rider | – | Hell Cycle, Hellfire Chain |
+| Ironheart | – | – |
+| Loki | – | Scepter |
+| Mighty Thor | – | Mjolnir |
+| Spider-Man 2099 (Original) | Spinnerets | – |
+
+**Loki** bestimmt mit *Misleading*, wohin der Schurke als Nächstes zieht, und gibt mit *Shapeshifting* Schaden an einen anderen Helden oder einen Schergen weiter. Hinter **Mighty Thor** (*Energy Redirection*) sind die anderen Helden an ihrem Ort geschützt. **Cosmic Ghost Rider** nutzt mit *Remote Possession* statt des Orts, an dem er steht, das Zugende eines anderen.
+
+**Emperor Doom** füllt die Stadt mit Doombots. Hat einer nirgends mehr Platz, verliert ihr. Ein Doombot mit Krisenmarker kostet 2 Angriffe. Wer Purple Man beseitigt, gewinnt sofort. **Immortus** kann keinen Schaden erleiden: Ihr gewinnt mit der dritten Mission, und er nimmt euch Missionsmarker wieder weg. *Interfering with History* dreht die Zugfolge um. **Maestro** beachtet in jedem Zug die ersten 2 Schaden nicht, solange Rick Jones nicht bei ihm ist. Rick erscheint nach zwei Missionen gegenüber; nehmt ihn mit oder schickt ihn für 1 Heldentat weiter. Besiegte Bedrohungen kommen bei Maestro unter den Stapel und kehren zurück. **Cosmic Ghost Rider, der Schurke,** gewinnt, wenn die Punishment-Leiste 20 erreicht.
+
+**Orte** im Set sind Niffleheim, Muspelheim, London, K’un-Lun, Project P.E.G.A.S.U.S., Alchemax Headquarters, TVA Headquarters und United Nations Headquarters. Niffleheim und Muspelheim wirken, wenn euer Zug dort beginnt.
 
 ## Spider-Geddon (Season 3)
 
@@ -29,7 +47,7 @@ Ihr spielt an sechs zufällig gezogenen Orten aus eurem aktiven Pool. Jeder Schu
 
 **Orte** im Set sind Great Weaver Temple, Horizon Labs, Japan, Las Vegas, Loomworld, Parker Residence, Sims Tower und Spider-Island. Die Heldentatmarker im Sims Tower liegen auf der Ortskarte und fangen Schaden ab.
 
-Unter den **Zusatzregeln** schaltet ihr **Ausrüstung** ein: Peni Parker, Scarlet Spider, Spider-Punk und Superior Spider-Man geben dafür ihre Karte mit zwei Jokern ab. Im Zug erscheint links der Knopf **Ausrüstung**. Benutzte Karten lädt 1 Aktionsmarker zu Beginn des Zugs wieder auf; leere Batterien verlassen das Spiel.
+Unter den **Zusatzregeln** schaltet ihr **Ausrüstung** ein: Peni Parker, Scarlet Spider, Spider-Punk und Superior Spider-Man geben dafür ihre Karte mit zwei Jokern ab. Im Zug erscheint links der Knopf **Ausrüstung**. Benutzte Karten lädt 1 Aktionsmarker zu Beginn des Zugs wieder auf; leere Batterien verlassen das Spiel. Die Ausrüstung aus Multiverse lädt auf verschiedene Weise auf, zum Beispiel durch zwei besiegte Handlanger. Das steht jeweils auf der Rückseite der Karte.
 
 ### Commander: allein spielen
 
@@ -41,7 +59,7 @@ Wähle in der Auswahl oben die **1**. Du führst einen Helden, dazu kommen vier 
 
 ### Super Villain: einer spielt den Schurken
 
-Schaltet unter **Zusatzregeln** die Karte **Super Villain** ein. Dann führt einer von euch den Schurken, die anderen spielen wie gewohnt die Helden. Elf Schurken können das: Anti-Venom, Doctor Doom, Magneto, Mister Sinister, Morlun, Mystique, Sabretooth, Scarlet Witch, Scarlet Witch & Quicksilver, Spot und Superior Spider-Man. Der Modus gilt in einer freien Partie, nicht online.
+Schaltet unter **Zusatzregeln** die Karte **Super Villain** ein. Dann führt einer von euch den Schurken, die anderen spielen wie gewohnt die Helden. Fünfzehn Schurken können das: Anti-Venom, Cosmic Ghost Rider, Doctor Doom, Emperor Doom, Immortus, Maestro, Magneto, Mister Sinister, Morlun, Mystique, Sabretooth, Scarlet Witch, Scarlet Witch & Quicksilver, Spot und Superior Spider-Man. Der Modus gilt in einer freien Partie, nicht online.
 
 - Vor der Partie behält der Schurke 3 von 4 **Schurkenkarten**. Die Helden verteilen ihre Aktionsmarker, bekommen je 1 **Heldenkarte** und bestimmen, wo der Schurke beginnt (wenn er keinen eigenen Startort hat).
 - Der Schurke hat Masterpläne auf der Hand: Er zieht 1, wählt 1 aus und darf dazu 1 passende Schurkenkarte spielen. Manche Schurkenkarten kommen am Ende eines Heldenzugs. Ausgespielte Karten verlassen das Spiel.

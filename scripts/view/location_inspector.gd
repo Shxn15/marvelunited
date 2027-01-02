@@ -95,7 +95,7 @@ func _occupancy(game: GameController, loc: LocationState) -> void:
 	if loc.plan_number > 0:
 		_body("Plan %d" % loc.plan_number, UI.GOLD)
 	if not loc.marked_slots.is_empty():
-		_body("Markierte Zivilisten ×%d" % loc.marked_slots.size(), UI.GOLD)
+		_body(loc.marked_text(), UI.GOLD)
 	if game.crisis_tokens.has(loc) and game.villain.protected_by_location_crises:
 		_body("Erst alle Personen entfernen. Dann 1 Krise mit Angriff oder Heldentat entfernen.", UI.GOLD)
 	var actors: Array = game.heroes_at(loc.index).filter(func(h): return not h.eliminated)

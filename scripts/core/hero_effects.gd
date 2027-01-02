@@ -75,11 +75,9 @@ const HERO_RULES := [
 	preload("res://scripts/core/heroes/spider_man_2099.gd"),
 	preload("res://scripts/core/heroes/spider_woman.gd"),
 	preload("res://scripts/core/heroes/squirrel_girl.gd"),
-	preload("res://scripts/core/heroes/star_lord.gd"),
 	preload("res://scripts/core/heroes/storm.gd"),
 	preload("res://scripts/core/heroes/vision.gd"),
 	preload("res://scripts/core/heroes/war_machine.gd"),
-	preload("res://scripts/core/heroes/wasp.gd"),
 	preload("res://scripts/core/heroes/wolverine.gd"),
 	preload("res://scripts/core/heroes/yondu.gd"),
 	preload("res://scripts/core/heroes/blink.gd"),
@@ -93,6 +91,12 @@ const HERO_RULES := [
 	preload("res://scripts/core/heroes/spider_man_noir.gd"),
 	preload("res://scripts/core/heroes/spider_punk.gd"),
 	preload("res://scripts/core/heroes/superior_spider_man_hero.gd"),
+	preload("res://scripts/core/heroes/black_panther_shuri.gd"),
+	preload("res://scripts/core/heroes/cosmic_ghost_rider_hero.gd"),
+	preload("res://scripts/core/heroes/ironheart.gd"),
+	preload("res://scripts/core/heroes/loki_hero.gd"),
+	preload("res://scripts/core/heroes/mighty_thor.gd"),
+	preload("res://scripts/core/heroes/spider_man_2099_original.gd"),
 ]
 
 
@@ -132,7 +136,7 @@ static func unavailable_reason(game: GameController, card: HeroCard, hero: HeroS
 					return "Kein anderer Held an deinem Ort."
 			"accidentally_heroic":
 				var loc: LocationState = game.locations[hero.location]
-				if not loc.has_active_threat() or loc.threat.needs(Sym.WILD) or game.villain.behaviour.protects_threats(game):
+				if not loc.has_active_threat() or loc.threat.needs(Sym.WILD) or game.threat_kept(loc):
 					return "Hier kann keine Bedrohung direkt beseitigt werden."
 			"embracing_destiny":
 				var reason: String = preload("res://scripts/core/heroes/hope_summers.gd").destiny_blocked(game, hero)

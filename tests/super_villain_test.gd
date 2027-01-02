@@ -89,7 +89,7 @@ func _content() -> void:
 			var card: Dictionary = SuperVillain.card(id)
 			assert(ResourceLoader.exists(card.art) and not str(card.text).is_empty() and not str(card.trigger).is_empty(), id)
 	var fit: Array = db.villains.keys().filter(func(id: String) -> bool: return SuperVillain.fits(db.villains[id]))
-	assert(fit.size() == 12 and not SuperVillain.fits(db.villains.ultron))
+	assert(fit.size() == 16 and not SuperVillain.fits(db.villains.ultron))
 	assert(SuperVillain.hero_deal(3) == 4 and SuperVillain.hero_deal(1) == 3 and SuperVillain.hero_share(1) == 2)
 
 

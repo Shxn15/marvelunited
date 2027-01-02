@@ -1,0 +1,190 @@
+[
+  {
+    "id": "niffleheim",
+    "name": "Niffleheim",
+    "expansion": "Multiverse",
+    "season": "Season 3",
+    "slots": 5,
+    "start": [
+      "thug",
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/niffleheim.webp",
+    "permanent_text": "Wer hier seinen Zug beginnt, muss in diesem Zug 1 Aktionssymbol unten auf den Heldenkarten ignorieren.",
+    "hero_starts": {
+      "rule": "ignore_symbol"
+    },
+    "end_of_turn": {
+      "text": "Du darfst 1 Angriffsmarker erhalten.",
+      "effects": [
+        {
+          "op": "gain_tokens",
+          "tokens": {
+            "attack": 1
+          }
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "muspelheim",
+    "name": "Muspelheim",
+    "expansion": "Multiverse",
+    "season": "Season 3",
+    "slots": 4,
+    "start": [
+      "thug",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/muspelheim.webp",
+    "permanent_text": "Wer hier seinen Zug mit 3 oder mehr Handkarten beginnt, muss den Ziehschritt auslassen.",
+    "hero_starts": {
+      "rule": "skip_draw",
+      "hand": 3
+    },
+    "end_of_turn": {
+      "text": "Du darfst 1 Heldentatmarker erhalten.",
+      "effects": [
+        {
+          "op": "gain_tokens",
+          "tokens": {
+            "heroic": 1
+          }
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "london",
+    "name": "London",
+    "expansion": "Multiverse",
+    "season": "Season 3",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/london.webp",
+    "end_of_turn": {
+      "text": "Ist mindestens 1 anderer Held hier, darfst du 1 Bewegungs-, Heldentat- oder Angriffsmarker erhalten.",
+      "effects": [
+        {
+          "op": "gain_token_choice",
+          "symbols": [
+            "move",
+            "heroic",
+            "attack"
+          ],
+          "with_hero": true
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "kun_lun",
+    "name": "K’un-Lun",
+    "expansion": "Multiverse",
+    "season": "Season 3",
+    "slots": 3,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/kun_lun.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 Karte ziehen, falls du 1 oder 2 Handkarten hast, ODER 1 Handkarte unter dein Deck legen, um 1 Joker-Marker zu erhalten.",
+      "effects": [
+        {
+          "op": "draw_or_discard"
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "project_pegasus",
+    "name": "Project P.E.G.A.S.U.S.",
+    "expansion": "Multiverse",
+    "season": "Season 3",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/project_pegasus.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 Schergen an diesen Ort versetzen und ihm 1 Schaden zufügen.",
+      "effects": [
+        {
+          "op": "fetch_henchman"
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "alchemax_headquarters",
+    "name": "Alchemax Headquarters",
+    "expansion": "Multiverse",
+    "season": "Season 3",
+    "slots": 4,
+    "start": [
+      "thug"
+    ],
+    "texture": "res://assets/textures/locations/alchemax_headquarters.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 Symbol unten auf der neuesten Heldenkarte in der Storyline mit einem Krisenmarker abdecken, um 1 Joker-Marker zu erhalten. Abgedeckte Symbole zählen nicht.",
+      "effects": [
+        {
+          "op": "cover_latest"
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "tva_headquarters",
+    "name": "TVA Headquarters",
+    "expansion": "Multiverse",
+    "season": "Season 3",
+    "slots": 4,
+    "start": [
+      "civilian",
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/tva_headquarters.webp",
+    "end_of_turn": {
+      "text": "Du darfst 2 deiner offenen Heldenkarten in der Storyline gegeneinander tauschen.",
+      "effects": [
+        {
+          "op": "swap_two_story_cards",
+          "own": true
+        }
+      ],
+      "mandatory": false
+    }
+  },
+  {
+    "id": "united_nations_headquarters",
+    "name": "United Nations Headquarters",
+    "expansion": "Multiverse",
+    "season": "Season 3",
+    "slots": 3,
+    "start": [
+      "civilian"
+    ],
+    "texture": "res://assets/textures/locations/united_nations_headquarters.webp",
+    "end_of_turn": {
+      "text": "Du darfst 1 Zivilisten von einem beliebigen Ort an einen beliebigen anderen Ort versetzen.",
+      "effects": [
+        {
+          "op": "relocate_civilian"
+        }
+      ],
+      "mandatory": false
+    }
+  }
+]

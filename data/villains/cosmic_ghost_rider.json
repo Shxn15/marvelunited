@@ -1,0 +1,378 @@
+{
+  "id": "cosmic_ghost_rider",
+  "name": "Cosmic Ghost Rider",
+  "expansion": "Multiverse",
+  "season": "Season 3",
+  "color": "#ef6a2c",
+  "dashboard": "res://assets/textures/cosmic_ghost_rider/dashboard.webp",
+  "dashboard_back": "res://assets/textures/cosmic_ghost_rider/dashboard_back.webp",
+  "back": "res://assets/textures/cosmic_ghost_rider/back.webp",
+  "hero_ids": [
+    "cosmic_ghost_rider_hero"
+  ],
+  "description": "Die Helden verlieren, wenn die Punishment-Leiste 20 erreicht.",
+  "health": {
+    "2": 5,
+    "3": 7,
+    "4": 8
+  },
+  "bam": {
+    "text": "Jeder Held an seinem Ort erleidet 1 Schaden. Dann wird an seinem Ort und beiden Nachbarorten je 1 Handlanger abgelegt. Für jeden steigt die Punishment-Leiste um 1.",
+    "effects": [
+      {
+        "op": "damage_heroes",
+        "where": "villain",
+        "amount": 1
+      },
+      {
+        "op": "villain_rule",
+        "rule": "collect"
+      }
+    ]
+  },
+  "overflow": {
+    "text": "Die Punishment-Leiste steigt um 2.",
+    "effects": [
+      {
+        "op": "advance_plot",
+        "amount": 2
+      }
+    ]
+  },
+  "plot": {
+    "name": "Punishment",
+    "text": "Bei 20 verlieren die Helden.",
+    "max": 20,
+    "track": {
+      "origin": [
+        352,
+        232
+      ],
+      "first": [
+        352,
+        289
+      ],
+      "step": [
+        65,
+        58
+      ],
+      "columns": 10
+    }
+  },
+  "super_villain_tokens": [
+    "move",
+    "heroic",
+    "attack",
+    "attack"
+  ],
+  "master_plan": [
+    {
+      "id": "cosmic_ghost_rider_1",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/1.webp",
+      "move": 0,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "civilian"
+        ],
+        "center": [
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_2",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/2.webp",
+      "move": 1,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_3",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/3.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_4",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/4.webp",
+      "move": 2,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_5",
+      "name": "Cosmic Hellfire",
+      "art": "res://assets/textures/cosmic_ghost_rider/5.webp",
+      "move": 3,
+      "bam": false,
+      "special": {
+        "text": "Jeder Held erleidet 1 Schaden, der sich nicht verhindern lässt. Dann kommt an jeden Ort 1 Handlanger.",
+        "effects": [
+          {
+            "op": "villain_rule",
+            "rule": "hellfire"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_6",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/6.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_7",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/7.webp",
+      "move": 4,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_8",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/8.webp",
+      "move": 5,
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_9",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/9.webp",
+      "movement": "most_thugs",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Handlangern",
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_10",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/10.webp",
+      "movement": "most_thugs",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Handlangern",
+      "bam": true,
+      "spawn": {
+        "left": [
+          "civilian",
+          "civilian"
+        ],
+        "right": [
+          "civilian",
+          "civilian"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_11",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/11.webp",
+      "movement": "most_thugs",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Handlangern",
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_12",
+      "name": "Cosmic Ghost Rider",
+      "art": "res://assets/textures/cosmic_ghost_rider/12.webp",
+      "movement": "most_thugs",
+      "movement_text": "Im Uhrzeigersinn zum nächsten Ort mit den meisten Handlangern",
+      "bam": true,
+      "spawn": {
+        "left": [
+          "thug",
+          "thug"
+        ],
+        "right": [
+          "thug",
+          "thug"
+        ]
+      }
+    }
+  ],
+  "threats": [
+    {
+      "id": "innocents_1",
+      "name": "Innocents to Protect",
+      "art": "res://assets/textures/cosmic_ghost_rider/threat1.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "Ist an diesem Ort kein Zivilist, kommt hier 1 Zivilist dazu.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "fill_civilian"
+        }
+      ]
+    },
+    {
+      "id": "innocents_2",
+      "name": "Innocents to Protect",
+      "art": "res://assets/textures/cosmic_ghost_rider/threat2.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "Ist an diesem Ort kein Zivilist, kommt hier 1 Zivilist dazu.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "fill_civilian"
+        }
+      ]
+    },
+    {
+      "id": "innocents_3",
+      "name": "Innocents to Protect",
+      "art": "res://assets/textures/cosmic_ghost_rider/threat3.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "Ist an diesem Ort kein Zivilist, kommt hier 1 Zivilist dazu.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "fill_civilian"
+        }
+      ]
+    },
+    {
+      "id": "sinners_1",
+      "name": "No Sinner Shortage",
+      "art": "res://assets/textures/cosmic_ghost_rider/threat4.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "Ist an diesem Ort kein Handlanger, kommt hier 1 Handlanger dazu.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "fill_thug"
+        }
+      ]
+    },
+    {
+      "id": "sinners_2",
+      "name": "No Sinner Shortage",
+      "art": "res://assets/textures/cosmic_ghost_rider/threat5.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "Ist an diesem Ort kein Handlanger, kommt hier 1 Handlanger dazu.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "fill_thug"
+        }
+      ]
+    },
+    {
+      "id": "sinners_3",
+      "name": "No Sinner Shortage",
+      "art": "res://assets/textures/cosmic_ghost_rider/threat6.webp",
+      "requirements": {
+        "heroic": 3
+      },
+      "trigger": "bam",
+      "text": "Ist an diesem Ort kein Handlanger, kommt hier 1 Handlanger dazu.",
+      "effects": [
+        {
+          "op": "villain_rule",
+          "rule": "fill_thug"
+        }
+      ]
+    }
+  ]
+}

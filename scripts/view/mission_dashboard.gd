@@ -95,6 +95,8 @@ func _build_missions(game: GameController) -> void:
 			reward = "PLAN B\nSofortiger Sieg"
 		if col == 1 and v.invulnerable:
 			reward = "Obersten Masterplan\nentfernen"
+		if col == 2 and v.missions_win:
+			reward = "Alle Missionen\nSofortiger Sieg"
 		var special := v.behaviour.reward_override(game, col + 1)
 		if not special.is_empty():
 			reward = special.replace(" steht ", " steht\n").replace(" ist ", "\nist ").replace(" Missionen", "\nMissionen")

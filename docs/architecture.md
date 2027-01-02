@@ -46,7 +46,9 @@ scripts/core/            rules engine, no rendering
   hero_effects.gd        HERO_RULES, availability checks, helpers for hero ops
   hero_shared_ops.gd     effect ops several heroes share; hero_spider_ops.gd those of the Spider-Heroes
   hero_replacement.gd    a hero leaves the match and a new one takes the place
-  equipment.gd           the additional rule "Ausrüstung": equipment cards, their use and recharging
+  equipment.gd           the additional rule "Ausrüstung": equipment cards and their use; equipment_charge.gd
+                         turns them face up again, each in its own way
+  multiverse_locations.gd  the locations of Multiverse: start of a turn, covered symbols, drawn henchmen
   heroes/<id>.gd         one file per hero with own special abilities
   effect_library.gd      registry: effect ops (with on-play flag), hero guards (damage stages)
                          and hero turn hooks

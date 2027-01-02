@@ -40,7 +40,7 @@ func _game(plans := [], main := "scarlet_spider", villain := "ultron", seed_valu
 	db.scenario = original.duplicate(true)
 	var team := HELPERS.duplicate()
 	var challenges := rules.merged({"commander":settings(db, team, plans)})
-	db.scenario.merge({"villain":villain, "heroes":[main], "challenges":challenges}, true)
+	db.scenario.merge({"villain":villain, "heroes":[main], "challenges":challenges, "location_pool":preload("res://tests/base_match.gd").pool_before_multiverse(db)}, true)
 	var g := GameController.new()
 	g.setup(db, seed_value)
 	return g

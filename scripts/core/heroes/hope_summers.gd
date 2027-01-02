@@ -46,7 +46,7 @@ static func destiny_cost(g: GameController) -> int:
 
 ## Why Embracing Destiny cannot be used now; empty when it can.
 static func destiny_blocked(g: GameController, hero: HeroState) -> String:
-	if not g.locations[hero.location].has_active_threat() or g.villain.behaviour.protects_threats(g) or g.riders:
+	if not g.locations[hero.location].has_active_threat() or g.threat_kept(g.locations[hero.location]) or g.riders:
 		return "Hier kann keine Bedrohung direkt beseitigt werden."
 	var cost := destiny_cost(g)
 	return "Du brauchst %d Handkarte(n) zum Ablegen." % cost if hero.hand.size() < cost else ""

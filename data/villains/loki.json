@@ -2,6 +2,9 @@
   "expansion": "Tales of Asgard",
   "id": "loki",
   "name": "Loki",
+  "hero_ids": [
+    "loki_hero"
+  ],
   "color": "#efb347",
   "dashboard": "res://assets/textures/loki/dashboard.webp",
   "back": "res://assets/textures/loki/back.webp",

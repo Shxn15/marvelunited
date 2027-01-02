@@ -168,9 +168,11 @@ func _sign_at(point: Vector2) -> String:
 	if not with_signs or now < 0:
 		return ""
 	var box := _grown(now)
-	if point.distance_to(box.position + Vector2(20, 22)) <= SIGN + 2.0:
+	# On the small tiles of a full board the signs reach almost to the middle, which is the face.
+	var reach := minf(SIGN + 2.0, point.distance_to(box.get_center()))
+	if point.distance_to(box.position + Vector2(20, 22)) <= reach:
 		return "star"
-	return "cards" if point.distance_to(Vector2(box.end.x - 21.0, box.position.y + 21.0)) <= SIGN + 2.0 else ""
+	return "cards" if point.distance_to(Vector2(box.end.x - 21.0, box.position.y + 21.0)) <= reach else ""
 
 
 func _has_point(point: Vector2) -> bool:

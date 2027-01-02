@@ -21,7 +21,7 @@ static func start(g: GameController) -> void:
 	while g.active_hero().eliminated:
 		if HeroReplacement.fill(g, g.active_hero()):
 			return
-		g.current_hero = (g.current_hero + 1) % g.heroes.size()
+		g.current_hero = posmod(g.current_hero + g.turn_direction, g.heroes.size())
 	var h := g.active_hero()
 	g.turn = {}
 	if g.training_mode() and h.hand.is_empty() and h.deck.is_empty():
@@ -93,12 +93,14 @@ static func draw_card(g: GameController) -> void:
 		var n := h.draw_cards(maxi(0, target - h.hand.size()))
 		g.log_msg("  %s steht wieder auf und zieht %d Karte(n)." % [h.name, n])
 	elif g.locations[h.location].has_passive("no_draw_here") or g.turn.get("skip_draw", false):
-		g.log_msg("  %s kann wegen \"%s\" keine Karte ziehen." % [h.name, g.locations[h.location].threat.name])
+		var why: Variant = g.turn.get("skip_draw")
+		g.log_msg("  %s kann wegen \"%s\" keine Karte ziehen." % [h.name, why if why is String else g.locations[h.location].threat.name])
 	else:
 		var amount := 1
 		for hook: Callable in g.effects.hooks("draw_count"):
 			amount = int(hook.call(g, h, amount))
-		if h.draw_cards(amount) == 0:
+		var found := Equipment.Charge.search(g, h)
+		if h.draw_cards(amount - int(found)) == 0 and not found:
 			g.log_msg("  Deck leer - keine Karte gezogen.")
 	if h.hand.is_empty() and g.commander != null:
 		g._lose("%s hat keine Karte zum Spielen." % h.name)
@@ -114,7 +116,7 @@ static func draw_card(g: GameController) -> void:
 	if g.forced_pick.has(h):
 		g._add_steps([g._forced_card])
 	elif h.random_next or g.gauntlet.random_cards or (g.villain.hero_crisis_play in ["random", "random_all"] and g.crisis_tokens.has(h)) \
-			or g.locations[h.location].has_passive("random_play"):
+			or g.locations[h.location].has_passive("random_play") or g.villain.behaviour.plays_at_random(g, h):
 		h.random_next = false
 		g._add_steps([g._random_card])
 	if not g.solo_mode() and not g.villain.threats_before_draw and _starts_on_threat(loc):
@@ -182,12 +184,11 @@ static func put_down(g: GameController, card: HeroCard, support := {}) -> void:
 	var prev := g.previous_hero_entry(g.storyline.size() - 1)
 	var shared := ""
 	var no_sharing := bool(g.turn.get("no_sharing", false))
-	# A start-of-turn threat may have chosen to cost one symbol of this play.
-	var ignore_one := bool(g.turn.get("ignore_symbol", false))
 	if not no_sharing and not prev.is_empty() and not prev.get("facedown", false):
 		for s in GameController.story_symbols(prev):
 			pool[s] = int(pool.get(s, 0)) + 1
 		shared = " + Symbole von \"%s\" (%s)" % [prev["card"].name, Sym.list_text(GameController.story_symbols(prev))]
+	var ignored := _ignored_symbols(g, h, entry.get("facedown", false))
 	g.turn = {"hero": h, "card": card, "entry": entry, "pool": pool, "spent": {}, "pool_spent": {}, "special_used": forfeit or not card.has_special()}
 	g.turn["no_sharing"] = no_sharing
 	g.turn["barred"] = barred_symbols(g.locations[h.location])
@@ -198,8 +199,10 @@ static func put_down(g: GameController, card: HeroCard, support := {}) -> void:
 		g._add_steps([g._trigger_threat.bind(start_tile)])
 	if g.gauntlet.finale:
 		g.gauntlet.activate(g, pool)
+	g.villain.behaviour.on_hero_card(g, h)
 	if entry.get("facedown", false):
 		g.turn.special_used = true
+		_ignore_next(g, h, pool, ignored)
 		g.log_msg("  %s spielt verdeckt.%s" % [h.name, shared])
 		g.villain.behaviour.on_storyline_flipped(g)
 		return
@@ -210,14 +213,7 @@ static func put_down(g: GameController, card: HeroCard, support := {}) -> void:
 	if card.has_special() and g.specials_blank():
 		g.turn.special_used = true
 		g.log_msg("  Der Spezialeffekt von \"%s\" gilt als leer." % card.name)
-	if g.locations[h.location].has_passive("ignore_symbol") or ignore_one:
-		var options := []
-		for sym in Sym.ALL:
-			if pool[sym] > 0:
-				options.append({"value":sym,"label":Sym.label(sym)})
-		g.ask("%s · Welches Symbol ignorierst du?" % Passives.card_name(g, "ignore_symbol", g.locations[h.location].threat.name if g.locations[h.location].threat else ""),options,func(sym):
-			pool[sym] -= 1
-			g.turn.pool_spent[sym] = int(g.turn.pool_spent.get(sym, 0)) + 1,h)
+	_ignore_next(g, h, pool, ignored)
 	g.log_msg("  %s spielt \"%s\" (%s)%s." % [h.name, card.name, Sym.list_text(card.symbols), shared])
 	for hook: Callable in g.effects.hooks("card_played"):
 		hook.call(g, h, card)
@@ -226,6 +222,35 @@ static func put_down(g: GameController, card: HeroCard, support := {}) -> void:
 		g.challenges.observe(g, "special")
 		g.log_msg("  Aktiver Spezialeffekt: " + card.special_text)
 		g.queue_effects(card.special_effects, {"hero":h,"location":h.location})
+
+
+## Who makes the hero ignore one symbol of this play, one entry each: the threat here, a threat that
+## chose so at the start of the turn, the location itself (in solo mode only known now). On a card
+## played face down only the location counts, for the symbols shared with it.
+static func _ignored_symbols(g: GameController, h: HeroState, facedown := false) -> Array:
+	var loc: LocationState = g.locations[h.location]
+	var reasons := []
+	if not facedown and (loc.has_passive("ignore_symbol") or g.turn.get("ignore_symbol", false)):
+		reasons.append(Passives.card_name(g, "ignore_symbol", loc.threat.name if loc.threat else ""))
+	var place := str(g.turn.get("ignore_symbol_here", ""))
+	if g.solo_mode() and loc.hero_starts.get("rule") == "ignore_symbol":
+		place = loc.name
+	if not place.is_empty():
+		reasons.append(place)
+	return reasons
+
+
+static func _ignore_next(g: GameController, h: HeroState, pool: Dictionary, reasons: Array) -> void:
+	if reasons.is_empty():
+		return
+	var options := []
+	for sym in Sym.ALL:
+		if pool[sym] > 0:
+			options.append({"value":sym,"label":Sym.label(sym)})
+	g.ask("%s · Welches Symbol ignorierst du?" % reasons[0], options, func(sym: String) -> void:
+		pool[sym] -= 1
+		g.turn.pool_spent[sym] = int(g.turn.pool_spent.get(sym, 0)) + 1
+		_ignore_next(g, h, pool, reasons.slice(1)), h)
 
 
 ## Actions a hero who starts the turn at `loc` cannot perform this turn.
@@ -251,7 +276,7 @@ static func finish(g: GameController, played: bool) -> void:
 	if played:
 		g.hero_cards_since_villain += 1
 	if not g.solo_mode():
-		g.current_hero = (g.current_hero + 1) % g.heroes.size()
+		g.current_hero = posmod(g.current_hero + g.turn_direction, g.heroes.size())
 	if g.training_mode() and g.training_loop_hero >= 0 and g.training_loop_hero < g.heroes.size() \
 			and not g.heroes[g.training_loop_hero].eliminated:
 		g.current_hero = g.training_loop_hero

@@ -3,6 +3,8 @@ extends RefCounted
 ## Damage to heroes: invulnerability, the heroes' guards (registered by their
 ## rule files), discards and knock-outs.
 
+## Key in HeroState.guards: the heroes this one keeps from all damage until the start of his next turn.
+const SHELTERS := "shelters"
 const VillainRules := preload("res://scripts/core/villain_rules.gd")
 
 
@@ -29,6 +31,10 @@ static func unpreventable(g: GameController, h: HeroState) -> bool:
 	return g.villain.resolving and (g.has_threat_rule("unpreventable") or g.villain.behaviour.hits_for_sure(g, h))
 
 
+static func sheltered(g: GameController, h: HeroState) -> bool:
+	return g.heroes.any(func(other: HeroState) -> bool: return h in other.guards.get(SHELTERS, []))
+
+
 ## What the threat at the hero's location adds to any damage there.
 static func extra_damage(g: GameController, h: HeroState) -> int:
 	var loc: LocationState = g.locations[h.location]
@@ -49,6 +55,9 @@ static func _apply_hero_damage(g: GameController, h: HeroState, amount: int) -> 
 		_deal_hero_damage(g, h, amount, true)
 		return
 	if h.ko or h.invulnerable or amount <= 0:
+		return
+	if sheltered(g, h):
+		g.log_msg("  %s kann keinen Schaden erleiden." % h.name)
 		return
 	if g.plan_psionic_field and h not in g.psionic_protected:
 		g.psionic_protected.append(h)
@@ -164,6 +173,7 @@ static func _knock_out(g: GameController, h: HeroState) -> void:
 	if h.ko:
 		return
 	h.ko = true
+	Equipment.Charge.knocked_out(g, h)
 	g.log_msg("  [color=#ff6666][b]%s ist K.O.![/b][/color]" % h.name)
 	MatchStats.on_knock_out(g, h)
 	if g.solo_mode():

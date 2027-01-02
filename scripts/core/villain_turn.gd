@@ -220,7 +220,7 @@ static func _end_plan(g: GameController) -> void:
 			g._add_steps([g._villain_turn_end])
 	elif not g.score.is_empty() and not _has_normal_plans(g):
 		g.finish_score("Deadpool hat genug und zieht ab")
-	elif g.villain.invulnerable and not g.prelude and not _has_normal_plans(g):
+	elif g.villain.invulnerable and not g.villain.missions_win and not g.prelude and not _has_normal_plans(g):
 		g._win("%ss letzter Masterplan ist überstanden." % g.villain.name)
 	elif g.villain.extra_plans > 0:
 		g.villain.extra_plans -= 1

@@ -2,6 +2,7 @@ class_name LocationEffects
 extends RefCounted
 
 const Geddon := preload("res://scripts/core/spider_geddon_locations.gd")
+const Multiverse := preload("res://scripts/core/multiverse_locations.gd")
 const Expansion := preload("res://scripts/core/expansion_location_effects.gd")
 ## Optionale Ortsaktionen. Der Controller wartet auf jede Entscheidung,
 ## auch auf den zweiten Marker im Central Park.
@@ -18,6 +19,7 @@ static func register_into(library: EffectLibrary) -> void:
 	preload("res://scripts/core/fantastic_locations.gd").register_into(library)
 	Expansion.register_into(library)
 	Geddon.register_into(library)
+	Multiverse.register_into(library)
 
 
 static func available(game: GameController, loc: LocationState, hero: HeroState) -> bool:
@@ -52,7 +54,7 @@ static func available(game: GameController, loc: LocationState, hero: HeroState)
 			return game._has_normal_plans()
 	if effect.get("op", "") in Expansion.OPS:
 		return Expansion.available(game, loc, hero, effect)
-	return Geddon.available(game, loc, hero, effect)
+	return Geddon.available(game, loc, hero, effect) and Multiverse.available(game, loc, hero, effect)
 
 
 static func _draw_to(game: GameController, params: Dictionary, ctx: Dictionary) -> void:
@@ -158,7 +160,7 @@ static func _crisis_targets(game: GameController) -> Array:
 				targets.append({"label":label, "value":{"entry":entry, "symbol":symbol}})
 	for loc in game.locations:
 		for slot in loc.marked_slots:
-			targets.append({"label": "%s · Zivilist %d" % [loc.name, slot + 1], "value": {"loc":loc,"slot":slot}})
+			targets.append({"label": "%s · %s %d" % [loc.name, Sym.label(loc.tokens[slot]), slot + 1], "value": {"loc":loc,"slot":slot}})
 	for target in game.crisis_tokens:
 		if target is HeroState and target.ko:
 			continue
@@ -186,7 +188,7 @@ static func _discard_for_crisis(game: GameController, _params: Dictionary, ctx: 
 				return
 			if target is Dictionary:
 				target.loc.marked_slots.erase(target.slot)
-				game.log_msg("  Krisenmarker von einem Zivilisten entfernt.")
+				game.log_msg("  Krisenmarker von einem %s entfernt." % ("Doombot" if target.loc.tokens[target.slot] == Sym.DOOMBOT else "Zivilisten"))
 				return
 			game.remove_crisis(target)
 			game.log_msg("  %s legt „%s“ unter das Deck und entfernt 1 Krise bei %s." % [hero.name, card.name, target.name])
@@ -223,20 +225,24 @@ static func _relocate_tokens(game: GameController, params: Dictionary, ctx: Dict
 	var options := []
 	for token in [Sym.CIVILIAN, Sym.THUG, Sym.DOOMBOT]:
 		if token in origin.tokens:
-			if token == Sym.CIVILIAN and not origin.marked_slots.is_empty():
-				options.append({"label":"Markierten Zivilisten verschieben","value":"marked"})
-				if origin.marked_slots.size() == origin.count(token):
+			var marks := origin.marked_slots.filter(func(slot: int) -> bool: return origin.tokens[slot] == token)
+			if not marks.is_empty():
+				if token == Sym.CIVILIAN:
+					options.append({"label":"Markierten Zivilisten verschieben","value":"marked"})
+				else:
+					options.append({"label":"Gepanzerten Doombot verschieben","value":"marked_bot","picture":token})
+				if marks.size() == origin.tokens.count(token):
 					continue
 			options.append({"label": "%s verschieben" % Sym.label(token), "value": token})
 	options.append({"label": "Fertig", "value": ""})
 	var choose_token := func(token: String):
 		if token.is_empty():
 			return
-		var marked := token == "marked"
-		var person := Sym.CIVILIAN if marked else token
+		var marked := token in ["marked", "marked_bot"]
+		var person := token if not marked else Sym.CIVILIAN if token == "marked" else Sym.DOOMBOT
 		var slot := origin.tokens.find(person)
 		if marked:
-			slot = origin.marked_slots.front()
+			slot = origin.marked_slots.filter(func(s: int) -> bool: return origin.tokens[s] == person).front()
 		else:
 			while slot >= 0 and slot in origin.marked_slots:
 				slot = origin.tokens.find(person, slot + 1)

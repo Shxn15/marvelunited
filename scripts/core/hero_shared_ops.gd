@@ -20,6 +20,13 @@ static func register_into(library: EffectLibrary) -> void:
 	library.register("treat_as_wild", _treat_as_wild, true)
 	library.register("cryokinesis", _cryokinesis)
 	library.register("swap_previous_story", _swap_previous_story)
+	library.register("give_other_token", _give_other_token)
+	library.register("give_wild_and_draw", _give_wild_and_draw)
+	library.register_blocker("give_wild_and_draw", func(g: GameController, _p: Dictionary, h: HeroState) -> String:
+		return "Kein anderer aktiver Held verfügbar." if g.other_heroes(h).is_empty() else "")
+	library.register("wings", _wings)
+	library.register("act_or_recharge", _act_or_recharge)
+	library.register_blocker("act_or_recharge", _no_act)
 
 
 static func ongoing(g: GameController, _p: Dictionary, ctx: Dictionary) -> void:
@@ -223,3 +230,113 @@ static func _random_next(g: GameController, _p: Dictionary, ctx: Dictionary) -> 
 	ctx.hero.tokens[Sym.WILD] += 1
 	ctx.hero.random_next = true
 	g.log_msg("  %s erhält 1 Joker. Nächste Karte zufällig." % ctx.hero.name)
+
+
+static func _give_other_token(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
+	var hero: HeroState = ctx.hero
+	var title := str(p.get("title", "Problem Solver"))
+	var options := []
+	for sym in Sym.ACTIONS:
+		options.append({"label":Sym.label(sym),"value":sym})
+	var choose_symbol := func(sym: String):
+		var give := func(other: HeroState):
+			other.tokens[sym] += 1
+			game.log_msg("  %s erhält einen %s-Marker." % [other.name, Sym.label(sym)])
+		game.ask(title + " · Wer erhält den Marker?", HeroEffects._other_options(game, hero), give, hero, "hero")
+	game.ask(title + " · Markertyp wählen", options, choose_symbol, hero, "option")
+
+
+## Wings, Teleportation: anywhere, with any number of heroes from here.
+static func _wings(game: GameController, p: Dictionary, ctx: Dictionary) -> void:
+	var h: HeroState = ctx.hero
+	var origin := h.location
+	var title := str(p.get("title", "Wings"))
+	var options := HeroEffects._destinations(game,h)
+	options.append({"label":"Nicht bewegen","value":origin})
+	var move := func(i: int):
+		if i == origin:
+			return
+		var others: Array = game.heroes.filter(func(other): return other != h and not other.ko and other.location == origin)
+		game.move_hero(h,i)
+		_wings_passengers(game,h,others,i,title)
+	game.ask(title + " · Ziel wählen",options,move,h,"location")
+
+
+static func _wings_passengers(game: GameController, hero: HeroState, others: Array, destination: int, title: String) -> void:
+	if others.is_empty():
+		return
+	var passenger: HeroState = others.pop_front()
+	var take := func(yes: bool):
+		if yes:
+			game.move_hero(passenger,destination)
+		_wings_passengers(game,hero,others,destination,title)
+	game.ask("%s · %s mitnehmen?" % [title, passenger.name],[{"label":"Mitnehmen","value":true},{"label":"Hier lassen","value":false}],take,hero,"option")
+
+
+## Lab Genius, Inspiring Leadership: 1 wild token for another hero, who then draws 1 card (`draw`) or
+## until he holds `up_to`.
+static func _give_wild_and_draw(g: GameController, p: Dictionary, ctx: Dictionary) -> void:
+	var give := func(other: HeroState) -> void:
+		other.tokens[Sym.WILD] += 1
+		var drawn := other.draw_cards(maxi(0, int(p.up_to) - other.hand.size()) if p.has("up_to") else int(p.draw))
+		g.log_msg("  %s erhält 1 Joker-Marker und zieht %d Karte(n)." % [other.name, drawn])
+	g.ask(str(p.title) + " · Wer erhält Joker und Karten?", HeroEffects._other_options(g, ctx.hero), give, ctx.hero, "hero")
+
+
+## Shield Throw, Scepter: the action on the card, or the equipment comes back at the end of the turn.
+static func _act_or_recharge(g: GameController, p: Dictionary, ctx: Dictionary) -> void:
+	var h: HeroState = ctx.hero
+	var attack: bool = p.act == "remote_attack"
+	var options := []
+	if not attack:
+		options.append({"label":"1 Heldentat", "value":true, "picture":Sym.HEROIC})
+	elif _has_neighbour_target(g, h):
+		options.append({"label":"1 Angriff an einem Nachbarort", "value":true, "picture":Sym.ATTACK})
+	for card: EquipmentCard in Equipment.used(h, p.use):
+		options.append({"label":"%s am Zugende aufladen" % card.name, "value":false, "art":card.art})
+	var choose := func(act: bool) -> void:
+		if not act:
+			Equipment.charge_later(g, p.use)
+		elif attack:
+			HeroEffects._remote_attack(g, {"amount":1, "title":p.title}, ctx)
+		else:
+			HeroEffects._bonus_actions(g, {"tokens":{Sym.HEROIC:1}}, ctx)
+	g.ask("%s · Aktion oder Ausrüstung?" % p.title, options, choose, h, "option")
+
+
+static func _has_neighbour_target(g: GameController, h: HeroState) -> bool:
+	return HeroEffects.can_redirect_attack(g, h) or g.neighbors(h.location).any(func(i: int) -> bool: return not HeroEffects._targets(g, i, 1).is_empty())
+
+
+static func _no_act(g: GameController, p: Dictionary, h: HeroState) -> String:
+	if p.act == "remote_attack" and not _has_neighbour_target(g, h) and Equipment.used(h, p.use).is_empty():
+		return "An keinem Nachbarort gibt es ein angreifbares Ziel."
+	return ""
+
+
+## 1 attack each at different targets; every thug is a target of its own.
+static func throw_at(g: GameController, h: HeroState, left: int, hit: Array, title: String) -> void:
+	if left <= 0 or g.game_over:
+		return
+	var options := HeroEffects._targets(g, h.location, 1)
+	if g.six:
+		options.append_array(g.six.special_options(g, h, Sym.ATTACK))
+	if g.gauntlet.can_spend_special(g, h, Sym.ATTACK):
+		options.append({"label":"Power-up laden · Spezialangriff", "value":"power_up"})
+	options = options.filter(func(o: Dictionary) -> bool: return o.value == "thug" or o.value not in hit)
+	if options.is_empty():
+		return
+	if not hit.is_empty():
+		options.append({"label":"Fertig", "value":""})
+	var throw := func(kind: String) -> void:
+		if kind.is_empty():
+			return
+		if kind.begins_with("weak/"):
+			g.six.contribute(g, kind.get_slice("/", 1), Sym.ATTACK)
+		elif kind == "power_up":
+			g.gauntlet.contribute(g, Sym.ATTACK)
+		else:
+			HeroEffects._hit(g, h.location, kind, 1)
+		g._add_steps([throw_at.bind(g, h, left - 1, hit + [kind], title)])
+	g.ask(title + (" · Noch %d verschiedene Ziele" % left if left > 1 else " · Letztes Ziel"),
+		options, throw, h, "option", ChoiceSpots.special_attack(1))

@@ -4,7 +4,7 @@ extends RefCounted
 ## from the file itself where there is one, in a build out of the imported texture.
 
 const HUD := ["move_sticker", "attack_sticker", "heroic_sticker", "wild_sticker", "special_sticker", "life", "masterplan", "lock", "check"]
-const TOKENS := ["civilian", "thug", "doombot", "threat", "crisis", "bam", "journalist", "senator_kelly", "cerebro", "dna", "hunted", "bomb", "spider_bot",
+const TOKENS := ["civilian", "thug", "doombot", "threat", "crisis", "bam", "journalist", "senator_kelly", "cerebro", "dna", "hunted", "bomb", "spider_bot", "random_card", "rick_jones",
 	"spot_a", "spot_b", "spot_c", "spot_d", "spot_e", "spot_f"]
 ## Pictures of the empty table of the menus and of a projector on it, in blue and in red.
 const STAGES := {"stage-blue": "res://assets/gui/phone/stage_blue.webp", "stage-red": "res://assets/gui/phone/stage_red.webp",
@@ -45,7 +45,7 @@ func _init() -> void:
 	for name: String in HUD:
 		_add(name, HudSkin.BASE + name + ".png", Rect2(), Vector2i(192, 192), Pack.LOSSLESS)
 	for name: String in TOKENS:
-		_add(name, "res://assets/textures/tokens/%s.svg" % name, Rect2(), Vector2i(192, 192), Pack.LOSSLESS)
+		_add(name, PlaceTokens.path(name), Rect2(), Vector2i(192, 192), Pack.LOSSLESS)
 	for name: String in STAGES:
 		_add(name, STAGES[name], Rect2(), Vector2i(1688, 780), Pack.FINE)
 	_add("icon", _icon, Rect2(), Vector2i(180, 180), Pack.LOSSLESS)

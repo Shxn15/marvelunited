@@ -19,6 +19,9 @@ var spider_bots := 0
 var shelter := 0
 ## A rule that holds here all the time, beside the end-of-turn effect.
 var permanent_text := ""
+## What it does to a hero who starts the turn here: {"rule":"ignore_symbol"} or
+## {"rule":"skip_draw", "hand": from this many cards on} (multiverse_locations.gd).
+var hero_starts: Dictionary = {}
 var marked_slots: Array[int] = []
 var blocked_slots := 0
 var end_blocked := false
@@ -48,6 +51,7 @@ static func from_dict(d: Dictionary, p_index: int) -> LocationState:
 	l.end_of_turn_effects = eot.get("effects", []).duplicate(true)
 	l.shelter = int(d.get("shelter", 0))
 	l.permanent_text = str(d.get("permanent_text", ""))
+	l.hero_starts = d.get("hero_starts", {}).duplicate()
 	l.texture = str(d.get("texture", ""))
 	l.model = str(d.get("model", ""))
 	return l
@@ -65,8 +69,23 @@ func matches(slot: int, token: String) -> bool:
 func find_token(token: String) -> int:
 	var slot := tokens.find(token)
 	if slot < 0 and token == Sym.THUG:
-		return tokens.find(Sym.DOOMBOT)
+		slot = tokens.find(Sym.DOOMBOT)
+		# One without a crisis token is the easier one.
+		for i in tokens.size():
+			if tokens[i] == Sym.DOOMBOT and i not in marked_slots:
+				return i
 	return slot
+
+
+## The people under a crisis token, as the windows name them.
+func marked_text() -> String:
+	var bots := marked_slots.filter(func(slot: int) -> bool: return matches(slot, Sym.DOOMBOT)).size()
+	var parts := []
+	if bots < marked_slots.size():
+		parts.append("Markierte Zivilisten ×%d" % (marked_slots.size() - bots))
+	if bots > 0:
+		parts.append("Gepanzerte Doombots ×%d" % bots)
+	return " · ".join(parts)
 
 
 func free_slots() -> int:

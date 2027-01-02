@@ -44,6 +44,8 @@ func show_foe(actor: Dictionary, team: int) -> void:
 	var icon := LIFE
 	if actor.has("members"):
 		life = "%d × %d" % [actor.members.size(), team]
+	elif actor.get("missions_win", false):
+		pass
 	elif actor.get("invulnerable", false) or not actor.has("health"):
 		life = str(8 + team)
 		icon = PLANS

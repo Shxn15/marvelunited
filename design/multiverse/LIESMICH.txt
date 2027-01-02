@@ -1,0 +1,1 @@
+rick_jones_token.png   Vorlage des Rick-Jones-Markers; das Spiel nutzt assets/textures/tokens/rick_jones.webp

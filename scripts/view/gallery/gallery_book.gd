@@ -159,7 +159,7 @@ static func facts(actor: Dictionary, hero: bool) -> String:
 ## What an opponent has to lose against two, three and four heroes; who cannot be hurt runs out of
 ## plans instead (`by_plans`). "" where it is about something else.
 static func lives(actor: Dictionary) -> String:
-	if actor.get("mode") == "survival":
+	if actor.get("mode") == "survival" or actor.get("missions_win", false):
 		return ""
 	if actor.get("mode") == "prelude":
 		return "%d × 2 · 3 · 3" % actor.riders.size()

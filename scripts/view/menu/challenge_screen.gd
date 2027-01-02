@@ -10,7 +10,7 @@ const MODULES := [
 	["endangered_locations", "GEFÄHRDETE ORTE", "RISE OF THE BLACK PANTHER", "Jeder Held wählt zu Beginn einen eigenen Ort. Bei einem Überlauf dort erleidet der zugehörige Held 1 Schaden, egal wo er gerade steht. Gleiche Nummern verbinden Held und Ort.", ["risk1", "risk2", "risk3", "risk4"]],
 	["secret_identity", "GEHEIMIDENTITÄT", "ENTER THE SPIDER-VERSE", "Ein Journalist sieht deine Aktion? Du erhältst 1 Foto pro Zug, außer bei Bewegung. Mit einer Heldentat versetzt du ihn an einen Nachbarort. Bei 3 Fotos erleidest du 1 Schaden und spielst die nächste Karte verdeckt.", ["journalist", "exposure"]],
 	["deadpool_chaos", "DEADPOOL-CHAOS", "DEADPOOL", "Endet dein Zug bei Deadpool, zieht ihr vor dem Ortseffekt eine Chaoskarte. Beim Schurken gilt das nach der Bewegung und dem Ankunftseffekt. Erst zieht Deadpool weiter, dann wirkt die Karte.", []],
-	["equipment", "AUSRÜSTUNG", "SPIDER-GEDDON", "Peni Parker, Scarlet Spider, Spider-Punk und Superior Spider-Man tauschen ihre Karte mit 2 Jokern gegen Ausrüstung. Benutzte Karten liegen verdeckt, 1 Aktionsmarker lädt sie auf.", ["equipment"]],
+	["equipment", "AUSRÜSTUNG", "SPIDER-GEDDON · MULTIVERSE", "Helden mit Ausrüstung tauschen ihre Karte mit 2 Jokern dagegen ein. Benutzte Karten liegen verdeckt, bis sie wieder aufgeladen sind.", ["equipment"]],
 	["solo", "S.H.I.E.L.D. SOLO", "OFFIZIELLER SOLOMODUS", "Ein Spieler führt drei Helden: ein gemeinsames Deck, fünf Karten Starthand, jede Runde die Karte eines beliebigen Helden. Wird ein Held K.O., ist die Partie verloren.", ["crisis"]]
 ]
 var _hunters: Array[Button] = []

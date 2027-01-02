@@ -1,0 +1,167 @@
+{
+  "id": "ironheart",
+  "name": "Ironheart",
+  "color": "#d8447a",
+  "model": "",
+  "texture": "",
+  "description": "Ironheart",
+  "aliases": [
+    "Riri Williams"
+  ],
+  "teams": [
+    "Avengers",
+    "Champions"
+  ],
+  "mutant": false,
+  "expansion": "Multiverse",
+  "season": "Season 3",
+  "deck": [
+    {
+      "id": "ironheart_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/01.webp"
+    },
+    {
+      "id": "ironheart_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/02.webp"
+    },
+    {
+      "id": "ironheart_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/03.webp"
+    },
+    {
+      "id": "ironheart_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/04.webp"
+    },
+    {
+      "id": "ironheart_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/05.webp"
+    },
+    {
+      "id": "ironheart_06",
+      "name": "Angriff + Angriff",
+      "symbols": [
+        "attack",
+        "attack"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/06.webp"
+    },
+    {
+      "id": "ironheart_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/07.webp"
+    },
+    {
+      "id": "ironheart_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/08.webp"
+    },
+    {
+      "id": "ironheart_09",
+      "name": "N.A.T.A.L.I.E.",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/09.webp",
+      "special": {
+        "text": "Verteile 1 Bewegungs- und 1 Angriffsmarker aus dem Vorrat auf einen oder mehrere Helden.",
+        "effects": [
+          {
+            "op": "gain_tokens",
+            "step": "1/2 · ",
+            "target": "choose_hero",
+            "tokens": {
+              "move": 1
+            }
+          },
+          {
+            "op": "gain_tokens",
+            "step": "2/2 · ",
+            "target": "choose_hero",
+            "tokens": {
+              "attack": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ironheart_10",
+      "name": "Tech Genius",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/10.webp",
+      "special": {
+        "text": "In diesem Zug darfst du Heldentat-Symbole als Joker behandeln ODER du erhältst 1 Heldentatmarker.",
+        "effects": [
+          {
+            "op": "tech_genius"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ironheart_11",
+      "name": "Tech Genius",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/11.webp",
+      "special": {
+        "text": "In diesem Zug darfst du Heldentat-Symbole als Joker behandeln ODER du erhältst 1 Heldentatmarker.",
+        "effects": [
+          {
+            "op": "tech_genius"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ironheart_12",
+      "name": "Maximum Firepower",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/ironheart/cards/12.webp",
+      "special": {
+        "text": "Du darfst 1 Aktionsmarker ablegen, um zwei Angriffe gegen ein einzelnes Ziel an deinem Ort oder einem Nachbarort auszuführen.",
+        "effects": [
+          {
+            "op": "maximum_firepower",
+            "amount": 2
+          }
+        ]
+      }
+    }
+  ]
+}

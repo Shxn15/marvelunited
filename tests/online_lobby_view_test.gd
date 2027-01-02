@@ -116,7 +116,7 @@ func _check_list() -> void:
 	assert(tray._tiles.size() == selection._db.heroes.size() and not lobby.go.visible and lobby.plates[0].size == PlacePlate.SMALL)
 	tray.search.text = "spider"
 	tray.search.text_changed.emit("spider")
-	assert(tray._tiles.size() in range(2, 12) and tray._tiles.has("spider_man") and not tray._tiles.has("storm"))
+	assert(tray._tiles.size() in range(2, 16) and tray._tiles.has("spider_man") and not tray._tiles.has("storm"))
 	tray.search.text = "xyz"
 	tray.search.text_changed.emit("xyz")
 	assert(tray._tiles.is_empty() and tray._nothing.visible)

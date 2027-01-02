@@ -55,7 +55,7 @@ func _check_rule() -> void:
 	menu.set_challenges({"super_villain":true})
 	# Only somebody a player can lead stays an opponent.
 	assert(menu.villain_led() and SuperVillain.fits(menu._db.villains[menu._villain]) and menu.launch_words() == "WEITER")
-	assert(menu.standing("villain").size() == 11 and RulesBoard.active(menu.challenges()) == 1)
+	assert(menu.standing("villain").size() == 15 and RulesBoard.active(menu.challenges()) == 1)
 	menu._choose_villain("magneto")
 	menu._choose_villain("ultron")
 	menu._refresh()

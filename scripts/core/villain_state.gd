@@ -19,6 +19,8 @@ var overflow_only := ""
 var full_board_loss := false
 ## Cannot take damage; the heroes win by surviving the last normal master plan.
 var invulnerable := false
+## With `invulnerable`: the heroes win with their third mission instead, not with the last plan.
+var missions_win := false
 ## BAM! threats resolve clockwise from the first location instead of the villain's.
 var bam_threats_from_board_start := false
 ## Append the dashboard description to the HUD summary and tooltips.
@@ -103,6 +105,7 @@ static func from_dict(d: Dictionary, hero_count: int) -> VillainState:
 	v.overflow_per_token = str(overflow.get("per_token", ""))
 	v.overflow_only = str(overflow.get("only", ""))
 	v.invulnerable = d.get("invulnerable", false)
+	v.missions_win = d.get("missions_win", false)
 	v.show_description = d.get("show_description", true)
 	v.threats_before_draw = d.get("threats_before_draw", false)
 	v.hero_crisis_play = str(d.get("hero_crisis_play", ""))

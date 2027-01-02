@@ -13,35 +13,7 @@ static func register_into(library: EffectLibrary) -> void:
 
 
 static func _daggers(g: GameController, p: Dictionary, ctx: Dictionary) -> void:
-	_throw(g, ctx.hero, int(p.targets), [])
-
-
-## 1 attack each at different targets; every thug is a target of its own.
-static func _throw(g: GameController, h: HeroState, left: int, hit: Array) -> void:
-	if left <= 0 or g.game_over:
-		return
-	var options := HeroEffects._targets(g, h.location, 1)
-	if g.six:
-		options.append_array(g.six.special_options(g, h, Sym.ATTACK))
-	if g.gauntlet.can_spend_special(g, h, Sym.ATTACK):
-		options.append({"label":"Power-up laden · Spezialangriff", "value":"power_up"})
-	options = options.filter(func(o: Dictionary) -> bool: return o.value == "thug" or o.value not in hit)
-	if options.is_empty():
-		return
-	if not hit.is_empty():
-		options.append({"label":"Fertig", "value":""})
-	var throw := func(kind: String) -> void:
-		if kind.is_empty():
-			return
-		if kind.begins_with("weak/"):
-			g.six.contribute(g, kind.get_slice("/", 1), Sym.ATTACK)
-		elif kind == "power_up":
-			g.gauntlet.contribute(g, Sym.ATTACK)
-		else:
-			HeroEffects._hit(g, h.location, kind, 1)
-		g._add_steps([_throw.bind(g, h, left - 1, hit + [kind])])
-	g.ask("Lightforce Daggers · Noch %d verschiedene Ziele" % left if left > 1 else "Lightforce Daggers · Letztes Ziel",
-		options, throw, h, "option", ChoiceSpots.special_attack(1))
+	HeroEffects.SharedOps.throw_at(g, ctx.hero, int(p.targets), [], "Lightforce Daggers")
 
 
 ## Before the draw step of her turn, while the card lies face up.

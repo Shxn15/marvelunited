@@ -142,6 +142,8 @@ static func health_text(actor: Dictionary, team_size: int) -> String:
 		return "ÜBERLEBEN  /  %d HELDEN" % team_size
 	if actor.has("members"):
 		return "%d GEGNER  /  JE %d LP" % [actor.members.size(), team_size]
+	if actor.get("missions_win", false):
+		return "SIEG DURCH 3 MISSIONEN"
 	if actor.get("invulnerable", false):
 		return "%d MASTERPLÄNE" % (8 + team_size)
 	return "%d LP  /  %d HELDEN" % [actor.health[str(team_size)], team_size]

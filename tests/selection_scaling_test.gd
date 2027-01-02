@@ -78,7 +78,7 @@ func run() -> void:
 	persisted.settings_path = selection._catalog.settings_path
 	persisted.load_favorites()
 	assert(persisted.is_favorite("hero","iron_man"))
-	assert(persisted.sorted_ids(db.heroes,"hero","","Wakanda","",false,0) == ["black_panther","okoye","shuri"])
+	assert(persisted.sorted_ids(db.heroes,"hero","","Wakanda","",false,0) == ["black_panther","black_panther_shuri","okoye","shuri"])
 	assert(persisted.sorted_ids(db.heroes,"hero","","","Grundspiel",false,0).size() == 7)
 	selection._set_hero_visible(false,"iron_man")
 	assert(not selection.list_of("hero").has("iron_man") and selection.everybody().has("iron_man"))

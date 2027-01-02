@@ -1,6 +1,5 @@
 extends RefCounted
 ## Markers travel with their tile or pawn, even after the ring changes.
-const DIR := "res://assets/textures/tokens/"
 
 
 static func _marker(on: Node3D, key: String, at: Vector3, size: float, art: String, amount := "") -> void:
@@ -24,7 +23,7 @@ static func _marker(on: Node3D, key: String, at: Vector3, size: float, art: Stri
 
 ## `art`: the name of a token, or the path of another picture.
 static func _art(art: String) -> Texture2D:
-	return load(art if art.begins_with("res://") else DIR + art + ".svg")
+	return PlaceTokens.art(art)
 
 
 static func sync(g: GameController, tiles: Array, pawns: Array) -> void:

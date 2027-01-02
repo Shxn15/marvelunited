@@ -238,7 +238,7 @@ static func _play(g: GameController, what: String) -> void:
 				{"label": "Jeder Held hier erleidet 1 Schaden", "value": true}], _prevent.bind(g, here.index, present), null,
 				"option", {"prevent_spawn": {"location": here.index, "token": Sym.THUG, "heroes": present}})
 		"hero_banner":
-			g.current_hero = (g.current_hero + 1) % g.heroes.size()
+			g.current_hero = posmod(g.current_hero + g.turn_direction, g.heroes.size())
 			g._start_hero_turn()
 		"villain_banner":
 			g.turn_started.emit(g.villain.id, g.villain.name)

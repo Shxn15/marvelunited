@@ -139,6 +139,16 @@ static func _time_master(g: GameController, card: MasterPlanCard) -> void:
 	choose_place(g, targets, "%s · Ort mit den meisten Helden wählen" % v.name, enter, _comes_here(g))
 
 
+static func _misled(g: GameController) -> void:
+	var v: VillainState = g.villain
+	var hero := g.misleader
+	g.misleader = null
+	var go := func(index: int) -> void:
+		g._arrive(index, posmod(index - v.location, g.locations.size()), 1, "%s führt %s in die Irre." % [hero.name, v.name])
+	var options := g.locations.map(func(l: LocationState) -> Dictionary: return {"label":l.name, "value":l.index, "location":l.index})
+	g.ask("%s · Wohin geht %s?" % [hero.name, v.name], options, go, hero, "location", _comes_here(g))
+
+
 static func move(g: GameController, card: MasterPlanCard) -> void:
 	var v: VillainState = g.villain
 	var start := v.location
@@ -146,6 +156,9 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 	var direction := card.direction
 	var n: int = g.locations.size()
 	v.steps_moved = 0
+	if g.misleader != null and v.in_play and not g.skip_villain_move:
+		_misled(g)
+		return
 	if card.movement == "time":
 		_time_master(g, card)
 		return
@@ -225,6 +238,16 @@ static func move(g: GameController, card: MasterPlanCard) -> void:
 						choose_place(g, choices, "Overthrow · Gleich weit entfernte Orte", func(index: int):
 							g._arrive(index, distance, 1 if index == choices[0] else -1, card.movement_text), _comes_here(g))
 						return
+		"most_thugs":
+			var crowd := 0
+			for loc: LocationState in g.locations:
+				crowd = maxi(crowd, loc.count(Sym.THUG))
+			distance = next_location(g, start, func(loc: LocationState) -> bool: return loc.count(Sym.THUG) == crowd, direction)
+		"fewest_cards":
+			var standing := g.heroes.filter(func(h: HeroState) -> bool: return not h.ko and not h.eliminated and not g.protected_from_plan(h))
+			var least: int = standing.map(func(h: HeroState) -> int: return h.hand.size()).min() if not standing.is_empty() else -1
+			distance = next_location(g, start, func(loc: LocationState) -> bool:
+				return present(g, loc.index).any(func(h: HeroState) -> bool: return h.hand.size() == least), direction)
 		"threat":
 			distance = next_location(g, start, func(loc): return loc.has_active_threat())
 		"illusion":

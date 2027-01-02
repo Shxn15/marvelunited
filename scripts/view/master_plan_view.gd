@@ -194,7 +194,7 @@ func _bottom() -> float:
 func _arrow() -> PackedVector2Array:
 	# The arrow moves up on the BAM! layout. Follow its silhouette down
 	# around the number, leaving the neighbouring burst outside the halo.
-	if card.movement in ["charge","empty","illusion","most_civilians","most_cards","plan"]:
+	if card.movement in ["charge","empty","illusion","most_civilians","most_cards","plan","most_thugs","fewest_cards"]:
 		var x := 98 if card.direction == 1 else 94
 		return PackedVector2Array([Vector2(x,42), Vector2(x+72,42),Vector2(x+72,122),Vector2(x,122)])
 	var mid := Vector2(134,85 if card.bam else 112)

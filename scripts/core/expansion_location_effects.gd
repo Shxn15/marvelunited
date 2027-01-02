@@ -31,7 +31,7 @@ static func _threats(game: GameController, needs_token := false) -> Array:
 		return [] if needs_token else _henchmen(game)
 	var result := []
 	for loc in game.locations:
-		if not loc.has_active_threat() or (needs_token and loc.threat.henchman):
+		if not loc.has_active_threat() or game.threat_kept(loc) or (needs_token and loc.threat.henchman):
 			continue
 		if needs_token and not Sym.ACTIONS.any(func(s): return loc.threat.needs(s)):
 			continue
@@ -39,11 +39,12 @@ static func _threats(game: GameController, needs_token := false) -> Array:
 	return result
 
 
-static func _story_options(game: GameController, except := -1) -> Array:
+## `owner`: only the cards of this hero.
+static func _story_options(game: GameController, except := -1, owner: HeroState = null) -> Array:
 	var result := []
 	for i in game.storyline.size():
 		var entry: Dictionary = game.storyline[i]
-		if i != except and entry.type == "hero" and not entry.get("facedown", false):
+		if i != except and entry.type == "hero" and not entry.get("facedown", false) and (owner == null or entry.hero == owner):
 			result.append({"label": "#%d · %s · %s" % [i + 1, entry.hero.name, entry.card.name], "value": i, "details": entry.card.describe(), "card": entry.card})
 	return result
 
@@ -89,7 +90,9 @@ static func available(game: GameController, loc: LocationState, hero: HeroState,
 		"move_thanos":
 			return game.villain.id == str(effect.get("villain", "")) and game.villain.location != loc.index
 		"swap_two_story_cards":
-			return _story_options(game).size() >= 2
+			return _story_options(game, -1, hero if effect.get("own", false) else null).size() >= 2
+		"gain_token_choice":
+			return not effect.get("with_hero", false) or not _other_heroes(game, hero, true).is_empty()
 		"strike_anywhere":
 			return not _strike_targets(game).is_empty()
 		"nearby_other_draw":
@@ -130,6 +133,8 @@ static func _henchmen(game: GameController) -> Array:
 	var result := []
 	for loc in game.locations:
 		for t: ThreatCard in game.henchmen_at(loc):
+			if game.villain.behaviour.keeps_threat(game, t):
+				continue
 			result.append({"label":loc.name + " · " + t.name, "value":t if game.riders else loc.index, "location":loc.index,
 				"target": "rider/" + t.id if game.riders else ChoiceSpots.THREAT})
 	return result
@@ -485,11 +490,12 @@ static func execute(game: GameController, p: Dictionary, ctx: Dictionary, op: St
 				game.log_msg("  %s zieht 1 Karte." % other.name)
 			game.ask("Welcher Held zieht 1 Karte?", _nearby_drawers(game, hero, here), draw, hero, "hero")
 		"swap_two_story_cards":
+			var owner: HeroState = hero if p.get("own", false) else null
 			var first := func(i: int):
 				var second := func(j: int):
 					var old: Dictionary = game.storyline[i]
 					game.storyline[i] = game.storyline[j]
 					game.storyline[j] = old
 					game.log_msg("  Zwei Heldenkarten in der Storyline wurden vertauscht.")
-				game.ask("Zweite Heldenkarte wählen", _story_options(game, i), second, hero, "storyline")
-			game.ask("Erste Heldenkarte wählen", _story_options(game), first, hero, "storyline")
+				game.ask("Zweite Heldenkarte wählen", _story_options(game, i, owner), second, hero, "storyline")
+			game.ask("Erste Heldenkarte wählen", _story_options(game, -1, owner), first, hero, "storyline")

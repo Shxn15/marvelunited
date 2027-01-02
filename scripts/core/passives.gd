@@ -42,6 +42,7 @@ const RULES := {
 	"necroswords": "Merkmal für Helas Überlauf (villains/hela.gd).",
 	"no_attack_actions": "Wer hier den Zug beginnt, kann keine Angriffsaktionen ausführen (hero_turn, hero_actions).",
 	"no_draw_here": "Wer hier den Zug beginnt, zieht keine Karte (hero_turn).",
+	"no_last_mission_token": "Der letzte Marker einer Mission kann nicht gelegt werden (mission_rules).",
 	"no_heroic_actions": "Wer hier den Zug beginnt, kann keine Heldentat-Aktionen ausführen (hero_turn, hero_actions).",
 	"no_move_actions": "Wer hier den Zug beginnt, kann keine Bewegungsaktionen ausführen (hero_turn, hero_actions).",
 	"no_sharing": "Symbole der vorigen Karte werden nicht geteilt (hero_turn).",

@@ -89,7 +89,7 @@ func _check_book(db: ContentDB) -> void:
 					assert(not str(words.head).is_empty() and not str(words.text).strip_edges().is_empty(), id + " " + page)
 			assert(not GalleryBook.facts(actor, hero).is_empty(), id)
 			if not hero:
-				assert(not GalleryBook.lives(actor).is_empty() or actor.get("mode") == "survival", id)
+				assert(not GalleryBook.lives(actor).is_empty() or actor.get("mode") == "survival" or actor.get("missions_win", false), id)
 	var iron: Dictionary = db.heroes.iron_man
 	assert(GalleryBook.pages(iron, true) == ["cards", "biography", "strategy"] and GalleryBook.things(iron, "cards", 2).size() == 12)
 	assert(GalleryBook.things(iron, "strategy", 2).map(func(thing: Dictionary) -> String: return thing.key) == ["card1", "card5", "card7"], "the special ones, as among his cards")

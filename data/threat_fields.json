@@ -244,5 +244,16 @@
 	"spot/threat3.webp": [[172, 803], [495, 803], [820, 803]],
 	"spot/threat4.webp": [[172, 803], [495, 803], [820, 803]],
 	"spot/threat5.webp": [[172, 803], [495, 803], [820, 803]],
-	"spot/threat6.webp": [[172, 803], [495, 803], [820, 803]]
+	"spot/threat6.webp": [[172, 803], [495, 803], [820, 803]],
+	"emperor_doom/threat1.webp": [[172, 803], [495, 803], [820, 803]],
+	"emperor_doom/threat2.webp": [[172, 803], [495, 803], [820, 803]],
+	"emperor_doom/threat4.webp": [[172, 803], [495, 803], [820, 803]],
+	"emperor_doom/threat5.webp": [[172, 803], [495, 803], [820, 803]],
+	"immortus/threat1.webp": [[169, 797], [382, 797], [597, 797], [812, 797]],
+	"cosmic_ghost_rider/threat1.webp": [[172, 803], [495, 803], [820, 803]],
+	"cosmic_ghost_rider/threat2.webp": [[172, 803], [495, 803], [820, 803]],
+	"cosmic_ghost_rider/threat3.webp": [[172, 803], [495, 803], [820, 803]],
+	"cosmic_ghost_rider/threat4.webp": [[172, 803], [495, 803], [820, 803]],
+	"cosmic_ghost_rider/threat5.webp": [[172, 803], [495, 803], [820, 803]],
+	"cosmic_ghost_rider/threat6.webp": [[172, 803], [495, 803], [820, 803]]
 }

@@ -36,7 +36,9 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
      „Starting Hand“ auf der Rückseite (liegen nach dem Mischen oben). `bottom_of_deck: true` legt die
      Karte nach unten, `must_play: true` heißt: Sie muss als Nächstes gespielt werden.
    - `equipment` (Zusatzregel „Ausrüstung“, `scripts/core/equipment.gd`): je Karte `id`, `name`, `use`, `text`,
-     `back_text`, `recharge` (`"token"` oder leer), `art` und `back`. `spider_man: true` zählt für Karten, die
+     `back_text`, `recharge`, `art` und `back`. `recharge` ist leer oder eine Art aus
+     `scripts/core/equipment_charge.gd`: `"token"` (mit `pay`: `tokens`, `kinds`, `cards`), `"ko"`, `"two_thugs"`,
+     `"plain_card"`. `spider_man: true` zählt für Karten, die
      einen anderen Spider-Man suchen (`hero_replacement.gd`).
 3. **Fähigkeiten:** Erst vorhandene Operationen nutzen (siehe README, „Effekte“, und
    `hero_effects.gd`). Eine Operation, die nur dieser Held hat, kommt in
@@ -103,6 +105,8 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
      `own_missions()` zeigt eigene Missionen des Schurken über dem Dashboard. `super_villain_tokens` (Liste der
      Aktionsmarker für die Helden) gibt den Schurken für den Modus Super Villain frei. `first_card` legt einen
      Masterplan nach dem Mischen nach oben, `opposite_locations` legt zwei Orte gegenüber.
+   - **Sieg nur durch Missionen:** `invulnerable` zusammen mit `missions_win` (`immortus.json`). `turn_direction`
+     in `GameState` dreht die Zugfolge um.
 4. `effect_coverage_test` spielt jeden Masterplan und jede Bedrohung einmal; eine eigene
    Regel bekommt einen gezielten Test (Vorbild: `tests/villains_test.gd`).
 
@@ -110,7 +114,8 @@ python3 tools/check_card_symbols.py           # Symbole auf den Karten-Scans (Pi
 
 `data/locations/<datei>.json` (eine Datei darf viele Orte enthalten): `id`, `name`,
 `expansion`, `slots` (1–6), `start` (Marker), `texture`, `end_of_turn` mit `text` und
-`effects`, optional `permanent_text` für eine Regel, die dort immer gilt. Neue Orte sind sofort im Ortspool der Auswahl.
+`effects`, optional `permanent_text` für eine Regel, die dort immer gilt, und `hero_starts` (`rule` und ihre Werte, siehe
+`multiverse_locations.gd`) für eine Regel am Zugbeginn. Neue Orte sind sofort im Ortspool der Auswahl.
 
 ## Karte (3D-Spielbrett)
 

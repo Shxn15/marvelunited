@@ -98,7 +98,7 @@ static func _read(section: Section, text: String) -> void:
 	var entry := Entry.new()
 	var actor := section.actor if section.kind == "hero" else ""
 	# What an action has paid says nothing the action itself does not say.
-	if _match("^\\d+ × (Bewegung|Angriff|Heldentat)( \\(Joker\\))*$", text) != null:
+	if _match("^(\\d+ × )?(Bewegung|Angriff|Heldentat)( \\(Joker\\))*:?$", text) != null:
 		return
 	var last: Entry = section.entries.back() if not section.entries.is_empty() else null
 	var m := _match("^Schurkenzug: (.+) spielt \"(.*)\"\\.$", text)

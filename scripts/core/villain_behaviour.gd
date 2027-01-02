@@ -294,3 +294,38 @@ func extra_placements(_g: GameController, _index: int, _token: String) -> int:
 ## A thug was defeated at `index` (by an action or an effect).
 func on_thug_defeated(_g: GameController, _index: int, _piece := Sym.THUG) -> void:
 	pass
+
+
+## What the token in `slot` costs on top of person_cost, e.g. an armoured Doombot among others.
+func slot_cost(_loc: LocationState, _slot: int, cost: int) -> int:
+	return cost
+
+
+## The piece that goes to the mission for a defeated `piece`.
+func mission_piece(piece: String) -> String:
+	return piece
+
+
+## A threat that no damage, token or effect gets rid of now.
+func keeps_threat(_g: GameController, _threat: ThreatCard) -> bool:
+	return false
+
+
+## A henchman that takes no damage now, besides its own card (ThreatCard.required_mission).
+func shields_henchman(g: GameController, threat: ThreatCard) -> bool:
+	return keeps_threat(g, threat)
+
+
+## The henchman `threat` at `loc` just took 1 damage; it may have been the last one.
+func on_henchman_damaged(_g: GameController, _loc: LocationState, _threat: ThreatCard) -> void:
+	pass
+
+
+## Whether `hero`, who starts the turn now, plays a random card.
+func plays_at_random(_g: GameController, _hero: HeroState) -> bool:
+	return false
+
+
+## `hero` put down the card of this turn; GameState.turn holds the symbols it gives.
+func on_hero_card(_g: GameController, _hero: HeroState) -> void:
+	pass

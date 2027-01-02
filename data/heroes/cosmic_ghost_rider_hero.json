@@ -1,0 +1,181 @@
+{
+  "id": "cosmic_ghost_rider_hero",
+  "name": "Cosmic Ghost Rider",
+  "color": "#ef6a2c",
+  "model": "",
+  "texture": "",
+  "description": "Cosmic Ghost Rider",
+  "aliases": [
+    "Frank Castle"
+  ],
+  "teams": [
+    "Midnight Sons",
+    "Guardians of the Galaxy"
+  ],
+  "mutant": false,
+  "expansion": "Multiverse",
+  "season": "Season 3",
+  "deck": [
+    {
+      "id": "cosmic_ghost_rider_hero_01",
+      "name": "Bewegung",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/01.webp"
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/02.webp"
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/03.webp"
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_04",
+      "name": "Heldentat",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/04.webp"
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_05",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/05.webp"
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/06.webp"
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/07.webp"
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/08.webp"
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_09",
+      "name": "Cosmic Hellfire",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/09.webp",
+      "special": {
+        "text": "Besiege alle Handlanger an deinem Ort.",
+        "effects": [
+          {
+            "op": "defeat_all_thugs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_10",
+      "name": "Cosmic Penance Stare",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/10.webp",
+      "special": {
+        "text": "Führe zwei Angriffe gegen ein einzelnes Ziel an deinem Ort aus.",
+        "effects": [
+          {
+            "op": "local_attack",
+            "amount": 2,
+            "single": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_11",
+      "name": "Cosmic Villain Punishment",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/11.webp",
+      "special": {
+        "text": "Besiege je 1 Handlanger an deinem Ort und an beiden Nachbarorten.",
+        "effects": [
+          {
+            "op": "villain_punishment"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_12",
+      "name": "Remote Possession",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/cards/12.webp",
+      "special": {
+        "text": "Am Ende dieses Zugs darfst du stattdessen den Ortseffekt eines beliebigen Orts ohne Bedrohung nutzen, als wärst du dort.",
+        "effects": [
+          {
+            "op": "remote_possession"
+          }
+        ]
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "cosmic_ghost_rider_hero_equipment_1",
+      "name": "Hell Cycle",
+      "text": "In deinem Zug: 1 Bewegung. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Besiege in deinem Zug 2 oder mehr Handlanger, um diese Karte am Ende dieses Zugs aufzudecken.",
+      "use": "hell_cycle",
+      "recharge": "two_thugs",
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/equipment/1.webp",
+      "back": "res://assets/heroes/cosmic_ghost_rider_hero/equipment/1_back.webp"
+    },
+    {
+      "id": "cosmic_ghost_rider_hero_equipment_2",
+      "name": "Hellfire Chain",
+      "text": "In deinem Zug: 1 Angriff gegen bis zu 2 verschiedene Ziele an deinem Ort. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Lege zu Beginn deines Zugs 1 Handkarte und 1 Angriffsmarker ab, um diese Karte aufzudecken.",
+      "use": "hellfire_chain",
+      "recharge": "token",
+      "pay": {
+        "kinds": [
+          "attack"
+        ],
+        "cards": 1
+      },
+      "art": "res://assets/heroes/cosmic_ghost_rider_hero/equipment/2.webp",
+      "back": "res://assets/heroes/cosmic_ghost_rider_hero/equipment/2_back.webp"
+    }
+  ]
+}

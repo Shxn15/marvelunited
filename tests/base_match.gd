@@ -31,3 +31,9 @@ static func prepare_original_pool(root: Window) -> void:
 	prepare(root)
 	var session: ReleaseSessionService = root.get_node("ReleaseSession")
 	session.restart_location_pool = original_pool()
+
+
+## Every location but those of Multiverse, for fixed seeds from before that set.
+static func pool_before_multiverse(db: ContentDB) -> Array:
+	return preload("res://scripts/core/location_pool.gd").enabled_ids(db, []).filter(
+		func(id: String) -> bool: return db.locations[id].get("expansion") != "Multiverse")

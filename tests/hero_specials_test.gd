@@ -7,6 +7,8 @@ extends SceneTree
 
 const Lasting := preload("res://tests/special_lasting_checks.gd")
 const XMen := preload("res://tests/x_men_specials.gd")
+## Sets whose specials are checked in a file of their own.
+const CHECKS := {"Spider-Geddon": preload("res://tests/geddon_specials.gd"), "Multiverse": preload("res://tests/multiverse_specials.gd")}
 var db := ContentDB.new()
 var original: Dictionary
 var checked := 0
@@ -158,8 +160,8 @@ func _check_card(id: String, card: HeroCard) -> void:
 	var other: HeroState = g.heroes[1]
 	var ok := true
 	var why := ""
-	if db.heroes[id].get("expansion") == "Spider-Geddon" and op != "bonus_actions":
-		if not preload("res://tests/geddon_specials.gd").check(self, g, h, other, card, p):
+	if CHECKS.has(db.heroes[id].get("expansion")) and op != "bonus_actions":
+		if not CHECKS[db.heroes[id].expansion].check(self, g, h, other, card, p):
 			failures.append("%s · %s (%s)\n    %s" % [id, card.name, op, "\n    ".join(g.log_lines.slice(-7))])
 		g.abandon()
 		return

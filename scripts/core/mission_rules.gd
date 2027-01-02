@@ -43,7 +43,7 @@ static func _record_defeat_thug(g: GameController, loc_index: int, slot: int, pi
 	if g.turn.get("thug_move_reward", false) and not g.villain.resolving and g.active_hero() != null:
 		g.active_hero().tokens[Sym.MOVE] += 1
 	g.log_msg("  %s in %s besiegt." % [Sym.label(piece), g.locations[loc_index].name])
-	_mission_progress(g, Sym.THUG,loc_index,slot,piece)
+	_mission_progress(g, Sym.THUG, loc_index, slot, g.villain.behaviour.mission_piece(piece))
 
 
 static func rescue_civilian(g: GameController, loc_index: int) -> void:
@@ -78,11 +78,13 @@ static func contribute_threat(g: GameController, loc: LocationState, symbol: Str
 			g.turn["henchmen_shielded"] = shielded
 			g.log_msg("  %s ignoriert den ersten Treffer." % loc.threat.name)
 			return false
-	var done := loc.threat.contribute(symbol, field)
+	var threat := loc.threat
+	var done := threat.contribute(symbol, field)
 	if loc.threat.henchman and symbol == Sym.ATTACK:
 		var hero := g.active_hero()
 		g.cue({"kind":"henchman_hit","location":loc.index,"health":loc.threat.remaining_health(),
 			"hero":hero.index if hero and hero.location == loc.index else -1,"cleared":done})
+		g.villain.behaviour.on_henchman_damaged(g, loc, threat)
 	return done
 
 
@@ -166,6 +168,9 @@ static func _mission_progress(g: GameController, counter: String, location: int,
 		return false
 	for m in g.missions:
 		if m["counter"] == counter and not m["complete"]:
+			if m.progress + 1 >= m.slots and g.has_threat_rule("no_last_mission_token"):
+				g.log_msg("  %s · Der letzte Marker dieser Mission wird abgelegt." % Passives.card_name(g, "no_last_mission_token"))
+				return false
 			if piece == Sym.DOOMBOT:
 				if not m.has("bots"):
 					m.bots = []
@@ -188,6 +193,9 @@ static func complete_mission(g: GameController, m: Dictionary) -> void:
 	g.log_msg("[color=#81c784][b]Mission erfuellt: %s![/b][/color]" % m["name"])
 	if g.challenges.plan_b and g.missions_completed == 3:
 		g._win("Plan B · Alle drei Missionen sind erfüllt!")
+		return
+	if g.villain.missions_win and g.missions_completed == 3:
+		g._win("Alle drei Missionen sind erfüllt!")
 		return
 	g.villain.behaviour.on_mission(g)
 	if g.missions_completed == 3 and g.gauntlet.enabled and not g.gauntlet.finale:
@@ -217,6 +225,8 @@ static func complete_mission(g: GameController, m: Dictionary) -> void:
 static func reward_text(g: GameController, number: int) -> String:
 	if g.challenges.plan_b and number == 3:
 		return "Plan B erfüllt. Sofortiger Sieg!"
+	if g.villain.missions_win and number == 3:
+		return "Alle Missionen erfüllt. Sofortiger Sieg!"
 	var override := g.villain.behaviour.reward_override(g, number)
 	if not override.is_empty():
 		return override
@@ -234,3 +244,15 @@ static func reward_text(g: GameController, number: int) -> String:
 	if number == 3 and g.gauntlet.enabled and not g.gauntlet.finale:
 		text += (" " if not text.is_empty() else "") + "Ein Power-up fürs Finale wird frei."
 	return text
+
+
+## Takes the last token off an unfinished mission; false when there is none.
+static func lose_progress(g: GameController, counter: String) -> bool:
+	for m: Dictionary in g.missions:
+		if m.counter == counter and not m.complete and m.progress > 0:
+			m.progress -= 1
+			if m.has("bots"):
+				m.bots.erase(m.progress)
+			g.log_msg("  Mission „%s“ verliert 1 Marker (%d/%d)." % [m.name, m.progress, m.slots])
+			return true
+	return false

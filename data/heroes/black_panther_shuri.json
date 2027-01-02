@@ -1,0 +1,184 @@
+{
+  "id": "black_panther_shuri",
+  "name": "Black Panther (Shuri)",
+  "color": "#9a6fe0",
+  "model": "",
+  "texture": "",
+  "description": "Black Panther (Shuri)",
+  "aliases": [
+    "Shuri"
+  ],
+  "teams": [
+    "Avengers",
+    "Wakanda"
+  ],
+  "mutant": false,
+  "expansion": "Multiverse",
+  "season": "Season 3",
+  "deck": [
+    {
+      "id": "black_panther_shuri_01",
+      "name": "Bewegung + Bewegung",
+      "symbols": [
+        "move",
+        "move"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/01.webp"
+    },
+    {
+      "id": "black_panther_shuri_02",
+      "name": "Bewegung + Heldentat",
+      "symbols": [
+        "move",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/02.webp"
+    },
+    {
+      "id": "black_panther_shuri_03",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/03.webp"
+    },
+    {
+      "id": "black_panther_shuri_04",
+      "name": "Bewegung + Angriff",
+      "symbols": [
+        "move",
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/04.webp"
+    },
+    {
+      "id": "black_panther_shuri_05",
+      "name": "Heldentat + Heldentat",
+      "symbols": [
+        "heroic",
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/05.webp"
+    },
+    {
+      "id": "black_panther_shuri_06",
+      "name": "Angriff",
+      "symbols": [
+        "attack"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/06.webp"
+    },
+    {
+      "id": "black_panther_shuri_07",
+      "name": "Joker",
+      "symbols": [
+        "wild"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/07.webp"
+    },
+    {
+      "id": "black_panther_shuri_08",
+      "name": "Joker + Joker",
+      "symbols": [
+        "wild",
+        "wild"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/08.webp"
+    },
+    {
+      "id": "black_panther_shuri_09",
+      "name": "Gifted Strategist",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/09.webp",
+      "special": {
+        "text": "Decke die obersten 2 Masterplan-Karten auf. Du darfst 1 davon unter das Deck legen ODER beide in beliebiger Reihenfolge zurücklegen.",
+        "effects": [
+          {
+            "op": "gifted_strategist"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_panther_shuri_10",
+      "name": "Lab Genius",
+      "symbols": [
+        "move"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/10.webp",
+      "special": {
+        "text": "Gib einem anderen Helden 1 Joker-Marker aus dem Vorrat. Er zieht dann Karten, bis er 3 auf der Hand hat.",
+        "effects": [
+          {
+            "op": "give_wild_and_draw",
+            "up_to": 3,
+            "title": "Lab Genius"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_panther_shuri_11",
+      "name": "Shielding",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/11.webp",
+      "special": {
+        "text": "Ziehe 1 Karte ODER behandle die Heldentat auf dieser Karte als Joker und lade am Ende deines Zugs deine Ausrüstung Hard Light Shield auf.",
+        "effects": [
+          {
+            "op": "shielding"
+          }
+        ]
+      }
+    },
+    {
+      "id": "black_panther_shuri_12",
+      "name": "Shielding",
+      "symbols": [
+        "heroic"
+      ],
+      "art": "res://assets/heroes/black_panther_shuri/cards/12.webp",
+      "special": {
+        "text": "Ziehe 1 Karte ODER behandle die Heldentat auf dieser Karte als Joker und lade am Ende deines Zugs deine Ausrüstung Hard Light Shield auf.",
+        "effects": [
+          {
+            "op": "shielding"
+          }
+        ]
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "id": "black_panther_shuri_equipment_1",
+      "name": "Spear of Bashenga",
+      "text": "In deinem Zug: Besiege 1 Handlanger an deinem Ort oder einem Nachbarort. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Lege zu Beginn deines Zugs 1 Heldentat- oder Joker-Marker ab, um diese Karte aufzudecken.",
+      "use": "spear",
+      "recharge": "token",
+      "pay": {
+        "kinds": [
+          "heroic",
+          "wild"
+        ]
+      },
+      "art": "res://assets/heroes/black_panther_shuri/equipment/1.webp",
+      "back": "res://assets/heroes/black_panther_shuri/equipment/1_back.webp"
+    },
+    {
+      "id": "black_panther_shuri_equipment_2",
+      "name": "Hard Light Shield",
+      "text": "In einem Schurkenzug: Ignoriere 1 Schaden, den ein beliebiger Held an deinem Ort erleidet. Drehe diese Karte dann um.",
+      "back_text": "Aufladen: Gehst du K.O., decke diese Karte auf.",
+      "use": "hard_light_shield",
+      "recharge": "ko",
+      "art": "res://assets/heroes/black_panther_shuri/equipment/2.webp",
+      "back": "res://assets/heroes/black_panther_shuri/equipment/2_back.webp"
+    }
+  ]
+}
