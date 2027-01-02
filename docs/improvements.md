@@ -14,5 +14,5 @@ Gesammelte offene Punkte. Erledigtes streichen oder entfernen.
      - Holo-Staub, wenn Figuren landen.
   2. **Angriffsstil pro Held** in den Heldendaten, zum Beispiel drei Krallenspuren für Wolverine, Schildbogen für Captain America, Blitz für Thor, Netz für Spider-Man.
   3. **Räumliche Funken**, die in Schlagrichtung fliegen und vom Tisch abprallen.
-  - Nicht gewünscht: dauerhaft starkes Wackeln und zusätzlicher Rauch.
+  - Empfehlung: kein dauerhaft starkes Wackeln und kein zusätzlicher Rauch, das nervt bei vielen Angriffen pro Zug und verdeckt Karten.
   - **Zum Abschluss Pflicht: ein Vorher/Nachher-Vergleich für den Projektinhaber.** Dieselben Angriffe (kleiner Treffer, großer Treffer, Landung) alt und neu nebeneinander. Die Vorher-Aufnahmen vor der ersten Änderung machen.
